@@ -31,6 +31,7 @@ import { logEvent, ANALYTICS_EVENTS } from '../services/analytics';
 import { useDarkMode } from '../contexts/DarkModeContext';
 import { useFixtureDetail } from '../hooks/useFixtureDetail';
 import { useCountdown } from '../hooks/useCountdown';
+import { useFeedStalled } from '../hooks/useFeedStalled';
 import { useLiveTick, computeLiveMinuteSeconds, formatLiveClock } from '../hooks/useLiveTick';
 import { useNotificationPrefs } from '../contexts/NotificationPrefsContext';
 import { useFavorites } from '../contexts/FavoritesContext';
@@ -292,6 +293,8 @@ export const MatchDetailScreen: React.FC<Props> = ({ route }) => {
     if (isFinished && estadioSession) endMatchEstadioLocally(match.id);
   }, [isFinished, estadioSession, match.id, endMatchEstadioLocally]);
   const countdown = useCountdown(isScheduled ? match.startingAtUtc : undefined);
+  // Ya debió empezar y el proveedor sigue en "No iniciado" (ver hooks/useFeedStalled).
+  const feedStalled = useFeedStalled(displayMatch) && isScheduled;
 
   // ── Centralized live clock ─────────────────────────────────────────────────
   // Previously we ran a local `setInterval` here that reset to 0 on every
@@ -728,6 +731,22 @@ export const MatchDetailScreen: React.FC<Props> = ({ route }) => {
                   <Text style={[scr.timeText, { color: isDark ? 'rgba(255,255,255,0.85)' : '#374151' }]}>{displayTime} · {displayDate}</Text>
                 </View>
               )
+            )}
+
+            {/* El proveedor no está siguiendo el partido: sin esto parece que
+                "aún no empieza" cuando en realidad ya se está jugando. */}
+            {feedStalled && (
+              <View style={scr.noDataWrap}>
+                <View style={[scr.livePill, { backgroundColor: 'rgba(245,158,11,0.15)' }]}>
+                  <View style={[scr.liveDot, { backgroundColor: '#F59E0B' }]} />
+                  <Text style={[scr.livePillText, { color: '#F59E0B' }]}>
+                    {t('matchStatus.noLiveDataLong').toUpperCase()}
+                  </Text>
+                </View>
+                <Text style={[scr.noDataHint, { color: hTextSoft }]}>
+                  {t('matchStatus.noLiveDataHint')}
+                </Text>
+              </View>
             )}
 
             {/* Finished label — "Cancelado"/"Aplazado" si SM lo marcó muerto
@@ -1217,6 +1236,8 @@ const scr = StyleSheet.create({
     borderRadius: 20,
   },
   liveDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: '#ef4444' },
+  noDataWrap: { alignItems: 'center', gap: 6, maxWidth: 320 },
+  noDataHint: { fontSize: 12, lineHeight: 16, textAlign: 'center' },
   livePillText: { fontSize: 11, fontWeight: '800', color: '#fca5a5', letterSpacing: 0.5 },
 
   timeCapsule: {

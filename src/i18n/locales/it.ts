@@ -170,6 +170,9 @@ const it: TranslationKeys = {
     interruptedLong: 'INTERROTTO',
     delayed: 'Posticipato',
     delayedLong: 'POSTICIPATO',
+    noLiveData: 'Nessun dato',
+    noLiveDataLong: 'Nessun dato live',
+    noLiveDataHint: 'Il fornitore dei dati non ha ancora aggiornato questa partita. Risultato e notifiche arriveranno appena lo farà.',
   },
 
   matchBell: {

@@ -170,6 +170,9 @@ const de: TranslationKeys = {
     interruptedLong: 'UNTERBROCHEN',
     delayed: 'Verzögert',
     delayedLong: 'VERZÖGERT',
+    noLiveData: 'Keine Daten',
+    noLiveDataLong: 'Keine Live-Daten',
+    noLiveDataHint: 'Unser Datenanbieter hat dieses Spiel noch nicht aktualisiert. Spielstand und Benachrichtigungen folgen, sobald er es tut.',
   },
 
   matchBell: {

@@ -272,6 +272,38 @@ Convenciones:
 Lo que API-Sports no tiene quedó oculto: clima, TV, ficha extendida del árbitro, estadísticas de DT,
 alineaciones probables, datos curiosos.
 
+## Partidos sin cobertura en vivo del proveedor ("FEED STALL")
+
+Incidente: en los cuartos de final de la Liga MX (Apertura 2026) API-Sports dejó a Pachuca–Chivas y
+León–Cruz Azul (26-nov) y a Chivas–Pachuca (29-nov) en **NS** durante todo el partido: sin marcador,
+eventos ni alineaciones, y `live=all` vacío. Nuestro backend reflejó fielmente "No iniciado", así que no
+salió ningún aviso y el dueño se enteró por un usuario. Los partidos del 25 y 28-nov sí se siguieron.
+Pachuca–Chivas se corrigió solo unas 17 h después.
+
+Regla compartida (`shared/football/feedStall.ts`): partido en **NS 10+ minutos después de su hora**.
+API-Sports no tiene estado "retrasado": un retraso llega como hora nueva (el sync la toma en ≤5 min) y un
+aplazamiento como PST. Por eso NS a esa altura significa que el proveedor no está siguiendo el partido.
+
+- **Servidor** (`football/feed-stall.ts`, desde `fbPollLive` 1×/min, sin llamadas a la API). Revisa los
+  `fb_matches` con inicio en los últimos 150 min y popularidad ≥ 20 (Liga MX = 100). Al detectar uno nuevo
+  escribe `logger.error("FEED STALL: Liga MX · Guadalajara Chivas vs CF Pachuca (partido 1651509) …")`,
+  una sola vez por partido. Si el proveedor se recupera, escribe `logger.warn("FEED STALL recuperado: …")`.
+  Lo abierto vive en `fb_meta/feedStalls`.
+- **App** (`hooks/useFeedStalled.ts`). La tarjeta muestra "Sin datos" en ámbar bajo la hora, y el detalle
+  muestra la pastilla "SIN DATOS EN VIVO" con una explicación (claves `matchStatus.noLiveData*`, 7
+  idiomas). Un solo `setTimeout` despierta la tarjeta al cruzar el umbral, sin tick por segundo.
+- **Prueba**: `cd functions && npm run build && node ../scripts/fb-tests/feed-stall.check.js`.
+
+**Para que la alerta te llegue al momento** (una sola vez, en Google Cloud console del proyecto
+`analistas-8ba26`):
+1. Logging → Logs Explorer, consulta: `severity=ERROR AND "FEED STALL:"`.
+2. "Actions" → "Create log alert". Nombre: *Proveedor sin datos en vivo*. Tiempo mínimo entre
+   notificaciones: 5 min.
+3. Canal de notificación: correo y/o la app móvil de Google Cloud (push al teléfono).
+
+Qué hacer cuando llega: reportarlo a API-Sports con el id del partido. No hay respaldo automático: el
+marcador y los avisos llegan solos cuando el proveedor actualice.
+
 ## Lo que falta
 
 1. **Desplegar** (lo corre el dueño, un paso a la vez), en este orden:

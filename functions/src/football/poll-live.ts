@@ -37,6 +37,7 @@ import {
   detectChanges, detectReminders, emptyEntry, type FbChange, type Snapshot, type UpcomingMatch,
 } from './live-detect';
 import { sweepEstadioSessions } from './estadio';
+import { checkFeedStalls } from './feed-stall';
 import { sendLiveActivityUpdates } from './live-activities';
 import {
   compactLiveStats, isFinishedShort, isLiveShort, mapFixtureToDetail, mapFixtureToMatch,
@@ -337,6 +338,10 @@ async function runPoll(
   await sendLiveActivityUpdates([...docs, ...upcomingDocs], { deepPass: opts.firstOfMinute });
   // Modo Estadio sessions whose match ended (or that ran out of time) → unmute + delete.
   if (opts.firstOfMinute) await sweepEstadioSessions(nowSec);
+  // Important matches the provider isn't following (NS long after kickoff) → alert in the logs.
+  if (opts.firstOfMinute) {
+    await checkFeedStalls(nowSec).catch(err => logger.warn('checkFeedStalls failed', { err: String(err) }));
+  }
 
   const endedLeagues = [...new Set(changes
     .filter(c => c.type === 'matchEnd' && c.popularity >= PRIORITY_POPULARITY)

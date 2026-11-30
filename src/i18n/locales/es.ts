@@ -180,6 +180,9 @@ const es = {
     interruptedLong: 'INTERRUMPIDO',
     delayed: 'Retrasado',
     delayedLong: 'RETRASADO',
+    noLiveData: 'Sin datos',
+    noLiveDataLong: 'Sin datos en vivo',
+    noLiveDataHint: 'El proveedor de datos aún no actualiza este partido. El marcador y los avisos llegarán en cuanto lo haga.',
   },
 
   matchBell: {

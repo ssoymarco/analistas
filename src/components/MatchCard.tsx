@@ -10,6 +10,7 @@ import { useThemeColors } from '../theme/useTheme';
 import { AnimatedPressable } from './AnimatedPressable';
 import { MatchBell } from './MatchBell';
 import { useLiveTick, computeLiveMinuteSeconds, formatLiveMinute } from '../hooks/useLiveTick';
+import { useFeedStalled } from '../hooks/useFeedStalled';
 import { useTimeFormat } from '../contexts/TimeFormatContext';
 import { formatMatchTime } from '../utils/formatMatchTime';
 import { isImageUri } from '../utils/imageUri';
@@ -84,6 +85,8 @@ export const MatchCard: React.FC<MatchCardProps> = ({ match, onPress }) => {
   const now = useLiveTick(isLive);
   const liveDisplay = isLive ? computeLiveMinuteSeconds(match, now) : null;
   const liveMinuteLabel = liveDisplay ? (formatLiveMinute(liveDisplay) ?? match.time) : match.time;
+  // Ya debió empezar y el proveedor sigue en "No iniciado" → aviso honesto bajo la hora.
+  const feedStalled = useFeedStalled(match);
 
   return (
     <AnimatedPressable
@@ -145,6 +148,16 @@ export const MatchCard: React.FC<MatchCardProps> = ({ match, onPress }) => {
                 : match.stateLabel === 'ETB'
                 ? t('matchStatus.etBreak')
                 : liveMinuteLabel}
+            </Text>
+          )}
+          {isScheduled && feedStalled && (
+            <Text
+              style={[s.ftLabel, s.noDataLabel]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.8}
+            >
+              {t('matchStatus.noLiveData')}
             </Text>
           )}
           {isInterrupted && (
@@ -286,6 +299,10 @@ const s = StyleSheet.create({
   ftLabel: {
     fontSize: 10,
     marginTop: 2,
+  },
+  noDataLabel: {
+    color: '#F59E0B', // ámbar, igual que "Retrasado"
+    fontWeight: '600',
   },
 
   // Time pill (scheduled)

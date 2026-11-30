@@ -167,6 +167,9 @@ const tr: TranslationKeys = {
     interruptedLong: 'KESİLDİ',
     delayed: 'Gecikmeli',
     delayedLong: 'GECİKMELİ',
+    noLiveData: 'Veri yok',
+    noLiveDataLong: 'Canlı veri yok',
+    noLiveDataHint: 'Veri sağlayıcımız bu maçı henüz güncellemedi. Skor ve bildirimler, güncellenir güncellenmez gelecek.',
   },
 
   matchBell: {

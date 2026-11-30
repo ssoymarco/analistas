@@ -172,6 +172,9 @@ const en: TranslationKeys = {
     interruptedLong: 'INTERRUPTED',
     delayed: 'Delayed',
     delayedLong: 'DELAYED',
+    noLiveData: 'No data',
+    noLiveDataLong: 'No live data',
+    noLiveDataHint: "Our data provider hasn't updated this match yet. The score and alerts will arrive as soon as it does.",
   },
 
   matchBell: {

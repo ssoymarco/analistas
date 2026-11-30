@@ -69,6 +69,7 @@ const admin_init_1 = require("../admin-init");
 const apisports_1 = require("./apisports");
 const live_detect_1 = require("./live-detect");
 const estadio_1 = require("./estadio");
+const feed_stall_1 = require("./feed-stall");
 const live_activities_1 = require("./live-activities");
 const mapping_1 = require("./mapping");
 const notify_1 = require("./notify");
@@ -353,6 +354,10 @@ async function runPoll(store, nowSec, opts) {
     // Modo Estadio sessions whose match ended (or that ran out of time) → unmute + delete.
     if (opts.firstOfMinute)
         await (0, estadio_1.sweepEstadioSessions)(nowSec);
+    // Important matches the provider isn't following (NS long after kickoff) → alert in the logs.
+    if (opts.firstOfMinute) {
+        await (0, feed_stall_1.checkFeedStalls)(nowSec).catch(err => logger.warn('checkFeedStalls failed', { err: String(err) }));
+    }
     const endedLeagues = [...new Set(changes
             .filter(c => c.type === 'matchEnd' && c.popularity >= PRIORITY_POPULARITY)
             .map(c => c.leagueId))];
