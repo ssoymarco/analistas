@@ -140,7 +140,7 @@ export interface FbEvent {
   team: 'home' | 'away';
   player: string;
   playerId?: number;
-  /** Assist for goals; player coming ON for substitutions. */
+  /** Assist for goals; player going OFF for substitutions (`player` is the one coming ON). */
   relatedPlayer?: string;
   relatedPlayerId?: number;
   /** Raw API detail/comments, e.g. "Goal cancelled", "Foul". */
@@ -187,6 +187,16 @@ export interface FbLineupPlayer {
   goals?: number;
   assists?: number;
   imageUrl?: string;
+  /** Starters: stoppage minutes of `substituteMinute` (90+3 → 3). */
+  substituteAddedTime?: number;
+  /** Starters taken off: who came on for them (display surname). */
+  replacedByName?: string;
+  /** Bench players who came on: minute (+ stoppage) and whom they replaced. */
+  subInMinute?: number;
+  subInAddedTime?: number;
+  replacedId?: string;
+  /** Display surname of the player taken off ("B. González" when two share it). */
+  replacedName?: string;
 }
 
 export interface FbLineup {
@@ -212,7 +222,11 @@ export interface FbPlayerRating {
   keyPasses?: number;
   tackles?: number;
   saves?: number;
+  /** Accurate passes as a percentage 0-100 (0 when no passes). */
   passAccuracy: number;
+  /** Passes attempted / completed (API-Sports' `passes.accuracy` is this COUNT, not a %). */
+  passes?: number;
+  passesAccurate?: number;
   duelsWon?: number;
   isMOTM?: boolean;
 }
@@ -493,6 +507,53 @@ export interface FbPrediction {
   } | null;
 }
 
+/**
+ * Our own "probable lineup" (API-Sports has none): the confirmed XI of the
+ * team's previous match, shown until the real lineup is published. Lives in
+ * `fb_match_previews/{id}.probable`. Only built before kick-off and only when
+ * that previous match is at most PROBABLE_MAX_AGE_DAYS before this one.
+ */
+export interface FbProbablePlayer {
+  id: string;
+  name: string;
+  shortName: string;
+  number: number;
+  position: string;
+  positionShort: string;
+  x: number;
+  y: number;
+  formationRow?: number;
+  formationCol?: number;
+  formationRowSize?: number;
+  isCaptain?: boolean;
+  imageUrl?: string;
+  /**
+   * Likely unavailable: on the provider's absence list for this match
+   * (`source: 'provider'`), or sent off in that previous match
+   * (`source: 'redCard'`, type 'suspension', reason 'Red Card').
+   */
+  unavailable?: { type: FbAbsenceType; reason: string; source: 'provider' | 'redCard' };
+}
+
+export interface FbProbableLineup {
+  teamId: string;
+  formation: string;
+  starters: FbProbablePlayer[];
+  coach: string;
+  coachId?: number;
+  coachImageUrl?: string;
+  /** The previous match the XI comes from. */
+  source: {
+    matchId: string;
+    timestamp: number;
+    opponent: FbTeamRef;
+    isHome: boolean;
+    goalsFor: number;
+    goalsAgainst: number;
+    league: string;
+  };
+}
+
 export interface FbFormRow {
   matchId: string;
   timestamp: number;
@@ -524,6 +585,8 @@ export interface FbMatchPreviewDoc extends FbCached {
   /** Previous meetings, newest first. */
   h2h: FbH2HRow[];
   absences: { home: FbAbsence[]; away: FbAbsence[] };
+  /** Our probable XIs (see FbProbableLineup). Absent on previews built before kick-off was near / after it. */
+  probable?: { home: FbProbableLineup | null; away: FbProbableLineup | null };
   prediction: FbPrediction | null;
   /** Last finished matches per side, newest first (max 5). */
   form: { home: FbFormRow[]; away: FbFormRow[] };
