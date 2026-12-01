@@ -280,8 +280,8 @@ tiene (xG, mapas de tiros o de calor, valor de mercado, contrato, pie hábil) se
 
 | Fase | Qué | Estado |
 | --- | --- | --- |
-| 1 | Temporada en todas las competiciones + selector, Estadísticas total/por 90, partidos desde lo guardado, trayectoria | **Hecha en la rama, sin publicar** (solo app, OTA) |
-| 2 | Lista completa de partidos (`/fixtures?ids`, 20 por llamada → `fb_match_details`), trofeos, traspasos, lesiones (caché mensual) | **Hecha en la rama, sin desplegar** (reglas + `fbOnDemand` + OTA) |
+| 1 | Temporada en todas las competiciones + selector, Estadísticas total/por 90, partidos desde lo guardado, trayectoria | **Publicada** por OTA a iOS 1.4.0 (1-dic-2026); faltan iOS 1.3.0/1.2.3 y Android 1.3.0/1.2.2 |
+| 2 | Lista completa de partidos (`/fixtures?ids`, 20 por llamada → `fb_match_details`), trofeos, traspasos, lesiones (caché mensual) | **Desplegada** (reglas + `fbOnDemand`, 1-dic-2026) y publicada con la fase 1 |
 | 3 | Carrera temporada por temporada (1 llamada por temporada, permanente) + tarea nocturna con tope (populares y ligas principales primero) | pendiente |
 | 4 | Gráfico de rasgos: percentil por 90 frente a los de su posición en su liga (450+ min) | pendiente |
 
@@ -328,6 +328,10 @@ emulador: 8 llamadas (3 extras + 2 calendarios + 3 de detalles); la segunda, 0.
 **App**: muestra primero lo guardado y relee cuando el backend termina ("Buscando más partidos…"). Los amistosos
 de club se quitan también de la lista de partidos. Palmarés agrupado por competición (no por club: el proveedor no
 dice con qué equipo se ganó cada título). El monto del traspaso se pega a la etapa del club cuando existe.
+
+**Ojo con `stickyHeaderIndices` en iOS**: el contenedor del encabezado fijo toma el estilo del hijo y le deja
+`flex:1`, así que un `flexDirection: 'row'` puesto en el hijo se pierde (las pestañas salieron apiladas en la
+primera OTA; en el arnés web no se ve). La fila va en un `View` interior.
 
 **Desplegar la fase 2** (lo corre el dueño, en este orden): `firebase deploy --only firestore:rules` (sin las
 reglas la app no puede leer `fb_team_details`/`fb_player_extras` y llamaría a la función en cada apertura) →
