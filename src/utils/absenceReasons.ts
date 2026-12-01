@@ -29,6 +29,10 @@ const ALIASES: Record<string, string> = {
   discomfort: 'physical_discomfort',
   bruise: 'knock',
   contusion: 'knock',
+  // The provider's injury history (/sidelined) pairs body parts.
+  calf_shin_injury: 'calf_injury',
+  ankle_foot_injury: 'ankle_injury',
+  hip_thigh_injury: 'thigh_injury',
 };
 
 const lookup = (key: string): string => {

@@ -324,7 +324,7 @@ export interface FbCached {
     expiresAt: number;
 }
 /** Request kinds accepted by the `fbOnDemand` callable. */
-export type FbOnDemandKind = 'match' | 'matchPreview' | 'day' | 'team' | 'teamFixtures' | 'teamStats' | 'player' | 'coach' | 'venue' | 'league' | 'leagueFixtures' | 'standings' | 'topPlayers' | 'search' | 'legacyPlayers';
+export type FbOnDemandKind = 'match' | 'matchPreview' | 'day' | 'team' | 'teamFixtures' | 'teamStats' | 'player' | 'playerExtras' | 'teamDetails' | 'coach' | 'venue' | 'league' | 'leagueFixtures' | 'standings' | 'topPlayers' | 'search' | 'legacyPlayers';
 /** Team crest URL (API-Sports media CDN) — lets slim rows omit the logo. */
 export declare function fbTeamLogo(teamId: string | number): string;
 export declare function fbLeagueLogo(leagueId: string | number): string;
@@ -629,6 +629,51 @@ export interface FbPlayerDoc extends FbCached {
     stats: FbPlayerSeasonStat[];
     seasonsLoaded: number[];
     career: FbPlayerCareerEntry[];
+}
+/** Titles and final places (rows without a season are dropped: they repeat others). */
+export interface FbTrophy {
+    /** Provider name, e.g. "UEFA Champions League", "Super Cup" (the country tells which). */
+    competition: string;
+    country: string;
+    /** "2016/2017" or "2017". */
+    season: string;
+    place: 'winner' | 'runnerUp';
+}
+/** Club move as the provider has it (incomplete: some moves are missing). */
+export interface FbTransfer {
+    date: string;
+    /** Fee or kind: "€ 100M", "Loan", "Free"… (null when unknown). */
+    type: string | null;
+    fromId: string | null;
+    from: string;
+    toId: string | null;
+    to: string;
+}
+export interface FbSidelined {
+    /** Provider wording, e.g. "Knee Injury" (the app translates it). */
+    type: string;
+    start: string;
+    end: string | null;
+}
+/** fb_player_extras/{playerId} — honours, transfers and injuries (kind `playerExtras`, monthly). */
+export interface FbPlayerExtrasDoc extends FbCached {
+    playerId: string;
+    trophies: FbTrophy[];
+    transfers: FbTransfer[];
+    sidelined: FbSidelined[];
+}
+/**
+ * fb_team_details/{teamId}_{season} — marker of the `teamDetails` kind: every
+ * finished fixture of the team's season has its final `fb_match_details` (with
+ * players' lines) and its `fb_matches` row. Feeds the player page's match list.
+ */
+export interface FbTeamDetailsDoc extends FbCached {
+    teamId: string;
+    season: number;
+    /** Fixture ids whose final detail is stored. */
+    done: string[];
+    /** Finished fixtures still to fetch (more than one build's cap): ask again. */
+    pending: number;
 }
 export interface FbCoachDoc extends FbCached {
     id: string;

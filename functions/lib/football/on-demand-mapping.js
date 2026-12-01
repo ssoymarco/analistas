@@ -24,6 +24,9 @@ exports.mapTeamStats = mapTeamStats;
 exports.mapPlayerStat = mapPlayerStat;
 exports.looksNationalTeam = looksNationalTeam;
 exports.mapPlayer = mapPlayer;
+exports.mapTrophies = mapTrophies;
+exports.mapTransfers = mapTransfers;
+exports.mapSidelined = mapSidelined;
 exports.mapCoach = mapCoach;
 exports.mapLeague = mapLeague;
 exports.mapSearchTeams = mapSearchTeams;
@@ -455,6 +458,60 @@ function mapPlayer(seasons, profile, teams, seasonsLoaded) {
         seasonsLoaded: [...seasonsLoaded].sort((a, b) => b - a),
         career,
     };
+}
+// ── Player extras: honours, transfers, injuries ─────────────────────────────
+/**
+ * Titles and runner-up places, cleaned: the provider repeats competitions in
+ * rows without a season (Cristiano: 94 rows = 61 with a season + 33 repeats),
+ * and may list the same row twice. Other places (3rd…) are left out.
+ */
+function mapTrophies(rows) {
+    const seen = new Set();
+    const out = [];
+    for (const r of rows) {
+        const season = (r.season ?? '').trim();
+        const competition = (r.league ?? '').trim();
+        if (!season || !competition)
+            continue;
+        const place = /^winner$/i.test(r.place) ? 'winner' : /^2nd/i.test(r.place) ? 'runnerUp' : null;
+        if (!place)
+            continue;
+        const country = (r.country ?? '').trim();
+        const key = `${competition}|${country}|${season}|${place}`;
+        if (seen.has(key))
+            continue;
+        seen.add(key);
+        out.push({ competition, country, season, place });
+    }
+    // Newest first: "2024/2026" and "2025" both sort by their first year.
+    return out.sort((a, b) => Number(b.season.slice(0, 4)) - Number(a.season.slice(0, 4)));
+}
+function mapTransfers(entries) {
+    const seen = new Set();
+    const out = [];
+    for (const t of entries.flatMap(e => e.transfers ?? [])) {
+        if (!t.date || !t.teams?.in?.name)
+            continue;
+        const key = `${t.date}|${t.teams.in.id}`;
+        if (seen.has(key))
+            continue;
+        seen.add(key);
+        out.push({
+            date: t.date,
+            type: t.type && t.type !== 'N/A' && t.type !== '-' ? t.type : null,
+            fromId: t.teams.out?.id ? String(t.teams.out.id) : null,
+            from: t.teams.out?.name ?? '',
+            toId: t.teams.in.id ? String(t.teams.in.id) : null,
+            to: t.teams.in.name,
+        });
+    }
+    return out.sort((a, b) => b.date.localeCompare(a.date));
+}
+function mapSidelined(rows) {
+    return rows
+        .filter(r => r.type && r.start)
+        .map(r => ({ type: r.type, start: r.start, end: r.end || null }))
+        .sort((a, b) => b.start.localeCompare(a.start));
 }
 function mapCoach(c) {
     const career = (c.career ?? [])

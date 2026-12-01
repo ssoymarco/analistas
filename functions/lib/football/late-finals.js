@@ -57,6 +57,7 @@ exports.LATE_FINAL_MIN_POPULARITY = void 0;
 exports.isLateFinalTransition = isLateFinalTransition;
 exports.detailIsFinal = detailIsFinal;
 exports.storeFinalDetails = storeFinalDetails;
+exports.storeFinalDetailIds = storeFinalDetailIds;
 exports.healLateFinals = healLateFinals;
 const logger = __importStar(require("firebase-functions/logger"));
 const admin_init_1 = require("../admin-init");
@@ -83,21 +84,30 @@ function detailIsFinal(d) {
 }
 /** Fetch + store the final detail of `ids` (no check). Returns how many were stored. */
 async function storeFinalDetails(ids, nowSec = Math.floor(Date.now() / 1000)) {
+    return (await storeFinalDetailIds(ids, nowSec)).length;
+}
+/**
+ * Same, returning the ids stored: only fixtures the provider reports as final
+ * are written (a fixture it still has as live or postponed is left alone).
+ */
+async function storeFinalDetailIds(ids, nowSec = Math.floor(Date.now() / 1000)) {
     const fixtures = [];
     for (let i = 0; i < ids.length; i += 20) {
         fixtures.push(...await (0, apisports_1.afGet)('/fixtures', { ids: ids.slice(i, i + 20).join('-') }));
     }
     const writes = [];
+    const stored = [];
     for (const f of fixtures) {
         if (!(0, mapping_1.isFinishedShort)(f.fixture.status.short))
             continue;
         writes.push((0, store_1.detailWrite)((0, mapping_1.mapFixtureToDetail)(f, null)));
         // Full row: scorers / red cards / last event lines that the date endpoint can't give.
         writes.push((0, store_1.matchWrite)((0, mapping_1.mapFixtureToMatch)(f, { nowSec })));
+        stored.push(String(f.fixture.id));
     }
     if (writes.length)
         await (0, store_1.commitSets)(writes);
-    return writes.length / 2;
+    return stored;
 }
 /** Called by fbSyncFixtures with this run's late-final candidates. Never throws. */
 async function healLateFinals(candidates, nowSec) {

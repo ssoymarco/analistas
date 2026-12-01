@@ -51,19 +51,29 @@ export function detailIsFinal(d: Pick<FbMatchDetailDoc, 'statusShort'> | undefin
 
 /** Fetch + store the final detail of `ids` (no check). Returns how many were stored. */
 export async function storeFinalDetails(ids: string[], nowSec = Math.floor(Date.now() / 1000)): Promise<number> {
+  return (await storeFinalDetailIds(ids, nowSec)).length;
+}
+
+/**
+ * Same, returning the ids stored: only fixtures the provider reports as final
+ * are written (a fixture it still has as live or postponed is left alone).
+ */
+export async function storeFinalDetailIds(ids: string[], nowSec = Math.floor(Date.now() / 1000)): Promise<string[]> {
   const fixtures: AfFixtureFull[] = [];
   for (let i = 0; i < ids.length; i += 20) {
     fixtures.push(...await afGet<AfFixtureFull[]>('/fixtures', { ids: ids.slice(i, i + 20).join('-') }));
   }
   const writes: Array<{ path: string; data: Record<string, unknown> }> = [];
+  const stored: string[] = [];
   for (const f of fixtures) {
     if (!isFinishedShort(f.fixture.status.short)) continue;
     writes.push(detailWrite(mapFixtureToDetail(f, null)));
     // Full row: scorers / red cards / last event lines that the date endpoint can't give.
     writes.push(matchWrite(mapFixtureToMatch(f, { nowSec })));
+    stored.push(String(f.fixture.id));
   }
   if (writes.length) await commitSets(writes);
-  return writes.length / 2;
+  return stored;
 }
 
 /** Called by fbSyncFixtures with this run's late-final candidates. Never throws. */

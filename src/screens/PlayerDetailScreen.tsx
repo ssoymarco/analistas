@@ -27,19 +27,23 @@ import type { ColorPalette } from '../theme/colors';
 import { SkeletonPlayerDetail } from '../components/Skeleton';
 import { useDarkMode } from '../contexts/DarkModeContext';
 import { useFavorites } from '../contexts/FavoritesContext';
-import { usePlayerDetail, usePlayerMatches } from '../hooks/usePlayerDetail';
+import { usePlayerDetail, usePlayerExtras, usePlayerMatches } from '../hooks/usePlayerDetail';
 import type { PlayerDetailData } from '../hooks/usePlayerDetail';
 import type { PlayerMatch } from '../services/football/teams';
 import {
-  per90, sumTotals, type PlayerCompRow, type PlayerSeasonGroup, type PlayerStint, type PlayerTotals,
+  groupHonours, per90, reconcileSeason, stintTransfer, sumTotals, transferKind,
+  type Honours, type MatchTally, type PlayerCompRow, type PlayerSeasonGroup, type PlayerStint,
+  type PlayerTeamSeason, type PlayerTotals,
 } from '../services/football/playerProfile';
+import type { FbPlayerExtrasDoc } from '../../functions/src/shared/football/model';
 import { displayTeam } from '../services/football/base';
-import { getLeagueConfig, getLeagueDisplayFlag, getLeagueDisplayName } from '../config/leagues';
+import { getLeagueConfig, getLeagueDisplayFlag, getLeagueDisplayName, isFriendliesLeague } from '../config/leagues';
 import type { PartidosStackParamList } from '../navigation/AppNavigator';
 import { BackArrow, ShareIcon } from '../components/NavIcons';
 import { isImageUri } from '../utils/imageUri';
 import { roundDisplayName } from '../utils/roundLabel';
-import { translateNationalTeam } from '../utils/nationalTeams';
+import { translateLeagueCountry, translateNationalTeam } from '../utils/nationalTeams';
+import { translateAbsenceReason } from '../utils/absenceReasons';
 
 const SCREEN_WIDTH = Dimensions.get('window').width;
 
@@ -220,8 +224,9 @@ const MatchRow: React.FC<{ pm: PlayerMatch; c: ColorPalette; t: T; first?: boole
 
 const ResumenTab: React.FC<{
   data: PlayerDetailData; group: PlayerSeasonGroup | null; matches: PlayerMatch[]; matchesLoading: boolean;
+  honours: Honours | null;
   onComp: (id: string) => void; onTab: (t: Tab) => void; onMatch: (pm: PlayerMatch) => void;
-}> = ({ data, group, matches, matchesLoading, onComp, onTab, onMatch }) => {
+}> = ({ data, group, matches, matchesLoading, honours, onComp, onTab, onMatch }) => {
   const c = useThemeColors();
   const { t, i18n } = useTranslation();
   const tot = group?.total;
@@ -355,6 +360,28 @@ const ResumenTab: React.FC<{
         )}
       </Card>
 
+      {honours && honours.wins > 0 && (
+        <Card c={c}>
+          <CardTitle
+            c={c}
+            title={t('player.honours')}
+            right={
+              <TouchableOpacity onPress={() => onTab('carrera')} hitSlop={8}>
+                <Text style={[ui.link, { color: c.accent }]}>{t('player.titlesCount', { count: honours.wins })} ›</Text>
+              </TouchableOpacity>
+            }
+          />
+          <View style={ui.trophyGrid}>
+            {honours.groups.filter(g => g.won.length > 0).slice(0, 6).map(g => (
+              <View key={`${g.name}|${g.country}`} style={[ui.trophyCell, { backgroundColor: c.surface }]}>
+                <Text style={[ui.trophyCount, { color: c.textPrimary }]}>{g.won.length}</Text>
+                <Text style={[ui.trophyName, { color: c.textSecondary }]} numberOfLines={2}>{g.name}</Text>
+              </View>
+            ))}
+          </View>
+        </Card>
+      )}
+
       {personal.length > 0 && (
         <Card c={c}>
           <CardTitle c={c} title={t('player.personalData')} />
@@ -376,7 +403,7 @@ const ResumenTab: React.FC<{
 // TAB: Partidos
 // ══════════════════════════════════════════════════════════════════════════════
 
-const PartidosTab: React.FC<{ matches: PlayerMatch[]; loading: boolean; comp: string; onMatch: (pm: PlayerMatch) => void }> = ({ matches, loading, comp, onMatch }) => {
+const PartidosTab: React.FC<{ matches: PlayerMatch[]; loading: boolean; filling: boolean; comp: string; onMatch: (pm: PlayerMatch) => void }> = ({ matches, loading, filling, comp, onMatch }) => {
   const c = useThemeColors();
   const { t } = useTranslation();
   const list = comp === 'all' ? matches : matches.filter(m => m.match.leagueId === comp);
@@ -387,15 +414,23 @@ const PartidosTab: React.FC<{ matches: PlayerMatch[]; loading: boolean; comp: st
     const last = groups[groups.length - 1];
     if (last && last.key === key) last.items.push(pm); else groups.push({ key, items: [pm] });
   }
-  if (loading && list.length === 0) return <ActivityIndicator color={c.accent} style={{ paddingVertical: 24 }} />;
+  if ((loading || filling) && list.length === 0) return <ActivityIndicator color={c.accent} style={{ paddingVertical: 24 }} />;
   if (list.length === 0) return <Card c={c}><Text style={[ui.empty, { color: c.textTertiary }]}>{t('player.noStoredMatches')}</Text></Card>;
   const goals = list.reduce((a, m) => a + m.line.goals, 0);
   const assists = list.reduce((a, m) => a + m.line.assists, 0);
   return (
     <>
-      <Text style={[ui.small, { color: c.textTertiary, paddingHorizontal: 2 }]}>
-        {t('player.matchesSummary', { matches: list.length, goals, assists })}
-      </Text>
+      <View style={ui.summaryRow}>
+        <Text style={[ui.small, { color: c.textTertiary, flexShrink: 1 }]}>
+          {t('player.matchesSummary', { matches: list.length, goals, assists })}
+        </Text>
+        {filling && (
+          <View style={ui.fillingRow}>
+            <ActivityIndicator size="small" color={c.textTertiary} />
+            <Text style={[ui.small, { color: c.textTertiary }]}>{t('player.findingMatches')}</Text>
+          </View>
+        )}
+      </View>
       {groups.map(g => (
         <View key={g.key} style={{ gap: 6 }}>
           <Text style={[ui.month, { color: c.textTertiary }]}>{monthsFull[Number(g.key.slice(5, 7)) - 1] ?? ''} {g.key.slice(0, 4)}</Text>
@@ -489,15 +524,33 @@ const EstadisticasTab: React.FC<{ group: PlayerSeasonGroup | null; comp: string;
 
 const seasonSpan = (s: number, split: boolean) => (split ? `${s}/${String(s + 1).slice(2)}` : String(s));
 
-const CarreraTab: React.FC<{ data: PlayerDetailData; onTeam: (id: number, name: string, logo: string) => void }> = ({ data, onTeam }) => {
+const INJURIES_SHOWN = 6;
+
+const CarreraTab: React.FC<{
+  data: PlayerDetailData; teamSeasons: PlayerTeamSeason[]; extras: FbPlayerExtrasDoc | null; honours: Honours | null;
+  onTeam: (id: number, name: string, logo: string) => void;
+}> = ({ data, teamSeasons, extras, honours, onTeam }) => {
   const c = useThemeColors();
   const { t } = useTranslation();
   const [mode, setMode] = useState<0 | 1>(0);
   const [open, setOpen] = useState<Record<string, boolean>>({});
-  const hasNational = data.teamSeasons.some(r => r.national);
-  const rows = data.teamSeasons.filter(r => (mode === 1) === r.national);
+  const [withRunnerUps, setWithRunnerUps] = useState<0 | 1>(0);
+  const [allInjuries, setAllInjuries] = useState(false);
+  const hasNational = teamSeasons.some(r => r.national);
+  const rows = teamSeasons.filter(r => (mode === 1) === r.national);
+  const months = t('dates.monthsShort', { returnObjects: true }) as string[];
+  const fmtDate = (d: string | null) => (d && /^\d{4}-\d{2}-\d{2}/.test(d)
+    ? `${Number(d.slice(8, 10))} ${months[Number(d.slice(5, 7)) - 1] ?? ''} ${d.slice(0, 4)}` : '');
+  const feeLabel = (s: PlayerStint) => {
+    const tr = extras ? stintTransfer(s, extras.transfers) : null;
+    const kind = transferKind(tr?.type ?? null);
+    if (!tr || !kind) return null;
+    return kind === 'fee' ? tr.type : t(kind === 'loan' ? 'player.transferLoan' : 'player.transferFree');
+  };
+  const honourGroups = (honours?.groups ?? []).filter(g => g.won.length > 0 || (withRunnerUps === 1 && g.runnerUp.length > 0));
+  const injuries = extras?.sidelined ?? [];
   const total = sumTotals(rows.map(r => r.total));
-  const splitFor = (teamId: string) => data.teamSeasons.find(r => r.teamId === teamId)?.label.includes('/') ?? true;
+  const splitFor = (teamId: string) => teamSeasons.find(r => r.teamId === teamId)?.label.includes('/') ?? true;
   const clubs = data.stints.filter(s => !s.national);
   const national = data.stints.find(s => s.national);
   const range = (s: PlayerStint) => {
@@ -521,6 +574,11 @@ const CarreraTab: React.FC<{ data: PlayerDetailData; onTeam: (id: number, name: 
                 <Text style={[ui.rowTitle, { color: c.textPrimary }]} numberOfLines={1}>{teamName(s.teamId, s.team)}</Text>
                 <Text style={[ui.rowSub, { color: c.textTertiary }]}>{range(s)}</Text>
               </View>
+              {feeLabel(s) ? (
+                <View style={[ui.fee, { backgroundColor: c.surface }]}>
+                  <Text style={[ui.feeText, { color: c.textSecondary }]}>{feeLabel(s)}</Text>
+                </View>
+              ) : null}
             </TouchableOpacity>
           ))}
           {national && (
@@ -535,7 +593,7 @@ const CarreraTab: React.FC<{ data: PlayerDetailData; onTeam: (id: number, name: 
         </Card>
       )}
 
-      {data.teamSeasons.length > 0 && (
+      {teamSeasons.length > 0 && (
         <Card c={c}>
           <CardTitle c={c} title={t('player.seasonBySeason')} />
           {hasNational && <Segmented c={c} options={[t('player.clubs'), t('player.nationalTeam')]} value={mode} onChange={setMode} />}
@@ -590,7 +648,62 @@ const CarreraTab: React.FC<{ data: PlayerDetailData; onTeam: (id: number, name: 
         </Card>
       )}
 
-      {data.stints.length === 0 && data.teamSeasons.length === 0 && (
+      {honours && (honours.wins > 0 || honours.runnerUps > 0) && (
+        <Card c={c}>
+          <CardTitle
+            c={c}
+            title={t('player.honours')}
+            right={
+              <Text style={[ui.small, { color: c.textTertiary }]}>
+                {[t('player.titlesCount', { count: honours.wins }), honours.runnerUps ? t('player.runnerUpsCount', { count: honours.runnerUps }) : ''].filter(Boolean).join(' · ')}
+              </Text>
+            }
+          />
+          {honours.runnerUps > 0 && (
+            <Segmented c={c} options={[t('player.titlesOnly'), t('player.withRunnerUps')]} value={withRunnerUps} onChange={setWithRunnerUps} />
+          )}
+          {honourGroups.map((g, i) => (
+            <View key={`${g.name}|${g.country}`} style={[ui.honour, i > 0 && { borderTopColor: c.border, borderTopWidth: 1 }]}>
+              <View style={ui.honourHead}>
+                <Text style={[ui.rowTitle, { color: c.textPrimary, flex: 1 }]}>{g.name}</Text>
+                {g.won.length > 0 && <Text style={[ui.honourCount, { color: c.textPrimary }]}>×{g.won.length}</Text>}
+              </View>
+              {g.won.length > 0 && <Text style={[ui.rowSub, { color: c.textTertiary }]}>{g.won.join(' · ')}</Text>}
+              {withRunnerUps === 1 && g.runnerUp.length > 0 && (
+                <Text style={[ui.rowSub, { color: c.textTertiary }]}>{t('player.runnerUpPrefix')}: {g.runnerUp.join(' · ')}</Text>
+              )}
+              {g.country ? <Text style={[ui.honourCountry, { color: c.textTertiary }]}>{translateLeagueCountry(g.country)}</Text> : null}
+            </View>
+          ))}
+        </Card>
+      )}
+
+      {injuries.length > 0 && (
+        <Card c={c}>
+          <CardTitle c={c} title={t('player.injuries')} right={<Text style={[ui.small, { color: c.textTertiary }]}>{injuries.length}</Text>} />
+          {(allInjuries ? injuries : injuries.slice(0, INJURIES_SHOWN)).map((inj, i) => {
+            const days = inj.end ? Math.round((Date.parse(inj.end) - Date.parse(inj.start)) / 86_400_000) + 1 : null;
+            return (
+              <View key={`${inj.start}-${i}`} style={[ui.row, i > 0 && { borderTopColor: c.border, borderTopWidth: 1 }]}>
+                <View style={ui.rowMain}>
+                  <Text style={[ui.rowTitle, { color: c.textPrimary }]}>{translateAbsenceReason(inj.type) || inj.type}</Text>
+                  <Text style={[ui.rowSub, { color: c.textTertiary }]}>
+                    {fmtDate(inj.start)} – {inj.end ? fmtDate(inj.end) : t('player.ongoing')}
+                  </Text>
+                </View>
+                {days != null && days > 0 && <Text style={[ui.small, { color: c.textSecondary }]}>{t('player.injuryDays', { count: days })}</Text>}
+              </View>
+            );
+          })}
+          {injuries.length > INJURIES_SHOWN && (
+            <TouchableOpacity onPress={() => setAllInjuries(v => !v)} style={{ paddingTop: 8 }} hitSlop={8}>
+              <Text style={[ui.link, { color: c.accent }]}>{allInjuries ? t('player.showLess') : t('player.showAll', { count: injuries.length })}</Text>
+            </TouchableOpacity>
+          )}
+        </Card>
+      )}
+
+      {data.stints.length === 0 && teamSeasons.length === 0 && (
         <Card c={c}><Text style={[ui.empty, { color: c.textTertiary }]}>{t('player.noHistory')}</Text></Card>
       )}
     </>
@@ -616,11 +729,48 @@ export const PlayerDetailScreen: React.FC<Props> = ({ route }) => {
   const [comp, setComp] = useState('all');
   const [perNinety, setPerNinety] = useState(false);
 
+  const extras = usePlayerExtras(playerId);
+  const honours = useMemo(() => (extras ? groupHonours(extras.trophies) : null), [extras]);
+
   const seasons = data?.seasons ?? [];
-  const group = seasons.find(s => s.season === pickedSeason) ?? seasons[0] ?? null;
-  const season = group?.season ?? null;
-  const teamIds = useMemo(() => [...new Set((group?.comps ?? []).map(r => r.teamId))].sort(), [group]);
-  const { matches, loading: matchesLoading } = usePlayerMatches(playerId, season, teamIds);
+  const rawGroup = seasons.find(s => s.season === pickedSeason) ?? seasons[0] ?? null;
+  const season = rawGroup?.season ?? null;
+  const teamIds = useMemo(() => [...new Set((rawGroup?.comps ?? []).map(r => r.teamId))].sort(), [rawGroup]);
+  const { matches: storedMatches, loading: matchesLoading, filling } = usePlayerMatches(playerId, season, teamIds);
+  const nationalIds = useMemo(() => {
+    const ids = new Set((rawGroup?.comps ?? []).filter(r => r.national).map(r => r.teamId));
+    if (data?.nationalTeam) ids.add(String(data.nationalTeam.id));
+    return ids;
+  }, [rawGroup, data?.nationalTeam]);
+  // Same rule as the season totals: club friendlies (pre-season tours) don't count.
+  const matches = useMemo(() => storedMatches.filter(({ match, line }) => {
+    const team = line.side === 'home' ? match.homeTeam : match.awayTeam;
+    return nationalIds.has(team.id) || !isFriendliesLeague(match.league);
+  }), [storedMatches, nationalIds]);
+  // The season block lags behind the provider's own match data: each
+  // competition keeps the larger count (see reconcileSeason).
+  const group = useMemo(() => {
+    if (!rawGroup) return null;
+    const tallies: MatchTally[] = matches.filter(m => m.match.season == null || m.match.season === rawGroup.season).map(({ match, line }) => {
+      const team = line.side === 'home' ? match.homeTeam : match.awayTeam;
+      return {
+        leagueId: match.leagueId, league: match.league, leagueLogo: match.leagueLogo ?? '',
+        teamId: team.id, team: team.name, teamLogo: team.logo, national: nationalIds.has(team.id),
+        minutes: line.minutes, started: line.started, goals: line.goals, assists: line.assists, yellow: line.yellow, red: line.red,
+      };
+    });
+    return reconcileSeason(rawGroup, tallies);
+  }, [rawGroup, matches, nationalIds]);
+  // Carrera shows the same numbers for the season whose matches are loaded.
+  const teamSeasons = useMemo(() => {
+    const list = data?.teamSeasons ?? [];
+    if (!group) return list;
+    return list.map(ts => {
+      if (ts.season !== group.season) return ts;
+      const comps = group.comps.filter(r => r.teamId === ts.teamId);
+      return comps.length ? { ...ts, comps, total: sumTotals(comps) } : ts;
+    });
+  }, [data?.teamSeasons, group]);
   // A competition picked in another season may not exist in this one.
   const compInSeason = comp === 'all' || !!group?.comps.some(r => r.leagueId === comp) ? comp : 'all';
 
@@ -802,13 +952,13 @@ export const PlayerDetailScreen: React.FC<Props> = ({ route }) => {
               <CompChips c={c} t={t} group={group} comp={compInSeason} onComp={setComp} />
             )}
             {activeTab === 'resumen' && (
-              <ResumenTab data={data} group={group} matches={matches} matchesLoading={matchesLoading} onComp={openComp} onTab={goTab} onMatch={openMatch} />
+              <ResumenTab data={data} group={group} matches={matches} matchesLoading={matchesLoading} honours={honours} onComp={openComp} onTab={goTab} onMatch={openMatch} />
             )}
-            {activeTab === 'partidos' && <PartidosTab matches={matches} loading={matchesLoading} comp={compInSeason} onMatch={openMatch} />}
+            {activeTab === 'partidos' && <PartidosTab matches={matches} loading={matchesLoading} filling={filling} comp={compInSeason} onMatch={openMatch} />}
             {activeTab === 'estadisticas' && (
               <EstadisticasTab group={group} comp={compInSeason} isGoalkeeper={data.position === 'goalkeeper'} perNinety={perNinety} onPer90={setPerNinety} />
             )}
-            {activeTab === 'carrera' && <CarreraTab data={data} onTeam={openTeam} />}
+            {activeTab === 'carrera' && <CarreraTab data={data} teamSeasons={teamSeasons} extras={extras} honours={honours} onTeam={openTeam} />}
           </View>
         )}
       </ScrollView>
@@ -873,6 +1023,18 @@ const ui = StyleSheet.create({
   tlLine: { position: 'absolute', width: 2, left: 13 },
   tlLogo: { borderRadius: 14, padding: 1 },
   chev: { width: 14, textAlign: 'center', fontSize: 16 },
+  summaryRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingHorizontal: 2 },
+  fillingRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  trophyGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  trophyCell: { width: '31%', flexGrow: 1, borderRadius: 10, paddingVertical: 10, paddingHorizontal: 6, alignItems: 'center' },
+  trophyCount: { fontSize: 20, fontWeight: '900' },
+  trophyName: { fontSize: 11, fontWeight: '600', textAlign: 'center', lineHeight: 13 },
+  fee: { borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
+  feeText: { fontSize: 11, fontWeight: '700' },
+  honour: { paddingVertical: 9, gap: 2 },
+  honourHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  honourCount: { fontSize: 14, fontWeight: '800' },
+  honourCountry: { fontSize: 11, fontWeight: '500' },
   subRow: { paddingVertical: 5, paddingLeft: 30 },
   subRowText: { fontSize: 12.5, fontWeight: '600' },
   subRowNum: { fontSize: 12.5, fontWeight: '600' },

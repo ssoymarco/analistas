@@ -7,12 +7,13 @@
  */
 
 import type {
-  FbCoachDoc, FbMatchDetailDoc, FbPlayerDoc, FbTeamDoc, FbTeamFixturesDoc, FbTeamStatsDoc,
+  FbCoachDoc, FbMatchDetailDoc, FbPlayerDoc, FbPlayerExtrasDoc, FbTeamDetailsDoc, FbTeamDoc, FbTeamFixturesDoc,
+  FbTeamStatsDoc,
 } from '../../../functions/src/shared/football/model';
 import type { Match } from '../../data/types';
 import { matchFromLite, overlayMatches } from './mappers';
 import { getTeamsFixturesBetween } from './matches';
-import { loadCached, readDoc } from './onDemand';
+import { callOnDemand, loadCached, readDoc } from './onDemand';
 import { statusFromShort } from './base';
 import { playerLineFromDetail, seasonWindow, type PlayerMatchLine } from './playerProfile';
 
@@ -80,6 +81,26 @@ export function getPlayer(playerId: number | string, opts: StaleOption<FbPlayerD
 }
 
 /** Coach profile and career. */
+/** Honours, transfers and injuries of a player (refreshed monthly by the backend). */
+export function getPlayerExtras(playerId: number | string): Promise<FbPlayerExtrasDoc> {
+  return loadCached<FbPlayerExtrasDoc>(`fb_player_extras/${playerId}`, { kind: 'playerExtras', id: playerId });
+}
+
+/** Rounds a long season may take (each fetches up to 60 matches). */
+const MAX_DETAIL_ROUNDS = 3;
+
+/**
+ * Make the backend store the final detail of every finished match of a team's
+ * season (`teamDetails`). One read when it is already done; a call otherwise,
+ * repeated while the backend reports matches still pending.
+ */
+export async function fillTeamSeasonDetails(teamId: string, season: number): Promise<void> {
+  let doc = await loadCached<FbTeamDetailsDoc>(`fb_team_details/${teamId}_${season}`, { kind: 'teamDetails', id: teamId, season });
+  for (let round = 1; doc.pending > 0 && round < MAX_DETAIL_ROUNDS; round++) {
+    doc = await callOnDemand<FbTeamDetailsDoc>({ kind: 'teamDetails', id: teamId, season });
+  }
+}
+
 // ── A player's stored matches ────────────────────────────────────────────────
 
 export interface PlayerMatch {

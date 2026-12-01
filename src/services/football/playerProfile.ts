@@ -13,7 +13,8 @@
  * - The season rating is the competitions' ratings weighted by minutes.
  */
 import type {
-  FbEvent, FbMatchDetailDoc, FbPlayerCareerEntry, FbPlayerDoc, FbPlayerRating, FbPlayerSeasonStat,
+  FbEvent, FbMatchDetailDoc, FbPlayerCareerEntry, FbPlayerDoc, FbPlayerRating, FbPlayerSeasonStat, FbTransfer,
+  FbTrophy,
 } from '../../../functions/src/shared/football/model';
 
 const FRIENDLIES_RE = /friendl|amistoso/i;
@@ -329,4 +330,167 @@ export function seasonWindow(season: number, nowSec: number): { from: number; to
   const from = Date.UTC(season - 1, 6, 1) / 1000;
   const to = Math.min(nowSec, Date.UTC(season + 1, 7, 1) / 1000);
   return { from, to };
+}
+
+// ── Totals checked against the stored matches ───────────────────────────────
+
+/** What a stored match says about one competition (see `reconcileSeason`). */
+export interface MatchTally {
+  leagueId: string;
+  league: string;
+  leagueLogo: string;
+  teamId: string;
+  team: string;
+  teamLogo: string;
+  national: boolean;
+  minutes: number;
+  started: boolean;
+  goals: number;
+  assists: number;
+  yellow: number;
+  red: number;
+}
+
+/**
+ * The provider's season block (`/players`) lags behind its own match data —
+ * Cristiano 2025/26: 33 PJ/26 G in the block, 37/31 counting his matches
+ * (Super Cup and AFC Champions League Two incomplete). A stored match is proof
+ * he played (and scored), so each competition keeps the larger of the two
+ * counts; a competition only the matches know is added. Shots, passes, duels…
+ * stay from the block (matches don't carry them). Pure.
+ */
+export function reconcileSeason(group: PlayerSeasonGroup, tallies: MatchTally[]): PlayerSeasonGroup {
+  if (!tallies.length) return group;
+  const byComp = new Map<string, MatchTally[]>();
+  for (const t of tallies) byComp.set(`${t.leagueId}|${t.teamId}`, [...(byComp.get(`${t.leagueId}|${t.teamId}`) ?? []), t]);
+  const comps = group.comps.map(row => {
+    const ts = byComp.get(`${row.leagueId}|${row.teamId}`);
+    byComp.delete(`${row.leagueId}|${row.teamId}`);
+    if (!ts) return row;
+    const sum = (f: (t: MatchTally) => number) => ts.reduce((a, t) => a + f(t), 0);
+    if (ts.length <= row.apps && sum(t => t.goals) <= row.goals && sum(t => t.assists) <= row.assists) return row;
+    return {
+      ...row,
+      apps: Math.max(row.apps, ts.length),
+      starts: Math.max(row.starts, ts.filter(t => t.started).length),
+      minutes: Math.max(row.minutes, sum(t => t.minutes)),
+      goals: Math.max(row.goals, sum(t => t.goals)),
+      assists: Math.max(row.assists, sum(t => t.assists)),
+      yellow: Math.max(row.yellow, sum(t => t.yellow)),
+      red: Math.max(row.red, sum(t => t.red)),
+    };
+  });
+  // Competitions the season block doesn't list at all.
+  for (const ts of byComp.values()) {
+    const f = ts[0];
+    const sum = (g: (t: MatchTally) => number) => ts.reduce((a, t) => a + g(t), 0);
+    comps.push({
+      ...EMPTY, season: group.season, leagueId: f.leagueId, league: f.league, leagueLogo: f.leagueLogo,
+      teamId: f.teamId, team: f.team, teamLogo: f.teamLogo, national: f.national,
+      apps: ts.length, starts: ts.filter(t => t.started).length, minutes: sum(t => t.minutes),
+      goals: sum(t => t.goals), assists: sum(t => t.assists), yellow: sum(t => t.yellow), red: sum(t => t.red),
+    });
+  }
+  return regroup(group, comps.sort(byApps));
+}
+
+function regroup(group: PlayerSeasonGroup, comps: PlayerCompRow[]): PlayerSeasonGroup {
+  const club = comps.filter(c => !c.national);
+  const nat = comps.filter(c => c.national);
+  return {
+    ...group,
+    comps,
+    total: sumTotals(comps),
+    club: club.length ? sumTotals(club) : null,
+    national: nat.length ? sumTotals(nat) : null,
+  };
+}
+
+// ── Honours ─────────────────────────────────────────────────────────────────
+
+export interface TrophyGroup {
+  /** Display name (Spanish curated names, like the rest of the app's competitions). */
+  name: string;
+  /** Provider country / region ("Spain", "Europe", "World"). */
+  country: string;
+  won: string[];
+  runnerUp: string[];
+}
+
+export interface Honours {
+  wins: number;
+  runnerUps: number;
+  groups: TrophyGroup[];
+}
+
+const TROPHY_NAMES: Record<string, string> = {
+  'uefa champions league': 'Champions League',
+  'uefa europa league': 'Europa League',
+  'uefa europa conference league': 'Conference League',
+  'uefa super cup': 'Supercopa de Europa',
+  'uefa nations league': 'Liga de Naciones UEFA',
+  'uefa european championship': 'Eurocopa',
+  'world cup': 'Mundial',
+  'fifa world cup': 'Mundial',
+  'fifa club world cup': 'Mundial de Clubes',
+  'copa america': 'Copa América',
+  'concacaf gold cup': 'Copa Oro',
+  'concacaf champions league': 'Concachampions',
+  'concacaf champions cup': 'Concachampions',
+  'concacaf nations league': 'Liga de Naciones CONCACAF',
+  'copa libertadores': 'Copa Libertadores',
+  'copa sudamericana': 'Copa Sudamericana',
+  'la liga': 'LaLiga',
+  'league cup': 'Carabao Cup',
+  'arab club champions cup': 'Copa de Campeones Árabe',
+  'saudi league': 'Saudi Pro League',
+};
+
+const SUPER_CUP_BY_COUNTRY: Record<string, string> = {
+  Spain: 'Supercopa de España', Italy: 'Supercopa de Italia', Portugal: 'Supercopa de Portugal',
+  Germany: 'Supercopa de Alemania', France: 'Supercopa de Francia', 'Saudi Arabia': 'Supercopa saudí',
+  Mexico: 'Campeón de Campeones', Netherlands: 'Supercopa de Países Bajos', Turkey: 'Supercopa de Turquía',
+};
+
+/** Competition name for a title row. */
+export function trophyName(t: Pick<FbTrophy, 'competition' | 'country' | 'season'>): string {
+  const key = t.competition.toLowerCase();
+  if (key === 'super cup') return SUPER_CUP_BY_COUNTRY[t.country] ?? `Supercopa (${t.country})`;
+  // Until 2023 the provider files the Club World Cup as "Intercontinental Cup".
+  if (key === 'fifa intercontinental cup') return Number(t.season.slice(0, 4)) < 2024 ? 'Mundial de Clubes' : 'Copa Intercontinental';
+  return TROPHY_NAMES[key] ?? t.competition;
+}
+
+/** Titles grouped by competition, most won first. Pure. */
+export function groupHonours(trophies: FbTrophy[]): Honours {
+  const map = new Map<string, TrophyGroup>();
+  for (const t of trophies) {
+    const name = trophyName(t);
+    const key = `${name}|${t.country}`;
+    const g = map.get(key) ?? { name, country: t.country, won: [], runnerUp: [] };
+    (t.place === 'winner' ? g.won : g.runnerUp).push(t.season);
+    map.set(key, g);
+  }
+  const groups = [...map.values()].sort((a, b) =>
+    b.won.length - a.won.length || b.runnerUp.length - a.runnerUp.length || a.name.localeCompare(b.name));
+  return {
+    wins: trophies.filter(t => t.place === 'winner').length,
+    runnerUps: trophies.filter(t => t.place === 'runnerUp').length,
+    groups,
+  };
+}
+
+// ── Transfers ───────────────────────────────────────────────────────────────
+
+/** The move that started a stint (arrival within a year of its first season), if the provider has it. */
+export function stintTransfer(stint: Pick<PlayerStint, 'teamId' | 'from'>, transfers: FbTransfer[]): FbTransfer | null {
+  return transfers.find(t => t.toId === stint.teamId && Math.abs(Number(t.date.slice(0, 4)) - stint.from) <= 1) ?? null;
+}
+
+/** "€ 100M" stays; loans and free moves get a word; anything else is hidden. */
+export function transferKind(type: string | null): 'fee' | 'loan' | 'free' | null {
+  if (!type) return null;
+  if (/loan/i.test(type)) return 'loan';
+  if (/free/i.test(type)) return 'free';
+  return /\d/.test(type) ? 'fee' : null;
 }

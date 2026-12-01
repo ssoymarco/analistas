@@ -34,21 +34,24 @@ import { mapLegacyTeamId } from '../shared/football/legacy';
 import type {
   FbCached, FbCatalogEntry, FbCoachDoc, FbLeagueDoc, FbLeagueFixturesDoc, FbLegacyPlayerDoc,
   FbMatchDetailDoc, FbMatchDoc, FbMatchPreviewDoc, FbOnDemandKind, FbPlayerDoc, FbSearchDoc,
-  FbStandingsDoc, FbTeamDoc, FbTeamFixturesDoc, FbTeamStatsDoc, FbTopPlayersDoc, FbVenue, FbVenueDoc,
+  FbPlayerExtrasDoc, FbStandingsDoc, FbTeamDetailsDoc, FbTeamDoc, FbTeamFixturesDoc, FbTeamStatsDoc,
+  FbTopPlayersDoc, FbVenue, FbVenueDoc,
 } from '../shared/football/model';
 import { afGet, quotaState } from './apisports';
 import type {
   AfCoachEntry, AfFixtureCore, AfFixtureFull, AfInjuryEntry, AfLeagueFull, AfPlayerProfileEntry,
-  AfPlayerSeasonEntry, AfPlayerTeamsEntry, AfPredictionEntry, AfSquadEntry, AfStandingsResponse,
-  AfTeamEntry, AfTeamSeasonStats, AfTopPlayerEntry, AfVenue,
+  AfPlayerSeasonEntry, AfPlayerTeamsEntry, AfPredictionEntry, AfSidelinedEntry, AfSquadEntry,
+  AfStandingsResponse, AfTeamEntry, AfTeamSeasonStats, AfTopPlayerEntry, AfTransferEntry, AfTrophyEntry, AfVenue,
 } from './apisports-types';
 import {
   isFinishedShort, isLiveShort, mapFixtureToDetail, mapFixtureToMatch, mapStandings, mapTopPlayers,
 } from './mapping';
 import {
   capFixtures, mapAbsences, mapCoach, mapForm, mapH2H, mapLeague, mapPlayer, mapPrediction,
-  mapSearchPlayers, mapSearchTeams, mapTeam, mapTeamStats, mapVenue, toFixtureLite,
+  mapSearchPlayers, mapSearchTeams, mapSidelined, mapTeam, mapTeamStats, mapTransfers, mapTrophies, mapVenue,
+  toFixtureLite,
 } from './on-demand-mapping';
+import { detailIsFinal, storeFinalDetailIds } from './late-finals';
 import { COL, loadQuota, saveQuota } from './store';
 import { repairStandings } from './standings-repair';
 import { syncFootballFixtures } from './sync-fixtures';
@@ -527,6 +530,73 @@ export async function ensurePlayer(id: number, nowMs: number): Promise<FbPlayerD
   });
 }
 
+/** Honours, transfers and injuries: 3 calls, once a month. */
+export async function ensurePlayerExtras(id: number, nowMs: number): Promise<FbPlayerExtrasDoc> {
+  return cached<FbPlayerExtrasDoc>(`${COL.playerExtras}/${id}`, nowMs, 3, async () => {
+    const [trophies, transfers, sidelined] = await Promise.all([
+      afGet<AfTrophyEntry[]>('/trophies', { player: id }),
+      afGet<AfTransferEntry[]>('/transfers', { player: id }),
+      afGet<AfSidelinedEntry[]>('/sidelined', { player: id }),
+    ]);
+    return {
+      doc: { playerId: String(id), trophies: mapTrophies(trophies), transfers: mapTransfers(transfers), sidelined: mapSidelined(sidelined) },
+      ttlMs: FbTtl.playerExtras,
+    };
+  });
+}
+
+// ── team season details (player pages' match lists) ─────────────────────────
+
+/** Finished fixtures fetched per build: 3 calls of 20. More → `pending`, the app asks again. */
+export const TEAM_DETAILS_CAP = 60;
+
+/**
+ * Which finished fixtures still need their final detail, newest first, capped.
+ * Pure — exported for tests. `stored` holds ids already known to be final.
+ */
+export function planTeamDetails(
+  fixtures: Array<{ id: string; statusShort: string; timestamp: number }>,
+  stored: ReadonlySet<string>,
+  cap = TEAM_DETAILS_CAP,
+): { done: string[]; todo: string[]; pending: number } {
+  const finished = fixtures.filter(f => isFinishedShort(f.statusShort)).sort((a, b) => b.timestamp - a.timestamp);
+  const done = finished.filter(f => stored.has(f.id)).map(f => f.id);
+  const missing = finished.filter(f => !stored.has(f.id)).map(f => f.id);
+  return { done, todo: missing.slice(0, cap), pending: Math.max(0, missing.length - cap) };
+}
+
+/**
+ * Every finished fixture of a team's season gets its final `fb_match_details`
+ * (lineups, events, each player's line) and its `fb_matches` row, through
+ * /fixtures?ids= (20 per call). Shared by every player of the team: the
+ * second player of a squad costs nothing, and a final detail never expires.
+ */
+export async function ensureTeamDetails(teamId: number, season: number, nowMs: number): Promise<FbTeamDetailsDoc> {
+  return cached<FbTeamDetailsDoc>(`${COL.teamDetails}/${teamId}_${season}`, nowMs, 1 + TEAM_DETAILS_CAP / 20, async prev => {
+    const cal = await ensureTeamFixtures(teamId, season, nowMs);
+    const rows = cal.fixtures.map(f => ({ id: String(f.id), statusShort: f.statusShort, timestamp: f.timestamp }));
+    const known = new Set(prev?.done ?? []);
+    // Ids not confirmed yet may already be final (the live poller, late finals): one read each.
+    const unknown = rows.filter(r => isFinishedShort(r.statusShort) && !known.has(r.id));
+    for (let i = 0; i < unknown.length; i += 100) {
+      const snaps = await db.getAll(...unknown.slice(i, i + 100).map(r => db.doc(`${COL.details}/${r.id}`)));
+      snaps.forEach((snap, j) => {
+        if (detailIsFinal(snap.exists ? snap.data() as FbMatchDetailDoc : null)) known.add(unknown[i + j].id);
+      });
+    }
+    const plan = planTeamDetails(rows, known);
+    const stored = plan.todo.length ? await storeFinalDetailIds(plan.todo, Math.floor(nowMs / 1000)) : [];
+    const nowSec = Math.floor(nowMs / 1000);
+    const last = Math.max(0, ...rows.map(r => r.timestamp));
+    const over = rows.length > 0 && rows.every(r => isFinishedShort(r.statusShort)) && nowSec - last > 45 * 86_400;
+    return {
+      // A fixture the provider doesn't report as final yet is tried again next time.
+      doc: { teamId: String(teamId), season, done: [...plan.done, ...stored], pending: plan.pending },
+      ttlMs: plan.pending ? FbTtl.teamDetailsPending : over ? FbTtl.finishedSeason : FbTtl.teamDetails,
+    };
+  });
+}
+
 export async function ensureCoach(id: number, nowMs: number): Promise<FbCoachDoc> {
   return cached<FbCoachDoc>(`${COL.coaches}/${id}`, nowMs, 1, async () => {
     const list = await afGet<AfCoachEntry[]>('/coachs', { id });
@@ -794,7 +864,7 @@ export async function mapLegacyPlayers(idsArg: unknown, nowMs: number): Promise<
 // ── Dispatcher ───────────────────────────────────────────────────────────────
 
 const KINDS: ReadonlySet<FbOnDemandKind> = new Set<FbOnDemandKind>([
-  'match', 'matchPreview', 'day', 'team', 'teamFixtures', 'teamStats', 'player', 'coach', 'venue',
+  'match', 'matchPreview', 'day', 'team', 'teamFixtures', 'teamStats', 'player', 'playerExtras', 'teamDetails', 'coach', 'venue',
   'league', 'leagueFixtures', 'standings', 'topPlayers', 'search', 'legacyPlayers',
 ]);
 
@@ -830,6 +900,10 @@ export async function handleOnDemand(req: OnDemandRequest | null | undefined, no
       return { kind, data: await ensureTeamStats(idParam(r.id, 'id'), idParam(r.leagueId, 'leagueId'), season(), nowMs) };
     case 'player':
       return { kind, data: await ensurePlayer(idParam(r.id, 'id'), nowMs) };
+    case 'playerExtras':
+      return { kind, data: await ensurePlayerExtras(idParam(r.id, 'id'), nowMs) };
+    case 'teamDetails':
+      return { kind, data: await ensureTeamDetails(idParam(r.id, 'id'), season(), nowMs) };
     case 'coach':
       return { kind, data: await ensureCoach(idParam(r.id, 'id'), nowMs) };
     case 'venue': {

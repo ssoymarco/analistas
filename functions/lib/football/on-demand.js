@@ -58,6 +58,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.TEAM_DETAILS_CAP = void 0;
 exports.onDemandReserve = onDemandReserve;
 exports.budgetAllows = budgetAllows;
 exports.normalizeSearch = normalizeSearch;
@@ -68,6 +69,9 @@ exports.ensureTeam = ensureTeam;
 exports.ensureTeamFixtures = ensureTeamFixtures;
 exports.ensureTeamStats = ensureTeamStats;
 exports.ensurePlayer = ensurePlayer;
+exports.ensurePlayerExtras = ensurePlayerExtras;
+exports.planTeamDetails = planTeamDetails;
+exports.ensureTeamDetails = ensureTeamDetails;
 exports.ensureCoach = ensureCoach;
 exports.ensureLeague = ensureLeague;
 exports.ensureLeagueFixtures = ensureLeagueFixtures;
@@ -87,6 +91,7 @@ const legacy_1 = require("../shared/football/legacy");
 const apisports_1 = require("./apisports");
 const mapping_1 = require("./mapping");
 const on_demand_mapping_1 = require("./on-demand-mapping");
+const late_finals_1 = require("./late-finals");
 const store_1 = require("./store");
 const standings_repair_1 = require("./standings-repair");
 const sync_fixtures_1 = require("./sync-fixtures");
@@ -501,6 +506,65 @@ async function ensurePlayer(id, nowMs) {
         return { doc, ttlMs: freshness_1.FbTtl.player };
     });
 }
+/** Honours, transfers and injuries: 3 calls, once a month. */
+async function ensurePlayerExtras(id, nowMs) {
+    return cached(`${store_1.COL.playerExtras}/${id}`, nowMs, 3, async () => {
+        const [trophies, transfers, sidelined] = await Promise.all([
+            (0, apisports_1.afGet)('/trophies', { player: id }),
+            (0, apisports_1.afGet)('/transfers', { player: id }),
+            (0, apisports_1.afGet)('/sidelined', { player: id }),
+        ]);
+        return {
+            doc: { playerId: String(id), trophies: (0, on_demand_mapping_1.mapTrophies)(trophies), transfers: (0, on_demand_mapping_1.mapTransfers)(transfers), sidelined: (0, on_demand_mapping_1.mapSidelined)(sidelined) },
+            ttlMs: freshness_1.FbTtl.playerExtras,
+        };
+    });
+}
+// ── team season details (player pages' match lists) ─────────────────────────
+/** Finished fixtures fetched per build: 3 calls of 20. More → `pending`, the app asks again. */
+exports.TEAM_DETAILS_CAP = 60;
+/**
+ * Which finished fixtures still need their final detail, newest first, capped.
+ * Pure — exported for tests. `stored` holds ids already known to be final.
+ */
+function planTeamDetails(fixtures, stored, cap = exports.TEAM_DETAILS_CAP) {
+    const finished = fixtures.filter(f => (0, mapping_1.isFinishedShort)(f.statusShort)).sort((a, b) => b.timestamp - a.timestamp);
+    const done = finished.filter(f => stored.has(f.id)).map(f => f.id);
+    const missing = finished.filter(f => !stored.has(f.id)).map(f => f.id);
+    return { done, todo: missing.slice(0, cap), pending: Math.max(0, missing.length - cap) };
+}
+/**
+ * Every finished fixture of a team's season gets its final `fb_match_details`
+ * (lineups, events, each player's line) and its `fb_matches` row, through
+ * /fixtures?ids= (20 per call). Shared by every player of the team: the
+ * second player of a squad costs nothing, and a final detail never expires.
+ */
+async function ensureTeamDetails(teamId, season, nowMs) {
+    return cached(`${store_1.COL.teamDetails}/${teamId}_${season}`, nowMs, 1 + exports.TEAM_DETAILS_CAP / 20, async (prev) => {
+        const cal = await ensureTeamFixtures(teamId, season, nowMs);
+        const rows = cal.fixtures.map(f => ({ id: String(f.id), statusShort: f.statusShort, timestamp: f.timestamp }));
+        const known = new Set(prev?.done ?? []);
+        // Ids not confirmed yet may already be final (the live poller, late finals): one read each.
+        const unknown = rows.filter(r => (0, mapping_1.isFinishedShort)(r.statusShort) && !known.has(r.id));
+        for (let i = 0; i < unknown.length; i += 100) {
+            const snaps = await admin_init_1.db.getAll(...unknown.slice(i, i + 100).map(r => admin_init_1.db.doc(`${store_1.COL.details}/${r.id}`)));
+            snaps.forEach((snap, j) => {
+                if ((0, late_finals_1.detailIsFinal)(snap.exists ? snap.data() : null))
+                    known.add(unknown[i + j].id);
+            });
+        }
+        const plan = planTeamDetails(rows, known);
+        const stored = plan.todo.length ? await (0, late_finals_1.storeFinalDetailIds)(plan.todo, Math.floor(nowMs / 1000)) : [];
+        const nowSec = Math.floor(nowMs / 1000);
+        const last = Math.max(0, ...rows.map(r => r.timestamp));
+        const over = rows.length > 0 && rows.every(r => (0, mapping_1.isFinishedShort)(r.statusShort)) && nowSec - last > 45 * 86_400;
+        return {
+            // A fixture the provider doesn't report as final yet is tried again next time.
+            doc: { teamId: String(teamId), season, done: [...plan.done, ...stored], pending: plan.pending },
+            ttlMs: plan.pending ? freshness_1.FbTtl.teamDetailsPending : over ? freshness_1.FbTtl.finishedSeason : freshness_1.FbTtl.teamDetails,
+        };
+    });
+}
 async function ensureCoach(id, nowMs) {
     return cached(`${store_1.COL.coaches}/${id}`, nowMs, 1, async () => {
         const list = await (0, apisports_1.afGet)('/coachs', { id });
@@ -766,7 +830,7 @@ async function mapLegacyPlayers(idsArg, nowMs) {
 }
 // ── Dispatcher ───────────────────────────────────────────────────────────────
 const KINDS = new Set([
-    'match', 'matchPreview', 'day', 'team', 'teamFixtures', 'teamStats', 'player', 'coach', 'venue',
+    'match', 'matchPreview', 'day', 'team', 'teamFixtures', 'teamStats', 'player', 'playerExtras', 'teamDetails', 'coach', 'venue',
     'league', 'leagueFixtures', 'standings', 'topPlayers', 'search', 'legacyPlayers',
 ]);
 /** Route one request. Always resolves to `{ kind, data }` or throws an HttpsError. */
@@ -791,6 +855,10 @@ async function handleOnDemand(req, nowMs = Date.now()) {
             return { kind, data: await ensureTeamStats(idParam(r.id, 'id'), idParam(r.leagueId, 'leagueId'), season(), nowMs) };
         case 'player':
             return { kind, data: await ensurePlayer(idParam(r.id, 'id'), nowMs) };
+        case 'playerExtras':
+            return { kind, data: await ensurePlayerExtras(idParam(r.id, 'id'), nowMs) };
+        case 'teamDetails':
+            return { kind, data: await ensureTeamDetails(idParam(r.id, 'id'), season(), nowMs) };
         case 'coach':
             return { kind, data: await ensureCoach(idParam(r.id, 'id'), nowMs) };
         case 'venue': {

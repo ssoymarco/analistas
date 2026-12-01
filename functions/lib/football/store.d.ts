@@ -21,6 +21,8 @@ export declare const COL: {
     readonly teamFixtures: "fb_team_fixtures";
     readonly teamStats: "fb_team_stats";
     readonly players: "fb_players";
+    readonly playerExtras: "fb_player_extras";
+    readonly teamDetails: "fb_team_details";
     readonly coaches: "fb_coaches";
     readonly venues: "fb_venues";
     readonly leagues: "fb_leagues";

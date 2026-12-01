@@ -35,5 +35,10 @@ export declare function isLateFinalTransition(prevShort: string | undefined, sho
 export declare function detailIsFinal(d: Pick<FbMatchDetailDoc, 'statusShort'> | undefined | null): boolean;
 /** Fetch + store the final detail of `ids` (no check). Returns how many were stored. */
 export declare function storeFinalDetails(ids: string[], nowSec?: number): Promise<number>;
+/**
+ * Same, returning the ids stored: only fixtures the provider reports as final
+ * are written (a fixture it still has as live or postponed is left alone).
+ */
+export declare function storeFinalDetailIds(ids: string[], nowSec?: number): Promise<string[]>;
 /** Called by fbSyncFixtures with this run's late-final candidates. Never throws. */
 export declare function healLateFinals(candidates: LateFinalCandidate[], nowSec: number): Promise<void>;

@@ -109,6 +109,12 @@ exports.FbTtl = {
     teamFixtures: 6 * HOUR,
     teamStats: 12 * HOUR,
     player: 24 * HOUR,
+    /** Honours, transfers and injuries change rarely: once a month. */
+    playerExtras: 30 * DAY,
+    /** A running season's finished matches: new ones are picked up a few times a day. */
+    teamDetails: 6 * HOUR,
+    /** More finished matches than one build fetches: the app asks again right away. */
+    teamDetailsPending: 60 * 1000,
     coach: 7 * DAY,
     venue: 30 * DAY,
     league: 7 * DAY,

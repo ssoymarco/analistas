@@ -54,6 +54,12 @@ export declare const FbTtl: {
     readonly teamFixtures: number;
     readonly teamStats: number;
     readonly player: number;
+    /** Honours, transfers and injuries change rarely: once a month. */
+    readonly playerExtras: number;
+    /** A running season's finished matches: new ones are picked up a few times a day. */
+    readonly teamDetails: number;
+    /** More finished matches than one build fetches: the app asks again right away. */
+    readonly teamDetailsPending: number;
     readonly coach: number;
     readonly venue: number;
     readonly league: number;

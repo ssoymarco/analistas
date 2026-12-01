@@ -20,7 +20,7 @@
  * function serves the stale doc if there is one, or fails with
  * `resource-exhausted` — live scores and pushes keep working either way.
  */
-import type { FbCached, FbCoachDoc, FbLeagueDoc, FbLeagueFixturesDoc, FbMatchDetailDoc, FbMatchDoc, FbMatchPreviewDoc, FbOnDemandKind, FbPlayerDoc, FbSearchDoc, FbStandingsDoc, FbTeamDoc, FbTeamFixturesDoc, FbTeamStatsDoc, FbTopPlayersDoc } from '../shared/football/model';
+import type { FbCached, FbCoachDoc, FbLeagueDoc, FbLeagueFixturesDoc, FbMatchDetailDoc, FbMatchDoc, FbMatchPreviewDoc, FbOnDemandKind, FbPlayerDoc, FbSearchDoc, FbPlayerExtrasDoc, FbStandingsDoc, FbTeamDetailsDoc, FbTeamDoc, FbTeamFixturesDoc, FbTeamStatsDoc, FbTopPlayersDoc } from '../shared/football/model';
 /**
  * Requests to keep untouched for the scheduled pipeline for the rest of the
  * UTC day: ~3 calls per remaining minute (live polls + enrichment + fixture
@@ -62,6 +62,30 @@ export declare function ensureTeam(id: number, nowMs: number): Promise<FbTeamDoc
 export declare function ensureTeamFixtures(id: number, seasonArg: number | undefined, nowMs: number): Promise<FbTeamFixturesDoc>;
 export declare function ensureTeamStats(id: number, leagueId: number, season: number, nowMs: number): Promise<FbTeamStatsDoc>;
 export declare function ensurePlayer(id: number, nowMs: number): Promise<FbPlayerDoc>;
+/** Honours, transfers and injuries: 3 calls, once a month. */
+export declare function ensurePlayerExtras(id: number, nowMs: number): Promise<FbPlayerExtrasDoc>;
+/** Finished fixtures fetched per build: 3 calls of 20. More → `pending`, the app asks again. */
+export declare const TEAM_DETAILS_CAP = 60;
+/**
+ * Which finished fixtures still need their final detail, newest first, capped.
+ * Pure — exported for tests. `stored` holds ids already known to be final.
+ */
+export declare function planTeamDetails(fixtures: Array<{
+    id: string;
+    statusShort: string;
+    timestamp: number;
+}>, stored: ReadonlySet<string>, cap?: number): {
+    done: string[];
+    todo: string[];
+    pending: number;
+};
+/**
+ * Every finished fixture of a team's season gets its final `fb_match_details`
+ * (lineups, events, each player's line) and its `fb_matches` row, through
+ * /fixtures?ids= (20 per call). Shared by every player of the team: the
+ * second player of a squad costs nothing, and a final detail never expires.
+ */
+export declare function ensureTeamDetails(teamId: number, season: number, nowMs: number): Promise<FbTeamDetailsDoc>;
 export declare function ensureCoach(id: number, nowMs: number): Promise<FbCoachDoc>;
 export declare function ensureLeague(id: number, nowMs: number): Promise<FbLeagueDoc>;
 export declare function ensureLeagueFixtures(id: number, season: number, nowMs: number): Promise<FbLeagueFixturesDoc>;

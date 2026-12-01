@@ -287,6 +287,34 @@ export interface AfPlayerTeamsEntry {
   seasons: number[];
 }
 
+/** /trophies?player= (one row per title or final place; some rows repeat without a season) */
+export interface AfTrophyEntry {
+  league: string;
+  country: string | null;
+  season: string | null;
+  place: string;
+}
+
+/** /transfers?player= */
+export interface AfTransferEntry {
+  player: { id: number; name: string };
+  transfers: Array<{
+    date: string | null;
+    type: string | null;
+    teams: {
+      in: { id: number | null; name: string | null; logo: string | null };
+      out: { id: number | null; name: string | null; logo: string | null };
+    };
+  }>;
+}
+
+/** /sidelined?player= (injuries and illnesses, with dates) */
+export interface AfSidelinedEntry {
+  type: string | null;
+  start: string | null;
+  end: string | null;
+}
+
 /** /injuries?fixture= */
 export interface AfInjuryEntry {
   player: { id: number; name: string; photo: string; type: string | null; reason: string | null };

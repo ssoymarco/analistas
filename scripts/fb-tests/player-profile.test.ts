@@ -2,7 +2,8 @@
 // Ronaldo's real API-Sports responses (1-dic-2026, fixtures/cr7). Pure: no
 // emulator, no network. Numbers checked by hand against the provider.
 import {
-  buildSeasonGroups, buildStints, buildTeamSeasons, officialRows, per90, playerLineFromDetail, seasonWindow, sumTotals,
+  buildSeasonGroups, buildStints, buildTeamSeasons, groupHonours, officialRows, per90, playerLineFromDetail,
+  reconcileSeason, seasonWindow, stintTransfer, sumTotals, transferKind, trophyName, type MatchTally,
 } from '../../src/services/football/playerProfile';
 import type { FbMatchDetailDoc, FbPlayerDoc } from '../../functions/src/shared/football/model';
 
@@ -85,6 +86,47 @@ check('unrated cameo: came on 80\', 10 min, 1 goal, no rating, not a starter', !
 
 const w = seasonWindow(2026, Date.UTC(2026, 11, 1) / 1000);
 check('season window: 1 Jul 2025 → now', w.from === Date.UTC(2025, 6, 1) / 1000 && w.to === Date.UTC(2026, 11, 1) / 1000);
+
+// ── phase 2: honours, transfers, injuries (server mapping + app grouping)
+const trophies = od.mapTrophies(fx('trophies.json'));
+check('trophies: 94 rows → 61 with a season (repeats without season dropped)', fx('trophies.json').length === 94 && trophies.length === 61, `${trophies.length}`);
+const hon = groupHonours(trophies);
+check('37 titles, 24 runner-ups', hon.wins === 37 && hon.runnerUps === 24, `${hon.wins}/${hon.runnerUps}`);
+const top = hon.groups[0];
+check('most won first: Champions League ×5', top.name === 'Champions League' && top.won.length === 5, `${top.name} ×${top.won.length}`);
+check('Super Cup named by country', hon.groups.some(g => g.name === 'Supercopa de España' && g.won.length === 2) && hon.groups.some(g => g.name === 'Supercopa de Italia' && g.won.length === 2));
+check('Intercontinental Cup before 2024 = Club World Cup (×4)', hon.groups.some(g => g.name === 'Mundial de Clubes' && g.won.length === 4)
+  && trophyName({ competition: 'FIFA Intercontinental Cup', country: 'World', season: '2024' }) === 'Copa Intercontinental');
+const transfers = od.mapTransfers(fx('transfers.json'));
+check('transfers: 4 moves, newest first, Al-Nassr missing (provider)', transfers.length === 4 && transfers[0].to === 'Manchester United' && !transfers.some((t: { to: string }) => t.to === 'Al-Nassr'));
+const fee = (teamId: string, from: number) => stintTransfer({ teamId, from }, transfers)?.type ?? null;
+check('fees matched to stints: Real Madrid 2009 € 94M, Juventus 2018 € 100M, Man Utd 2021 € 20M, Al-Nassr none', fee('541', 2009) === '€ 94M' && fee('496', 2018) === '€ 100M' && fee('33', 2021) === '€ 20M' && fee('2939', 2022) === null);
+check('transfer kinds', transferKind('€ 100M') === 'fee' && transferKind('Loan') === 'loan' && transferKind('Free Transfer') === 'free' && transferKind('N/A') === null && transferKind(null) === null);
+const sidelined = od.mapSidelined(fx('sidelined.json'));
+check('17 injuries, newest first', sidelined.length === 17 && sidelined[0].start === '2022-11-07', sidelined[0]?.start);
+
+// ── season totals checked against stored matches
+const t = (leagueId: string, goals: number, extra: Partial<MatchTally> = {}): MatchTally => ({
+  leagueId, league: 'x', leagueLogo: '', teamId: '2939', team: 'Al-Nassr', teamLogo: '', national: false,
+  minutes: 90, started: true, goals, assists: 0, yellow: 0, red: 0, ...extra,
+});
+const scup = g25.comps.find(r => r.leagueId === '826');
+const rec = reconcileSeason(g25, [t('826', 1), t('826', 1), t('826', 0), t('18', 1), t('18', 0), t('18', 0), t('18', 0)]);
+const rs = rec.comps.find(r => r.leagueId === '826');
+check('reconcile: more matches stored than the block → the larger count', !!scup && scup.apps === 2 && rs?.apps === 3 && rs?.goals === 2, `${scup?.apps}→${rs?.apps}, ${scup?.goals}→${rs?.goals}`);
+check('reconcile: totals follow', rec.total.apps === g25.total.apps + 1 + 2 && rec.total.goals === g25.total.goals + 1 + 1, `${rec.total.apps}/${rec.total.goals}`);
+const pro = g25.comps.find(r => r.leagueId === '307');
+check('reconcile: fewer matches stored than the block → block kept', reconcileSeason(g25, [t('307', 1)]).comps.find(r => r.leagueId === '307')?.apps === pro?.apps);
+const extra = reconcileSeason(g25, [t('999', 2, { league: 'Copa X', national: false })]);
+check('reconcile: a competition only the matches know is added', extra.comps.some(r => r.leagueId === '999' && r.apps === 1 && r.goals === 2));
+check('reconcile: no matches → same object', reconcileSeason(g25, []) === g25);
+
+// ── teamDetails plan (server)
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const onDemand = load('functions/lib/football/on-demand.js');
+const fxs = Array.from({ length: 70 }, (_, i) => ({ id: String(1000 + i), statusShort: i < 65 ? 'FT' : 'NS', timestamp: 1000 + i }));
+const plan = onDemand.planTeamDetails(fxs, new Set(['1064', '1063']));
+check('teamDetails plan: newest finished first, stored skipped, capped at 60, rest pending', plan.todo.length === 60 && plan.todo[0] === '1062' && plan.done.join() === '1064,1063' && plan.pending === 3, `${plan.todo[0]} ${plan.done} ${plan.pending}`);
 
 console.log(failures ? `\n${failures} failing` : '\nall ok');
 process.exit(failures ? 1 : 0);

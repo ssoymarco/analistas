@@ -27,6 +27,8 @@ export const COL = {
   teamFixtures: 'fb_team_fixtures',
   teamStats: 'fb_team_stats',
   players: 'fb_players',
+  playerExtras: 'fb_player_extras',
+  teamDetails: 'fb_team_details',
   coaches: 'fb_coaches',
   venues: 'fb_venues',
   leagues: 'fb_leagues',

@@ -281,7 +281,7 @@ tiene (xG, mapas de tiros o de calor, valor de mercado, contrato, pie hábil) se
 | Fase | Qué | Estado |
 | --- | --- | --- |
 | 1 | Temporada en todas las competiciones + selector, Estadísticas total/por 90, partidos desde lo guardado, trayectoria | **Hecha en la rama, sin publicar** (solo app, OTA) |
-| 2 | Lista completa de partidos (`/fixtures?ids`, 20 por llamada → `fb_match_details`), trofeos, traspasos, lesiones (caché mensual) | pendiente |
+| 2 | Lista completa de partidos (`/fixtures?ids`, 20 por llamada → `fb_match_details`), trofeos, traspasos, lesiones (caché mensual) | **Hecha en la rama, sin desplegar** (reglas + `fbOnDemand` + OTA) |
 | 3 | Carrera temporada por temporada (1 llamada por temporada, permanente) + tarea nocturna con tope (populares y ligas principales primero) | pendiente |
 | 4 | Gráfico de rasgos: percentil por 90 frente a los de su posición en su liga (450+ min) | pendiente |
 
@@ -305,9 +305,33 @@ Reglas (decididas sobre la maqueta):
   Si el detalle no trae su bloque de estadísticas (el servidor solo guarda jugadores con calificación), la línea se
   reconstruye con la alineación y los eventos. En producción hoy solo hay detalles desde el 25-nov-2026: la
   lista se llena en la fase 2.
-- **Ojo, el proveedor no cuadra consigo mismo**: en 2025/26 de Cristiano, `/players` dice 33 PJ/26 G y los partidos
-  guardados suman 37/31 (Supercopa y Champions de Asia Two incompletas en `/players`). Fase 2: cuando la lista de
-  partidos esté completa, decidir si los totales salen de los partidos.
+- **El proveedor no cuadra consigo mismo**: en 2025/26 de Cristiano, `/players` dice 33 PJ/26 G y sus partidos
+  suman 37/31 (Supercopa y Champions de Asia Two incompletas en `/players`); en 2026/27, 23/13 contra 26/14 (la
+  Supercopa saudí de agosto y un partido de King's Cup, que solo están en las alineaciones). Regla
+  (`reconcileSeason`): cada competición se queda con el **mayor** de los dos conteos (partidos, titularidades,
+  minutos, goles, asistencias, tarjetas) y se agrega la que solo conocen los partidos; tiros, pases, duelos… siguen
+  del bloque de temporada. La pestaña Carrera usa las mismas cifras para la temporada cargada.
+
+**Fase 2 — backend** (`on-demand.ts`, dos `kind` nuevos, colecciones de lectura pública):
+
+| `kind` | Documento | Llamadas | TTL |
+| --- | --- | --- | --- |
+| `teamDetails` | `fb_team_details/{equipo}_{temporada}`: marcador de que **todos** los partidos terminados del equipo en esa temporada tienen su `fb_match_details` final (alineaciones, eventos, línea de cada jugador) y su fila en `fb_matches` | 1 (calendario, el mismo `fb_team_fixtures`) + 1 por cada 20 partidos que falten; tope 60 por vez (`pending` > 0 → la app vuelve a pedir, máx. 3 rondas) | 6 h en temporada; 30 d si terminó; 1 min con pendientes |
+| `playerExtras` | `fb_player_extras/{jugador}`: palmarés (sin las filas sin temporada), traspasos y lesiones | 3 | 30 d |
+
+`teamDetails` es por equipo, no por jugador: abrir a otro jugador de Al-Nassr cuesta 0. Un detalle final nunca se
+vuelve a pedir; los que ya dejó el poller o los finales tardíos se reconocen con una lectura. Reusa
+`storeFinalDetailIds` de `late-finals.ts`. Escribir filas viejas en `fb_matches` no afecta la lista del día: los
+días fuera de la ventana se siguen pidiendo por su marcador (`fb_meta/day_*`). Primera apertura de Cristiano en el
+emulador: 8 llamadas (3 extras + 2 calendarios + 3 de detalles); la segunda, 0.
+
+**App**: muestra primero lo guardado y relee cuando el backend termina ("Buscando más partidos…"). Los amistosos
+de club se quitan también de la lista de partidos. Palmarés agrupado por competición (no por club: el proveedor no
+dice con qué equipo se ganó cada título). El monto del traspaso se pega a la etapa del club cuando existe.
+
+**Desplegar la fase 2** (lo corre el dueño, en este orden): `firebase deploy --only firestore:rules` (sin las
+reglas la app no puede leer `fb_team_details`/`fb_player_extras` y llamaría a la función en cada apertura) →
+`firebase deploy --only functions:fbOnDemand` → OTA. Las fases 1 y 2 van juntas en la misma OTA.
 
 ## Partidos sin cobertura en vivo del proveedor ("FEED STALL")
 

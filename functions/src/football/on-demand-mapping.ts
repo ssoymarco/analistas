@@ -11,12 +11,13 @@ import type {
   FbAbsence, FbAbsenceType, FbCoachDoc, FbCoachRef, FbFixtureLite, FbFormRow, FbH2HRow,
   FbHomeAwayTotal, FbLeagueDoc, FbMinuteBucket, FbPlayerCareerEntry, FbPlayerDoc,
   FbPlayerSeasonStat, FbPositionShort, FbPrediction, FbSearchPlayer, FbSearchTeam,
-  FbSquadPlayer, FbTeamDoc, FbTeamLeagueRef, FbTeamRef, FbTeamStatsDoc, FbVenue,
+  FbSidelined, FbSquadPlayer, FbTeamDoc, FbTeamLeagueRef, FbTeamRef, FbTeamStatsDoc, FbTransfer, FbTrophy, FbVenue,
 } from '../shared/football/model';
 import type {
   AfCoachEntry, AfFixtureCore, AfHomeAwayTotal, AfInjuryEntry, AfLeagueEntry, AfLeagueFull,
   AfMinuteMap, AfPlayerProfile, AfPlayerProfileEntry, AfPlayerSeasonBlock, AfPlayerSeasonEntry,
-  AfPlayerTeamsEntry, AfPredictionEntry, AfSquadEntry, AfTeamEntry, AfTeamSeasonStats, AfVenue,
+  AfPlayerTeamsEntry, AfPredictionEntry, AfSidelinedEntry, AfSquadEntry, AfTeamEntry, AfTeamSeasonStats,
+  AfTransferEntry, AfTrophyEntry, AfVenue,
 } from './apisports-types';
 import { deriveShortName, isFinishedShort } from './mapping';
 
@@ -465,6 +466,59 @@ export function mapPlayer(
     seasonsLoaded: [...seasonsLoaded].sort((a, b) => b - a),
     career,
   };
+}
+
+// ── Player extras: honours, transfers, injuries ─────────────────────────────
+
+/**
+ * Titles and runner-up places, cleaned: the provider repeats competitions in
+ * rows without a season (Cristiano: 94 rows = 61 with a season + 33 repeats),
+ * and may list the same row twice. Other places (3rd…) are left out.
+ */
+export function mapTrophies(rows: AfTrophyEntry[]): FbTrophy[] {
+  const seen = new Set<string>();
+  const out: FbTrophy[] = [];
+  for (const r of rows) {
+    const season = (r.season ?? '').trim();
+    const competition = (r.league ?? '').trim();
+    if (!season || !competition) continue;
+    const place = /^winner$/i.test(r.place) ? 'winner' : /^2nd/i.test(r.place) ? 'runnerUp' : null;
+    if (!place) continue;
+    const country = (r.country ?? '').trim();
+    const key = `${competition}|${country}|${season}|${place}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ competition, country, season, place });
+  }
+  // Newest first: "2024/2026" and "2025" both sort by their first year.
+  return out.sort((a, b) => Number(b.season.slice(0, 4)) - Number(a.season.slice(0, 4)));
+}
+
+export function mapTransfers(entries: AfTransferEntry[]): FbTransfer[] {
+  const seen = new Set<string>();
+  const out: FbTransfer[] = [];
+  for (const t of entries.flatMap(e => e.transfers ?? [])) {
+    if (!t.date || !t.teams?.in?.name) continue;
+    const key = `${t.date}|${t.teams.in.id}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({
+      date: t.date,
+      type: t.type && t.type !== 'N/A' && t.type !== '-' ? t.type : null,
+      fromId: t.teams.out?.id ? String(t.teams.out.id) : null,
+      from: t.teams.out?.name ?? '',
+      toId: t.teams.in.id ? String(t.teams.in.id) : null,
+      to: t.teams.in.name,
+    });
+  }
+  return out.sort((a, b) => b.date.localeCompare(a.date));
+}
+
+export function mapSidelined(rows: AfSidelinedEntry[]): FbSidelined[] {
+  return rows
+    .filter(r => r.type && r.start)
+    .map(r => ({ type: r.type as string, start: r.start as string, end: r.end || null }))
+    .sort((a, b) => b.start.localeCompare(a.start));
 }
 
 export function mapCoach(c: AfCoachEntry): Cacheless<FbCoachDoc> {

@@ -8,12 +8,14 @@
 import { useState, useEffect, useRef } from 'react';
 import { seasonLabel } from '../services/football/catalog';
 import { displayTeam } from '../services/football/base';
-import { getPlayer, getPlayerSeasonMatches, type PlayerMatch } from '../services/football/teams';
+import {
+  fillTeamSeasonDetails, getPlayer, getPlayerExtras, getPlayerSeasonMatches, type PlayerMatch,
+} from '../services/football/teams';
 import {
   buildSeasonGroups, buildStints, buildTeamSeasons,
   type PlayerSeasonGroup, type PlayerStint, type PlayerTeamSeason,
 } from '../services/football/playerProfile';
-import type { FbPlayerDoc } from '../../functions/src/shared/football/model';
+import type { FbPlayerDoc, FbPlayerExtrasDoc } from '../../functions/src/shared/football/model';
 import { translateNationalTeam } from '../utils/nationalTeams';
 
 export type PlayerPositionKey = 'goalkeeper' | 'defender' | 'midfielder' | 'attacker';
@@ -191,24 +193,49 @@ export function usePlayerDetail(
 }
 
 /**
- * The player's stored matches of one season (newest first). `teamIds` are the
- * teams of that season's competitions; nothing is requested from the provider.
+ * The player's matches of one season (newest first). `teamIds` are the teams
+ * of that season's competitions. What is already stored shows at once; then
+ * the backend completes the teams' seasons (`teamDetails`, shared by every
+ * player of those teams) and the list is read again.
  */
 export function usePlayerMatches(playerId: number, season: number | null, teamIds: string[]) {
   const [matches, setMatches] = useState<PlayerMatch[]>([]);
   const [loading, setLoading] = useState(false);
+  /** True while the backend may still be adding matches. */
+  const [filling, setFilling] = useState(false);
   const key = teamIds.join(',');
 
   useEffect(() => {
     if (!season || !key) { setMatches([]); return; }
     let cancelled = false;
-    setLoading(true);
-    getPlayerSeasonMatches(playerId, key.split(','), season)
+    const ids = key.split(',');
+    const read = () => getPlayerSeasonMatches(playerId, ids, season)
       .then(rows => { if (!cancelled) setMatches(rows); })
-      .catch(err => { if (!cancelled) { console.warn('usePlayerMatches error:', err); setMatches([]); } })
-      .finally(() => { if (!cancelled) setLoading(false); });
+      .catch(err => { if (!cancelled) console.warn('usePlayerMatches error:', err); });
+    setLoading(true);
+    setFilling(true);
+    const first = read().finally(() => { if (!cancelled) setLoading(false); });
+    const fill = Promise.all(ids.map(id => fillTeamSeasonDetails(id, season).catch(() => {})));
+    // The second read waits for the first, so a slow first answer never overwrites it.
+    Promise.all([first, fill])
+      .then(() => (cancelled ? undefined : read()))
+      .finally(() => { if (!cancelled) setFilling(false); });
     return () => { cancelled = true; };
   }, [playerId, season, key]);
 
-  return { matches, loading };
+  return { matches, loading, filling };
+}
+
+/** Honours, transfers and injuries (null until loaded or when unavailable). */
+export function usePlayerExtras(playerId: number) {
+  const [extras, setExtras] = useState<FbPlayerExtrasDoc | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    setExtras(null);
+    getPlayerExtras(playerId)
+      .then(doc => { if (!cancelled) setExtras(doc); })
+      .catch(err => { if (!cancelled) console.warn('usePlayerExtras error:', err); });
+    return () => { cancelled = true; };
+  }, [playerId]);
+  return extras;
 }
