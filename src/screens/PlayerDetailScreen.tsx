@@ -915,11 +915,16 @@ export const PlayerDetailScreen: React.FC<Props> = ({ route }) => {
           )}
         </View>
 
-        {/* ── Tab bar (sticky) ── */}
+        {/* ── Tab bar (sticky) ──
+         * On iOS the sticky-header wrapper takes over the child's style (the
+         * child gets flex:1), so the row lives on an inner View — with the
+         * row on the sticky child itself the four tabs stacked vertically on
+         * the phone (owner's iPhone, 1-dic-2026). */}
         <View
           style={[ps.tabBar, { backgroundColor: c.bg, borderBottomColor: c.border }]}
           onLayout={e => { tabBarY.current = e.nativeEvent.layout.y; }}
         >
+          <View style={ps.tabRow}>
           {TABS.map(tab => {
             const active = activeTab === tab.key;
             return (
@@ -933,6 +938,7 @@ export const PlayerDetailScreen: React.FC<Props> = ({ route }) => {
               </TouchableOpacity>
             );
           })}
+          </View>
         </View>
 
         {/* ── Tab content ── */}
@@ -1062,7 +1068,8 @@ const ps = StyleSheet.create({
   fact: { flex: 1, alignItems: 'center', paddingVertical: 9, paddingHorizontal: 4 },
   factValue: { fontSize: 15, fontWeight: '800' },
   factLabel: { fontSize: 11, fontWeight: '600' },
-  tabBar: { flexDirection: 'row', borderBottomWidth: 1 },
+  tabBar: { borderBottomWidth: 1 },
+  tabRow: { flexDirection: 'row' },
   tab: { alignItems: 'center', paddingTop: 13, paddingBottom: 11, borderBottomWidth: 2.5, borderBottomColor: 'transparent' },
   tabText: { fontSize: 13.5, fontWeight: '600' },
   content: { paddingHorizontal: 16, paddingTop: 12, gap: 12 },
