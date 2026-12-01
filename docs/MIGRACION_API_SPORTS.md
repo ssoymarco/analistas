@@ -272,6 +272,43 @@ Convenciones:
 Lo que API-Sports no tiene quedó oculto: clima, TV, ficha extendida del árbitro, estadísticas de DT,
 alineaciones probables, datos curiosos.
 
+## Ficha de jugador (rediseño por fases, dic-2026)
+
+Maqueta aprobada por el dueño con datos reales de Cristiano (id 874): https://claude.ai/artifact/LGf6bHmtXe2SxkbTTz8y9z
+Pestañas: Resumen · Partidos · Estadísticas · Carrera. Referencia FotMob sin copiarlo; lo que API-Sports no
+tiene (xG, mapas de tiros o de calor, valor de mercado, contrato, pie hábil) se omite.
+
+| Fase | Qué | Estado |
+| --- | --- | --- |
+| 1 | Temporada en todas las competiciones + selector, Estadísticas total/por 90, partidos desde lo guardado, trayectoria | **Hecha en la rama, sin publicar** (solo app, OTA) |
+| 2 | Lista completa de partidos (`/fixtures?ids`, 20 por llamada → `fb_match_details`), trofeos, traspasos, lesiones (caché mensual) | pendiente |
+| 3 | Carrera temporada por temporada (1 llamada por temporada, permanente) + tarea nocturna con tope (populares y ligas principales primero) | pendiente |
+| 4 | Gráfico de rasgos: percentil por 90 frente a los de su posición en su liga (450+ min) | pendiente |
+
+Código: `src/services/football/playerProfile.ts` (puro), `getPlayerSeasonMatches` en `services/football/teams.ts`,
+`hooks/usePlayerDetail.ts`, `screens/PlayerDetailScreen.tsx`. Prueba sin emulador ni red, con las respuestas
+reales guardadas en `scripts/fb-tests/fixtures/cr7`: `cd functions && npm run build && node ../scripts/fb-tests/player-profile.check.js`.
+
+Reglas (decididas sobre la maqueta):
+- **Temporada** = todas las competiciones que el proveedor archiva con ese número. Se etiqueta "2026/27" si alguna
+  abarca dos años: el Mundial de junio queda junto a la liga que empieza en agosto, cada una con su nombre.
+- **Cuentan los partidos oficiales**: fuera los amistosos de club (giras de pretemporada); los amistosos de selección
+  sí cuentan. Las filas sin id de competición ya las descarta el servidor (`mapPlayerStat`): el proveedor repite una
+  "King's Cup" sin id con 16 PJ/14 G en varias temporadas de Cristiano.
+- **Calificación de la temporada** = promedio de las competiciones ponderado por minutos.
+- **Trayectoria** desde `/players/teams` (completa); `/transfers` está incompleto (no tiene el paso a Al-Nassr) y
+  solo servirá para el monto en la fase 2.
+- **Trofeos** (fase 2): de los 94 registros de Cristiano, 33 no traen temporada y repiten competiciones ya listadas →
+  se descartan; quedan 37 títulos y 24 subcampeonatos.
+- **Partidos del jugador**: `fb_matches` de sus equipos de esa temporada (ventana desde el julio anterior: el proveedor
+  archiva algunas rondas de copa en la temporada siguiente) + `fb_match_details` finales. Sin llamadas al proveedor.
+  Si el detalle no trae su bloque de estadísticas (el servidor solo guarda jugadores con calificación), la línea se
+  reconstruye con la alineación y los eventos. En producción hoy solo hay detalles desde el 25-nov-2026: la
+  lista se llena en la fase 2.
+- **Ojo, el proveedor no cuadra consigo mismo**: en 2025/26 de Cristiano, `/players` dice 33 PJ/26 G y los partidos
+  guardados suman 37/31 (Supercopa y Champions de Asia Two incompletas en `/players`). Fase 2: cuando la lista de
+  partidos esté completa, decidir si los totales salen de los partidos.
+
 ## Partidos sin cobertura en vivo del proveedor ("FEED STALL")
 
 Incidente: en los cuartos de final de la Liga MX (Apertura 2026) API-Sports dejó a Pachuca–Chivas y

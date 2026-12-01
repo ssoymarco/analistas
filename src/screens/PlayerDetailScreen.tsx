@@ -1,7 +1,10 @@
 // ── Player Detail Screen ──────────────────────────────────────────────────────
-// Full player profile: collapsible header, 3 tabs (Resumen, Estadísticas, Historial).
-// Dark/Light mode responsive. Uses SportMonks data with mock fallback.
-import React, { useState, useRef, useMemo } from 'react';
+// Player page: header (photo, club, country, follow, key facts) and four tabs —
+// Resumen · Partidos · Estadísticas · Carrera. Design approved by the owner on
+// the CR7 mock-up (1-dic-2026). Everything shown comes from `fb_players/{id}`
+// and the stored match details (see hooks/usePlayerDetail); what the provider
+// doesn't have (xG, shot maps, market value, contract, preferred foot) is left out.
+import React, { useMemo, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -9,55 +12,45 @@ import {
   ScrollView,
   Animated,
   TouchableOpacity,
-  ActivityIndicator,
   Dimensions,
   PanResponder,
+  ActivityIndicator,
 } from 'react-native';
 import { Image } from 'expo-image';
-
-const SCREEN_WIDTH = Dimensions.get('window').width;
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { useNavigation } from '@react-navigation/native';
-import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { NativeStackNavigationProp, NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { useThemeColors } from '../theme/useTheme';
+import type { ColorPalette } from '../theme/colors';
 import { SkeletonPlayerDetail } from '../components/Skeleton';
 import { useDarkMode } from '../contexts/DarkModeContext';
 import { useFavorites } from '../contexts/FavoritesContext';
-import { usePlayerDetail } from '../hooks/usePlayerDetail';
-import type { PlayerDetailData, PlayerSeasonStats } from '../hooks/usePlayerDetail';
+import { usePlayerDetail, usePlayerMatches } from '../hooks/usePlayerDetail';
+import type { PlayerDetailData } from '../hooks/usePlayerDetail';
+import type { PlayerMatch } from '../services/football/teams';
+import {
+  per90, sumTotals, type PlayerCompRow, type PlayerSeasonGroup, type PlayerStint, type PlayerTotals,
+} from '../services/football/playerProfile';
+import { displayTeam } from '../services/football/base';
+import { getLeagueConfig, getLeagueDisplayFlag, getLeagueDisplayName } from '../config/leagues';
 import type { PartidosStackParamList } from '../navigation/AppNavigator';
 import { BackArrow, ShareIcon } from '../components/NavIcons';
 import { isImageUri } from '../utils/imageUri';
+import { roundDisplayName } from '../utils/roundLabel';
+import { translateNationalTeam } from '../utils/nationalTeams';
+
+const SCREEN_WIDTH = Dimensions.get('window').width;
 
 type Props = NativeStackScreenProps<PartidosStackParamList, 'PlayerDetail'>;
-type Tab = 'resumen' | 'estadisticas' | 'historial';
+type Nav = NativeStackNavigationProp<PartidosStackParamList>;
+type Tab = 'resumen' | 'partidos' | 'estadisticas' | 'carrera';
+const TAB_KEYS: Tab[] = ['resumen', 'partidos', 'estadisticas', 'carrera'];
+type T = ReturnType<typeof useTranslation>['t'];
 
+// ── Shared helpers ─────────────────────────────────────────────────────────────
 
-// ── Icon: Chevron right ─────────────────────────────────────────────────────
-function ChevronRight({ color, size = 12 }: { color: string; size?: number }) {
-  return (
-    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-      <View style={{ position: 'absolute', top: 1, right: 2, width: 6, height: 1.5, backgroundColor: color, borderRadius: 1, transform: [{ rotate: '45deg' }] }} />
-      <View style={{ position: 'absolute', bottom: 1, right: 2, width: 6, height: 1.5, backgroundColor: color, borderRadius: 1, transform: [{ rotate: '-45deg' }] }} />
-    </View>
-  );
-}
-
-// ── Position color ──────────────────────────────────────────────────────────
-function positionColor(posId: number): string {
-  switch (posId) {
-    case 24: return '#f59e0b'; // POR — gold
-    case 25: return '#3b82f6'; // DEF — blue
-    case 26: return '#10b981'; // MED — green
-    case 27: return '#ef4444'; // DEL — red
-    default: return '#6b7280';
-  }
-}
-
-// ── Rating color ────────────────────────────────────────────────────────────
 function ratingColor(r: number): string {
   if (r >= 8.0) return '#10b981';
   if (r >= 7.0) return '#3b82f6';
@@ -65,773 +58,735 @@ function ratingColor(r: number): string {
   return '#ef4444';
 }
 
-// ── Stat progress bar ───────────────────────────────────────────────────────
-const StatBar: React.FC<{
-  label: string;
-  value: number;
-  max: number;
-  color: string;
-  suffix?: string;
-}> = ({ label, value, max, color, suffix = '' }) => {
-  const c = useThemeColors();
-  const pct = max > 0 ? Math.min((value / max) * 100, 100) : 0;
+const RESULT_COLOR = { W: '#10b981', L: '#ef4444' } as const;
+
+/** Competition name as the rest of the app shows it (curated, friendlies, trademarks). */
+function compName(leagueId: string, providerName: string): string {
+  return getLeagueDisplayName(leagueId, getLeagueConfig(leagueId)?.name ?? providerName);
+}
+
+function teamName(id: string | number, name: string): string {
+  return translateNationalTeam(displayTeam(String(id), name).name);
+}
+
+function fmtInt(n: number, lang: string): string {
+  try { return n.toLocaleString(lang); } catch { return String(n); }
+}
+
+/** League logo, or the curated emoji for trademark-sensitive competitions. */
+const LeagueMark: React.FC<{ id: string; logo: string; size?: number }> = ({ id, logo, size = 22 }) => {
+  const mark = getLeagueDisplayFlag(id, logo);
+  return isImageUri(mark)
+    ? <Image source={{ uri: mark }} style={{ width: size, height: size }} contentFit="contain" />
+    : <Text style={{ fontSize: size * 0.8, width: size, textAlign: 'center' }}>{mark || '🏆'}</Text>;
+};
+
+const Crest: React.FC<{ uri: string; size?: number }> = ({ uri, size = 24 }) =>
+  isImageUri(uri)
+    ? <Image source={{ uri }} style={{ width: size, height: size }} contentFit="contain" />
+    : <View style={{ width: size, height: size }} />;
+
+const RatingPill: React.FC<{ value: number | null; c: ColorPalette }> = ({ value, c }) => (
+  <View style={[ui.rating, { backgroundColor: value ? ratingColor(value) : c.surface }]}>
+    <Text style={[ui.ratingText, !value && { color: c.textTertiary }]}>{value ? value.toFixed(1) : '–'}</Text>
+  </View>
+);
+
+const Card: React.FC<{ c: ColorPalette; children: React.ReactNode; style?: object }> = ({ c, children, style }) => (
+  <View style={[ui.card, { backgroundColor: c.card, borderColor: c.border }, style]}>{children}</View>
+);
+
+const CardTitle: React.FC<{ c: ColorPalette; title: string; right?: React.ReactNode }> = ({ c, title, right }) => (
+  <View style={ui.cardTitleRow}>
+    <Text style={[ui.cardTitle, { color: c.textPrimary }]}>{title}</Text>
+    {right}
+  </View>
+);
+
+const Chip: React.FC<{ c: ColorPalette; label: string; on?: boolean; onPress: () => void; icon?: React.ReactNode }> = ({ c, label, on, onPress, icon }) => (
+  <TouchableOpacity
+    onPress={onPress}
+    activeOpacity={0.7}
+    style={[ui.chip, { backgroundColor: on ? c.textPrimary : c.card, borderColor: on ? c.textPrimary : c.border }]}
+  >
+    {icon}
+    <Text style={[ui.chipText, { color: on ? c.bg : c.textSecondary }]} numberOfLines={1}>{label}</Text>
+  </TouchableOpacity>
+);
+
+const Segmented: React.FC<{ c: ColorPalette; options: [string, string]; value: 0 | 1; onChange: (v: 0 | 1) => void }> = ({ c, options, value, onChange }) => (
+  <View style={[ui.seg, { backgroundColor: c.surface, borderColor: c.border }]}>
+    {options.map((label, i) => {
+      const on = value === i;
+      return (
+        <TouchableOpacity key={label} style={[ui.segBtn, on && { backgroundColor: c.surfaceElevated }]} onPress={() => onChange(i as 0 | 1)} activeOpacity={0.8}>
+          <Text style={[ui.segText, { color: on ? c.textPrimary : c.textTertiary }]}>{label}</Text>
+        </TouchableOpacity>
+      );
+    })}
+  </View>
+);
+
+/** Season chips + "Earlier ›" (opens Carrera). */
+const SeasonChips: React.FC<{
+  c: ColorPalette; t: T; seasons: PlayerSeasonGroup[]; season: number | null;
+  onSeason: (s: number) => void; onEarlier: () => void;
+}> = ({ c, t, seasons, season, onSeason, onEarlier }) => {
+  if (seasons.length === 0) return null;
   return (
-    <View style={sb.row}>
-      <View style={sb.labelRow}>
-        <Text style={[sb.label, { color: c.textSecondary }]}>{label}</Text>
-        <Text style={[sb.value, { color: c.textPrimary }]}>{value}{suffix}</Text>
-      </View>
-      <View style={[sb.track, { backgroundColor: c.surface }]}>
-        <View style={[sb.fill, { width: `${pct}%`, backgroundColor: color }]} />
-      </View>
-    </View>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={ui.chipsScroll} contentContainerStyle={ui.chips}>
+      {seasons.map(s => <Chip key={s.season} c={c} label={s.label} on={s.season === season} onPress={() => onSeason(s.season)} />)}
+      <Chip c={c} label={`${t('player.earlierSeasons')} ›`} onPress={onEarlier} />
+    </ScrollView>
   );
 };
 
-const sb = StyleSheet.create({
-  row: { gap: 4 },
-  labelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  label: { fontSize: 13, fontWeight: '600' },
-  value: { fontSize: 14, fontWeight: '800' },
-  track: { height: 6, borderRadius: 3, overflow: 'hidden' },
-  fill: { height: '100%', borderRadius: 3 },
-});
+const CompChips: React.FC<{ c: ColorPalette; t: T; group: PlayerSeasonGroup; comp: string; onComp: (id: string) => void }> = ({ c, t, group, comp, onComp }) => {
+  if (group.comps.length < 2) return null;
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={ui.chipsScroll} contentContainerStyle={ui.chips}>
+      <Chip c={c} label={t('player.allShort')} on={comp === 'all'} onPress={() => onComp('all')} />
+      {group.comps.map(r => (
+        <Chip
+          key={`${r.leagueId}-${r.teamId}`}
+          c={c}
+          label={compName(r.leagueId, r.league)}
+          on={comp === r.leagueId}
+          onPress={() => onComp(r.leagueId)}
+          icon={<LeagueMark id={r.leagueId} logo={r.leagueLogo} size={16} />}
+        />
+      ))}
+    </ScrollView>
+  );
+};
+
+// ── Match row ─────────────────────────────────────────────────────────────────
+
+function resultOf(pm: PlayerMatch): 'W' | 'D' | 'L' {
+  const { match, line } = pm;
+  const gf = line.side === 'home' ? match.homeScore : match.awayScore;
+  const ga = line.side === 'home' ? match.awayScore : match.homeScore;
+  if (gf === ga && match.homePenScore != null && match.awayPenScore != null) {
+    const pf = line.side === 'home' ? match.homePenScore : match.awayPenScore;
+    const pa = line.side === 'home' ? match.awayPenScore : match.homePenScore;
+    return pf > pa ? 'W' : 'L';
+  }
+  return gf > ga ? 'W' : gf < ga ? 'L' : 'D';
+}
+
+const MatchRow: React.FC<{ pm: PlayerMatch; c: ColorPalette; t: T; first?: boolean; onPress: () => void }> = ({ pm, c, t, first, onPress }) => {
+  const { match, line } = pm;
+  const opp = line.side === 'home' ? match.awayTeam : match.homeTeam;
+  const res = resultOf(pm);
+  const resColor = res === 'D' ? c.textTertiary : RESULT_COLOR[res];
+  const gf = line.side === 'home' ? match.homeScore : match.awayScore;
+  const ga = line.side === 'home' ? match.awayScore : match.homeScore;
+  const months = t('dates.monthsShort', { returnObjects: true }) as string[];
+  const day = match.date ? `${Number(match.date.slice(8, 10))} ${months[Number(match.date.slice(5, 7)) - 1] ?? ''}` : '';
+  const round = roundDisplayName(match.roundLabel, t);
+  const mins = !line.started
+    ? t('player.subbedOn', { min: line.minutes })
+    : line.minutes < 88 ? t('player.subbedOff', { min: line.minutes }) : '';
+  const sub = [day, round, mins].filter(Boolean).join(' · ');
+  return (
+    <TouchableOpacity style={[ui.row, !first && { borderTopColor: c.border, borderTopWidth: 1 }]} onPress={onPress} activeOpacity={0.7}>
+      <Crest uri={opp.logo} size={26} />
+      <View style={ui.rowMain}>
+        <Text style={[ui.rowTitle, { color: c.textPrimary }]} numberOfLines={1}>
+          {line.side === 'away' ? `${t('player.atPrefix')} ` : ''}{teamName(opp.id, opp.name)}
+        </Text>
+        <View style={ui.rowSubLine}>
+          <LeagueMark id={match.leagueId} logo={match.leagueLogo ?? ''} size={13} />
+          <Text style={[ui.rowSub, { color: c.textTertiary }]} numberOfLines={1}>{sub}</Text>
+        </View>
+      </View>
+      <View style={ui.icons}>
+        {line.goals > 0 && <Text style={[ui.iconText, { color: c.textPrimary }]}>⚽{line.goals > 1 ? `×${line.goals}` : ''}</Text>}
+        {line.assists > 0 && <Text style={[ui.iconText, { color: c.textSecondary }]}>A{line.assists > 1 ? `×${line.assists}` : ''}</Text>}
+        {line.yellow > 0 && <View style={[ui.card8, { backgroundColor: '#facc15' }]} />}
+        {line.red > 0 && <View style={[ui.card8, { backgroundColor: '#ef4444' }]} />}
+      </View>
+      <View style={[ui.result, { backgroundColor: resColor + '22' }]}>
+        <Text style={[ui.resultText, { color: resColor }]}>{gf}-{ga}</Text>
+      </View>
+      <RatingPill value={line.rating} c={c} />
+    </TouchableOpacity>
+  );
+};
 
 // ══════════════════════════════════════════════════════════════════════════════
 // TAB: Resumen
 // ══════════════════════════════════════════════════════════════════════════════
 
-const ResumenTab: React.FC<{ data: PlayerDetailData }> = ({ data }) => {
+const ResumenTab: React.FC<{
+  data: PlayerDetailData; group: PlayerSeasonGroup | null; matches: PlayerMatch[]; matchesLoading: boolean;
+  onComp: (id: string) => void; onTab: (t: Tab) => void; onMatch: (pm: PlayerMatch) => void;
+}> = ({ data, group, matches, matchesLoading, onComp, onTab, onMatch }) => {
   const c = useThemeColors();
-  const { t } = useTranslation();
-  const navigation = useNavigation<NativeStackNavigationProp<PartidosStackParamList>>();
-  const { info, currentStats } = data;
-  const st = currentStats;
+  const { t, i18n } = useTranslation();
+  const tot = group?.total;
+  const rated = matches.filter(m => m.line.rating).slice(0, 10).reverse();
+  const months = t('dates.monthsShort', { returnObjects: true }) as string[];
+  const birth = data.birthDate && /^\d{4}-\d{2}-\d{2}/.test(data.birthDate)
+    ? `${Number(data.birthDate.slice(8, 10))} ${months[Number(data.birthDate.slice(5, 7)) - 1] ?? ''} ${data.birthDate.slice(0, 4)}`
+    : null;
+  const personal = [
+    birth && { label: t('player.birth'), value: birth },
+    data.age && { label: t('player.age'), value: t('player.ageValue', { age: data.age }) },
+    (data.birthPlace || data.birthCountry) && { label: t('player.birthPlace'), value: [data.birthPlace, data.birthCountry].filter(Boolean).join(', ') },
+    data.nationality && { label: t('player.nationality'), value: `${data.nationalityFlag} ${data.nationality}` },
+    data.heightCm && { label: t('player.height'), value: `${(data.heightCm / 100).toFixed(2)} m` },
+    data.weightKg && { label: t('player.weight'), value: `${data.weightKg} kg` },
+  ].filter(Boolean) as { label: string; value: string }[];
 
   return (
-    <View style={rt.outer}>
-      {/* ── Season Rating Card ── */}
-      {st && st.rating > 0 && (
-        <View style={[rt.card, { backgroundColor: c.card, borderColor: c.border }]}>
-          <View style={rt.ratingHeader}>
-            <View style={[rt.ratingBadge, { backgroundColor: ratingColor(st.rating) + '20' }]}>
-              <Text style={[rt.ratingValue, { color: ratingColor(st.rating) }]}>{st.rating.toFixed(1)}</Text>
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={[rt.ratingTitle, { color: c.textPrimary }]}>{t('player.seasonRating')}</Text>
-              <Text style={[rt.ratingSubtitle, { color: c.textTertiary }]}>
-                {t('player.basedOnAppearances', { count: st.appearances })}
-              </Text>
-            </View>
-          </View>
-
-          <View style={rt.barsWrap}>
-            <StatBar label={t('player.goals')} value={st.goals} max={Math.max(st.goals, 30)} color="#3b82f6" />
-            <StatBar label={t('player.assists')} value={st.assists} max={Math.max(st.assists, 20)} color="#f97316" />
-            <StatBar label={t('player.appearances')} value={st.appearances} max={38} color="#3b82f6" />
-            <StatBar label={t('player.minutes')} value={st.minutesPlayed} max={3420} color="#3b82f6" suffix="'" />
-          </View>
-        </View>
-      )}
-
-      {/* ── Personal Information Card ── */}
-      <View style={[rt.card, { backgroundColor: c.card, borderColor: c.border }]}>
-        <Text style={[rt.sectionTitle, { color: c.textPrimary }]}>{t('player.personalInfo')}</Text>
-        <View style={rt.infoGrid}>
-          {[
-            { label: t('player.nationality'), value: `${info.nationalityFlag} ${info.nationality}` },
-            { label: t('player.age'), value: info.age > 0 ? t('player.ageValue', { age: info.age }) : '-' },
-            { label: t('player.height'), value: info.height },
-            { label: t('player.weight'), value: info.weight },
-            { label: t('player.position'), value: info.position },
-            { label: t('player.jersey'), value: data.jerseyNumber > 0 ? t('player.jerseyNumber', { number: data.jerseyNumber }) : '-' },
-          ].map((item, i) => (
-            <View key={i} style={[rt.infoCell, { backgroundColor: c.surface, borderColor: c.border }]}>
-              <Text style={[rt.infoCellLabel, { color: c.textTertiary }]}>{item.label}</Text>
-              <Text style={[rt.infoCellValue, { color: c.textPrimary }]}>{item.value}</Text>
-            </View>
-          ))}
-        </View>
-      </View>
-
-      {/* ── Additional Stats Card (if available) ── */}
-      {st && (st.tackles > 0 || st.passes > 0 || st.dribbles > 0 || st.saves > 0 || st.starts > 0) && (
-        <View style={[rt.card, { backgroundColor: c.card, borderColor: c.border }]}>
-          <Text style={[rt.sectionTitle, { color: c.textPrimary }]}>{t('player.performance')}</Text>
-          <View style={rt.perfGrid}>
+    <>
+      {group && tot ? (
+        <Card c={c}>
+          <CardTitle c={c} title={t('player.season', { season: group.label })} right={<Text style={[ui.small, { color: c.textTertiary }]}>{t('player.allCompetitions')}</Text>} />
+          <View style={ui.bigRow}>
             {[
-              st.starts > 0 && { label: t('player.starts'), value: st.starts },
-              st.shotsTotal > 0 && { label: t('player.shots'), value: st.shotsTotal, sub: t('player.shotsOnTarget', { count: st.shotsOnTarget }) },
-              st.passes > 0 && { label: t('player.passes'), value: st.passes, sub: st.passAccuracy > 0 ? `${st.passAccuracy}% precisión` : t('player.keyPasses', { count: st.keyPasses }) },
-              st.tackles > 0 && { label: t('player.tackles'), value: st.tackles },
-              st.interceptions > 0 && { label: t('player.interceptions'), value: st.interceptions },
-              st.dribbles > 0 && { label: t('player.dribbles'), value: st.dribbles },
-              st.duelsWon > 0 && { label: t('player.duelsWon'), value: st.duelsWon },
-              st.aerialWon > 0 && { label: t('player.aerialDuels'), value: st.aerialWon },
-              st.crosses > 0 && { label: t('player.crosses'), value: st.crosses },
-              st.clearances > 0 && { label: t('player.clearances'), value: st.clearances },
-              st.foulsDrawn > 0 && { label: t('player.foulsDrawn'), value: st.foulsDrawn },
-              // GK-specific
-              st.saves > 0 && { label: t('player.saves'), value: st.saves },
-              st.cleanSheets > 0 && { label: t('player.cleanSheets'), value: st.cleanSheets },
-            ].filter(Boolean).map((item: any, i) => (
-              <View key={i} style={[rt.perfRow, { borderTopColor: c.border }]}>
-                <View>
-                  <Text style={[rt.perfLabel, { color: c.textSecondary }]}>{item.label}</Text>
-                  {item.sub && <Text style={[rt.perfSub, { color: c.textTertiary }]}>{item.sub}</Text>}
-                </View>
-                <Text style={[rt.perfValue, { color: c.textPrimary }]}>{item.value}</Text>
+              { v: String(tot.apps), l: t('player.appearances') },
+              { v: String(tot.goals), l: t('player.goals') },
+              { v: String(tot.assists), l: t('player.assists') },
+              { v: tot.rating ? tot.rating.toFixed(1) : '–', l: t('player.rating'), color: tot.rating ? ratingColor(tot.rating) : undefined },
+            ].map(s => (
+              <View key={s.l} style={ui.bigCell}>
+                <Text style={[ui.bigValue, { color: s.color ?? c.textPrimary }]}>{s.v}</Text>
+                <Text style={[ui.bigLabel, { color: c.textTertiary }]} numberOfLines={1}>{s.l}</Text>
               </View>
             ))}
           </View>
-        </View>
-      )}
-
-      {/* ── Team Link Card ── */}
-      {data.teamId > 0 && (
-        <TouchableOpacity
-          style={[rt.card, rt.teamCard, { backgroundColor: c.card, borderColor: c.border }]}
-          activeOpacity={0.7}
-          onPress={() => {
-            navigation.push('TeamDetail', {
-              teamId: data.teamId,
-              teamName: data.teamName,
-              teamLogo: data.teamLogo,
-            });
-          }}
-        >
-          <View style={rt.teamRow}>
-            {isImageUri(data.teamLogo) ? (
-              <Image source={{ uri: data.teamLogo }} style={rt.teamLogo} contentFit="contain" />
-            ) : (
-              <View style={[rt.teamLogo, { backgroundColor: c.surface, borderRadius: 20, alignItems: 'center', justifyContent: 'center' }]}>
-                <Text style={{ fontSize: 20 }}>⚽</Text>
-              </View>
-            )}
-            <View style={{ flex: 1 }}>
-              <Text style={[rt.teamName, { color: c.textPrimary }]}>{data.teamName}</Text>
-              {data.leagueName ? (
-                <Text style={[rt.teamLeague, { color: c.textTertiary }]}>{data.leagueName}</Text>
-              ) : null}
+          {tot.minutes > 0 && (
+            <Text style={[ui.small, { color: c.textTertiary, textAlign: 'center', marginTop: 8 }]}>
+              {t('player.minutesPlayed', { minutes: fmtInt(tot.minutes, i18n.language) })} · {t('player.startsCount', { count: tot.starts })}
+            </Text>
+          )}
+          {group.club && group.national && (
+            <View style={ui.split}>
+              {[
+                { logo: group.comps.find(r => !r.national)?.teamLogo ?? '', s: group.club },
+                { logo: group.comps.find(r => r.national)?.teamLogo ?? '', s: group.national },
+              ].map((x, i) => (
+                <View key={i} style={[ui.splitCell, { backgroundColor: c.surface }]}>
+                  <Crest uri={x.logo} size={18} />
+                  <Text style={[ui.splitText, { color: c.textSecondary }]}>
+                    <Text style={{ fontWeight: '800', color: c.textPrimary }}>{x.s.apps}</Text> {t('player.matchesShort')} · <Text style={{ fontWeight: '800', color: c.textPrimary }}>{x.s.goals}</Text> {t('player.goalsAbbr')}
+                  </Text>
+                </View>
+              ))}
             </View>
-            <ChevronRight color={c.textTertiary} size={14} />
-          </View>
-        </TouchableOpacity>
+          )}
+        </Card>
+      ) : (
+        <Card c={c}><Text style={[ui.empty, { color: c.textTertiary }]}>{t('player.noStats')}</Text></Card>
       )}
 
-      <View style={{ height: 16 }} />
-    </View>
+      {group && group.comps.length > 0 && (
+        <Card c={c}>
+          <CardTitle
+            c={c}
+            title={t('player.byCompetition')}
+            right={
+              <View style={ui.headCols}>
+                <Text style={[ui.num, ui.headText, { color: c.textTertiary }]}>{t('player.matchesShort')}</Text>
+                <Text style={[ui.num, ui.headText, { color: c.textTertiary }]}>{t('player.goalsAbbr')}</Text>
+                <Text style={[ui.num, ui.headText, { color: c.textTertiary }]}>{t('player.assistsAbbr')}</Text>
+                <Text style={[ui.headText, { color: c.textTertiary, width: 38, textAlign: 'center' }]}>{t('player.ratingShort')}</Text>
+              </View>
+            }
+          />
+          {group.comps.map((r, i) => (
+            <TouchableOpacity
+              key={`${r.leagueId}-${r.teamId}`}
+              style={[ui.row, i > 0 && { borderTopColor: c.border, borderTopWidth: 1 }]}
+              onPress={() => onComp(r.leagueId)}
+              activeOpacity={0.7}
+            >
+              <LeagueMark id={r.leagueId} logo={r.leagueLogo} size={26} />
+              <View style={ui.rowMain}>
+                <Text style={[ui.rowTitle, { color: c.textPrimary }]} numberOfLines={2}>{compName(r.leagueId, r.league)}</Text>
+                <Text style={[ui.rowSub, { color: c.textTertiary }]} numberOfLines={1}>{teamName(r.teamId, r.team)}</Text>
+              </View>
+              <Text style={[ui.num, { color: c.textPrimary }]}>{r.apps}</Text>
+              <Text style={[ui.num, { color: c.textPrimary }]}>{r.goals}</Text>
+              <Text style={[ui.num, { color: c.textPrimary }]}>{r.assists}</Text>
+              <RatingPill value={r.rating ? Math.round(r.rating * 10) / 10 : null} c={c} />
+            </TouchableOpacity>
+          ))}
+        </Card>
+      )}
+
+      {rated.length >= 3 && (
+        <Card c={c}>
+          <CardTitle c={c} title={t('player.matchRatings')} right={<Text style={[ui.small, { color: c.textTertiary }]}>{t('player.lastN', { count: rated.length })}</Text>} />
+          <View style={ui.form}>
+            {rated.map(pm => {
+              const r = pm.line.rating as number;
+              const opp = pm.line.side === 'home' ? pm.match.awayTeam : pm.match.homeTeam;
+              return (
+                <TouchableOpacity key={pm.match.id} style={ui.formCol} onPress={() => onMatch(pm)} activeOpacity={0.7}>
+                  <Text style={[ui.formValue, { color: ratingColor(r) }]}>{r.toFixed(1)}</Text>
+                  <View style={[ui.formBar, { height: Math.max(8, ((r - 4.5) / 5.5) * 64), backgroundColor: ratingColor(r) }]} />
+                  <Crest uri={opp.logo} size={16} />
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        </Card>
+      )}
+
+      <Card c={c}>
+        <CardTitle
+          c={c}
+          title={t('player.recentMatches')}
+          right={matches.length > 5 ? (
+            <TouchableOpacity onPress={() => onTab('partidos')} hitSlop={8}>
+              <Text style={[ui.link, { color: c.accent }]}>{t('player.seeAllMatches', { count: matches.length })}</Text>
+            </TouchableOpacity>
+          ) : undefined}
+        />
+        {matchesLoading && matches.length === 0 ? (
+          <ActivityIndicator color={c.accent} style={{ paddingVertical: 12 }} />
+        ) : matches.length === 0 ? (
+          <Text style={[ui.empty, { color: c.textTertiary }]}>{t('player.noStoredMatches')}</Text>
+        ) : (
+          matches.slice(0, 5).map((pm, i) => <MatchRow key={pm.match.id} pm={pm} c={c} t={t} first={i === 0} onPress={() => onMatch(pm)} />)
+        )}
+      </Card>
+
+      {personal.length > 0 && (
+        <Card c={c}>
+          <CardTitle c={c} title={t('player.personalData')} />
+          <View style={ui.kv}>
+            {personal.map(p => (
+              <View key={p.label} style={[ui.kvCell, { backgroundColor: c.surface }]}>
+                <Text style={[ui.kvLabel, { color: c.textTertiary }]}>{p.label}</Text>
+                <Text style={[ui.kvValue, { color: c.textPrimary }]}>{p.value}</Text>
+              </View>
+            ))}
+          </View>
+        </Card>
+      )}
+    </>
   );
 };
 
-const rt = StyleSheet.create({
-  outer: { paddingHorizontal: 16, gap: 12 },
-  card: { borderRadius: 14, borderWidth: 1, padding: 16, gap: 14 },
-  sectionTitle: { fontSize: 17, fontWeight: '800' },
+// ══════════════════════════════════════════════════════════════════════════════
+// TAB: Partidos
+// ══════════════════════════════════════════════════════════════════════════════
 
-  // Rating
-  ratingHeader: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  ratingBadge: {
-    width: 56, height: 56, borderRadius: 14,
-    alignItems: 'center', justifyContent: 'center',
-  },
-  ratingValue: { fontSize: 22, fontWeight: '900' },
-  ratingTitle: { fontSize: 15, fontWeight: '700' },
-  ratingSubtitle: { fontSize: 12, fontWeight: '500', marginTop: 2 },
-  barsWrap: { gap: 12 },
-
-  // Info grid
-  infoGrid: {
-    flexDirection: 'row', flexWrap: 'wrap', gap: 10,
-  },
-  infoCell: {
-    width: '47%', flexGrow: 1,
-    borderRadius: 12, borderWidth: 1, padding: 14, gap: 4,
-  },
-  infoCellLabel: { fontSize: 11, fontWeight: '600' },
-  infoCellValue: { fontSize: 15, fontWeight: '700' },
-
-  // Performance
-  perfGrid: { gap: 0 },
-  perfRow: {
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-    paddingVertical: 10, borderTopWidth: 1,
-  },
-  perfLabel: { fontSize: 13, fontWeight: '600' },
-  perfSub: { fontSize: 11, fontWeight: '500', marginTop: 1 },
-  perfValue: { fontSize: 15, fontWeight: '800' },
-
-  // Team card
-  teamCard: { padding: 14 },
-  teamRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  teamLogo: { width: 44, height: 44, borderRadius: 22 },
-  teamName: { fontSize: 16, fontWeight: '700' },
-  teamLeague: { fontSize: 12, fontWeight: '500', marginTop: 2 },
-});
+const PartidosTab: React.FC<{ matches: PlayerMatch[]; loading: boolean; comp: string; onMatch: (pm: PlayerMatch) => void }> = ({ matches, loading, comp, onMatch }) => {
+  const c = useThemeColors();
+  const { t } = useTranslation();
+  const list = comp === 'all' ? matches : matches.filter(m => m.match.leagueId === comp);
+  const monthsFull = t('dates.monthsFull', { returnObjects: true }) as string[];
+  const groups: { key: string; items: PlayerMatch[] }[] = [];
+  for (const pm of list) {
+    const key = (pm.match.date ?? '').slice(0, 7);
+    const last = groups[groups.length - 1];
+    if (last && last.key === key) last.items.push(pm); else groups.push({ key, items: [pm] });
+  }
+  if (loading && list.length === 0) return <ActivityIndicator color={c.accent} style={{ paddingVertical: 24 }} />;
+  if (list.length === 0) return <Card c={c}><Text style={[ui.empty, { color: c.textTertiary }]}>{t('player.noStoredMatches')}</Text></Card>;
+  const goals = list.reduce((a, m) => a + m.line.goals, 0);
+  const assists = list.reduce((a, m) => a + m.line.assists, 0);
+  return (
+    <>
+      <Text style={[ui.small, { color: c.textTertiary, paddingHorizontal: 2 }]}>
+        {t('player.matchesSummary', { matches: list.length, goals, assists })}
+      </Text>
+      {groups.map(g => (
+        <View key={g.key} style={{ gap: 6 }}>
+          <Text style={[ui.month, { color: c.textTertiary }]}>{monthsFull[Number(g.key.slice(5, 7)) - 1] ?? ''} {g.key.slice(0, 4)}</Text>
+          <Card c={c} style={{ paddingVertical: 4 }}>
+            {g.items.map((pm, i) => <MatchRow key={pm.match.id} pm={pm} c={c} t={t} first={i === 0} onPress={() => onMatch(pm)} />)}
+          </Card>
+        </View>
+      ))}
+    </>
+  );
+};
 
 // ══════════════════════════════════════════════════════════════════════════════
 // TAB: Estadísticas
 // ══════════════════════════════════════════════════════════════════════════════
 
-const EstadisticasTab: React.FC<{ data: PlayerDetailData }> = ({ data }) => {
+const EstadisticasTab: React.FC<{ group: PlayerSeasonGroup | null; comp: string; isGoalkeeper: boolean; perNinety: boolean; onPer90: (v: boolean) => void }> = ({ group, comp, isGoalkeeper, perNinety, onPer90 }) => {
   const c = useThemeColors();
-  const { t } = useTranslation();
-  const st = data.currentStats;
-
-  if (!st) {
+  const { t, i18n } = useTranslation();
+  if (!group) return <Card c={c}><Text style={[ui.empty, { color: c.textTertiary }]}>{t('player.noStats')}</Text></Card>;
+  const rows: PlayerCompRow[] = comp === 'all' ? group.comps : group.comps.filter(r => r.leagueId === comp);
+  const s: PlayerTotals = sumTotals(rows);
+  const m = s.minutes;
+  const canPer90 = m > 0;
+  const p = perNinety && canPer90;
+  const v = (x: number, digits = 2) => (p ? per90(x, m).toFixed(digits) : fmtInt(x, i18n.language));
+  const pct = (a: number, b: number) => (b > 0 ? `${Math.round((a / b) * 100)}%` : '–');
+  type Item = [string, string, string?] | false;
+  const section = (title: string, items: Item[]) => {
+    const shown = items.filter(Boolean) as [string, string, string?][];
+    if (!shown.length) return null;
     return (
-      <View style={et.outer}>
-        <View style={[et.card, { backgroundColor: c.card, borderColor: c.border }]}>
-          <Text style={[et.empty, { color: c.textTertiary }]}>{t('player.noStats')}</Text>
-        </View>
-      </View>
-    );
-  }
-
-  const seasonLabel = st.seasonName || `${new Date().getFullYear() - 1}/${String(new Date().getFullYear()).slice(2)}`;
-
-  // Main stat cards
-  const mainStats = [
-    { emoji: '⚽', value: st.goals, label: t('player.goals') },
-    { emoji: '🅰️', value: st.assists, label: t('player.assists') },
-    { emoji: '🏟️', value: st.appearances, label: t('player.appearances') },
-    st.starts > 0 && { emoji: '🔰', value: st.starts, label: t('player.starts') },
-    { emoji: '⏱️', value: `${st.minutesPlayed}'`, label: t('player.minutes') },
-    { emoji: '🟨', value: st.yellowCards, label: t('player.yellowCards') },
-    { emoji: '🟥', value: st.redCards, label: t('player.redCards') },
-  ].filter(Boolean) as { emoji: string; value: string | number; label: string }[];
-
-  // Penalties
-  const hasPens = st.penScored > 0 || st.penMissed > 0;
-
-  // Per-90 stats
-  const mins = st.minutesPlayed || 1;
-  const per90 = [
-    { label: t('player.goalsPer90'), value: ((st.goals / mins) * 90).toFixed(2) },
-    { label: t('player.assistsPer90'), value: ((st.assists / mins) * 90).toFixed(2) },
-    { label: t('player.gaPer90'), value: (((st.goals + st.assists) / mins) * 90).toFixed(2) },
-    { label: t('player.minutesPerGoal'), value: st.goals > 0 ? Math.round(mins / st.goals).toString() : '-' },
-  ];
-
-  // Defensive stats
-  const hasDefensive = st.tackles > 0 || st.interceptions > 0 || st.clearances > 0;
-
-  // GK stats
-  const hasGK = st.saves > 0 || st.cleanSheets > 0;
-
-  return (
-    <View style={et.outer}>
-      {/* Season header */}
-      <View style={[et.card, { backgroundColor: c.card, borderColor: c.border }]}>
-        <Text style={[et.seasonTitle, { color: c.textPrimary }]}>{t('player.season', { season: seasonLabel })}</Text>
-        <View style={et.grid}>
-          {mainStats.map((s, i) => (
-            <View key={i} style={[et.statCell, { backgroundColor: c.surface }]}>
-              <Text style={{ fontSize: 18 }}>{s.emoji}</Text>
-              <Text style={[et.statValue, { color: c.textPrimary }]}>{s.value}</Text>
-              <Text style={[et.statLabel, { color: c.textTertiary }]}>{s.label}</Text>
-            </View>
-          ))}
-        </View>
-      </View>
-
-      {/* Per 90 stats */}
-      {st.minutesPlayed > 0 && (
-        <View style={[et.card, { backgroundColor: c.card, borderColor: c.border }]}>
-          <Text style={[et.sectionTitle, { color: c.textPrimary }]}>{t('player.averagesPer90')}</Text>
-          {per90.map((s, i) => (
-            <View key={i} style={[et.avgRow, { borderTopColor: c.border }]}>
-              <Text style={[et.avgLabel, { color: c.textSecondary }]}>{s.label}</Text>
-              <Text style={[et.avgValue, { color: c.textPrimary }]}>{s.value}</Text>
-            </View>
-          ))}
-        </View>
-      )}
-
-      {/* Offensive breakdown */}
-      {(st.shotsTotal > 0 || st.dribbles > 0 || st.offsides > 0) && (
-        <View style={[et.card, { backgroundColor: c.card, borderColor: c.border }]}>
-          <Text style={[et.sectionTitle, { color: c.textPrimary }]}>{t('player.attack')}</Text>
-          {[
-            st.shotsTotal > 0 && { label: t('player.shots'), value: st.shotsTotal },
-            st.shotsOnTarget > 0 && { label: t('player.shotsOnTarget', { count: st.shotsOnTarget }), value: st.shotsOnTarget },
-            st.dribbles > 0 && { label: t('player.dribbles'), value: st.dribbles },
-            st.crosses > 0 && { label: t('player.crosses'), value: st.crosses },
-            st.offsides > 0 && { label: t('player.offsides'), value: st.offsides },
-            hasPens && { label: t('player.penalties'), value: `${st.penScored}/${st.penMissed}` },
-          ].filter(Boolean).map((s: any, i) => (
-            <View key={i} style={[et.avgRow, { borderTopColor: c.border }]}>
-              <Text style={[et.avgLabel, { color: c.textSecondary }]}>{s.label}</Text>
-              <Text style={[et.avgValue, { color: c.textPrimary }]}>{s.value}</Text>
-            </View>
-          ))}
-        </View>
-      )}
-
-      {/* Passing */}
-      {st.passes > 0 && (
-        <View style={[et.card, { backgroundColor: c.card, borderColor: c.border }]}>
-          <Text style={[et.sectionTitle, { color: c.textPrimary }]}>{t('player.passesSection')}</Text>
-          {[
-            { label: t('player.passes'), value: st.passes },
-            st.passAccuracy > 0 && { label: t('player.passAccuracy'), value: `${st.passAccuracy}%` },
-            st.keyPasses > 0 && { label: t('player.keyPasses', { count: st.keyPasses }), value: st.keyPasses },
-          ].filter(Boolean).map((s: any, i) => (
-            <View key={i} style={[et.avgRow, { borderTopColor: c.border }]}>
-              <Text style={[et.avgLabel, { color: c.textSecondary }]}>{s.label}</Text>
-              <Text style={[et.avgValue, { color: c.textPrimary }]}>{s.value}</Text>
-            </View>
-          ))}
-        </View>
-      )}
-
-      {/* Defensive */}
-      {hasDefensive && (
-        <View style={[et.card, { backgroundColor: c.card, borderColor: c.border }]}>
-          <Text style={[et.sectionTitle, { color: c.textPrimary }]}>{t('player.defense')}</Text>
-          {[
-            st.tackles > 0 && { label: t('player.tackles'), value: st.tackles },
-            st.interceptions > 0 && { label: t('player.interceptions'), value: st.interceptions },
-            st.clearances > 0 && { label: t('player.clearances'), value: st.clearances },
-            st.duelsWon > 0 && { label: t('player.duelsWon'), value: st.duelsWon },
-            st.aerialWon > 0 && { label: t('player.aerialDuels'), value: st.aerialWon },
-            st.foulsCommitted > 0 && { label: t('player.foulsCommitted'), value: st.foulsCommitted },
-          ].filter(Boolean).map((s: any, i) => (
-            <View key={i} style={[et.avgRow, { borderTopColor: c.border }]}>
-              <Text style={[et.avgLabel, { color: c.textSecondary }]}>{s.label}</Text>
-              <Text style={[et.avgValue, { color: c.textPrimary }]}>{s.value}</Text>
-            </View>
-          ))}
-        </View>
-      )}
-
-      {/* GK */}
-      {hasGK && (
-        <View style={[et.card, { backgroundColor: c.card, borderColor: c.border }]}>
-          <Text style={[et.sectionTitle, { color: c.textPrimary }]}>{t('player.goalkeeper')}</Text>
-          {[
-            { label: t('player.saves'), value: st.saves },
-            { label: t('player.cleanSheets'), value: st.cleanSheets },
-          ].map((s, i) => (
-            <View key={i} style={[et.avgRow, { borderTopColor: c.border }]}>
-              <Text style={[et.avgLabel, { color: c.textSecondary }]}>{s.label}</Text>
-              <Text style={[et.avgValue, { color: c.textPrimary }]}>{s.value}</Text>
-            </View>
-          ))}
-        </View>
-      )}
-
-      <View style={{ height: 16 }} />
-    </View>
-  );
-};
-
-const et = StyleSheet.create({
-  outer: { paddingHorizontal: 16, gap: 12 },
-  card: { borderRadius: 14, borderWidth: 1, padding: 16, gap: 12 },
-  empty: { fontSize: 14, textAlign: 'center', paddingVertical: 20 },
-  seasonTitle: { fontSize: 17, fontWeight: '800' },
-  sectionTitle: { fontSize: 16, fontWeight: '800' },
-  grid: {
-    flexDirection: 'row', flexWrap: 'wrap', gap: 10,
-  },
-  statCell: {
-    width: '30%', flexGrow: 1,
-    borderRadius: 12, padding: 14,
-    alignItems: 'center', gap: 4,
-  },
-  statValue: { fontSize: 20, fontWeight: '900' },
-  statLabel: { fontSize: 11, fontWeight: '600' },
-  avgRow: {
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-    paddingVertical: 10, borderTopWidth: 1,
-  },
-  avgLabel: { fontSize: 13, fontWeight: '600' },
-  avgValue: { fontSize: 15, fontWeight: '800' },
-});
-
-// ══════════════════════════════════════════════════════════════════════════════
-// TAB: Historial
-// ══════════════════════════════════════════════════════════════════════════════
-
-const HistorialTab: React.FC<{ data: PlayerDetailData }> = ({ data }) => {
-  const c = useThemeColors();
-  const { t } = useTranslation();
-  const { seasonHistory } = data;
-
-  if (seasonHistory.length === 0) {
-    return (
-      <View style={ht.outer}>
-        <View style={[ht.card, { backgroundColor: c.card, borderColor: c.border }]}>
-          <Text style={[ht.empty, { color: c.textTertiary }]}>{t('player.noHistory')}</Text>
-        </View>
-      </View>
-    );
-  }
-
-  return (
-    <View style={ht.outer}>
-      {/* Season history table */}
-      <View style={[ht.card, { backgroundColor: c.card, borderColor: c.border }]}>
-        <Text style={[ht.sectionTitle, { color: c.textPrimary }]}>{t('player.recentSeasons')}</Text>
-
-        {/* Table header */}
-        <View style={[ht.headerRow, { borderBottomColor: c.border }]}>
-          <Text style={[ht.colSeason, ht.headerText, { color: c.textTertiary }]}>{t('player.seasonHeader')}</Text>
-          <Text style={[ht.colNum, ht.headerText, { color: c.textTertiary }]}>PJ</Text>
-          <Text style={[ht.colNum, ht.headerText, { color: c.textTertiary }]}>G</Text>
-          <Text style={[ht.colNum, ht.headerText, { color: c.textTertiary }]}>A</Text>
-        </View>
-
-        {seasonHistory.map((season, i) => (
-          <View key={i} style={[ht.row, { borderBottomColor: c.border }]}>
-            <View style={ht.colSeason}>
-              <Text style={[ht.seasonName, { color: c.accent }]}>{season.seasonName}</Text>
-              {season.teamName ? (
-                <Text style={[ht.teamName, { color: c.textTertiary }]}>{season.teamName}</Text>
-              ) : null}
-            </View>
-            <Text style={[ht.colNum, ht.numVal, { color: c.textPrimary }]}>{season.appearances}</Text>
-            <Text style={[ht.colNum, ht.numVal, { color: c.textPrimary }]}>{season.goals}</Text>
-            <Text style={[ht.colNum, ht.numVal, { color: c.textPrimary }]}>{season.assists}</Text>
+      <Card c={c}>
+        <CardTitle c={c} title={title} />
+        {shown.map(([label, value, note], i) => (
+          <View key={label} style={[ui.stat, i > 0 && { borderTopColor: c.border, borderTopWidth: 1 }]}>
+            <Text style={[ui.statLabel, { color: c.textSecondary }]}>{label}</Text>
+            <Text style={[ui.statValue, { color: c.textPrimary }]}>
+              {value}{note ? <Text style={[ui.statNote, { color: c.textTertiary }]}>  {note}</Text> : null}
+            </Text>
           </View>
         ))}
-      </View>
-
-      {/* Career totals */}
-      {seasonHistory.length > 1 && (() => {
-        const totals = seasonHistory.reduce(
-          (acc, s) => ({
-            apps: acc.apps + s.appearances,
-            goals: acc.goals + s.goals,
-            assists: acc.assists + s.assists,
-            mins: acc.mins + s.minutesPlayed,
-            yellows: acc.yellows + s.yellowCards,
-            reds: acc.reds + s.redCards,
-          }),
-          { apps: 0, goals: 0, assists: 0, mins: 0, yellows: 0, reds: 0 },
-        );
-        return (
-          <View style={[ht.card, { backgroundColor: c.card, borderColor: c.border }]}>
-            <Text style={[ht.sectionTitle, { color: c.textPrimary }]}>{t('player.careerTotals')}</Text>
-            {[
-              { label: t('player.matchesPlayed'), value: totals.apps },
-              { label: t('player.goalsShort'), value: totals.goals },
-              { label: t('player.assists'), value: totals.assists },
-              { label: t('player.minutesPlayedLabel'), value: `${totals.mins.toLocaleString()}'` },
-              { label: t('player.yellowCardsLong'), value: totals.yellows },
-              { label: t('player.redCardsLong'), value: totals.reds },
-            ].map((s, i) => (
-              <View key={i} style={[ht.totalRow, { borderTopColor: c.border }]}>
-                <Text style={[ht.totalLabel, { color: c.textSecondary }]}>{s.label}</Text>
-                <Text style={[ht.totalValue, { color: c.textPrimary }]}>{s.value}</Text>
-              </View>
-            ))}
-          </View>
-        );
-      })()}
-
-      <View style={{ height: 16 }} />
-    </View>
+      </Card>
+    );
+  };
+  return (
+    <>
+      {canPer90 && <Segmented c={c} options={[t('player.total'), t('player.per90')]} value={p ? 1 : 0} onChange={x => onPer90(x === 1)} />}
+      {section(t('player.general'), [
+        [t('player.appearances'), String(s.apps), s.starts ? t('player.startsCount', { count: s.starts }) : undefined],
+        s.minutes > 0 && [t('player.minutes'), `${fmtInt(s.minutes, i18n.language)}'`],
+        !!s.rating && [t('player.rating'), (s.rating as number).toFixed(2)],
+      ])}
+      {isGoalkeeper && section(t('player.goalkeeper'), [
+        [t('player.saves'), v(s.saves)],
+        [t('player.goalsConceded'), v(s.conceded)],
+      ])}
+      {section(t('player.attack'), [
+        [t('player.goals'), v(s.goals)],
+        s.shots > 0 && [t('player.shots'), v(s.shots, 1)],
+        s.shots > 0 && [t('player.shotsOnTargetLabel'), v(s.shotsOn, 1), pct(s.shotsOn, s.shots)],
+        s.shots > 0 && [t('player.shotConversion'), pct(s.goals, s.shots)],
+        (s.penScored + s.penMissed) > 0 && [t('player.penaltiesLabel'), t('player.penaltiesValue', { scored: s.penScored, total: s.penScored + s.penMissed })],
+        s.goals > 0 && s.minutes > 0 && [t('player.minutesPerGoal'), `${Math.round(s.minutes / s.goals)}'`],
+      ])}
+      {section(t('player.creation'), [
+        [t('player.assists'), v(s.assists)],
+        s.keyPasses > 0 && [t('player.keyPassesLabel'), v(s.keyPasses)],
+        s.passes > 0 && [t('player.passes'), v(s.passes, 1)],
+        s.dribbles > 0 && [t('player.dribblesWon'), v(s.dribblesWon), `${t('player.ofAttempts', { count: p ? per90(s.dribbles, m).toFixed(2) : s.dribbles })} · ${pct(s.dribblesWon, s.dribbles)}`],
+      ])}
+      {section(t('player.duelsDefense'), [
+        s.duels > 0 && [t('player.duelsWon'), v(s.duelsWon, 1), pct(s.duelsWon, s.duels)],
+        s.foulsDrawn > 0 && [t('player.foulsDrawn'), v(s.foulsDrawn)],
+        s.foulsCommitted > 0 && [t('player.foulsCommitted'), v(s.foulsCommitted)],
+        s.tackles > 0 && [t('player.tackles'), v(s.tackles)],
+        s.interceptions > 0 && [t('player.interceptions'), v(s.interceptions)],
+        s.blocks > 0 && [t('player.blocks'), v(s.blocks)],
+      ])}
+      {section(t('player.discipline'), [
+        [t('player.yellowCardsLong'), String(s.yellow)],
+        [t('player.redCardsLong'), String(s.red)],
+      ])}
+    </>
   );
 };
 
-const ht = StyleSheet.create({
-  outer: { paddingHorizontal: 16, gap: 12 },
-  card: { borderRadius: 14, borderWidth: 1, padding: 16, gap: 10 },
-  empty: { fontSize: 14, textAlign: 'center', paddingVertical: 20 },
-  sectionTitle: { fontSize: 17, fontWeight: '800' },
-  headerRow: {
-    flexDirection: 'row', alignItems: 'center',
-    paddingBottom: 8, borderBottomWidth: 1,
-  },
-  headerText: { fontSize: 10, fontWeight: '700', letterSpacing: 0.5 },
-  row: {
-    flexDirection: 'row', alignItems: 'center',
-    paddingVertical: 12, borderBottomWidth: 1,
-  },
-  colSeason: { flex: 1 },
-  colNum: { width: 44, textAlign: 'center' },
-  seasonName: { fontSize: 14, fontWeight: '700' },
-  teamName: { fontSize: 11, fontWeight: '500', marginTop: 2 },
-  numVal: { fontSize: 14, fontWeight: '700' },
-  totalRow: {
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-    paddingVertical: 8, borderTopWidth: 1,
-  },
-  totalLabel: { fontSize: 13, fontWeight: '600' },
-  totalValue: { fontSize: 15, fontWeight: '800' },
-});
+// ══════════════════════════════════════════════════════════════════════════════
+// TAB: Carrera
+// ══════════════════════════════════════════════════════════════════════════════
+
+const seasonSpan = (s: number, split: boolean) => (split ? `${s}/${String(s + 1).slice(2)}` : String(s));
+
+const CarreraTab: React.FC<{ data: PlayerDetailData; onTeam: (id: number, name: string, logo: string) => void }> = ({ data, onTeam }) => {
+  const c = useThemeColors();
+  const { t } = useTranslation();
+  const [mode, setMode] = useState<0 | 1>(0);
+  const [open, setOpen] = useState<Record<string, boolean>>({});
+  const hasNational = data.teamSeasons.some(r => r.national);
+  const rows = data.teamSeasons.filter(r => (mode === 1) === r.national);
+  const total = sumTotals(rows.map(r => r.total));
+  const splitFor = (teamId: string) => data.teamSeasons.find(r => r.teamId === teamId)?.label.includes('/') ?? true;
+  const clubs = data.stints.filter(s => !s.national);
+  const national = data.stints.find(s => s.national);
+  const range = (s: PlayerStint) => {
+    const split = splitFor(s.teamId);
+    if (s.current) return `${seasonSpan(s.from, split)} – ${t('player.present')}`;
+    return s.from === s.to ? seasonSpan(s.from, split) : `${seasonSpan(s.from, split)} – ${seasonSpan(s.to, split)}`;
+  };
+
+  return (
+    <>
+      {data.stints.length > 0 && (
+        <Card c={c}>
+          <CardTitle c={c} title={t('player.trajectory')} />
+          {clubs.map((s, i) => (
+            <TouchableOpacity key={`${s.teamId}-${s.from}`} style={ui.tlRow} onPress={() => onTeam(Number(s.teamId), s.team, s.teamLogo)} activeOpacity={0.7}>
+              <View style={ui.tlRail}>
+                <View style={[ui.tlLine, { backgroundColor: c.border, top: i === 0 ? '50%' : 0, bottom: i === clubs.length - 1 ? '50%' : 0 }]} />
+                <View style={[ui.tlLogo, { backgroundColor: c.card }]}><Crest uri={s.teamLogo} size={26} /></View>
+              </View>
+              <View style={ui.rowMain}>
+                <Text style={[ui.rowTitle, { color: c.textPrimary }]} numberOfLines={1}>{teamName(s.teamId, s.team)}</Text>
+                <Text style={[ui.rowSub, { color: c.textTertiary }]}>{range(s)}</Text>
+              </View>
+            </TouchableOpacity>
+          ))}
+          {national && (
+            <TouchableOpacity style={[ui.row, clubs.length > 0 && { borderTopColor: c.border, borderTopWidth: 1, marginTop: 4 }]} onPress={() => onTeam(Number(national.teamId), national.team, national.teamLogo)} activeOpacity={0.7}>
+              <Crest uri={national.teamLogo} size={26} />
+              <View style={ui.rowMain}>
+                <Text style={[ui.rowTitle, { color: c.textPrimary }]}>{teamName(national.teamId, national.team)}</Text>
+                <Text style={[ui.rowSub, { color: c.textTertiary }]}>{t('player.nationalSince', { year: national.from })}</Text>
+              </View>
+            </TouchableOpacity>
+          )}
+        </Card>
+      )}
+
+      {data.teamSeasons.length > 0 && (
+        <Card c={c}>
+          <CardTitle c={c} title={t('player.seasonBySeason')} />
+          {hasNational && <Segmented c={c} options={[t('player.clubs'), t('player.nationalTeam')]} value={mode} onChange={setMode} />}
+          <View style={[ui.row, { paddingVertical: 4, marginTop: hasNational ? 6 : 0 }]}>
+            <Text style={[ui.headText, ui.rowMain, { color: c.textTertiary }]}>{t('player.seasonHeader')}</Text>
+            <Text style={[ui.num, ui.headText, { color: c.textTertiary }]}>{t('player.matchesShort')}</Text>
+            <Text style={[ui.num, ui.headText, { color: c.textTertiary }]}>{t('player.goalsAbbr')}</Text>
+            <Text style={[ui.num, ui.headText, { color: c.textTertiary }]}>{t('player.assistsAbbr')}</Text>
+            <View style={{ width: 14 }} />
+          </View>
+          {rows.map(r => {
+            const key = `${r.season}-${r.teamId}`;
+            const isOpen = !!open[key];
+            return (
+              <View key={key}>
+                <TouchableOpacity style={[ui.row, { borderTopColor: c.border, borderTopWidth: 1 }]} onPress={() => setOpen(o => ({ ...o, [key]: !o[key] }))} activeOpacity={0.7}>
+                  <Crest uri={r.teamLogo} size={20} />
+                  <View style={ui.rowMain}>
+                    <Text style={[ui.rowTitle, { color: c.textPrimary }]}>{r.label}</Text>
+                    <Text style={[ui.rowSub, { color: c.textTertiary }]} numberOfLines={1}>{teamName(r.teamId, r.team)}</Text>
+                  </View>
+                  <Text style={[ui.num, { color: c.textPrimary }]}>{r.total.apps}</Text>
+                  <Text style={[ui.num, { color: c.textPrimary }]}>{r.total.goals}</Text>
+                  <Text style={[ui.num, { color: c.textPrimary }]}>{r.total.assists}</Text>
+                  <Text style={[ui.chev, { color: c.textTertiary }]}>{isOpen ? '−' : '+'}</Text>
+                </TouchableOpacity>
+                {isOpen && r.comps.map(x => (
+                  <View key={x.leagueId} style={[ui.row, ui.subRow]}>
+                    <LeagueMark id={x.leagueId} logo={x.leagueLogo} size={16} />
+                    <Text style={[ui.rowMain, ui.subRowText, { color: c.textSecondary }]} numberOfLines={1}>{compName(x.leagueId, x.league)}</Text>
+                    <Text style={[ui.num, ui.subRowNum, { color: c.textSecondary }]}>{x.apps}</Text>
+                    <Text style={[ui.num, ui.subRowNum, { color: c.textSecondary }]}>{x.goals}</Text>
+                    <Text style={[ui.num, ui.subRowNum, { color: c.textSecondary }]}>{x.assists}</Text>
+                    <View style={{ width: 14 }} />
+                  </View>
+                ))}
+              </View>
+            );
+          })}
+          {rows.length > 1 && (
+            <View style={[ui.row, { borderTopColor: c.border, borderTopWidth: 1 }]}>
+              <View style={ui.rowMain}>
+                <Text style={[ui.rowTitle, { color: c.textPrimary }]}>{t('player.total')}</Text>
+                {mode === 0 && <Text style={[ui.rowSub, { color: c.textTertiary }]}>{t('player.officialTotalNote')}</Text>}
+              </View>
+              <Text style={[ui.num, ui.totalNum, { color: c.textPrimary }]}>{total.apps}</Text>
+              <Text style={[ui.num, ui.totalNum, { color: c.textPrimary }]}>{total.goals}</Text>
+              <Text style={[ui.num, ui.totalNum, { color: c.textPrimary }]}>{total.assists}</Text>
+              <View style={{ width: 14 }} />
+            </View>
+          )}
+        </Card>
+      )}
+
+      {data.stints.length === 0 && data.teamSeasons.length === 0 && (
+        <Card c={c}><Text style={[ui.empty, { color: c.textTertiary }]}>{t('player.noHistory')}</Text></Card>
+      )}
+    </>
+  );
+};
 
 // ══════════════════════════════════════════════════════════════════════════════
 // MAIN SCREEN
 // ══════════════════════════════════════════════════════════════════════════════
 
 export const PlayerDetailScreen: React.FC<Props> = ({ route }) => {
-  const { playerId, playerName, playerImage, teamName, teamLogo, jerseyNumber } = route.params;
+  const { playerId, playerName, playerImage, teamName: paramTeam, teamLogo, jerseyNumber } = route.params;
   const c = useThemeColors();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { isDark } = useDarkMode();
-  const navigation = useNavigation<NativeStackNavigationProp<PartidosStackParamList>>();
+  const navigation = useNavigation<Nav>();
   const { isFollowingPlayer, toggleFollowPlayer } = useFavorites();
-
-  const { data, loading } = usePlayerDetail(playerId, playerName, playerImage, teamName, teamLogo, jerseyNumber);
-
+  const { data, loading } = usePlayerDetail(playerId, playerName, playerImage, paramTeam, teamLogo, jerseyNumber);
   const isFollowing = isFollowingPlayer(String(playerId));
 
-  // ── Tabs ──
-  const TABS: { key: Tab; label: string }[] = [
-    { key: 'resumen', label: t('player.summaryTab') },
-    { key: 'estadisticas', label: t('player.statsTab') },
-    { key: 'historial', label: t('player.historyTab') },
-  ];
   const [activeTab, setActiveTab] = useState<Tab>('resumen');
+  const [pickedSeason, setPickedSeason] = useState<number | null>(null);
+  const [comp, setComp] = useState('all');
+  const [perNinety, setPerNinety] = useState(false);
 
-  // ── Swipe entre tabs (Resumen ↔ Estadísticas ↔ Historial) ──
-  // Mismo patrón que MatchDetail/LeagueDetail: solo gestos netamente
-  // horizontales; el scroll vertical pasa intacto al ScrollView.
+  const seasons = data?.seasons ?? [];
+  const group = seasons.find(s => s.season === pickedSeason) ?? seasons[0] ?? null;
+  const season = group?.season ?? null;
+  const teamIds = useMemo(() => [...new Set((group?.comps ?? []).map(r => r.teamId))].sort(), [group]);
+  const { matches, loading: matchesLoading } = usePlayerMatches(playerId, season, teamIds);
+  // A competition picked in another season may not exist in this one.
+  const compInSeason = comp === 'all' || !!group?.comps.some(r => r.leagueId === comp) ? comp : 'all';
+
+  const scrollRef = useRef<ScrollView>(null);
+  const tabBarY = useRef(0);
+  const scrollYValue = useRef(0);
+  const goTab = (tab: Tab) => {
+    setActiveTab(tab);
+    // Keep the tab bar in place when switching from far down the page.
+    if (scrollYValue.current > tabBarY.current) scrollRef.current?.scrollTo({ y: tabBarY.current, animated: false });
+  };
+  const openComp = (id: string) => { setComp(id); goTab('estadisticas'); };
+  const openMatch = (pm: PlayerMatch) => navigation.push('MatchDetail', { match: pm.match });
+  const openTeam = (id: number, name: string, logo: string) => { if (id > 0) navigation.push('TeamDetail', { teamId: id, teamName: name, teamLogo: logo }); };
+
+  // ── Swipe between tabs ──
+  // Same pattern as MatchDetail/LeagueDetail: only clearly horizontal gestures;
+  // vertical scrolling passes through to the ScrollView.
   const activeTabRef = useRef(activeTab);
   activeTabRef.current = activeTab;
   const tabSwipe = useRef(
     PanResponder.create({
-      onMoveShouldSetPanResponder: (_, g) =>
-        Math.abs(g.dx) > 24 && Math.abs(g.dx) > Math.abs(g.dy) * 1.6,
+      onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 24 && Math.abs(g.dx) > Math.abs(g.dy) * 1.6,
       onPanResponderRelease: (_, g) => {
         const dir = g.dx <= -55 ? 1 : g.dx >= 55 ? -1 : 0;
         if (!dir) return;
-        const keys: Tab[] = ['resumen', 'estadisticas', 'historial'];
-        const next = keys.indexOf(activeTabRef.current) + dir;
-        if (next >= 0 && next < keys.length) setActiveTab(keys[next]);
+        const next = TAB_KEYS.indexOf(activeTabRef.current) + dir;
+        if (next >= 0 && next < TAB_KEYS.length) setActiveTab(TAB_KEYS[next]);
       },
     }),
   ).current;
 
-  // ── Scroll animation ──
+  // ── Scroll animation (compact name in the top bar) ──
   const scrollY = useRef(new Animated.Value(0)).current;
-  const compactOpacity = scrollY.interpolate({
-    inputRange: [80, 140],
-    outputRange: [0, 1],
-    extrapolate: 'clamp',
-  });
+  const compactOpacity = scrollY.interpolate({ inputRange: [80, 140], outputRange: [0, 1], extrapolate: 'clamp' });
 
-  // ── Header theme colors ──
-  const headerBg   = c.bg;
-  const hText      = isDark ? '#fff' : '#111827';
-  const hTextSoft  = isDark ? 'rgba(255,255,255,0.6)' : 'rgba(17,24,39,0.5)';
-  const hBtnBg     = isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.07)';
-  const hLogoBg    = isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)';
-  const hBorderCol = isDark ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.2)';
+  const hText = isDark ? '#fff' : '#111827';
+  const hBtnBg = isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.07)';
 
-  // ── Display values ──
-  const displayName  = data?.info.displayName || data?.info.name || playerName;
-  const displayImage = data?.info.image || playerImage || '';
-  const displayFlag  = data?.info.nationalityFlag || '🏳️';
-  const displayPos   = data?.info.position || '';
-  const displayTeam  = data?.teamName || teamName || '';
-  const displayTeamLogo = data?.teamLogo || teamLogo || '';
-  const displayNumber = data?.jerseyNumber || jerseyNumber || 0;
-  const posColor     = positionColor(data?.info.positionId || 0);
+  const name = data?.name || playerName;
+  const photo = data?.photo || playerImage || '';
+  const club = data?.club ?? (paramTeam ? { id: 0, name: paramTeam, logo: teamLogo ?? '' } : null);
+  const number = data?.number ?? (jerseyNumber || null);
+  const facts = [
+    data?.age && { v: String(data.age), l: t('player.yearsLabel') },
+    data?.heightCm && { v: `${data.heightCm} cm`, l: t('player.heightLabel') },
+    number && { v: String(number), l: t('player.numberLabel') },
+    data?.position && { v: t(`player.posShort.${data.position}`), l: t('player.positionLabel') },
+  ].filter(Boolean) as { v: string; l: string }[];
 
-  // Quick stats for hero strip
-  const st = data?.currentStats;
-  const heroStats = useMemo(() => {
-    if (!st) return [];
-    const items: { value: string; label: string; color?: string }[] = [];
-    items.push({ value: String(st.goals), label: t('player.goalsShort') });
-    items.push({ value: String(st.assists), label: t('player.assistsShort') });
-    items.push({ value: String(st.appearances), label: t('player.matchesShort') });
-    if (st.rating > 0) items.push({ value: st.rating.toFixed(1), label: t('player.ratingLabel'), color: ratingColor(st.rating) });
-    return items;
-  }, [st, t]);
+  const TABS: { key: Tab; label: string }[] = [
+    { key: 'resumen', label: t('player.summaryTab') },
+    { key: 'partidos', label: t('player.matchesTab') },
+    { key: 'estadisticas', label: t('player.statsTab') },
+    { key: 'carrera', label: t('player.careerTab') },
+  ];
+  const showSeasonChips = activeTab !== 'carrera';
+  const pickSeason = (s: number) => { setPickedSeason(s); setComp('all'); };
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
 
-      {/* ── Sticky compact header ── */}
-      <View style={[ps.stickyHeader, { backgroundColor: headerBg }]}>
-        <View style={ps.topBar}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={[ps.navBtn, { backgroundColor: hBtnBg }]} activeOpacity={0.7}>
-            <BackArrow color={hText} />
-          </TouchableOpacity>
-          <Animated.View style={[ps.compactCenter, { opacity: compactOpacity }]}>
-            {displayFlag ? <Text style={{ fontSize: 18 }}>{displayFlag}</Text> : null}
-            <Text style={[ps.compactName, { color: hText }]} numberOfLines={1}>{displayName}</Text>
-          </Animated.View>
-          <TouchableOpacity style={[ps.navBtn, { backgroundColor: hBtnBg }]} activeOpacity={0.7}>
-            <ShareIcon color={hText} size={16} />
-          </TouchableOpacity>
-        </View>
+      {/* ── Top bar ── */}
+      <View style={[ps.topBar, { backgroundColor: c.bg }]}>
+        <TouchableOpacity onPress={() => navigation.goBack()} style={[ps.navBtn, { backgroundColor: hBtnBg }]} activeOpacity={0.7}>
+          <BackArrow color={hText} />
+        </TouchableOpacity>
+        <Animated.View style={[ps.compactCenter, { opacity: compactOpacity }]}>
+          {isImageUri(photo) && <Image source={{ uri: photo }} style={ps.compactPhoto} contentFit="cover" />}
+          <Text style={[ps.compactName, { color: hText }]} numberOfLines={1}>{name}</Text>
+        </Animated.View>
+        <TouchableOpacity style={[ps.navBtn, { backgroundColor: hBtnBg }]} activeOpacity={0.7}>
+          <ShareIcon color={hText} size={16} />
+        </TouchableOpacity>
       </View>
 
       <ScrollView
+        ref={scrollRef}
         style={{ flex: 1 }}
         contentContainerStyle={{ paddingBottom: 40 }}
         showsVerticalScrollIndicator={false}
         stickyHeaderIndices={[1]}
-        onScroll={Animated.event(
-          [{ nativeEvent: { contentOffset: { y: scrollY } } }],
-          { useNativeDriver: false },
-        )}
+        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
+          useNativeDriver: false,
+          listener: (e: { nativeEvent: { contentOffset: { y: number } } }) => { scrollYValue.current = e.nativeEvent.contentOffset.y; },
+        })}
         scrollEventThrottle={16}
       >
-        {/* ── Hero Header (scrolls with content) ── */}
-        <View style={[ps.hero, { backgroundColor: headerBg }]}>
-
-          <View style={ps.expanded}>
-            {/* Player avatar */}
-            <View style={[ps.avatarWrap, { backgroundColor: hLogoBg }]}>
-              {isImageUri(displayImage) ? (
-                <Image source={{ uri: displayImage }} style={ps.avatar} contentFit="cover" />
-              ) : (
-                <Text style={{ fontSize: 40 }}>{displayFlag}</Text>
-              )}
-              {/* Jersey number badge */}
-              {displayNumber > 0 && (
-                <View style={[ps.numberBadge, { backgroundColor: isDark ? 'rgba(0,0,0,0.7)' : 'rgba(0,0,0,0.6)' }]}>
-                  <Text style={ps.numberText}>#{displayNumber}</Text>
+        {/* ── Hero ── */}
+        <View style={ps.hero}>
+          <View style={ps.heroRow}>
+            <View style={[ps.photoWrap, { backgroundColor: c.card, borderColor: c.border }]}>
+              {isImageUri(photo) ? <Image source={{ uri: photo }} style={ps.photo} contentFit="cover" /> : <Text style={{ fontSize: 36 }}>{data?.nationalityFlag ?? '👤'}</Text>}
+            </View>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={[ps.name, { color: c.textPrimary }]} numberOfLines={2}>{name}</Text>
+              <View style={ps.affRow}>
+                {club ? (
+                  <TouchableOpacity style={ps.aff} disabled={!club.id} onPress={() => openTeam(club.id, club.name, club.logo)} activeOpacity={0.7}>
+                    <Crest uri={club.logo} size={18} />
+                    <Text style={[ps.affText, { color: club.id ? c.accent : c.textSecondary }]} numberOfLines={1}>{club.name}</Text>
+                  </TouchableOpacity>
+                ) : null}
+                {data?.nationality ? (
+                  <TouchableOpacity
+                    style={ps.aff}
+                    disabled={!data.nationalTeam}
+                    onPress={() => data.nationalTeam && openTeam(data.nationalTeam.id, data.nationalTeam.name, data.nationalTeam.logo)}
+                    activeOpacity={0.7}
+                  >
+                    <Text style={{ fontSize: 14 }}>{data.nationalityFlag}</Text>
+                    <Text style={[ps.affText, { color: data.nationalTeam ? c.accent : c.textSecondary }]} numberOfLines={1}>{data.nationality}</Text>
+                  </TouchableOpacity>
+                ) : null}
+              </View>
+              {data?.injured && (
+                <View style={[ps.injured, { backgroundColor: c.liveDim }]}>
+                  <Text style={[ps.injuredText, { color: c.live }]}>{t('player.injured')}</Text>
                 </View>
               )}
             </View>
-
-            {/* Player name */}
-            <Text style={[ps.playerName, { color: hText }]}>{displayName}</Text>
-
-            {/* Club + Country, side-by-side on a single horizontal line */}
-            {(displayTeam || (data?.info.nationality && data.info.nationality !== 'Desconocido')) ? (
-              <View style={ps.affiliationRow}>
-                {/* Club (the team they play for week-to-week) */}
-                {displayTeam ? (
-                  <TouchableOpacity
-                    style={ps.teamLink}
-                    activeOpacity={0.7}
-                    disabled={!(data?.teamId && data.teamId > 0)}
-                    onPress={() => {
-                      if (data?.teamId && data.teamId > 0) {
-                        navigation.push('TeamDetail', {
-                          teamId: data.teamId,
-                          teamName: displayTeam,
-                          teamLogo: displayTeamLogo,
-                        });
-                      }
-                    }}
-                  >
-                    {isImageUri(displayTeamLogo) ? (
-                      <Image source={{ uri: displayTeamLogo }} style={ps.teamDot} contentFit="contain" />
-                    ) : (
-                      <View style={[ps.teamDot, { backgroundColor: c.accent }]} />
-                    )}
-                    <Text style={[ps.teamLinkText, { color: c.accent }]} numberOfLines={1}>
-                      {displayTeam}
-                    </Text>
-                  </TouchableOpacity>
-                ) : null}
-
-                {/* Separator dot — only shown when both pieces are present */}
-                {displayTeam && data?.info.nationality && data.info.nationality !== 'Desconocido' ? (
-                  <Text style={[ps.affiliationSep, { color: hTextSoft }]}>·</Text>
-                ) : null}
-
-                {/* Nationality (always shown when known — independent of being
-                 *  called up). Clickable when SportMonks has a record of the
-                 *  player on the national team; otherwise plain text. */}
-                {data?.info.nationality && data.info.nationality !== 'Desconocido' ? (
-                  <TouchableOpacity
-                    style={ps.teamLink}
-                    activeOpacity={data.nationalTeamId ? 0.7 : 1}
-                    disabled={!data.nationalTeamId}
-                    onPress={() => {
-                      if (data.nationalTeamId) {
-                        navigation.push('TeamDetail', {
-                          teamId: data.nationalTeamId,
-                          teamName: data.nationalTeamName || data.info.nationality,
-                          teamLogo: data.nationalTeamLogo || '',
-                        });
-                      }
-                    }}
-                  >
-                    <Text style={{ fontSize: 14 }}>{data.info.nationalityFlag}</Text>
-                    <Text style={[
-                      ps.teamLinkText,
-                      { color: data.nationalTeamId ? c.accent : hTextSoft },
-                    ]} numberOfLines={1}>
-                      {data.info.nationality}
-                    </Text>
-                  </TouchableOpacity>
-                ) : null}
-              </View>
-            ) : null}
-
-            {/* Position + League */}
-            {displayPos ? (
-              <Text style={[ps.posLeague, { color: hTextSoft }]}>
-                {displayPos}{data?.leagueName ? ` · ${data.leagueName}` : ''}
-              </Text>
-            ) : null}
-
-            {/* Follow button */}
-            <TouchableOpacity
-              style={[
-                ps.followBtn,
-                { borderColor: hBorderCol },
-                isFollowing && { backgroundColor: c.accent, borderColor: c.accent },
-              ]}
-              onPress={() => toggleFollowPlayer(String(playerId))}
-              activeOpacity={0.8}
-            >
-              <Text style={[
-                ps.followText,
-                { color: hText },
-                isFollowing && { color: '#fff' },
-              ]}>
-                {isFollowing ? t('player.following') : t('player.follow')}
-              </Text>
-            </TouchableOpacity>
-
-            {/* Stats strip */}
-            {heroStats.length > 0 && (
-              <View style={ps.statsStrip}>
-                {heroStats.map((s, i) => (
-                  <View key={i} style={ps.statItem}>
-                    <Text style={[ps.statValue, { color: s.color || hText }]}>{s.value}</Text>
-                    <Text style={[ps.statLabel, { color: hTextSoft }]}>{s.label}</Text>
-                  </View>
-                ))}
-              </View>
-            )}
           </View>
+
+          <TouchableOpacity
+            style={[ps.follow, { borderColor: c.border }, isFollowing && { backgroundColor: c.accent, borderColor: c.accent }]}
+            onPress={() => toggleFollowPlayer(String(playerId))}
+            activeOpacity={0.8}
+          >
+            <Text style={[ps.followText, { color: isFollowing ? '#fff' : c.textPrimary }]}>{isFollowing ? t('player.following') : t('player.follow')}</Text>
+          </TouchableOpacity>
+
+          {facts.length > 0 && (
+            <View style={[ps.facts, { backgroundColor: c.card, borderColor: c.border }]}>
+              {facts.map((f, i) => (
+                <View key={f.l} style={[ps.fact, i > 0 && { borderLeftColor: c.border, borderLeftWidth: 1 }]}>
+                  <Text style={[ps.factValue, { color: c.textPrimary }]} numberOfLines={1}>{f.v}</Text>
+                  <Text style={[ps.factLabel, { color: c.textTertiary }]} numberOfLines={1}>{f.l}</Text>
+                </View>
+              ))}
+            </View>
+          )}
         </View>
 
-        {/* ── Tab bar (sticky on scroll) ── */}
-        <View style={[ps.tabBar, { backgroundColor: c.bg, borderBottomColor: c.border }]}>
-          <ScrollView
-            horizontal
-            scrollEnabled={false}
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ flexDirection: 'row', width: SCREEN_WIDTH }}
-          >
-            {TABS.map(tab => {
-              const active = activeTab === tab.key;
-              return (
-                <TouchableOpacity
-                  key={tab.key}
-                  onPress={() => setActiveTab(tab.key)}
-                  style={[ps.tab, { width: SCREEN_WIDTH / TABS.length }, active && { borderBottomColor: c.accent }]}
-                  activeOpacity={0.7}
-                >
-                  <Text style={[
-                    ps.tabText,
-                    { color: active ? c.accent : c.textTertiary },
-                    active && { fontWeight: '700' },
-                  ]}>{tab.label}</Text>
-                </TouchableOpacity>
-              );
-            })}
-          </ScrollView>
+        {/* ── Tab bar (sticky) ── */}
+        <View
+          style={[ps.tabBar, { backgroundColor: c.bg, borderBottomColor: c.border }]}
+          onLayout={e => { tabBarY.current = e.nativeEvent.layout.y; }}
+        >
+          {TABS.map(tab => {
+            const active = activeTab === tab.key;
+            return (
+              <TouchableOpacity
+                key={tab.key}
+                onPress={() => goTab(tab.key)}
+                style={[ps.tab, { width: SCREEN_WIDTH / TABS.length }, active && { borderBottomColor: c.accent }]}
+                activeOpacity={0.7}
+              >
+                <Text style={[ps.tabText, { color: active ? c.accent : c.textTertiary }, active && { fontWeight: '700' }]} numberOfLines={1}>{tab.label}</Text>
+              </TouchableOpacity>
+            );
+          })}
         </View>
 
         {/* ── Tab content ── */}
-        {loading ? (
+        {loading && !data ? (
           <SkeletonPlayerDetail />
         ) : !data ? (
           <View style={{ alignItems: 'center', paddingTop: 80, gap: 10 }}>
@@ -839,10 +794,21 @@ export const PlayerDetailScreen: React.FC<Props> = ({ route }) => {
             <Text style={{ fontSize: 14, color: c.textSecondary }}>{t('player.unavailable')}</Text>
           </View>
         ) : (
-          <View style={{ paddingTop: 12 }} {...tabSwipe.panHandlers}>
-            {activeTab === 'resumen'       && <ResumenTab data={data} />}
-            {activeTab === 'estadisticas'  && <EstadisticasTab data={data} />}
-            {activeTab === 'historial'     && <HistorialTab data={data} />}
+          <View style={ps.content} {...tabSwipe.panHandlers}>
+            {showSeasonChips && (
+              <SeasonChips c={c} t={t} seasons={seasons} season={season} onSeason={pickSeason} onEarlier={() => goTab('carrera')} />
+            )}
+            {group && (activeTab === 'partidos' || activeTab === 'estadisticas') && (
+              <CompChips c={c} t={t} group={group} comp={compInSeason} onComp={setComp} />
+            )}
+            {activeTab === 'resumen' && (
+              <ResumenTab data={data} group={group} matches={matches} matchesLoading={matchesLoading} onComp={openComp} onTab={goTab} onMatch={openMatch} />
+            )}
+            {activeTab === 'partidos' && <PartidosTab matches={matches} loading={matchesLoading} comp={compInSeason} onMatch={openMatch} />}
+            {activeTab === 'estadisticas' && (
+              <EstadisticasTab group={group} comp={compInSeason} isGoalkeeper={data.position === 'goalkeeper'} perNinety={perNinety} onPer90={setPerNinety} />
+            )}
+            {activeTab === 'carrera' && <CarreraTab data={data} onTeam={openTeam} />}
           </View>
         )}
       </ScrollView>
@@ -851,150 +817,91 @@ export const PlayerDetailScreen: React.FC<Props> = ({ route }) => {
 };
 
 // ── Styles ────────────────────────────────────────────────────────────────────
+
+const ui = StyleSheet.create({
+  card: { borderRadius: 14, borderWidth: 1, padding: 14 },
+  cardTitleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 },
+  cardTitle: { fontSize: 16, fontWeight: '800', letterSpacing: -0.2, flexShrink: 1 },
+  small: { fontSize: 12, fontWeight: '500' },
+  link: { fontSize: 12.5, fontWeight: '700' },
+  empty: { fontSize: 13, textAlign: 'center', paddingVertical: 14 },
+  chipsScroll: { marginHorizontal: -16, flexGrow: 0 },
+  chips: { paddingHorizontal: 16, gap: 6 },
+  chip: { height: 32, paddingHorizontal: 12, borderRadius: 16, borderWidth: 1, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  chipText: { fontSize: 12.5, fontWeight: '600' },
+  seg: { flexDirection: 'row', borderRadius: 10, borderWidth: 1, padding: 3 },
+  segBtn: { flex: 1, height: 32, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
+  segText: { fontSize: 13, fontWeight: '700' },
+  bigRow: { flexDirection: 'row' },
+  bigCell: { flex: 1, alignItems: 'center' },
+  bigValue: { fontSize: 24, fontWeight: '900', letterSpacing: -0.5, fontVariant: ['tabular-nums'] },
+  bigLabel: { fontSize: 11, fontWeight: '600' },
+  split: { flexDirection: 'row', gap: 8, marginTop: 12 },
+  splitCell: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 10, paddingVertical: 8, paddingHorizontal: 10 },
+  splitText: { fontSize: 12.5, flexShrink: 1 },
+  headCols: { flexDirection: 'row', alignItems: 'center' },
+  headText: { fontSize: 10.5, fontWeight: '700' },
+  num: { width: 32, textAlign: 'center', fontSize: 13.5, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  totalNum: { fontSize: 12.5, fontWeight: '800' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 9 },
+  rowMain: { flex: 1, minWidth: 0 },
+  rowTitle: { fontSize: 13.5, fontWeight: '700' },
+  rowSubLine: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 1 },
+  rowSub: { fontSize: 11.5, fontWeight: '500', flexShrink: 1 },
+  rating: { minWidth: 36, height: 22, paddingHorizontal: 5, borderRadius: 6, alignItems: 'center', justifyContent: 'center' },
+  ratingText: { color: '#fff', fontSize: 12, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  icons: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  iconText: { fontSize: 11, fontWeight: '700' },
+  card8: { width: 8, height: 11, borderRadius: 1.5 },
+  result: { minWidth: 44, paddingVertical: 3, borderRadius: 6, alignItems: 'center' },
+  resultText: { fontSize: 12.5, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  form: { flexDirection: 'row', alignItems: 'flex-end', gap: 5, height: 100, marginTop: 4 },
+  formCol: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', gap: 4, height: '100%' },
+  formValue: { fontSize: 10.5, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  formBar: { width: '100%', borderTopLeftRadius: 5, borderTopRightRadius: 5, borderBottomLeftRadius: 2, borderBottomRightRadius: 2 },
+  kv: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  kvCell: { width: '47%', flexGrow: 1, borderRadius: 10, paddingVertical: 10, paddingHorizontal: 12 },
+  kvLabel: { fontSize: 11, fontWeight: '600' },
+  kvValue: { fontSize: 14, fontWeight: '700', marginTop: 1 },
+  stat: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 9, gap: 10 },
+  statLabel: { fontSize: 13, fontWeight: '600', flexShrink: 1 },
+  statValue: { fontSize: 14.5, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  statNote: { fontSize: 12, fontWeight: '600' },
+  month: { fontSize: 12, fontWeight: '700', marginTop: 4, marginLeft: 2 },
+  tlRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8 },
+  tlRail: { width: 28, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' },
+  tlLine: { position: 'absolute', width: 2, left: 13 },
+  tlLogo: { borderRadius: 14, padding: 1 },
+  chev: { width: 14, textAlign: 'center', fontSize: 16 },
+  subRow: { paddingVertical: 5, paddingLeft: 30 },
+  subRowText: { fontSize: 12.5, fontWeight: '600' },
+  subRowNum: { fontSize: 12.5, fontWeight: '600' },
+});
+
 const ps = StyleSheet.create({
-  // Sticky compact header
-  stickyHeader: {
-    position: 'relative',
-    zIndex: 20,
-  },
-  gradient: {
-    ...StyleSheet.absoluteFillObject,
-  },
-  topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    height: 48,
-    zIndex: 2,
-  },
-  navBtn: {
-    width: 36, height: 36, borderRadius: 18,
-    alignItems: 'center', justifyContent: 'center',
-  },
-  compactCenter: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    paddingHorizontal: 10,
-  },
-  compactName: {
-    fontSize: 15, fontWeight: '700',
-    flexShrink: 1,
-  },
-
-  // Hero
-  hero: {
-    position: 'relative',
-  },
-  expanded: {
-    alignItems: 'center',
-    paddingTop: 8,
-    paddingBottom: 18,
-    gap: 6,
-  },
-
-  // Avatar
-  avatarWrap: {
-    width: 88, height: 88,
-    borderRadius: 22,
-    alignItems: 'center', justifyContent: 'center',
-    marginBottom: 4,
-    overflow: 'visible',
-  },
-  avatar: {
-    width: 88, height: 88,
-    borderRadius: 22,
-  },
-  numberBadge: {
-    position: 'absolute',
-    bottom: -4,
-    right: -4,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 6,
-  },
-  numberText: {
-    fontSize: 10, fontWeight: '800', color: '#fff',
-  },
-
-  // Player name
-  playerName: {
-    fontSize: 22, fontWeight: '800',
-    letterSpacing: -0.3,
-  },
-
-  // Affiliation row — wraps club + country side-by-side (with " · " separator)
-  affiliationRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexWrap: 'wrap',          // graceful wrap if the player has very long club + country names
-    gap: 8,
-    paddingHorizontal: 12,
-    marginTop: 4,
-  },
-  affiliationSep: {
-    fontSize: 14,
-    fontWeight: '600',
-  },
-
-  // Team link
-  teamLink: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  teamDot: {
-    // Rounded square (not full circle) so shield-shaped club crests like
-    // Barcelona, Atlético Madrid or Inter aren't cropped at the edges.
-    width: 18, height: 18, borderRadius: 4,
-  },
-  teamLinkText: {
-    fontSize: 14, fontWeight: '600',
-  },
-
-  // Position
-  posLeague: {
-    fontSize: 12, fontWeight: '500',
-  },
-
-  // Follow
-  followBtn: {
-    paddingHorizontal: 22, paddingVertical: 8,
-    borderRadius: 20,
-    borderWidth: 1.5,
-    backgroundColor: 'transparent',
-    marginTop: 4,
-  },
-  followText: {
-    fontSize: 13, fontWeight: '700',
-  },
-
-  // Stats strip
-  statsStrip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 24,
-    marginTop: 6,
-  },
-  statItem: { alignItems: 'center', gap: 2 },
-  statValue: { fontSize: 18, fontWeight: '800' },
-  statLabel: { fontSize: 9, fontWeight: '600', letterSpacing: 0.5, textTransform: 'uppercase' },
-
-  // Tab bar
-  tabBar: {
-    flexDirection: 'row',
-    borderBottomWidth: 1,
-  },
-  tab: {
-    flex: 1,
-    alignItems: 'center',
-    paddingVertical: 12,
-    borderBottomWidth: 2.5,
-    borderBottomColor: 'transparent',
-  },
-  tabText: { fontSize: 14, fontWeight: '600' },
+  topBar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, height: 48, zIndex: 20 },
+  navBtn: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  compactCenter: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 10 },
+  compactPhoto: { width: 24, height: 24, borderRadius: 12 },
+  compactName: { fontSize: 15, fontWeight: '700', flexShrink: 1 },
+  hero: { paddingHorizontal: 16, paddingTop: 2, paddingBottom: 14 },
+  heroRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  photoWrap: { width: 78, height: 78, borderRadius: 20, borderWidth: 1, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  photo: { width: 78, height: 78 },
+  name: { fontSize: 22, fontWeight: '800', letterSpacing: -0.3 },
+  affRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 12, rowGap: 4, marginTop: 5 },
+  aff: { flexDirection: 'row', alignItems: 'center', gap: 5, maxWidth: '100%' },
+  affText: { fontSize: 14, fontWeight: '600', flexShrink: 1 },
+  injured: { alignSelf: 'flex-start', borderRadius: 6, paddingHorizontal: 7, paddingVertical: 2, marginTop: 6 },
+  injuredText: { fontSize: 11, fontWeight: '800' },
+  follow: { marginTop: 12, height: 36, borderRadius: 18, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  followText: { fontSize: 13, fontWeight: '700' },
+  facts: { flexDirection: 'row', marginTop: 14, borderRadius: 14, borderWidth: 1 },
+  fact: { flex: 1, alignItems: 'center', paddingVertical: 9, paddingHorizontal: 4 },
+  factValue: { fontSize: 15, fontWeight: '800' },
+  factLabel: { fontSize: 11, fontWeight: '600' },
+  tabBar: { flexDirection: 'row', borderBottomWidth: 1 },
+  tab: { alignItems: 'center', paddingTop: 13, paddingBottom: 11, borderBottomWidth: 2.5, borderBottomColor: 'transparent' },
+  tabText: { fontSize: 13.5, fontWeight: '600' },
+  content: { paddingHorizontal: 16, paddingTop: 12, gap: 12 },
 });

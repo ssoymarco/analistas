@@ -7,12 +7,14 @@
  */
 
 import type {
-  FbCoachDoc, FbPlayerDoc, FbTeamDoc, FbTeamFixturesDoc, FbTeamStatsDoc,
+  FbCoachDoc, FbMatchDetailDoc, FbPlayerDoc, FbTeamDoc, FbTeamFixturesDoc, FbTeamStatsDoc,
 } from '../../../functions/src/shared/football/model';
 import type { Match } from '../../data/types';
 import { matchFromLite, overlayMatches } from './mappers';
 import { getTeamsFixturesBetween } from './matches';
-import { loadCached } from './onDemand';
+import { loadCached, readDoc } from './onDemand';
+import { statusFromShort } from './base';
+import { playerLineFromDetail, seasonWindow, type PlayerMatchLine } from './playerProfile';
 
 interface StaleOption<T> { onStale?: (doc: T) => void }
 
@@ -78,6 +80,45 @@ export function getPlayer(playerId: number | string, opts: StaleOption<FbPlayerD
 }
 
 /** Coach profile and career. */
+// ── A player's stored matches ────────────────────────────────────────────────
+
+export interface PlayerMatch {
+  match: Match;
+  line: PlayerMatchLine;
+}
+
+/** Final match details never change: one read per match per session. */
+const finalDetails = new Map<string, FbMatchDetailDoc | null>();
+
+async function finalDetail(matchId: string): Promise<FbMatchDetailDoc | null> {
+  if (finalDetails.has(matchId)) return finalDetails.get(matchId) ?? null;
+  const d = await readDoc<FbMatchDetailDoc>(`fb_match_details/${matchId}`).catch(() => null);
+  // A detail saved mid-match would give partial minutes: only a final one counts.
+  const final = d && (!d.statusShort || statusFromShort(d.statusShort) === 'finished') ? d : null;
+  if (final) finalDetails.set(matchId, final);
+  return final;
+}
+
+/**
+ * The matches of a season where the player took part, newest first — only
+ * from what is already stored (`fb_matches` + `fb_match_details`), so it never
+ * spends provider calls. `teamIds` are the teams he played for that season.
+ */
+export async function getPlayerSeasonMatches(
+  playerId: number | string,
+  teamIds: string[],
+  season: number,
+): Promise<PlayerMatch[]> {
+  if (!teamIds.length) return [];
+  const { from, to } = seasonWindow(season, Math.floor(Date.now() / 1000));
+  const finished = (await getTeamsFixturesBetween(teamIds, from, to))
+    .filter(m => m.status === 'finished' && (m.season == null || m.season === season));
+  const rows = await Promise.all(finished.map(async match => ({ match, line: playerLineFromDetail(await finalDetail(match.id), playerId) })));
+  return rows
+    .filter((r): r is PlayerMatch => r.line != null)
+    .sort((a, b) => (b.match.timestamp ?? 0) - (a.match.timestamp ?? 0));
+}
+
 export function getCoach(coachId: number | string): Promise<FbCoachDoc> {
   return loadCached<FbCoachDoc>(`fb_coaches/${coachId}`, { kind: 'coach', id: coachId });
 }
