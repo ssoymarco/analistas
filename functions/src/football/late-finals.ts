@@ -1,0 +1,85 @@
+/**
+ * football/late-finals.ts
+ *
+ * Matches the live poller never saw being played. When the provider leaves a
+ * fixture at "NS" during the whole match (feed-stall.ts) and corrects it hours
+ * later straight to FT, only fbSyncFixtures notices — and the date endpoint it
+ * reads carries no events, lineups or statistics. Before this module the
+ * corrected match got its final score but its detail stayed frozen at the last
+ * pre-kickoff fetch: 0 goals, 0 cards, no lineups (Liga MX quarter-finals,
+ * 26 and 29-nov-2026), until some user happened to open it.
+ *
+ * fbSyncFixtures hands over every priority fixture whose status jumped to a
+ * final one since its previous run. Those whose detail doc is already final
+ * (the poller handled the match normally — the common case) are skipped with
+ * one Firestore read each; the rest are re-fetched via /fixtures?ids= (20 per
+ * call, events + lineups + statistics + players) and stored: detail doc, the
+ * row's event lines/cards, and the league is marked for a standings refresh.
+ *
+ * No push is sent: a "final" hours after the whistle would be noise.
+ */
+
+import * as logger from 'firebase-functions/logger';
+import { db } from '../admin-init';
+import type { FbMatchDetailDoc } from '../shared/football/model';
+import { afGet } from './apisports';
+import type { AfFixtureFull } from './apisports-types';
+import { isFinishedShort, mapFixtureToDetail, mapFixtureToMatch } from './mapping';
+import { COL, commitSets, detailWrite, markStandingsDirty, matchWrite } from './store';
+
+/** Same bar as the poller's detail enrichment (it only enriches these). */
+export const LATE_FINAL_MIN_POPULARITY = 20;
+/** Safety cap per run: 3 provider calls. */
+const MAX_PER_RUN = 60;
+
+export interface LateFinalCandidate { id: string; leagueId: string }
+
+/**
+ * Did this fixture just become final without the poller? Pure — exported for
+ * tests. `prevShort` is the status the sync stored on its previous run
+ * (undefined on the first sighting: nothing to compare, so no).
+ */
+export function isLateFinalTransition(prevShort: string | undefined, short: string, popularity: number): boolean {
+  if (!prevShort || popularity < LATE_FINAL_MIN_POPULARITY) return false;
+  return isFinishedShort(short) && !isFinishedShort(prevShort);
+}
+
+/** Detail doc already holds the final picture → nothing to do. Pure — exported for tests. */
+export function detailIsFinal(d: Pick<FbMatchDetailDoc, 'statusShort'> | undefined | null): boolean {
+  return !!d && isFinishedShort(d.statusShort ?? '');
+}
+
+/** Fetch + store the final detail of `ids` (no check). Returns how many were stored. */
+export async function storeFinalDetails(ids: string[], nowSec = Math.floor(Date.now() / 1000)): Promise<number> {
+  const fixtures: AfFixtureFull[] = [];
+  for (let i = 0; i < ids.length; i += 20) {
+    fixtures.push(...await afGet<AfFixtureFull[]>('/fixtures', { ids: ids.slice(i, i + 20).join('-') }));
+  }
+  const writes: Array<{ path: string; data: Record<string, unknown> }> = [];
+  for (const f of fixtures) {
+    if (!isFinishedShort(f.fixture.status.short)) continue;
+    writes.push(detailWrite(mapFixtureToDetail(f, null)));
+    // Full row: scorers / red cards / last event lines that the date endpoint can't give.
+    writes.push(matchWrite(mapFixtureToMatch(f, { nowSec })));
+  }
+  if (writes.length) await commitSets(writes);
+  return writes.length / 2;
+}
+
+/** Called by fbSyncFixtures with this run's late-final candidates. Never throws. */
+export async function healLateFinals(candidates: LateFinalCandidate[], nowSec: number): Promise<void> {
+  if (!candidates.length) return;
+  try {
+    const unique = [...new Map(candidates.map(c => [c.id, c])).values()].slice(0, MAX_PER_RUN);
+    const snaps = await db.getAll(...unique.map(c => db.doc(`${COL.details}/${c.id}`)));
+    const todo = unique.filter((_, i) => !detailIsFinal(snaps[i].exists ? snaps[i].data() as FbMatchDetailDoc : null));
+    if (!todo.length) return;
+    const stored = await storeFinalDetails(todo.map(c => c.id), nowSec);
+    await markStandingsDirty([...new Set(todo.map(c => c.leagueId))]);
+    logger.warn(`Final tardío: detalle completo guardado para ${stored} partido(s) que el poller no vio en vivo`, {
+      matchIds: todo.map(c => c.id),
+    });
+  } catch (err) {
+    logger.error('healLateFinals failed', { err: String(err) });
+  }
+}

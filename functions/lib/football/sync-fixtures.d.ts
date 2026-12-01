@@ -21,6 +21,10 @@
  * detected here by comparing with the previous run (the per-date fingerprint
  * stores "hash:kickoff:status") and pushed as `kickoffDelayed` to the
  * followers of both teams when the original kickoff was within 8 h.
+ *
+ * Late finals: a priority match whose status jumps to FT here (the provider
+ * left it at NS while it was played, then fixed it) gets its full detail
+ * fetched once — late-finals.ts.
  */
 /** Which day offsets to refresh on this run. Pure — exported for tests. */
 export declare function datesForRun(nowMs: number): number[];

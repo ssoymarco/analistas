@@ -22,6 +22,10 @@
  * detected here by comparing with the previous run (the per-date fingerprint
  * stores "hash:kickoff:status") and pushed as `kickoffDelayed` to the
  * followers of both teams when the original kickoff was within 8 h.
+ *
+ * Late finals: a priority match whose status jumps to FT here (the provider
+ * left it at NS while it was played, then fixed it) gets its full detail
+ * fetched once — late-finals.ts.
  */
 var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
     if (k2 === undefined) k2 = k;
@@ -64,6 +68,7 @@ exports.syncFootballFixtures = syncFootballFixtures;
 const logger = __importStar(require("firebase-functions/logger"));
 const apisports_1 = require("./apisports");
 const mapping_1 = require("./mapping");
+const late_finals_1 = require("./late-finals");
 const notify_1 = require("./notify");
 const team_family_1 = require("./team-family");
 const store_1 = require("./store");
@@ -135,6 +140,8 @@ async function syncFootballFixtures(explicitDates, nowMs = Date.now()) {
     let written = 0;
     const delayChanges = [];
     const failed = [];
+    /** Became final since the last run without passing through the poller (provider fixed it late). */
+    const lateFinals = [];
     /** Youth national teams with fixtures in the window (to link to their senior team). */
     const youthTeams = new Map();
     for (const date of dates) {
@@ -181,6 +188,9 @@ async function syncFootballFixtures(explicitDates, nowMs = Date.now()) {
                     leagueCountry: doc.leagueCountry, popularity: doc.popularity, delay,
                 });
             }
+            if ((0, late_finals_1.isLateFinalTransition)(prev?.short, short, doc.popularity)) {
+                lateFinals.push({ id, leagueId: String(doc.leagueId) });
+            }
             if (prev?.hash === hash)
                 continue;
             writes.push((0, store_1.matchWrite)({ ...row, id }));
@@ -205,6 +215,9 @@ async function syncFootballFixtures(explicitDates, nowMs = Date.now()) {
         await (0, store_1.saveQuota)({ limitDay: apisports_1.quotaState.limitDay, remainingDay: apisports_1.quotaState.remainingDay, at: apisports_1.quotaState.observedAt })
             .catch(() => { });
     }
+    // Matches the provider corrected straight to FT: complete their detail (events,
+    // lineups, stats) — the date endpoint only carries the score. See late-finals.ts.
+    await (0, late_finals_1.healLateFinals)(lateFinals, nowSec);
     if (delayChanges.length) {
         await (0, notify_1.dispatchFootballChanges)(delayChanges).catch(err => logger.warn('fbSyncFixtures: delay pushes failed', { err: String(err) }));
     }

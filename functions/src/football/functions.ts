@@ -20,6 +20,7 @@ import { BACKFILL_TOKEN } from '../diagnostics';
 import { APISPORTS_KEY } from './apisports';
 import { handleEstadio } from './estadio';
 import { handleOnDemand, toPlain, type OnDemandRequest } from './on-demand';
+import { storeFinalDetails } from './late-finals';
 import { pollFootballLive } from './poll-live';
 import { syncFootballFixtures } from './sync-fixtures';
 import { syncAllLeagueTables, syncDirtyStandings, syncFootballCatalog } from './sync-league-data';
@@ -85,6 +86,9 @@ export const fbDailyLeagues = onSchedule(
  *   action 'fixtures' — sync the given dates (YYYY-MM-DD, max 15) or the default window
  *   action 'catalog'  — refresh the league catalog
  *   action 'tables'   — standings + top players sweep
+ *   action 'details'  — re-fetch the full detail (events, lineups, stats) of finished
+ *                       matches by id (`ids`, max 40): heals matches the provider
+ *                       corrected late before late-finals.ts existed
  * Used right after the first deploy to populate Firestore without waiting
  * for the schedules.
  */
@@ -114,8 +118,15 @@ export const fbAdmin = onCall(
         return { ok: true, leagues: await syncFootballCatalog() };
       case 'tables':
         return { ok: true, ...(await syncAllLeagueTables()) };
+      case 'details': {
+        const ids: unknown = req.data?.ids;
+        if (!Array.isArray(ids) || !ids.length || ids.length > 40 || !ids.every(i => /^\d+$/.test(String(i)))) {
+          throw new HttpsError('invalid-argument', 'ids must be 1-40 numeric fixture ids');
+        }
+        return { ok: true, stored: await storeFinalDetails(ids.map(String)) };
+      }
       default:
-        throw new HttpsError('invalid-argument', "action must be 'fixtures' | 'catalog' | 'tables'");
+        throw new HttpsError('invalid-argument', "action must be 'fixtures' | 'catalog' | 'tables' | 'details'");
     }
   },
 );

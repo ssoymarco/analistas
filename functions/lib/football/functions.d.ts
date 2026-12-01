@@ -22,6 +22,9 @@ export declare const fbDailyLeagues: import("firebase-functions/v2/scheduler").S
  *   action 'fixtures' — sync the given dates (YYYY-MM-DD, max 15) or the default window
  *   action 'catalog'  — refresh the league catalog
  *   action 'tables'   — standings + top players sweep
+ *   action 'details'  — re-fetch the full detail (events, lineups, stats) of finished
+ *                       matches by id (`ids`, max 40): heals matches the provider
+ *                       corrected late before late-finals.ts existed
  * Used right after the first deploy to populate Firestore without waiting
  * for the schedules.
  */
@@ -33,13 +36,20 @@ export declare const fbAdmin: import("firebase-functions/v2/https").CallableFunc
     failed: string[];
     ok: boolean;
     leagues?: undefined;
+    stored?: undefined;
 } | {
     ok: boolean;
     leagues: number;
+    stored?: undefined;
 } | {
     standings: number;
     topPlayers: number;
     ok: boolean;
+    leagues?: undefined;
+    stored?: undefined;
+} | {
+    ok: boolean;
+    stored: number;
     leagues?: undefined;
 }>, unknown>;
 /**

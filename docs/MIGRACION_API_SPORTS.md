@@ -294,6 +294,19 @@ aplazamiento como PST. Por eso NS a esa altura significa que el proveedor no est
   idiomas). Un solo `setTimeout` despierta la tarjeta al cruzar el umbral, sin tick por segundo.
 - **Prueba**: `cd functions && npm run build && node ../scripts/fb-tests/feed-stall.check.js`.
 
+**Finales tardíos** (`football/late-finals.ts`). Cuando el proveedor corrige el partido horas después,
+pasa directo de NS a FT. Solo lo ve `fbSyncFixtures`, cuyo endpoint por fecha trae el marcador pero no
+eventos, alineaciones ni estadísticas. Antes, el detalle se quedaba congelado en la última consulta previa
+al inicio (0 goles en León–Cruz Azul, Chivas–Pachuca y Cruz Azul–León). Ahora el sync detecta el salto
+de un estado no final a uno final (popularidad ≥ 20). Si el detalle no está ya en FT, porque el poller
+no vio el partido, lo vuelve a pedir con `/fixtures?ids=` (20 por llamada) y guarda:
+- el detalle;
+- la fila con goleadores, rojas y última jugada;
+- la liga marcada para actualizar su tabla.
+
+No manda avisos. Prueba: `node ../scripts/fb-tests/late-finals.check.js`. Para curar partidos
+corregidos antes de este cambio: `fbAdmin` con `{ action: 'details', ids: [...] }` (máx. 40).
+
 **Para que la alerta te llegue al momento** (una sola vez, en Google Cloud console del proyecto
 `analistas-8ba26`):
 1. Logging → Logs Explorer, consulta: `severity=ERROR AND "FEED STALL:"`.
