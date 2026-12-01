@@ -226,3 +226,22 @@ button.season{font-family:inherit;background:none}
 .mrw .n{flex:1;font-size:12px;color:var(--t3);font-weight:600}.mrw .lvn{font-size:11.5px;font-weight:700;color:var(--live);white-space:nowrap}
 .idle{margin:6px 16px 12px;padding:14px 16px;border-radius:12px;background:var(--surface);border:1px dashed var(--border);font-size:12.5px;color:var(--t3)}
 .idle b{display:block;font-size:15px;color:var(--t1);margin-bottom:2px}
+
+/* ── v7: follow on every state, follow one game, search ── */
+.sidew{flex:1;min-width:0;position:relative;display:flex;justify-content:center}
+.sidew .side{width:100%}
+.fol.bdg{position:absolute;top:32px;left:calc(50% + 12px);width:24px;height:24px;margin:0;font-size:13px;background:var(--bg);border-width:1.5px}
+.fol.bdg.on{background:var(--emerald);border-color:var(--emerald);color:#fff}
+button.cta{width:100%;font-family:inherit}.cta.on{background:var(--emerald-dim);color:var(--emerald);border:1.5px solid var(--emerald)}
+.sbox{flex:1;display:flex;align-items:center;gap:8px;height:40px;border-radius:12px;background:var(--surface);border:1px solid var(--border);padding:0 12px;color:var(--t3)}
+.sbox svg{width:17px;height:17px;flex:none}
+.sbox input{flex:1;min-width:0;background:none;border:0;outline:0;font:inherit;font-size:15px;color:var(--t1)}
+.sbox:focus-within{border-color:var(--accent)}
+.sgh{display:flex;justify-content:space-between;align-items:baseline;margin:8px 18px 8px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--t3)}
+.sgh span{font-weight:600;letter-spacing:0;text-transform:none}
+.srow{display:flex;align-items:center;gap:8px;padding:0 12px 0 0;border-bottom:1px solid var(--border)}
+.srow:last-child{border-bottom:0}
+.sgo{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:11px 0 11px 16px;text-align:left;font-family:inherit}
+.sgo img{width:30px;height:30px;object-fit:contain;flex:none}
+.fol.sm{width:30px;height:30px;margin:0;font-size:15px}
+.cap.sc{margin:6px 18px}

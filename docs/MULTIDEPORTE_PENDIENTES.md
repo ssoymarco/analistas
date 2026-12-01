@@ -23,6 +23,12 @@ https://claude.ai/artifact/VxL3pzyfZnXYTCb9bqQ2Pu. Código en `docs/prototipos/m
 - Si ninguno de tus equipos juega ese día: "Lo que sigue" y "Lo último" de cada uno.
 - **Pantalla inicial**: Favoritos si sigues equipos de dos o más deportes; si sigues un solo deporte,
   ese deporte. Después recuerda la última elegida.
+- **Seguir** está disponible en la previa, en vivo y en partidos terminados. La campana del partido sirve para
+  **seguir solo ese partido** (sin seguir al equipo): avisa inicio, final y cierre apretado, y el partido
+  aparece en Favoritos hasta que termina.
+- **Búsqueda**: dentro de un deporte busca solo en ese deporte; desde Favoritos busca en todos, agrupada por
+  Equipos, Jugadores y Ligas, con tope por grupo y filtros por deporte. Lo que sigues sale primero.
+- Sondeo del marcador de NBA cada **15 s**; reloj sin segundos (el proveedor solo da el minuto del cuarto).
 - **Destello en el marcador** (+2, +3, +5 con el color del equipo) al actualizarse, en todos los deportes.
 
 ## Lo que el proveedor da y no da (básquetbol, verificado)
@@ -71,6 +77,19 @@ https://claude.ai/artifact/VxL3pzyfZnXYTCb9bqQ2Pu. Código en `docs/prototipos/m
 - [ ] Marcador de la serie en playoffs, carrera a playoffs, récords de la temporada, temporadas pasadas.
 - [ ] Encuestas con votos reales (ocultar porcentajes hasta tener un mínimo de votos).
 - [ ] LNBP: misma pantalla; la temporada 2027 arranca en julio.
+
+### F1: lo que entrega el proveedor (verificado con la temporada 2024, plan Free)
+- Calendario con cada sesión (prácticas 1-3, clasificación Q1-Q3, sprint y su clasificación, carrera): fecha,
+  estado, vueltas (`laps.current` / `total`), vuelta rápida, distancia.
+- Resultado de cada sesión (`rankings/races`): posición, tiempo, vueltas, lugar de salida, paradas, diferencia.
+- Parrilla de salida con tiempos, vueltas rápidas por piloto (vuelta, tiempo, velocidad media), paradas en
+  pits (vuelta y duración).
+- Campeonatos de pilotos (puntos, victorias, diferencia) y de constructores.
+- Pilotos: foto, número, país, fecha y lugar de nacimiento, grandes premios, campeonatos, podios, puntos de
+  carrera, equipos por temporada. Equipos: logo, sede, directivos, chasis, motor, campeonatos, poles.
+- Circuitos: imagen pequeña del trazado (266×150 px, con etiquetas), longitud, vueltas, récord, capacidad.
+- No vimos: posiciones vuelta a vuelta, neumáticos, sectores, clima (viene vacío). Falta medir qué tan
+  seguido se actualiza durante una sesión en vivo.
 
 ### Después de NBA
 - [ ] F1: fin de semana de Gran Premio (prácticas, clasificación, carrera, campeonatos).
