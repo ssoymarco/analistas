@@ -23,6 +23,11 @@ https://claude.ai/artifact/VxL3pzyfZnXYTCb9bqQ2Pu (el código del prototipo aún
 - Da: marcador por cuarto, estado en vivo (`Q1`…`Q4`, `timer` = minuto del cuarto), estadísticas por
   equipo y por jugador de cada partido, titulares, tabla, plantilla con posición, historial entre
   equipos, momios de varios mercados.
+- En vivo (medido el 1-dic-2026 con tres partidos de otras ligas, consultando cada 20 s; falta confirmarlo con NBA):
+  - Estados: `Q1`…`Q4`, `BT` (descanso entre cuartos), `HT` (medio tiempo); `timer` solo trae el minuto del cuarto.
+  - El marcador cambia casi en tiempo real; puede corregirse hacia abajo.
+  - Las estadísticas por equipo y jugador sí se actualizan durante el partido, pero por bloques cada
+    varios minutos y con retraso respecto al marcador. Los titulares vienen marcados desde el inicio.
 - No da: jugada por jugada, cambios, lesiones, ubicación de tiros, fotos, estatura, entrenador,
   árbitro, asistencia, canal de TV.
 - Cuidado con:
