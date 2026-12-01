@@ -46,7 +46,7 @@ import type {
 import type { PartidosStackParamList } from '../navigation/AppNavigator';
 import { getLeagueConfig, getLeagueDisplayName, isCopyrightSensitiveLeague, WORLD_CUP_LEAGUE_ID } from '../config/leagues';
 import { isCupLeague, peekCurrentSeasonId, peekLeagueLogo } from '../services/football/catalog';
-import { translateRoundName } from '../services/football/rounds';
+import { stagePartName } from '../utils/roundLabel';
 import { ChevronRight } from '../components/ChevronRight';
 import type { LeagueZone } from '../config/leagues';
 import type { Match, MatchStatus } from '../data/types';
@@ -1130,39 +1130,11 @@ function fixtureToMatch(f: LeagueFixture, leagueName: string, leagueLogo: string
 // TAB: Calendario
 // ══════════════════════════════════════════════════════════════════════════════
 
-// ── Stage name → i18n key ─────────────────────────────────────────────────────
-// Stage names come in English ("Regular Season", "Apertura - Quarter-finals").
-// Each " - " separated part is mapped to a translation key (defined under
-// `league.stages.*` in the locale files); unknown parts — tournament halves
-// such as "Apertura" — pass through unchanged.
-const STAGE_KEY: Record<string, string> = {
-  'regular season':   'regularSeason',
-  'group stage':      'groupStage',
-  'play-offs':        'playoffs',
-  'playoffs':         'playoffs',
-  'play offs':        'playoffs',
-  'relegation':       'relegation',
-  'championship round': 'championshipRound',
-  'round of 32':      'roundOf32',
-  'round of 16':      'roundOf16',
-  'quarter-finals':   'quarterFinals',
-  'quarter finals':   'quarterFinals',
-  'semi-finals':      'semiFinals',
-  'semi finals':      'semiFinals',
-  'final':            'final',
-  '3rd place final':  'thirdPlace',
-  'third place':      'thirdPlace',
-  'league stage':     'regularSeason',
-  'league phase':     'regularSeason',
-  'knockout round play-offs': 'playoffs',
-};
+// Stage name → i18n key: utils/roundLabel.ts (shared with the match header).
 function useTranslateStage() {
   const { t } = useTranslation();
   return (name: string): string =>
-    name.split(' - ').map(part => {
-      const key = STAGE_KEY[part.toLowerCase()];
-      return key ? t(`league.stages.${key}`) : translateRoundName(part);
-    }).join(' · ');
+    name.split(' - ').map(part => stagePartName(part, t)).join(' · ');
 }
 
 const CalendarioTab: React.FC<{

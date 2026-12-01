@@ -32,6 +32,7 @@ import { useDarkMode } from '../contexts/DarkModeContext';
 import { useFixtureDetail } from '../hooks/useFixtureDetail';
 import { useCountdown } from '../hooks/useCountdown';
 import { useFeedStalled } from '../hooks/useFeedStalled';
+import { roundDisplayName } from '../utils/roundLabel';
 import { useLiveTick, computeLiveMinuteSeconds, formatLiveClock } from '../hooks/useLiveTick';
 import { useNotificationPrefs } from '../contexts/NotificationPrefsContext';
 import { useFavorites } from '../contexts/FavoritesContext';
@@ -293,6 +294,8 @@ export const MatchDetailScreen: React.FC<Props> = ({ route }) => {
     if (isFinished && estadioSession) endMatchEstadioLocally(match.id);
   }, [isFinished, estadioSession, match.id, endMatchEstadioLocally]);
   const countdown = useCountdown(isScheduled ? match.startingAtUtc : undefined);
+  // Ronda real del partido ("Jornada 17", "Cuartos de Final"); antes decía "Jornada" fijo.
+  const roundName = roundDisplayName(displayMatch.roundLabel ?? match.roundLabel, t);
   // Ya debió empezar y el proveedor sigue en "No iniciado" (ver hooks/useFeedStalled).
   const feedStalled = useFeedStalled(displayMatch) && isScheduled;
 
@@ -528,8 +531,11 @@ export const MatchDetailScreen: React.FC<Props> = ({ route }) => {
     // Format a minute including any added/stoppage time, so an ET goal at
     // SM minute=105 + extra_minute=1 reads as "105+1'" instead of being
     // truncated to "105'" (the form FotMob and 365scores both render).
+    // A penalty is marked on its own minute ("Rondón 70' (p)"), like the
+    // server's event lines: a player can score from open play and from the spot.
     const formatMinute = (g: typeof goals[number]) =>
-      g.addedTime ? `${g.minute}+${g.addedTime}'` : `${g.minute}'`;
+      (g.addedTime ? `${g.minute}+${g.addedTime}'` : `${g.minute}'`) +
+      (g.type === 'penalty-goal' ? ' (p)' : '');
 
     const build = (side: 'home' | 'away') => {
       const sideGoals = goals.filter(g => g.team === side);
@@ -632,7 +638,9 @@ export const MatchDetailScreen: React.FC<Props> = ({ route }) => {
                   torneo hasta re-entrar normal (reporte del dueño, 4 jul). */}
               <Text style={[scr.navLeagueBold, { color: hText }]}>{getLeagueDisplayName(displayMatch.leagueId ?? match.leagueId, displayMatch.league || match.league)}</Text>
               {'  '}
-              <Text style={[scr.navRound, { color: hTextSoft }]}>·  {t('matches.matchday')}</Text>
+              {!!roundName && (
+                <Text style={[scr.navRound, { color: hTextSoft }]}>·  {roundName}</Text>
+              )}
             </Text>
           </TouchableOpacity>
 
