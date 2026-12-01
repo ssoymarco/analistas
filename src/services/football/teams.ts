@@ -7,7 +7,7 @@
  */
 
 import type {
-  FbCoachDoc, FbMatchDetailDoc, FbPlayerDoc, FbPlayerExtrasDoc, FbTeamDetailsDoc, FbTeamDoc, FbTeamFixturesDoc,
+  FbCoachDoc, FbMatchDetailDoc, FbPlayerCareerDoc, FbPlayerDoc, FbPlayerExtrasDoc, FbTeamDetailsDoc, FbTeamDoc, FbTeamFixturesDoc,
   FbTeamStatsDoc,
 } from '../../../functions/src/shared/football/model';
 import type { Match } from '../../data/types';
@@ -84,6 +84,24 @@ export function getPlayer(playerId: number | string, opts: StaleOption<FbPlayerD
 /** Honours, transfers and injuries of a player (refreshed monthly by the backend). */
 export function getPlayerExtras(playerId: number | string): Promise<FbPlayerExtrasDoc> {
   return loadCached<FbPlayerExtrasDoc>(`fb_player_extras/${playerId}`, { kind: 'playerExtras', id: playerId });
+}
+
+/** Rounds the Carrera tab may ask for (10 seasons each: a 30-season career). */
+const MAX_CAREER_ROUNDS = 3;
+
+/**
+ * Closed seasons of a player's career (`playerCareer`), kept for good by the
+ * backend. `onProgress` gets each round's doc so the table fills as it loads.
+ */
+export async function getPlayerCareer(
+  playerId: number | string, onProgress?: (doc: FbPlayerCareerDoc) => void,
+): Promise<FbPlayerCareerDoc> {
+  let doc = await loadCached<FbPlayerCareerDoc>(`fb_player_career/${playerId}`, { kind: 'playerCareer', id: playerId });
+  for (let round = 1; doc.pending > 0 && round < MAX_CAREER_ROUNDS; round++) {
+    onProgress?.(doc);
+    doc = await callOnDemand<FbPlayerCareerDoc>({ kind: 'playerCareer', id: playerId });
+  }
+  return doc;
 }
 
 /** Rounds a long season may take (each fetches up to 60 matches). */

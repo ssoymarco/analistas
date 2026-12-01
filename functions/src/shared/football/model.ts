@@ -382,6 +382,7 @@ export const FbTopics = {
 //   fb_team_stats/{teamId}_{league}_{season} FbTeamStatsDoc
 //   fb_players/{playerId}                  FbPlayerDoc
 //   fb_player_extras/{playerId}            FbPlayerExtrasDoc
+//   fb_player_career/{playerId}            FbPlayerCareerDoc
 //   fb_team_details/{teamId}_{season}      FbTeamDetailsDoc
 //   fb_coaches/{coachId}                   FbCoachDoc
 //   fb_venues/{venueId}                    FbVenueDoc
@@ -402,7 +403,7 @@ export interface FbCached {
 export type FbOnDemandKind =
   | 'match' | 'matchPreview' | 'day'
   | 'team' | 'teamFixtures' | 'teamStats'
-  | 'player' | 'playerExtras' | 'teamDetails' | 'coach' | 'venue'
+  | 'player' | 'playerExtras' | 'playerCareer' | 'teamDetails' | 'coach' | 'venue'
   | 'league' | 'leagueFixtures' | 'standings' | 'topPlayers'
   | 'search' | 'legacyPlayers';
 
@@ -758,6 +759,37 @@ export interface FbPlayerDoc extends FbCached {
   stats: FbPlayerSeasonStat[];
   seasonsLoaded: number[];
   career: FbPlayerCareerEntry[];
+}
+
+/** One competition of one closed season in a player's career (slim: the career table's numbers). */
+export interface FbCareerRow {
+  /** Provider id, or "x-<name>" for the old seasons' rows that come without one. */
+  leagueId: string;
+  league: string;
+  teamId: string;
+  team: string;
+  apps: number;
+  starts: number;
+  minutes: number;
+  goals: number;
+  assists: number;
+  yellow: number;
+  red: number;
+  rating: number | null;
+}
+
+/**
+ * fb_player_career/{playerId} — closed seasons (older than the two in
+ * fb_players), one provider call each, kept for good (kind `playerCareer`,
+ * also filled at night for popular players). `pending` > 0: more to load.
+ */
+export interface FbPlayerCareerDoc extends FbCached {
+  playerId: string;
+  /** Season → rows ({} for a season the provider has nothing on). */
+  seasons: Record<string, FbCareerRow[]>;
+  /** Every season the player has (from his teams), newest first. */
+  known: number[];
+  pending: number;
 }
 
 /** Titles and final places (rows without a season are dropped: they repeat others). */

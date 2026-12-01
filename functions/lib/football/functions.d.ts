@@ -7,6 +7,7 @@
  *   fbSyncFixtures    every 5 min   fixtures for yesterday … +14 days, all leagues
  *   fbSyncStandings   every 10 min  standings of leagues that just finished a match
  *   fbDailyLeagues    daily 04:17   league catalog + standings/top players sweep
+ *   fbPlayerCareers   daily 06:37   closed seasons of popular players (capped, low priority)
  *   fbAdmin           callable      operator actions (gated by BACKFILL_TOKEN)
  *   fbOnDemand        callable      team / player / preview / calendars / search, cached in Firestore
  *   fbEstadio         callable      Modo Estadio for one match: start / stop / add delay (see estadio.ts)
@@ -17,6 +18,12 @@ export declare const fbPollLive: import("firebase-functions/v2/scheduler").Sched
 export declare const fbSyncFixtures: import("firebase-functions/v2/scheduler").ScheduleFunction;
 export declare const fbSyncStandings: import("firebase-functions/v2/scheduler").ScheduleFunction;
 export declare const fbDailyLeagues: import("firebase-functions/v2/scheduler").ScheduleFunction;
+/**
+ * Career pages ahead of time: the closed seasons of popular players, players
+ * opened lately and the main leagues' scorers (see player-careers.ts). After
+ * fbDailyLeagues (it uses that night's top scorers); capped at 400 calls.
+ */
+export declare const fbPlayerCareers: import("firebase-functions/v2/scheduler").ScheduleFunction;
 /**
  * Operator actions. `{ adminToken, action, dates? }`:
  *   action 'fixtures' — sync the given dates (YYYY-MM-DD, max 15) or the default window

@@ -27,11 +27,11 @@ import type { ColorPalette } from '../theme/colors';
 import { SkeletonPlayerDetail } from '../components/Skeleton';
 import { useDarkMode } from '../contexts/DarkModeContext';
 import { useFavorites } from '../contexts/FavoritesContext';
-import { usePlayerDetail, usePlayerExtras, usePlayerMatches } from '../hooks/usePlayerDetail';
+import { careerTeamSeasons, usePlayerCareer, usePlayerDetail, usePlayerExtras, usePlayerMatches } from '../hooks/usePlayerDetail';
 import type { PlayerDetailData } from '../hooks/usePlayerDetail';
 import type { PlayerMatch } from '../services/football/teams';
 import {
-  groupHonours, per90, reconcileSeason, stintTransfer, sumTotals, transferKind,
+  groupHonours, per90, reconcileSeason, stintTotals, stintTransfer, sumTotals, transferKind,
   type Honours, type MatchTally, type PlayerCompRow, type PlayerSeasonGroup, type PlayerStint,
   type PlayerTeamSeason, type PlayerTotals,
 } from '../services/football/playerProfile';
@@ -528,8 +528,10 @@ const INJURIES_SHOWN = 6;
 
 const CarreraTab: React.FC<{
   data: PlayerDetailData; teamSeasons: PlayerTeamSeason[]; extras: FbPlayerExtrasDoc | null; honours: Honours | null;
+  /** Every closed season is loaded: stint totals can be shown. */
+  careerComplete: boolean; careerLoading: boolean;
   onTeam: (id: number, name: string, logo: string) => void;
-}> = ({ data, teamSeasons, extras, honours, onTeam }) => {
+}> = ({ data, teamSeasons, extras, honours, careerComplete, careerLoading, onTeam }) => {
   const c = useThemeColors();
   const { t } = useTranslation();
   const [mode, setMode] = useState<0 | 1>(0);
@@ -555,8 +557,12 @@ const CarreraTab: React.FC<{
   const national = data.stints.find(s => s.national);
   const range = (s: PlayerStint) => {
     const split = splitFor(s.teamId);
-    if (s.current) return `${seasonSpan(s.from, split)} – ${t('player.present')}`;
-    return s.from === s.to ? seasonSpan(s.from, split) : `${seasonSpan(s.from, split)} – ${seasonSpan(s.to, split)}`;
+    const span = s.current
+      ? `${seasonSpan(s.from, split)} – ${t('player.present')}`
+      : s.from === s.to ? seasonSpan(s.from, split) : `${seasonSpan(s.from, split)} – ${seasonSpan(s.to, split)}`;
+    if (!careerComplete) return span;
+    const tot = stintTotals(s, teamSeasons);
+    return tot.seasons ? `${span} · ${tot.apps} ${t('player.matchesShort')} · ${tot.goals} ${t('player.goalsAbbr')}` : span;
   };
 
   return (
@@ -586,7 +592,11 @@ const CarreraTab: React.FC<{
               <Crest uri={national.teamLogo} size={26} />
               <View style={ui.rowMain}>
                 <Text style={[ui.rowTitle, { color: c.textPrimary }]}>{teamName(national.teamId, national.team)}</Text>
-                <Text style={[ui.rowSub, { color: c.textTertiary }]}>{t('player.nationalSince', { year: national.from })}</Text>
+                <Text style={[ui.rowSub, { color: c.textTertiary }]}>{(() => {
+                  const since = t('player.nationalSince', { year: national.from });
+                  const tot = careerComplete ? stintTotals(national, teamSeasons) : null;
+                  return tot?.seasons ? `${since} · ${tot.apps} ${t('player.matchesShort')} · ${tot.goals} ${t('player.goalsAbbr')}` : since;
+                })()}</Text>
               </View>
             </TouchableOpacity>
           )}
@@ -595,13 +605,22 @@ const CarreraTab: React.FC<{
 
       {teamSeasons.length > 0 && (
         <Card c={c}>
-          <CardTitle c={c} title={t('player.seasonBySeason')} />
+          <CardTitle
+            c={c}
+            title={t('player.seasonBySeason')}
+            right={careerLoading ? (
+              <View style={ui.fillingRow}>
+                <ActivityIndicator size="small" color={c.textTertiary} />
+                <Text style={[ui.small, { color: c.textTertiary }]}>{t('player.loadingSeasons')}</Text>
+              </View>
+            ) : undefined}
+          />
           {hasNational && <Segmented c={c} options={[t('player.clubs'), t('player.nationalTeam')]} value={mode} onChange={setMode} />}
           <View style={[ui.row, { paddingVertical: 4, marginTop: hasNational ? 6 : 0 }]}>
             <Text style={[ui.headText, ui.rowMain, { color: c.textTertiary }]}>{t('player.seasonHeader')}</Text>
-            <Text style={[ui.num, ui.headText, { color: c.textTertiary }]}>{t('player.matchesShort')}</Text>
-            <Text style={[ui.num, ui.headText, { color: c.textTertiary }]}>{t('player.goalsAbbr')}</Text>
-            <Text style={[ui.num, ui.headText, { color: c.textTertiary }]}>{t('player.assistsAbbr')}</Text>
+            <Text style={[ui.numW, ui.headText, { color: c.textTertiary }]}>{t('player.matchesShort')}</Text>
+            <Text style={[ui.numW, ui.headText, { color: c.textTertiary }]}>{t('player.goalsAbbr')}</Text>
+            <Text style={[ui.numW, ui.headText, { color: c.textTertiary }]}>{t('player.assistsAbbr')}</Text>
             <View style={{ width: 14 }} />
           </View>
           {rows.map(r => {
@@ -615,18 +634,18 @@ const CarreraTab: React.FC<{
                     <Text style={[ui.rowTitle, { color: c.textPrimary }]}>{r.label}</Text>
                     <Text style={[ui.rowSub, { color: c.textTertiary }]} numberOfLines={1}>{teamName(r.teamId, r.team)}</Text>
                   </View>
-                  <Text style={[ui.num, { color: c.textPrimary }]}>{r.total.apps}</Text>
-                  <Text style={[ui.num, { color: c.textPrimary }]}>{r.total.goals}</Text>
-                  <Text style={[ui.num, { color: c.textPrimary }]}>{r.total.assists}</Text>
+                  <Text style={[ui.numW, { color: c.textPrimary }]}>{r.total.apps}</Text>
+                  <Text style={[ui.numW, { color: c.textPrimary }]}>{r.total.goals}</Text>
+                  <Text style={[ui.numW, { color: c.textPrimary }]}>{r.total.assists}</Text>
                   <Text style={[ui.chev, { color: c.textTertiary }]}>{isOpen ? '−' : '+'}</Text>
                 </TouchableOpacity>
                 {isOpen && r.comps.map(x => (
                   <View key={x.leagueId} style={[ui.row, ui.subRow]}>
                     <LeagueMark id={x.leagueId} logo={x.leagueLogo} size={16} />
                     <Text style={[ui.rowMain, ui.subRowText, { color: c.textSecondary }]} numberOfLines={1}>{compName(x.leagueId, x.league)}</Text>
-                    <Text style={[ui.num, ui.subRowNum, { color: c.textSecondary }]}>{x.apps}</Text>
-                    <Text style={[ui.num, ui.subRowNum, { color: c.textSecondary }]}>{x.goals}</Text>
-                    <Text style={[ui.num, ui.subRowNum, { color: c.textSecondary }]}>{x.assists}</Text>
+                    <Text style={[ui.numW, ui.subRowNum, { color: c.textSecondary }]}>{x.apps}</Text>
+                    <Text style={[ui.numW, ui.subRowNum, { color: c.textSecondary }]}>{x.goals}</Text>
+                    <Text style={[ui.numW, ui.subRowNum, { color: c.textSecondary }]}>{x.assists}</Text>
                     <View style={{ width: 14 }} />
                   </View>
                 ))}
@@ -639,9 +658,9 @@ const CarreraTab: React.FC<{
                 <Text style={[ui.rowTitle, { color: c.textPrimary }]}>{t('player.total')}</Text>
                 {mode === 0 && <Text style={[ui.rowSub, { color: c.textTertiary }]}>{t('player.officialTotalNote')}</Text>}
               </View>
-              <Text style={[ui.num, ui.totalNum, { color: c.textPrimary }]}>{total.apps}</Text>
-              <Text style={[ui.num, ui.totalNum, { color: c.textPrimary }]}>{total.goals}</Text>
-              <Text style={[ui.num, ui.totalNum, { color: c.textPrimary }]}>{total.assists}</Text>
+              <Text style={[ui.numW, ui.totalNum, { color: c.textPrimary }]}>{total.apps}</Text>
+              <Text style={[ui.numW, ui.totalNum, { color: c.textPrimary }]}>{total.goals}</Text>
+              <Text style={[ui.numW, ui.totalNum, { color: c.textPrimary }]}>{total.assists}</Text>
               <View style={{ width: 14 }} />
             </View>
           )}
@@ -761,16 +780,18 @@ export const PlayerDetailScreen: React.FC<Props> = ({ route }) => {
     });
     return reconcileSeason(rawGroup, tallies);
   }, [rawGroup, matches, nationalIds]);
+  // Closed seasons are asked for only when the Carrera tab is opened.
+  const { career, loading: careerLoading } = usePlayerCareer(playerId, activeTab === 'carrera');
   // Carrera shows the same numbers for the season whose matches are loaded.
   const teamSeasons = useMemo(() => {
-    const list = data?.teamSeasons ?? [];
+    const list = data ? careerTeamSeasons(data, career) : [];
     if (!group) return list;
     return list.map(ts => {
       if (ts.season !== group.season) return ts;
       const comps = group.comps.filter(r => r.teamId === ts.teamId);
       return comps.length ? { ...ts, comps, total: sumTotals(comps) } : ts;
     });
-  }, [data?.teamSeasons, group]);
+  }, [data, career, group]);
   // A competition picked in another season may not exist in this one.
   const compInSeason = comp === 'all' || !!group?.comps.some(r => r.leagueId === comp) ? comp : 'all';
 
@@ -964,7 +985,12 @@ export const PlayerDetailScreen: React.FC<Props> = ({ route }) => {
             {activeTab === 'estadisticas' && (
               <EstadisticasTab group={group} comp={compInSeason} isGoalkeeper={data.position === 'goalkeeper'} perNinety={perNinety} onPer90={setPerNinety} />
             )}
-            {activeTab === 'carrera' && <CarreraTab data={data} teamSeasons={teamSeasons} extras={extras} honours={honours} onTeam={openTeam} />}
+            {activeTab === 'carrera' && (
+              <CarreraTab
+                data={data} teamSeasons={teamSeasons} extras={extras} honours={honours}
+                careerComplete={!!career && career.pending === 0} careerLoading={careerLoading} onTeam={openTeam}
+              />
+            )}
           </View>
         )}
       </ScrollView>
@@ -998,6 +1024,8 @@ const ui = StyleSheet.create({
   headCols: { flexDirection: 'row', alignItems: 'center' },
   headText: { fontSize: 10.5, fontWeight: '700' },
   num: { width: 32, textAlign: 'center', fontSize: 13.5, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  /** Career totals reach four digits (1,064 matches). */
+  numW: { width: 40, textAlign: 'center', fontSize: 13.5, fontWeight: '700', fontVariant: ['tabular-nums'] },
   totalNum: { fontSize: 12.5, fontWeight: '800' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 9 },
   rowMain: { flex: 1, minWidth: 0 },

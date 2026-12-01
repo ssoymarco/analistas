@@ -732,6 +732,7 @@ const fr: TranslationKeys = {
     transferFree: 'Libre',
     findingMatches: 'Recherche d’autres matchs…',
     ongoing: 'en cours',
+    loadingSeasons: 'Chargement des saisons…',
     posShort: { goalkeeper: 'G', defender: 'DÉF', midfielder: 'MIL', attacker: 'ATT' },
     goals: 'Buts',
     assists: 'Passes décisives',

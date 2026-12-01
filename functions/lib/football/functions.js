@@ -8,6 +8,7 @@
  *   fbSyncFixtures    every 5 min   fixtures for yesterday … +14 days, all leagues
  *   fbSyncStandings   every 10 min  standings of leagues that just finished a match
  *   fbDailyLeagues    daily 04:17   league catalog + standings/top players sweep
+ *   fbPlayerCareers   daily 06:37   closed seasons of popular players (capped, low priority)
  *   fbAdmin           callable      operator actions (gated by BACKFILL_TOKEN)
  *   fbOnDemand        callable      team / player / preview / calendars / search, cached in Firestore
  *   fbEstadio         callable      Modo Estadio for one match: start / stop / add delay (see estadio.ts)
@@ -15,7 +16,7 @@
  * Every function that talks to API-Sports binds the APISPORTS_KEY secret.
  */
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.fbEstadio = exports.fbOnDemand = exports.fbAdmin = exports.fbDailyLeagues = exports.fbSyncStandings = exports.fbSyncFixtures = exports.fbPollLive = void 0;
+exports.fbEstadio = exports.fbOnDemand = exports.fbAdmin = exports.fbPlayerCareers = exports.fbDailyLeagues = exports.fbSyncStandings = exports.fbSyncFixtures = exports.fbPollLive = void 0;
 const scheduler_1 = require("firebase-functions/v2/scheduler");
 const https_1 = require("firebase-functions/v2/https");
 const diagnostics_1 = require("../diagnostics");
@@ -27,6 +28,7 @@ const poll_live_1 = require("./poll-live");
 const sync_fixtures_1 = require("./sync-fixtures");
 const sync_league_data_1 = require("./sync-league-data");
 const store_1 = require("./store");
+const player_careers_1 = require("./player-careers");
 const REGION = 'us-central1';
 exports.fbPollLive = (0, scheduler_1.onSchedule)({
     schedule: 'every 1 minutes',
@@ -64,6 +66,22 @@ exports.fbDailyLeagues = (0, scheduler_1.onSchedule)({
     await (0, sync_league_data_1.syncFootballCatalog)();
     await (0, sync_league_data_1.syncAllLeagueTables)();
     await (0, store_1.deleteOldFingerprints)();
+});
+/**
+ * Career pages ahead of time: the closed seasons of popular players, players
+ * opened lately and the main leagues' scorers (see player-careers.ts). After
+ * fbDailyLeagues (it uses that night's top scorers); capped at 400 calls.
+ */
+exports.fbPlayerCareers = (0, scheduler_1.onSchedule)({
+    schedule: '37 6 * * *',
+    timeZone: 'Etc/UTC',
+    timeoutSeconds: 540,
+    memory: '512MiB',
+    region: REGION,
+    retryCount: 0,
+    secrets: [apisports_1.APISPORTS_KEY],
+}, async () => {
+    await (0, player_careers_1.syncPlayerCareers)();
 });
 /**
  * Operator actions. `{ adminToken, action, dates? }`:

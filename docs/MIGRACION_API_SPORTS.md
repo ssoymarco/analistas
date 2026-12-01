@@ -280,9 +280,9 @@ tiene (xG, mapas de tiros o de calor, valor de mercado, contrato, pie hábil) se
 
 | Fase | Qué | Estado |
 | --- | --- | --- |
-| 1 | Temporada en todas las competiciones + selector, Estadísticas total/por 90, partidos desde lo guardado, trayectoria | **Publicada** por OTA a iOS 1.4.0 (1-dic-2026); faltan iOS 1.3.0/1.2.3 y Android 1.3.0/1.2.2 |
+| 1 | Temporada en todas las competiciones + selector, Estadísticas total/por 90, partidos desde lo guardado, trayectoria | **Publicada** por OTA (iOS 1.4.0/1.3.0/1.2.3, Android 1.3.0/1.2.2; 1-dic-2026) |
 | 2 | Lista completa de partidos (`/fixtures?ids`, 20 por llamada → `fb_match_details`), trofeos, traspasos, lesiones (caché mensual) | **Desplegada** (reglas + `fbOnDemand`, 1-dic-2026) y publicada con la fase 1 |
-| 3 | Carrera temporada por temporada (1 llamada por temporada, permanente) + tarea nocturna con tope (populares y ligas principales primero) | pendiente |
+| 3 | Carrera temporada por temporada (1 llamada por temporada, permanente) + tarea nocturna con tope (populares y ligas principales primero) | **Hecha en la rama, sin desplegar** (reglas + `fbOnDemand` + `fbPlayerCareers` + OTA) |
 | 4 | Gráfico de rasgos: percentil por 90 frente a los de su posición en su liga (450+ min) | pendiente |
 
 Código: `src/services/football/playerProfile.ts` (puro), `getPlayerSeasonMatches` en `services/football/teams.ts`,
@@ -336,6 +336,37 @@ primera OTA; en el arnés web no se ve). La fila va en un `View` interior.
 **Desplegar la fase 2** (lo corre el dueño, en este orden): `firebase deploy --only firestore:rules` (sin las
 reglas la app no puede leer `fb_team_details`/`fb_player_extras` y llamaría a la función en cada apertura) →
 `firebase deploy --only functions:fbOnDemand` → OTA. Las fases 1 y 2 van juntas en la misma OTA.
+
+**Fase 3 — carrera completa** (`ensurePlayerCareer` en `on-demand.ts`, `player-careers.ts`):
+
+| Pieza | Qué hace | Llamadas |
+| --- | --- | --- |
+| `kind: playerCareer` → `fb_player_career/{jugador}` | Temporadas **cerradas** (anteriores a las dos de `fb_players`), una llamada `/players?id&season` cada una, guardadas para siempre. Hasta 10 por vez (`pending` > 0 → la app vuelve a pedir, máx. 3 rondas). Caduca el 1 de enero, cuando se cierra otra temporada | 1 por temporada (+1 si no hay perfil guardado: `/players/seasons`) |
+| `fbPlayerCareers` (diaria 06:37 UTC) | Llena por adelantado: los 55 populares (`legacyPlayerMap.json`) → los abiertos en los últimos 14 días → goleadores (10) y asistidores (5) de las ligas con popularidad ≥ 60. Tope **400 llamadas por noche**, prioridad baja (deja el margen de 500 de la búsqueda), se detiene a los 7 min | ≤ 400 |
+
+La app pide la carrera **solo al abrir la pestaña Carrera**; mientras carga, "Cargando temporadas…". Con la carrera
+completa, cada etapa de la trayectoria muestra sus partidos y goles. Cristiano: 23 temporadas cerradas = 3 rondas,
+~2 s en el emulador; la segunda apertura, 0 llamadas.
+
+**Temporadas viejas del proveedor** (`mapCareerSeason`, distinto de `mapPlayerStat`, que descarta las filas sin id):
+- Casi todo lo anterior a ~2015 viene **sin id de competición** (toda la Premier de Cristiano 2003-2008): se conserva
+  con id `x-<nombre>`.
+- La misma competición llega **dos veces con otro nombre** ("UEFA European Championship" y "Euro" en 2004, una con
+  minutos y otra con asistencias; "FIFA Intercontinental Cup" = Mundial de Clubes hasta 2023): se juntan por equipo y
+  nombre canónico (`canonicalCompetition`). Si alguna trae id, esa manda y la otra solo llena campos vacíos cuando
+  cuenta los mismos partidos (así la "King's Cup" falsa de 16 PJ/14 G no se cuela); si ninguna trae id, se toma el
+  mayor de cada campo.
+- **Supercopa con más de 4 partidos** = números de otra competición mal etiquetados (Cristiano 2022: "Super Cup"
+  31 PJ/35 G, copia de su Pro League 2023/24) → fuera.
+- La International Champions Cup (gira de pretemporada) cuenta como amistoso de club.
+- Etiqueta: las competiciones sin id no están en el catálogo; la temporada toma la forma de las temporadas conocidas
+  del mismo equipo (Manchester United 2003 → "2003/04"); las selecciones van siempre por año ("2006").
+- Cifras de Cristiano con estas reglas: Real Madrid 427 PJ/446 G (oficial 438/450: al proveedor le faltan copas de
+  2009/10), selección 225/140, Al-Nassr 2023/24 51/50 (igual al oficial).
+
+**Desplegar la fase 3**: `firebase deploy --only firestore:rules` (regla de `fb_player_career`) →
+`firebase deploy --only functions:fbOnDemand,functions:fbPlayerCareers` (la segunda es nueva: Cloud Scheduler la crea)
+→ OTA a las 5 versiones.
 
 ## Partidos sin cobertura en vivo del proveedor ("FEED STALL")
 

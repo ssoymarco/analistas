@@ -20,7 +20,7 @@
  * function serves the stale doc if there is one, or fails with
  * `resource-exhausted` — live scores and pushes keep working either way.
  */
-import type { FbCached, FbCoachDoc, FbLeagueDoc, FbLeagueFixturesDoc, FbMatchDetailDoc, FbMatchDoc, FbMatchPreviewDoc, FbOnDemandKind, FbPlayerDoc, FbSearchDoc, FbPlayerExtrasDoc, FbStandingsDoc, FbTeamDetailsDoc, FbTeamDoc, FbTeamFixturesDoc, FbTeamStatsDoc, FbTopPlayersDoc } from '../shared/football/model';
+import type { FbCached, FbCoachDoc, FbLeagueDoc, FbLeagueFixturesDoc, FbMatchDetailDoc, FbMatchDoc, FbMatchPreviewDoc, FbOnDemandKind, FbPlayerDoc, FbSearchDoc, FbPlayerCareerDoc, FbPlayerExtrasDoc, FbStandingsDoc, FbTeamDetailsDoc, FbTeamDoc, FbTeamFixturesDoc, FbTeamStatsDoc, FbTopPlayersDoc } from '../shared/football/model';
 /**
  * Requests to keep untouched for the scheduled pipeline for the rest of the
  * UTC day: ~3 calls per remaining minute (live polls + enrichment + fixture
@@ -29,6 +29,8 @@ import type { FbCached, FbCoachDoc, FbLeagueDoc, FbLeagueFixturesDoc, FbMatchDet
  * the day goes by and the real polling stays under the worst case.
  */
 export declare function onDemandReserve(nowMs: number): number;
+/** Extra headroom low-priority work (search) must leave for pages and matches. */
+export declare const LOW_PRIORITY_MARGIN = 500;
 export declare function budgetAllows(cost: number, nowMs: number, margin?: number): Promise<boolean>;
 /** Lowercase ASCII letters/digits/spaces — the only characters API-Sports' search accepts. */
 export declare function normalizeSearch(raw: unknown): string;
@@ -64,6 +66,25 @@ export declare function ensureTeamStats(id: number, leagueId: number, season: nu
 export declare function ensurePlayer(id: number, nowMs: number): Promise<FbPlayerDoc>;
 /** Honours, transfers and injuries: 3 calls, once a month. */
 export declare function ensurePlayerExtras(id: number, nowMs: number): Promise<FbPlayerExtrasDoc>;
+/** Provider calls one build may spend (one per season). */
+export declare const CAREER_CALLS_PER_BUILD = 10;
+/**
+ * Closed seasons still to load, newest first. "Closed" = older than the two
+ * seasons `fb_players` keeps fresh (this year and the one before). Pure —
+ * exported for tests.
+ */
+export declare function planCareerSeasons(known: number[], loaded: number[], year: number, max: number): {
+    todo: number[];
+    pending: number;
+};
+/**
+ * Every closed season of a player, one /players?id&season call each, stored
+ * for good in `fb_player_career/{id}`. A build loads up to `maxCalls`
+ * seasons (newest first) and reports what is left in `pending`; the app asks
+ * again while it reads the Carrera tab, and fbPlayerCareers fills popular
+ * players at night. The doc expires on 1 January, when another season closes.
+ */
+export declare function ensurePlayerCareer(id: number, nowMs: number, maxCalls?: number, margin?: number): Promise<FbPlayerCareerDoc>;
 /** Finished fixtures fetched per build: 3 calls of 20. More → `pending`, the app asks again. */
 export declare const TEAM_DETAILS_CAP = 60;
 /**

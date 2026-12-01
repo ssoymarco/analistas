@@ -58,7 +58,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.TEAM_DETAILS_CAP = void 0;
+exports.TEAM_DETAILS_CAP = exports.CAREER_CALLS_PER_BUILD = exports.LOW_PRIORITY_MARGIN = void 0;
 exports.onDemandReserve = onDemandReserve;
 exports.budgetAllows = budgetAllows;
 exports.normalizeSearch = normalizeSearch;
@@ -70,6 +70,8 @@ exports.ensureTeamFixtures = ensureTeamFixtures;
 exports.ensureTeamStats = ensureTeamStats;
 exports.ensurePlayer = ensurePlayer;
 exports.ensurePlayerExtras = ensurePlayerExtras;
+exports.planCareerSeasons = planCareerSeasons;
+exports.ensurePlayerCareer = ensurePlayerCareer;
 exports.planTeamDetails = planTeamDetails;
 exports.ensureTeamDetails = ensureTeamDetails;
 exports.ensureCoach = ensureCoach;
@@ -130,7 +132,7 @@ async function remainingToday(nowMs) {
 /** Calls kept free every minute for the live poller (the plan allows 300/min). */
 const MINUTE_RESERVE = 80;
 /** Extra headroom low-priority work (search) must leave for pages and matches. */
-const LOW_PRIORITY_MARGIN = 500;
+exports.LOW_PRIORITY_MARGIN = 500;
 async function budgetAllows(cost, nowMs, margin = 0) {
     // Per-minute limit, shared with the poller: back off when this instance's
     // last reading (if recent) shows the minute is nearly spent.
@@ -529,6 +531,65 @@ async function ensurePlayerExtras(id, nowMs) {
         };
     });
 }
+// ── player career (closed seasons, kept for good) ───────────────────────────
+/** Provider calls one build may spend (one per season). */
+exports.CAREER_CALLS_PER_BUILD = 10;
+/**
+ * Closed seasons still to load, newest first. "Closed" = older than the two
+ * seasons `fb_players` keeps fresh (this year and the one before). Pure —
+ * exported for tests.
+ */
+function planCareerSeasons(known, loaded, year, max) {
+    const have = new Set(loaded);
+    const missing = [...new Set(known)].filter(s => s < year - 1 && !have.has(s)).sort((a, b) => b - a);
+    return { todo: missing.slice(0, Math.max(0, max)), pending: Math.max(0, missing.length - Math.max(0, max)) };
+}
+/**
+ * Every closed season of a player, one /players?id&season call each, stored
+ * for good in `fb_player_career/{id}`. A build loads up to `maxCalls`
+ * seasons (newest first) and reports what is left in `pending`; the app asks
+ * again while it reads the Carrera tab, and fbPlayerCareers fills popular
+ * players at night. The doc expires on 1 January, when another season closes.
+ */
+async function ensurePlayerCareer(id, nowMs, maxCalls = exports.CAREER_CALLS_PER_BUILD, margin = 0) {
+    return cached(`${store_1.COL.playerCareer}/${id}`, nowMs, maxCalls, async (prev) => {
+        const year = new Date(nowMs).getUTCFullYear();
+        let calls = maxCalls;
+        // The seasons he has: from his teams when the profile is stored, else one call.
+        const profile = await admin_init_1.db.doc(`${store_1.COL.players}/${id}`).get();
+        let known = profile.exists
+            ? (profile.data().career ?? []).flatMap(c => c.seasons)
+            : [];
+        if (!known.length) {
+            known = await (0, apisports_1.afGet)('/players/seasons', { player: id });
+            calls--;
+        }
+        known = [...new Set(known)].sort((a, b) => b - a);
+        const seasons = { ...(prev?.seasons ?? {}) };
+        const plan = planCareerSeasons(known, Object.keys(seasons).map(Number), year, calls);
+        let failed = 0;
+        for (let i = 0; i < plan.todo.length; i += 4) {
+            await Promise.all(plan.todo.slice(i, i + 4).map(async (season) => {
+                try {
+                    const entries = await (0, apisports_1.afGet)('/players', { id, season });
+                    seasons[String(season)] = (0, on_demand_mapping_1.mapCareerSeason)(entries[0]?.statistics ?? [], season);
+                }
+                catch (err) {
+                    failed++;
+                    logger.warn('fbOnDemand playerCareer: season failed', { id, season, err: String(err) });
+                }
+            }));
+        }
+        if (!plan.todo.length && !known.length)
+            throw new https_1.HttpsError('not-found', 'No seasons for this player');
+        const pending = plan.pending + failed;
+        return {
+            doc: { playerId: String(id), seasons, known, pending },
+            // Pending → expired at once so the next ask continues; done → until a new season closes.
+            ttlMs: pending ? 0 : Math.max(DAY_MS, Date.UTC(year + 1, 0, 1, 6) - nowMs),
+        };
+    }, margin);
+}
 // ── team season details (player pages' match lists) ─────────────────────────
 /** Finished fixtures fetched per build: 3 calls of 20. More → `pending`, the app asks again. */
 exports.TEAM_DETAILS_CAP = 60;
@@ -723,7 +784,7 @@ async function ensureSearch(rawQuery, nowMs) {
         const doc = { q, teams: (0, on_demand_mapping_1.mapSearchTeams)(teamRows), players: (0, on_demand_mapping_1.mapSearchPlayers)(ranked) };
         const empty = !doc.teams.length && !doc.players.length;
         return { doc, ttlMs: empty ? freshness_1.FbTtl.empty : freshness_1.FbTtl.search };
-    }, LOW_PRIORITY_MARGIN);
+    }, exports.LOW_PRIORITY_MARGIN);
 }
 function asciiWords(s) {
     return normalizeSearch(s ?? '').split(' ').filter(w => w.length >= 3);
@@ -819,7 +880,7 @@ async function mapLegacyPlayers(idsArg, nowMs) {
             // patience (its request times out at 25 s) runs short.
             if (Date.now() - startedAt > LEGACY_LOOKUP_BUDGET_MS)
                 break;
-            if (!(await budgetAllows(7, nowMs, LOW_PRIORITY_MARGIN)))
+            if (!(await budgetAllows(7, nowMs, exports.LOW_PRIORITY_MARGIN)))
                 break;
             let res;
             try {
@@ -839,7 +900,7 @@ async function mapLegacyPlayers(idsArg, nowMs) {
 }
 // ── Dispatcher ───────────────────────────────────────────────────────────────
 const KINDS = new Set([
-    'match', 'matchPreview', 'day', 'team', 'teamFixtures', 'teamStats', 'player', 'playerExtras', 'teamDetails', 'coach', 'venue',
+    'match', 'matchPreview', 'day', 'team', 'teamFixtures', 'teamStats', 'player', 'playerExtras', 'playerCareer', 'teamDetails', 'coach', 'venue',
     'league', 'leagueFixtures', 'standings', 'topPlayers', 'search', 'legacyPlayers',
 ]);
 /** Route one request. Always resolves to `{ kind, data }` or throws an HttpsError. */
@@ -866,6 +927,8 @@ async function handleOnDemand(req, nowMs = Date.now()) {
             return { kind, data: await ensurePlayer(idParam(r.id, 'id'), nowMs) };
         case 'playerExtras':
             return { kind, data: await ensurePlayerExtras(idParam(r.id, 'id'), nowMs) };
+        case 'playerCareer':
+            return { kind, data: await ensurePlayerCareer(idParam(r.id, 'id'), nowMs) };
         case 'teamDetails':
             return { kind, data: await ensureTeamDetails(idParam(r.id, 'id'), season(), nowMs) };
         case 'coach':

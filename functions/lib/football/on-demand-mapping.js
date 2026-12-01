@@ -24,6 +24,8 @@ exports.mapTeamStats = mapTeamStats;
 exports.mapPlayerStat = mapPlayerStat;
 exports.looksNationalTeam = looksNationalTeam;
 exports.mapPlayer = mapPlayer;
+exports.canonicalCompetition = canonicalCompetition;
+exports.mapCareerSeason = mapCareerSeason;
 exports.mapTrophies = mapTrophies;
 exports.mapTransfers = mapTransfers;
 exports.mapSidelined = mapSidelined;
@@ -459,6 +461,104 @@ function mapPlayer(seasons, profile, teams, seasonsLoaded) {
         career,
     };
 }
+// ── Player career (closed seasons) ──────────────────────────────────────────
+/** Names the provider uses for the same competition in old seasons, after `basicName`. */
+const COMPETITION_ALIASES = {
+    'european championship': 'euro',
+    'euro championship': 'euro',
+    'friendly international': 'friendlies',
+    'world cup qualifiers': 'world cup qualification',
+    'world cup qualification europe': 'world cup qualification',
+    'euro qualification': 'euro qualification',
+    'fa community shield': 'community shield',
+};
+const basicName = (name) => name.toLowerCase()
+    .replace(/[^a-z0-9 ]+/g, ' ').replace(/\b(uefa|fifa|the)\b/g, ' ').replace(/\s+/g, ' ').trim();
+/**
+ * One key per competition whatever the spelling: "UEFA European Championship"
+ * and "Euro" (2004), "FIFA Intercontinental Cup" and "FIFA Club World Cup"
+ * (the Club World Cup until 2023). Pure — exported for tests.
+ */
+function canonicalCompetition(name, season) {
+    const b = basicName(name);
+    if (b === 'intercontinental cup' && season < 2024)
+        return 'club world cup';
+    return COMPETITION_ALIASES[b] ?? b;
+}
+/**
+ * A closed season's rows. Old seasons mostly come without a competition id and
+ * often twice under two names (one copy with minutes, the other with assists);
+ * some ids-less rows are plainly wrong (a "King's Cup" with 16 PJ/14 G repeated
+ * every year next to the real one). Per team and competition:
+ *  - with a row that has an id, that row wins; a row without id only fills its
+ *    empty fields, and only when both count the same matches;
+ *  - with none, the rows are merged field by field (largest value).
+ * A super cup with more than a handful of matches is another competition's
+ * numbers under the wrong name (Cristiano's "Super Cup 2022": 31 PJ/35 G, a
+ * copy of his Pro League 2023/24) and is dropped.
+ * Pure — exported for tests.
+ */
+function mapCareerSeason(blocks, season) {
+    const groups = new Map();
+    for (const b of blocks) {
+        const name = (b.league?.name ?? '').trim();
+        if (!b.team?.id || !name)
+            continue;
+        const rating = b.games?.rating ? parseFloat(b.games.rating) : NaN;
+        const row = {
+            leagueId: b.league?.id ? String(b.league.id) : `x-${basicName(name).replace(/ /g, '-')}`,
+            league: name,
+            teamId: String(b.team.id),
+            team: b.team.name ?? '',
+            apps: b.games?.appearences ?? 0,
+            starts: b.games?.lineups ?? 0,
+            minutes: b.games?.minutes ?? 0,
+            goals: b.goals?.total ?? 0,
+            assists: b.goals?.assists ?? 0,
+            yellow: b.cards?.yellow ?? 0,
+            red: (b.cards?.red ?? 0) + (b.cards?.yellowred ?? 0),
+            rating: Number.isFinite(rating) && rating > 0 ? Math.round(rating * 100) / 100 : null,
+        };
+        const key = `${row.teamId}|${canonicalCompetition(name, season)}`;
+        groups.set(key, [...(groups.get(key) ?? []), { row, hasId: !!b.league?.id }]);
+    }
+    const NUM = ['apps', 'starts', 'minutes', 'goals', 'assists', 'yellow', 'red'];
+    const out = [];
+    for (const cands of groups.values()) {
+        const withId = cands.filter(c => c.hasId).sort((a, b) => b.row.apps - a.row.apps);
+        let row;
+        if (withId.length) {
+            row = { ...withId[0].row };
+            for (const c of cands) {
+                if (c.hasId || c.row.apps !== row.apps)
+                    continue;
+                for (const k of NUM)
+                    if (!row[k] && c.row[k])
+                        row[k] = c.row[k];
+                if (row.rating == null)
+                    row.rating = c.row.rating;
+            }
+        }
+        else {
+            row = { ...cands[0].row };
+            for (const c of cands.slice(1)) {
+                for (const k of NUM)
+                    row[k] = Math.max(row[k], c.row[k]);
+                if (row.rating == null)
+                    row.rating = c.row.rating;
+            }
+        }
+        if (row.apps <= 0)
+            continue;
+        if (SUPER_CUP_RE.test(row.league) && row.apps > MAX_SUPER_CUP_APPS)
+            continue;
+        out.push(row);
+    }
+    return out.sort((a, b) => b.apps - a.apps);
+}
+/** One-off finals between champions: a player can't play more than a few in a season. */
+const SUPER_CUP_RE = /super ?cup|supercopa|supercoppa|supercoupe|community shield|campe[oó]n de campeones/i;
+const MAX_SUPER_CUP_APPS = 4;
 // ── Player extras: honours, transfers, injuries ─────────────────────────────
 /**
  * Titles and runner-up places, cleaned: the provider repeats competitions in

@@ -6,16 +6,16 @@
 // header, the competition list and the statistics tab. The player's matches
 // come from what is already stored (`usePlayerMatches`): no provider calls.
 import { useState, useEffect, useRef } from 'react';
-import { seasonLabel } from '../services/football/catalog';
+import { peekCatalogEntry, seasonLabel } from '../services/football/catalog';
 import { displayTeam } from '../services/football/base';
 import {
-  fillTeamSeasonDetails, getPlayer, getPlayerExtras, getPlayerSeasonMatches, type PlayerMatch,
+  fillTeamSeasonDetails, getPlayer, getPlayerCareer, getPlayerExtras, getPlayerSeasonMatches, type PlayerMatch,
 } from '../services/football/teams';
 import {
   buildSeasonGroups, buildStints, buildTeamSeasons,
   type PlayerSeasonGroup, type PlayerStint, type PlayerTeamSeason,
 } from '../services/football/playerProfile';
-import type { FbPlayerDoc, FbPlayerExtrasDoc } from '../../functions/src/shared/football/model';
+import type { FbPlayerCareerDoc, FbPlayerDoc, FbPlayerExtrasDoc } from '../../functions/src/shared/football/model';
 import { translateNationalTeam } from '../utils/nationalTeams';
 import { translateCountry } from '../i18n/countries';
 
@@ -82,6 +82,8 @@ export interface PlayerDetailData {
   teamSeasons: PlayerTeamSeason[];
   /** Clubs and national team with their season ranges (Carrera tab). */
   stints: PlayerStint[];
+  /** The stored profile (null for the placeholder) — the Carrera tab adds the closed seasons to it. */
+  raw: FbPlayerDoc | null;
 }
 
 /** English nationality → the ISO2 code the country resolver needs. */
@@ -120,7 +122,8 @@ export function nationalityDisplay(nationality: string | null | undefined): { na
   return { name: translateCountry(iso2, raw), flag: iso2 ? iso2ToFlag(iso2) : '' };
 }
 
-const labeler = (leagueId: string, season: number) => seasonLabel(leagueId, season);
+// Unknown competitions (old rows without an id) → null: the view model infers the shape.
+const labeler = (leagueId: string, season: number) => (peekCatalogEntry(leagueId) ? seasonLabel(leagueId, season) : null);
 
 function teamLink(ref: FbPlayerDoc['currentTeam']): PlayerTeamLink | null {
   if (!ref) return null;
@@ -149,7 +152,13 @@ export function mapPlayer(p: FbPlayerDoc): PlayerDetailData {
     seasons,
     teamSeasons: buildTeamSeasons(p, labeler),
     stints: buildStints(p),
+    raw: p,
   };
+}
+
+/** Season-by-season rows with the closed seasons of `fb_player_career`. */
+export function careerTeamSeasons(data: PlayerDetailData, career: FbPlayerCareerDoc | null): PlayerTeamSeason[] {
+  return data.raw && career ? buildTeamSeasons(data.raw, labeler, career) : data.teamSeasons;
 }
 
 /** Shown when loading fails: the name, photo and club the caller already had. */
@@ -161,7 +170,7 @@ function placeholderPlayer(
     birthCountry: null, nationality: null, nationalityFlag: '🏳️', heightCm: null, weightKg: null, position: null,
     number: jerseyNumber || null, injured: false,
     club: teamName ? { id: 0, name: teamName, logo: teamLogo ?? '' } : null,
-    nationalTeam: null, seasons: [], teamSeasons: [], stints: [],
+    nationalTeam: null, seasons: [], teamSeasons: [], stints: [], raw: null,
   };
 }
 
@@ -252,4 +261,28 @@ export function usePlayerExtras(playerId: number) {
     return () => { cancelled = true; };
   }, [playerId]);
   return extras;
+}
+
+/**
+ * The player's closed seasons, asked for only once `enabled` (the Carrera tab
+ * is open): each one costs the backend a provider call the first time.
+ */
+export function usePlayerCareer(playerId: number, enabled: boolean) {
+  const [career, setCareer] = useState<FbPlayerCareerDoc | null>(null);
+  const [loading, setLoading] = useState(false);
+  // Once asked for, keep loading even if the user leaves the tab.
+  const [wanted, setWanted] = useState(false);
+  useEffect(() => { if (enabled) setWanted(true); }, [enabled]);
+  useEffect(() => { setWanted(false); setCareer(null); }, [playerId]);
+  useEffect(() => {
+    if (!wanted) return;
+    let cancelled = false;
+    setLoading(true);
+    getPlayerCareer(playerId, doc => { if (!cancelled) setCareer(doc); })
+      .then(doc => { if (!cancelled) setCareer(doc); })
+      .catch(err => { if (!cancelled) console.warn('usePlayerCareer error:', err); })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, [playerId, wanted]);
+  return { career, loading };
 }

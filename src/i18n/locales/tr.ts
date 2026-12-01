@@ -729,6 +729,7 @@ const tr: TranslationKeys = {
     transferFree: 'Bonservissiz',
     findingMatches: 'Daha fazla maç aranıyor…',
     ongoing: 'sürüyor',
+    loadingSeasons: 'Sezonlar yükleniyor…',
     posShort: { goalkeeper: 'KL', defender: 'DF', midfielder: 'OS', attacker: 'FV' },
     goals: 'Goller',
     assists: 'Asistler',

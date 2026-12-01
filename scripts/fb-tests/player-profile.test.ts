@@ -3,9 +3,9 @@
 // emulator, no network. Numbers checked by hand against the provider.
 import {
   buildSeasonGroups, buildStints, buildTeamSeasons, groupHonours, officialRows, per90, playerLineFromDetail,
-  reconcileSeason, seasonWindow, stintTransfer, sumTotals, transferKind, trophyName, type MatchTally,
+  reconcileSeason, seasonWindow, stintTotals, stintTransfer, sumTotals, transferKind, trophyName, type MatchTally,
 } from '../../src/services/football/playerProfile';
-import type { FbMatchDetailDoc, FbPlayerDoc } from '../../functions/src/shared/football/model';
+import type { FbCareerRow, FbMatchDetailDoc, FbPlayerCareerDoc, FbPlayerDoc } from '../../functions/src/shared/football/model';
 
 import * as fs from 'fs';
 import * as path from 'path';
@@ -22,9 +22,10 @@ const check = (name: string, ok: boolean, detail = '') => { if (!ok) failures++;
 
 const entries = [...fx('players-2026.json'), ...fx('players-2025.json')];
 const doc = od.mapPlayer(entries, undefined, fx('players-teams.json'), [2026, 2025]) as FbPlayerDoc;
-// Pro League, ACL Two, King's Cup and Super Cup span two years; World Cup and friendlies don't.
-const SPLIT = new Set(['307', '17', '18', '504', '826', '5']);
-const labeler = (leagueId: string, s: number) => (SPLIT.has(leagueId) ? `${s}/${String(s + 1).slice(2)}` : String(s));
+// Like the catalog: split-year leagues, calendar-year competitions, null for unknown ones (old rows without id).
+const SPLIT = new Set(['307', '17', '18', '504', '826', '5', '39', '140', '135', '2', '3', '45', '48', '137', '143', '547', '556', '531', '94', '768']);
+const CALENDAR = new Set(['1', '4', '10', '32', '960', '15']);
+const labeler = (leagueId: string, s: number) => (SPLIT.has(leagueId) ? `${s}/${String(s + 1).slice(2)}` : CALENDAR.has(leagueId) ? String(s) : null);
 
 // ── rows that count
 const rows = officialRows(doc);
@@ -127,6 +128,44 @@ const onDemand = load('functions/lib/football/on-demand.js');
 const fxs = Array.from({ length: 70 }, (_, i) => ({ id: String(1000 + i), statusShort: i < 65 ? 'FT' : 'NS', timestamp: 1000 + i }));
 const plan = onDemand.planTeamDetails(fxs, new Set(['1064', '1063']));
 check('teamDetails plan: newest finished first, stored skipped, capped at 60, rest pending', plan.todo.length === 60 && plan.todo[0] === '1062' && plan.done.join() === '1064,1063' && plan.pending === 3, `${plan.todo[0]} ${plan.done} ${plan.pending}`);
+
+// ── phase 3: career (closed seasons)
+const season = (y: number): FbCareerRow[] => od.mapCareerSeason(fx(`seasons/${y}.json`)[0]?.statistics ?? [], y);
+const s2004 = season(2004);
+const euro = s2004.filter(r => r.teamId === '27' && /euro/i.test(r.league));
+check('2004: "UEFA European Championship" + "Euro" → one row, 6 PJ/2 G with minutes and assists', euro.length === 1 && euro[0].apps === 6 && euro[0].goals === 2 && euro[0].minutes === 418, JSON.stringify(euro));
+check('2004: Premier League kept although it has no id', s2004.some(r => r.league === 'Premier League' && r.apps === 31 && r.goals === 5 && r.leagueId.startsWith('x-')));
+const cwc = season(2016).filter(r => /club world cup|intercontinental/i.test(r.league));
+check('2016: Intercontinental Cup + Club World Cup → one row 2/4, id kept, minutes filled', cwc.length === 1 && cwc[0].leagueId === '15' && cwc[0].goals === 4 && cwc[0].minutes === 202, JSON.stringify(cwc));
+const s2022 = season(2022);
+check('2022: "Super Cup" with 31 PJ/35 G (a copy of Pro League 2023/24) dropped', !s2022.some(r => /super cup/i.test(r.league)));
+check('2022: King\'s Cup with and without id → one row 2/0', s2022.filter(r => /king/i.test(r.league)).length === 1);
+const kc23 = season(2023).find(r => r.leagueId === '504');
+check('2023: the fake id-less King\'s Cup (16/14, 1434\') neither wins nor fills the real one', kc23?.apps === 4 && kc23?.goals === 3 && kc23?.minutes === 0, JSON.stringify(kc23));
+check('canonical names', od.canonicalCompetition('FIFA Intercontinental Cup', 2016) === 'club world cup' && od.canonicalCompetition('FIFA Intercontinental Cup', 2024) === 'intercontinental cup'
+  && od.canonicalCompetition('Friendly International', 2012) === od.canonicalCompetition('Friendlies', 2012));
+
+const planC = onDemand.planCareerSeasons([2026, 2025, 2024, 2023, 2002], [2024], 2026, 2);
+check('career plan: closed seasons only (< this year - 1), loaded skipped, newest first, capped', planC.todo.join() === '2023,2002' && planC.pending === 0, JSON.stringify(planC));
+check('career plan: rest pending', onDemand.planCareerSeasons([2024, 2023, 2022, 2021], [], 2026, 3).pending === 1);
+
+const careerDoc: FbPlayerCareerDoc = { playerId: '874', known: [], pending: 0, fetchedAt: 0, expiresAt: 0, seasons: {} };
+for (let y = 2002; y <= 2024; y++) careerDoc.seasons[String(y)] = season(y);
+const all = buildTeamSeasons(doc, labeler, careerDoc);
+const label = (team: string, y: number) => all.find(r => r.team === team && r.season === y)?.label;
+check('career: Manchester United 2003 (no ids) labelled 2003/04 from its known split seasons', label('Manchester United', 2003) === '2003/04', label('Manchester United', 2003));
+check('career: World Cup 2006 with Portugal stays 2006', label('Portugal', 2006) === '2006', label('Portugal', 2006));
+check('career: Real Madrid 2014/15 = 53 PJ/61 G (club friendlies out)', (() => { const r = all.find(x => x.team === 'Real Madrid' && x.season === 2014); return r?.total.apps === 53 && r?.total.goals === 61; })(),
+  JSON.stringify(all.find(x => x.team === 'Real Madrid' && x.season === 2014)?.total && { a: all.find(x => x.team === 'Real Madrid' && x.season === 2014)?.total.apps, g: all.find(x => x.team === 'Real Madrid' && x.season === 2014)?.total.goals }));
+check('career: Al-Nassr 2023/24 = 51 PJ/50 G (the official figures)', (() => { const r = all.find(x => x.team === 'Al-Nassr' && x.season === 2023); return r?.total.apps === 51 && r?.total.goals === 50; })());
+check('career: International Champions Cup (pre-season) left out', !all.some(r => r.comps.some(c => /international champions cup/i.test(c.league))));
+const rm = stintTotals({ teamId: '541', from: 2009, to: 2017 }, all);
+// Officially 438/450: the provider misses some cup matches of 2009/10.
+check('stint totals: Real Madrid 2009-2017 = 9 seasons, 427 PJ/446 G (provider)', rm.seasons === 9 && rm.apps === 427 && rm.goals === 446, JSON.stringify(rm));
+
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const nightly = load('functions/lib/football/player-careers.js');
+check('nightly candidates: popular → recent → leaders, no repeats, ids only', nightly.careerCandidates(['874', '154'], ['154', '999', 'x'], ['874', '1100']).join() === '874,154,999,1100');
 
 console.log(failures ? `\n${failures} failing` : '\nall ok');
 process.exit(failures ? 1 : 0);

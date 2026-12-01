@@ -732,6 +732,7 @@ const it: TranslationKeys = {
     transferFree: 'Svincolato',
     findingMatches: 'Cerco altre partite…',
     ongoing: 'in corso',
+    loadingSeasons: 'Carico le stagioni…',
     posShort: { goalkeeper: 'POR', defender: 'DIF', midfielder: 'CEN', attacker: 'ATT' },
     goals: 'Gol',
     assists: 'Assist',

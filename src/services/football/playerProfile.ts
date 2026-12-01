@@ -12,12 +12,14 @@
  *   already dropped by the server (`mapPlayerStat`).
  * - The season rating is the competitions' ratings weighted by minutes.
  */
-import type {
-  FbEvent, FbMatchDetailDoc, FbPlayerCareerEntry, FbPlayerDoc, FbPlayerRating, FbPlayerSeasonStat, FbTransfer,
-  FbTrophy,
+import {
+  fbLeagueLogo, fbTeamLogo,
+  type FbCareerRow, type FbEvent, type FbMatchDetailDoc, type FbPlayerCareerDoc, type FbPlayerCareerEntry,
+  type FbPlayerDoc, type FbPlayerRating, type FbPlayerSeasonStat, type FbTransfer, type FbTrophy,
 } from '../../../functions/src/shared/football/model';
 
-const FRIENDLIES_RE = /friendl|amistoso/i;
+/** Club friendlies, pre-season tours included (the old International Champions Cup). */
+const FRIENDLIES_RE = /friendl|amistoso|international champions cup/i;
 
 export interface PlayerTotals {
   apps: number;
@@ -105,8 +107,12 @@ export interface PlayerMatchLine {
   started: boolean;
 }
 
-/** "2026" → label for a season number given one competition id (catalog-aware in the app). */
-export type SeasonLabeler = (leagueId: string, season: number) => string;
+/**
+ * Label of a season number for one competition ("2026/27" or "2026"), or null
+ * when the competition is unknown (old rows without an id, a league outside
+ * the catalog). Catalog-aware in the app.
+ */
+export type SeasonLabeler = (leagueId: string, season: number) => string | null;
 
 const splitLabel = (s: number) => `${s}/${String(s + 1).slice(2)}`;
 
@@ -175,8 +181,18 @@ export function officialRows(doc: FbPlayerDoc): PlayerCompRow[] {
   return out;
 }
 
+/** Split / calendar from the rows' competitions; null when none of them is known. */
+function seasonShape(rows: PlayerCompRow[], season: number, labeler: SeasonLabeler): boolean | null {
+  const labels = rows.map(r => labeler(r.leagueId, season)).filter((l): l is string => l != null);
+  if (!labels.length) return null;
+  return labels.some(l => l.includes('/'));
+}
+
+/** Clubs play split seasons almost everywhere; national teams play calendar years. */
+const defaultShape = (rows: PlayerCompRow[]) => rows.some(r => !r.national);
+
 function seasonLabelOf(rows: PlayerCompRow[], season: number, labeler: SeasonLabeler): string {
-  return rows.some(r => labeler(r.leagueId, season).includes('/')) ? splitLabel(season) : String(season);
+  return (seasonShape(rows, season, labeler) ?? defaultShape(rows)) ? splitLabel(season) : String(season);
 }
 
 const byApps = (a: PlayerCompRow, b: PlayerCompRow) =>
@@ -202,20 +218,70 @@ export function buildSeasonGroups(doc: FbPlayerDoc, labeler: SeasonLabeler): Pla
 }
 
 /** Season-by-season rows (one per season and team), newest first, clubs before the national team. */
-export function buildTeamSeasons(doc: FbPlayerDoc, labeler: SeasonLabeler): PlayerTeamSeason[] {
-  const rows = officialRows(doc);
+/**
+ * Closed seasons from `fb_player_career` as competition rows, with the same
+ * rules as `officialRows` (no club friendlies). Seasons `fb_players` already
+ * has (`skip`) are left to it: it is refreshed daily.
+ */
+export function careerRows(
+  doc: Pick<FbPlayerDoc, 'nationalTeam' | 'nationality'>, career: FbPlayerCareerDoc | null, skip: ReadonlySet<number>,
+): PlayerCompRow[] {
+  const out: PlayerCompRow[] = [];
+  for (const [key, list] of Object.entries(career?.seasons ?? {})) {
+    const season = Number(key);
+    if (!Number.isFinite(season) || skip.has(season)) continue;
+    for (const r of list as FbCareerRow[]) {
+      if (r.apps <= 0) continue;
+      const national = isNationalRow(doc, r.teamId, r.team);
+      if (!national && FRIENDLIES_RE.test(r.league)) continue;
+      out.push({
+        ...EMPTY, apps: r.apps, starts: r.starts, minutes: r.minutes, rating: r.rating, goals: r.goals,
+        assists: r.assists, yellow: r.yellow, red: r.red,
+        season, leagueId: r.leagueId, league: r.league,
+        leagueLogo: r.leagueId.startsWith('x-') ? '' : fbLeagueLogo(r.leagueId),
+        teamId: r.teamId, team: r.team, teamLogo: fbTeamLogo(r.teamId), national,
+      });
+    }
+  }
+  return out;
+}
+
+/**
+ * Season-by-season rows (one per season and team), newest first, clubs before
+ * the national team: the two seasons of `fb_players` plus the closed ones of
+ * `fb_player_career`. Old seasons whose competitions the catalog doesn't know
+ * (no ids) take the shape of the same team's known seasons (Manchester United
+ * 2003-2008 → "2003/04" because its 2021 Premier League is split-year).
+ */
+export function buildTeamSeasons(doc: FbPlayerDoc, labeler: SeasonLabeler, career: FbPlayerCareerDoc | null = null): PlayerTeamSeason[] {
+  const current = officialRows(doc);
+  const rows = [...current, ...careerRows(doc, career, new Set(current.map(r => r.season)))];
   const map = new Map<string, PlayerCompRow[]>();
   for (const r of rows) {
     const k = `${r.season}|${r.teamId}`;
     map.set(k, [...(map.get(k) ?? []), r]);
   }
-  return [...map.values()].map(comps => {
+  const groups = [...map.values()];
+  const teamShape = new Map<string, boolean>();
+  for (const comps of groups) {
+    const shape = seasonShape(comps, comps[0].season, labeler);
+    if (shape != null && !teamShape.has(comps[0].teamId)) teamShape.set(comps[0].teamId, shape);
+  }
+  return groups.map(comps => {
     const f = comps[0];
+    // National teams are counted by calendar year (a Nations League spanning two doesn't change that).
+    const split = !f.national && (seasonShape(comps, f.season, labeler) ?? teamShape.get(f.teamId) ?? defaultShape(comps));
     return {
-      season: f.season, label: seasonLabelOf(comps, f.season, labeler), teamId: f.teamId, team: f.team,
+      season: f.season, label: split ? splitLabel(f.season) : String(f.season), teamId: f.teamId, team: f.team,
       teamLogo: f.teamLogo, national: f.national, total: sumTotals(comps), comps: comps.sort(byApps),
     };
   }).sort((a, b) => b.season - a.season || Number(a.national) - Number(b.national) || b.total.apps - a.total.apps);
+}
+
+/** Matches and goals of a stint, from the season-by-season rows (only the seasons loaded). */
+export function stintTotals(stint: Pick<PlayerStint, 'teamId' | 'from' | 'to'>, seasons: PlayerTeamSeason[]): { apps: number; goals: number; seasons: number } {
+  const rows = seasons.filter(s => s.teamId === stint.teamId && s.season >= stint.from && s.season <= stint.to);
+  return { apps: rows.reduce((a, r) => a + r.total.apps, 0), goals: rows.reduce((a, r) => a + r.total.goals, 0), seasons: rows.length };
 }
 
 /**

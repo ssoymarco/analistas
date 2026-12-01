@@ -808,6 +808,7 @@ const es = {
     transferFree: 'Libre',
     findingMatches: 'Buscando más partidos…',
     ongoing: 'sigue',
+    loadingSeasons: 'Cargando temporadas…',
     posShort: { goalkeeper: 'POR', defender: 'DEF', midfielder: 'MED', attacker: 'DEL' },
     goals: 'Goles',
     assists: 'Asistencias',

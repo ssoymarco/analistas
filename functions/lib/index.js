@@ -14,7 +14,7 @@
  * from Firebase.
  */
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.sendTestPush = exports.reportFcmToken = exports.deliverDelayedPush = exports.onWallpaperEntryCreated = exports.fbEstadio = exports.fbOnDemand = exports.fbAdmin = exports.fbDailyLeagues = exports.fbSyncStandings = exports.fbSyncFixtures = exports.fbPollLive = void 0;
+exports.sendTestPush = exports.reportFcmToken = exports.deliverDelayedPush = exports.onWallpaperEntryCreated = exports.fbEstadio = exports.fbOnDemand = exports.fbAdmin = exports.fbPlayerCareers = exports.fbDailyLeagues = exports.fbSyncStandings = exports.fbSyncFixtures = exports.fbPollLive = void 0;
 // IMPORTANT: admin-init must be imported first — it calls admin.initializeApp()
 // before any other module touches admin.firestore().
 require("./admin-init");
@@ -24,6 +24,7 @@ Object.defineProperty(exports, "fbPollLive", { enumerable: true, get: function (
 Object.defineProperty(exports, "fbSyncFixtures", { enumerable: true, get: function () { return functions_1.fbSyncFixtures; } });
 Object.defineProperty(exports, "fbSyncStandings", { enumerable: true, get: function () { return functions_1.fbSyncStandings; } });
 Object.defineProperty(exports, "fbDailyLeagues", { enumerable: true, get: function () { return functions_1.fbDailyLeagues; } });
+Object.defineProperty(exports, "fbPlayerCareers", { enumerable: true, get: function () { return functions_1.fbPlayerCareers; } });
 Object.defineProperty(exports, "fbAdmin", { enumerable: true, get: function () { return functions_1.fbAdmin; } });
 Object.defineProperty(exports, "fbOnDemand", { enumerable: true, get: function () { return functions_1.fbOnDemand; } });
 Object.defineProperty(exports, "fbEstadio", { enumerable: true, get: function () { return functions_1.fbEstadio; } });

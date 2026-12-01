@@ -34,7 +34,7 @@ import { mapLegacyTeamId } from '../shared/football/legacy';
 import type {
   FbCached, FbCatalogEntry, FbCoachDoc, FbLeagueDoc, FbLeagueFixturesDoc, FbLegacyPlayerDoc,
   FbMatchDetailDoc, FbMatchDoc, FbMatchPreviewDoc, FbOnDemandKind, FbPlayerDoc, FbSearchDoc,
-  FbPlayerExtrasDoc, FbStandingsDoc, FbTeamDetailsDoc, FbTeamDoc, FbTeamFixturesDoc, FbTeamStatsDoc,
+  FbCareerRow, FbPlayerCareerDoc, FbPlayerExtrasDoc, FbStandingsDoc, FbTeamDetailsDoc, FbTeamDoc, FbTeamFixturesDoc, FbTeamStatsDoc,
   FbTopPlayersDoc, FbVenue, FbVenueDoc,
 } from '../shared/football/model';
 import { afGet, quotaState } from './apisports';
@@ -47,7 +47,7 @@ import {
   isFinishedShort, isLiveShort, mapFixtureToDetail, mapFixtureToMatch, mapStandings, mapTopPlayers,
 } from './mapping';
 import {
-  capFixtures, mapAbsences, mapCoach, mapForm, mapH2H, mapLeague, mapPlayer, mapPrediction,
+  capFixtures, mapAbsences, mapCareerSeason, mapCoach, mapForm, mapH2H, mapLeague, mapPlayer, mapPrediction,
   mapSearchPlayers, mapSearchTeams, mapSidelined, mapTeam, mapTeamStats, mapTransfers, mapTrophies, mapVenue,
   toFixtureLite,
 } from './on-demand-mapping';
@@ -96,7 +96,7 @@ async function remainingToday(nowMs: number): Promise<number> {
 /** Calls kept free every minute for the live poller (the plan allows 300/min). */
 const MINUTE_RESERVE = 80;
 /** Extra headroom low-priority work (search) must leave for pages and matches. */
-const LOW_PRIORITY_MARGIN = 500;
+export const LOW_PRIORITY_MARGIN = 500;
 
 export async function budgetAllows(cost: number, nowMs: number, margin = 0): Promise<boolean> {
   // Per-minute limit, shared with the poller: back off when this instance's
@@ -555,6 +555,67 @@ export async function ensurePlayerExtras(id: number, nowMs: number): Promise<FbP
   });
 }
 
+// ── player career (closed seasons, kept for good) ───────────────────────────
+
+/** Provider calls one build may spend (one per season). */
+export const CAREER_CALLS_PER_BUILD = 10;
+
+/**
+ * Closed seasons still to load, newest first. "Closed" = older than the two
+ * seasons `fb_players` keeps fresh (this year and the one before). Pure —
+ * exported for tests.
+ */
+export function planCareerSeasons(known: number[], loaded: number[], year: number, max: number): { todo: number[]; pending: number } {
+  const have = new Set(loaded);
+  const missing = [...new Set(known)].filter(s => s < year - 1 && !have.has(s)).sort((a, b) => b - a);
+  return { todo: missing.slice(0, Math.max(0, max)), pending: Math.max(0, missing.length - Math.max(0, max)) };
+}
+
+/**
+ * Every closed season of a player, one /players?id&season call each, stored
+ * for good in `fb_player_career/{id}`. A build loads up to `maxCalls`
+ * seasons (newest first) and reports what is left in `pending`; the app asks
+ * again while it reads the Carrera tab, and fbPlayerCareers fills popular
+ * players at night. The doc expires on 1 January, when another season closes.
+ */
+export async function ensurePlayerCareer(id: number, nowMs: number, maxCalls = CAREER_CALLS_PER_BUILD, margin = 0): Promise<FbPlayerCareerDoc> {
+  return cached<FbPlayerCareerDoc>(`${COL.playerCareer}/${id}`, nowMs, maxCalls, async prev => {
+    const year = new Date(nowMs).getUTCFullYear();
+    let calls = maxCalls;
+    // The seasons he has: from his teams when the profile is stored, else one call.
+    const profile = await db.doc(`${COL.players}/${id}`).get();
+    let known: number[] = profile.exists
+      ? ((profile.data() as FbPlayerDoc).career ?? []).flatMap(c => c.seasons)
+      : [];
+    if (!known.length) {
+      known = await afGet<number[]>('/players/seasons', { player: id });
+      calls--;
+    }
+    known = [...new Set(known)].sort((a, b) => b - a);
+    const seasons: Record<string, FbCareerRow[]> = { ...(prev?.seasons ?? {}) };
+    const plan = planCareerSeasons(known, Object.keys(seasons).map(Number), year, calls);
+    let failed = 0;
+    for (let i = 0; i < plan.todo.length; i += 4) {
+      await Promise.all(plan.todo.slice(i, i + 4).map(async season => {
+        try {
+          const entries = await afGet<AfPlayerSeasonEntry[]>('/players', { id, season });
+          seasons[String(season)] = mapCareerSeason(entries[0]?.statistics ?? [], season);
+        } catch (err) {
+          failed++;
+          logger.warn('fbOnDemand playerCareer: season failed', { id, season, err: String(err) });
+        }
+      }));
+    }
+    if (!plan.todo.length && !known.length) throw new HttpsError('not-found', 'No seasons for this player');
+    const pending = plan.pending + failed;
+    return {
+      doc: { playerId: String(id), seasons, known, pending },
+      // Pending → expired at once so the next ask continues; done → until a new season closes.
+      ttlMs: pending ? 0 : Math.max(DAY_MS, Date.UTC(year + 1, 0, 1, 6) - nowMs),
+    };
+  }, margin);
+}
+
 // ── team season details (player pages' match lists) ─────────────────────────
 
 /** Finished fixtures fetched per build: 3 calls of 20. More → `pending`, the app asks again. */
@@ -874,7 +935,7 @@ export async function mapLegacyPlayers(idsArg: unknown, nowMs: number): Promise<
 // ── Dispatcher ───────────────────────────────────────────────────────────────
 
 const KINDS: ReadonlySet<FbOnDemandKind> = new Set<FbOnDemandKind>([
-  'match', 'matchPreview', 'day', 'team', 'teamFixtures', 'teamStats', 'player', 'playerExtras', 'teamDetails', 'coach', 'venue',
+  'match', 'matchPreview', 'day', 'team', 'teamFixtures', 'teamStats', 'player', 'playerExtras', 'playerCareer', 'teamDetails', 'coach', 'venue',
   'league', 'leagueFixtures', 'standings', 'topPlayers', 'search', 'legacyPlayers',
 ]);
 
@@ -912,6 +973,8 @@ export async function handleOnDemand(req: OnDemandRequest | null | undefined, no
       return { kind, data: await ensurePlayer(idParam(r.id, 'id'), nowMs) };
     case 'playerExtras':
       return { kind, data: await ensurePlayerExtras(idParam(r.id, 'id'), nowMs) };
+    case 'playerCareer':
+      return { kind, data: await ensurePlayerCareer(idParam(r.id, 'id'), nowMs) };
     case 'teamDetails':
       return { kind, data: await ensureTeamDetails(idParam(r.id, 'id'), season(), nowMs) };
     case 'coach':
