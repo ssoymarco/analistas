@@ -1,7 +1,7 @@
 # Multideporte (NBA primero) — decisiones y pendientes
 
 Última actualización: 1 dic 2026. Prototipo navegable con datos reales:
-https://claude.ai/artifact/VxL3pzyfZnXYTCb9bqQ2Pu (el código del prototipo aún no está en el repo).
+https://claude.ai/artifact/VxL3pzyfZnXYTCb9bqQ2Pu. Código en `docs/prototipos/multideporte/`.
 
 ## Decisiones del dueño (no re-litigar)
 
@@ -17,6 +17,13 @@ https://claude.ai/artifact/VxL3pzyfZnXYTCb9bqQ2Pu (el código del prototipo aún
 - Encuestas (Predicciones) en la previa, igual que fútbol, mostrando solo porcentajes, sin número de votos.
 - **Modo Estadio** conserva el nombre en todos los deportes.
 - Perfiles de equipo, jugador y liga con la misma estructura que fútbol.
+- **Orden de Favoritos**: solo tus equipos de todos los deportes (en vivo → por jugar → terminados), luego
+  lo que viene de tus equipos y al final una fila por deporte ("Más partidos de hoy"). No se muestran
+  ligas seguidas ni las ligas importantes: eso vive en la pantalla de cada deporte.
+- Si ninguno de tus equipos juega ese día: "Lo que sigue" y "Lo último" de cada uno.
+- **Pantalla inicial**: Favoritos si sigues equipos de dos o más deportes; si sigues un solo deporte,
+  ese deporte. Después recuerda la última elegida.
+- **Destello en el marcador** (+2, +3, +5 con el color del equipo) al actualizarse, en todos los deportes.
 
 ## Lo que el proveedor da y no da (básquetbol, verificado)
 
@@ -49,7 +56,10 @@ https://claude.ai/artifact/VxL3pzyfZnXYTCb9bqQ2Pu (el código del prototipo aún
 
 ### Backend
 - [ ] Colecciones `bk_*` en Firestore con el mismo patrón que `fb_*` (poller en vivo, sync diario, bajo demanda).
-- [ ] Grabar el marcador cada minuto durante los partidos (base del **impulso** y de la gráfica minuto a minuto).
+- [ ] Poller de NBA cada **15 s** mientras haya partidos en vivo (una llamada trae toda la jornada; ~1,600
+      llamadas por noche) y estadísticas cada 60 s (`ids=`, dos llamadas). Cabe en el plan Pro (7,500/día).
+      Cloud Scheduler dispara cada minuto y la función repite la consulta 4 veces.
+- [ ] Guardar cada lectura del marcador (base del **impulso** y de la gráfica minuto a minuto).
 - [ ] Guardar los momios varias veces al día (base del **movimiento del mercado**).
 - [ ] Avisos: inicio, final, **cierre apretado** (diferencia de 5 o menos en el último cuarto),
       jugador seguido. Modo Estadio aplica igual.

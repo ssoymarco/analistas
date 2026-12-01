@@ -1,0 +1,37 @@
+# Prototipo multideporte (NBA)
+
+Prototipo navegable del inicio multideporte y de las pantallas de NBA, con datos reales de API-Sports.
+Publicado en https://claude.ai/artifact/VxL3pzyfZnXYTCb9bqQ2Pu. Decisiones y pendientes: `docs/MULTIDEPORTE_PENDIENTES.md`.
+
+No es código de la app: es HTML, CSS y JavaScript sueltos para decidir el diseño antes de construirlo en React Native.
+
+## Archivos
+
+| Archivo | Qué es |
+| --- | --- |
+| `proto/index.html` | La página ya armada (lo que se publica). |
+| `proto/data.json` | Los datos que carga la página: temporada 2026-27 de la NBA hasta el 1-dic-2026, partidos anteriores, historial de jugadores, momios. |
+| `proto/logos/` | Escudos reducidos. |
+| `template.html`, `extra.css`, `app.js` | Fuentes: maquetado y estilos base, estilos añadidos y toda la lógica. |
+| `build.py` | Une las fuentes en `proto/index.html`. |
+| `prep2.py` | Arma `proto/data.json` a partir de las respuestas del proveedor. |
+| `base-data.json`, `team_colors.json` | Datos de apoyo para `prep2.py` (fútbol y NFL de ejemplo, colores sacados de los escudos). |
+
+## Cómo verlo en tu computadora
+
+```bash
+cd docs/prototipos/multideporte/proto && python3 -m http.server 8765
+```
+
+Luego abre http://127.0.0.1:8765 en el navegador.
+
+## Cómo cambiarlo
+
+Edita `app.js` o `extra.css` y vuelve a armar la página:
+
+```bash
+python3 docs/prototipos/multideporte/build.py
+```
+
+`prep2.py` necesita una carpeta `api/` con las respuestas guardadas del proveedor (no está en el repositorio por tamaño).
+Sin ella, usa el `proto/data.json` que ya viene.
