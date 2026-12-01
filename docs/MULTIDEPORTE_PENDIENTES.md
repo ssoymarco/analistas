@@ -1,0 +1,63 @@
+# Multideporte (NBA primero) — decisiones y pendientes
+
+Última actualización: 1 dic 2026. Prototipo navegable con datos reales:
+https://claude.ai/artifact/VxL3pzyfZnXYTCb9bqQ2Pu (el código del prototipo aún no está en el repo).
+
+## Decisiones del dueño (no re-litigar)
+
+- Proveedor: API-Sports. Básquetbol en plan Pro (7,500 llamadas/día) desde el 1-dic-2026. NFL, F1 y
+  béisbol siguen en Free; se pagan cuando toque cada deporte. Orden: NBA → F1 → NFL → béisbol.
+- Básquetbol cubre solo **NBA** (más NBA Cup) y **LNBP**. No se agregan más ligas.
+- Cambio de deporte: menú desplegable en el título de Partidos (lista vertical). Primera opción
+  **Favoritos** (equipos de todos los deportes). La pestaña inferior "Favoritos" pasa a llamarse **Siguiendo**.
+- En NBA y NFL el **visitante va primero**; fútbol conserva local primero.
+- Momios: nunca se nombra a una casa de apuestas. Se muestran como lectura del mercado
+  (probabilidad, ventaja esperada, puntos esperados, movimiento).
+- Dorsal y edad de jugadores de básquetbol **no se muestran**: el proveedor los trae desactualizados.
+- Encuestas (Predicciones) en la previa, igual que fútbol, mostrando solo porcentajes, sin número de votos.
+- **Modo Estadio** conserva el nombre en todos los deportes.
+- Perfiles de equipo, jugador y liga con la misma estructura que fútbol.
+
+## Lo que el proveedor da y no da (básquetbol, verificado)
+
+- Da: marcador por cuarto, estado en vivo (`Q1`…`Q4`, `timer` = minuto del cuarto), estadísticas por
+  equipo y por jugador de cada partido, titulares, tabla, plantilla con posición, historial entre
+  equipos, momios de varios mercados.
+- No da: jugada por jugada, cambios, lesiones, ubicación de tiros, fotos, estatura, entrenador,
+  árbitro, asistencia, canal de TV.
+- Cuidado con:
+  - `field_goals` trae solo tiros de dos en 2026-27; se valida con `puntos = 2·TC2 + 3·T3 + TL`.
+  - Titulares sin marcar en ~20% de los partidos (se usan los cinco con más minutos).
+  - Posición ausente en un tercio de los jugadores.
+  - Etapas de playoffs mal etiquetadas (la primera ronda viene sin etiqueta): la etapa y el
+    número de juego se calculan con fechas y series.
+  - La NBA Cup (eliminatorias) es otra liga en el proveedor (id 422).
+  - Límite por minuto: ~300 llamadas. Las estadísticas se pueden pedir de 20 partidos por llamada (`ids=`).
+
+## Pendientes
+
+### Requieren versión nueva de la app (van juntos)
+- [ ] **Live Activity para NBA**: el widget tiene fijas las fases de fútbol (1T/MT/2T…); agregar
+      cuartos, descansos y tiempo extra. Máximo una actualización por minuto.
+- [ ] **Live Activity automática para equipos seguidos** (push-to-start, iOS 17.2+; era la Fase 5
+      de `docs/live-activities-plan.md`). En Android, el aviso fijo arranca solo.
+
+### Backend
+- [ ] Colecciones `bk_*` en Firestore con el mismo patrón que `fb_*` (poller en vivo, sync diario, bajo demanda).
+- [ ] Grabar el marcador cada minuto durante los partidos (base del **impulso** y de la gráfica minuto a minuto).
+- [ ] Guardar los momios varias veces al día (base del **movimiento del mercado**).
+- [ ] Avisos: inicio, final, **cierre apretado** (diferencia de 5 o menos en el último cuarto),
+      jugador seguido. Modo Estadio aplica igual.
+
+### App
+- [ ] Pasar el prototipo a pantallas reales: menú de deportes, Favoritos combinado, partido de NBA
+      (Resumen/En vivo, Jugadores con cancha, Equipos, Tabla, Historial), perfiles de equipo, jugador y liga.
+- [ ] **Impulso** (equivalente al índice de presión): primer bloque de la pestaña En vivo.
+- [ ] Marcador de la serie en playoffs, carrera a playoffs, récords de la temporada, temporadas pasadas.
+- [ ] Encuestas con votos reales (ocultar porcentajes hasta tener un mínimo de votos).
+- [ ] LNBP: misma pantalla; la temporada 2027 arranca en julio.
+
+### Después de NBA
+- [ ] F1: fin de semana de Gran Premio (prácticas, clasificación, carrera, campeonatos).
+- [ ] NFL: navegación por semana; cancha con figuras de la ofensiva; línea de anotaciones.
+- [ ] Béisbol: revisar qué entrega el proveedor antes de diseñar.
