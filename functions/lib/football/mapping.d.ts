@@ -98,6 +98,28 @@ export declare function statValues(stats: AfTeamStatistics[] | undefined, homeId
 }>;
 export declare function mapStatistics(f: AfFixtureFull): FbStatCategory[];
 /**
+ * Surname to show on the pitch. API-Sports' lineup block drops accents
+ * ("Sepulveda") and sometimes misspells ("D. Campo" for Campillo), while the
+ * player-stats block of the same fixture has the right spelling under the same
+ * id ("Á. Sepúlveda", "D. Campillo", "Alán Ernesto Bautista Gutiérrez").
+ *  - "X. Surname[s]" → "Surname[s]";
+ *  - a one-word name ("Kenedy") as is;
+ *  - a full name → the word that matches the lineup surname, accents included;
+ *  - otherwise the lineup surname.
+ * Pure — exported for tests.
+ */
+export declare function displaySurname(statsName: string | null | undefined, lineupName: string): string;
+/**
+ * The lineup player an event refers to. By id first; events sometimes come
+ * without one ("Ian Josué Zavala Osorio" coming on, no id) → by name, only when
+ * exactly one candidate matches (two Hernández on the bench → unresolved).
+ * Pure — exported for tests.
+ */
+export declare function resolveEventPlayer(id: number | undefined, name: string | undefined, pool: Array<{
+    id: number;
+    names: string[];
+}>): number | undefined;
+/**
  * Dominance share 0-100 per side from live stats. Weights reflect how much
  * each signal indicates territorial/attacking control: shots on target and
  * box shots weigh most, possession and corners less. Returns null when the

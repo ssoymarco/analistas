@@ -38,6 +38,8 @@ exports.matchFingerprint = matchFingerprint;
 exports.mapEvents = mapEvents;
 exports.statValues = statValues;
 exports.mapStatistics = mapStatistics;
+exports.displaySurname = displaySurname;
+exports.resolveEventPlayer = resolveEventPlayer;
 exports.computePressureShare = computePressureShare;
 exports.pressureCounts = pressureCounts;
 exports.nextPressure = nextPressure;
@@ -586,7 +588,64 @@ function playerStatsIndex(players) {
     }
     return m;
 }
-function mapLineup(l, events, side, stats, photos) {
+/** Lowercase, accent-free form for name comparisons. */
+function foldName(s) {
+    return stripAccents(s).toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+}
+/**
+ * Surname to show on the pitch. API-Sports' lineup block drops accents
+ * ("Sepulveda") and sometimes misspells ("D. Campo" for Campillo), while the
+ * player-stats block of the same fixture has the right spelling under the same
+ * id ("Á. Sepúlveda", "D. Campillo", "Alán Ernesto Bautista Gutiérrez").
+ *  - "X. Surname[s]" → "Surname[s]";
+ *  - a one-word name ("Kenedy") as is;
+ *  - a full name → the word that matches the lineup surname, accents included;
+ *  - otherwise the lineup surname.
+ * Pure — exported for tests.
+ */
+function displaySurname(statsName, lineupName) {
+    const fallback = lastName(lineupName);
+    const full = (statsName ?? '').trim();
+    if (!full)
+        return fallback;
+    const abbreviated = full.match(/^\S{1,3}\.\s+(.+)$/);
+    if (abbreviated)
+        return abbreviated[1];
+    const words = full.split(/\s+/);
+    if (words.length === 1)
+        return full;
+    const target = foldName(fallback);
+    return words.find(w => foldName(w) === target) ?? fallback;
+}
+/** "B. González" from a full or abbreviated name — used when two players share a surname. */
+function initialSurname(name, surname) {
+    const first = name.trim().split(/\s+/)[0] ?? '';
+    const initial = first.replace(/\.$/, '').charAt(0);
+    return initial && foldName(first) !== foldName(surname) ? `${initial}. ${surname}` : surname;
+}
+/**
+ * The lineup player an event refers to. By id first; events sometimes come
+ * without one ("Ian Josué Zavala Osorio" coming on, no id) → by name, only when
+ * exactly one candidate matches (two Hernández on the bench → unresolved).
+ * Pure — exported for tests.
+ */
+function resolveEventPlayer(id, name, pool) {
+    if (id && pool.some(p => p.id === id))
+        return id;
+    const want = foldName(name ?? '');
+    if (!want)
+        return undefined;
+    const exact = pool.filter(p => p.names.some(n => foldName(n) === want));
+    if (exact.length === 1)
+        return exact[0].id;
+    const words = new Set(want.split(' '));
+    const bySurname = pool.filter(p => p.names.some(n => {
+        const last = foldName(lastName(n.replace(/^\S{1,3}\.\s+/, '')));
+        return last.length > 2 && words.has(last);
+    }));
+    return bySurname.length === 1 ? bySurname[0].id : undefined;
+}
+function mapLineup(l, events, side, stats, photos, statNames = new Map()) {
     // Formation rows from grid "row:col" (row 1 = GK).
     const rows = new Map();
     for (const s of l.startXI ?? []) {
@@ -608,7 +667,23 @@ function mapLineup(l, events, side, stats, photos) {
             y: (row / maxRow) * 100,
         }));
     }
-    // Cross-reference timeline events.
+    // Display surnames (accents from the stats block); two players sharing one
+    // get their initial when named as "replaced by / replaced" ("B. González").
+    const all = [...(l.startXI ?? []), ...(l.substitutes ?? [])].map(s => s.player).filter(p => p?.id);
+    const surname = new Map();
+    for (const p of all)
+        surname.set(p.id, displaySurname(statNames.get(p.id), p.name ?? ''));
+    const surnameCount = new Map();
+    for (const v of surname.values())
+        surnameCount.set(foldName(v), (surnameCount.get(foldName(v)) ?? 0) + 1);
+    const refName = (id) => {
+        const sn = surname.get(id) ?? '';
+        if ((surnameCount.get(foldName(sn)) ?? 0) < 2)
+            return sn;
+        const p = all.find(x => x.id === id);
+        return initialSurname(statNames.get(id) ?? p?.name ?? '', sn);
+    };
+    const pool = all.map(p => ({ id: p.id, names: [p.name ?? '', statNames.get(p.id) ?? ''].filter(Boolean) }));
     const flags = new Map();
     const flag = (id) => {
         if (!id)
@@ -631,9 +706,20 @@ function mapLineup(l, events, side, stats, photos) {
                 f.r = true;
         }
         if (e.type === 'sub') {
-            const f = flag(e.relatedPlayerId);
-            if (f)
-                f.off = e.minute;
+            const onId = resolveEventPlayer(e.playerId, e.player, pool);
+            const offId = resolveEventPlayer(e.relatedPlayerId, e.relatedPlayer, pool);
+            const off = flag(offId);
+            if (off) {
+                off.off = e.minute;
+                off.offExtra = e.addedTime;
+                off.offFor = onId;
+            }
+            const on = flag(onId);
+            if (on && on.on == null) {
+                on.on = e.minute;
+                on.onExtra = e.addedTime;
+                on.onFor = offId;
+            }
         }
         if ((e.type === 'goal' || e.type === 'penalty-goal') && e.team === side) {
             const f = flag(e.playerId);
@@ -652,8 +738,8 @@ function mapLineup(l, events, side, stats, photos) {
         const fl = flags.get(p.id);
         const out = {
             id: String(p.id),
-            name: p.name,
-            shortName: lastName(p.name),
+            name: statNames.get(p.id) || p.name,
+            shortName: surname.get(p.id) || lastName(p.name),
             number: p.number ?? 0,
             position: POSITION_NAME[code] ?? 'Jugador',
             positionShort: POSITION_SHORT[code] ?? 'JUG',
@@ -677,6 +763,19 @@ function mapLineup(l, events, side, stats, photos) {
         if (fl?.off != null) {
             out.isSubstituted = true;
             out.substituteMinute = fl.off;
+            if (fl.offExtra)
+                out.substituteAddedTime = fl.offExtra;
+            if (fl.offFor)
+                out.replacedByName = refName(fl.offFor);
+        }
+        if (!isStarter && fl?.on != null) {
+            out.subInMinute = fl.on;
+            if (fl.onExtra)
+                out.subInAddedTime = fl.onExtra;
+            if (fl.onFor) {
+                out.replacedId = String(fl.onFor);
+                out.replacedName = refName(fl.onFor);
+            }
         }
         if (fl?.goals)
             out.goals = fl.goals;
@@ -719,8 +818,17 @@ function mapRatings(block) {
             position: POSITION_SHORT[(s.games?.position ?? '').toUpperCase()] ?? 'JUG',
             rating,
             minutes,
-            passAccuracy: num(s.passes?.accuracy),
+            passAccuracy: 0,
         };
+        // API-Sports' `passes.accuracy` per match is the number of accurate passes
+        // (e.g. "68" of 75), not a percentage — store both counts and the real %.
+        const passes = num(s.passes?.total);
+        const accurate = Math.min(num(s.passes?.accuracy), passes);
+        if (passes > 0) {
+            r.passes = passes;
+            r.passesAccurate = accurate;
+            r.passAccuracy = Math.round((accurate / passes) * 100);
+        }
         if (s.goals?.total)
             r.goals = s.goals.total;
         if (s.goals?.assists)
@@ -814,9 +922,12 @@ function mapFixtureToDetail(f, prevPressure) {
     const awayPlayers = f.players?.find(p => p.team.id !== homeId);
     const statsIdx = playerStatsIndex([...(homePlayers?.players ?? []), ...(awayPlayers?.players ?? [])]);
     const photos = new Map();
+    const statNames = new Map();
     for (const p of [...(homePlayers?.players ?? []), ...(awayPlayers?.players ?? [])]) {
         if (p.player.photo)
             photos.set(p.player.id, p.player.photo);
+        if (p.player.name)
+            statNames.set(p.player.id, p.player.name);
     }
     const homeL = f.lineups?.find(l => l.team.id === homeId);
     const awayL = f.lineups?.find(l => l.team.id !== homeId);
@@ -827,8 +938,8 @@ function mapFixtureToDetail(f, prevPressure) {
         events,
         statistics: mapStatistics(f),
         lineups: {
-            home: homeL ? mapLineup(homeL, events, 'home', statsIdx, photos) : null,
-            away: awayL ? mapLineup(awayL, events, 'away', statsIdx, photos) : null,
+            home: homeL ? mapLineup(homeL, events, 'home', statsIdx, photos, statNames) : null,
+            away: awayL ? mapLineup(awayL, events, 'away', statsIdx, photos, statNames) : null,
         },
         playerRatings: { home: mapRatings(homePlayers), away: mapRatings(awayPlayers) },
         pressure: live ? nextPressure(prevPressure, f) : (prevPressure ?? (computePressureShare(f) ? nextPressure(null, f) : null)),

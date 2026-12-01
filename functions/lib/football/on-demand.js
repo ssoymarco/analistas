@@ -92,6 +92,7 @@ const apisports_1 = require("./apisports");
 const mapping_1 = require("./mapping");
 const on_demand_mapping_1 = require("./on-demand-mapping");
 const late_finals_1 = require("./late-finals");
+const probable_lineup_1 = require("./probable-lineup");
 const store_1 = require("./store");
 const standings_repair_1 = require("./standings-repair");
 const sync_fixtures_1 = require("./sync-fixtures");
@@ -409,7 +410,8 @@ async function ensureMatchPreview(id, nowMs) {
     }
     // Form "as of now" is only meaningful around the match itself.
     const formRelevant = row.timestamp * 1000 > nowMs - 2 * DAY_MS;
-    return cached(path, nowMs, 4, async (prev) => {
+    // 4 calls + at most 1 for the probable XIs' previous matches (usually 0).
+    return cached(path, nowMs, 5, async (prev) => {
         const formFresh = !!prev && nowMs - (prev.formFetchedAt ?? 0) < 12 * 3_600_000;
         const wantForm = formRelevant && !formFresh;
         const [pred, injuries, homeLast, awayLast, venue] = await Promise.all([
@@ -424,13 +426,20 @@ async function ensureMatchPreview(id, nowMs) {
             home: homeLast ? (0, on_demand_mapping_1.mapForm)(beforeThis(homeLast), homeId) : (prev?.form.home ?? []),
             away: awayLast ? (0, on_demand_mapping_1.mapForm)(beforeThis(awayLast), awayId) : (prev?.form.away ?? []),
         };
+        const absences = (0, on_demand_mapping_1.mapAbsences)(injuries, homeId);
+        // Our probable XIs (the previous match's confirmed lineup) — only useful
+        // before kick-off; afterwards the real lineup is there.
+        const probable = started
+            ? (prev?.probable ?? null)
+            : await (0, probable_lineup_1.loadProbableLineups)(row, form, absences, () => budgetAllows(1, nowMs));
         return {
             doc: {
                 matchId: String(id),
                 homeTeamId: row.homeTeam.id,
                 awayTeamId: row.awayTeam.id,
                 h2h: (0, on_demand_mapping_1.mapH2H)(beforeThis(pred[0]?.h2h), id),
-                absences: (0, on_demand_mapping_1.mapAbsences)(injuries, homeId),
+                absences,
+                ...(probable ? { probable } : {}),
                 prediction: (0, on_demand_mapping_1.mapPrediction)(pred[0]),
                 form,
                 formFetchedAt: homeLast || awayLast ? nowMs : (prev?.formFetchedAt ?? 0),

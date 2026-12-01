@@ -10,7 +10,7 @@
 import {
   fbSeasonKey, fbTeamLogo,
   type FbAbsence, type FbEvent, type FbFixtureLite, type FbFormRow, type FbH2HRow, type FbLineup,
-  type FbMatchDetailDoc, type FbMatchDoc, type FbMatchPreviewDoc, type FbPlayerRating,
+  type FbMatchDetailDoc, type FbMatchDoc, type FbMatchPreviewDoc, type FbPlayerRating, type FbProbableLineup,
   type FbStandingsDoc, type FbStandingsGroup, type FbTeamRef, type FbTopPlayer,
 } from '../../../functions/src/shared/football/model';
 import type {
@@ -203,8 +203,36 @@ function lineupFromFb(l: FbLineup | null | undefined): MatchLineup {
   };
 }
 
+/** Our probable XI (fb_match_previews.probable) → the lineup shape the tab draws. */
+function probableFromFb(p: FbProbableLineup | null | undefined): MatchLineup | null {
+  if (!p || (p.starters?.length ?? 0) < 11) return null;
+  return {
+    formation: p.formation || '?',
+    starters: p.starters.map(s => ({ ...s })),
+    bench: [],
+    coach: p.coach ?? '',
+    coachNationality: '',
+    coachImageUrl: p.coachImageUrl,
+    coachId: p.coachId,
+    isProbable: true,
+    probableSource: {
+      matchId: p.source.matchId,
+      timestamp: p.source.timestamp,
+      opponent: teamFromFb(p.source.opponent),
+      isHome: p.source.isHome,
+      goalsFor: p.source.goalsFor,
+      goalsAgainst: p.source.goalsAgainst,
+      league: p.source.league,
+    },
+  };
+}
+
 function ratingFromFb(r: FbPlayerRating): PlayerRating {
   return {
+    playerId: r.playerId,
+    minutes: r.minutes,
+    passes: r.passes,
+    passesAccurate: r.passesAccurate,
     name: r.name,
     number: r.number,
     position: r.position,
@@ -369,6 +397,11 @@ export function detailFromFb(
         }
       : undefined,
     aggregateScore: preview ? aggregateFromH2H(match, preview.h2h) : undefined,
+    // Probable XIs only make sense before kick-off and while no real lineup exists.
+    probableLineups: match.status === 'scheduled' && preview?.probable
+      && !detail?.lineups?.home?.starters?.length && !detail?.lineups?.away?.starters?.length
+      ? { home: probableFromFb(preview.probable.home), away: probableFromFb(preview.probable.away) }
+      : undefined,
   };
 }
 

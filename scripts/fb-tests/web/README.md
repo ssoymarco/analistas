@@ -21,6 +21,9 @@ Todo desde la raíz del repo; cada servicio en su propia terminal.
 5. Servirlo: `python3 -m http.server 8090 --bind 127.0.0.1 -d scripts/fb-tests/.build/web-dist`
 6. Manejarlo: `node scripts/fb-tests/web/run.js "tap:Empezar" "wait:2000" "shot:inicio" "vtext"`
 
+Pestaña Alineación completa (con scroll), modo oscuro = 1:
+`DSF=2 node scripts/fb-tests/web/lineup-tour.js fin 1 "tapx:Ayer|tap:29 nov|tapx:Guadalajara"`.
+
 `run.js --storage estado.json` arranca con ese AsyncStorage (por ejemplo, favoritos del proveedor
 anterior para ver la migración, o el estado guardado con `dumpls:` tras completar el onboarding).
 Las capturas quedan en `scripts/fb-tests/.build/shots`.

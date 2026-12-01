@@ -378,6 +378,47 @@ corregidos antes de este cambio: `fbAdmin` con `{ action: 'details', ids: [...] 
 Qué hacer cuando llega: reportarlo a API-Sports con el id del partido. No hay respaldo automático: el
 marcador y los avisos llegan solos cuando el proveedor actualice.
 
+## Alineación: banca, acentos y alineación probable (1-dic-2026)
+
+Maqueta aprobada por el dueño: https://claude.ai/artifact/6fMDkt1r75DSMLtztMeDLW
+
+**Servidor** (`football/mapping.ts` → `mapLineup` / `mapRatings`, `football/probable-lineup.ts`):
+- **Banca**: el suplente que entra guarda `subInMinute` (+ `subInAddedTime`), `replacedId` y
+  `replacedName` ("B. González" si dos comparten apellido); el titular que sale, `replacedByName`.
+  Antes solo se marcaba la salida. Un cambio que llega sin id del jugador (pasa: Zavala en 1651509)
+  se empata por nombre, solo si hay un único candidato.
+- **Acentos**: la alineación del proveedor viene sin acentos y a veces con otro apellido ("D. Campo"
+  por Campillo). El apellido se toma del bloque de estadísticas del mismo partido, que trae a los 21
+  convocados (`displaySurname`).
+- **Pases**: `passes.accuracy` de API-Sports por partido es la CANTIDAD de pases buenos, no un %.
+  `FbPlayerRating` guarda `passes`, `passesAccurate` y `passAccuracy` ya en porcentaje.
+- **Alineación probable** (API-Sports no tiene): el XI confirmado del último partido de cada equipo,
+  en `fb_match_previews/{id}.probable` (`FbProbableLineup`, con `source`: rival, fecha, marcador).
+  Se arma en `matchPreview` antes del inicio; reutiliza `fb_match_details` del partido anterior
+  (0 llamadas) y, si falta, pide los dos de una vez con `/fixtures?ids=` (1 llamada, guardados como
+  final tardío). Reglas del dueño: solo si ese partido fue hace ≤21 días; se marca `unavailable` a
+  quien esté en las bajas del proveedor o se haya ido expulsado en ese partido (regla nuestra:
+  API-Sports no reporta bajas de Liga MX).
+- **Prueba**: `cd functions && npm run build && node ../scripts/fb-tests/lineup.check.js` (datos reales
+  en `scripts/fb-tests/fixtures/`).
+- **Curar partidos guardados antes del cambio**: `fbAdmin` con `{ action: 'details', ids: [...] }`.
+
+**App** (`screens/matchDetail/AlineacionTab.tsx`; desplegado el servidor el 1-dic-2026, la app va por OTA):
+- Cancha negra (oscuro) / verde (claro), encabezado por equipo con formación y calificación promedio,
+  fotos de 46 px, nombre "22 Cárdenas" que reduce la letra en vez de cortarse, calificación con color
+  (escala tipo Sofascore) en vivo/terminado, ★ al mejor del partido (terminado), ⚽/👟 repetidos por
+  gol/asistencia, tarjetas, capitán y "↓77'", con leyenda bajo la cancha.
+- Probable: `MatchDetail.probableLineups` (`detailFromFb`, solo antes del inicio y sin alineación real),
+  aviso "Alineación probable", origen por equipo ("vs Atlas, 28 nov (2-2)"), sin banca ni compartir.
+- Banca completa: "Entraron" por minuto con "↑ 45' por B. González" y calificación; después "No jugaron"
+  (terminado) / "En la banca" (en vivo) / "Suplentes" (antes).
+- Tocar un jugador abre su tarjeta del partido (estadísticas de `playerRatings`, 0 llamadas) con
+  "Seguir jugador" (`toggleFollowPlayer`, los mismos topics de siempre) y "Ver perfil".
+- DT: nacionalidad con bandera y edad desde `fb_coaches` (`nationalityDisplay`), trayectoria con cada etapa
+  por separado (antes se juntaban las del mismo club). Sin comparativa de % de victorias.
+- Textos: claves `lineup.*` en los 7 idiomas; `lineup.availableSoon` ya no promete probables del proveedor.
+- Revisión visual: `scripts/fb-tests/web/lineup-tour.js` recorre la pestaña completa en el arnés web.
+
 ## Lo que falta
 
 1. **Desplegar** (lo corre el dueño, un paso a la vez), en este orden:

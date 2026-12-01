@@ -52,6 +52,7 @@ import {
   toFixtureLite,
 } from './on-demand-mapping';
 import { detailIsFinal, storeFinalDetailIds } from './late-finals';
+import { loadProbableLineups } from './probable-lineup';
 import { COL, loadQuota, saveQuota } from './store';
 import { repairStandings } from './standings-repair';
 import { syncFootballFixtures } from './sync-fixtures';
@@ -425,7 +426,8 @@ export async function ensureMatchPreview(id: number, nowMs: number): Promise<FbM
   // Form "as of now" is only meaningful around the match itself.
   const formRelevant = row.timestamp * 1000 > nowMs - 2 * DAY_MS;
 
-  return cached<FbMatchPreviewDoc>(path, nowMs, 4, async prev => {
+  // 4 calls + at most 1 for the probable XIs' previous matches (usually 0).
+  return cached<FbMatchPreviewDoc>(path, nowMs, 5, async prev => {
     const formFresh = !!prev && nowMs - (prev.formFetchedAt ?? 0) < 12 * 3_600_000;
     const wantForm = formRelevant && !formFresh;
 
@@ -444,13 +446,21 @@ export async function ensureMatchPreview(id: number, nowMs: number): Promise<FbM
       away: awayLast ? mapForm(beforeThis(awayLast), awayId) : (prev?.form.away ?? []),
     };
 
+    const absences = mapAbsences(injuries, homeId);
+    // Our probable XIs (the previous match's confirmed lineup) — only useful
+    // before kick-off; afterwards the real lineup is there.
+    const probable = started
+      ? (prev?.probable ?? null)
+      : await loadProbableLineups(row, form, absences, () => budgetAllows(1, nowMs));
+
     return {
       doc: {
         matchId: String(id),
         homeTeamId: row.homeTeam.id,
         awayTeamId: row.awayTeam.id,
         h2h: mapH2H(beforeThis(pred[0]?.h2h), id),
-        absences: mapAbsences(injuries, homeId),
+        absences,
+        ...(probable ? { probable } : {}),
         prediction: mapPrediction(pred[0]),
         form,
         formFetchedAt: homeLast || awayLast ? nowMs : (prev?.formFetchedAt ?? 0),

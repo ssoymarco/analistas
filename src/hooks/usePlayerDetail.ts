@@ -17,6 +17,7 @@ import {
 } from '../services/football/playerProfile';
 import type { FbPlayerDoc, FbPlayerExtrasDoc } from '../../functions/src/shared/football/model';
 import { translateNationalTeam } from '../utils/nationalTeams';
+import { translateCountry } from '../i18n/countries';
 
 export type PlayerPositionKey = 'goalkeeper' | 'defender' | 'midfielder' | 'attacker';
 
@@ -105,6 +106,19 @@ const NATIONALITY_ISO2: Record<string, string> = {
   cyprus: 'CY', estonia: 'EE', latvia: 'LV', lithuania: 'LT', luxembourg: 'LU', malta: 'MT',
   montenegro: 'ME', moldova: 'MD', 'north macedonia': 'MK', rwanda: 'RW',
 };
+
+/**
+ * English nationality from the provider ("Argentina") → flag emoji + the name
+ * in the app's language. null when unknown or empty. (Also used by the lineup tab.)
+ */
+export function nationalityDisplay(nationality: string | null | undefined): { name: string; flag: string } | null {
+  const raw = (nationality ?? '').trim();
+  if (!raw) return null;
+  const key = raw.toLowerCase();
+  if (SPECIAL_FLAG_BY_NAME[key]) return { name: raw, flag: SPECIAL_FLAG_BY_NAME[key] };
+  const iso2 = NATIONALITY_ISO2[key];
+  return { name: translateCountry(iso2, raw), flag: iso2 ? iso2ToFlag(iso2) : '' };
+}
 
 const labeler = (leagueId: string, season: number) => seasonLabel(leagueId, season);
 

@@ -304,6 +304,11 @@ export interface MatchStatCategory {
 }
 
 export interface PlayerRating {
+  playerId?: string;
+  minutes?: number;
+  /** Passes attempted / completed in this match. */
+  passes?: number;
+  passesAccurate?: number;
   name: string;
   number: number;
   position: string;
@@ -366,6 +371,29 @@ export interface LineupPlayer {
   nationality?: string;
   nationalityFlag?: string;
   imageUrl?: string;
+  /** Stoppage minutes of `substituteMinute` (90+3 → 3). */
+  substituteAddedTime?: number;
+  /** Starters taken off: who came on (display surname). */
+  replacedByName?: string;
+  /** Bench players who came on: minute (+ stoppage) and whom they replaced. */
+  subInMinute?: number;
+  subInAddedTime?: number;
+  replacedId?: string;
+  replacedName?: string;
+  /** Probable lineups only: likely unavailable (provider absence list or sent off last match). */
+  unavailable?: { type: 'injury' | 'suspension' | 'international' | 'doubtful' | 'other'; reason: string; source: 'provider' | 'redCard' };
+}
+
+/** Where a probable XI comes from: the team's previous match. */
+export interface ProbableLineupSource {
+  matchId: string;
+  /** Unix seconds. */
+  timestamp: number;
+  opponent: Team;
+  isHome: boolean;
+  goalsFor: number;
+  goalsAgainst: number;
+  league: string;
 }
 
 export interface MatchLineup {
@@ -380,6 +408,9 @@ export interface MatchLineup {
   coachImageUrl?: string;         // photo from coaches include
   coachId?: number;               // SM coach id — used to fetch extended coach profile
   isExpected?: boolean;           // true when sourced from expectedlineups add-on (AI prediction)
+  /** Our probable XI (the team's previous confirmed lineup); see probableSource. */
+  isProbable?: boolean;
+  probableSource?: ProbableLineupSource;
 }
 
 export interface TVStation {
@@ -505,4 +536,10 @@ export interface MatchDetail {
    * to aggregate yet. Scored from the current match's home-team perspective.
    */
   aggregateScore?: { home: number; away: number };
+  /**
+   * Our probable XIs (each team's previous confirmed lineup), only before
+   * kick-off and only while the real lineups are not out. null per side when
+   * there is none (previous match too old, no lineup for it).
+   */
+  probableLineups?: { home: MatchLineup | null; away: MatchLineup | null };
 }
