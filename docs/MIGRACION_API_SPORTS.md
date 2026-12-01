@@ -342,6 +342,22 @@ Maqueta aprobada por el dueño: https://claude.ai/artifact/6fMDkt1r75DSMLtztMeDL
   en `scripts/fb-tests/fixtures/`).
 - **Curar partidos guardados antes del cambio**: `fbAdmin` con `{ action: 'details', ids: [...] }`.
 
+**App** (`screens/matchDetail/AlineacionTab.tsx`; desplegado el servidor el 1-dic-2026, la app va por OTA):
+- Cancha negra (oscuro) / verde (claro), encabezado por equipo con formación y calificación promedio,
+  fotos de 46 px, nombre "22 Cárdenas" que reduce la letra en vez de cortarse, calificación con color
+  (escala tipo Sofascore) en vivo/terminado, ★ al mejor del partido (terminado), ⚽/👟 repetidos por
+  gol/asistencia, tarjetas, capitán y "↓77'", con leyenda bajo la cancha.
+- Probable: `MatchDetail.probableLineups` (`detailFromFb`, solo antes del inicio y sin alineación real),
+  aviso "Alineación probable", origen por equipo ("vs Atlas, 28 nov (2-2)"), sin banca ni compartir.
+- Banca completa: "Entraron" por minuto con "↑ 45' por B. González" y calificación; después "No jugaron"
+  (terminado) / "En la banca" (en vivo) / "Suplentes" (antes).
+- Tocar un jugador abre su tarjeta del partido (estadísticas de `playerRatings`, 0 llamadas) con
+  "Seguir jugador" (`toggleFollowPlayer`, los mismos topics de siempre) y "Ver perfil".
+- DT: nacionalidad con bandera y edad desde `fb_coaches` (`nationalityDisplay`), trayectoria con cada etapa
+  por separado (antes se juntaban las del mismo club). Sin comparativa de % de victorias.
+- Textos: claves `lineup.*` en los 7 idiomas; `lineup.availableSoon` ya no promete probables del proveedor.
+- Revisión visual: `scripts/fb-tests/web/lineup-tour.js` recorre la pestaña completa en el arnés web.
+
 ## Lo que falta
 
 1. **Desplegar** (lo corre el dueño, un paso a la vez), en este orden:

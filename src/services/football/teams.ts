@@ -125,7 +125,7 @@ export interface CoachProfile {
   nationality?: string;
   height?: number;
   weight?: number;
-  /** Clubs / national teams managed, newest first. */
+  /** Every stint (clubs / national teams), newest first — repeated clubs appear once per stint. */
   teams: CoachCareerTeam[];
   /** Win/draw/loss record. The data source has no coach statistics: always zeros (the sheet hides the block). */
   stats: CoachCareerStats;
@@ -140,20 +140,21 @@ export async function getCoachProfile(coachId: number): Promise<CoachProfile | n
   } catch {
     return null;
   }
-  // One entry per club: consecutive stints at the same club are merged into
-  // the most recent one (the list is newest first).
+  // Every stint on its own, newest first: Mohamed's two spells at Monterrey
+  // (2015–2018, 2019–2020) are two rows (owner, 1-dic-2026 — merging hid
+  // the older one). Only the current job is "active".
   const teams: CoachCareerTeam[] = [];
-  const seen = new Set<string>();
+  let activeGiven = false;
   for (const job of coach.career) {
-    if (seen.has(job.team.id)) continue;
-    seen.add(job.team.id);
+    const active = !activeGiven && job.end === null && coach.team?.id === job.team.id;
+    if (active) activeGiven = true;
     teams.push({
       id: Number(job.team.id) || 0,
       name: job.team.name,
       logo: job.team.logo,
       start: job.start ?? undefined,
       end: job.end ?? undefined,
-      active: job.end === null && coach.team?.id === job.team.id,
+      active,
     });
   }
   const first = coach.firstName.split(' ')[0];

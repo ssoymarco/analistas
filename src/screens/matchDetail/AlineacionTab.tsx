@@ -1,9 +1,18 @@
 // ── Alineación Tab ────────────────────────────────────────────────────────────
-// Premium pitch design with grass stripes, corner arcs, penalty arcs,
-// goal frame markings, and polished player dots.
-// NEW: confirmation banner, coaches cards, bench with segmented toggle.
-// PITCH IS UNCHANGED — kept exactly as before.
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+// Rediseño aprobado por el dueño sobre maqueta (1-dic-2026):
+// https://claude.ai/artifact/6fMDkt1r75DSMLtztMeDLW
+//  • Cancha negra en modo oscuro, verde en modo claro.
+//  • Encabezado por equipo (escudo, formación, calificación promedio).
+//  • Fotos de 46 px, "22 Cárdenas" legible (la letra se ajusta, no se corta),
+//    calificación con color (en vivo / terminado), estrella al mejor del
+//    partido, ⚽ por gol, 👟 por asistencia, tarjetas, capitán y "↓77'".
+//  • Alineación PROBABLE nuestra (el XI del último partido de cada equipo,
+//    fb_match_previews.probable) hasta que llega la confirmada.
+//  • Banca completa: primero los que entraron ("↑ 45' por González").
+//  • Tocar un jugador abre su tarjeta del partido con "Seguir jugador".
+//  • DT: bandera, nacionalidad, edad y trayectoria completa. Sin estadísticas
+//    de DT (API-Sports no las tiene).
+import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import {
   View,
   Text,
@@ -15,16 +24,20 @@ import {
   ScrollView,
   Animated,
   Alert,
+  type LayoutChangeEvent,
 } from 'react-native';
 import { Image } from 'expo-image';
 import { useTranslation } from 'react-i18next';
 import { useNavigation } from '@react-navigation/native';
 import { useThemeColors } from '../../theme/useTheme';
 import { useDarkMode } from '../../contexts/DarkModeContext';
-import type { Match, MatchDetail, LineupPlayer, MatchLineup, MissingPlayer } from '../../data/types';
+import { useFavorites } from '../../contexts/FavoritesContext';
+import type { Match, MatchDetail, LineupPlayer, MatchLineup, MissingPlayer, PlayerRating, Team } from '../../data/types';
 import { getCoachProfile, type CoachProfile } from '../../services/football/teams';
-import { translateCountry } from '../../i18n/countries';
+import { displayTeam } from '../../services/football/base';
+import { nationalityDisplay } from '../../hooks/usePlayerDetail';
 import { translateNationalTeam } from '../../utils/nationalTeams';
+import { translateAbsenceReason } from '../../utils/absenceReasons';
 import { isFriendliesLeague } from '../../config/leagues';
 import { isImageUri } from '../../utils/imageUri';
 import AdMobBanner from '../../components/AdMobBanner';
@@ -45,10 +58,15 @@ const HOME_COLOR   = '#3b82f6';
 const AWAY_COLOR   = '#f97316';
 const SCREEN_WIDTH = Dimensions.get('window').width;
 const PITCH_MARGIN = 16;
-const PITCH_WIDTH  = SCREEN_WIDTH - PITCH_MARGIN * 2;
-const PITCH_HEIGHT = 520;
-const DOT_SIZE     = 32;
+const PITCH_HEIGHT = 520;   // skeleton (empty state) only
+const DOT_SIZE     = 32;    // skeleton ghosts only
 const STRIPE_COUNT = 8;
+
+// New pitch
+const PHOTO      = 46;
+const PHOTO_SM   = 40;      // rows of 5+ players
+const ROW_H      = 84;
+const NODE_H     = 74;      // photo + gap + name chip
 
 // ── Pitch theme palettes ─────────────────────────────────────────────────────
 interface PitchTheme {
@@ -59,23 +77,26 @@ interface PitchTheme {
   goalFrame: string;
   shadow: string;
   dotGlow: string;
+  chip: string;
 }
 
 const DARK_PITCH: PitchTheme = {
-  grassA: '#1a1a1a', grassB: '#2d2d2d',
-  lineColor: '#FFFFFF', lineWidth: 3,
+  grassA: '#1a1a1a', grassB: '#262626',
+  lineColor: 'rgba(255,255,255,0.85)', lineWidth: 2,
   goalFrame: '#FFFFFF', shadow: 'rgba(0,0,0,0.4)',
-  dotGlow: 'rgba(0,0,0,0.5)',
+  dotGlow: 'rgba(0,0,0,0.5)', chip: 'rgba(0,0,0,0.62)',
 };
 
 const LIGHT_PITCH: PitchTheme = {
   grassA: '#2D5F3E', grassB: '#3A7A4F',
-  lineColor: '#FFFFFF', lineWidth: 3,
+  lineColor: 'rgba(255,255,255,0.85)', lineWidth: 2,
   goalFrame: '#FFFFFF', shadow: 'rgba(0,0,0,0.08)',
-  dotGlow: 'rgba(0,0,0,0.15)',
+  dotGlow: 'rgba(0,0,0,0.15)', chip: 'rgba(0,0,0,0.5)',
 };
 
-// ── Group starters into formation rows ────────────────────────────────────────
+// ── Helpers ──────────────────────────────────────────────────────────────────
+
+/** Group starters into formation rows (row 1 = goalkeeper). */
 function groupIntoRows(starters: LineupPlayer[]): LineupPlayer[][] {
   const hasRows = starters.some(p => p.formationRow != null);
   if (hasRows) {
@@ -105,95 +126,90 @@ function groupIntoRows(starters: LineupPlayer[]): LineupPlayer[][] {
   return rows;
 }
 
-// ── Color utility ────────────────────────────────────────────────────────────
-function mixColor(hexA: string, hexB: string, ratio: number): string {
-  const parse = (h: string) => [
-    parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16),
-  ];
-  const [ar, ag, ab] = parse(hexA);
-  const [br, bg, bb] = parse(hexB);
-  return `rgb(${Math.round(ar + (br - ar) * ratio)},${Math.round(ag + (bg - ag) * ratio)},${Math.round(ab + (bb - ab) * ratio)})`;
+/** Sofascore-like scale: red <6 · orange 6–6.4 · yellow 6.5–6.9 · green 7–7.9 · teal 8–8.9 · blue 9+. */
+export function ratingColors(r: number): { bg: string; fg: string } {
+  if (r < 6)   return { bg: '#dc3a3a', fg: '#fff' };
+  if (r < 6.5) return { bg: '#ef7d2d', fg: '#fff' };
+  if (r < 7)   return { bg: '#e0b000', fg: '#161616' };
+  if (r < 8)   return { bg: '#1aa35a', fg: '#fff' };
+  if (r < 9)   return { bg: '#0d8f8f', fg: '#fff' };
+  return { bg: '#3b5bfd', fg: '#fff' };
 }
 
-// ── Player dot ───────────────────────────────────────────────────────────────
-const PlayerDot: React.FC<{ player: LineupPlayer; color: string; theme: PitchTheme; onPress: () => void }> = ({ player, color, theme, onPress }) => {
-  let bgColor = color;
-  let borderStyle: any = { borderWidth: 2, borderColor: 'rgba(255,255,255,0.2)' };
-  if (player.redCard) { bgColor = '#dc2626'; borderStyle = { borderWidth: 2.5, borderColor: '#fca5a5' }; }
-  else if (player.yellowCard) { bgColor = mixColor(color, '#ca8a04', 0.45); borderStyle = { borderWidth: 2.5, borderColor: '#fde047' }; }
-  if (player.isCaptain) { borderStyle = { borderWidth: 2.5, borderColor: '#fbbf24' }; }
-  const goalCount = player.goals ?? 0;
-  const subbed = player.isSubstituted;
-
+const RatingPill: React.FC<{ value: number; star?: boolean; size?: 'sm' | 'md' }> = ({ value, star, size = 'sm' }) => {
+  const { bg, fg } = ratingColors(value);
   return (
-    <TouchableOpacity style={dot.wrap} onPress={onPress} activeOpacity={0.75}>
-      <View style={[dot.glow, { backgroundColor: theme.dotGlow }]} />
-      <View style={dot.outer}>
-        {goalCount > 0 && (
-          <View style={dot.goalBadge}>
-            <Text style={dot.goalEmoji}>⚽</Text>
-            {goalCount > 1 && <Text style={dot.goalCount}>×{goalCount}</Text>}
-          </View>
-        )}
-        {subbed && (
-          <View style={dot.subBadge}><Text style={dot.subArrow}>↓</Text></View>
-        )}
-        {player.yellowCard && !player.redCard && (
-          <View style={dot.cardBadge}><View style={[dot.cardRect, { backgroundColor: '#facc15' }]} /></View>
-        )}
-        {player.redCard && (
-          <View style={dot.cardBadge}><View style={[dot.cardRect, { backgroundColor: '#ef4444' }]} /></View>
-        )}
-        <View style={[dot.circle, { backgroundColor: bgColor }, borderStyle]}>
-          {player.imageUrl && isImageUri(player.imageUrl) ? (
-            <Image source={{ uri: player.imageUrl }} style={dot.image} />
-          ) : (
-            <Text style={dot.number}>{player.number}</Text>
-          )}
-        </View>
-      </View>
-      <Text style={dot.name} numberOfLines={1}>{player.shortName}</Text>
-    </TouchableOpacity>
+    <View style={[pill.wrap, { backgroundColor: bg }, size === 'md' && pill.md]}>
+      <Text style={[pill.text, { color: fg }, size === 'md' && pill.textMd]}>
+        {value.toFixed(1)}{star ? ' ★' : ''}
+      </Text>
+    </View>
   );
 };
 
-// ── Grass Stripes ────────────────────────────────────────────────────────────
-const GrassStripes: React.FC<{ theme: PitchTheme }> = ({ theme }) => {
-  const stripeH = PITCH_HEIGHT / STRIPE_COUNT;
+const pill = StyleSheet.create({
+  wrap: { paddingHorizontal: 5, paddingVertical: 2, borderRadius: 6 },
+  md: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 },
+  text: { fontSize: 11.5, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  textMd: { fontSize: 15 },
+});
+
+/** 77 / 90+3 → "77'" / "90+3'". */
+const minuteLabel = (m?: number, added?: number) => (m == null ? '' : `${m}${added ? `+${added}` : ''}'`);
+
+/** ⚽ ⚽ (up to 3, then "⚽×4"). */
+const repeatIcon = (icon: string, n: number) => (n > 3 ? `${icon}×${n}` : icon.repeat(n));
+
+/** "28 nov" in the app's language, local time. */
+function dayMonth(tsSec: number, monthsShort: string[]): string {
+  const d = new Date(tsSec * 1000);
+  return `${d.getDate()} ${monthsShort[d.getMonth()] ?? ''}`.trim();
+}
+
+function computeAge(dob?: string): number | null {
+  if (!dob) return null;
+  const birth = new Date(dob);
+  if (isNaN(birth.getTime())) return null;
+  const today = new Date();
+  let age = today.getFullYear() - birth.getFullYear();
+  const m = today.getMonth() - birth.getMonth();
+  if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
+  return age;
+}
+
+const teamLabel = (t: Team) => translateNationalTeam(t.name);
+
+// ── Grass & markings ─────────────────────────────────────────────────────────
+const GrassStripes: React.FC<{ theme: PitchTheme; height?: number; count?: number }> = ({ theme, height = PITCH_HEIGHT, count = STRIPE_COUNT }) => {
+  const stripeH = height / count;
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
-      {Array.from({ length: STRIPE_COUNT }).map((_, i) => (
+      {Array.from({ length: count }).map((_, i) => (
         <View key={i} style={{ height: stripeH, backgroundColor: i % 2 === 0 ? theme.grassA : theme.grassB }} />
       ))}
     </View>
   );
 };
 
-// ── Pitch Markings ───────────────────────────────────────────────────────────
-const PitchMarkings: React.FC<{ theme: PitchTheme }> = ({ theme }) => {
+const PitchMarkings: React.FC<{ theme: PitchTheme; height?: number }> = ({ theme, height = PITCH_HEIGHT }) => {
   const lc = theme.lineColor;
   const lw = theme.lineWidth;
-  const gf = theme.goalFrame;
-  const PAD = 10; const PEN_W = 50; const PEN_H = 70; const GOAL_W = 24;
-  const GOAL_H = 30; const CIRCLE = 54; const ARC_SIZE = 14;
-  const GOAL_FRAME_W = 18; const GOAL_FRAME_H = 8;
+  const k = height / PITCH_HEIGHT;
+  const PAD = 10; const PEN_W = 56; const PEN_H = Math.round(70 * Math.min(k, 1.4));
+  const GOAL_W = 26; const GOAL_H = Math.round(PEN_H * 0.4); const CIRCLE = 84; const ARC_SIZE = 14;
 
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
       <View style={{ position: 'absolute', top: PAD, left: PAD, right: PAD, bottom: PAD, borderWidth: lw, borderColor: lc, borderRadius: 2 }} />
       <View style={{ position: 'absolute', top: '50%', left: PAD, right: PAD, height: lw, backgroundColor: lc }} />
       <View style={{ position: 'absolute', width: CIRCLE, height: CIRCLE, borderRadius: CIRCLE / 2, borderWidth: lw, borderColor: lc, left: '50%', top: '50%', marginLeft: -CIRCLE / 2, marginTop: -CIRCLE / 2 }} />
-      <View style={{ position: 'absolute', width: 6, height: 6, borderRadius: 3, backgroundColor: lc, left: '50%', top: '50%', marginLeft: -3, marginTop: -3 }} />
-      {/* Top penalty */}
+      <View style={{ position: 'absolute', width: 5, height: 5, borderRadius: 2.5, backgroundColor: lc, left: '50%', top: '50%', marginLeft: -2.5, marginTop: -2.5 }} />
+      {/* Top penalty area */}
       <View style={{ position: 'absolute', top: PAD, left: `${(100 - PEN_W) / 2}%`, right: `${(100 - PEN_W) / 2}%`, height: PEN_H, borderWidth: lw, borderColor: lc, borderTopWidth: 0 }} />
       <View style={{ position: 'absolute', top: PAD, left: `${(100 - GOAL_W) / 2}%`, right: `${(100 - GOAL_W) / 2}%`, height: GOAL_H, borderWidth: lw, borderColor: lc, borderTopWidth: 0 }} />
-      <View style={{ position: 'absolute', top: PAD + PEN_H - 18, left: '50%', marginLeft: -2.5, width: 5, height: 5, borderRadius: 2.5, backgroundColor: lc }} />
-      <View style={{ position: 'absolute', top: PAD - GOAL_FRAME_H + 1, left: `${(100 - GOAL_FRAME_W) / 2}%`, right: `${(100 - GOAL_FRAME_W) / 2}%`, height: GOAL_FRAME_H, borderWidth: lw + 0.5, borderColor: gf, borderTopLeftRadius: 3, borderTopRightRadius: 3, borderBottomWidth: 0 }} />
-      {/* Bottom penalty */}
+      {/* Bottom penalty area */}
       <View style={{ position: 'absolute', bottom: PAD, left: `${(100 - PEN_W) / 2}%`, right: `${(100 - PEN_W) / 2}%`, height: PEN_H, borderWidth: lw, borderColor: lc, borderBottomWidth: 0 }} />
       <View style={{ position: 'absolute', bottom: PAD, left: `${(100 - GOAL_W) / 2}%`, right: `${(100 - GOAL_W) / 2}%`, height: GOAL_H, borderWidth: lw, borderColor: lc, borderBottomWidth: 0 }} />
-      <View style={{ position: 'absolute', bottom: PAD + PEN_H - 18, left: '50%', marginLeft: -2.5, width: 5, height: 5, borderRadius: 2.5, backgroundColor: lc }} />
-      <View style={{ position: 'absolute', bottom: PAD - GOAL_FRAME_H + 1, left: `${(100 - GOAL_FRAME_W) / 2}%`, right: `${(100 - GOAL_FRAME_W) / 2}%`, height: GOAL_FRAME_H, borderWidth: lw + 0.5, borderColor: gf, borderBottomLeftRadius: 3, borderBottomRightRadius: 3, borderTopWidth: 0 }} />
       {/* Corners */}
       <View style={{ position: 'absolute', top: PAD - ARC_SIZE / 2, left: PAD - ARC_SIZE / 2, width: ARC_SIZE, height: ARC_SIZE, borderRadius: ARC_SIZE / 2, borderWidth: lw, borderColor: lc }} />
       <View style={{ position: 'absolute', top: PAD - ARC_SIZE / 2, right: PAD - ARC_SIZE / 2, width: ARC_SIZE, height: ARC_SIZE, borderRadius: ARC_SIZE / 2, borderWidth: lw, borderColor: lc }} />
@@ -203,16 +219,170 @@ const PitchMarkings: React.FC<{ theme: PitchTheme }> = ({ theme }) => {
   );
 };
 
-// ── Position label colors ────────────────────────────────────────────────────
-function positionColor(pos: string): string {
-  switch (pos) {
-    case 'POR': case 'GK': return '#ca8a04';
-    case 'DFC': case 'DFI': case 'DFD': case 'DF': case 'CB': case 'LB': case 'RB': return '#10b981';
-    case 'MC': case 'MCD': case 'MCO': case 'MD': case 'MI': case 'MF': return '#10b981';
-    case 'EI': case 'ED': case 'DC': case 'FW': case 'ST': case 'LW': case 'RW': return '#ef4444';
-    default: return '#6b7280';
-  }
+// ── Player on the pitch ──────────────────────────────────────────────────────
+interface NodeOpts {
+  showRating: boolean;
+  bestId?: string;
+  theme: PitchTheme;
 }
+
+const PlayerNode: React.FC<{
+  player: LineupPlayer;
+  left: number;
+  top: number;
+  width: number;
+  compact: boolean;
+  opts: NodeOpts;
+  onPress: () => void;
+}> = ({ player: p, left, top, width, compact, opts, onPress }) => {
+  const size = compact ? PHOTO_SM : PHOTO;
+  const out = !!p.unavailable;
+  const ev = `${p.goals ? repeatIcon('⚽', p.goals) : ''}${p.assists ? repeatIcon('👟', p.assists) : ''}`;
+  // Shrink the name to fit instead of cutting it ("15 Venegas" in a row of 5):
+  // ~0.62 em per character of this bold system font (wide letters included), 12 px down to 10 px.
+  // adjustsFontSizeToFit stays as a safety net where the platform has it.
+  const label = `${p.number} ${p.shortName}`;
+  const fontSize = Math.max(10, Math.min(12, Math.floor(((width - 10) / (label.length * 0.62)) * 2) / 2));
+  return (
+    <TouchableOpacity
+      style={[nd.wrap, { left, top, width }]}
+      onPress={onPress}
+      activeOpacity={0.75}
+      accessibilityLabel={`${p.number} ${p.name || p.shortName}`}
+    >
+      <View style={{ width: size, height: size }}>
+        <View style={[nd.photo, { width: size, height: size, borderRadius: size / 2 }, out && { opacity: 0.45 }]}>
+          {p.imageUrl && isImageUri(p.imageUrl) ? (
+            <Image source={{ uri: p.imageUrl }} style={{ width: size - 4, height: size - 4, borderRadius: (size - 4) / 2 }} contentFit="cover" />
+          ) : (
+            <Text style={nd.number}>{p.number}</Text>
+          )}
+        </View>
+        {/* top-left: card (or captain) */}
+        {p.redCard ? <View style={[nd.card, { backgroundColor: '#ef4444' }]} />
+          : p.yellowCard ? <View style={[nd.card, { backgroundColor: '#facc15' }]} />
+          : p.isCaptain ? <View style={nd.captain}><Text style={nd.captainText}>C</Text></View>
+          : null}
+        {/* top-right: rating, or the "unavailable" mark on probable XIs */}
+        {out ? (
+          p.unavailable!.source === 'redCard'
+            ? <View style={[nd.card, nd.cardRight, { backgroundColor: '#ef4444' }]} />
+            : <View style={nd.injury}><Text style={nd.injuryText}>+</Text></View>
+        ) : opts.showRating && p.rating ? (
+          <View style={nd.rating}><RatingPill value={p.rating} star={opts.bestId === p.id} /></View>
+        ) : null}
+        {/* bottom-left: goals / assists */}
+        {ev ? <Text style={nd.events}>{ev}</Text> : null}
+        {/* bottom-right: minute taken off */}
+        {p.isSubstituted && p.substituteMinute != null ? (
+          <View style={nd.off}><Text style={nd.offText}>↓{minuteLabel(p.substituteMinute, p.substituteAddedTime)}</Text></View>
+        ) : null}
+      </View>
+      <View style={[nd.chip, { backgroundColor: opts.theme.chip, maxWidth: width }]}>
+        <Text
+          style={[nd.name, { fontSize }, out && nd.nameOut]}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.83}
+        >
+          <Text style={nd.num}>{p.number} </Text>{p.shortName}
+        </Text>
+      </View>
+    </TouchableOpacity>
+  );
+};
+
+const nd = StyleSheet.create({
+  wrap: { position: 'absolute', height: NODE_H, alignItems: 'center' },
+  photo: {
+    backgroundColor: '#d9dde3', borderWidth: 2, borderColor: 'rgba(255,255,255,0.92)',
+    alignItems: 'center', justifyContent: 'center', overflow: 'hidden',
+  },
+  number: { fontSize: 14, fontWeight: '900', color: '#334155' },
+  card: {
+    position: 'absolute', left: -3, top: -3, width: 11, height: 15, borderRadius: 2,
+    borderWidth: 1, borderColor: 'rgba(0,0,0,0.3)', transform: [{ rotate: '-8deg' }],
+  },
+  cardRight: { left: undefined, right: -4 },
+  captain: {
+    position: 'absolute', left: -4, top: -4, width: 16, height: 16, borderRadius: 8,
+    backgroundColor: '#fbbf24', alignItems: 'center', justifyContent: 'center',
+  },
+  captainText: { fontSize: 10, fontWeight: '900', color: '#111' },
+  injury: {
+    position: 'absolute', right: -6, top: -4, width: 18, height: 18, borderRadius: 9,
+    backgroundColor: '#ef4444', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#fff',
+  },
+  injuryText: { color: '#fff', fontSize: 12, fontWeight: '900', lineHeight: 14 },
+  rating: { position: 'absolute', right: -14, top: -6 },
+  events: {
+    position: 'absolute', left: -10, bottom: -5, fontSize: 13,
+    textShadowColor: 'rgba(0,0,0,0.9)', textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 2,
+  },
+  off: {
+    position: 'absolute', right: -14, bottom: -5, backgroundColor: '#fff', borderRadius: 6,
+    paddingHorizontal: 3, borderWidth: 1, borderColor: 'rgba(0,0,0,0.2)',
+  },
+  offText: { fontSize: 10.5, fontWeight: '800', color: '#d23b3b', lineHeight: 14 },
+  chip: { marginTop: 7, paddingHorizontal: 5, paddingVertical: 2, borderRadius: 7 },
+  name: { fontSize: 12, fontWeight: '600', color: '#fff', textAlign: 'center' },
+  nameOut: { textDecorationLine: 'line-through', opacity: 0.8 },
+  num: { fontWeight: '800', opacity: 0.75 },
+});
+
+/** Faded placeholder for a side with no lineup (probable XI missing for one team). */
+const GhostNode: React.FC<{ left: number; top: number; width: number }> = ({ left, top, width }) => (
+  <View style={[nd.wrap, { left, top, width, opacity: 0.35 }]} pointerEvents="none">
+    <View style={{ width: PHOTO, height: PHOTO, borderRadius: PHOTO / 2, backgroundColor: 'rgba(255,255,255,0.3)' }} />
+    <View style={{ marginTop: 9, width: 44, height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.3)' }} />
+  </View>
+);
+
+const GHOST_ROWS = [1, 4, 3, 3];
+
+/** The whole pitch: home on top (keeper at the top edge), away below. */
+const Pitch: React.FC<{
+  home: MatchLineup | null;
+  away: MatchLineup | null;
+  theme: PitchTheme;
+  opts: NodeOpts;
+  onPlayer: (p: LineupPlayer, side: 'home' | 'away') => void;
+}> = ({ home, away, theme, opts, onPlayer }) => {
+  const [w, setW] = useState(SCREEN_WIDTH - PITCH_MARGIN * 2 - 2);
+  const onLayout = (e: LayoutChangeEvent) => {
+    const nw = Math.round(e.nativeEvent.layout.width);
+    if (nw > 0 && Math.abs(nw - w) > 1) setW(nw);
+  };
+  const homeRows = home ? groupIntoRows(home.starters) : GHOST_ROWS.map(n => Array.from({ length: n }) as LineupPlayer[]);
+  const awayRows = (away ? groupIntoRows(away.starters) : GHOST_ROWS.map(n => Array.from({ length: n }) as LineupPlayer[])).reverse();
+  const half = Math.max(homeRows.length, awayRows.length) * ROW_H + 20;
+  const H = half * 2;
+  const inner = w - 8;  // keep the outer players off the touchline
+
+  const place = (rows: LineupPlayer[][], top0: number, side: 'home' | 'away', real: boolean) =>
+    rows.flatMap((row, i) => {
+      const n = row.length;
+      const nodeW = Math.min(104, Math.floor(inner / n) - 3);
+      const cy = top0 + (i + 0.5) * ((half - 30) / rows.length) + 8;
+      return row.map((p, j) => {
+        const cx = 4 + (j + 0.5) * (inner / n);
+        const left = cx - nodeW / 2;
+        const top = cy - NODE_H / 2 + (n >= 5 ? 3 : 0);
+        return real
+          ? <PlayerNode key={`${side}-${p.id}`} player={p} left={left} top={top} width={nodeW} compact={n >= 5} opts={opts} onPress={() => onPlayer(p, side)} />
+          : <GhostNode key={`${side}-g${i}-${j}`} left={left} top={top} width={nodeW} />;
+      });
+    });
+
+  return (
+    <View style={{ height: H, backgroundColor: theme.grassA }} onLayout={onLayout}>
+      <GrassStripes theme={theme} height={H} count={12} />
+      <PitchMarkings theme={theme} height={H} />
+      {place(homeRows, 18, 'home', !!home)}
+      {place(awayRows, half + 4, 'away', !!away)}
+    </View>
+  );
+};
 
 // ── Advertising banner — shown above and below the pitch ─────────────────────
 const MatchBanner: React.FC = () => (
@@ -358,6 +528,7 @@ const lsk = StyleSheet.create({
   noticeBody:  { fontSize: 12, lineHeight: 17 },
 });
 
+
 // ── Coach helpers ─────────────────────────────────────────────────────────────
 const coachInitials = (name: string): string => {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -366,393 +537,255 @@ const coachInitials = (name: string): string => {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 };
 
-const computeAge = (dob?: string): number | null => {
-  if (!dob) return null;
-  const birth = new Date(dob);
-  if (isNaN(birth.getTime())) return null;
-  const today = new Date();
-  let age = today.getFullYear() - birth.getFullYear();
-  const m = today.getMonth() - birth.getMonth();
-  if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
-  return age;
-};
-
 // CoachAvatar — photo if available, otherwise colored initials
-const CoachAvatar: React.FC<{
-  name: string;
-  imageUrl?: string;
-  size: number;
-  color: string;
-}> = ({ name, imageUrl, size, color }) => {
-  if (imageUrl) {
-    return <Image source={{ uri: imageUrl }} style={{ width: size, height: size, borderRadius: size / 2 }} contentFit="cover" />;
+const CoachAvatar: React.FC<{ name: string; imageUrl?: string; size: number; color: string }> = ({ name, imageUrl, size, color }) => {
+  if (imageUrl && isImageUri(imageUrl)) {
+    return <Image source={{ uri: imageUrl }} style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: '#d9dde3' }} contentFit="cover" />;
   }
   return (
-    <View style={{
-      width: size, height: size, borderRadius: size / 2,
-      backgroundColor: color, alignItems: 'center', justifyContent: 'center',
-    }}>
-      <Text style={{ fontSize: size * 0.36, fontWeight: '900', color: '#FFFFFF', letterSpacing: 0.5 }}>
-        {coachInitials(name)}
-      </Text>
+    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color, alignItems: 'center', justifyContent: 'center' }}>
+      <Text style={{ fontSize: size * 0.36, fontWeight: '900', color: '#FFFFFF', letterSpacing: 0.5 }}>{coachInitials(name)}</Text>
     </View>
   );
 };
 
-// ── Coach Detail Modal ────────────────────────────────────────────────────────
-interface CoachModalData {
+/** "Argentina · 56 años" pieces for a coach (only what the provider gave). */
+function coachMeta(profile: CoachProfile | null, t: (k: string, o?: any) => string): { flag: string; text: string } | null {
+  const nat = nationalityDisplay(profile?.nationality);
+  const age = computeAge(profile?.dateOfBirth);
+  const parts = [nat?.name, age != null ? t('lineup.age', { count: age }) : null].filter(Boolean) as string[];
+  if (!parts.length) return null;
+  return { flag: nat?.flag ?? '', text: parts.join(' · ') };
+}
+
+interface CoachSheetData {
   lineup: MatchLineup;
-  teamName: string;
-  teamLogo: string;
+  profile: CoachProfile | null;
   teamColor: string;
 }
 
-const CoachDetailModal: React.FC<{
-  data: CoachModalData | null;
-  visible: boolean;
-  onClose: () => void;
-}> = ({ data, visible, onClose }) => {
-  const c   = useThemeColors();
+const CoachSheet: React.FC<{ data: CoachSheetData | null; onClose: () => void }> = ({ data, onClose }) => {
+  const c = useThemeColors();
   const { t } = useTranslation();
   const { isDark } = useDarkMode();
-  const [profile, setProfile] = useState<CoachProfile | null>(null);
-  const [loadingProfile, setLoadingProfile] = useState(false);
-
-  // Fetch career profile when modal opens
-  useEffect(() => {
-    if (!visible || !data?.lineup.coachId) {
-      setProfile(null);
-      return;
-    }
-    let cancelled = false;
-    setLoadingProfile(true);
-    getCoachProfile(data.lineup.coachId)
-      .then(p => { if (!cancelled) setProfile(p); })
-      .finally(() => { if (!cancelled) setLoadingProfile(false); });
-    return () => { cancelled = true; };
-  }, [visible, data?.lineup.coachId]);
-
   if (!data) return null;
-  const { lineup, teamName, teamLogo, teamColor } = data;
-  const overlayBg = isDark ? 'rgba(0,0,0,0.75)' : 'rgba(0,0,0,0.55)';
-  const sheetBg   = isDark ? '#1c1c1e' : '#f2f2f7';
+  const { lineup, profile, teamColor } = data;
+  const name = profile?.name || lineup.coach || 'DT';
+  const meta = coachMeta(profile, t);
+  const stints = profile?.teams ?? [];
+  const year = (s?: string) => (s ? s.slice(0, 4) : '?');
+  const period = (s: typeof stints[number]) => {
+    const a = year(s.start);
+    const z = s.active || !s.end ? (s.active ? t('lineup.present') : '?') : year(s.end);
+    return a === z ? a : `${a} – ${z}`;
+  };
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={[cdm.overlay, { backgroundColor: overlayBg }]} onPress={onClose} />
-      <ScrollView
-        style={[cdm.sheet, { backgroundColor: sheetBg }]}
-        contentContainerStyle={cdm.sheetContent}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* Handle */}
-        <View style={[cdm.handle, { backgroundColor: c.border }]} />
-
-        {/* Coach photo + name */}
-        <View style={cdm.heroRow}>
-          <View style={[cdm.photoWrap, { borderColor: teamColor + '60', backgroundColor: c.surface }]}>
-            <CoachAvatar name={lineup.coach} imageUrl={lineup.coachImageUrl} size={86} color={teamColor} />
+    <Modal visible transparent animationType="slide" onRequestClose={onClose}>
+      <Pressable style={[sh.overlay, { backgroundColor: isDark ? 'rgba(0,0,0,0.75)' : 'rgba(0,0,0,0.55)' }]} onPress={onClose} />
+      <View style={[sh.sheet, { backgroundColor: isDark ? '#1c1c1e' : '#f2f2f7' }]}>
+        <ScrollView contentContainerStyle={sh.content} showsVerticalScrollIndicator={false}>
+          <View style={[sh.handle, { backgroundColor: c.border }]} />
+          <View style={sh.hero}>
+            <CoachAvatar name={name} imageUrl={profile?.photo || lineup.coachImageUrl} size={68} color={teamColor} />
+            <View style={{ flex: 1 }}>
+              <Text style={[sh.title, { color: c.textPrimary }]} numberOfLines={2}>{name}</Text>
+              {meta ? <Text style={[sh.sub, { color: c.textSecondary }]}>{meta.flag ? `${meta.flag} ` : ''}{meta.text}</Text> : null}
+            </View>
           </View>
-          <View style={cdm.heroInfo}>
-            <Text style={[cdm.coachName, { color: c.textPrimary }]} numberOfLines={2}>
-              {lineup.coach || 'DT'}
-            </Text>
-            {lineup.coachNationality ? (
-              <View style={cdm.flagRow}>
-                {lineup.coachNationalityFlag ? (
-                  <Image source={{ uri: lineup.coachNationalityFlag }} style={cdm.flagImg} contentFit="cover" />
-                ) : null}
-                <Text style={[cdm.coachNat, { color: c.textSecondary }]}>
-                  {translateCountry(lineup.coachNationalityCode, lineup.coachNationality)}
-                </Text>
-              </View>
-            ) : null}
-            {/* Team badge */}
-            <View style={cdm.teamRow}>
-              {isImageUri(teamLogo) ? (
-                <Image source={{ uri: teamLogo }} style={cdm.teamLogo} contentFit="contain" />
-              ) : null}
-              <Text style={[cdm.teamName, { color: c.textTertiary }]} numberOfLines={1}>
-                {teamName}
+          {stints.length > 0 ? (
+            <>
+              <Text style={[sh.section, { color: c.textTertiary }]}>
+                {t('lineup.career').toUpperCase()} · {t('lineup.stints', { count: stints.length }).toUpperCase()}
               </Text>
-            </View>
-          </View>
-        </View>
-
-        {/* Divider */}
-        <View style={[cdm.divider, { backgroundColor: c.border }]} />
-
-        {/* Title */}
-        <Text style={[cdm.sectionTitle, { color: c.textTertiary }]}>
-          {t('matchInfo.coachDetail').toUpperCase()}
-        </Text>
-
-        {/* Info rows */}
-        <View style={[cdm.infoCard, { backgroundColor: c.card, borderColor: c.border }]}>
-          <View style={cdm.infoRow}>
-            <Text style={[cdm.infoLabel, { color: c.textTertiary }]}>{t('matchInfo.nationality')}</Text>
-            <View style={cdm.infoValueRow}>
-              {lineup.coachNationalityFlag ? (
-                <Image source={{ uri: lineup.coachNationalityFlag }} style={cdm.flagImgSmall} contentFit="cover" />
-              ) : null}
-              <Text style={[cdm.infoValue, { color: c.textPrimary }]}>
-                {lineup.coachNationality
-                  ? translateCountry(lineup.coachNationalityCode, lineup.coachNationality)
-                  : '—'}
-              </Text>
-            </View>
-          </View>
-          {computeAge(lineup.coachDateOfBirth) !== null ? (
-            <View style={[cdm.infoRow, { borderTopWidth: 1, borderTopColor: c.border }]}>
-              <Text style={[cdm.infoLabel, { color: c.textTertiary }]}>Edad</Text>
-              <Text style={[cdm.infoValue, { color: c.textPrimary }]}>
-                {computeAge(lineup.coachDateOfBirth)} años
-              </Text>
-            </View>
-          ) : null}
-          <View style={[cdm.infoRow, { borderTopWidth: 1, borderTopColor: c.border }]}>
-            <Text style={[cdm.infoLabel, { color: c.textTertiary }]}>Equipo</Text>
-            <Text style={[cdm.infoValue, { color: c.textPrimary }]}>{teamName}</Text>
-          </View>
-          <View style={[cdm.infoRow, { borderTopWidth: 1, borderTopColor: c.border }]}>
-            <Text style={[cdm.infoLabel, { color: c.textTertiary }]}>Formación</Text>
-            <Text style={[cdm.infoValue, { color: c.textPrimary }]}>{lineup.formation || '—'}</Text>
-          </View>
-        </View>
-
-        {/* ── Personal info ───────────────────────────────────────────────── */}
-        {profile && (profile.height || profile.weight || profile.dateOfBirth) ? (
-          <>
-            <Text style={[cdm.sectionTitle, { color: c.textTertiary }]}>
-              DATOS PERSONALES
-            </Text>
-            <View style={[cdm.infoCard, { backgroundColor: c.card, borderColor: c.border }]}>
-              {computeAge(profile.dateOfBirth) !== null ? (
-                <View style={cdm.infoRow}>
-                  <Text style={[cdm.infoLabel, { color: c.textTertiary }]}>Edad</Text>
-                  <Text style={[cdm.infoValue, { color: c.textPrimary }]}>{computeAge(profile.dateOfBirth)} años</Text>
-                </View>
-              ) : null}
-              {profile.height ? (
-                <View style={[cdm.infoRow, { borderTopWidth: 1, borderTopColor: c.border }]}>
-                  <Text style={[cdm.infoLabel, { color: c.textTertiary }]}>Altura</Text>
-                  <Text style={[cdm.infoValue, { color: c.textPrimary }]}>{(profile.height / 100).toFixed(2)} m</Text>
-                </View>
-              ) : null}
-              {profile.weight ? (
-                <View style={[cdm.infoRow, { borderTopWidth: 1, borderTopColor: c.border }]}>
-                  <Text style={[cdm.infoLabel, { color: c.textTertiary }]}>Peso</Text>
-                  <Text style={[cdm.infoValue, { color: c.textPrimary }]}>{profile.weight} kg</Text>
-                </View>
-              ) : null}
-            </View>
-          </>
-        ) : null}
-
-        {/* ── Career stats card ───────────────────────────────────────────── */}
-        {profile && profile.stats.matchesPlayed > 0 ? (
-          <>
-            <Text style={[cdm.sectionTitle, { color: c.textTertiary }]}>
-              ESTADÍSTICAS DE CARRERA
-            </Text>
-            <View style={[cdm.statsCard, { backgroundColor: c.card, borderColor: c.border }]}>
-              {/* Win rate big circle */}
-              <View style={cdm.winRateRow}>
-                <View style={[cdm.winRateCircle, { borderColor: teamColor }]}>
-                  <Text style={[cdm.winRateNum, { color: teamColor }]}>{profile.stats.winRate}</Text>
-                  <Text style={[cdm.winRatePct, { color: teamColor }]}>%</Text>
-                </View>
-                <View style={cdm.winRateMeta}>
-                  <Text style={[cdm.winRateLabel, { color: c.textSecondary }]}>Tasa de victoria</Text>
-                  <Text style={[cdm.winRateSub, { color: c.textTertiary }]}>
-                    {profile.stats.wins} V · {profile.stats.draws} E · {profile.stats.losses} D
-                  </Text>
-                </View>
-              </View>
-              {/* Stat boxes */}
-              <View style={cdm.statBoxRow}>
-                <View style={[cdm.statBox, { backgroundColor: c.surface }]}>
-                  <Text style={[cdm.statBoxNum, { color: c.textPrimary }]}>{profile.stats.matchesPlayed}</Text>
-                  <Text style={[cdm.statBoxLabel, { color: c.textTertiary }]}>Partidos</Text>
-                </View>
-                <View style={[cdm.statBox, { backgroundColor: c.surface }]}>
-                  <Text style={[cdm.statBoxNum, { color: c.textPrimary }]}>{profile.stats.teamGoals}</Text>
-                  <Text style={[cdm.statBoxLabel, { color: c.textTertiary }]}>Goles marcados</Text>
-                </View>
-                <View style={[cdm.statBox, { backgroundColor: c.surface }]}>
-                  <Text style={[cdm.statBoxNum, { color: c.textPrimary }]}>{profile.teams.length}</Text>
-                  <Text style={[cdm.statBoxLabel, { color: c.textTertiary }]}>Equipos</Text>
-                </View>
-              </View>
-            </View>
-          </>
-        ) : null}
-
-        {/* ── Career teams chips with dates ───────────────────────────────── */}
-        {profile && profile.teams.length > 0 ? (
-          <>
-            <Text style={[cdm.sectionTitle, { color: c.textTertiary }]}>
-              EQUIPOS DIRIGIDOS
-            </Text>
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={cdm.teamsScroll}
-            >
-              {profile.teams.map(team => {
-                const startYear = team.start ? team.start.slice(0, 4) : null;
-                const endYear = team.end ? team.end.slice(0, 4) : null;
-                const period = startYear
-                  ? `${startYear}–${team.active ? 'hoy' : (endYear ?? '?')}`
-                  : null;
-                return (
-                  <View key={team.id} style={[cdm.teamChip, { backgroundColor: c.card, borderColor: team.active ? teamColor + '60' : c.border }]}>
-                    {team.logo ? (
-                      <Image source={{ uri: team.logo }} style={cdm.teamChipLogo} contentFit="contain" />
-                    ) : (
-                      <Text style={{ fontSize: 16 }}>⚽</Text>
-                    )}
-                    <View style={{ flex: 1, minWidth: 0 }}>
-                      <Text style={[cdm.teamChipName, { color: c.textPrimary }]} numberOfLines={1}>
-                        {translateNationalTeam(team.name)}
-                      </Text>
-                      {period ? (
-                        <Text style={[cdm.teamChipPeriod, { color: team.active ? teamColor : c.textTertiary }]}>{period}</Text>
-                      ) : null}
-                    </View>
-                  </View>
-                );
-              })}
-            </ScrollView>
-          </>
-        ) : loadingProfile ? (
-          <Text style={[cdm.loadingText, { color: c.textTertiary }]}>Cargando carrera…</Text>
-        ) : null}
-
-        {/* ── Season-by-season history ────────────────────────────────────── */}
-        {profile && profile.seasonHistory.length > 0 ? (
-          <>
-            <Text style={[cdm.sectionTitle, { color: c.textTertiary }]}>
-              HISTORIAL POR TEMPORADA
-            </Text>
-            <View style={[cdm.historyTable, { backgroundColor: c.card, borderColor: c.border }]}>
-              {/* Header */}
-              <View style={[cdm.historyHeader, { borderBottomColor: c.border }]}>
-                <Text style={[cdm.historyHeaderTeam, { color: c.textTertiary }]}>Equipo</Text>
-                <Text style={[cdm.historyHeaderStat, { color: c.textTertiary }]}>PJ</Text>
-                <Text style={[cdm.historyHeaderStat, { color: c.textTertiary }]}>V</Text>
-                <Text style={[cdm.historyHeaderStat, { color: c.textTertiary }]}>E</Text>
-                <Text style={[cdm.historyHeaderStat, { color: c.textTertiary }]}>D</Text>
-                <Text style={[cdm.historyHeaderStat, { color: c.textTertiary }]}>%V</Text>
-                <Text style={[cdm.historyHeaderStat, { color: c.textTertiary }]}>G/PJ</Text>
-              </View>
-              {profile.seasonHistory.map((s, i) => (
-                <View key={`${s.seasonId}-${s.teamId}`} style={[cdm.historyRow, i > 0 && { borderTopWidth: 1, borderTopColor: c.border }]}>
-                  <View style={cdm.historyTeamCell}>
-                    {s.teamLogo ? (
-                      <Image source={{ uri: s.teamLogo }} style={cdm.historyTeamLogo} contentFit="contain" />
-                    ) : null}
-                    <Text style={[cdm.historyTeamName, { color: c.textPrimary }]} numberOfLines={1}>
-                      {translateNationalTeam(s.teamName)}
+              <View style={[sh.list, { backgroundColor: c.card, borderColor: c.border }]}>
+                {stints.map((s, i) => (
+                  <View key={`${s.id}-${s.start ?? i}`} style={[sh.row, i > 0 && { borderTopWidth: 1, borderTopColor: c.border }]}>
+                    {s.logo ? <Image source={{ uri: s.logo }} style={sh.rowLogo} contentFit="contain" /> : <View style={sh.rowLogo} />}
+                    <Text style={[sh.rowName, { color: c.textPrimary }, s.active && { fontWeight: '800' }]} numberOfLines={1}>
+                      {translateNationalTeam(displayTeam(s.id, s.name).name)}
                     </Text>
+                    <Text style={[sh.rowRight, { color: s.active ? teamColor : c.textSecondary }]}>{period(s)}</Text>
                   </View>
-                  <Text style={[cdm.historyStatVal, { color: c.textPrimary }]}>{s.matchesPlayed}</Text>
-                  <Text style={[cdm.historyStatVal, { color: '#10b981' }]}>{s.wins}</Text>
-                  <Text style={[cdm.historyStatVal, { color: c.textSecondary }]}>{s.draws}</Text>
-                  <Text style={[cdm.historyStatVal, { color: '#ef4444' }]}>{s.losses}</Text>
-                  <Text style={[cdm.historyStatVal, { color: teamColor }]}>{s.winRate}%</Text>
-                  <Text style={[cdm.historyStatVal, { color: c.textSecondary }]}>{s.goalsPerMatch > 0 ? s.goalsPerMatch : '—'}</Text>
-                </View>
-              ))}
-            </View>
-          </>
-        ) : null}
-
-        {/* Close button */}
-        <TouchableOpacity
-          style={[cdm.closeBtn, { backgroundColor: c.surface, borderColor: c.border }]}
-          onPress={onClose}
-          activeOpacity={0.7}
-        >
-          <Text style={[cdm.closeBtnText, { color: c.textPrimary }]}>{t('common.close')}</Text>
-        </TouchableOpacity>
-      </ScrollView>
+                ))}
+              </View>
+            </>
+          ) : (
+            <Text style={[sh.hint, { color: c.textTertiary }]}>{profile ? t('lineup.noCareer') : t('common.loading')}</Text>
+          )}
+          <TouchableOpacity style={[sh.close, { backgroundColor: c.surface, borderColor: c.border }]} onPress={onClose} activeOpacity={0.7}>
+            <Text style={[sh.closeText, { color: c.textPrimary }]}>{t('common.close')}</Text>
+          </TouchableOpacity>
+        </ScrollView>
+      </View>
     </Modal>
   );
 };
 
-const cdm = StyleSheet.create({
+// ── Player sheet (tap on a player) ───────────────────────────────────────────
+interface PlayerSheetData {
+  player: LineupPlayer;
+  team: Team;
+  teamColor: string;
+  starter: boolean;
+  rating?: PlayerRating;
+  probableSource?: MatchLineup['probableSource'];
+}
+
+const PlayerSheet: React.FC<{
+  data: PlayerSheetData | null;
+  match: Match;
+  bestId?: string;
+  onClose: () => void;
+  onProfile: (p: LineupPlayer, team: Team) => void;
+}> = ({ data, match, bestId, onClose, onProfile }) => {
+  const c = useThemeColors();
+  const { t } = useTranslation();
+  const { isDark } = useDarkMode();
+  const { isFollowingPlayer, toggleFollowPlayer } = useFavorites();
+  if (!data) return null;
+  const { player: p, team, starter, rating: r, probableSource } = data;
+  const following = isFollowingPlayer(p.id);
+  const months = t('dates.monthsShort', { returnObjects: true }) as string[];
+  const played = match.status !== 'scheduled';
+
+  let status = '';
+  let statusColor = c.textSecondary;
+  if (probableSource) {
+    status = t('lineup.probableStarter', { opponent: translateNationalTeam(probableSource.opponent.name), date: dayMonth(probableSource.timestamp, months) });
+  } else if (!starter && p.subInMinute != null) {
+    status = p.replacedName
+      ? t('lineup.cameOnFor', { minute: minuteLabel(p.subInMinute, p.subInAddedTime), name: p.replacedName })
+      : t('lineup.cameOn', { minute: minuteLabel(p.subInMinute, p.subInAddedTime) });
+    statusColor = '#16a34a';
+  } else if (starter && p.isSubstituted && p.substituteMinute != null) {
+    status = p.replacedByName
+      ? t('lineup.wentOffFor', { minute: minuteLabel(p.substituteMinute, p.substituteAddedTime), name: p.replacedByName })
+      : t('lineup.wentOff', { minute: minuteLabel(p.substituteMinute, p.substituteAddedTime) });
+    statusColor = '#d23b3b';
+  } else if (starter) {
+    status = match.status === 'finished' ? t('lineup.fullMatch') : t('lineup.starter');
+  } else {
+    status = match.status === 'finished' ? t('lineup.didNotPlay') : t('lineup.onBench');
+  }
+
+  let unavailable = '';
+  if (p.unavailable) {
+    unavailable = p.unavailable.source === 'redCard' && probableSource
+      ? t('lineup.suspendedRedCard', { opponent: translateNationalTeam(probableSource.opponent.name) })
+      : translateAbsenceReason(p.unavailable.reason) || p.unavailable.reason;
+  }
+
+  const cells: Array<{ v: string; l: string }> = [];
+  if (played && r) {
+    const add = (v: number | string | undefined, l: string) => { if (v != null && v !== 0 && v !== '') cells.push({ v: String(v), l }); };
+    add(r.minutes ? `${r.minutes}'` : undefined, t('lineup.statMinutes'));
+    add(r.goals, t('lineup.statGoals'));
+    add(r.assists, t('lineup.statAssists'));
+    add(r.shots, t('lineup.statShots'));
+    add(r.keyPasses, t('lineup.statKeyPasses'));
+    if (r.passes) add(`${r.passesAccurate ?? 0}/${r.passes}`, `${t('lineup.statPasses')} (${r.passAccuracy}%)`);
+    add(r.duelsWon, t('lineup.statDuels'));
+    add(r.tackles, t('lineup.statTackles'));
+    add(r.saves, t('lineup.statSaves'));
+  }
+  const showRating = played && !!p.rating;
+
+  return (
+    <Modal visible transparent animationType="slide" onRequestClose={onClose}>
+      <Pressable style={[sh.overlay, { backgroundColor: isDark ? 'rgba(0,0,0,0.75)' : 'rgba(0,0,0,0.55)' }]} onPress={onClose} />
+      <View style={[sh.sheet, { backgroundColor: isDark ? '#1c1c1e' : '#f2f2f7' }]}>
+        <ScrollView contentContainerStyle={sh.content} showsVerticalScrollIndicator={false}>
+          <View style={[sh.handle, { backgroundColor: c.border }]} />
+          <View style={sh.hero}>
+            {p.imageUrl && isImageUri(p.imageUrl) ? (
+              <Image source={{ uri: p.imageUrl }} style={sh.photo} contentFit="cover" />
+            ) : (
+              <View style={[sh.photo, { backgroundColor: data.teamColor, alignItems: 'center', justifyContent: 'center' }]}>
+                <Text style={{ color: '#fff', fontSize: 22, fontWeight: '900' }}>{p.number}</Text>
+              </View>
+            )}
+            <View style={{ flex: 1 }}>
+              <Text style={[sh.title, { color: c.textPrimary }]} numberOfLines={2}>{p.number} · {p.shortName}</Text>
+              <Text style={[sh.sub, { color: c.textSecondary }]} numberOfLines={1}>
+                {[p.position, teamLabel(team)].filter(Boolean).join(' · ')}
+              </Text>
+              <Text style={[sh.sub, { color: statusColor, fontWeight: '600' }]}>{status}</Text>
+              {unavailable ? <Text style={[sh.sub, { color: '#ef4444', fontWeight: '700' }]}>{unavailable}</Text> : null}
+            </View>
+            {showRating ? (
+              <View style={{ alignItems: 'center' }}>
+                <RatingPill value={p.rating!} star={bestId === p.id} size="md" />
+                <Text style={[sh.tiny, { color: c.textTertiary }]}>{t('lineup.ratingShort')}</Text>
+              </View>
+            ) : null}
+          </View>
+
+          {cells.length > 0 ? (
+            <View style={sh.grid}>
+              {cells.map(cell => (
+                <View key={cell.l} style={[sh.cell, { backgroundColor: c.card }]}>
+                  <Text style={[sh.cellV, { color: c.textPrimary }]}>{cell.v}</Text>
+                  <Text style={[sh.cellL, { color: c.textSecondary }]} numberOfLines={2}>{cell.l}</Text>
+                </View>
+              ))}
+            </View>
+          ) : null}
+
+          <View style={sh.actions}>
+            <TouchableOpacity
+              style={[sh.btn, following ? { borderColor: c.accent, borderWidth: 1.5 } : { backgroundColor: c.accent }]}
+              onPress={() => toggleFollowPlayer(p.id)}
+              activeOpacity={0.8}
+            >
+              <Text style={[sh.btnText, { color: following ? c.accent : '#fff' }]}>
+                {following ? `✓ ${t('lineup.following')}` : `+ ${t('lineup.followPlayer')}`}
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[sh.btn, { backgroundColor: c.surface, borderColor: c.border, borderWidth: 1 }]}
+              onPress={() => onProfile(p, team)}
+              activeOpacity={0.8}
+            >
+              <Text style={[sh.btnText, { color: c.textPrimary }]}>{t('lineup.viewProfile')} ›</Text>
+            </TouchableOpacity>
+          </View>
+          <Text style={[sh.hint, { color: c.textTertiary }]}>{following ? t('lineup.followingHint') : t('lineup.followHint')}</Text>
+
+          <TouchableOpacity style={[sh.close, { backgroundColor: c.surface, borderColor: c.border }]} onPress={onClose} activeOpacity={0.7}>
+            <Text style={[sh.closeText, { color: c.textPrimary }]}>{t('common.close')}</Text>
+          </TouchableOpacity>
+        </ScrollView>
+      </View>
+    </Modal>
+  );
+};
+
+const sh = StyleSheet.create({
   overlay: { ...StyleSheet.absoluteFillObject },
-  sheet: {
-    position: 'absolute', bottom: 0, left: 0, right: 0,
-    maxHeight: '85%',
-    borderTopLeftRadius: 24, borderTopRightRadius: 24,
-  },
-  sheetContent: { paddingHorizontal: 20, paddingBottom: 36, paddingTop: 12 },
-  handle: { width: 36, height: 4, borderRadius: 2, alignSelf: 'center', marginBottom: 20 },
-  heroRow: { flexDirection: 'row', alignItems: 'center', gap: 16, marginBottom: 20 },
-  photoWrap: {
-    width: 90, height: 90, borderRadius: 45,
-    borderWidth: 2, overflow: 'hidden',
-    alignItems: 'center', justifyContent: 'center',
-  },
-  photo: { width: 90, height: 90 },
-  heroInfo: { flex: 1, gap: 4 },
-  coachName: { fontSize: 22, fontWeight: '800', lineHeight: 26 },
-  coachNat: { fontSize: 14, fontWeight: '500' },
-  flagRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  flagImg: { width: 18, height: 14, borderRadius: 2 },
-  flagImgSmall: { width: 16, height: 12, borderRadius: 2 },
-  infoValueRow: { flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1, justifyContent: 'flex-end', marginLeft: 16 },
-  teamRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
-  teamLogo: { width: 20, height: 20 },
-  teamName: { fontSize: 13, fontWeight: '500' },
-  divider: { height: 1, marginBottom: 16 },
-  sectionTitle: { fontSize: 11, fontWeight: '700', letterSpacing: 0.8, marginBottom: 10 },
-  infoCard: { borderRadius: 14, borderWidth: 1, marginBottom: 20, overflow: 'hidden' },
-  infoRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 14 },
-  infoLabel: { fontSize: 14, fontWeight: '500' },
-  infoValue: { fontSize: 14, fontWeight: '700', textAlign: 'right', flex: 1, marginLeft: 16 },
-  closeBtn: { borderRadius: 14, borderWidth: 1, paddingVertical: 14, alignItems: 'center' },
-  closeBtnText: { fontSize: 15, fontWeight: '700' },
-  // Career stats card
-  statsCard: { borderRadius: 14, borderWidth: 1, marginBottom: 20, padding: 16, gap: 14 },
-  winRateRow: { flexDirection: 'row', alignItems: 'center', gap: 16 },
-  winRateCircle: {
-    width: 76, height: 76, borderRadius: 38,
-    borderWidth: 3, alignItems: 'center', justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  winRateNum: { fontSize: 28, fontWeight: '900' },
-  winRatePct: { fontSize: 16, fontWeight: '700', marginTop: 2 },
-  winRateMeta: { flex: 1, gap: 2 },
-  winRateLabel: { fontSize: 15, fontWeight: '700' },
-  winRateSub: { fontSize: 13, fontWeight: '500' },
-  statBoxRow: { flexDirection: 'row', gap: 8 },
-  statBox: { flex: 1, borderRadius: 10, paddingVertical: 12, alignItems: 'center', gap: 2 },
-  statBoxNum: { fontSize: 18, fontWeight: '900' },
-  statBoxLabel: { fontSize: 11, fontWeight: '500', letterSpacing: 0.3 },
-  // Teams chips
-  teamsScroll: { gap: 8, paddingBottom: 6, paddingRight: 8 },
-  teamChip: {
-    flexDirection: 'row', alignItems: 'flex-start', gap: 8,
-    paddingHorizontal: 12, paddingVertical: 10,
-    borderRadius: 12, borderWidth: 1,
-    maxWidth: 200,
-  },
-  teamChipLogo: { width: 22, height: 22 },
-  teamChipName: { fontSize: 13, fontWeight: '600' },
-  teamChipPeriod: { fontSize: 11, fontWeight: '500', marginTop: 2 },
-  // Season history table
-  historyTable: { borderRadius: 14, borderWidth: 1, marginBottom: 24, overflow: 'hidden' },
-  historyHeader: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 10, borderBottomWidth: 1 },
-  historyHeaderTeam: { flex: 1, fontSize: 10, fontWeight: '700', letterSpacing: 0.4 },
-  historyHeaderStat: { width: 34, fontSize: 10, fontWeight: '700', letterSpacing: 0.4, textAlign: 'right' },
-  historyRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 10 },
-  historyTeamCell: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, minWidth: 0 },
-  historyTeamLogo: { width: 20, height: 20, flexShrink: 0 },
-  historyTeamName: { fontSize: 12, fontWeight: '600', flexShrink: 1 },
-  historyStatVal: { width: 34, fontSize: 12, fontWeight: '700', textAlign: 'right' },
-  loadingText: { fontSize: 13, textAlign: 'center', paddingVertical: 16, fontStyle: 'italic' },
+  sheet: { position: 'absolute', bottom: 0, left: 0, right: 0, maxHeight: '85%', borderTopLeftRadius: 24, borderTopRightRadius: 24 },
+  content: { paddingHorizontal: 18, paddingBottom: 34, paddingTop: 10 },
+  handle: { width: 36, height: 4, borderRadius: 2, alignSelf: 'center', marginBottom: 16 },
+  hero: { flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 14 },
+  photo: { width: 68, height: 68, borderRadius: 34, backgroundColor: '#d9dde3' },
+  title: { fontSize: 20, fontWeight: '800', lineHeight: 24 },
+  sub: { fontSize: 13, marginTop: 2, lineHeight: 18 },
+  tiny: { fontSize: 11, marginTop: 3 },
+  section: { fontSize: 11, fontWeight: '700', letterSpacing: 0.8, marginBottom: 8, marginTop: 4 },
+  list: { borderRadius: 14, borderWidth: 1, overflow: 'hidden', marginBottom: 16 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 11 },
+  rowLogo: { width: 24, height: 24 },
+  rowName: { flex: 1, fontSize: 14, fontWeight: '600' },
+  rowRight: { fontSize: 13, fontWeight: '600', fontVariant: ['tabular-nums'] },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 14 },
+  cell: { width: '31.9%', borderRadius: 10, paddingVertical: 9, paddingHorizontal: 4, alignItems: 'center' },
+  cellV: { fontSize: 17, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  cellL: { fontSize: 11, textAlign: 'center', marginTop: 1 },
+  actions: { flexDirection: 'row', gap: 8 },
+  btn: { flex: 1, borderRadius: 12, paddingVertical: 13, alignItems: 'center', justifyContent: 'center' },
+  btnText: { fontSize: 14.5, fontWeight: '800' },
+  hint: { fontSize: 12.5, lineHeight: 17, marginTop: 8, marginBottom: 4 },
+  close: { borderRadius: 12, borderWidth: 1, paddingVertical: 13, alignItems: 'center', marginTop: 12 },
+  closeText: { fontSize: 15, fontWeight: '700' },
 });
 
 // ── Bajas / Sidelined section ─────────────────────────────────────────────────
@@ -851,9 +884,16 @@ const sls = StyleSheet.create({
   noSidelined: { fontSize: 12, fontStyle: 'italic', paddingVertical: 6 },
 });
 
+
 // ══════════════════════════════════════════════════════════════════════════════
 // MAIN COMPONENT
 // ══════════════════════════════════════════════════════════════════════════════
+
+/** Average rating of everybody who played (starters + subs with a rating). */
+function teamAverage(l: MatchLineup): number | null {
+  const rs = [...l.starters, ...l.bench].map(p => p.rating).filter((r): r is number => typeof r === 'number' && r > 0);
+  return rs.length ? rs.reduce((a, b) => a + b, 0) / rs.length : null;
+}
 
 export const AlineacionTab: React.FC<{ match: Match; detail: MatchDetail }> = ({ match, detail }) => {
   const c = useThemeColors();
@@ -867,11 +907,62 @@ export const AlineacionTab: React.FC<{ match: Match; detail: MatchDetail }> = ({
   // YA" arriba y abajo. En la app el AdMob se ve normal.
   const [capturing, setCapturing] = useState(false);
   const theme = isDark ? DARK_PITCH : LIGHT_PITCH;
+  const months = t('dates.monthsShort', { returnObjects: true }) as string[];
 
-  const handlePlayerPress = useCallback((p: LineupPlayer, isHome: boolean) => {
+  // ── What to draw: confirmed lineups, our probable XIs, or the skeleton ──
+  const hasLineups = (detail.homeLineup.starters?.length ?? 0) > 0 || (detail.awayLineup.starters?.length ?? 0) > 0;
+  const probable = !hasLineups && match.status === 'scheduled' && detail.probableLineups
+    && (detail.probableLineups.home || detail.probableLineups.away)
+    ? detail.probableLineups : null;
+  const homeL: MatchLineup | null = hasLineups ? detail.homeLineup : probable?.home ?? null;
+  const awayL: MatchLineup | null = hasLineups ? detail.awayLineup : probable?.away ?? null;
+
+  const showRating = hasLineups && (match.status === 'live' || match.status === 'finished');
+  const bestId = useMemo(() => {
+    if (!hasLineups || match.status !== 'finished') return undefined;
+    let best: LineupPlayer | undefined;
+    for (const p of [...detail.homeLineup.starters, ...detail.homeLineup.bench, ...detail.awayLineup.starters, ...detail.awayLineup.bench]) {
+      if (p.rating && (!best || p.rating > (best.rating ?? 0))) best = p;
+    }
+    return best?.id;
+  }, [hasLineups, match.status, detail.homeLineup, detail.awayLineup]);
+  const nodeOpts: NodeOpts = { showRating, bestId, theme };
+
+  // ── Coaches (profile = nationality, age, photo, career; 1 call / 7 days each) ──
+  const homeCoachId = homeL?.coachId;
+  const awayCoachId = awayL?.coachId;
+  const [homeProfile, setHomeProfile] = useState<CoachProfile | null>(null);
+  const [awayProfile, setAwayProfile] = useState<CoachProfile | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    setHomeProfile(null); setAwayProfile(null);
+    if (homeCoachId) getCoachProfile(homeCoachId).then(p => { if (!cancelled) setHomeProfile(p); });
+    if (awayCoachId) getCoachProfile(awayCoachId).then(p => { if (!cancelled) setAwayProfile(p); });
+    return () => { cancelled = true; };
+  }, [homeCoachId, awayCoachId]);
+
+  // ── Sheets ──
+  const [coachSheet, setCoachSheet] = useState<CoachSheetData | null>(null);
+  const [playerSheet, setPlayerSheet] = useState<PlayerSheetData | null>(null);
+  const [benchTeam, setBenchTeam] = useState<'home' | 'away'>('home');
+
+  const openPlayer = useCallback((p: LineupPlayer, side: 'home' | 'away') => {
+    const lineup = side === 'home' ? homeL : awayL;
+    const ratings = side === 'home' ? detail.homePlayerRatings : detail.awayPlayerRatings;
+    setPlayerSheet({
+      player: p,
+      team: side === 'home' ? match.homeTeam : match.awayTeam,
+      teamColor: side === 'home' ? HOME_COLOR : AWAY_COLOR,
+      starter: !!lineup?.starters.some(s => s.id === p.id),
+      rating: ratings.find(r => r.playerId === p.id),
+      probableSource: lineup?.isProbable ? lineup.probableSource : undefined,
+    });
+  }, [homeL, awayL, detail.homePlayerRatings, detail.awayPlayerRatings, match]);
+
+  const openProfile = useCallback((p: LineupPlayer, team: Team) => {
     const playerId = parseInt(p.id, 10);
+    setPlayerSheet(null);
     if (!playerId) return;
-    const team = isHome ? match.homeTeam : match.awayTeam;
     navigation.push('PlayerDetail', {
       playerId,
       playerName: p.name || p.shortName,
@@ -880,63 +971,7 @@ export const AlineacionTab: React.FC<{ match: Match; detail: MatchDetail }> = ({
       teamLogo: team.logo,
       jerseyNumber: p.number,
     });
-  }, [navigation, match]);
-
-  const homeStarters = detail.homeLineup.starters ?? [];
-  const awayStarters = detail.awayLineup.starters ?? [];
-  const homeBench    = (detail.homeLineup.bench ?? []).slice(0, 9);
-  const awayBench    = (detail.awayLineup.bench ?? []).slice(0, 9);
-  const hasLineups   = homeStarters.length > 0 || awayStarters.length > 0;
-
-  const homeRows = groupIntoRows(homeStarters);
-  const awayRows = groupIntoRows(awayStarters);
-
-  // Bench toggle
-  const [benchTeam, setBenchTeam] = useState<'home' | 'away'>('home');
-  const activeBench = benchTeam === 'home' ? homeBench : awayBench;
-
-  // Coach detail modal
-  const [coachModalVisible, setCoachModalVisible] = useState(false);
-  const [coachModalData, setCoachModalData] = useState<CoachModalData | null>(null);
-
-  // Career profiles for the comparative banner (both coaches side-by-side)
-  const [homeProfile, setHomeProfile] = useState<CoachProfile | null>(null);
-  const [awayProfile, setAwayProfile] = useState<CoachProfile | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    const homeId = detail.homeLineup.coachId;
-    const awayId = detail.awayLineup.coachId;
-    if (homeId) {
-      getCoachProfile(homeId).then(p => { if (!cancelled) setHomeProfile(p); });
-    }
-    if (awayId) {
-      getCoachProfile(awayId).then(p => { if (!cancelled) setAwayProfile(p); });
-    }
-    return () => { cancelled = true; };
-  }, [detail.homeLineup.coachId, detail.awayLineup.coachId]);
-
-  const showComparison = !!(
-    homeProfile && awayProfile &&
-    homeProfile.stats.matchesPlayed > 0 &&
-    awayProfile.stats.matchesPlayed > 0
-  );
-
-  // Lineup state — dos estados honestos (feedback dueño 11-jul-2026):
-  // Las alineaciones OFICIALES se anuncian ~60-75 min antes del silbatazo.
-  // SM a veces publica un XI proyectado con muchas horas de antelación
-  // (Mundial: 15h antes) y el banner decía "✅ Confirmada" — mentira.
-  // • CONFIRMADA = hay XI real Y (partido en vivo/terminado O faltan ≤2h)
-  //   → SIN banner: la alineación habla por sí sola (y recupera espacio).
-  // • Cualquier otro caso (predicción IA o XI temprano de SM) → banner
-  //   morado "Analistas IA · formación esperada".
-  const isExpected  = detail.homeLineup?.isExpected ?? detail.awayLineup?.isExpected ?? false;
-  const kickoffRaw  = match.startingAtUtc ?? '';
-  const kickoffMs   = kickoffRaw ? new Date(kickoffRaw.replace(' ', 'T') + 'Z').getTime() : NaN;
-  const insideConfirmWindow =
-    match.status === 'live' || match.status === 'finished' ||
-    (Number.isFinite(kickoffMs) && Date.now() >= kickoffMs - 2 * 60 * 60 * 1000);
-  const isConfirmed = !isExpected && insideConfirmWindow;
+  }, [navigation]);
 
   const handleSave = async () => {
     if (!ViewShot || !captureRef.current) return;
@@ -988,7 +1023,7 @@ export const AlineacionTab: React.FC<{ match: Match; detail: MatchDetail }> = ({
     finally { setCapturing(false); }
   };
 
-  if (!hasLineups) {
+  if (!homeL && !awayL) {
     return (
       <LineupSkeleton
         theme={theme}
@@ -998,99 +1033,163 @@ export const AlineacionTab: React.FC<{ match: Match; detail: MatchDetail }> = ({
     );
   }
 
-  // ── Pitch block ──────────────────────────────────────────────────────────
+  // ── Team header (above the pitch for home, below for away) ──
+  const TeamHeader = ({ team, lineup }: { team: Team; lineup: MatchLineup | null }) => {
+    const avg = showRating && lineup ? teamAverage(lineup) : null;
+    const src = lineup?.probableSource;
+    return (
+      <View style={ms.thead}>
+        {isImageUri(team.logo) ? <Image source={{ uri: team.logo }} style={ms.theadLogo} contentFit="contain" /> : null}
+        <View style={{ flex: 1 }}>
+          <Text style={[ms.theadName, { color: c.textPrimary }]} numberOfLines={1}>{teamLabel(team)}</Text>
+          <Text style={[ms.theadSub, { color: c.textSecondary }]} numberOfLines={1}>
+            {lineup ? <Text style={[ms.theadFormation, { color: c.textPrimary }]}>{lineup.formation}</Text> : null}
+            {src ? `  ·  ${t('lineup.probableFrom', {
+              opponent: translateNationalTeam(src.opponent.name),
+              date: dayMonth(src.timestamp, months),
+              score: `${src.goalsFor}-${src.goalsAgainst}`,
+            })}` : !lineup ? t('lineup.probableMissing') : ''}
+          </Text>
+        </View>
+        {avg != null ? (
+          <View style={ms.theadRight}>
+            <RatingPill value={avg} size="md" />
+            <Text style={[ms.theadAvg, { color: c.textSecondary }]}>{t('lineup.avgShort')}</Text>
+          </View>
+        ) : probable ? (
+          <View style={[ms.tag, { backgroundColor: c.accent + '26' }]}>
+            <Text style={[ms.tagText, { color: c.accent }]}>{t('lineup.probableTag')}</Text>
+          </View>
+        ) : null}
+      </View>
+    );
+  };
+
+  // ── Pitch block (captured for sharing) ──
   const PitchBlock = (
     <View style={{ overflow: 'hidden', borderRadius: 18 }}>
       {/* Banner superior: AdMob en la app; barra Analistas en la CAPTURA
           (la imagen compartida no lleva publicidad de terceros). */}
       {capturing ? <MatchBanner /> : (ADMOB_ENABLED && <AdMobBanner />)}
-
-      {/* Pitch */}
-      <View style={[ms.pitchContainer, { backgroundColor: theme.grassA, borderRadius: 0 }]}>
-        <View style={[ms.pitchShadow, { borderColor: theme.shadow }]} />
-        <View style={ms.pitch}>
-          <GrassStripes theme={theme} />
-          <PitchMarkings theme={theme} />
-          <View style={ms.topHalf}>
-            {homeRows.map((row, ri) => (
-              <View key={ri} style={ms.playerRow}>
-                {row.map(p => <PlayerDot key={p.id} player={p} color={HOME_COLOR} theme={theme} onPress={() => handlePlayerPress(p, true)} />)}
-              </View>
-            ))}
-          </View>
-          <View style={ms.halfLabels} pointerEvents="none">
-            <View style={[ms.halfBadge, { backgroundColor: 'rgba(59,130,246,0.85)' }]}>
-              <Text style={ms.halfBadgeText}>{match.homeTeam.shortName}</Text>
-            </View>
-            <View style={[ms.halfDot, { backgroundColor: 'rgba(255,255,255,0.3)' }]} />
-            <View style={[ms.halfBadge, { backgroundColor: 'rgba(249,115,22,0.85)' }]}>
-              <Text style={ms.halfBadgeText}>{match.awayTeam.shortName}</Text>
-            </View>
-          </View>
-          <View style={ms.bottomHalf}>
-            {awayRows.map((row, ri) => (
-              <View key={ri} style={ms.playerRow}>
-                {row.map(p => <PlayerDot key={p.id} player={p} color={AWAY_COLOR} theme={theme} onPress={() => handlePlayerPress(p, false)} />)}
-              </View>
-            ))}
-          </View>
-        </View>
+      <View style={[ms.pitchCard, { backgroundColor: c.card, borderColor: c.border }]}>
+        <TeamHeader team={match.homeTeam} lineup={homeL} />
+        <Pitch home={homeL} away={awayL} theme={theme} opts={nodeOpts} onPlayer={openPlayer} />
+        <TeamHeader team={match.awayTeam} lineup={awayL} />
       </View>
-
-      {/* Bottom advertising banner */}
-      <MatchBanner />
+      {capturing ? <MatchBanner /> : null}
     </View>
   );
 
-  return (
-    <View style={ms.outer}>
+  // ── Bench ──
+  const benchLineup = benchTeam === 'home' ? homeL : awayL;
+  const bench = benchLineup?.bench ?? [];
+  const entered = bench.filter(p => p.subInMinute != null)
+    .sort((a, b) => (a.subInMinute! - b.subInMinute!) || ((a.subInAddedTime ?? 0) - (b.subInAddedTime ?? 0)));
+  const unused = bench.filter(p => p.subInMinute == null);
+  const unusedTitle = match.status === 'finished' ? 'lineup.unused' : match.status === 'live' ? 'lineup.onBenchCount' : 'lineup.substitutes';
 
-      {/* ── Banner solo para formación ESPERADA — la confirmada se muestra
-             sin banner (más espacio, y el dato habla por sí solo) ── */}
-      {!isConfirmed && (
-        <View style={[
-          ms.banner,
-          { backgroundColor: 'rgba(139,92,246,0.12)', borderColor: 'rgba(139,92,246,0.3)' },
-        ]}>
-          <Text style={{ fontSize: 14 }}>🤖</Text>
-          <Text style={[ms.bannerText, { color: '#8b5cf6' }]}>
-            {t('lineup.aiPrediction')}
-          </Text>
+  const BenchRow = ({ p, dimmed, first }: { p: LineupPlayer; dimmed: boolean; first: boolean }) => (
+    <TouchableOpacity
+      style={[ms.benchRow, !first && { borderTopWidth: 1, borderTopColor: c.border }]}
+      onPress={() => openPlayer(p, benchTeam)}
+      activeOpacity={0.7}
+    >
+      {p.imageUrl && isImageUri(p.imageUrl) ? (
+        <Image source={{ uri: p.imageUrl }} style={[ms.benchPhoto, dimmed && { opacity: 0.5 }]} contentFit="cover" />
+      ) : (
+        <View style={[ms.benchPhoto, { backgroundColor: benchTeam === 'home' ? HOME_COLOR : AWAY_COLOR, alignItems: 'center', justifyContent: 'center' }]}>
+          <Text style={ms.benchNumText}>{p.number}</Text>
         </View>
       )}
+      <View style={{ flex: 1 }}>
+        <Text style={[ms.benchName, { color: dimmed ? c.textTertiary : c.textPrimary }]} numberOfLines={1}>
+          <Text style={{ color: c.textTertiary, fontWeight: '700' }}>{p.number}  </Text>{p.shortName}
+        </Text>
+        {p.subInMinute != null ? (
+          <Text style={[ms.benchSub, { color: c.textSecondary }]} numberOfLines={1}>
+            <Text style={ms.benchUp}>↑ {minuteLabel(p.subInMinute, p.subInAddedTime)}</Text>
+            {p.replacedName ? `  ${t('lineup.replacedFor', { name: p.replacedName })}` : ''}
+          </Text>
+        ) : null}
+      </View>
+      <View style={ms.benchRight}>
+        {p.goals ? <Text style={ms.benchIcons}>{repeatIcon('⚽', p.goals)}</Text> : null}
+        {p.assists ? <Text style={ms.benchIcons}>{repeatIcon('👟', p.assists)}</Text> : null}
+        {p.redCard ? <View style={[ms.miniCard, { backgroundColor: '#ef4444' }]} />
+          : p.yellowCard ? <View style={[ms.miniCard, { backgroundColor: '#facc15' }]} /> : null}
+        {p.subInMinute != null
+          ? (showRating ? (p.rating ? <RatingPill value={p.rating} /> : <Text style={{ color: c.textTertiary }}>–</Text>) : null)
+          : <View style={[ms.posChip, { borderColor: c.border }]}><Text style={[ms.posText, { color: c.textTertiary }]}>{p.positionShort}</Text></View>}
+      </View>
+    </TouchableOpacity>
+  );
 
-      {/* ── Formation header ── */}
-      <View style={[ms.formationHeader, { backgroundColor: c.card, borderColor: c.border }]}>
-        <View style={ms.formationSide}>
-          {isImageUri(match.homeTeam.logo) ? (
-            <Image source={{ uri: match.homeTeam.logo }} style={ms.formationLogo} />
-          ) : null}
-          <Text style={[ms.formationTeam, { color: c.textPrimary }]}>{match.homeTeam.shortName}</Text>
-          <View style={[ms.formationDot, { backgroundColor: HOME_COLOR }]} />
+  const coachCard = (side: 'home' | 'away') => {
+    const lineup = side === 'home' ? homeL : awayL;
+    const profile = side === 'home' ? homeProfile : awayProfile;
+    const team = side === 'home' ? match.homeTeam : match.awayTeam;
+    const color = side === 'home' ? HOME_COLOR : AWAY_COLOR;
+    if (!lineup) return <View style={[ms.coachCard, { backgroundColor: c.card, borderColor: c.border, opacity: 0.5 }]} />;
+    const name = profile?.name || lineup.coach || 'DT';
+    const meta = coachMeta(profile, t);
+    return (
+      <TouchableOpacity
+        style={[ms.coachCard, { backgroundColor: c.card, borderColor: c.border }]}
+        onPress={() => setCoachSheet({ lineup, profile, teamColor: color })}
+        activeOpacity={0.7}
+      >
+        <CoachAvatar name={name} imageUrl={profile?.photo || lineup.coachImageUrl} size={56} color={color} />
+        <Text style={[ms.coachName, { color: c.textPrimary }]} numberOfLines={1}>{name}</Text>
+        {meta ? (
+          <Text style={[ms.coachMeta, { color: c.textSecondary }]} numberOfLines={1}>{meta.flag ? `${meta.flag} ` : ''}{meta.text}</Text>
+        ) : null}
+        <View style={ms.coachTeamRow}>
+          {isImageUri(team.logo) ? <Image source={{ uri: team.logo }} style={ms.coachTeamLogo} contentFit="contain" /> : null}
+          <Text style={[ms.coachTeam, { color: c.textTertiary }]} numberOfLines={1}>{teamLabel(team)}</Text>
         </View>
-        <Text style={[ms.formationVs, { color: c.textTertiary }]}>vs</Text>
-        <View style={[ms.formationSide, { justifyContent: 'flex-end' }]}>
-          <View style={[ms.formationDot, { backgroundColor: AWAY_COLOR }]} />
-          <Text style={[ms.formationTeam, { color: c.textPrimary }]}>{match.awayTeam.shortName}</Text>
-          {isImageUri(match.awayTeam.logo) ? (
-            <Image source={{ uri: match.awayTeam.logo }} style={ms.formationLogo} />
-          ) : null}
+        {profile && profile.teams.length > 0 ? (
+          <Text style={[ms.coachLink, { color: c.accent }]}>{t('lineup.career')} ›</Text>
+        ) : null}
+      </TouchableOpacity>
+    );
+  };
+
+  return (
+    <View style={ms.outer}>
+      {probable ? (
+        <View style={[ms.notice, { backgroundColor: c.accent + '14', borderColor: c.accent + '40' }]}>
+          <Text style={[ms.noticeTitle, { color: c.textPrimary }]}>{t('lineup.probableTitle')}</Text>
+          <Text style={[ms.noticeBody, { color: c.textSecondary }]}>{t('lineup.probableBody')}</Text>
         </View>
-      </View>
-      <View style={ms.formationSubRow}>
-        <Text style={[ms.formationSub, { color: c.textTertiary }]}>Local · {detail.homeLineup.formation}</Text>
-        <Text style={[ms.formationSub, { color: c.textTertiary }]}>Visitante · {detail.awayLineup.formation}</Text>
-      </View>
+      ) : null}
 
       {/* ── Pitch ── */}
-      {ViewShot ? (
+      {ViewShot && hasLineups ? (
         <ViewShot ref={captureRef} options={{ format: 'png', quality: 1.0 }}>
           {PitchBlock}
         </ViewShot>
       ) : PitchBlock}
 
-      {/* ── Share card ── */}
-      {!!(ViewShot && Sharing) && (
+      {/* ── Legend ── */}
+      {showRating ? (
+        <View style={ms.legend}>
+          <Text style={[ms.legendItem, { color: c.textSecondary }]}>⚽ {t('lineup.legendGoal')}</Text>
+          <Text style={[ms.legendItem, { color: c.textSecondary }]}>👟 {t('lineup.legendAssist')}</Text>
+          <View style={ms.legendRow}>
+            <View style={[ms.miniCard, { backgroundColor: '#facc15' }]} />
+            <View style={[ms.miniCard, { backgroundColor: '#ef4444' }]} />
+            <Text style={[ms.legendItem, { color: c.textSecondary }]}>{t('lineup.legendCard')}</Text>
+          </View>
+          <View style={ms.legendRow}>
+            <View style={ms.legendOff}><Text style={nd.offText}>↓77'</Text></View>
+            <Text style={[ms.legendItem, { color: c.textSecondary }]}>{t('lineup.legendSubOff')}</Text>
+          </View>
+          {bestId ? <Text style={[ms.legendItem, { color: c.textSecondary }]}>★ {t('lineup.legendBest')}</Text> : null}
+        </View>
+      ) : null}
+
+      {/* ── Share card (confirmed lineups only) ── */}
+      {!!(ViewShot && Sharing) && hasLineups && (
         <View style={[ms.shareCard, { backgroundColor: c.surface, borderColor: c.border }]}>
           <View style={ms.shareCardHeader}>
             <View style={[ms.shareCardIconWrap, { backgroundColor: 'rgba(0,224,150,0.12)' }]}>
@@ -1127,178 +1226,61 @@ export const AlineacionTab: React.FC<{ match: Match; detail: MatchDetail }> = ({
         </View>
       )}
 
-      {/* ── Comparative banner (both coaches career win rate) ── */}
-      {showComparison ? (
-        <View style={[ms.compareBanner, { backgroundColor: c.card, borderColor: c.border }]}>
-          <Text style={[ms.compareTitle, { color: c.textTertiary }]}>COMPARATIVA EN CARRERA</Text>
-          <View style={ms.compareRow}>
-            {/* Home coach */}
-            <View style={ms.compareSide}>
-              <Text style={[ms.compareName, { color: c.textPrimary }]} numberOfLines={1}>
-                {homeProfile!.name}
-              </Text>
-              <Text style={[ms.compareWinRate, { color: HOME_COLOR }]}>
-                {homeProfile!.stats.winRate}%
-              </Text>
-              <Text style={[ms.compareMeta, { color: c.textTertiary }]}>
-                {homeProfile!.stats.matchesPlayed} PJ · {homeProfile!.stats.wins} V
-              </Text>
-            </View>
-            {/* VS divider */}
-            <View style={[ms.compareVs, { backgroundColor: c.surface }]}>
-              <Text style={[ms.compareVsText, { color: c.textSecondary }]}>VS</Text>
-            </View>
-            {/* Away coach */}
-            <View style={ms.compareSide}>
-              <Text style={[ms.compareName, { color: c.textPrimary }]} numberOfLines={1}>
-                {awayProfile!.name}
-              </Text>
-              <Text style={[ms.compareWinRate, { color: AWAY_COLOR }]}>
-                {awayProfile!.stats.winRate}%
-              </Text>
-              <Text style={[ms.compareMeta, { color: c.textTertiary }]}>
-                {awayProfile!.stats.matchesPlayed} PJ · {awayProfile!.stats.wins} V
-              </Text>
-            </View>
-          </View>
-        </View>
-      ) : null}
-
-      {/* ── Coaches section ── */}
-      <Text style={[ms.sectionTitle, { color: c.textTertiary }]}>ENTRENADORES</Text>
+      {/* ── Coaches ── */}
+      <Text style={[ms.sectionTitle, { color: c.textTertiary }]}>{t('lineup.coachesTitle').toUpperCase()}</Text>
       <View style={ms.coachesRow}>
-        {/* Home coach */}
-        <TouchableOpacity
-          style={[ms.coachCard, { backgroundColor: c.card, borderColor: HOME_COLOR + '40' }]}
-          onPress={() => {
-            setCoachModalData({
-              lineup: detail.homeLineup,
-              teamName: match.homeTeam.name,
-              teamLogo: match.homeTeam.logo,
-              teamColor: HOME_COLOR,
-            });
-            setCoachModalVisible(true);
-          }}
-          activeOpacity={0.7}
-        >
-          <View style={[ms.coachAvatarWrap, { borderColor: HOME_COLOR + '60' }]}>
-            <CoachAvatar
-              name={detail.homeLineup.coach}
-              imageUrl={detail.homeLineup.coachImageUrl}
-              size={64}
-              color={HOME_COLOR}
-            />
-          </View>
-          <Text style={[ms.coachName, { color: c.textPrimary }]} numberOfLines={1}>
-            {detail.homeLineup.coach || 'DT'}
-          </Text>
-          <View style={ms.coachMeta}>
-            {detail.homeLineup.coachNationalityFlag ? (
-              <Image source={{ uri: detail.homeLineup.coachNationalityFlag }} style={ms.coachFlagImg} contentFit="cover" />
-            ) : null}
-            <View style={[ms.coachBadge, { backgroundColor: HOME_COLOR }]}>
-              <Text style={ms.coachBadgeText}>Local</Text>
-            </View>
-          </View>
-          <Text style={[ms.coachTeam, { color: c.textTertiary }]}>{translateNationalTeam(match.homeTeam.name)}</Text>
-        </TouchableOpacity>
-
-        {/* Away coach */}
-        <TouchableOpacity
-          style={[ms.coachCard, { backgroundColor: c.card, borderColor: AWAY_COLOR + '40' }]}
-          onPress={() => {
-            setCoachModalData({
-              lineup: detail.awayLineup,
-              teamName: match.awayTeam.name,
-              teamLogo: match.awayTeam.logo,
-              teamColor: AWAY_COLOR,
-            });
-            setCoachModalVisible(true);
-          }}
-          activeOpacity={0.7}
-        >
-          <View style={[ms.coachAvatarWrap, { borderColor: AWAY_COLOR + '60' }]}>
-            <CoachAvatar
-              name={detail.awayLineup.coach}
-              imageUrl={detail.awayLineup.coachImageUrl}
-              size={64}
-              color={AWAY_COLOR}
-            />
-          </View>
-          <Text style={[ms.coachName, { color: c.textPrimary }]} numberOfLines={1}>
-            {detail.awayLineup.coach || 'DT'}
-          </Text>
-          <View style={ms.coachMeta}>
-            {detail.awayLineup.coachNationalityFlag ? (
-              <Image source={{ uri: detail.awayLineup.coachNationalityFlag }} style={ms.coachFlagImg} contentFit="cover" />
-            ) : null}
-            <View style={[ms.coachBadge, { backgroundColor: AWAY_COLOR }]}>
-              <Text style={ms.coachBadgeText}>Visitante</Text>
-            </View>
-          </View>
-          <Text style={[ms.coachTeam, { color: c.textTertiary }]}>{translateNationalTeam(match.awayTeam.name)}</Text>
-        </TouchableOpacity>
+        {coachCard('home')}
+        {coachCard('away')}
       </View>
 
-      {/* ── Bench / Suplentes — hidden for AI predictions (only starting XI matters) ── */}
-      {!isExpected && (
+      {/* ── Bench ── */}
+      <Text style={[ms.sectionTitle, { color: c.textTertiary }]}>{t('lineup.benchTitle').toUpperCase()}</Text>
+      {probable ? (
+        <View style={[ms.emptyCard, { backgroundColor: c.card, borderColor: c.border }]}>
+          <Text style={[ms.emptyCardText, { color: c.textSecondary }]}>{t('lineup.benchPending')}</Text>
+        </View>
+      ) : (
         <>
-          <Text style={[ms.sectionTitle, { color: c.textTertiary }]}>BANCA / SUPLENTES</Text>
-
-          {/* Segmented toggle */}
           <View style={[ms.segmented, { backgroundColor: c.surface, borderColor: c.border }]}>
-            <TouchableOpacity
-              style={[ms.segBtn, benchTeam === 'home' && { backgroundColor: c.accent }]}
-              onPress={() => setBenchTeam('home')}
-              activeOpacity={0.7}
-            >
-              <View style={[ms.segDot, { backgroundColor: HOME_COLOR }]} />
-              <Text style={[ms.segText, { color: benchTeam === 'home' ? '#fff' : c.textTertiary }]}>
-                {match.homeTeam.shortName}
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[ms.segBtn, benchTeam === 'away' && { backgroundColor: c.accent }]}
-              onPress={() => setBenchTeam('away')}
-              activeOpacity={0.7}
-            >
-              <View style={[ms.segDot, { backgroundColor: AWAY_COLOR }]} />
-              <Text style={[ms.segText, { color: benchTeam === 'away' ? '#fff' : c.textTertiary }]}>
-                {match.awayTeam.shortName}
-              </Text>
-            </TouchableOpacity>
+            {(['home', 'away'] as const).map(side => {
+              const team = side === 'home' ? match.homeTeam : match.awayTeam;
+              const on = benchTeam === side;
+              return (
+                <TouchableOpacity
+                  key={side}
+                  style={[ms.segBtn, on && { backgroundColor: c.accent }]}
+                  onPress={() => setBenchTeam(side)}
+                  activeOpacity={0.7}
+                >
+                  {isImageUri(team.logo) ? <Image source={{ uri: team.logo }} style={ms.segLogo} contentFit="contain" /> : null}
+                  <Text style={[ms.segText, { color: on ? '#fff' : c.textTertiary }]} numberOfLines={1}>{teamLabel(team)}</Text>
+                </TouchableOpacity>
+              );
+            })}
           </View>
-
-          {/* Bench list */}
           <View style={[ms.benchList, { backgroundColor: c.card, borderColor: c.border }]}>
-            {activeBench.length === 0 ? (
+            {bench.length === 0 ? (
               <View style={{ padding: 20, alignItems: 'center' }}>
-                <Text style={{ color: c.textTertiary, fontSize: 13 }}>Sin suplentes disponibles</Text>
+                <Text style={{ color: c.textTertiary, fontSize: 13 }}>{t('lineup.noBench')}</Text>
               </View>
-            ) : activeBench.map((p, i) => (
-              <TouchableOpacity
-                key={p.id}
-                style={[ms.benchRow, i > 0 && { borderTopWidth: 1, borderTopColor: c.border }]}
-                onPress={() => handlePlayerPress(p, benchTeam === 'home')}
-                activeOpacity={0.7}
-              >
-                {/* Player photo or number badge */}
-                {p.imageUrl ? (
-                  <Image source={{ uri: p.imageUrl }} style={ms.benchPhoto} />
-                ) : (
-                  <View style={[ms.benchNum, { backgroundColor: benchTeam === 'home' ? HOME_COLOR : AWAY_COLOR }]}>
-                    <Text style={ms.benchNumText}>{p.number}</Text>
-                  </View>
-                )}
-                <Text style={[ms.benchName, { color: c.textPrimary }]} numberOfLines={1}>{p.name || p.shortName}</Text>
-                <View style={[ms.benchPosBadge, { backgroundColor: positionColor(p.positionShort) + '20' }]}>
-                  <Text style={[ms.benchPosText, { color: positionColor(p.positionShort) }]}>{p.positionShort}</Text>
-                </View>
-                {p.nationalityFlag ? (
-                  <Text style={{ fontSize: 16 }}>{p.nationalityFlag}</Text>
+            ) : (
+              <>
+                {entered.length > 0 ? (
+                  <>
+                    <Text style={[ms.benchHeader, { color: c.textTertiary }]}>{t('lineup.entered', { count: entered.length }).toUpperCase()}</Text>
+                    {entered.map((p, i) => <BenchRow key={p.id} p={p} dimmed={false} first={i === 0} />)}
+                  </>
                 ) : null}
-              </TouchableOpacity>
-            ))}
+                {unused.length > 0 ? (
+                  <>
+                    <Text style={[ms.benchHeader, { color: c.textTertiary }, entered.length > 0 && { borderTopWidth: 1, borderTopColor: c.border }]}>
+                      {t(unusedTitle, { count: unused.length }).toUpperCase()}
+                    </Text>
+                    {unused.map((p, i) => <BenchRow key={p.id} p={p} dimmed={match.status === 'finished'} first={i === 0} />)}
+                  </>
+                ) : null}
+              </>
+            )}
           </View>
         </>
       )}
@@ -1315,12 +1297,8 @@ export const AlineacionTab: React.FC<{ match: Match; detail: MatchDetail }> = ({
 
       <View style={{ height: 20 }} />
 
-      {/* ── Coach detail modal ── */}
-      <CoachDetailModal
-        data={coachModalData}
-        visible={coachModalVisible}
-        onClose={() => setCoachModalVisible(false)}
-      />
+      <CoachSheet data={coachSheet} onClose={() => setCoachSheet(null)} />
+      <PlayerSheet data={playerSheet} match={match} bestId={bestId} onClose={() => setPlayerSheet(null)} onProfile={openProfile} />
     </View>
   );
 };
@@ -1332,13 +1310,9 @@ function UploadIcon({ color, size = 18 }: { color: string; size?: number }) {
   const aw = s * 0.28;               // arrowhead arm width
   return (
     <View style={{ width: s, height: s }}>
-      {/* Vertical shaft */}
       <View style={{ position: 'absolute', top: s * 0.06, left: s / 2 - th / 2, width: th, height: s * 0.58, backgroundColor: color, borderRadius: th }} />
-      {/* Arrowhead — left arm */}
       <View style={{ position: 'absolute', top: s * 0.06 + aw * 0.28, left: s / 2 - aw - th * 0.2, width: aw, height: th, backgroundColor: color, borderRadius: th, transform: [{ rotate: '-45deg' }] }} />
-      {/* Arrowhead — right arm */}
       <View style={{ position: 'absolute', top: s * 0.06 + aw * 0.28, right: s / 2 - aw - th * 0.2, width: aw, height: th, backgroundColor: color, borderRadius: th, transform: [{ rotate: '45deg' }] }} />
-      {/* Base tray — horizontal line at bottom */}
       <View style={{ position: 'absolute', bottom: s * 0.07, left: s * 0.1, right: s * 0.1, height: th, backgroundColor: color, borderRadius: th }} />
     </View>
   );
@@ -1350,63 +1324,45 @@ const ShareIcon = UploadIcon;
 const ms = StyleSheet.create({
   outer: { paddingHorizontal: PITCH_MARGIN, paddingTop: 8 },
 
-  // Empty state
-  empty: { alignItems: 'center', paddingTop: 60, paddingHorizontal: 32, gap: 8 },
-  emptyText: { fontSize: 16, fontWeight: '600', textAlign: 'center' },
-  emptySubText: { fontSize: 12, textAlign: 'center', lineHeight: 18 },
+  // Probable notice
+  notice: { borderRadius: 14, borderWidth: 1, paddingHorizontal: 14, paddingVertical: 12, marginBottom: 12 },
+  noticeTitle: { fontSize: 15, fontWeight: '800', marginBottom: 3 },
+  noticeBody: { fontSize: 13, lineHeight: 18 },
 
-  // Confirmation banner
-  banner: {
-    flexDirection: 'row', alignItems: 'center', gap: 10,
-    padding: 14, borderRadius: 12, borderWidth: 1, marginBottom: 10,
-  },
-  bannerText: { fontSize: 14, fontWeight: '700', flex: 1 },
+  // Pitch card + team headers
+  pitchCard: { borderRadius: 18, borderWidth: 1, overflow: 'hidden' },
+  thead: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 10 },
+  theadLogo: { width: 28, height: 28 },
+  theadName: { fontSize: 15.5, fontWeight: '800' },
+  theadSub: { fontSize: 12.5, marginTop: 1 },
+  theadFormation: { fontWeight: '800', fontSize: 13 },
+  theadRight: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  theadAvg: { fontSize: 12 },
+  tag: { paddingHorizontal: 9, paddingVertical: 4, borderRadius: 999 },
+  tagText: { fontSize: 11.5, fontWeight: '800' },
 
-  // Formation header
-  formationHeader: {
-    flexDirection: 'row', alignItems: 'center',
-    padding: 12, borderRadius: 12, borderWidth: 1,
-    gap: 8,
-  },
-  formationSide: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6 },
-  formationLogo: { width: 24, height: 24, borderRadius: 12 },
-  formationTeam: { fontSize: 14, fontWeight: '800' },
-  formationDot: { width: 8, height: 8, borderRadius: 4 },
-  formationVs: { fontSize: 12, fontWeight: '500' },
-  formationSubRow: {
-    flexDirection: 'row', justifyContent: 'space-between',
-    paddingHorizontal: 4, marginTop: 4, marginBottom: 8,
-  },
-  formationSub: { fontSize: 11, fontWeight: '500' },
-
-  // Pitch container (UNCHANGED)
+  // Pitch container (skeleton)
   pitchContainer: { borderRadius: 18, padding: 3, overflow: 'hidden' },
   pitchShadow: { ...StyleSheet.absoluteFillObject, borderWidth: 3, borderRadius: 18, opacity: 0.5 },
   pitch: { height: PITCH_HEIGHT, borderRadius: 14, overflow: 'hidden', position: 'relative' },
   topHalf: { flex: 1, flexDirection: 'column', justifyContent: 'space-evenly', paddingVertical: 16, paddingHorizontal: 10, zIndex: 2 },
   bottomHalf: { flex: 1, flexDirection: 'column-reverse', justifyContent: 'space-evenly', paddingVertical: 16, paddingHorizontal: 10, zIndex: 2 },
   playerRow: { flexDirection: 'row', justifyContent: 'space-evenly', alignItems: 'center' },
-  halfLabels: { position: 'absolute', top: '50%', left: 0, right: 0, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8, transform: [{ translateY: -11 }], zIndex: 3 },
-  halfBadge: { paddingHorizontal: 10, paddingVertical: 3, borderRadius: 10 },
-  halfBadgeText: { fontSize: 10, fontWeight: '800', color: '#fff', letterSpacing: 0.5 },
-  halfDot: { width: 4, height: 4, borderRadius: 2 },
+
+  // Legend
+  legend: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 14, rowGap: 6, paddingHorizontal: 4, paddingTop: 10 },
+  legendRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  legendItem: { fontSize: 12.5 },
+  legendOff: { backgroundColor: '#fff', borderRadius: 5, paddingHorizontal: 3, borderWidth: 1, borderColor: 'rgba(0,0,0,0.2)' },
+  miniCard: { width: 9, height: 12, borderRadius: 2 },
 
   // Share card
   shareCard: {
-    marginTop: 16,
-    marginBottom: 4,
-    borderRadius: 16,
-    borderWidth: 1,
-    paddingHorizontal: 16,
-    paddingTop: 14,
-    paddingBottom: 16,
-    gap: 10,
+    marginTop: 16, marginBottom: 4, borderRadius: 16, borderWidth: 1,
+    paddingHorizontal: 16, paddingTop: 14, paddingBottom: 16, gap: 10,
   },
   shareCardHeader: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  shareCardIconWrap: {
-    width: 36, height: 36, borderRadius: 10,
-    alignItems: 'center', justifyContent: 'center',
-  },
+  shareCardIconWrap: { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   shareCardTitle: { fontSize: 15, fontWeight: '800', flex: 1 },
   shareCardDesc: { fontSize: 13, lineHeight: 19, fontWeight: '400' },
   shareCardBtn: {
@@ -1416,93 +1372,38 @@ const ms = StyleSheet.create({
   shareCardBtnText: { fontSize: 14, fontWeight: '800', color: '#000', letterSpacing: 0.8 },
 
   // Section title
-  sectionTitle: {
-    fontSize: 12, fontWeight: '700', letterSpacing: 1,
-    marginTop: 20, marginBottom: 10,
-  },
-
-  // Comparative banner (home vs away coach career)
-  compareBanner: {
-    borderRadius: 14, borderWidth: 1,
-    padding: 16, gap: 12,
-    marginTop: 20,
-  },
-  compareTitle: { fontSize: 11, fontWeight: '700', letterSpacing: 1, textAlign: 'center' },
-  compareRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  compareSide: { flex: 1, alignItems: 'center', gap: 2 },
-  compareName: { fontSize: 13, fontWeight: '700', textAlign: 'center' },
-  compareWinRate: { fontSize: 28, fontWeight: '900', letterSpacing: -0.5, marginVertical: 2 },
-  compareMeta: { fontSize: 11, fontWeight: '500' },
-  compareVs: {
-    width: 32, height: 32, borderRadius: 16,
-    alignItems: 'center', justifyContent: 'center',
-  },
-  compareVsText: { fontSize: 11, fontWeight: '900', letterSpacing: 0.5 },
+  sectionTitle: { fontSize: 12, fontWeight: '700', letterSpacing: 1, marginTop: 20, marginBottom: 10 },
 
   // Coaches
   coachesRow: { flexDirection: 'row', gap: 10 },
-  coachCard: {
-    flex: 1, alignItems: 'center', padding: 16,
-    borderRadius: 14, borderWidth: 1.5, gap: 8,
-  },
-  coachAvatarWrap: {
-    width: 56, height: 56, borderRadius: 28,
-    borderWidth: 2, alignItems: 'center', justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.05)',
-  },
-  coachName: { fontSize: 15, fontWeight: '800', textAlign: 'center' },
-  coachMeta: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  coachFlagImg: { width: 18, height: 13, borderRadius: 2 },
-  coachBadge: {
-    paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6,
-  },
-  coachBadgeText: { fontSize: 10, fontWeight: '700', color: '#fff' },
-  coachTeam: { fontSize: 12, fontWeight: '500', textAlign: 'center' },
-  coachPhoto: { width: 52, height: 52, borderRadius: 26 },
+  coachCard: { flex: 1, alignItems: 'center', paddingVertical: 14, paddingHorizontal: 10, borderRadius: 14, borderWidth: 1, gap: 4 },
+  coachName: { fontSize: 14.5, fontWeight: '800', textAlign: 'center', marginTop: 4 },
+  coachMeta: { fontSize: 12.5, textAlign: 'center' },
+  coachTeamRow: { flexDirection: 'row', alignItems: 'center', gap: 5, maxWidth: '100%' },
+  coachTeamLogo: { width: 16, height: 16 },
+  coachTeam: { fontSize: 12, fontWeight: '500' },
+  coachLink: { fontSize: 13, fontWeight: '700', marginTop: 4 },
 
   // Segmented toggle
-  segmented: {
-    flexDirection: 'row', borderRadius: 12, borderWidth: 1,
-    overflow: 'hidden', marginBottom: 10,
-  },
-  segBtn: {
-    flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    paddingVertical: 12, gap: 6, borderRadius: 10,
-  },
-  segDot: { width: 8, height: 8, borderRadius: 4 },
+  segmented: { flexDirection: 'row', borderRadius: 12, borderWidth: 1, overflow: 'hidden', marginBottom: 10, padding: 3 },
+  segBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 10, gap: 6, borderRadius: 9 },
+  segLogo: { width: 18, height: 18 },
   segText: { fontSize: 14, fontWeight: '700' },
 
   // Bench list
   benchList: { borderRadius: 14, borderWidth: 1, overflow: 'hidden' },
-  benchRow: {
-    flexDirection: 'row', alignItems: 'center',
-    paddingHorizontal: 14, paddingVertical: 12, gap: 10,
-  },
-  benchNum: {
-    width: 32, height: 32, borderRadius: 16,
-    alignItems: 'center', justifyContent: 'center',
-  },
+  benchHeader: { fontSize: 11.5, fontWeight: '700', letterSpacing: 0.4, paddingHorizontal: 14, paddingTop: 10, paddingBottom: 4 },
+  benchRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 9, gap: 10 },
+  benchPhoto: { width: 38, height: 38, borderRadius: 19, backgroundColor: '#d9dde3' },
   benchNumText: { fontSize: 12, fontWeight: '800', color: '#fff' },
-  benchPhoto: { width: 32, height: 32, borderRadius: 16 },
-  benchName: { flex: 1, fontSize: 14, fontWeight: '600' },
-  benchPosBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 },
-  benchPosText: { fontSize: 10, fontWeight: '700' },
-});
+  benchName: { fontSize: 14.5, fontWeight: '600' },
+  benchSub: { fontSize: 12.5, marginTop: 1 },
+  benchUp: { color: '#16a34a', fontWeight: '800' },
+  benchRight: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  benchIcons: { fontSize: 13 },
+  posChip: { borderWidth: 1, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 1 },
+  posText: { fontSize: 11, fontWeight: '700' },
 
-// ── Player dot styles (UNCHANGED) ────────────────────────────────────────────
-const dot = StyleSheet.create({
-  wrap: { alignItems: 'center', width: DOT_SIZE + 18, gap: 3 },
-  glow: { position: 'absolute', width: DOT_SIZE + 8, height: DOT_SIZE + 8, borderRadius: (DOT_SIZE + 8) / 2, top: -4, left: (DOT_SIZE + 18 - DOT_SIZE - 8) / 2, opacity: 0.4 },
-  outer: { position: 'relative', width: DOT_SIZE, height: DOT_SIZE },
-  circle: { width: DOT_SIZE, height: DOT_SIZE, borderRadius: DOT_SIZE / 2, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.45, shadowRadius: 4, elevation: 5 },
-  image: { width: DOT_SIZE - 4, height: DOT_SIZE - 4, borderRadius: (DOT_SIZE - 4) / 2 },
-  number: { fontSize: 11, fontWeight: '900', color: '#fff', includeFontPadding: false },
-  name: { fontSize: 8, fontWeight: '700', color: '#fff', textAlign: 'center', maxWidth: DOT_SIZE + 18, textShadowColor: 'rgba(0,0,0,0.9)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 3 },
-  goalBadge: { position: 'absolute', top: -6, left: -6, zIndex: 2, flexDirection: 'row', alignItems: 'center' },
-  goalEmoji: { fontSize: 10 },
-  goalCount: { fontSize: 7, fontWeight: '900', color: '#fff', marginLeft: -1, textShadowColor: '#000', textShadowRadius: 2, textShadowOffset: { width: 0, height: 1 } },
-  subBadge: { position: 'absolute', top: -4, right: -4, backgroundColor: '#10b981', borderRadius: 7, width: 14, height: 14, alignItems: 'center', justifyContent: 'center', zIndex: 2, borderWidth: 1.5, borderColor: 'rgba(0,0,0,0.2)' },
-  subArrow: { fontSize: 8, color: '#fff', fontWeight: '800' },
-  cardBadge: { position: 'absolute', bottom: -2, right: -3, zIndex: 2 },
-  cardRect: { width: 7, height: 10, borderRadius: 1.5, borderWidth: 0.5, borderColor: 'rgba(0,0,0,0.2)' },
+  emptyCard: { borderRadius: 14, borderWidth: 1, borderStyle: 'dashed', padding: 16 },
+  emptyCardText: { fontSize: 13, lineHeight: 18, textAlign: 'center' },
 });
