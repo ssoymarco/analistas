@@ -17,6 +17,7 @@ head = head[:i0] + '''<header class="intro">
       <button data-moment="hoy" aria-pressed="true">Hoy · mié 2 dic</button>
       <button data-moment="sab" aria-pressed="false">Sáb 28 nov · entre sesiones</button>
       <button data-moment="dom" aria-pressed="false">Dom 29 nov · tras la carrera</button>
+      <button data-moment="fin" aria-pressed="false">Lun 14 dic · temporada terminada</button>
     </div>
     <div class="seg-label" style="margin-top:14px">Zona horaria del teléfono</div>
     <div class="seg" id="tz" role="group" aria-label="Zona horaria" style="flex-wrap:wrap">
@@ -37,6 +38,8 @@ n0 = head.index('<section class="notes">'); n1 = head.index('</section>') + len(
 notes = '''<section class="notes">
     <h2>Por dónde empezar</h2>
     <ul>
+      <li>Momento <b>«Lun 14 dic · temporada terminada»</b>: así queda el inicio de F1 entre la última carrera y la primera del año siguiente.</li>
+      <li>La <b>campana de arriba</b> abre las notificaciones del deporte que estás viendo; desde Favoritos, el índice de todos los deportes.</li>
       <li>Abre la pestaña <b>Siguiendo</b> (abajo): todo lo que sigues de todos los deportes en una lista, con filtro por deporte, búsqueda, campana por cada cosa y sugeridos.</li>
       <li>La <b>primera pestaña de abajo</b> cambia con el deporte («Carreras» con casco en F1, «Partidos» con balón en básquetbol). Tócala para cambiar de deporte; el título de arriba hace lo mismo.</li>
       <li>En <b>Básquetbol</b>, ve al <b>8 o 9 de diciembre</b>: no hay partidos y la pantalla dice cuándo fue el último día y cuándo es el próximo.</li>

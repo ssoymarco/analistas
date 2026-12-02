@@ -239,6 +239,35 @@ Aprobado por el dueño (2-dic-2026): el inicio de F1 completo. Por confirmar: lo
   - Circuito: trazado, datos, más victorias y ganadores anteriores desde 2012 (por circuito, no por nombre del GP).
   - Campeonato: la tabla antes o después de ese Gran Premio, con puntos sumados ahí y lugares ganados o perdidos.
 
+### Campana del encabezado: notificaciones por deporte (decisión del dueño, 2-dic-2026)
+Hoy la campana de Partidos abre `NotificationSettingsScreen` (ajustes de fútbol). Con varios deportes:
+- Dentro de un deporte abre **las notificaciones de ese deporte** («Notificaciones de F1», «…de básquetbol»).
+- En Favoritos abre el índice: interruptor general «Recibir notificaciones» y una fila por deporte con su resumen.
+- F1: interruptor del deporte, recordatorio y cuánto antes (5/15/30 min), de qué sesiones (prácticas apagadas por
+  omisión; clasificación, sprint y carrera encendidas) y qué se avisa (resultado al terminar, momentos de la
+  carrera). Esto es lo que aplica a todos los Grandes Premios seguidos; la campana de cada Gran Premio lo cambia
+  solo para ese.
+- Básquetbol: recordatorio, inicio, cierre apretado, final y jugador seguido. Fútbol: los ajustes que ya existen.
+
+### Temporada terminada (F1)
+- Desde 36 h después de la última carrera y hasta la primera del año siguiente, el inicio de F1 abre en un
+  resumen: campeón de pilotos y de constructores, podio del campeonato, la temporada en números, líderes, cómo
+  les fue a tus pilotos y escuderías, accesos al calendario con ganadores y a la evolución, y «Lo que sigue»
+  (temporada siguiente; el proveedor aún no publica el calendario 2027).
+- La tira de Grandes Premios se conserva para repasar cada carrera y suma un chip final «🏆 2026».
+- Favoritos no muestra F1 fuera de temporada; la fila de F1 dice «Temporada terminada · campeón …».
+- El prototipo lo muestra con los datos hasta Qatar; se completa al cargar el resultado de Abu Dabi.
+
+### Condiciones de uso de las fuentes de los trazados y del flujo (revisado el 2-dic-2026)
+- **Forma de los circuitos** (`bacinger/f1-circuits`): licencia MIT, se puede usar en la app con su aviso de licencia.
+- **Números de curva** (datos de la comunidad, MultiViewer): el proyecto se describe como no comercial y no da
+  permiso de reutilización. **No usarlos en la app**: colocarlos nosotros (~400 números) o dejar los trazados sin números.
+- **Sectores, meta, sentido y flujo de la carrera** (OpenF1): licencia CC BY-NC-SA 4.0, solo uso no comercial;
+  para otros usos piden contactarlos. **No usarlos en la app sin acuerdo.** Meta, sentido y sectores se pueden
+  marcar a mano (son datos públicos de cada circuito); el flujo depende de lo que entregue API-Sports en vivo o
+  de un acuerdo con OpenF1.
+- El prototipo es privado y sí los usa, para decidir el diseño.
+
 ### Versión 2.0 de la app (la actual es 1.5.0)
 El multideporte es un cambio de navegación completo y necesita compilación nueva para las tiendas (no alcanza
 con OTA): menú de deportes, vista Favoritos, pestaña Siguiendo, primera pestaña según el deporte, básquetbol y F1,
@@ -247,10 +276,10 @@ está listo); NFL y béisbol en 2.1 y 2.2.
 
 ### F1: pendientes
 - [ ] Medir el vivo en Abu Dabi y diseñar la vista en vivo (y los avisos durante la carrera).
-- [ ] Estado de «temporada terminada» (inicio de F1 y Favoritos después de Abu Dabi).
+- [ ] Cargar el resultado de Abu Dabi en el prototipo (cierra la tabla final de «temporada terminada»).
 - [ ] Decidir la fuente del flujo de la carrera para la app (ver arriba).
-- [ ] Trazados: confirmar que los datos de curvas de la comunidad se pueden usar en la app (o colocarlos a
-      mano, ~400 números); faltan las curvas de Madrid y Sepang.
+- [ ] Trazados para la app: marcar a mano meta, sentido, sectores y números de curva sobre la forma con licencia
+      MIT (ver condiciones de uso arriba); faltan las curvas de Madrid y Sepang.
 - [ ] Backend `f1_*`: calendario, resultados por sesión, tabla calculada, topics por Gran Premio
       (`f1_gp_{id}_{sesión}`), por temporada y por piloto/equipo.
 - [ ] Avisos de F1 sin duplicados: un aviso por sesión y por dispositivo. Con topics sueltos (liga, piloto,

@@ -495,3 +495,28 @@ button.tab{font-family:inherit}
 .sgf{flex:none;width:96px;text-align:center;font-family:inherit;font-size:12px;font-weight:800;padding:7px 0;border-radius:15px;background:var(--brand);color:var(--on-brand);border:1.5px solid var(--brand);white-space:nowrap}
 .sgf.on{background:none;color:var(--emerald);border-color:color-mix(in srgb,var(--emerald) 55%,transparent)}
 .sgr.off .sgm{opacity:.55}
+
+/* ── v8: notificaciones por deporte y temporada terminada ── */
+.nic{width:28px;text-align:center;font-size:17px;flex:none}
+.pc .swr{padding:11px 14px}
+.pc .swr:first-child{border-top:0}
+.pc.dis{opacity:.45;pointer-events:none}
+.nin{font-size:12.5px;color:var(--t3);line-height:1.45}
+.nin b{display:block;font-size:15px;font-weight:800;color:var(--t1);margin-bottom:3px}
+.nrow .tx b{font-size:14.5px}.nrow .tx small{display:block;font-size:11.5px;color:var(--t3)}
+.nrow{padding-top:12px;padding-bottom:12px}
+.ldc{display:flex;gap:5px;flex:none}
+.ldc button{font-family:inherit;font-size:11.5px;font-weight:700;padding:5px 9px;border-radius:10px;background:var(--surface);color:var(--t2);border:1px solid var(--border)}
+.ldc button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.chm{display:flex;align-items:center;gap:14px;width:100%;margin-top:12px;padding:12px;border-radius:14px;background:color-mix(in srgb,#f59e0b 10%,var(--surface));font-family:inherit;text-align:left}
+.chm .dv{--s:76px;border-width:2.5px}
+.chm .lg{width:76px;height:60px;display:grid;place-items:center;flex:none}.chm .lg img{width:56px;height:56px;object-fit:contain}
+.chm .tx small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#d97706}
+.chm .tx b{display:block;font-size:19px;font-weight:800;letter-spacing:-.02em;margin:2px 0;white-space:normal}
+.chm .tx span{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:11.5px;color:var(--t3);font-weight:600}
+.chm.t .tx b{font-size:17px}
+.nx27{font-size:12.5px;color:var(--t3);line-height:1.45}
+.nx27 b{display:block;font-size:15px;font-weight:800;color:var(--t1);margin-bottom:3px}
+.nx27 .cta{font-family:inherit;width:100%}
+.sov .flap{margin-top:12px}
+.chm .tx span{display:block}
