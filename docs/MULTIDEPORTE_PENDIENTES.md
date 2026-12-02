@@ -54,9 +54,11 @@ https://claude.ai/artifact/VxL3pzyfZnXYTCb9bqQ2Pu. Código en `docs/prototipos/m
     quedó atrasada en los ocho partidos (ej. Warriors: triples 12/48 al final, 13/51 una hora después).
     Hay que seguir pidiendo las estadísticas de un partido terminado: cada 2 min durante 15 min y luego
     cada hora hasta que lleguen los tiros de campo.
-  - Los **tiros de campo llegan tarde y sin orden**: una hora después del final ya estaban en un partido,
-    y cuatro horas después seguían faltando en los primeros que terminaron. Mientras falten, se muestran
-    solo los anotados (deducidos de los puntos).
+  - Los **tiros de campo llegan con uno o dos días de retraso y sin orden**. Revisado el 2-dic a las
+    9:40 am (hora de México): de los 8 partidos del 1-dic solo 2 los tenían (los dos últimos en terminar);
+    de los 7 del 30-nov, solo 1; los del 28 y 29-nov estaban completos. Mientras falten, se muestran solo
+    los anotados (deducidos de los puntos) y no se muestra porcentaje. En la app real: volver a pedir las
+    estadísticas de cada partido terminado una vez al día hasta que traigan tiros de campo (tope: 3 días).
 - No da: jugada por jugada, cambios, lesiones, ubicación de tiros, fotos, estatura, entrenador,
   árbitro, asistencia, canal de TV.
 - Cuidado con:
