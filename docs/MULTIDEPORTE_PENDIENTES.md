@@ -479,7 +479,7 @@ Prototipo: https://claude.ai/artifact/5jnMM1mE2fXkbiuDVexmR7 (abre en NFL) · c�
 Código: `docs/prototipos/f1/bb_fetch.py` (descarga), `bb_medir.py` (medidor del vivo) y `bb_api.tar.gz` (respuestas
 guardadas). Revisados 62 mil juegos: MLB 2010-2027 y LMB 2008-2026.
 - **Plan**: Pro activo hasta el 2-ene-2027. Son **7,500 llamadas al día** (no por hora) y 300 por minuto. El inventario
-  completo con historial costó ~250 llamadas.
+  completo con historial costó ~200 llamadas.
 - **El proveedor de béisbol solo tiene siete consultas**: `leagues`, `teams`, `teams/statistics`, `standings`, `games`,
   `games/h2h` y `odds`. Todo lo demás responde «This endpoint do not exist»: jugadores, planteles, alineaciones,
   estadísticas por juego, jugadas, lesiones, estadios.

@@ -1,2 +1,2 @@
-api/
-api_nfl/
+# Respuestas crudas del proveedor de béisbol: van comprimidas en bb_api.tar.gz (bb_fetch.py las vuelve a bajar).
+api_bb/
