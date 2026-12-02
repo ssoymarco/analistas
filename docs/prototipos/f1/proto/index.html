@@ -1087,6 +1087,12 @@ button.tab{font-family:inherit}
 .esto[aria-pressed="true"]{border-color:var(--brand);background:var(--emerald-dim)}.esto[aria-pressed="true"] span{color:var(--emerald)}
 .estc{font-size:9.5px;font-weight:800;padding:3px 7px;border-radius:8px;background:var(--emerald-dim);color:var(--emerald);white-space:nowrap}
 .sheet .cap{margin-top:6px}
+.estm{padding:12px 0;border-top:1px solid var(--border2)}
+.estm:first-of-type{border-top:0;padding-top:4px}
+.estt{display:flex;align-items:center;gap:8px}
+.estt img{width:22px;height:22px;object-fit:contain}
+.estt b{font-size:14px;font-weight:700}
+.estm small{display:block;font-size:11.5px;color:var(--t3);font-weight:600;margin-top:2px}
 </style>
 
 <div class="page">
@@ -1170,7 +1176,7 @@ const BASE = {hoy:'2026-12-02T10:00:00-06:00', sab:'2026-11-28T10:30:00-06:00', 
 const TZN = {'America/Mexico_City':'Ciudad de México', 'America/Tijuana':'Tijuana', 'America/Sao_Paulo':'São Paulo'};
 const S = {np:{on:true, f1:{on:true, rem:true, lead:15, fp:false, q:true, spr:true, race:true, res:true, live:true}, bk:{on:true, rem:true, lead:15, start:true, close:true, end:true, player:true}, fb:{on:true, rem:true, lead:15, goals:true, cards:true, flow:true, start:true, lineups:true, rival:false}},
   tab:'main', sq:'', ssp:'all', fo:new Set(['fb541', 'fb2287', 'bk145', 'lg262', 'lg140', 'pl1', 'lgnba']), mute:new Set(), sport:'f1', fday:'', hl:{}, moment:'hoy', tz:'America/Mexico_City', gp:null, menu:false, sheet:null, toast:'', nav:[], champ:'d', pick:'d',
-  fd:new Set([10, 105]), ft:new Set([3]), gf:{}, all:true, votes:{}, zv:{k:1, x:0, y:0}, est:{}, t0:Date.now()};
+  fd:new Set([10, 105]), ft:new Set([3]), gf:{}, all:true, votes:{}, zv:{k:1, x:0, y:0}, est:{}, estm:{}, t0:Date.now()};
 const nowMs = () => Date.parse(BASE[S.moment]) + (Date.now() - S.t0);
 const SPORTS = [['mio','⭐','Favoritos','Tus equipos de todos los deportes'],['fb','⚽','Fútbol',''],['bk','🏀','Básquetbol','NBA y LNBP'],['nfl','🏈','NFL',''],['f1','🏎️','Motor','Fórmula 1'],['bb','⚾','Béisbol','']];
 
@@ -1468,6 +1474,12 @@ function sheet() {
       <div class="estw">${[[3, 'Cable o antena', '3 minutos'], [5, 'Streaming', '5 minutos']].map(([m, l, d]) => `<button class="esto" data-est="${i}:${m}" aria-pressed="${S.est[i] === m}"><b>${l}</b><span>${d}</span></button>`).join('')}</div>
       <div class="cap">Retrasa los avisos de este Gran Premio para que no te cuenten la carrera antes de verla. Se apaga solo al terminar.</div>
       <div class="swr big sep"><span class="tx"><b>Seguir toda la Fórmula 1</b><small>Es seguir la liga completa: avisos de clasificación, sprint y carrera de cada Gran Premio.</small></span>${sw(S.all, 'data-allgp="1"', 'Seguir toda la Fórmula 1')}</div>`; }
+  if (k === 'est') { const now = nowMs(), evs = FAV.ev.filter(e => e.sp === a && S.fo.has(e.mine) && Date.parse(e.d) + DUR[a] > now).slice(0, 3); title = '🏟️ Modo Estadio';
+    body = evs.length ? evs.map(e => { const iso = e.d, t = Date.parse(iso), day = dkey(t) === dkey(now) ? 'hoy' : dkey(t) === dkey(now + 86400e3) ? 'mañana' : `${dwl(iso)} ${dm(iso)}`;
+        return `<div class="estm"><div class="estt"><img src="img/${e.L}.webp" alt=""><b>${esc(FAV.teams[e.L])} ${a === 'bk' ? 'en' : 'vs'} ${esc(FAV.teams[e.R])}</b><img src="img/${e.R}.webp" alt=""></div><small>${esc(e.lg)} · ${day} ${hm(iso)}</small>
+          <div class="estw">${[[3, 'Cable o antena', '3 minutos'], [5, 'Streaming', '5 minutos']].map(([m, l, d]) => `<button class="esto" data-estm="${e.id}:${m}" aria-pressed="${S.estm[e.id] === m}"><b>${l}</b><span>${d}</span></button>`).join('')}</div></div>`; }).join('')
+        + `<div class="cap">Retrasa los avisos de ese partido para que no te cuenten una jugada antes de verla. Se apaga solo al terminar.</div>`
+      : `<div class="empty fe"><div class="big">🏟️</div><b>Tus equipos no tienen partidos próximos</b>Cuando haya uno, aquí podrás retrasar sus avisos.</div>`; }
   if (k === 'sports') { title = 'Cambiar de deporte'; body = `<div class="spsh">${sportRows()}</div><button class="mi-foot" data-menu="edit">Elegir qué deportes aparecen aquí</button>`; }
   if (k === 'pick') { const tb = table(), isD = S.pick === 'd'; title = 'Seguir pilotos y escuderías';
     const fb = (on, attr) => `<button class="fbtn ${on ? 'on' : ''}" ${attr}>${on ? 'Siguiendo' : 'Seguir'}</button>`;
@@ -1892,7 +1904,7 @@ function f1Card(x) {                  // misma retícula que un partido: Gran Pr
 function evCard(x) {
   const e = x.e, fin = x.st === 'final', lw = fin && e.ls > e.rs, rw = fin && e.rs > e.ls, img = k => `<img src="img/${k}.webp" alt="" loading="lazy">`;
   const ctr = fin ? `<span class="sc"><span class="${lw ? '' : 'lo'}">${e.ls}</span><span class="d">—</span><span class="${rw ? '' : 'lo'}">${e.rs}</span></span><span class="stt">Final</span>` : x.st === 'live' ? liveB : `<span class="tp">${hm(e.d)}</span>`;
-  return `<button class="mc" data-toast="${e.sp === 'fb' ? 'El detalle de fútbol ya existe en la app.' : 'El detalle de NBA está en el prototipo multideporte.'}"><div class="mc-meta"><span>${SPE[e.sp]}</span>${esc(e.lg)}</div>
+  return `<button class="mc" data-toast="${e.sp === 'fb' ? 'El detalle de fútbol ya existe en la app.' : 'El detalle de NBA está en el prototipo multideporte.'}"><div class="mc-meta"><span>${SPE[e.sp]}</span>${esc(e.lg)}${S.estm[e.id] ? `<span class="estc" style="margin-left:auto">🏟️ ${S.estm[e.id]} min</span>` : ''}</div>
     <div class="mc-row"><div class="tm ${lw ? 'w' : ''}">${img(e.L)}<span>${esc(FAV.teams[e.L])}</span></div><div class="ctr ${fin && e.sp === 'bk' ? 'wide' : ''}">${ctr}</div><div class="tm r ${rw ? 'w' : ''}"><span>${esc(FAV.teams[e.R])}</span>${img(e.R)}</div></div>
     ${e.venue ? `<div class="vn"><span>🏟️</span>${esc(e.venue)}</div>` : ''}</button>`;
 }
@@ -2049,7 +2061,7 @@ function notif(c) {
     const d = NPD[sp], p = S.np[sp];
     body = d.secs.map(([lab, rows], n) => `${lab ? `<div class="slabel">${lab}</div>` : ''}<div class="pc ${n && !p.on ? 'dis' : ''}">${rows.map(([k, ic, l, desc]) => tg(`${sp}.${k}`, ic, l, desc)).join('')}${
       rows[0][0] === 'rem' && p.rem ? `<div class="swr"><span class="tx"><b style="overflow:visible">¿Cuánto antes?</b></span><span class="ldc">${[5, 15, 30].map(m => `<button data-lead="${sp}:${m}" aria-pressed="${p.lead === m}">${m} min</button>`).join('')}</span></div>` : ''}</div>`).join('')
-      + `<div class="slabel">Modo Estadio</div><div class="sec"><button class="mrw nrow" ${sp === 'f1' && gpState(currentGP()) !== 'done' ? `data-sheet="bell:${G.indexOf(currentGP())}"` : `data-toast="Se activa en cada ${sp === 'f1' ? 'Gran Premio' : 'partido'}, desde su campana o desde el aviso de inicio."`}><span class="e">🏟️</span><span class="tx"><b>Retrasar mis avisos</b><small>Cable o antena, 3 min · Streaming, 5 min. Se activa en cada ${sp === 'f1' ? 'Gran Premio' : 'partido'}.</small></span><span class="chv">›</span></button></div>
+      + `<div class="slabel">Modo Estadio</div><div class="sec"><button class="mrw nrow" ${sp === 'f1' && gpState(currentGP()) !== 'done' ? `data-sheet="bell:${G.indexOf(currentGP())}"` : `data-sheet="est:${sp}"`}><span class="e">🏟️</span><span class="tx"><b>Retrasar mis avisos</b><small>Cable o antena, 3 min · Streaming, 5 min. Se activa en cada ${sp === 'f1' ? 'Gran Premio' : 'partido'}.</small></span><span class="chv">›</span></button></div>
       <div class="cap" style="padding:0 4px">${d.foot}</div>`;
   }
   return `<div class="view"><div class="top">${backBtn}<div class="ttl">${sp === 'all' ? 'Notificaciones' : NPD[sp].title}</div><span class="ib"></span></div><div class="scroll"><div class="pane p2">${body}</div></div></div>`;
@@ -2101,7 +2113,7 @@ function render(keep) {
 }
 function toast(msg) { S.toast = msg; render(true); clearTimeout(toastTimer); toastTimer = setTimeout(() => { S.toast = ''; render(true); }, 3000); }
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-est],[data-np],[data-lead],[data-tab],[data-ssp],[data-sfol],[data-smute],[data-tabsw],[data-fday],[data-f1f],[data-hl],[data-hlp],[data-flow],[data-zoom],[data-vote],[data-fd],[data-ft],[data-pick],[data-sbell],[data-gbell],[data-allgp],[data-sheet],[data-toast],[data-set],[data-go],[data-gp],[data-back],[data-moment],[data-tz],[data-sport],[data-menu],[data-champ]'); if (!b || !D) return;
+  const b = e.target.closest('[data-estm],[data-est],[data-np],[data-lead],[data-tab],[data-ssp],[data-sfol],[data-smute],[data-tabsw],[data-fday],[data-f1f],[data-hl],[data-hlp],[data-flow],[data-zoom],[data-vote],[data-fd],[data-ft],[data-pick],[data-sbell],[data-gbell],[data-allgp],[data-sheet],[data-toast],[data-set],[data-go],[data-gp],[data-back],[data-moment],[data-tz],[data-sport],[data-menu],[data-champ]'); if (!b || !D) return;
   const d = b.dataset;
   if (d.zoom) { if (+d.zoom) zoomBy(+d.zoom, .5, .5); else { S.zv = {k:1, x:0, y:0}; zoomApply(); } return; }
   if (d.vote) { const [i, k, o] = d.vote.split(':'), key = i + ':' + k; if (S.votes[key] == null) S.votes[key] = /^\d+$/.test(o) ? +o : o; return render(true); }
@@ -2118,6 +2130,7 @@ document.addEventListener('click', e => {
   if (d.moment) { S.fday = ''; S.t0 = Date.now(); S.moment = d.moment; S.nav = []; S.sheet = null; M = {}; S.gp = startGP(); return render(); }
   if (d.tz) { S.tz = d.tz; return render(true); }
   if (d.menu) { if (d.menu === 'edit') { S.menu = false; S.sheet = null; return toast('Aquí eliges qué deportes sigues. Quien solo sigue fútbol no ve los demás.'); } S.menu = d.menu === 'toggle' ? !S.menu : false; return render(true); }
+  if (d.estm) { const [id, m] = d.estm.split(':').map(Number), on = S.estm[id] !== m; S.estm[id] = on ? m : 0; return toast(on ? `Modo Estadio activado: los avisos de ese partido llegan ${m} minutos después.` : 'Modo Estadio apagado.'); }
   if (d.est) { const [i, m] = d.est.split(':').map(Number), on = S.est[i] !== m; S.est[i] = on ? m : 0; return toast(on ? `Modo Estadio activado en ${G[i].n}: tus avisos llegan ${m} minutos después. El recordatorio de inicio no se retrasa.` : 'Modo Estadio apagado.'); }
   if (d.np) { const [a, k] = d.np.split('.'); if (k) S.np[a][k] = !S.np[a][k]; else S.np[a] = !S.np[a]; return render(true); }
   if (d.lead) { const [a, m] = d.lead.split(':'); S.np[a].lead = +m; return render(true); }

@@ -1,5 +1,7 @@
 # Multideporte (NBA primero) — decisiones y pendientes
 
+> Para agregar un deporte nuevo (NFL, béisbol) sin empezar de cero, leer primero `docs/MULTIDEPORTE_GUIA.md`.
+
 Última actualización: 1 dic 2026. Prototipo navegable con datos reales:
 https://claude.ai/artifact/VxL3pzyfZnXYTCb9bqQ2Pu. Código en `docs/prototipos/multideporte/`.
 
@@ -255,7 +257,9 @@ Aprobado por el dueño (2-dic-2026): el inicio de F1 completo. Por confirmar: lo
   (cable o antena, 3 min; streaming, 5 min).
 - En F1 se activa por Gran Premio desde la hoja de su campana; retrasa resultados y momentos de carrera, nunca el
   recordatorio de inicio; se apaga solo al terminar. La tarjeta muestra «🏟️ 5 min» mientras está activo.
-- En los ajustes de notificaciones de cada deporte hay una fila «Modo Estadio» que lleva a activarlo.
+- En los ajustes de notificaciones de cada deporte hay una fila «Modo Estadio» que lleva a activarlo: en Motor abre
+  la hoja del Gran Premio de la semana; en básquetbol y fútbol, una hoja con los próximos partidos de tus equipos
+  y las dos opciones para cada uno. El partido con el modo activo muestra «🏟️ 3 min» en Favoritos.
 
 ### Notificaciones de F1 y NBA: nada está construido todavía
 El prototipo es solo diseño. Para que lleguen avisos reales hace falta, en este orden:
