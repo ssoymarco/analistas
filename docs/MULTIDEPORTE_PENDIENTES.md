@@ -75,7 +75,10 @@ https://claude.ai/artifact/VxL3pzyfZnXYTCb9bqQ2Pu. Código en `docs/prototipos/m
       llamadas por noche) y estadísticas cada 2 min (`ids=`, dos llamadas). Cabe en el plan Pro (7,500/día).
       Cloud Scheduler dispara cada minuto y la función repite la consulta 4 veces.
 - [ ] Guardar cada lectura del marcador (base del **impulso** y de la gráfica minuto a minuto).
-- [ ] Guardar los momios varias veces al día (base del **movimiento del mercado**).
+- [ ] Guardar los momios varias veces al día (base del **movimiento del mercado**). Medido el 1-dic-2026:
+      no cambiaron en 13 horas durante el día, sí se movieron en las últimas horas antes del inicio y quedan
+      congelados cuando el partido empieza (no hay momios en vivo). Guardar una lectura por la mañana, otra
+      2 horas antes y otra justo antes del inicio.
 - [ ] Avisos: inicio, final, **cierre apretado** (diferencia de 5 o menos en el último cuarto),
       jugador seguido. Modo Estadio aplica igual.
 
