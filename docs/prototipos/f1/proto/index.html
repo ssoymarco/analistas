@@ -1920,24 +1920,14 @@ function setFol(it, on) {
   else if (it.kind === 'g') S.gf[it.id] = new Set(on ? G[it.id].S.filter(s => DEF.includes(s.k)).map(s => s.k) : []); else S.fo[on ? 'add' : 'delete'](it.key);
   M = {};
 }
-const relDay = t => { const k = dkey(t), now = nowMs(), iso = new Date(t).toISOString(); return k === dkey(now) ? 'hoy' : k === dkey(now + 86400e3) ? 'mañana' : `${dwl(iso)} ${lp(iso).d}`; };
-function nextOf(it) {                  // lo próximo de cada cosa que sigues, para que la lista también sirva de agenda
-  const now = nowMs();
-  if (it.kind === 'o' && it.ty === 'team') { const e = FAV.ev.find(x => x.mine === it.key && Date.parse(x.d) > now); if (!e) return ''; const t = Date.parse(e.d), home = e.sp === 'fb' ? e.L === it.key : e.R === it.key, riv = FAV.teams[e.L === it.key ? e.R : e.L];
-    return `${relDay(t)} ${hm(e.d)} vs ${riv}`; }
-  if (it.kind === 'd' || it.kind === 't' || it.kind === 's') { const g = currentGP(), s = g.S.find(x => DEF.includes(x.k) && stt(x) === 'sched'); return s ? `${SNS[s.k]} ${relDay(start(s))} ${hm(s.d)}` : ''; }
-  return '';
-}
 const quiet = it => it.ty === 'league' && it.sp !== 'f1';       // ligas de fútbol, básquetbol…: sin avisos
 function sigRow(it, follow) {
-  const nx = follow ? nextOf(it) : '', mute = S.mute.has(it.key), lead = it.sub.split(' · ')[0], rest = it.sub.includes(' · ') ? ' · ' + it.sub.split(' · ').slice(1).join(' · ') : '';
-  const sub = quiet(it) && follow ? `<em>Va primero en ${SPN[it.sp][1]}</em> · sin avisos` : nx ? `${it.kind === 't' || it.kind === 's' ? '' : esc(lead) + ' · '}<em>${esc(nx)}</em>` : esc(lead + rest);
-  const bellB = quiet(it) ? `<span class="pin" title="Las ligas no mandan avisos">📌</span>`
+  const mute = S.mute.has(it.key), sub = esc(it.sub);
+  const bellB = quiet(it) ? `<span class="pin" title="Fijada arriba en su deporte">📌</span>`
     : `<button class="bl ${mute ? '' : 'on'}" data-smute="${it.key}" aria-pressed="${!mute}" aria-label="Avisos de ${esc(it.n)}"><svg viewBox="0 0 24 24" fill="${mute ? 'none' : 'currentColor'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${bellPath}${mute ? '<path d="M4 4l16 16"/>' : ''}</svg></button>`;
   return `<div class="sgr"><button class="sgm" ${it.go ? `data-go="${it.go}"` : `data-toast="Abre el perfil de ${esc(it.n)}."`}><span class="sgi">${it.ic}</span><span class="tx"><b>${esc(it.n)}</b><small>${sub}</small></span></button>
     ${follow ? `${bellB}<button class="sgx" data-sfol="${it.key}" aria-label="Dejar de seguir ${esc(it.n)}">✓</button>` : `<button class="sga" data-sfol="${it.key}">＋ Seguir</button>`}</div>`;
 }
-const LEAGUE_NOTE = `<div class="cap lgn">📌 Seguir una liga la muestra primero en su deporte; no manda avisos. Los avisos son de tus equipos, jugadores y partidos. La F1 es la excepción: hay un Gran Premio por semana como mucho, así que seguirla sí avisa de cada uno.</div>`;
 function sigBody() {
   const cat = catalog(), fol = cat.filter(isFol), q = norm(S.sq.trim()), sp = S.ssp, inSp = it => sp === 'all' || it.sp === sp;
   const head = (ic, t, n, more) => `<div class="sec-h"><span class="fl">${ic}</span>${t}<span class="cnt">${n}</span><span class="sp1"></span>${more || ''}</div>`;
@@ -1948,8 +1938,8 @@ function sigBody() {
   }
   let h = '';
   if (sp === 'all') h += Object.keys(SPN).filter(k => fol.some(it => it.sp === k)).map(k => { const l = fol.filter(it => it.sp === k).sort((a, b) => TYO.indexOf(a.ty) - TYO.indexOf(b.ty));
-    return `<div class="sec">${head(SPN[k][0], SPN[k][1], l.length, `<button class="go" data-ssp="${k}">Ver ›</button>`)}${l.map(it => sigRow(it, 1)).join('')}</div>`; }).join('') + (fol.some(it => it.ty === 'league') ? LEAGUE_NOTE : '');
-  else h += TYO.filter(ty => fol.some(it => it.sp === sp && it.ty === ty)).map(ty => { const l = fol.filter(it => it.sp === sp && it.ty === ty); return `<div class="sec">${head('', TYN[ty](sp), l.length)}${l.map(it => sigRow(it, 1)).join('')}</div>${ty === 'league' ? LEAGUE_NOTE : ''}`; }).join('');
+    return `<div class="sec">${head(SPN[k][0], SPN[k][1], l.length, `<button class="go" data-ssp="${k}">Ver ›</button>`)}${l.map(it => sigRow(it, 1)).join('')}</div>`; }).join('');
+  else h += TYO.filter(ty => fol.some(it => it.sp === sp && it.ty === ty)).map(ty => { const l = fol.filter(it => it.sp === sp && it.ty === ty); return `<div class="sec">${head('', TYN[ty](sp), l.length)}${l.map(it => sigRow(it, 1)).join('')}</div>`; }).join('');
   if (!fol.some(inSp)) h += `<div class="empty fe"><div class="big">${sp === 'all' ? '🤍' : SPN[sp][0]}</div><b>${sp === 'all' ? 'Aún no sigues nada' : 'Aún no sigues nada de ' + SPN[sp][1]}</b>Empieza con los sugeridos de abajo o busca por nombre.</div>`;
   const sug = ty => { const pool = cat.filter(it => !isFol(it) && it.ty === ty && inSp(it)); return sp === 'all' ? Object.keys(SPN).flatMap(k => pool.filter(it => it.sp === k).slice(0, 4)) : pool.slice(0, 12); };
   const row = (lab, l) => l.length ? `<div class="slabel pad">${lab}</div><div class="sgs">${l.map(it => `<button class="sgc" data-sfol="${it.key}"><span class="sgi">${it.ic}</span><b>${esc(it.n)}</b><small>${esc(it.sp === 'f1' || sp !== 'all' ? it.sub : SPN[it.sp][1])}</small><span class="add">＋ Seguir</span></button>`).join('')}</div>` : '';

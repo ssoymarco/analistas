@@ -192,10 +192,15 @@ Aprobado por el dueño (2-dic-2026): el inicio de F1 completo. Por confirmar: lo
     básquetbol y béisbol que entrega el proveedor). Es la excepción a la regla: como hay un Gran Premio por
     semana como mucho, seguir «Fórmula 1» sí avisa de cada uno (clasificación, sprint y carrera) y lo muestra
     en Favoritos. En pantalla se llama «Fórmula 1» dentro de «Ligas», no «temporada».
+  - **Un solo aviso por sesión, aunque sigas varias cosas de F1** (la liga, un piloto y su equipo): nunca dos o
+    tres avisos de lo mismo. El aviso junta todo: «Carrera · GP de Abu Dabi: ganó Antonelli. Pérez 18.º ·
+    Ferrari 6.º y 7.º». Quien solo sigue a un piloto recibe el suyo («Pérez terminó 18.º»). Igual que en
+    fútbol, donde el aviso de rival se omite si ya te llega por tu equipo.
   - Un solo buscador para todos los deportes (lo que ya sigues sale primero), en lugar de uno por pestaña.
-  - Cada fila: escudo o foto, nombre, y debajo su liga y **lo próximo** («hoy 12:00 vs Real Sociedad»,
-    «Clasificación sáb 5 08:00»). A la derecha, campana (apagar avisos sin dejar de seguir) y palomita (dejar
-    de seguir). Tocar la fila abre el perfil.
+  - Cada fila: escudo o foto, nombre y su liga o país. A la derecha, campana (apagar avisos sin dejar de seguir)
+    y palomita (dejar de seguir); las ligas llevan un pin en lugar de campana. Tocar la fila abre el perfil.
+  - Es solo para seguir y dejar de seguir: **sin próximos partidos, noticias ni textos explicativos** (decisión
+    del dueño, 2-dic-2026). Lo que pasa cada día vive en Favoritos.
   - Sugeridos en carruseles horizontales por tipo, en lugar de una lista larga «Sugeridos 99+».
   - Filas agrupadas en una tarjeta por deporte (como las ligas en Partidos), sin borde por fila; chips que no
     se recortan («Equi…», «Juga…» en la versión actual).
@@ -228,6 +233,9 @@ está listo); NFL y béisbol en 2.1 y 2.2.
       mano, ~400 números); faltan las curvas de Madrid y Sepang.
 - [ ] Backend `f1_*`: calendario, resultados por sesión, tabla calculada, topics por Gran Premio
       (`f1_gp_{id}_{sesión}`), por temporada y por piloto/equipo.
+- [ ] Avisos de F1 sin duplicados: un aviso por sesión y por dispositivo. Con topics sueltos (liga, piloto,
+      equipo) llegarían hasta tres; hay que resolverlo en el envío (un solo mensaje por sesión con el resultado
+      completo y que el dispositivo arme el texto con lo que sigue, o envío por dispositivo como en Modo Estadio).
 
 ### Después de NBA
 - [ ] F1: fin de semana de Gran Premio (prácticas, clasificación, carrera, campeonatos).
