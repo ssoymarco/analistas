@@ -61,8 +61,8 @@
 @font-face{font-family:"V2 Cifras A";src:url(fonts/barlowc-700.woff2) format("woff2");font-weight:700;unicode-range:U+0030-0039,U+0025,U+002B,U+002D,U+002E,U+003A,U+2013,U+2212;size-adjust:112%;font-display:swap}
 @font-face{font-family:"V2 Cifras A";src:url(fonts/barlowc-800.woff2) format("woff2");font-weight:800 900;unicode-range:U+0030-0039,U+0025,U+002B,U+002D,U+002E,U+003A,U+2013,U+2212;size-adjust:112%;font-display:swap}
 @font-face{font-family:"V2 Cifras B";src:url(fonts/sofiac.woff2) format("woff2");font-weight:1 1000;unicode-range:U+0030-0039,U+0025,U+002B,U+002D,U+002E,U+003A,U+2013,U+2212;size-adjust:114%;font-display:swap}
-:root[data-cifras="barlow"] .phone :is(.sc,.hero .big,.hero .when,.mini .ms b,.series .n,.msc,.prob .nums,.ldr .v,.nfd .v,.tile b,.pv em,.star .sv b,.nfy .hd b,.strip b,.nfr .v,.my .rs b,.bbsr .tr b),.v2tp[data-c="barlow"] .n{font-family:"V2 Cifras A",var(--font)}
-:root[data-cifras="sofia"] .phone :is(.sc,.hero .big,.hero .when,.mini .ms b,.series .n,.msc,.prob .nums,.ldr .v,.nfd .v,.tile b,.pv em,.star .sv b,.nfy .hd b,.strip b,.nfr .v,.my .rs b,.bbsr .tr b),.v2tp[data-c="sofia"] .n{font-family:"V2 Cifras B",var(--font)}
+:root[data-cifras="barlow"] .phone :is(.sc,.hero .big,.hero .when,.mini .ms b,.series .n,.msc,.prob .nums,.ldr .v,.nfd .v,.tile b,.pv em,.star .sv b,.nfy .hd b,.strip b,.nfr .v,.my .rs b,.bbsr .tr b,.apsh>b,.appl .pr b,.apb .t b),.v2tp[data-c="barlow"] .n{font-family:"V2 Cifras A",var(--font)}
+:root[data-cifras="sofia"] .phone :is(.sc,.hero .big,.hero .when,.mini .ms b,.series .n,.msc,.prob .nums,.ldr .v,.nfd .v,.tile b,.pv em,.star .sv b,.nfy .hd b,.strip b,.nfr .v,.my .rs b,.bbsr .tr b,.apsh>b,.appl .pr b,.apb .t b),.v2tp[data-c="sofia"] .n{font-family:"V2 Cifras B",var(--font)}
 
 /* ── Paso 3 · Barra inferior y botones ──
    iPhone («Vidrio»): aproximación de Liquid Glass con desenfoque. La barra deja de ocupar un renglón y flota sobre el contenido

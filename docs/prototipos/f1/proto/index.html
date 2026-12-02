@@ -1529,6 +1529,174 @@ button.tr{width:100%;font-family:inherit;text-align:left}
 .fbth.l{text-align:left;padding:12px 2px 2px}
 .fbth + .fbbn{border-top:0}
 .fbbn small.out{font-size:11px;font-weight:700;color:var(--live);white-space:nowrap}
+/* Pantallas comunes (Noticias, nota, Perfil, Racha, Hazte Titular, búsqueda global). Clases propias: ap… */
+.chip-ic.apic svg{width:17px;height:17px;color:var(--emerald)}
+.rbtn.on{color:var(--emerald)}
+.apn{padding:10px 0 26px}
+.apf{padding-bottom:6px}
+/* portada: foto o dibujo con colores y escudos */
+.apc{display:block;aspect-ratio:16/9;overflow:hidden;background:var(--surface)}
+.apc>img{width:100%;height:100%;object-fit:cover;display:block}
+.apc.dr{position:relative;display:flex;align-items:center;justify-content:center;gap:16%;background:linear-gradient(115deg,var(--c1) 0 50%,var(--c2) 50% 100%)}
+.apc.dr i{position:absolute;inset:0;background:radial-gradient(circle at 50% 130%,rgba(0,0,0,.5),transparent 62%),linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.3))}
+.apc.dr>img,.apc.dr>.bbi{position:relative;width:27%;height:auto;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:50%;padding:4.500%;box-shadow:0 6px 18px rgba(0,0,0,.35);flex:none}
+.apc.dr>.bbi{display:grid;place-items:center;font-size:15px;font-weight:800;color:#111;padding:0}
+.apc.dr.one{background:linear-gradient(135deg,var(--c1),color-mix(in srgb,var(--c1) 55%,#000))}
+.apc.th{width:84px;height:84px;aspect-ratio:auto;border-radius:12px;flex:none;gap:6%}
+.apc.th.dr>img,.apc.th.dr>.bbi{width:40%;padding:5%;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.apc.th.dr>.bbi{font-size:9px}
+.apk{display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--t2)}
+.apk::before{content:"";width:6px;height:6px;border-radius:2px;background:var(--emerald);flex:none}
+.apk i{font-style:normal;color:var(--t3);font-weight:700}.apk i::before{content:"· "}
+.apk em{font-style:normal;background:var(--live-dim);color:var(--live);padding:1px 6px;border-radius:6px;font-size:9.500px;letter-spacing:.04em}
+.apm{font-size:11.500px;font-weight:600;color:var(--t3)}
+.aph{display:block;width:calc(100% - 32px);margin:0 16px;background:var(--card);border-radius:16px;overflow:hidden;text-align:left;font-family:inherit}
+.aph .tx{display:grid;gap:7px;padding:12px 14px 14px}
+.aph .tx>b{font-size:19px;line-height:1.22;font-weight:800;letter-spacing:-.2px}
+.aph .su{font-size:13.500px;line-height:1.4;color:var(--t2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.apad{margin:12px 16px 0;height:54px;border:1px dashed var(--border);border-radius:12px;display:grid;place-items:center;align-content:center;gap:1px;font-size:11px;color:var(--t3)}
+.apad span{font-size:9.500px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.aps{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:18px 18px 8px}
+.aps b{font-size:15.500px;font-weight:800;letter-spacing:-.1px}.aps span{font-size:11.500px;color:var(--t3);font-weight:600}
+.aps button{font-family:inherit;font-size:12.500px;font-weight:700;color:var(--accent)}
+.apbs{display:flex;gap:10px;padding:0 16px;overflow-x:auto;scrollbar-width:none}.apbs::-webkit-scrollbar{display:none}
+.apb{flex:none;width:236px;background:var(--card);border-radius:14px;padding:12px;display:grid;gap:7px;text-align:left;font-family:inherit;align-content:start}
+.apb .lg{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--t3)}
+.apb .t{display:flex;align-items:center;gap:8px;font-size:13.500px;color:var(--t2)}
+.apb .t img{width:20px;height:20px;object-fit:contain;flex:none}.apb .t .bbi{flex:none}
+.apb .t span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.apb .t b{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.apb .t.w{color:var(--t1)}.apb .t.w span{font-weight:700}.apb .t.w b{font-weight:800}
+.apb .st{font-size:12px;line-height:1.38;color:var(--t2);border-top:1px solid var(--border2);padding-top:8px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.apb .st em{font-style:normal;font-weight:700;color:var(--t1)}
+.sec.apl{margin-bottom:0}
+.apr{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-top:1px solid var(--border2);text-align:left;font-family:inherit}
+.apr:first-child{border-top:0}
+.apr .tx{flex:1;min-width:0;display:grid;gap:5px}
+.apr .tx>b{font-size:14.500px;line-height:1.3;font-weight:700;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.apend{text-align:center;font-size:12px;color:var(--t3);padding:20px 16px 4px}
+.sqw.apq{display:flex;align-items:center;gap:10px;padding-bottom:8px}.sqw.apq .sq{flex:1}
+.apx{font-family:inherit;font-size:13px;font-weight:700;color:var(--accent)}
+/* la nota */
+.apa{padding-bottom:26px}
+.apa .apc.big{border-radius:0}
+.apa .in{padding:16px 18px 6px;display:grid;gap:13px;grid-template-columns:minmax(0,1fr)}
+.apa h1{font-size:25px;line-height:1.16;font-weight:800;letter-spacing:-.4px;margin:0}
+.apa .in>.su{font-size:15.500px;line-height:1.45;color:var(--t2);font-weight:500;margin:0}
+.apby{display:flex;align-items:center;gap:10px}
+.apby .av{width:36px;height:36px;border-radius:50%;background:var(--brand);color:var(--on-brand);display:grid;place-items:center;font-weight:900;font-size:15px;flex:none}
+.apby b{display:block;font-size:13px;font-weight:700}.apby small{font-size:11.500px;color:var(--t3)}
+.aprel{display:grid;gap:6px}.aprel .l{font-size:10.500px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--t3)}
+.aprel .mc{background:var(--card);border-radius:12px;border:0}
+.mrw.apgo{background:var(--card);border-radius:12px;border:0}
+.apbody{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.apbody p{font-size:16px;line-height:1.62;color:var(--t2);margin:0}
+.apbody h3{font-size:18px;line-height:1.25;font-weight:800;letter-spacing:-.2px;margin:8px 0 -4px}
+.apbody blockquote{margin:0;padding:2px 0 2px 14px;border-left:3px solid var(--brand);font-size:17px;line-height:1.5;font-weight:600}
+.apbody figure{margin:2px -18px}.apbody figure img{display:block;width:100%;height:auto;object-fit:cover}
+.apbody figcaption{font-size:11.500px;color:var(--t3);padding:6px 18px 0}
+.apv{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;background:var(--card);border-radius:14px;text-align:left;font-family:inherit}
+.apv>svg{width:38px;height:38px;padding:10px;border-radius:50%;background:var(--brand);color:var(--on-brand);flex:none}
+.apv span:nth-child(2){flex:1}.apv b{display:block;font-size:14px}.apv small{font-size:11.500px;color:var(--t3)}
+.aptg{display:flex;flex-wrap:wrap;gap:6px}.aptg span{font-size:12px;font-weight:600;color:var(--t2);background:var(--surface);border:1px solid var(--border);padding:5px 10px;border-radius:14px}
+.apsec{display:grid;gap:8px;border-top:1px solid var(--border);padding-top:14px}.apsec h4{font-size:13.500px;font-weight:800;margin:0}
+.apt{display:flex;align-items:center;gap:10px}.apt .lg{display:grid;place-items:center;width:30px;flex:none}
+.apt .lg img{width:28px;height:28px;object-fit:contain}.apt>b{flex:1;font-size:14px;font-weight:700;min-width:0}
+.aprx .rxs{display:flex;gap:8px}
+.aprx .rxs button{flex:1;height:44px;border-radius:12px;background:var(--surface);border:1.500px solid transparent;font-size:20px;line-height:1}
+.aprx .rxs button[aria-pressed="true"]{background:var(--emerald-dim);border-color:var(--emerald)}
+.aprx small{font-size:12px;color:var(--t3)}
+/* perfil */
+.app .mrw .tx,.apw .mrw .tx{flex:1;min-width:0}
+.mrw.st{cursor:default}.mrw .apval{font-size:13px;font-weight:600;color:var(--t3);white-space:nowrap}.mrw .lock{font-size:13px}
+.appu{display:flex;align-items:center;gap:12px;padding:2px 2px 0}
+.appu .av{width:56px;height:56px;border-radius:50%;background:var(--tc,var(--surface));color:#fff;display:grid;place-items:center;font-weight:800;font-size:19px;flex:none}
+.appu.inv .av{color:var(--t3);border:1px solid var(--border)}.appu .av svg{width:26px;height:26px}
+.appu .tx{flex:1;min-width:0}.appu .tx b{display:block;font-size:18px;font-weight:800;letter-spacing:-.2px}.appu .tx small{font-size:12px;color:var(--t3)}
+.apg{background:var(--card);border-radius:16px;padding:16px;display:grid;gap:8px}
+.apg>b{font-size:16px;font-weight:800}.apg p{font-size:13px;line-height:1.45;color:var(--t2);margin:0 0 4px}
+.apsi{font-family:inherit;height:46px;border-radius:12px;font-weight:700;font-size:14.500px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;gap:8px}
+.apsi.ap{background:var(--t1);color:var(--bg);border-color:transparent}
+.apsi.tx{background:none;border:0;color:var(--accent);height:34px}
+.apsi i{font-style:normal;font-weight:900;font-size:16px}
+.aplv,.appr,.aprc{font-family:inherit;text-align:left;width:100%}
+.aplv{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--card);border-radius:14px}
+.aplv .e{font-size:19px}.aplv .tx{flex:1;min-width:0}.aplv .tx b{display:block;font-size:14.500px;font-weight:800}.aplv .tx small{font-size:11.500px;color:var(--t3)}
+.aplv.pro{box-shadow:inset 0 0 0 1.500px #d9a100}
+.apup{font-size:12px;font-weight:800;color:var(--on-brand);background:var(--brand);padding:7px 11px;border-radius:14px;white-space:nowrap;flex:none}
+.aprc{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:2px 12px;padding:14px;border-radius:16px;background:linear-gradient(135deg,rgba(255,122,0,.2),rgba(255,122,0,.05)),var(--card)}
+.aprc .fl{font-size:28px;line-height:1}.aprc .tx b{display:block;font-size:16.500px;font-weight:800}.aprc .tx small{font-size:12px;color:var(--t2)}
+.aprc .wk{grid-column:1/-1;display:flex;justify-content:space-between;margin-top:10px}
+.aprc .wk span{display:grid;justify-items:center;gap:4px;font-size:10px;font-weight:700;color:var(--t3)}
+.aprc .wk i{width:26px;height:26px;border-radius:50%;border:1.500px solid var(--hborder,var(--border));display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:900;color:#1f1000}
+.aprc .wk .ok i{background:#ff8a1f;border-color:#ff8a1f}.aprc .wk .hoy{color:var(--t1)}
+.apst{background:var(--card);border-radius:14px;padding:14px;display:grid;gap:10px}
+.apst .h{display:flex;align-items:center;justify-content:space-between}.apst .h b{font-size:14px;font-weight:800}
+.apst .tile{font-family:inherit}
+.appr{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:linear-gradient(135deg,color-mix(in srgb,#f5b301 24%,var(--card)),var(--card) 70%)}
+.appr .cr,.apth .cr{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#ffd24a,#f5a301);color:#241800;display:grid;place-items:center;flex:none}
+.appr .cr svg{width:21px;height:21px}.appr .tx{flex:1;min-width:0}.appr .tx b{display:block;font-size:15px;font-weight:800}.appr .tx small{font-size:12px;color:var(--t2);line-height:1.3;display:block}
+.apout{font-family:inherit;height:46px;border-radius:12px;background:var(--card);font-weight:700;font-size:14.500px;color:var(--live)}
+.apdel{font-family:inherit;font-size:12.500px;color:var(--t3);text-decoration:underline;padding:4px;justify-self:center}
+.apft{text-align:center;font-size:11.500px;line-height:1.6;color:var(--t3);padding:6px 0 2px}
+.aptxt{font-size:13.500px;line-height:1.5;color:var(--t2);margin:4px 0 12px}
+.apso{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:6px}
+.apso button{font-family:inherit;display:grid;gap:3px;justify-items:center;padding:10px 4px;background:var(--surface);border-radius:12px;font-size:10.500px;font-weight:600;color:var(--t3)}
+.apso b{font-size:15px;font-weight:800;color:var(--t1)}
+.cta.apdanger{background:#dc2626;color:#fff;width:100%;font-family:inherit}
+.sheet .cta{width:100%;font-family:inherit}
+/* racha */
+.apsh{display:grid;justify-items:center;gap:2px;padding:22px 16px 20px;border-radius:20px;background:radial-gradient(circle at 50% -10%,rgba(255,122,0,.38),rgba(255,122,0,.07) 72%),var(--card)}
+.apsh .fl{font-size:34px;line-height:1}.apsh>b{font-size:68px;line-height:1;font-weight:800;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.apsh>span{font-size:13px;font-weight:700;color:var(--t2)}
+.apsh em{font-style:normal;margin-top:10px;background:var(--bg);padding:6px 12px;border-radius:14px;font-size:12.500px;font-weight:700}
+.apnx{display:flex;align-items:center;gap:12px}.apnx .e{font-size:28px}.apnx .tx{flex:1}.apnx .tx b{display:block;font-size:15px;font-weight:800}.apnx .tx small{font-size:12px;color:var(--t3)}
+.apnx .pc2{font-size:16px;font-weight:800}
+.apbar{height:8px;border-radius:4px;background:var(--surface);overflow:hidden;margin-top:10px}.apbar i{display:block;height:100%;border-radius:4px;background:#ff8a1f}
+.apbl{display:flex;justify-content:space-between;font-size:11px;color:var(--t3);margin-top:5px}
+.apcal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;justify-items:center}
+.apcal span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:12.500px;font-weight:600;color:var(--t2);font-variant-numeric:tabular-nums}
+.apcal.h{margin-bottom:2px}.apcal.h span{height:18px;font-size:10.500px;font-weight:800;color:var(--t3)}
+.apcal .on{background:#ff8a1f;color:#1f1000;font-weight:800}.apcal .hoy{outline:2px solid var(--t1);outline-offset:1px}.apcal .fu{color:var(--t3)}
+.apk2 .lg{margin-top:12px}.aplg{width:10px;height:10px;border-radius:50%;display:inline-block}.aplg.on{background:#ff8a1f}.aplg.hoy{outline:2px solid var(--t1);outline-offset:-2px}
+.aphs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.aphs div{position:relative;display:grid;gap:2px;justify-items:center;text-align:center;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 6px}
+.aphs .e{font-size:24px;line-height:1.1;filter:grayscale(1);opacity:.45}.aphs b{font-size:11.500px;line-height:1.2;font-weight:700;color:var(--t2)}.aphs small{font-size:10.500px;color:var(--t3)}
+.aphs .ok{border-color:#ff8a1f}.aphs .ok .e{filter:none;opacity:1}.aphs .ok b{color:var(--t1)}
+.aphs i{position:absolute;top:6px;right:6px;width:16px;height:16px;border-radius:50%;background:var(--emerald);color:var(--bg);font-style:normal;font-size:10px;font-weight:900;display:grid;place-items:center}
+.apho p{font-size:13px;line-height:1.45;color:var(--t2);margin:0 0 6px}.apho p:last-child{margin:0}.apho p b{color:var(--t1)}
+/* hazte titular */
+.aprs{font-family:inherit;font-size:12.500px;font-weight:700;color:var(--accent);padding:8px 4px}
+.apth{text-align:center;padding:14px 12px 4px;display:grid;justify-items:center}
+.apth .cr{width:58px;height:58px;border-radius:18px}.apth .cr svg{width:30px;height:30px}
+.apth h2{font-size:25px;font-weight:800;letter-spacing:-.4px;margin:14px 0 4px}.apth p{font-size:14px;line-height:1.45;color:var(--t2);margin:0;max-width:300px}
+.apw .mrw .ok{color:var(--emerald);display:grid}.apw .mrw .ok svg{width:18px;height:18px}
+.apcm .r{display:grid;grid-template-columns:1fr 78px 60px;align-items:center;padding:9px 0;border-top:1px solid var(--border2);font-size:13px;color:var(--t2)}
+.apcm .r.h{border-top:0;padding-top:0}.apcm .r.h b{font-size:10.500px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--t3);text-align:center}
+.apcm .r i{text-align:center;font-style:normal;font-weight:900}.apcm .r .y{color:var(--emerald)}.apcm .r .n{color:var(--t3)}
+.appl{font-family:inherit;display:flex;align-items:center;gap:12px;width:100%;padding:14px;border:1.500px solid var(--border);border-radius:14px;background:var(--card);text-align:left}
+.appl[aria-pressed="true"]{border-color:var(--emerald);background:color-mix(in srgb,var(--brand) 9%,var(--card))}
+.appl .rd{width:20px;height:20px;border-radius:50%;border:2px solid var(--t3);flex:none}
+.appl[aria-pressed="true"] .rd{border-color:var(--emerald);background:radial-gradient(circle,var(--emerald) 0 44%,transparent 50%)}
+.appl .tx{flex:1;min-width:0}.appl .tx b{display:flex;align-items:center;gap:8px;font-size:15.500px;font-weight:800}.appl .tx small{font-size:12px;color:var(--t3);display:block;margin-top:1px}
+.appl .tx em{font-style:normal;font-size:9.500px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;background:#f5b301;color:#241800;padding:2px 6px;border-radius:6px}
+.appl .pr{text-align:right;flex:none}.appl .pr b{display:block;font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}.appl .pr small{font-size:11px;color:var(--t3)}
+.aplg2{font-size:11px;line-height:1.5;color:var(--t3);text-align:center;margin:0}.aplg2 button{font-family:inherit;font-size:inherit;color:var(--accent);text-decoration:underline}
+.apfree{font-family:inherit;font-size:13px;font-weight:700;color:var(--t2);padding:8px;text-align:center}
+/* búsqueda global */
+.aprq{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px}
+.aprq button{font-family:inherit;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--t2);background:var(--surface);border:1px solid var(--border);padding:7px 12px;border-radius:16px}
+.aprq svg{width:14px;height:14px;color:var(--t3)}
+.apmore{font-size:11.500px;color:var(--t3);padding:10px 14px;border-top:1px solid var(--border2)}
+.apn .sec .sgr:first-child{border-top:0}
+.streak[data-go]{cursor:pointer}
+
+.aph .tx>b,.apr .tx>b{white-space:normal}
+.apc.dr>img.nd{background:none;box-shadow:none;border-radius:0;padding:0;width:34%;filter:drop-shadow(0 4px 10px rgba(0,0,0,.4))}
+.apc.th.dr>img.nd{width:52%;padding:0}
+.apout{display:block;width:100%;text-align:center}
+.apcal span{position:relative}.apcal span small{position:absolute;top:-9px;left:50%;transform:translateX(-50%);font-size:8.500px;font-weight:800;text-transform:uppercase;color:var(--t3);letter-spacing:.04em}
+.apcal{row-gap:12px}
 
 /* ══ Rediseño v2 ══════════════════════════════════════════════════════════════════════════════════════════════════
    Capa propia del rediseño de la versión 2 (docs/REDISENO_V2.md). Va al final de todos los estilos y solo actúa
@@ -1592,8 +1760,8 @@ button.tr{width:100%;font-family:inherit;text-align:left}
 @font-face{font-family:"V2 Cifras A";src:url(fonts/barlowc-700.woff2) format("woff2");font-weight:700;unicode-range:U+0030-0039,U+0025,U+002B,U+002D,U+002E,U+003A,U+2013,U+2212;size-adjust:112%;font-display:swap}
 @font-face{font-family:"V2 Cifras A";src:url(fonts/barlowc-800.woff2) format("woff2");font-weight:800 900;unicode-range:U+0030-0039,U+0025,U+002B,U+002D,U+002E,U+003A,U+2013,U+2212;size-adjust:112%;font-display:swap}
 @font-face{font-family:"V2 Cifras B";src:url(fonts/sofiac.woff2) format("woff2");font-weight:1 1000;unicode-range:U+0030-0039,U+0025,U+002B,U+002D,U+002E,U+003A,U+2013,U+2212;size-adjust:114%;font-display:swap}
-:root[data-cifras="barlow"] .phone :is(.sc,.hero .big,.hero .when,.mini .ms b,.series .n,.msc,.prob .nums,.ldr .v,.nfd .v,.tile b,.pv em,.star .sv b,.nfy .hd b,.strip b,.nfr .v,.my .rs b,.bbsr .tr b),.v2tp[data-c="barlow"] .n{font-family:"V2 Cifras A",var(--font)}
-:root[data-cifras="sofia"] .phone :is(.sc,.hero .big,.hero .when,.mini .ms b,.series .n,.msc,.prob .nums,.ldr .v,.nfd .v,.tile b,.pv em,.star .sv b,.nfy .hd b,.strip b,.nfr .v,.my .rs b,.bbsr .tr b),.v2tp[data-c="sofia"] .n{font-family:"V2 Cifras B",var(--font)}
+:root[data-cifras="barlow"] .phone :is(.sc,.hero .big,.hero .when,.mini .ms b,.series .n,.msc,.prob .nums,.ldr .v,.nfd .v,.tile b,.pv em,.star .sv b,.nfy .hd b,.strip b,.nfr .v,.my .rs b,.bbsr .tr b,.apsh>b,.appl .pr b,.apb .t b),.v2tp[data-c="barlow"] .n{font-family:"V2 Cifras A",var(--font)}
+:root[data-cifras="sofia"] .phone :is(.sc,.hero .big,.hero .when,.mini .ms b,.series .n,.msc,.prob .nums,.ldr .v,.nfd .v,.tile b,.pv em,.star .sv b,.nfy .hd b,.strip b,.nfr .v,.my .rs b,.bbsr .tr b,.apsh>b,.appl .pr b,.apb .t b),.v2tp[data-c="sofia"] .n{font-family:"V2 Cifras B",var(--font)}
 
 /* ── Paso 3 · Barra inferior y botones ──
    iPhone («Vidrio»): aproximación de Liquid Glass con desenfoque. La barra deja de ocupar un renglón y flota sobre el contenido
@@ -2197,9 +2365,9 @@ const TAB1 = {mio:['Favoritos', '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 1
 function bottomTabs() {
   const t1 = TAB1[S.sport] || TAB1.fb, svg = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
   const rest = {Siguiendo:'<path d="M12 20.500s-7.500-4.600-7.500-10.300A4.300 4.300 0 0 1 12 7.600a4.300 4.300 0 0 1 7.500 2.600c0 5.700-7.500 10.300-7.500 10.300z"/>',
-    Wallpapers:'<rect x="5" y="4" width="14" height="16" rx="2"/><path d="M5 8h14M9 12h6M9 15h4"/>', Perfil:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.600-7 8-7s8 3 8 7"/>'};
-  const sig = S.tab === 'sig', deep = S.nav.length > 0;
-  return `<div class="tabs"><button class="tab ${sig ? '' : 'on'}" data-tabsw="1" aria-label="${t1[0]}${sig ? '' : deep ? ': volver al inicio' : ': toca para cambiar de deporte'}">${svg(t1[1])}<span>${t1[0]}${sig || deep ? '' : '<i>▴</i>'}</span></button>${Object.keys(rest).map(k => k === 'Siguiendo' ? `<button class="tab ${sig ? 'on' : ''}" data-tab="sig">${svg(rest[k])}${k}</button>` : `<div class="tab">${svg(rest[k])}${k}</div>`).join('')}</div>`;
+    Noticias:AP.tabIcon, Perfil:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.600-7 8-7s8 3 8 7"/>'};
+  const sig = S.tab !== 'main', deep = S.nav.length > 0, TK = {Siguiendo:'sig', Noticias:'news', Perfil:'perfil'};          // sig: se ve otra pestaña que no es la del deporte
+  return `<div class="tabs"><button class="tab ${sig ? '' : 'on'}" data-tabsw="1" aria-label="${t1[0]}${sig ? '' : deep ? ': volver al inicio' : ': toca para cambiar de deporte'}">${svg(t1[1])}<span>${t1[0]}${sig || deep ? '' : '<i>▴</i>'}</span></button>${Object.keys(rest).map(k => `<button class="tab ${S.tab === TK[k] ? 'on' : ''}" data-tab="${TK[k]}">${svg(rest[k])}${k}</button>`).join('')}</div>`;
 }
 
 /* ── Calendario de la temporada ── */
@@ -2244,6 +2412,7 @@ function sheet() {
   if (k === 'nfp' || k === 'nfe') { const r = NF.sheet(k, a); title = r.title; body = r.body; }
   if (k === 'bbs') { const r = BB.sheet(a); title = r.title; body = r.body; }
   if (k === 'fbs') { const r = FB.sheet(a); title = r.title; body = r.body; }
+  if (k === 'aph') { const r = AP.sheet(a); title = r.title; body = r.body; }
   if (k === 'sports') { title = 'Cambiar de deporte'; body = `<div class="spsh">${sportRows()}</div><button class="mi-foot" data-menu="edit">Elegir qué deportes aparecen aquí</button>`; }
   if (k === 'pick') { const tb = table(), isD = S.pick === 'd'; title = 'Seguir pilotos y escuderías';
     const fb = (on, attr) => `<button class="fbtn ${on ? 'on' : ''}" ${attr}>${on ? 'Siguiendo' : 'Seguir'}</button>`;
@@ -2686,7 +2855,7 @@ function dayNav(of, word) {            // el DateNavigator de la app: celdas de 
   return {html, sel, days, today, goToday:Math.abs(sel.off) >= 3 ? `<button class="gotoday" data-fday="${today}" aria-label="Volver a hoy">↩ Hoy</button>` : ''};      // solo a 3 días o más de hoy
 }
 const dayHdr = sp => `<div class="hdr"><button class="hdr-b" data-menu="toggle" aria-expanded="${S.menu}" aria-haspopup="true"><span class="chip-ic">${sp[1]}</span><span class="hdr-t">${sp[2]}</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
-  <div class="hdr-r"><span class="streak">12 🔥</span><button class="rbtn" data-go="notif:${sp[0] === 'mio' ? 'all' : sp[0]}" aria-label="Notificaciones">${bellIc}</button><button class="rbtn" data-toast="${sp[0] === 'mio' ? 'Desde Favoritos la búsqueda cubre todos los deportes.' : 'Dentro de un deporte, la búsqueda cubre solo ese deporte.'}" aria-label="Buscar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></div></div>`;
+  <div class="hdr-r"><span class="streak">12 🔥</span><button class="rbtn" data-go="notif:${sp[0] === 'mio' ? 'all' : sp[0]}" aria-label="Notificaciones">${bellIc}</button><button class="rbtn" ${sp[0] === 'mio' ? 'data-go="apq"' : 'data-toast="Dentro de un deporte, la búsqueda cubre solo ese deporte."'} aria-label="Buscar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></div></div>`;
 function favHome() {
   const all = favItems(), cur = currentGP(), st = gpState(cur);
   const of = k => all.filter(x => dkey(x.t) === k), word = l => { const n = l.length, f1 = l.some(x => x.sp === 'f1'); return `${n} ${f1 ? (n === 1 ? 'evento' : 'eventos') : n === 1 ? 'partido' : 'partidos'}`; };
@@ -2873,14 +3042,15 @@ function render(keep) {
   const ph = $('#phone'), sc = keep && $('.scroll', ph) ? $('.scroll', ph).scrollTop : 0, gx = keep && $('#gps') ? $('#gps').scrollLeft : null, shs = keep && $('.sheet', ph) ? $('.sheet', ph).scrollTop : 0, c = cur();
   const hs = keep ? [...ph.querySelectorAll('.sgs,.schs,.prc')].map(el => el.scrollLeft) : [];
   const px = keep && $('.pills.sp', ph) ? $('.pills.sp', ph).scrollLeft : 0, qx = keep && $('#pq', ph) ? $('#pq', ph).scrollLeft : 0, mxs = keep && $('.mx', ph) ? $('.mx', ph).scrollLeft : 0;
-  ph.innerHTML = (c ? ({cal:calendar, gp, champ, drv:driver, team, notif, nflg:NF.game, nflt:NF.team, nflp:NF.player, nfll:NF.league, bbg:BB.game, bbt:BB.team, bbl:BB.league, bbq:BB.search, fbg:FB.game, fbl:FB.league})[c.k](c) : S.tab === 'sig' ? sigScreen() : home()) + (S.sheet ? sheet() : '') + (S.toast ? `<div class="toast" role="status">${esc(S.toast)}</div>` : '');
+  ph.innerHTML = (c ? ({cal:calendar, gp, champ, drv:driver, team, notif, nflg:NF.game, nflt:NF.team, nflp:NF.player, nfll:NF.league, bbg:BB.game, bbt:BB.team, bbl:BB.league, bbq:BB.search, fbg:FB.game, fbl:FB.league, apn:AP.note, aps:AP.streak, apt:AP.titular, apq:AP.search})[c.k](c) : S.tab === 'sig' ? sigScreen() : S.tab === 'news' && AP.ready() ? AP.news() : S.tab === 'perfil' ? AP.profile() : home()) + (S.sheet ? sheet() : '') + (S.toast ? `<div class="toast" role="status">${esc(S.toast)}</div>` : '');
   if ($('.view', ph) && !$('.tabs', ph)) $('.view', ph).insertAdjacentHTML('beforeend', bottomTabs());
+  ph.querySelectorAll('.streak').forEach(e => { e.dataset.go = 'aps'; e.setAttribute('role', 'button'); e.setAttribute('aria-label', 'Tu racha: ' + e.textContent.trim()); });          // la racha del encabezado abre su pantalla
   if (keep && $('.scroll', ph)) $('.scroll', ph).scrollTop = sc;
   if ($('.sheet', ph)) $('.sheet', ph).scrollTop = shs;
   if ($('#pq', ph)) $('#pq', ph).scrollLeft = qx;
   if ($('.mx', ph)) $('.mx', ph).scrollLeft = mxs;
   ph.querySelectorAll('.sgs,.schs,.prc').forEach((el, n) => { if (hs[n]) el.scrollLeft = hs[n]; });          // al votar, el carrusel de Predicciones se queda en su tarjeta
-  zoomInit(); evoInit(); flowInit(); NF.init(); BB.init(); FB.init();
+  zoomInit(); evoInit(); flowInit(); NF.init(); BB.init(); FB.init(); AP.init();
   document.querySelectorAll('#f1f button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f1f === (S.f1f || 'drv')));
   if ($('.pills.sp', ph)) { const el = $('.pills.sp', ph), b = $('[aria-pressed="true"]', el); el.scrollLeft = keep ? px : b ? b.offsetLeft - el.offsetLeft - 40 : 0; }
   const dn = $('#dnav'); if (dn) { const b = $('[aria-pressed="true"]', dn); if (b) dn.scrollLeft = b.offsetLeft - dn.offsetLeft - (dn.clientWidth - b.offsetWidth) / 2; }
@@ -2891,11 +3061,12 @@ function render(keep) {
 function toast(msg) { S.toast = msg; render(true); clearTimeout(toastTimer); toastTimer = setTimeout(() => { S.toast = ''; render(true); }, 3000); }
 document.addEventListener('click', e => {
   if (cur() && cur().k === 'nba' && e.target.closest('#phone') && !e.target.closest('.sheet,[data-sheet],.tabs')) return;      // dentro de la NBA, los toques son de su módulo (salvo las hojas del cascarón)
-  const b = e.target.closest('[data-nf],[data-bb],[data-fb],[data-nb],[data-estm],[data-est],[data-np],[data-lead],[data-tab],[data-ssp],[data-sfol],[data-smute],[data-tabsw],[data-fday],[data-f1f],[data-hl],[data-hlp],[data-flow],[data-zoom],[data-vote],[data-fd],[data-ft],[data-pick],[data-sbell],[data-gbell],[data-allgp],[data-sheet],[data-toast],[data-set],[data-go],[data-gp],[data-back],[data-moment],[data-tz],[data-sport],[data-menu],[data-champ]'); if (!b || !D) return;
+  const b = e.target.closest('[data-nf],[data-bb],[data-fb],[data-ap],[data-nb],[data-estm],[data-est],[data-np],[data-lead],[data-tab],[data-ssp],[data-sfol],[data-smute],[data-tabsw],[data-fday],[data-f1f],[data-hl],[data-hlp],[data-flow],[data-zoom],[data-vote],[data-fd],[data-ft],[data-pick],[data-sbell],[data-gbell],[data-allgp],[data-sheet],[data-toast],[data-set],[data-go],[data-gp],[data-back],[data-moment],[data-tz],[data-sport],[data-menu],[data-champ]'); if (!b || !D) return;
   const d = b.dataset;
   if (d.nf) return NF.click(d.nf);
   if (d.bb) return BB.click(d.bb);
   if (d.fb) return FB.click(d.fb);
+  if (d.ap) return AP.click(d.ap);
   if (d.zoom) { if (+d.zoom) zoomBy(+d.zoom, .5, .5); else { S.zv = {k:1, x:0, y:0}; zoomApply(); } return; }
   if (d.vote) { const [i, k, o] = d.vote.split(':'), key = i + ':' + k; if (S.votes[key] == null) S.votes[key] = /^\d+$/.test(o) ? +o : o; return render(true); }
   if (d.fd || d.ft) { const set = d.fd ? S.fd : S.ft, id = +(d.fd || d.ft), on = !set.has(id), n = d.fd ? DR[id].n : TM[id].n; set[on ? 'add' : 'delete'](id);
@@ -2920,7 +3091,7 @@ document.addEventListener('click', e => {
   if (d.ssp) { S.ssp = d.ssp; S.snap = null; return render(); }
   if (d.sfol) { const it = catalog().find(x => x.key === d.sfol); setFol(it, !isFol(it)); return render(true); }      // sin aviso: el botón ya muestra el cambio
   if (d.smute) { const it = catalog().find(x => x.key === d.smute), on = S.mute.has(d.smute); S.mute[on ? 'delete' : 'add'](d.smute); return toast(on ? `Avisos de ${it.n} activados.` : `Avisos de ${it.n} apagados. Sigue apareciendo en Favoritos.`); }
-  if (d.tabsw) { if (S.tab === 'sig') { S.tab = 'main'; S.nav = []; return render(); }
+  if (d.tabsw) { if (S.tab !== 'main') { S.tab = 'main'; S.nav = []; return render(); }
     if (S.nav.length) { S.nav = []; S.sheet = null; S.menu = false; return render(); }          // dentro de un partido o un perfil, la primera pestaña regresa al inicio del deporte
     S.menu = false; S.sheet = 'sports'; return render(true); }
   if (d.sport) { S.menu = false; S.sheet = null; if (['f1', 'mio', 'bk', 'nfl', 'bb', 'fb'].includes(d.sport)) { S.tab = 'main'; S.sport = d.sport; S.nav = []; S.fday = ''; S.nwk = null; return render(); } return toast('Fútbol es la pantalla que ya tiene la app.'); }
@@ -2942,6 +3113,7 @@ document.addEventListener('click', e => {
     else if (k === 'nflt' || k === 'nflp' || k === 'nfll') { if (!NF.can(k, +i)) return; S.sheet = null; S.nav.push({k, id:+i, tab:k === 'nfll' ? 'tabla' : 'resumen'}); }
     else if (/^bb[gtlq]$/.test(k)) { if (!BB.can(k, i)) return; S.sheet = null; S.nav.push(BB.nav(k, i, ses)); }
     else if (/^fb[gl]$/.test(k)) { if (!FB.can(k, i)) return; S.sheet = null; S.nav.push(FB.nav(k, i)); }
+    else if (/^ap[nstq]$/.test(k)) { if (!AP.can(k, i)) return; S.sheet = null; S.menu = false; S.nav.push(AP.nav(k, i)); }
     else S.nav.push({k});
     return render(); }
 });
@@ -2949,7 +3121,7 @@ document.addEventListener('input', e => { if (e.target.id !== 'sgq') return; if 
 setInterval(() => document.querySelectorAll('[data-cd]').forEach(el => { el.textContent = cdText(+el.dataset.cd - nowMs()); }), 1000);
 $('#phone').innerHTML = '<div class="empty"><b>Cargando la temporada…</b></div>';
 const opt = (f, def) => fetch(f).then(r => r.json()).catch(() => def);
-Promise.all([fetch('data.json').then(r => r.json()), opt('tracks.json', {}), opt('flow.json', {}), opt('fav.json', FAV), opt('nba.json', NBA), opt('nfl.json', null), opt('bb.json', null), opt('fb.json', null)]).then(([d, tr, fl, fv, nb, nf, bb, fb]) => { if (nf) NF.load(nf); if (bb) BB.load(bb); if (fb) FB.load(fb); D = d; TR = tr; FL = fl; FAV = fv; NBA = nb; G = d.G; DR = d.D; TM = d.T; S.gp = startGP();
+Promise.all([fetch('data.json').then(r => r.json()), opt('tracks.json', {}), opt('flow.json', {}), opt('fav.json', FAV), opt('nba.json', NBA), opt('nfl.json', null), opt('bb.json', null), opt('fb.json', null), opt('ap.json', null)]).then(([d, tr, fl, fv, nb, nf, bb, fb, ap]) => { if (nf) NF.load(nf); if (bb) BB.load(bb); if (fb) FB.load(fb); if (ap) AP.load(ap); D = d; TR = tr; FL = fl; FAV = fv; NBA = nb; G = d.G; DR = d.D; TM = d.T; S.gp = startGP();
   const mx = G.findIndex(g => g.k === 21); if (mx >= 0) S.gf[mx] = new Set(['q', 'race']);          // ejemplo: solo se siguió el Gran Premio de México
   render(); })
   .catch(e => { console.error(e); $('#phone').innerHTML = '<div class="empty"><b>No se pudieron cargar los datos</b>Vuelve a abrir la página.</div>'; });
@@ -4687,7 +4859,252 @@ const FB = (function () {
   const menu = () => { if (!F) return ''; const l = on(todayK()); return l.some(live) ? '● En vivo' : l.length ? pl(l.length, 'partido hoy', 'partidos hoy') : 'Sin partidos hoy'; };
   return {load, ready:() => !!F, home, game, league, sheet, click, init, menu, fav, favCard, favRow:menu,
     nav:(k, i) => k === 'fbg' ? {k, id:+i, tab:'resumen', tl:'dest'} : {k, lg:String(i), tab:'tabla'},
-    can:(k, i) => !!F && (k === 'fbg' ? !!BY[+i] && open(BY[+i]) : !!F.L[i])};
+    can:(k, i) => !!F && (k === 'fbg' ? !!BY[+i] && open(BY[+i]) : !!F.L[i]),
+    /* Para Noticias: la tarjeta común de un partido y los resúmenes automáticos (el partido en una línea) de lo más llamativo de las últimas horas. */
+    mini:id => F && BY[+id] && open(BY[+id]) ? card(BY[+id], '') : '',
+    briefs:(n = 6) => { if (!F) return []; const now = nowMs() / 1000;
+      const pts = g => { const [a, b] = score(g), E = evs(g); return (teamFol(g) ? 6 : 0) + (S.fo.has('lg' + g.lg) ? 2 : 0) + (g.pen ? 3 : 0) + (Math.abs(a - b) >= 3 ? 2 : 0) + (a + b >= 5 ? 2 : 0) + (E.some(e => e[3] === 'r' || e[3] === 'yr') ? 1 : 0) + ([140, 39, 262, 135, 13].includes(g.lg) ? 2 : 0); };
+      return ALL.filter(g => fin(g) && D(g) && now - g.ts < 44 * 3600).map(g => ({g, p:pts(g)})).sort((x, y) => y.p - x.p || y.g.ts - x.g.ts).slice(0, n)
+        .map(({g}) => { const [a, b] = score(g), w = won(g); return {id:g.id, lg:LGA(g.lg).n, h:{n:sn(g.h), l:lg(g.h), s:a, w:w === 0}, a:{n:sn(g.a), l:lg(g.a), s:b, w:w === 1}, pen:penN(g) ? `${g.pen[0]}-${g.pen[1]} pen` : g.pen ? 'penales' : '', tx:story(g)}; }); }};
+})();
+/* Pantallas comunes de la app, rediseñadas para la versión 2 (docs/REDISENO_V2.md, paso 5): Noticias (lista y nota),
+   Perfil, Racha, Hazte Titular y la búsqueda global. Van dentro del cascarón común: usan sus piezas (encabezado, filas,
+   interruptores, hojas, barra inferior) y lo que ya existe (seguir, notificaciones, catálogo de lo que se puede seguir).
+   Qué hace hoy cada pantalla en la app: docs/APP_COMUN_INVENTARIO.md.
+   El estado de la cuenta (invitado, con cuenta, Titular) se elige en la barra «Rediseño v2» de la página. */
+const AP = (function () {
+  let D = null;
+  const A = () => S.ap || (S.ap = {f:'all', q:null, sv:new Set(['e10']), rx:{}, per:'7', h24:true, lang:'es', rem:true, plan:'y', gq:'', gsp:'all', rec:['Real Madrid', 'Lakers', 'Liga MX']});
+  const acct = () => (window.V2 && V2.state.cuenta) || 'cta', pro = () => acct() === 'pro', guest = () => acct() === 'inv';
+  const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  const ic = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+  const IC = {news:'<path d="M5 4h11a2 2 0 0 1 2 2v13a1 1 0 0 0 2 0V9"/><path d="M5 4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14"/><path d="M7 8h7M7 12h7M7 16h4"/>',
+    mark:'<path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/>', lupa:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.500-3.500"/>', clock:'<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>',
+    crown:'<path d="M4 18h16M5 15 3.500 7l5 3.500L12 5l3.500 5.500 5-3.500L19 15z"/>', user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.600-7 8-7s8 3 8 7"/>', check:'<path d="m5 12 5 5 9-10"/>', play:'<path d="M8 5.500v13l11-6.500z" fill="currentColor"/>'};
+  const load = d => { D = d; };
+  const ready = () => !!D;
+  const byId = id => D.N.find(n => n.id === id);
+  const feed = () => D.N.filter(n => Date.parse(n.t) <= nowMs());          // nada del futuro: la lista cambia con el momento del prototipo
+  const lp = t => { const d = new Date(Date.parse(t) - 6 * 3600e3); return {y:d.getUTCFullYear(), m:d.getUTCMonth(), d:d.getUTCDate(), h:d.getUTCHours(), mi:d.getUTCMinutes(), k:Math.floor((Date.parse(t) - 6 * 3600e3) / 864e5)}; };
+  const hora = p => A().h24 ? `${String(p.h).padStart(2, '0')}:${String(p.mi).padStart(2, '0')}` : `${p.h % 12 || 12}:${String(p.mi).padStart(2, '0')} ${p.h < 12 ? 'a. m.' : 'p. m.'}`;
+  /* Hace cuánto: minutos y horas el mismo día, «ayer», días hasta una semana y después la fecha (nunca «hace 24 semanas»). */
+  const ago = t => { const ms = nowMs() - Date.parse(t), min = Math.floor(ms / 6e4), p = lp(t), n = lp(new Date(nowMs()).toISOString()), dd = n.k - p.k;
+    return min < 1 ? 'ahora' : min < 60 ? `hace ${min} min` : dd === 0 ? `hace ${Math.floor(min / 60)} h` : dd === 1 ? 'ayer' : dd < 7 ? `hace ${dd} días` : `${p.d} ${MESES[p.m]}${p.y !== n.y ? ' ' + p.y : ''}`; };
+  const fresh = n => nowMs() - Date.parse(n.t) < 90 * 6e4;
+  const mins = n => Math.max(1, Math.round((n.su + ' ' + n.body.filter(b => b[0] !== 'img' && b[0] !== 'vid').map(b => b[1]).join(' ')).split(/\s+/).length / 200));
+  const mine = n => (n.tm || []).some(k => S.fo.has(k)) || (n.lgk && S.fo.has(n.lgk));
+  const SPL = {fb:['⚽', 'Fútbol'], nfl:['🏈', 'NFL'], f1:['🏎️', 'Motor'], bk:['🏀', 'Básquetbol'], bb:['⚾', 'Béisbol']};
+
+  /* Portada: la foto de la nota o, si llega sin foto, una dibujada con los colores y escudos de los equipos. */
+  const badge = t => t.i ? `<img src="${t.i}" alt="" class="${t.nd ? 'nd' : ''}">` : `<span class="bbi" style="--tc:${t.c}">${esc(t.a)}</span>`;
+  const cover = (n, cls = '') => n.img ? `<span class="apc ${cls}"><img src="img/${n.img}" alt="" loading="lazy"></span>`
+    : `<span class="apc dr ${cls} ${n.cv.length < 2 ? 'one' : ''}" style="--c1:${n.cv[0].c};--c2:${(n.cv[1] || n.cv[0]).c}" aria-hidden="true"><i></i>${n.cv.slice(0, 2).map(badge).join('')}</span>`;
+  const kick = n => `<span class="apk">${esc(n.lg)}${n.tipo ? `<i>${n.tipo}</i>` : ''}${fresh(n) ? '<em>Nuevo</em>' : ''}</span>`;
+  const meta = n => `<span class="apm">${ago(n.t)} · ${mins(n)} min de lectura</span>`;
+  const row = n => `<button class="apr" data-go="apn:${n.id}"><span class="tx">${kick(n)}<b>${esc(n.ti)}</b>${meta(n)}</span>${cover(n, 'th')}</button>`;
+  const hero = n => `<button class="aph" data-go="apn:${n.id}">${cover(n)}<span class="tx">${kick(n)}<b>${esc(n.ti)}</b><span class="su">${esc(n.su)}</span>${meta(n)}</span></button>`;
+  const ad = () => pro() ? '' : `<div class="apad" role="note"><span>Publicidad</span>Con Titular, sin anuncios</div>`;
+  const briefs = () => { const b = FB.ready() ? FB.briefs(6) : []; if (b.length < 2) return '';
+    return `<div class="aps"><b>Resultados en una línea</b><span>Automático</span></div><div class="apbs">${b.map(x => `<button class="apb" data-go="fbg:${x.id}"><span class="lg">${esc(x.lg)} · Final${x.pen ? ' · ' + x.pen : ''}</span>
+      <span class="t ${x.h.w ? 'w' : ''}">${x.h.l}<span>${esc(x.h.n)}</span><b>${x.h.s}</b></span><span class="t ${x.a.w ? 'w' : ''}">${x.a.l}<span>${esc(x.a.n)}</span><b>${x.a.s}</b></span><span class="st">${x.tx}</span></button>`).join('')}</div>`; };
+
+  /* ── Noticias: la pestaña ── */
+  function listBody() {
+    const a = A(), all = feed(), q = a.q != null ? norm(a.q.trim()) : '';
+    if (a.q != null && q) { const r = all.filter(n => norm(n.ti + ' ' + n.lg + ' ' + n.su + ' ' + (n.tags || []).join(' ')).includes(q));
+      return r.length ? `<div class="aps"><b>${r.length} ${r.length === 1 ? 'nota' : 'notas'}</b></div><div class="sec apl">${r.map(row).join('')}</div>` : `<div class="empty fe"><div class="big">🔍</div><b>Sin resultados</b>No hay notas con «${esc(a.q.trim())}».</div>`; }
+    if (a.f === 'saved') { const r = all.filter(n => a.sv.has(n.id));
+      return r.length ? `<div class="aps"><b>Guardadas</b><span>${r.length} ${r.length === 1 ? 'nota' : 'notas'}</span></div><div class="sec apl">${r.map(row).join('')}</div>` : `<div class="empty fe"><div class="big">🔖</div><b>Nada guardado todavía</b>Toca el marcador en una nota para leerla después.</div>`; }
+    const list = a.f === 'all' ? all : a.f === 'me' ? all.filter(mine) : all.filter(n => n.sp === a.f);
+    if (!list.length) return a.f === 'me' ? `<div class="empty fe"><div class="big">📰</div><b>Aún no hay notas de lo que sigues</b>Sigue a tus equipos y ligas para armar esta lista.<br><button class="cta ghost" data-ap="f:all" style="margin-top:14px">Ver todas las noticias</button></div>`
+      : `<div class="empty fe"><div class="big">📰</div><b>Sin noticias por ahora</b>Desliza hacia abajo para actualizar.</div>`;
+    const [h, ...rest] = list;
+    return `${hero(h)}${ad()}${a.f === 'all' || a.f === 'fb' ? briefs() : ''}${rest.length ? `<div class="aps"><b>${a.f === 'me' ? 'De lo que sigues' : 'Lo último'}</b></div><div class="sec apl">${rest.map(row).join('')}</div>` : ''}
+      <div class="apend">Estás al día${rest.length ? '' : ' con esta sección'}</div>`;
+  }
+  function news() {
+    const a = A(), all = feed(), sps = Object.keys(SPL).filter(k => all.some(n => n.sp === k)), nMe = all.filter(mine).length;
+    const chip = (k, l, c) => `<button class="sch" data-ap="f:${k}" aria-pressed="${a.f === k}">${l}${c ? `<span>${c}</span>` : ''}</button>`;
+    return `<div class="view"><div class="hdr"><div class="hdr-b"><span class="chip-ic apic">${ic(IC.news)}</span><span class="hdr-t">Noticias</span></div>
+        <div class="hdr-r"><button class="rbtn ${a.f === 'saved' ? 'on' : ''}" data-ap="f:${a.f === 'saved' ? 'all' : 'saved'}" aria-pressed="${a.f === 'saved'}" aria-label="Notas guardadas">${ic(IC.mark)}</button><button class="rbtn" data-ap="q" aria-label="Buscar noticias">${ic(IC.lupa)}</button></div></div>
+      ${a.q != null ? `<div class="sqw apq"><label class="sq">${ic(IC.lupa)}<input id="apq" type="search" placeholder="Buscar noticias" value="${esc(a.q)}" autocomplete="off"></label><button class="apx" data-ap="qx">Cancelar</button></div>`
+        : `<div class="schs apf">${chip('all', 'Todo')}${chip('me', 'Para ti', nMe)}${sps.map(k => chip(k, `${SPL[k][0]} ${SPL[k][1]}`)).join('')}</div>`}
+      <div class="scroll"><div class="list apn" id="apb">${listBody()}</div></div>${bottomTabs()}</div>`;
+  }
+
+  /* ── La nota ── */
+  const REACT = ['🔥', '❤️', '😮', '👏', '😂', '😤'];
+  function note(c) {
+    const n = byId(c.id), a = A(), p = lp(n.t), saved = a.sv.has(n.id), mine2 = a.rx[n.id];
+    const blk = b => b[0] === 'h' ? `<h3>${esc(b[1])}</h3>` : b[0] === 'q' ? `<blockquote>${esc(b[1])}</blockquote>` : b[0] === 'img' ? `<figure><img src="img/${b[1]}" alt="" loading="lazy" style="aspect-ratio:${b[3] || 1.6}">${b[2] ? `<figcaption>${esc(b[2])}</figcaption>` : ''}</figure>`
+      : b[0] === 'vid' ? `<button class="apv" data-toast="El video se abre en ${esc(b[1])}.">${ic(IC.play)}<span><b>Ver el video</b><small>Se abre en ${esc(b[1])}</small></span><span class="chv">›</span></button>` : `<p>${esc(b[1])}</p>`;
+    const cat = catalog(), team = t => { const it = cat.find(x => x.key === t.k), on = S.fo.has(t.k);
+      return `<div class="apt"><span class="lg">${badge(t)}</span><b>${esc(t.n)}</b><button class="sgf ${on ? 'on' : ''}" ${it ? `data-sfol="${t.k}"` : `data-ap="fo:${t.k}"`} aria-pressed="${on}">${on ? '✓ Siguiendo' : '＋ Seguir'}</button></div>`; };
+    const rel = n.rel ? (n.rel.startsWith('fbg:') ? FB.mini(n.rel.slice(4)) : `<button class="mrw apgo" data-go="${n.rel}"><span class="e">🏈</span><b>Ver el partido</b><span class="n"></span><span class="chv">›</span></button>`) : '';
+    const more = feed().filter(x => x.id !== n.id).map(x => ({x, s:(x.lg === n.lg ? 3 : 0) + (x.sp === n.sp ? 1 : 0) + (x.tm || []).filter(k => (n.tm || []).includes(k)).length * 4})).sort((u, v) => v.s - u.s || Date.parse(v.x.t) - Date.parse(u.x.t)).slice(0, 3).map(o => o.x);
+    return `<div class="view"><div class="top apnt">${backBtn}<div class="ttl">${esc(n.lg)}</div><button class="ib sm ${saved ? 'on' : ''}" data-ap="sv:${n.id}" aria-pressed="${saved}" aria-label="${saved ? 'Quitar de guardadas' : 'Guardar para después'}">${ic(saved ? IC.mark.replace('<path', '<path fill="currentColor"') : IC.mark)}</button><button class="ib sm" data-toast="Se comparte el título con el enlace a la nota." aria-label="Compartir">${shareIc}</button></div>
+      <div class="scroll"><article class="apa">${cover(n, 'big')}
+        <div class="in">${kick(n)}<h1>${esc(n.ti)}</h1><p class="su">${esc(n.su)}</p>
+          <div class="apby"><span class="av">A</span><span><b>Redacción Analistas</b><small>${p.d} ${MESES[p.m]} ${p.y} · ${hora(p)} · ${mins(n)} min de lectura</small></span></div>
+          ${rel ? `<div class="aprel"><span class="l">El partido</span>${rel}</div>` : ''}
+          <div class="apbody">${n.body.map(blk).join('')}</div>
+          ${n.tags && n.tags.length ? `<div class="aptg">${n.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
+          ${n.cv && n.cv.length ? `<div class="apsec"><h4>De quién se habla</h4>${n.cv.map(team).join('')}</div>` : ''}
+          <div class="apsec aprx"><h4>¿Qué te pareció?</h4><div class="rxs">${REACT.map(e => `<button data-ap="rx:${n.id}:${e}" aria-pressed="${mine2 === e}" aria-label="Reaccionar con ${e}">${e}</button>`).join('')}</div><small>${mine2 ? `Reaccionaste con ${mine2}. Toca otra para cambiarla.` : 'Elige una reacción.'}</small></div>
+          ${n.real ? `<button class="mrw apgo" data-toast="Abre la nota en somosanalistas.com."><span class="e">🌐</span><b>Ver en somosanalistas.com</b><span class="n"></span><span class="chv">›</span></button>` : ''}
+        </div>
+        ${more.length ? `<div class="aps"><b>Sigue leyendo</b></div><div class="sec apl">${more.map(row).join('')}</div>` : ''}
+      </article></div></div>`;
+  }
+
+  /* ── Perfil ── */
+  const RACHA = {n:12, best:31, rec:3};          // datos de ejemplo de la racha
+  const HITOS = [[3, '🌱', 'Primer brote', 'Debutante'], [7, '🔥', 'En llamas', 'Semana completa'], [15, '⚡', 'Electrizante', 'Quincena imparable'], [30, '🏆', 'Campeón del mes', 'Mes entero'], [50, '💎', 'Diamante en bruto', 'Casi leyenda'],
+    [100, '💯', 'Crack centenario', '100 días seguidos'], [200, '⭐', 'Ídolo absoluto', 'Nivel élite'], [300, '🦁', 'Leyenda viviente', 'Inalcanzable'], [365, '🐐', 'GOAT de Analistas', 'El más grande']];
+  const LANGS = [['es', '🇲🇽', 'Español'], ['en', '🇺🇸', 'English'], ['pt', '🇧🇷', 'Português'], ['fr', '🇫🇷', 'Français'], ['de', '🇩🇪', 'Deutsch'], ['it', '🇮🇹', 'Italiano'], ['tr', '🇹🇷', 'Türkçe']];
+  const semana = () => { const n = lp(new Date(nowMs()).toISOString()), dow = (new Date(nowMs() - 6 * 3600e3).getUTCDay() + 6) % 7;
+    return ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((l, i) => `<span class="${i < dow ? 'ok' : i === dow ? 'ok hoy' : ''}"><i>${i <= dow ? '✓' : ''}</i>${l}</span>`).join(''); };
+  const rowL = (e, l, sub, attr, right = '<span class="chv">›</span>') => `<button class="mrw nrow" ${attr}><span class="e">${e}</span><span class="tx"><b>${l}</b>${sub ? `<small>${sub}</small>` : ''}</span>${right}</button>`;
+  const segm = (k, opts, cur) => `<span class="ldc">${opts.map(([v, l]) => `<button data-ap="${k}:${v}" aria-pressed="${cur === v}">${l}</button>`).join('')}</span>`;
+  function profile() {
+    const a = A(), g = guest(), P = pro(), nFol = catalog().filter(isFol).length, tema = window.V2 ? V2.state.tema || 'sys' : 'sys', L = LANGS.find(x => x[0] === a.lang);
+    const st = a.per === '7' ? [18, 9] : [64, 31];
+    const user = g ? `<div class="appu inv"><span class="av">${ic(IC.user)}</span><div class="tx"><b>Visitante</b><small>Lo que sigues vive solo en este teléfono</small></div></div>
+        <div class="apg"><b>Guarda tu progreso</b><p>Crea tu cuenta gratis para no perder tus equipos, tu racha ni tus avisos al cambiar de teléfono.</p>
+          <button class="apsi ap" data-toast="Inicia sesión con Apple (solo en iPhone).">Continuar con Apple</button><button class="apsi" data-toast="Inicia sesión con Google."><i>G</i>Continuar con Google</button><button class="apsi tx" data-toast="Abre el registro con correo.">Usar mi correo</button></div>`
+      : `<div class="appu"><span class="av" style="--tc:#1d4ed8">DR</span><div class="tx"><b>Diego Ramírez</b><small>@diegor · desde mayo de 2025</small></div><button class="fbtn" data-toast="Abre la edición del nombre, el usuario y la foto.">Editar</button></div>
+        <button class="aplv ${P ? 'pro' : ''}" data-go="apt"><span class="e">${P ? '👑' : '🛡️'}</span><span class="tx"><b>${P ? 'Titular' : 'Aficionado'}</b><small>${P ? 'Sin anuncios · tu ícono · se renueva el 14 ene 2027' : 'Plan gratis, con anuncios'}</small></span>${P ? '<span class="chv">›</span>' : '<span class="apup">Hazte Titular</span>'}</button>`;
+    return `<div class="view"><div class="hdr"><div class="hdr-b"><span class="chip-ic apic">${ic(IC.user)}</span><span class="hdr-t">Perfil</span></div><div class="hdr-r"><button class="rbtn" data-go="notif:all" aria-label="Notificaciones">${bellIc}</button></div></div>
+      <div class="scroll"><div class="pane p2 app">${user}
+        <button class="aprc" data-go="aps"><span class="fl">🔥</span><span class="tx"><b>${RACHA.n} días de racha</b><small>Entra mañana para llegar a ${RACHA.n + 1}</small></span><span class="wk">${semana()}</span></button>
+        <div class="apst"><div class="h"><b>Tu actividad</b>${segm('per', [['7', '7 días'], ['30', '30 días']], a.per)}</div><div class="tiles c3"><div class="tile"><b>${st[0]}</b><span>partidos vistos</span></div><div class="tile"><b>${st[1]}</b><span>notas leídas</span></div><button class="tile" data-tab="sig"><b>${nFol}</b><span>siguiendo ›</span></button></div></div>
+        ${P || g ? '' : `<button class="appr" data-go="apt"><span class="cr">${ic(IC.crown)}</span><span class="tx"><b>Sal de las gradas</b><small>Sin anuncios y con tu propio ícono de la app</small></span><span class="apup">Ver planes</span></button>`}
+        <div class="slabel">Preferencias</div><div class="sec">
+          ${rowL('🔔', 'Notificaciones', 'Por deporte, equipo y partido', 'data-go="notif:all"')}
+          ${rowL('🏟️', 'Modo Estadio', 'Retrasa tus avisos si ves el partido con retraso', 'data-go="notif:all"')}
+          ${rowL('🧩', 'Deportes que ves', 'Fútbol, básquetbol, NFL, béisbol y motor', 'data-menu="edit"')}
+          <div class="mrw nrow st"><span class="e">🌗</span><span class="tx"><b>Apariencia</b></span>${segm('tema', [['sys', 'Sistema'], ['light', 'Claro'], ['dark', 'Oscuro']], tema)}</div>
+          <div class="mrw nrow st"><span class="e">🕒</span><span class="tx"><b>Formato de hora</b></span>${segm('h24', [['1', '24 h'], ['0', '12 h']], a.h24 ? '1' : '0')}</div>
+          ${rowL('🌐', 'Idioma', '', 'data-sheet="aph:lang"', `<span class="apval">${L[1]} ${L[2]}</span><span class="chv">›</span>`)}
+          ${rowL('🎨', 'Ícono de la app', P ? '13 diseños' : 'Para titulares', P ? 'data-toast="Abre la elección del ícono (siguiente paso del rediseño)."' : 'data-go="apt"', P ? '<span class="chv">›</span>' : '<span class="lock">🔒</span>')}</div>
+        <div class="slabel">Analistas</div><div class="sec">
+          ${rowL('🎁', 'Invitar amigos', 'Comparte la app', 'data-toast="Abre el menú de compartir con el enlace de la app."')}
+          ${rowL('⭐', 'Califica la app', '', 'data-toast="Abre la ficha de la app en la tienda."')}
+          ${rowL('✉️', 'Contáctanos', '', 'data-toast="Abre un correo con la versión de la app y tu teléfono."')}
+          ${rowL('ℹ️', 'Sobre Analistas', '', 'data-sheet="aph:about"')}</div>
+        <div class="slabel">Legal y datos</div><div class="sec">
+          ${rowL('🔒', 'Política de privacidad', '', 'data-toast="Abre la política de privacidad."')}
+          ${rowL('📄', 'Términos y condiciones', '', 'data-toast="Abre los términos y condiciones."')}
+          ${rowL('🧹', 'Liberar espacio', 'Borra imágenes y datos guardados en el teléfono', 'data-toast="Se liberaron 38 MB. Lo que sigues no se toca."', '')}</div>
+        ${g ? '' : `<button class="apout" data-sheet="aph:out">Cerrar sesión</button><button class="apdel" data-sheet="aph:del">Eliminar mi cuenta</button>`}
+        <div class="apft">Analistas · Versión 2.0<br>Hecho con ❤️ desde Ciudad de México</div></div></div>${bottomTabs()}</div>`;
+  }
+
+  /* ── Racha ── */
+  function streak() {
+    const a = A(), n = RACHA.n, cur = [...HITOS].reverse().find(h => h[0] <= n), nx = HITOS.find(h => h[0] > n), prev = cur ? cur[0] : 0, pct = nx ? Math.round(100 * (n - prev) / (nx[0] - prev)) : 100;
+    const DAY = 864e5, t0 = nowMs() - 6 * 3600e3, dow = (new Date(t0).getUTCDay() + 6) % 7, start = t0 - (dow + 28) * DAY;          // lunes de hace cuatro semanas
+    const cal = [...Array(35)].map((_, i) => { const d = new Date(start + i * DAY), back = dow + 28 - i;          // back: hace cuántos días
+      return `<span class="${back >= 0 && back < n ? 'on' : ''} ${back === 0 ? 'hoy' : ''} ${back < 0 ? 'fu' : ''}">${d.getUTCDate() === 1 ? `<small>${MESES[d.getUTCMonth()]}</small>` : ''}${d.getUTCDate()}</span>`; }).join('');
+    return `<div class="view"><div class="top">${backBtn}<div class="ttl">Tu racha</div><button class="ib sm" data-toast="Se comparte una imagen con tu racha." aria-label="Compartir">${shareIc}</button></div>
+      <div class="scroll"><div class="pane p2 apk2">
+        <div class="apsh"><span class="fl">🔥</span><b>${n}</b><span>días de racha</span>${cur ? `<em>${cur[1]} ${cur[2]} · ${cur[3]}</em>` : ''}</div>
+        <div class="tiles c3"><div class="tile"><b>${RACHA.best}</b><span>tu mejor racha</span></div><div class="tile"><b>${RACHA.rec}<small style="display:inline;font-size:12px"> de 3</small></b><span>recuperaciones</span></div><div class="tile"><b>${nx ? nx[0] - n : 0}</b><span>días al siguiente logro</span></div></div>
+        ${nx ? `<div class="blk"><h3>Siguiente logro</h3><div class="apnx"><span class="e">${nx[1]}</span><span class="tx"><b>${nx[2]}</b><small>${nx[3]} · ${nx[0]} días</small></span><b class="pc2">${pct}%</b></div><div class="apbar"><i style="width:${pct}%"></i></div><div class="apbl"><span>${prev} días</span><span>${nx[0]} días</span></div></div>` : ''}
+        <div class="blk"><h3>Últimas cinco semanas</h3><div class="apcal h">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(l => `<span>${l}</span>`).join('')}</div><div class="apcal">${cal}</div>
+          <div class="lg"><span><i class="aplg on"></i>Entraste</span><span><i class="aplg hoy"></i>Hoy</span></div></div>
+        <div class="blk"><h3>Tus logros</h3><div class="aphs">${HITOS.map(h => `<div class="${h[0] <= n ? 'ok' : ''}"><span class="e">${h[1]}</span><b>${h[2]}</b><small>${h[0]} días</small>${h[0] <= n ? '<i>✓</i>' : ''}</div>`).join('')}</div></div>
+        <div class="pc"><div class="swr"><span class="nic">🔔</span><span class="tx"><b>Avísame si voy a perderla</b><small>Un aviso por la noche si ese día no has entrado.</small></span>${sw(a.rem, 'data-ap="tg:rem"', 'Avísame si voy a perder la racha')}</div></div>
+        <div class="blk apho"><h3>Cómo funciona</h3><p><b>Suma un día</b> cada día que abres la app.</p><p><b>Tres recuperaciones al mes:</b> si faltas un día, se usa una sola y tu racha sigue.</p><p><b>Sin recuperaciones</b>, la racha vuelve a 1.</p></div>
+      </div></div></div>`;
+  }
+
+  /* ── Hazte Titular ── */
+  function titular() {
+    const a = A(), P = pro(), y = a.plan === 'y';
+    const ben = [['🚫', 'Sin anuncios', 'Ni en las listas ni dentro de los partidos y las notas.'], ['🎨', 'Tu ícono de la app', '13 diseños para tu pantalla de inicio.'], ['💚', 'Apoyas a Analistas', 'Nos ayudas a sumar deportes y funciones.']];
+    const plan = (k, name, price, per, sub, tag) => `<button class="appl" data-ap="plan:${k}" aria-pressed="${a.plan === k}"><span class="rd"></span><span class="tx"><b>${name}${tag ? `<em>${tag}</em>` : ''}</b><small>${sub}</small></span><span class="pr"><b>${price}</b><small>${per}</small></span></button>`;
+    return `<div class="view"><div class="top">${backBtn}<div class="ttl">Hazte Titular</div><button class="aprs" data-toast="Busca tu compra en la tienda y la restaura.">Restaurar</button></div>
+      <div class="scroll"><div class="pane p2 apw">
+        <div class="apth"><span class="cr">${ic(IC.crown)}</span><h2>${P ? 'Ya eres Titular' : 'Sal de las gradas'}</h2><p>${P ? 'Gracias por apoyar a Analistas. Tu plan se renueva el 14 de enero de 2027.' : 'Analistas sin anuncios y con tu sello en la pantalla de inicio.'}</p></div>
+        <div class="sec">${ben.map(([e, l, d]) => `<div class="mrw nrow st"><span class="e">${e}</span><span class="tx"><b>${l}</b><small>${d}</small></span><span class="ok">${ic(IC.check)}</span></div>`).join('')}</div>
+        <div class="blk apcm"><h3>Aficionado y Titular</h3><div class="r h"><span></span><b>Aficionado</b><b>Titular</b></div>
+          ${[['Partidos, tablas y estadísticas', 1, 1], ['Seguir equipos y avisos', 1, 1], ['Noticias', 1, 1], ['Sin anuncios', 0, 1], ['Ícono de la app a tu gusto', 0, 1]].map(([l, f, t]) => `<div class="r"><span>${l}</span><i class="${f ? 'y' : 'n'}">${f ? '✓' : '—'}</i><i class="${t ? 'y' : 'n'}">${t ? '✓' : '—'}</i></div>`).join('')}</div>
+        ${P ? `<button class="cta ghost" data-toast="Abre la administración de tu suscripción en la tienda.">Administrar mi suscripción</button>` : `
+        <div class="slabel">Elige tu plan</div>
+        ${plan('y', 'Anual', '$149', 'al año', 'Equivale a $12.42 al mes · ahorras $79', 'Mejor precio')}${plan('m', 'Mensual', '$19', 'al mes', 'Cancela cuando quieras')}
+        <div class="note"><b>7 días de prueba sin costo</b> si es tu primera vez. Se muestra solo cuando la tienda lo ofrece para tu cuenta.</div>
+        <button class="cta" data-toast="Abre la compra de la tienda. Al confirmarla quedas como Titular.">${y ? 'Hacerme Titular · $149 al año' : 'Hacerme Titular · $19 al mes'}</button>
+        <p class="aplg2">La suscripción se renueva sola al mismo precio hasta que la canceles, al menos 24 horas antes de que termine el periodo, desde los ajustes de tu cuenta de la tienda. <button data-toast="Abre los términos y condiciones.">Términos</button> · <button data-toast="Abre la política de privacidad.">Privacidad</button></p>
+        <button class="apfree" data-back="1">Seguir como aficionado, con anuncios</button>`}
+      </div></div></div>`;
+  }
+
+  /* ── Búsqueda global: equipos, jugadores, ligas y noticias de todos los deportes ── */
+  const TYL = {team:'Equipos', player:'Jugadores y pilotos', league:'Ligas y torneos'};
+  function searchBody() {
+    const a = A(), q = norm(a.gq.trim()), cat = catalog().filter(it => it.ty !== 'event' && (a.gsp === 'all' || it.sp === a.gsp));
+    const r = it => sigRow(it, isFol(it));
+    if (!q) { const fol = cat.filter(isFol).slice(0, 4), sug = cat.filter(it => !isFol(it) && it.ty === 'team').slice(0, 5);
+      return `${a.rec.length ? `<div class="aps"><b>Recientes</b><button data-ap="rec:x">Borrar</button></div><div class="aprq">${a.rec.map(t => `<button data-ap="rec:${esc(t)}">${ic(IC.clock)}${esc(t)}</button>`).join('')}</div>` : ''}
+        ${fol.length ? `<div class="aps"><b>Lo que sigues</b></div><div class="sec">${fol.map(r).join('')}</div>` : ''}
+        ${sug.length ? `<div class="aps"><b>Sugeridos</b><span>Los más seguidos</span></div><div class="sec">${sug.map(r).join('')}</div>` : ''}`; }
+    const hit = cat.filter(it => norm(it.n + ' ' + it.sub).includes(q)).sort((x, y) => isFol(y) - isFol(x) || norm(x.n).indexOf(q) - norm(y.n).indexOf(q));
+    const nn = a.gsp === 'all' ? feed().filter(n => norm(n.ti + ' ' + n.lg + ' ' + (n.tags || []).join(' ')).includes(q)) : feed().filter(n => n.sp === a.gsp && norm(n.ti + ' ' + n.lg + ' ' + (n.tags || []).join(' ')).includes(q));
+    if (!hit.length && !nn.length) return `<div class="empty fe"><div class="big">🔍</div><b>Sin resultados</b>No encontramos nada con «${esc(a.gq.trim())}». Prueba con el nombre del equipo, del jugador o de la liga.</div>`;
+    return ['team', 'player', 'league'].map(ty => { const l = hit.filter(it => it.ty === ty); return l.length ? `<div class="aps"><b>${TYL[ty]}</b><span>${l.length}</span></div><div class="sec">${l.slice(0, 4).map(r).join('')}${l.length > 4 ? `<div class="apmore">y ${l.length - 4} más: afina la búsqueda o filtra por deporte</div>` : ''}</div>` : ''; }).join('')
+      + (nn.length ? `<div class="aps"><b>Noticias</b><span>${nn.length}</span></div><div class="sec apl">${nn.slice(0, 4).map(row).join('')}</div>` : '');
+  }
+  function search() {
+    const a = A();
+    const chip = (k, l) => `<button class="sch" data-ap="gsp:${k}" aria-pressed="${a.gsp === k}">${l}</button>`;
+    return `<div class="view"><div class="top bbqt">${backBtn}<label class="sq">${ic(IC.lupa)}<input id="apgq" type="search" placeholder="Equipos, jugadores, ligas y noticias" value="${esc(a.gq)}" autocomplete="off"></label></div>
+      <div class="schs apf">${chip('all', 'Todo')}${Object.keys(SPN).map(k => chip(k, `${SPN[k][0]} ${SPN[k][1]}`)).join('')}</div>
+      <div class="scroll"><div class="list apn" id="apgr" style="padding-top:6px">${searchBody()}</div></div></div>`;
+  }
+
+  /* ── Hojas del Perfil ── */
+  function sheet(k) {
+    const a = A();
+    if (k === 'lang') return {title:'Idioma', body:`<div class="spsh">${LANGS.map(([c, f, l]) => `<button class="mi" data-ap="lang:${c}" aria-current="${a.lang === c}"><span class="e">${f}</span><span class="tx"><b>${l}</b></span>${a.lang === c ? `<svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>` : ''}</button>`).join('')}</div>`};
+    if (k === 'about') return {title:'Sobre Analistas', body:`<p class="aptxt">Resultados, estadísticas y noticias de fútbol, básquetbol, NFL, béisbol y motor, hechos en México para quien vive el deporte todos los días.</p>
+      <div class="apso">${[['X', 'X'], ['IG', 'Instagram'], ['TT', 'TikTok'], ['YT', 'YouTube']].map(([s, l]) => `<button data-toast="Abre Analistas en ${l}."><b>${s}</b>${l}</button>`).join('')}</div>
+      <div class="kvs">${kv('Versión', '2.0')}${kv('Sitio', 'somosanalistas.com')}</div><div class="cap">App no afiliada a ninguna liga ni competencia.</div>`};
+    if (k === 'out') return {title:'¿Cerrar sesión?', body:`<p class="aptxt">Tus equipos, tu racha y tus avisos quedan guardados en tu cuenta. Podrás volver a entrar cuando quieras.</p><button class="cta" data-ap="out">Sí, cerrar sesión</button><button class="cta ghost" data-sheet="close" style="margin-top:8px">Cancelar</button>`};
+    if (k === 'del') return {title:'Eliminar mi cuenta', body:`<p class="aptxt"><b>Esto no se puede deshacer.</b> Se borran tu cuenta, lo que sigues, tu racha y tus ajustes. Si eres Titular, la suscripción se cancela aparte, desde la tienda.</p>
+      <div class="note">Para confirmar, en la app se pide escribir la palabra ELIMINAR.</div><button class="cta apdanger" data-toast="Pide escribir ELIMINAR y borra la cuenta.">Eliminar mi cuenta</button><button class="cta ghost" data-sheet="close" style="margin-top:8px">Conservar mi cuenta</button>`};
+    return {title:'', body:''};
+  }
+
+  function click(v) {
+    const a = A(), i = v.indexOf(':'), k = i < 0 ? v : v.slice(0, i), x = i < 0 ? '' : v.slice(i + 1);
+    if (k === 'f') { a.f = x; a.q = null; render(); return; }
+    if (k === 'q') { a.q = ''; a.f = a.f === 'saved' ? 'all' : a.f; render(); const q = $('#apq'); if (q) q.focus(); return; }
+    if (k === 'qx') { a.q = null; return render(); }
+    if (k === 'sv') { const on = !a.sv.has(x); a.sv[on ? 'add' : 'delete'](x); return toast(on ? 'Guardada. La encuentras en el marcador de Noticias.' : 'Se quitó de guardadas.'); }
+    if (k === 'rx') { const [id, e] = x.split(':'); a.rx[id] = a.rx[id] === e ? null : e; return render(true); }
+    if (k === 'fo') { S.fo[S.fo.has(x) ? 'delete' : 'add'](x); return render(true); }
+    if (k === 'per') { a.per = x; return render(true); }
+    if (k === 'h24') { a.h24 = x === '1'; return render(true); }
+    if (k === 'tema') { if (window.V2) V2.set('tema', x === 'sys' ? '' : x); return render(true); }
+    if (k === 'lang') { a.lang = x; S.sheet = null; return x === 'es' ? render(true) : toast('El prototipo está solo en español; en la app cambia todos los textos.'); }
+    if (k === 'tg') { a[x] = !a[x]; return render(true); }
+    if (k === 'plan') { a.plan = x; return render(true); }
+    if (k === 'out') { S.sheet = null; if (window.V2) V2.set('cuenta', 'inv'); return toast('Cerraste sesión. Sigues como visitante.'); }
+    if (k === 'gsp') { a.gsp = x; return render(true); }
+    if (k === 'rec') { if (x === 'x') a.rec = []; else a.gq = x; render(true); return; }
+  }
+  const nav = (k, i) => k === 'apn' ? {k, id:i} : k === 'apq' ? (A().gq = '', {k}) : {k};
+  const can = (k, i) => !!D && (k !== 'apn' || !!byId(i));
+  let started = false;
+  function init() {          // el cascarón lo llama en cada dibujo: los oyentes se ponen una sola vez
+    if (started) return; started = true;
+    document.addEventListener('input', e => { const a = A();
+      if (e.target.id === 'apq') { a.q = e.target.value; $('#apb').innerHTML = listBody(); }
+      if (e.target.id === 'apgq') { a.gq = e.target.value; $('#apgr').innerHTML = searchBody(); } });
+    new MutationObserver(() => { const c = S.nav[S.nav.length - 1], q = $('#apgq'); if (q && c && c.k === 'apq' && !c.fx) { c.fx = 1; q.focus(); } }).observe($('#phone'), {childList:true});
+  }
+  return {load, ready, news, note, profile, streak, titular, search, sheet, click, nav, can, init, tabIcon:IC.news};
 })();
 
 /* ── Módulo NBA (generado desde ../multideporte/app.js) ── */
@@ -5397,15 +5814,17 @@ return {render, open(k, v) { if (!D) return false;
   const lupa = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg>';
   const BUSCAR = [['arriba', lupa + 'arriba'], ['barra', lupa + 'en la barra']];
   const BAJAR = [['fija', 'Fija'], ['chica', 'Más pequeña'], ['encoge', 'Solo la actual']];
-  const PASOS = [['barra', 'Barra'], ['letra', 'Letra'], ['color', 'Color']];
+  const PASOS = [['barra', 'Barra'], ['letra', 'Letra'], ['color', 'Color'], ['cuenta', 'Cuenta']];
+  const CUENTAS = [['inv', 'Invitado'], ['cta', 'Con cuenta'], ['pro', 'Titular']];          // cómo se ven Perfil, Noticias y Hazte Titular según quién entra
   /* Lo decidido es lo predeterminado: Gris iOS y claro neutro (paso 1); Geist con cifras condensadas (paso 2); barra de vidrio con la
      búsqueda dentro y fija en iPhone, y Material 3 con la búsqueda arriba en Android (paso 3). */
   const st = {tema:'', negro:'ios', claro:'neutro', letra:'geist', cifras:'barlow', plat:'ios', barra:'nueva', buscar:'barra', bajar:'fija', paso:'barra'};          // tema '' = el del sistema
   try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
-  const LISTAS = {negro:NEGROS, claro:CLAROS, letra:LETRAS, cifras:CIFRAS, plat:PLATS, barra:BARRAS, buscar:BUSCAR, bajar:BAJAR, paso:PASOS};
+  const LISTAS = {negro:NEGROS, claro:CLAROS, letra:LETRAS, cifras:CIFRAS, plat:PLATS, barra:BARRAS, buscar:BUSCAR, bajar:BAJAR, paso:PASOS, cuenta:CUENTAS};
   const DEF = {negro:'ios', claro:'neutro', letra:'geist', cifras:'barlow', plat:'ios', barra:'nueva', buscar:'barra', bajar:'fija', paso:'barra'};
   for (const k in LISTAS) if (!LISTAS[k].some(n => n[0] === st[k])) st[k] = DEF[k];
-  if ((st.v || 0) < 5) { Object.assign(st, DEF); st.v = 5; delete st.v3; }          // lo que se guardó antes de estas decisiones se sustituye por lo decidido
+  if ((st.v || 0) < 5) { Object.assign(st, DEF); st.v = 5; delete st.v3; }
+  if (!st.cuenta) st.cuenta = 'cta';          // lo que se guardó antes de estas decisiones se sustituye por lo decidido
   const dark = () => st.tema ? st.tema === 'dark' : mq.matches;
   const sun = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/></svg>';
   const moon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.500A8 8 0 0 1 9.500 4a8 8 0 1 0 10.500 10.500z"/></svg>';
@@ -5436,7 +5855,19 @@ return {render, open(k, v) { if (!D) return false;
       <div class="k"><span><b class="n">58%</b>Cavaliers</span><span><b class="n">373</b>yardas</span><span><b class="n">1:23.4</b>vuelta</span></div></button>`;
 
   function notes() {
-    return `<h2>Rediseño v2 · paso 4: fútbol, primer avance</h2>
+    return `<h2>Rediseño v2 · paso 5: Noticias, Perfil, Racha, Hazte Titular y búsqueda</h2>
+    <ul>
+      <li><b>La barra de abajo</b> queda en Partidos · Siguiendo · <b>Noticias</b> · Perfil. Noticias toma el lugar de Wallpapers.</li>
+      <li><b>Noticias:</b> filtros que sí filtran (Todo, Para ti y por deporte), nota destacada, «Resultados en una línea» (automático, con los datos de cada partido) y lo último. El marcador de arriba enseña las guardadas y la lupa busca notas.</li>
+      <li><b>Abre una nota:</b> trae la tarjeta del partido (tócala), a quién seguir, reacciones y «Sigue leyendo». La última de la lista, «Santitos, barbas y ropa de la suerte», es tu nota real más reciente, con sus imágenes.</li>
+      <li><b>Las demás notas son de ejemplo</b>, escritas con resultados reales que ya están en el prototipo, porque el sitio tiene hoy pocas notas. No traen foto: usan la portada dibujada con colores y escudos, que es lo que se verá cuando una nota llegue sin imagen.</li>
+      <li><b>Perfil:</b> en la pestaña <b>Cuenta</b> de la barra de arriba elige quién entra (Invitado, Con cuenta, Titular) para ver los tres perfiles. «Apariencia» ya tiene Sistema, Claro y Oscuro, y funciona aquí mismo.</li>
+      <li><b>Racha:</b> toca la racha (en Perfil o el «12 🔥» de cualquier encabezado). Ahora enseña tu mejor racha, las recuperaciones que te quedan y las últimas cinco semanas.</li>
+      <li><b>Hazte Titular:</b> desde Perfil. Solo anuncia lo que existe hoy: sin anuncios y el ícono de la app. Trae el texto de renovación que pide Apple.</li>
+      <li><b>Búsqueda global:</b> desde Favoritos o Perfil, con el botón de búsqueda. Busca equipos, jugadores, ligas y también noticias.</li>
+      <li><b>Falta de este paso:</b> la bienvenida y la elección del ícono de la app.</li>
+    </ul>
+    <h2>Paso 4 · fútbol, primer avance</h2>
     <ul>
       <li><b>Fútbol ya está dentro del prototipo</b>, con el mismo cascarón que los demás deportes y con partidos reales del proveedor (28 de noviembre a 6 de diciembre de 2026). El prototipo abre en Fútbol.</li>
       <li><b>Inicio:</b> días con su conteo, filtros (Todos, En vivo, Finalizados, Próximos), ligas que sigues primero y «Tabla ›» en cada liga. En fútbol va primero el <b>local</b>.</li>
@@ -5475,12 +5906,12 @@ return {render, open(k, v) { if (!D) return false;
   const vidrio = () => st.plat === 'ios' && st.barra === 'nueva';
   function acomoda() {          // después de cada dibujo del teléfono
     if (!ph) return; const tabs = ph.querySelector('.tabs'); if (!tabs) return;
-    const quiere = vidrio() && st.buscar === 'barra', clave = typeof S === 'object' ? (S.tab === 'sig' ? 'sig' : S.sport) : '';
+    const quiere = vidrio() && st.buscar === 'barra', clave = typeof S === 'object' ? (S.tab !== 'main' ? S.tab : S.sport) : '';
     const arriba = ph.querySelector('.hdr .rbtn[aria-label^="Buscar"]');
     if (arriba) { busca[clave] = {...arriba.dataset}; arriba.classList.toggle('v2hide', quiere); }
     let b = ph.querySelector('.v2srch');
     if (quiere && !b) { b = document.createElement('button'); b.className = 'v2srch'; b.setAttribute('aria-label', 'Buscar'); b.innerHTML = lupa;
-      Object.assign(b.dataset, busca[clave] || {toast:'Aquí se abre la búsqueda del deporte que estás viendo.'}); tabs.after(b); }
+      Object.assign(b.dataset, busca[clave] || (clave === 'perfil' || clave === 'mio' ? {go:'apq'} : {toast:'Aquí se abre la búsqueda del deporte que estás viendo.'})); tabs.after(b); }
     else if (!quiere && b) b.remove();
     const sc = ph.querySelector('.scroll'); if (!sc || sc.scrollTop < 30) chico = false; lastTop = sc ? sc.scrollTop : 0;
     const modo = vidrio() ? st.bajar : 'fija';
@@ -5521,17 +5952,19 @@ return {render, open(k, v) { if (!D) return false;
     if (k === 'claro') st.tema = 'light';
     if (k === 'letra' || k === 'cifras') st.paso = 'letra';
     if (k === 'negro' || k === 'claro') st.paso = 'color';
+    if (k === 'cuenta') st.paso = 'cuenta';
     try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
     apply();
+    if ((k === 'cuenta' || k === 'tema') && typeof render === 'function' && typeof S === 'object' && S.gp != null) render(true);          // Perfil, Noticias y Hazte Titular cambian con la cuenta
   }
 
   const bar = document.createElement('div'); bar.id = 'v2bar'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Rediseño v2: opciones para comparar');
-  bar.innerHTML = `<div class="v2in"><span class="v2k">Rediseño v2 <small>· paso 4</small></span>
+  bar.innerHTML = `<div class="v2in"><span class="v2k">Rediseño v2 <small>· paso 5</small></span>
     <div class="v2g tem"><div class="v2seg" role="group" aria-label="Tema"><button data-v2="tema:light" aria-pressed="false" aria-label="Tema claro">${sun}<span>Claro</span></button><button data-v2="tema:dark" aria-pressed="false" aria-label="Tema oscuro">${moon}<span>Oscuro</span></button></div></div>
     <div class="v2g pas"><span class="v2l">Comparar</span>${seg('paso', PASOS, 'Qué comparar')}</div><span class="v2br"></span>
     ${grp('barra', 'plat', 'Teléfono', 'Teléfono')}${grp('barra', 'barra', 'Barra', 'Barra inferior')}${grp('barra', 'buscar', 'Buscar', 'Dónde va la búsqueda')}${grp('barra', 'bajar', 'Al bajar', 'Qué hace la barra al bajar')}
     ${grp('letra', 'letra', 'Letra', 'Tipografía')}${grp('letra', 'cifras', 'Cifras', 'Cifras de los marcadores')}
-    ${grp('color', 'negro', 'Negro', 'Negro del modo oscuro')}${grp('color', 'claro', 'Claro', 'Paleta del tema claro')}</div>`;
+    ${grp('color', 'negro', 'Negro', 'Negro del modo oscuro')}${grp('color', 'claro', 'Claro', 'Paleta del tema claro')}${grp('cuenta', 'cuenta', 'Quién entra', 'Estado de la cuenta')}</div>`;
   document.body.insertBefore(bar, document.body.firstChild);
   const alto = () => root.style.setProperty('--v2h', bar.offsetHeight + 'px');          // el teléfono se ajusta al alto que deja la barra
   if (window.ResizeObserver) new ResizeObserver(alto).observe(bar);

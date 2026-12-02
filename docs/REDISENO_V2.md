@@ -15,8 +15,9 @@ decide y lo que se verifica, un paso a la vez. Rama de trabajo: `claude/dazzling
 | 2 | Tipografía | **Decidido: Geist con cifras condensadas** |
 | 3 | Barra inferior, botones, hojas y menú de deportes: vidrio en iOS, Material 3 en Android | **Decidido** |
 | 4 | Fútbol dentro del prototipo, rediseñado | **En curso: listo el paso 1 (inicio y partido); faltan el vivo, perfiles y búsqueda** |
-| 5 | Live Activities por deporte | Pendiente |
-| 6 | Plan de construcción (no se toca la app antes de aprobar) | Pendiente |
+| 5 | Pantallas comunes: Noticias, Perfil, Racha, Hazte Titular, búsqueda global | **En curso: listas en el prototipo, por confirmar; faltan la bienvenida y el ícono de la app** |
+| 6 | Live Activities por deporte | Pendiente |
+| 7 | Plan de construcción (no se toca la app antes de aprobar) | Pendiente |
 
 ## Decisiones del dueño
 
@@ -36,6 +37,9 @@ decide y lo que se verifica, un paso a la vez. Rama de trabajo: `claude/dazzling
 - **Menú «Cambiar de deporte» y hojas: vidrio en iPhone y Material 3 en Android** (2-dic-2026), «que se vea bien en
   ambos». Ver paso 3.
 - **Fútbol: se quita la pestaña «Noticias» del partido y entra «Historial»** (2-dic-2026).
+- **La tercera pestaña de la barra es Noticias; por ahora no hay Wallpapers** (2-dic-2026). El dueño pidió una
+  pantalla de noticias profesional, inspirada en la de hoy y mejorada, y dio libertad para agregar o quitar elementos
+  en las pantallas comunes.
 - Los colores de acento (azul, verde, rojo de «en vivo», ámbar, verde de marca) siguen como están; no se han tocado.
 
 ## Cómo está armado el rediseño en el prototipo
@@ -65,6 +69,7 @@ Decisiones de letra y barra, y barra «más pequeña» al bajar: versión `17962
 Fútbol, paso 1: versión `1796236404-e87c` (2-dic-2026): `index.html`, `fb.json` y 245 escudos (`img/fb*.webp`, `img/fbl*.webp`).
 Menú de deportes y hojas (vidrio y Material 3) y barra fija por defecto: versión `1796238000-20cc` (2-dic-2026): `index.html`.
 Probado antes de publicar: 296 pantallas, 0 errores, y el contraste del menú y la hoja en los dos teléfonos y los dos temas (184 textos, ninguno bajo 4.5).
+Paso 5 (Noticias, Perfil, Racha, Hazte Titular, búsqueda global): versión `1796239910-024e` (2-dic-2026): `index.html`, `ap.json` y las tres imágenes de la nota real (`img/ap_r1*.webp`).
 
 ### Prueba automática
 
@@ -327,6 +332,82 @@ del partido (Europa–Rayo salía 8–7; ahora 4–4 y la tanda aparte); en un p
 partido completo; escudos sin tamaño en «Entrenadores»; nombres encimados en la cancha (ahora apellido corto y cancha
 más alta); alineaciones sin formación (ahora en lista); penales sin marcador («Final · penales»).
 
+## Paso 5 · Pantallas comunes (2-dic-2026; en el prototipo, por confirmar con el dueño)
+
+Lo que hace hoy cada pantalla, con lo que está roto o es falso, está en `docs/APP_COMUN_INVENTARIO.md`. Todo va en un
+módulo propio (`ap.js`, `ap.css`, `ap_prep.py`) dentro del cascarón común. En la barra «Rediseño v2» hay una pestaña
+nueva, **Cuenta**, para ver las pantallas como invitado, con cuenta o como Titular.
+
+### Noticias (tercera pestaña, en lugar de Wallpapers)
+
+- **Las notas salen del sitio del dueño** (`somosanalistas.com`, el mismo WordPress que usa la app). El prototipo
+  trae la nota real más reciente (16-jun-2026), con su imagen y su cuerpo. Como el sitio tiene hoy solo 5 notas, el
+  resto son **notas de ejemplo escritas con los resultados reales que ya están en el prototipo** (12 notas de fútbol,
+  NFL y motor), para poder juzgar la pantalla llena. No traen foto: usan la portada dibujada.
+- **Lista:** filtros que sí filtran («Todo», «Para ti» con lo que sigues, y un filtro por cada deporte que tenga
+  notas); nota destacada grande; **«Resultados en una línea»**, un carrusel automático con los partidos más llamativos
+  de las últimas horas (se arma con los datos del partido y abre el partido); «Lo último» en filas con miniatura a la
+  derecha; marcador para ver las **guardadas**; búsqueda de notas; espacio de anuncio (desaparece siendo Titular).
+- **Nota:** portada, liga y tipo (Previa, Crónica), título, resumen, firma con **fecha y hora reales** y minutos de
+  lectura; **«El partido»** con la tarjeta común que abre el partido; cuerpo con subtítulos, citas, imágenes y video;
+  etiquetas; **«De quién se habla»** con botón de seguir a cada equipo; reacciones; **«Sigue leyendo»** con tres notas
+  relacionadas; guardar y compartir con enlace.
+- **Portada dibujada:** cuando una nota llega sin foto, se dibuja con los colores y los escudos de los equipos (hoy
+  sale un balón sobre un color).
+- **Se arregla o se quita:** las tres pestañas que mostraban lo mismo; «Fuente verificada» (texto fijo); el conteo de
+  reacciones inventado (queda solo tu reacción hasta que haya servidor); «hace 24 semanas» (pasa a fecha después de
+  una semana); compartir sin enlace; las 11 notas falsas de respaldo (si no hay conexión, se muestra lo último
+  guardado o un aviso).
+- **Lo que pide a la app:** guardar la última lista en el teléfono; leer categorías y etiquetas de WordPress para el
+  deporte, la liga y los equipos de cada nota; y, para ligar una nota con su partido, un campo en WordPress con el
+  identificador del partido (o tomarlo de las etiquetas).
+
+### Perfil
+
+- Tarjeta de usuario; invitado con «Guarda tu progreso» y los tres accesos (Apple, Google, correo); nivel
+  **Aficionado o Titular** (ya no dice «Suplente» a quien paga).
+- Racha con los días de la semana; «Tu actividad» (7 o 30 días) con partidos vistos, notas leídas y siguiendo.
+- **Preferencias:** Notificaciones, **Modo Estadio** (nuevo aquí), **Deportes que ves** (nuevo), Apariencia con
+  **Sistema / Claro / Oscuro** (hoy no hay «Sistema»), Formato de hora, Idioma, Ícono de la app.
+- Analistas (invitar, calificar, contacto, sobre la app con redes que sí abren), Legal y datos, cerrar sesión y
+  eliminar cuenta.
+- Se quitan «Canjea un código» (era falso) y «Momios» (apagado).
+
+### Racha
+
+Número grande con el logro actual; **mejor racha y recuperaciones que quedan** (se guardaban y no se veían);
+siguiente logro con barra; **las últimas cinco semanas** con los días en que entraste; los nueve logros; el aviso para
+no perderla; y «Cómo funciona» en tres líneas. El aviso hoy no programa nada: hay que construirlo.
+
+### Hazte Titular
+
+Solo beneficios que existen: **sin anuncios** y **el ícono de la app** (más «apoyas a Analistas»). Comparación
+Aficionado y Titular; planes Anual ($149, «Mejor precio») y Mensual ($19); prueba de 7 días si la tienda la ofrece;
+botón con el precio; **texto de renovación automática** y enlaces legales; restaurar compra; «Seguir como
+aficionado». Para quien ya es Titular: su estado y «Administrar mi suscripción».
+
+**Por confirmar con el dueño:** (1) se dejaron de anunciar «App más rápida», «Stats detalladas» y «Contenido
+exclusivo» porque hoy no existen; si alguna se va a construir, vuelve. (2) Nombres: gratis = «Aficionado», de pago =
+«Titular» (mensual o anual); «Suplente» deja de usarse. (3) Precios de respaldo $149 y $19: los reales vienen de la
+tienda.
+
+### Búsqueda global
+
+Se abre desde Favoritos y desde Perfil (en iPhone, con el botón de búsqueda de la barra). Filtros por deporte;
+sin texto: recientes, lo que sigues y sugeridos (se quitan las «tendencias» inventadas); con texto: Equipos,
+Jugadores y pilotos, Ligas y **Noticias** (hoy las promete y no las busca), con lo que sigues primero y botón de
+seguir en cada fila. Respeta la regla ya decidida: dentro de un deporte se busca solo en ese deporte.
+
+### Falta de este paso
+
+La bienvenida (10 pantallas, hoy habla solo de fútbol) y la elección del ícono de la app.
+
+**Prueba automática (2-dic-2026, con las pantallas comunes):** 348 pantallas de 235 tipos, en claro y oscuro: 0 errores,
+0 desbordes, 0 regresiones de contraste, ningún texto nuevo cortado con Geist y cifras condensadas, y la barra bien en
+las seis variantes. De esas, 28 tipos son de este paso: Noticias con cada filtro y con la búsqueda, la nota, Perfil
+como invitado, con cuenta y como Titular, sus hojas, Racha, Hazte Titular con cada plan y la búsqueda global con cada
+filtro. La prueba (`v2_pruebas.js`) ya recorre las tres cuentas.
+
 ## Liquid Glass con Expo 54 y React Navigation (verificado el 2-dic-2026)
 
 Fuentes al final de la sección. Lo que no se pudo confirmar en documentación está marcado.
@@ -404,6 +485,9 @@ En los tres casos la barra **sigue visible** al entrar a un partido o a un perfi
 
 ## Preguntas abiertas para el dueño
 
+- Hazte Titular: ¿está bien anunciar solo lo que existe (sin anuncios e ícono) y llamar «Aficionado» al nivel gratis?
+- Noticias: ¿está bien el carrusel automático «Resultados en una línea»? ¿Se va a publicar seguido en el sitio, o
+  conviene que las notas automáticas tengan más peso?
 - ¿El verde de marca y el azul de acento se quedan como están?
 - Dos o tres apps cuyo aspecto le guste, para afinar tipografía y barra.
 - Fútbol: ¿algo de lo que hace hoy la app que no esté en `docs/FUTBOL_INVENTARIO.md`, o alguna pantalla que le parezca

@@ -282,9 +282,9 @@ const TAB1 = {mio:['Favoritos', '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 1
 function bottomTabs() {
   const t1 = TAB1[S.sport] || TAB1.fb, svg = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
   const rest = {Siguiendo:'<path d="M12 20.500s-7.500-4.600-7.500-10.300A4.300 4.300 0 0 1 12 7.600a4.300 4.300 0 0 1 7.500 2.600c0 5.700-7.500 10.300-7.500 10.300z"/>',
-    Wallpapers:'<rect x="5" y="4" width="14" height="16" rx="2"/><path d="M5 8h14M9 12h6M9 15h4"/>', Perfil:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.600-7 8-7s8 3 8 7"/>'};
-  const sig = S.tab === 'sig', deep = S.nav.length > 0;
-  return `<div class="tabs"><button class="tab ${sig ? '' : 'on'}" data-tabsw="1" aria-label="${t1[0]}${sig ? '' : deep ? ': volver al inicio' : ': toca para cambiar de deporte'}">${svg(t1[1])}<span>${t1[0]}${sig || deep ? '' : '<i>▴</i>'}</span></button>${Object.keys(rest).map(k => k === 'Siguiendo' ? `<button class="tab ${sig ? 'on' : ''}" data-tab="sig">${svg(rest[k])}${k}</button>` : `<div class="tab">${svg(rest[k])}${k}</div>`).join('')}</div>`;
+    Noticias:AP.tabIcon, Perfil:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.600-7 8-7s8 3 8 7"/>'};
+  const sig = S.tab !== 'main', deep = S.nav.length > 0, TK = {Siguiendo:'sig', Noticias:'news', Perfil:'perfil'};          // sig: se ve otra pestaña que no es la del deporte
+  return `<div class="tabs"><button class="tab ${sig ? '' : 'on'}" data-tabsw="1" aria-label="${t1[0]}${sig ? '' : deep ? ': volver al inicio' : ': toca para cambiar de deporte'}">${svg(t1[1])}<span>${t1[0]}${sig || deep ? '' : '<i>▴</i>'}</span></button>${Object.keys(rest).map(k => `<button class="tab ${S.tab === TK[k] ? 'on' : ''}" data-tab="${TK[k]}">${svg(rest[k])}${k}</button>`).join('')}</div>`;
 }
 
 /* ── Calendario de la temporada ── */
@@ -329,6 +329,7 @@ function sheet() {
   if (k === 'nfp' || k === 'nfe') { const r = NF.sheet(k, a); title = r.title; body = r.body; }
   if (k === 'bbs') { const r = BB.sheet(a); title = r.title; body = r.body; }
   if (k === 'fbs') { const r = FB.sheet(a); title = r.title; body = r.body; }
+  if (k === 'aph') { const r = AP.sheet(a); title = r.title; body = r.body; }
   if (k === 'sports') { title = 'Cambiar de deporte'; body = `<div class="spsh">${sportRows()}</div><button class="mi-foot" data-menu="edit">Elegir qué deportes aparecen aquí</button>`; }
   if (k === 'pick') { const tb = table(), isD = S.pick === 'd'; title = 'Seguir pilotos y escuderías';
     const fb = (on, attr) => `<button class="fbtn ${on ? 'on' : ''}" ${attr}>${on ? 'Siguiendo' : 'Seguir'}</button>`;
@@ -771,7 +772,7 @@ function dayNav(of, word) {            // el DateNavigator de la app: celdas de 
   return {html, sel, days, today, goToday:Math.abs(sel.off) >= 3 ? `<button class="gotoday" data-fday="${today}" aria-label="Volver a hoy">↩ Hoy</button>` : ''};      // solo a 3 días o más de hoy
 }
 const dayHdr = sp => `<div class="hdr"><button class="hdr-b" data-menu="toggle" aria-expanded="${S.menu}" aria-haspopup="true"><span class="chip-ic">${sp[1]}</span><span class="hdr-t">${sp[2]}</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
-  <div class="hdr-r"><span class="streak">12 🔥</span><button class="rbtn" data-go="notif:${sp[0] === 'mio' ? 'all' : sp[0]}" aria-label="Notificaciones">${bellIc}</button><button class="rbtn" data-toast="${sp[0] === 'mio' ? 'Desde Favoritos la búsqueda cubre todos los deportes.' : 'Dentro de un deporte, la búsqueda cubre solo ese deporte.'}" aria-label="Buscar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></div></div>`;
+  <div class="hdr-r"><span class="streak">12 🔥</span><button class="rbtn" data-go="notif:${sp[0] === 'mio' ? 'all' : sp[0]}" aria-label="Notificaciones">${bellIc}</button><button class="rbtn" ${sp[0] === 'mio' ? 'data-go="apq"' : 'data-toast="Dentro de un deporte, la búsqueda cubre solo ese deporte."'} aria-label="Buscar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></div></div>`;
 function favHome() {
   const all = favItems(), cur = currentGP(), st = gpState(cur);
   const of = k => all.filter(x => dkey(x.t) === k), word = l => { const n = l.length, f1 = l.some(x => x.sp === 'f1'); return `${n} ${f1 ? (n === 1 ? 'evento' : 'eventos') : n === 1 ? 'partido' : 'partidos'}`; };
@@ -958,14 +959,15 @@ function render(keep) {
   const ph = $('#phone'), sc = keep && $('.scroll', ph) ? $('.scroll', ph).scrollTop : 0, gx = keep && $('#gps') ? $('#gps').scrollLeft : null, shs = keep && $('.sheet', ph) ? $('.sheet', ph).scrollTop : 0, c = cur();
   const hs = keep ? [...ph.querySelectorAll('.sgs,.schs,.prc')].map(el => el.scrollLeft) : [];
   const px = keep && $('.pills.sp', ph) ? $('.pills.sp', ph).scrollLeft : 0, qx = keep && $('#pq', ph) ? $('#pq', ph).scrollLeft : 0, mxs = keep && $('.mx', ph) ? $('.mx', ph).scrollLeft : 0;
-  ph.innerHTML = (c ? ({cal:calendar, gp, champ, drv:driver, team, notif, nflg:NF.game, nflt:NF.team, nflp:NF.player, nfll:NF.league, bbg:BB.game, bbt:BB.team, bbl:BB.league, bbq:BB.search, fbg:FB.game, fbl:FB.league})[c.k](c) : S.tab === 'sig' ? sigScreen() : home()) + (S.sheet ? sheet() : '') + (S.toast ? `<div class="toast" role="status">${esc(S.toast)}</div>` : '');
+  ph.innerHTML = (c ? ({cal:calendar, gp, champ, drv:driver, team, notif, nflg:NF.game, nflt:NF.team, nflp:NF.player, nfll:NF.league, bbg:BB.game, bbt:BB.team, bbl:BB.league, bbq:BB.search, fbg:FB.game, fbl:FB.league, apn:AP.note, aps:AP.streak, apt:AP.titular, apq:AP.search})[c.k](c) : S.tab === 'sig' ? sigScreen() : S.tab === 'news' && AP.ready() ? AP.news() : S.tab === 'perfil' ? AP.profile() : home()) + (S.sheet ? sheet() : '') + (S.toast ? `<div class="toast" role="status">${esc(S.toast)}</div>` : '');
   if ($('.view', ph) && !$('.tabs', ph)) $('.view', ph).insertAdjacentHTML('beforeend', bottomTabs());
+  ph.querySelectorAll('.streak').forEach(e => { e.dataset.go = 'aps'; e.setAttribute('role', 'button'); e.setAttribute('aria-label', 'Tu racha: ' + e.textContent.trim()); });          // la racha del encabezado abre su pantalla
   if (keep && $('.scroll', ph)) $('.scroll', ph).scrollTop = sc;
   if ($('.sheet', ph)) $('.sheet', ph).scrollTop = shs;
   if ($('#pq', ph)) $('#pq', ph).scrollLeft = qx;
   if ($('.mx', ph)) $('.mx', ph).scrollLeft = mxs;
   ph.querySelectorAll('.sgs,.schs,.prc').forEach((el, n) => { if (hs[n]) el.scrollLeft = hs[n]; });          // al votar, el carrusel de Predicciones se queda en su tarjeta
-  zoomInit(); evoInit(); flowInit(); NF.init(); BB.init(); FB.init();
+  zoomInit(); evoInit(); flowInit(); NF.init(); BB.init(); FB.init(); AP.init();
   document.querySelectorAll('#f1f button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f1f === (S.f1f || 'drv')));
   if ($('.pills.sp', ph)) { const el = $('.pills.sp', ph), b = $('[aria-pressed="true"]', el); el.scrollLeft = keep ? px : b ? b.offsetLeft - el.offsetLeft - 40 : 0; }
   const dn = $('#dnav'); if (dn) { const b = $('[aria-pressed="true"]', dn); if (b) dn.scrollLeft = b.offsetLeft - dn.offsetLeft - (dn.clientWidth - b.offsetWidth) / 2; }
@@ -976,11 +978,12 @@ function render(keep) {
 function toast(msg) { S.toast = msg; render(true); clearTimeout(toastTimer); toastTimer = setTimeout(() => { S.toast = ''; render(true); }, 3000); }
 document.addEventListener('click', e => {
   if (cur() && cur().k === 'nba' && e.target.closest('#phone') && !e.target.closest('.sheet,[data-sheet],.tabs')) return;      // dentro de la NBA, los toques son de su módulo (salvo las hojas del cascarón)
-  const b = e.target.closest('[data-nf],[data-bb],[data-fb],[data-nb],[data-estm],[data-est],[data-np],[data-lead],[data-tab],[data-ssp],[data-sfol],[data-smute],[data-tabsw],[data-fday],[data-f1f],[data-hl],[data-hlp],[data-flow],[data-zoom],[data-vote],[data-fd],[data-ft],[data-pick],[data-sbell],[data-gbell],[data-allgp],[data-sheet],[data-toast],[data-set],[data-go],[data-gp],[data-back],[data-moment],[data-tz],[data-sport],[data-menu],[data-champ]'); if (!b || !D) return;
+  const b = e.target.closest('[data-nf],[data-bb],[data-fb],[data-ap],[data-nb],[data-estm],[data-est],[data-np],[data-lead],[data-tab],[data-ssp],[data-sfol],[data-smute],[data-tabsw],[data-fday],[data-f1f],[data-hl],[data-hlp],[data-flow],[data-zoom],[data-vote],[data-fd],[data-ft],[data-pick],[data-sbell],[data-gbell],[data-allgp],[data-sheet],[data-toast],[data-set],[data-go],[data-gp],[data-back],[data-moment],[data-tz],[data-sport],[data-menu],[data-champ]'); if (!b || !D) return;
   const d = b.dataset;
   if (d.nf) return NF.click(d.nf);
   if (d.bb) return BB.click(d.bb);
   if (d.fb) return FB.click(d.fb);
+  if (d.ap) return AP.click(d.ap);
   if (d.zoom) { if (+d.zoom) zoomBy(+d.zoom, .5, .5); else { S.zv = {k:1, x:0, y:0}; zoomApply(); } return; }
   if (d.vote) { const [i, k, o] = d.vote.split(':'), key = i + ':' + k; if (S.votes[key] == null) S.votes[key] = /^\d+$/.test(o) ? +o : o; return render(true); }
   if (d.fd || d.ft) { const set = d.fd ? S.fd : S.ft, id = +(d.fd || d.ft), on = !set.has(id), n = d.fd ? DR[id].n : TM[id].n; set[on ? 'add' : 'delete'](id);
@@ -1005,7 +1008,7 @@ document.addEventListener('click', e => {
   if (d.ssp) { S.ssp = d.ssp; S.snap = null; return render(); }
   if (d.sfol) { const it = catalog().find(x => x.key === d.sfol); setFol(it, !isFol(it)); return render(true); }      // sin aviso: el botón ya muestra el cambio
   if (d.smute) { const it = catalog().find(x => x.key === d.smute), on = S.mute.has(d.smute); S.mute[on ? 'delete' : 'add'](d.smute); return toast(on ? `Avisos de ${it.n} activados.` : `Avisos de ${it.n} apagados. Sigue apareciendo en Favoritos.`); }
-  if (d.tabsw) { if (S.tab === 'sig') { S.tab = 'main'; S.nav = []; return render(); }
+  if (d.tabsw) { if (S.tab !== 'main') { S.tab = 'main'; S.nav = []; return render(); }
     if (S.nav.length) { S.nav = []; S.sheet = null; S.menu = false; return render(); }          // dentro de un partido o un perfil, la primera pestaña regresa al inicio del deporte
     S.menu = false; S.sheet = 'sports'; return render(true); }
   if (d.sport) { S.menu = false; S.sheet = null; if (['f1', 'mio', 'bk', 'nfl', 'bb', 'fb'].includes(d.sport)) { S.tab = 'main'; S.sport = d.sport; S.nav = []; S.fday = ''; S.nwk = null; return render(); } return toast('Fútbol es la pantalla que ya tiene la app.'); }
@@ -1027,6 +1030,7 @@ document.addEventListener('click', e => {
     else if (k === 'nflt' || k === 'nflp' || k === 'nfll') { if (!NF.can(k, +i)) return; S.sheet = null; S.nav.push({k, id:+i, tab:k === 'nfll' ? 'tabla' : 'resumen'}); }
     else if (/^bb[gtlq]$/.test(k)) { if (!BB.can(k, i)) return; S.sheet = null; S.nav.push(BB.nav(k, i, ses)); }
     else if (/^fb[gl]$/.test(k)) { if (!FB.can(k, i)) return; S.sheet = null; S.nav.push(FB.nav(k, i)); }
+    else if (/^ap[nstq]$/.test(k)) { if (!AP.can(k, i)) return; S.sheet = null; S.menu = false; S.nav.push(AP.nav(k, i)); }
     else S.nav.push({k});
     return render(); }
 });
@@ -1034,7 +1038,7 @@ document.addEventListener('input', e => { if (e.target.id !== 'sgq') return; if 
 setInterval(() => document.querySelectorAll('[data-cd]').forEach(el => { el.textContent = cdText(+el.dataset.cd - nowMs()); }), 1000);
 $('#phone').innerHTML = '<div class="empty"><b>Cargando la temporada…</b></div>';
 const opt = (f, def) => fetch(f).then(r => r.json()).catch(() => def);
-Promise.all([fetch('data.json').then(r => r.json()), opt('tracks.json', {}), opt('flow.json', {}), opt('fav.json', FAV), opt('nba.json', NBA), opt('nfl.json', null), opt('bb.json', null), opt('fb.json', null)]).then(([d, tr, fl, fv, nb, nf, bb, fb]) => { if (nf) NF.load(nf); if (bb) BB.load(bb); if (fb) FB.load(fb); D = d; TR = tr; FL = fl; FAV = fv; NBA = nb; G = d.G; DR = d.D; TM = d.T; S.gp = startGP();
+Promise.all([fetch('data.json').then(r => r.json()), opt('tracks.json', {}), opt('flow.json', {}), opt('fav.json', FAV), opt('nba.json', NBA), opt('nfl.json', null), opt('bb.json', null), opt('fb.json', null), opt('ap.json', null)]).then(([d, tr, fl, fv, nb, nf, bb, fb, ap]) => { if (nf) NF.load(nf); if (bb) BB.load(bb); if (fb) FB.load(fb); if (ap) AP.load(ap); D = d; TR = tr; FL = fl; FAV = fv; NBA = nb; G = d.G; DR = d.D; TM = d.T; S.gp = startGP();
   const mx = G.findIndex(g => g.k === 21); if (mx >= 0) S.gf[mx] = new Set(['q', 'race']);          // ejemplo: solo se siguió el Gran Premio de México
   render(); })
   .catch(e => { console.error(e); $('#phone').innerHTML = '<div class="empty"><b>No se pudieron cargar los datos</b>Vuelve a abrir la página.</div>'; });

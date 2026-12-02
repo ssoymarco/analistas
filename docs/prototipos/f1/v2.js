@@ -17,15 +17,17 @@
   const lupa = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg>';
   const BUSCAR = [['arriba', lupa + 'arriba'], ['barra', lupa + 'en la barra']];
   const BAJAR = [['fija', 'Fija'], ['chica', 'Más pequeña'], ['encoge', 'Solo la actual']];
-  const PASOS = [['barra', 'Barra'], ['letra', 'Letra'], ['color', 'Color']];
+  const PASOS = [['barra', 'Barra'], ['letra', 'Letra'], ['color', 'Color'], ['cuenta', 'Cuenta']];
+  const CUENTAS = [['inv', 'Invitado'], ['cta', 'Con cuenta'], ['pro', 'Titular']];          // cómo se ven Perfil, Noticias y Hazte Titular según quién entra
   /* Lo decidido es lo predeterminado: Gris iOS y claro neutro (paso 1); Geist con cifras condensadas (paso 2); barra de vidrio con la
      búsqueda dentro y fija en iPhone, y Material 3 con la búsqueda arriba en Android (paso 3). */
   const st = {tema:'', negro:'ios', claro:'neutro', letra:'geist', cifras:'barlow', plat:'ios', barra:'nueva', buscar:'barra', bajar:'fija', paso:'barra'};          // tema '' = el del sistema
   try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
-  const LISTAS = {negro:NEGROS, claro:CLAROS, letra:LETRAS, cifras:CIFRAS, plat:PLATS, barra:BARRAS, buscar:BUSCAR, bajar:BAJAR, paso:PASOS};
+  const LISTAS = {negro:NEGROS, claro:CLAROS, letra:LETRAS, cifras:CIFRAS, plat:PLATS, barra:BARRAS, buscar:BUSCAR, bajar:BAJAR, paso:PASOS, cuenta:CUENTAS};
   const DEF = {negro:'ios', claro:'neutro', letra:'geist', cifras:'barlow', plat:'ios', barra:'nueva', buscar:'barra', bajar:'fija', paso:'barra'};
   for (const k in LISTAS) if (!LISTAS[k].some(n => n[0] === st[k])) st[k] = DEF[k];
-  if ((st.v || 0) < 5) { Object.assign(st, DEF); st.v = 5; delete st.v3; }          // lo que se guardó antes de estas decisiones se sustituye por lo decidido
+  if ((st.v || 0) < 5) { Object.assign(st, DEF); st.v = 5; delete st.v3; }
+  if (!st.cuenta) st.cuenta = 'cta';          // lo que se guardó antes de estas decisiones se sustituye por lo decidido
   const dark = () => st.tema ? st.tema === 'dark' : mq.matches;
   const sun = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/></svg>';
   const moon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.500A8 8 0 0 1 9.500 4a8 8 0 1 0 10.500 10.500z"/></svg>';
@@ -56,7 +58,19 @@
       <div class="k"><span><b class="n">58%</b>Cavaliers</span><span><b class="n">373</b>yardas</span><span><b class="n">1:23.4</b>vuelta</span></div></button>`;
 
   function notes() {
-    return `<h2>Rediseño v2 · paso 4: fútbol, primer avance</h2>
+    return `<h2>Rediseño v2 · paso 5: Noticias, Perfil, Racha, Hazte Titular y búsqueda</h2>
+    <ul>
+      <li><b>La barra de abajo</b> queda en Partidos · Siguiendo · <b>Noticias</b> · Perfil. Noticias toma el lugar de Wallpapers.</li>
+      <li><b>Noticias:</b> filtros que sí filtran (Todo, Para ti y por deporte), nota destacada, «Resultados en una línea» (automático, con los datos de cada partido) y lo último. El marcador de arriba enseña las guardadas y la lupa busca notas.</li>
+      <li><b>Abre una nota:</b> trae la tarjeta del partido (tócala), a quién seguir, reacciones y «Sigue leyendo». La última de la lista, «Santitos, barbas y ropa de la suerte», es tu nota real más reciente, con sus imágenes.</li>
+      <li><b>Las demás notas son de ejemplo</b>, escritas con resultados reales que ya están en el prototipo, porque el sitio tiene hoy pocas notas. No traen foto: usan la portada dibujada con colores y escudos, que es lo que se verá cuando una nota llegue sin imagen.</li>
+      <li><b>Perfil:</b> en la pestaña <b>Cuenta</b> de la barra de arriba elige quién entra (Invitado, Con cuenta, Titular) para ver los tres perfiles. «Apariencia» ya tiene Sistema, Claro y Oscuro, y funciona aquí mismo.</li>
+      <li><b>Racha:</b> toca la racha (en Perfil o el «12 🔥» de cualquier encabezado). Ahora enseña tu mejor racha, las recuperaciones que te quedan y las últimas cinco semanas.</li>
+      <li><b>Hazte Titular:</b> desde Perfil. Solo anuncia lo que existe hoy: sin anuncios y el ícono de la app. Trae el texto de renovación que pide Apple.</li>
+      <li><b>Búsqueda global:</b> desde Favoritos o Perfil, con el botón de búsqueda. Busca equipos, jugadores, ligas y también noticias.</li>
+      <li><b>Falta de este paso:</b> la bienvenida y la elección del ícono de la app.</li>
+    </ul>
+    <h2>Paso 4 · fútbol, primer avance</h2>
     <ul>
       <li><b>Fútbol ya está dentro del prototipo</b>, con el mismo cascarón que los demás deportes y con partidos reales del proveedor (28 de noviembre a 6 de diciembre de 2026). El prototipo abre en Fútbol.</li>
       <li><b>Inicio:</b> días con su conteo, filtros (Todos, En vivo, Finalizados, Próximos), ligas que sigues primero y «Tabla ›» en cada liga. En fútbol va primero el <b>local</b>.</li>
@@ -95,12 +109,12 @@
   const vidrio = () => st.plat === 'ios' && st.barra === 'nueva';
   function acomoda() {          // después de cada dibujo del teléfono
     if (!ph) return; const tabs = ph.querySelector('.tabs'); if (!tabs) return;
-    const quiere = vidrio() && st.buscar === 'barra', clave = typeof S === 'object' ? (S.tab === 'sig' ? 'sig' : S.sport) : '';
+    const quiere = vidrio() && st.buscar === 'barra', clave = typeof S === 'object' ? (S.tab !== 'main' ? S.tab : S.sport) : '';
     const arriba = ph.querySelector('.hdr .rbtn[aria-label^="Buscar"]');
     if (arriba) { busca[clave] = {...arriba.dataset}; arriba.classList.toggle('v2hide', quiere); }
     let b = ph.querySelector('.v2srch');
     if (quiere && !b) { b = document.createElement('button'); b.className = 'v2srch'; b.setAttribute('aria-label', 'Buscar'); b.innerHTML = lupa;
-      Object.assign(b.dataset, busca[clave] || {toast:'Aquí se abre la búsqueda del deporte que estás viendo.'}); tabs.after(b); }
+      Object.assign(b.dataset, busca[clave] || (clave === 'perfil' || clave === 'mio' ? {go:'apq'} : {toast:'Aquí se abre la búsqueda del deporte que estás viendo.'})); tabs.after(b); }
     else if (!quiere && b) b.remove();
     const sc = ph.querySelector('.scroll'); if (!sc || sc.scrollTop < 30) chico = false; lastTop = sc ? sc.scrollTop : 0;
     const modo = vidrio() ? st.bajar : 'fija';
@@ -141,17 +155,19 @@
     if (k === 'claro') st.tema = 'light';
     if (k === 'letra' || k === 'cifras') st.paso = 'letra';
     if (k === 'negro' || k === 'claro') st.paso = 'color';
+    if (k === 'cuenta') st.paso = 'cuenta';
     try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
     apply();
+    if ((k === 'cuenta' || k === 'tema') && typeof render === 'function' && typeof S === 'object' && S.gp != null) render(true);          // Perfil, Noticias y Hazte Titular cambian con la cuenta
   }
 
   const bar = document.createElement('div'); bar.id = 'v2bar'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Rediseño v2: opciones para comparar');
-  bar.innerHTML = `<div class="v2in"><span class="v2k">Rediseño v2 <small>· paso 4</small></span>
+  bar.innerHTML = `<div class="v2in"><span class="v2k">Rediseño v2 <small>· paso 5</small></span>
     <div class="v2g tem"><div class="v2seg" role="group" aria-label="Tema"><button data-v2="tema:light" aria-pressed="false" aria-label="Tema claro">${sun}<span>Claro</span></button><button data-v2="tema:dark" aria-pressed="false" aria-label="Tema oscuro">${moon}<span>Oscuro</span></button></div></div>
     <div class="v2g pas"><span class="v2l">Comparar</span>${seg('paso', PASOS, 'Qué comparar')}</div><span class="v2br"></span>
     ${grp('barra', 'plat', 'Teléfono', 'Teléfono')}${grp('barra', 'barra', 'Barra', 'Barra inferior')}${grp('barra', 'buscar', 'Buscar', 'Dónde va la búsqueda')}${grp('barra', 'bajar', 'Al bajar', 'Qué hace la barra al bajar')}
     ${grp('letra', 'letra', 'Letra', 'Tipografía')}${grp('letra', 'cifras', 'Cifras', 'Cifras de los marcadores')}
-    ${grp('color', 'negro', 'Negro', 'Negro del modo oscuro')}${grp('color', 'claro', 'Claro', 'Paleta del tema claro')}</div>`;
+    ${grp('color', 'negro', 'Negro', 'Negro del modo oscuro')}${grp('color', 'claro', 'Claro', 'Paleta del tema claro')}${grp('cuenta', 'cuenta', 'Quién entra', 'Estado de la cuenta')}</div>`;
   document.body.insertBefore(bar, document.body.firstChild);
   const alto = () => root.style.setProperty('--v2h', bar.offsetHeight + 'px');          // el teléfono se ajusta al alto que deja la barra
   if (window.ResizeObserver) new ResizeObserver(alto).observe(bar);

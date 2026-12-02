@@ -409,5 +409,11 @@ const FB = (function () {
   const menu = () => { if (!F) return ''; const l = on(todayK()); return l.some(live) ? '● En vivo' : l.length ? pl(l.length, 'partido hoy', 'partidos hoy') : 'Sin partidos hoy'; };
   return {load, ready:() => !!F, home, game, league, sheet, click, init, menu, fav, favCard, favRow:menu,
     nav:(k, i) => k === 'fbg' ? {k, id:+i, tab:'resumen', tl:'dest'} : {k, lg:String(i), tab:'tabla'},
-    can:(k, i) => !!F && (k === 'fbg' ? !!BY[+i] && open(BY[+i]) : !!F.L[i])};
+    can:(k, i) => !!F && (k === 'fbg' ? !!BY[+i] && open(BY[+i]) : !!F.L[i]),
+    /* Para Noticias: la tarjeta común de un partido y los resúmenes automáticos (el partido en una línea) de lo más llamativo de las últimas horas. */
+    mini:id => F && BY[+id] && open(BY[+id]) ? card(BY[+id], '') : '',
+    briefs:(n = 6) => { if (!F) return []; const now = nowMs() / 1000;
+      const pts = g => { const [a, b] = score(g), E = evs(g); return (teamFol(g) ? 6 : 0) + (S.fo.has('lg' + g.lg) ? 2 : 0) + (g.pen ? 3 : 0) + (Math.abs(a - b) >= 3 ? 2 : 0) + (a + b >= 5 ? 2 : 0) + (E.some(e => e[3] === 'r' || e[3] === 'yr') ? 1 : 0) + ([140, 39, 262, 135, 13].includes(g.lg) ? 2 : 0); };
+      return ALL.filter(g => fin(g) && D(g) && now - g.ts < 44 * 3600).map(g => ({g, p:pts(g)})).sort((x, y) => y.p - x.p || y.g.ts - x.g.ts).slice(0, n)
+        .map(({g}) => { const [a, b] = score(g), w = won(g); return {id:g.id, lg:LGA(g.lg).n, h:{n:sn(g.h), l:lg(g.h), s:a, w:w === 0}, a:{n:sn(g.a), l:lg(g.a), s:b, w:w === 1}, pen:penN(g) ? `${g.pen[0]}-${g.pen[1]} pen` : g.pen ? 'penales' : '', tx:story(g)}; }); }};
 })();
