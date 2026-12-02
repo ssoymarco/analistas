@@ -103,8 +103,11 @@ Decisión: MLB y Liga Mexicana de Béisbol. Primera pestaña «Juegos» con íco
 2-dic-2026 (vence el 2-ene-2027). Inventario, propuesta y pendientes en `MULTIDEPORTE_PENDIENTES.md`, sección Béisbol.
 Código: `docs/prototipos/f1/bb_fetch.py`, `bb_medir.py` y `bb_api.tar.gz`; el módulo irá en `bb.js`, `bb.css` y `bb_prep.py`.
 
-- **Hecho:** inventario del proveedor (2-dic-2026).
+- **Hecho:** inventario del proveedor (2-dic-2026) y primer avance del prototipo: inicio por día, fuera de temporada,
+  juego terminado (pizarra, flujo del juego, estadísticas, tabla, historial) y liga con cuadro de postemporada.
+- **Decisión del dueño:** sin alineaciones ni jugadores (el proveedor no los da); se dice en pantalla.
 - **Lo esencial:** el proveedor solo da el juego (carreras por entrada, hits y errores), la tabla, el historial y los
   momios. **No da nada de jugadores** (ni alineación, ni abridores, ni estadísticas), ni jugada por jugada, ni estadio.
   La tabla de 2026 llega en ceros y la de LMB no existe: se calculan con los juegos.
-- **Sigue:** decisión del dueño sobre alineaciones, medir el vivo con la Liga Mexicana del Pacífico y armar el prototipo.
+- **Sigue:** medir el vivo con la Liga Mexicana del Pacífico (programado el 2-dic), perfil de equipo, previa completa y
+  lo común (Favoritos, Siguiendo, notificaciones, Modo Estadio).

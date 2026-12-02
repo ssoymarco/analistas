@@ -1,0 +1,75 @@
+/* ── Béisbol ── */
+/* siglas dibujadas para los equipos cuyo logo no sirve en el proveedor */
+.bbi{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--tc);color:#fff;font-size:8px;font-weight:800;letter-spacing:-.02em;flex:none;font-style:normal;line-height:1}
+.hero .side .bbi{width:54px;height:54px;font-size:16px}
+.sides .bbi,.sec-h .bbi,.ls .bbi,.nfgh .bbi,.pch .bbi,.h2 .bbi,.grow .bbi{width:18px;height:18px;font-size:6px}
+.mini .bbi{width:26px;height:26px;font-size:8.5px}
+.chm .bbi{width:56px;height:56px;font-size:17px}.tile.tm3 .bbi{width:40px;height:40px;font-size:12px}.series .bbi{width:34px;height:34px;font-size:10.5px}
+.mgl .bbi{width:18px;height:18px;font-size:6px}.lrow .bbi,.bbsr .bbi{width:26px;height:26px;font-size:8.5px}
+.st-t .bbi{width:20px;height:20px;font-size:6.5px;vertical-align:middle;margin-right:7px}
+.lrow>img,.bbsr .tr img{width:26px;height:26px;object-fit:contain;flex:none}
+.mrw>img{width:20px;height:20px;object-fit:contain;flex:none}
+/* tarjeta */
+.tp.off{font-size:10.5px;font-weight:700;color:var(--t3);background:var(--surface);padding:5px 7px;white-space:nowrap}
+.vn.bbsx{justify-content:center;font-weight:600}
+.sec-h small{font-size:11px;font-weight:600;color:var(--t3);margin-right:6px}
+.empty.bbe{padding:30px 20px 8px}
+/* fuera de temporada */
+.bbo .bbl{display:flex;align-items:center;gap:7px}.bbo .bbl img{width:18px;height:18px;object-fit:contain}
+.bbo .chm .tx b{display:block;font-size:17px;font-weight:800;line-height:1.2;margin:1px 0 2px}.bbo .chm .tx span{display:block;font-size:12px;color:var(--t2);font-weight:600}
+.bbsg{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:10px}.bbsg::-webkit-scrollbar{display:none}
+.blk>.bbsg{margin-top:0}
+.bbsg button{flex:1 0 54px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 4px;border-radius:10px;background:var(--surface);border:1.5px solid transparent;font-family:inherit;min-width:0}
+.bbsg small{font-size:9px;font-weight:700;color:var(--t3);white-space:nowrap}.bbsg b{font-size:13.5px;font-weight:800;font-variant-numeric:tabular-nums}.bbsg i{font-style:normal;font-size:9.5px;font-weight:700;color:var(--t3)}
+.bbsg button.w i{color:var(--emerald)}.bbsg button.on{border-color:var(--t1)}.bbsg button.off b{color:var(--t3);font-size:12px}
+.bbsg.sm button{flex-basis:46px;padding:5px 3px}.bbsg.sm b{font-size:12px}
+.bbacts{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;padding-top:10px;border-top:1px solid var(--border2)}
+.bbacts button{font-family:inherit;font-size:12px;font-weight:700;color:var(--accent)}
+.bbnx{margin-top:0}.bbnx strong{color:var(--t1)}
+/* encabezado del juego: pizarra por entradas con carreras, hits y errores */
+.bbser{margin:-4px auto 10px;width:max-content;max-width:calc(100% - 32px);background:var(--surface);border-radius:20px;padding:5px 14px;font-size:12px;font-weight:700;color:var(--t2);text-align:center}
+.ls.bbls{padding:8px 8px 8px 12px}.ls.bbls table{font-size:12px;table-layout:fixed}
+.ls.bbls td,.ls.bbls th{width:auto;padding-left:0;padding-right:0}.ls.bbls .tn{width:52px}
+.ls.bbls td.hi{color:var(--t1);font-weight:800}.ls.bbls td.x{font-size:10px}
+.ls.bbls th.tot,.ls.bbls td.tot{border-left:1px solid var(--border);width:28px}.ls.bbls td.tot{font-weight:800;color:var(--t1);font-size:13.5px}
+.ls.bbls td.he{color:var(--t2);width:22px}
+/* flujo del juego */
+.viz .bbr{font-family:var(--font);font-size:8.5px;font-weight:800;fill:#fff;text-anchor:middle;pointer-events:none}
+#bbw .tip{width:168px}
+.bbkey{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--surface);font-size:12.5px;line-height:1.4;color:var(--t2);font-weight:500}
+.bbkey b{display:block;font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--t3);margin-bottom:3px}
+.viz .bbil{font-weight:700;font-size:10px}.viz .bbv{font-weight:800;fill:var(--t1);font-size:10.5px}
+.note.bbno{line-height:1.45}
+/* estadísticas */
+.nfb.bbp i{justify-content:center;padding:0;font-size:12px;font-weight:800;color:#fff;min-width:22px}
+.nfb.bbp i:nth-child(2){opacity:.78}.nfb.bbp i:nth-child(3){opacity:.56}.nfb.bbp i:nth-child(4){opacity:.4}
+.nfb.bbp i.z{background:var(--surface);color:var(--t3);opacity:1;box-shadow:inset 0 0 0 1px var(--border)}
+.lg.bbpl i{background:var(--t2)}
+.bbav .r{display:grid;grid-template-columns:118px 1fr 26px 62px;align-items:center;gap:8px;padding:7px 14px;border-top:1px solid var(--border2);font-size:12px}
+.bbav .nfgh+.r{border-top:0}
+.bbav .r span{color:var(--t2);font-weight:600}.bbav .r b{font-size:14px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}.bbav .r small{font-size:10.5px;color:var(--t3);font-weight:600;text-align:right;white-space:nowrap}
+.bbav .t{position:relative;height:8px;border-radius:4px;background:var(--surface)}.bbav .t i{display:block;height:100%;border-radius:4px;background:var(--c)}
+.bbav .t em{position:absolute;top:-4px;bottom:-4px;width:2px;border-radius:1px;background:var(--t1)}
+.dn{color:var(--live)!important}
+.bbfq{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;align-items:end;height:104px;margin-top:14px}
+.bbfq div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;height:100%;min-width:0}
+.bbfq i{display:block;width:100%;border-radius:5px 5px 2px 2px;background:var(--border);min-height:4px}.bbfq .on i{background:var(--emerald)}
+.bbfq b{font-size:11px;font-weight:800;font-variant-numeric:tabular-nums}.bbfq small{font-size:9.5px;color:var(--t3);font-weight:600}.bbfq .on b{color:var(--emerald)}
+/* historial */
+button.h2{width:100%;font-family:inherit;text-align:left}.h2.cur .dd{color:var(--t1);font-weight:800}
+.h2 .ln b{margin-left:auto}
+.bbat{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border2);font-size:11.5px;color:var(--t3);font-weight:600}
+.bbat .trk{display:flex;height:8px;border-radius:4px;overflow:hidden;gap:2px}.bbat b{font-size:13px;font-weight:800;color:var(--t1);font-variant-numeric:tabular-nums}
+/* liga */
+.tiles.c5{grid-template-columns:repeat(5,1fr);gap:5px}.tiles.c5 .tile{padding:9px 1px}.tiles.c5 .tile.tm3 img{width:32px;height:32px}.tiles.c5 .tile.tm3 b{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.tiles.c5 .tile span{font-size:10px}
+.tile.tm3{font-family:inherit}
+.bbsr{padding:10px 14px 12px;border-top:1px solid var(--border2)}
+.bbsr .tr{display:flex;align-items:center;gap:9px;padding:4px 0;font-size:13.5px;color:var(--t3);font-weight:600}
+.bbsr .tr>span:not(.bbi){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bbsr .tr small{font-size:10.5px;font-weight:600}
+.bbsr .tr b{width:22px;text-align:right;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+.bbsr .tr.w{color:var(--t1)}.bbsr .tr.w span{font-weight:800}
+.bbin{display:grid;grid-template-columns:repeat(9,1fr);gap:6px;align-items:end;height:128px}
+.bbin div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%}
+.bbin i{display:block;width:100%;border-radius:5px 5px 2px 2px;background:var(--border);min-height:4px}.bbin .on i{background:var(--emerald)}
+.bbin small{font-size:9.5px;font-weight:700;color:var(--t3)}.bbin .on small{color:var(--emerald)}.bbin b{font-size:11px;font-weight:800}
+.lrow .val{margin-left:auto;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}

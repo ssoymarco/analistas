@@ -526,14 +526,20 @@ guardadas). Revisados 62 mil juegos: MLB 2010-2027 y LMB 2008-2026.
   - **Nombres de LMB**: llegan por ciudad («Mexico», «Jalisco», «Laguna», «Dos Laredos»); Diablos Rojos es «Mexico» en la
     lista de equipos y «Diablos Rojos» en los juegos (mismo id 287), y su logo es un JPG sin transparencia. Hace falta
     tabla propia de nombres (Diablos Rojos del México, Charros de Jalisco…), zona (Norte/Sur), estadio y colores.
+  - **Logos de LMB**: cinco de veinte no sirven. León y Oaxaca traen la imagen de relleno «image not available», Durango
+    no existe (error 404), Querétaro llega vacío y «Mexico» (Diablos Rojos) trae el de la selección nacional. Se dibujan
+    sus siglas con su color. Saltillo y Yucatán llegan con fondo. Los de MLB están completos.
+  - **Equipos con otro id en temporadas anteriores**: Oakland Athletics (26 → 963), Generales de Durango (284 → 933) y
+    Bravos de León (286 → 844). Se unen para el historial.
   - En MLB, «Athletics» sin ciudad y «St.Louis Cardinals» sin espacio. Sin estadio ni división en el equipo: tabla propia.
   - `games?team=` sin liga mezcla temporada, pretemporada y amistosos.
 
 ### Béisbol: qué se puede hacer de verdad (propuesta, por confirmar con el dueño)
 - **No hay nada de jugadores.** Con la regla de «solo API-Sports y dibujos propios» **no se puede** mostrar orden al bat,
-  abridores ni relevistas, ni perfiles de jugador. Caminos: (a) dejarlo fuera y decirlo; (b) ver en la pretemporada si
-  los momios de jugador de MLB traen al abridor probable; (c) contratar un segundo proveedor con licencia comercial.
-  La fuente pública de MLB no permite uso comercial (mismo caso que OpenF1). **Decisión pendiente del dueño.**
+  abridores ni relevistas, ni perfiles de jugador. **Decisión del dueño (2-dic-2026): se dejan fuera y se dice en
+  pantalla** («Sin alineaciones. Nuestro proveedor de datos no entrega…»). No hay pestaña Alineaciones ni perfil de
+  jugador en béisbol. Queda por revisar en la pretemporada si los momios de jugador de MLB traen al abridor probable.
+  La fuente pública de MLB no permite uso comercial (mismo caso que OpenF1); un segundo proveedor sería otra decisión.
 - **Lo que sí sale de los juegos (cálculo propio, datos del proveedor)**: tabla a cualquier fecha con juegos de
   diferencia, comodines y número mágico; series (ganada, perdida, barrida), que es como se lee el béisbol; cuadro de
   postemporada con el marcador de cada serie; pizarra por entradas; flujo del juego por media entrada; remontadas,
@@ -556,10 +562,45 @@ guardadas). Revisados 62 mil juegos: MLB 2010-2027 y LMB 2008-2026.
 - **Fuera de temporada** (hoy): MLB terminó el 28-oct (Brewers campeones, 4-1 sobre Rays) y LMB el 15-sep (Toros de
   Tijuana, 4-2 sobre Tabasco). La vista abre en el resumen de la temporada y «Lo que sigue» con las fechas de 2027.
 
+### Béisbol: decisiones de diseño en el prototipo (primer avance, 2-dic-2026; por confirmar con el dueño)
+Código: `docs/prototipos/f1/bb.js`, `bb.css`, `bb_prep.py`. En el prototipo se entra por el título → Béisbol.
+- **Inicio por día**, con el mismo `DateNavigator`; una sección por liga y etapa («MLB · Serie Mundial», «LMB · Temporada
+  regular») que abre la liga. El calendario se centra en el día elegido, porque fuera de temporada los días con juegos
+  quedan a meses de hoy; el ícono de calendario ofrece las fechas clave. «↩ Hoy» a 3 días o más.
+- **La tarjeta dice cómo va la serie** («Juego 2 de 3 · Serie 1–1», «Juego 5 · Brewers gana la serie 4–1»): el béisbol
+  se lee por series. Las series las deducimos (juegos seguidos contra el mismo rival en la misma casa).
+- **Fuera de temporada** (entre el último juego y el día inaugural): el día de hoy muestra, por liga, campeón, la serie
+  final juego por juego, cuatro cifras de la temporada, accesos a postemporada, tabla y números, y «lo que sigue»
+  (pretemporada y día inaugural con cuenta de días; en LMB, «calendario sin publicar»). Arriba, los saltos al último y
+  al próximo día con juegos.
+- **Juego terminado**: pestañas Resumen · Estadísticas · Tabla · Historial (sin Alineaciones).
+  - Encabezado con la **pizarra por entradas** (C, H, E; «X» cuando el local no bateó; «EE» para las entradas extra,
+    que el proveedor junta) y la línea de la serie.
+  - Resumen: el juego en una línea (dejado en el terreno, entradas extra, blanqueada, remontada, paliza, racimo, nunca
+    estuvo abajo), **flujo del juego** (probabilidad de ganar media entrada por media entrada, con las carreras
+    marcadas; al tocar, el marcador en ese momento), la entrada que lo movió, quién mandó en el marcador, carreras por
+    entrada (visitante arriba, local abajo), carreras-hits-errores con carreras por hit, la serie completa y la información.
+  - Estadísticas: en qué tramo anotaron (1.ª-3.ª, 4.ª-6.ª, 7.ª-9.ª, extra), cada equipo contra su promedio de la
+    temporada, y qué tan común fue el marcador (cuántas veces se repitió en la temporada).
+  - Historial: serie de la temporada, marca desde 2010, juegos de la temporada y anteriores, y los últimos 5 de cada uno.
+- **Tabla calculada**: MLB por liga (tres campeones de división y tres comodines, con juegos de diferencia respecto al
+  último comodín) o por divisiones; LMB por zona con los seis clasificados.
+- **Liga**: Clasificación · Postemporada · Números · Equipos. El cuadro de postemporada va serie por serie con cada
+  juego; «Números» resume la temporada (carreras y hits por juego, gana el local, juegos de una carrera, gana quien
+  anota primero, extras, blanqueadas, dejados en el terreno, en qué entrada cae la carrera) y los mejores equipos en
+  ocho rubros. Sin líderes individuales.
+- **Tablas propias** (`bb_prep.py`, se revisan cada año): abreviatura, apodo, colores, división, ciudad y estadio de MLB;
+  nombre completo, apodo, zona, ciudad y colores (aproximados) de LMB. Solo MLB muestra estadio.
+- **Probabilidad de ganar**: tabla por entrada y ventaja con 39,607 juegos de MLB (2010-2026) y 14,909 de LMB
+  (2009-2026); en juegos de 7 entradas, la 7.ª pesa como la 9.ª.
+- Números con punto decimal y coma de miles, como se usa en México.
+
 ### Béisbol: pendientes
 - [x] Inventario del proveedor con datos reales.
-- [ ] Decisión del dueño sobre alineaciones y jugadores (ver arriba).
-- [ ] Medir el vivo con la LMP y anotar aquí el resultado; con eso, decidir si existe el índice de presión.
-- [ ] Prototipo dentro del cascarón común (`bb.js`, `bb.css`, `bb_prep.py`): inicio por día, juego terminado, previa,
-      tabla, historial, perfiles de equipo y liga, fuera de temporada, Favoritos, Siguiendo, notificaciones y Modo Estadio.
+- [x] Decisión del dueño sobre alineaciones y jugadores: fuera, y se dice en pantalla.
+- [ ] Medir el vivo con la LMP (aprobado por el dueño; programado para el 2-dic desde las 20:05 de la Ciudad de México)
+      y anotar aquí el resultado; con eso, decidir si existe el índice de presión.
+- [x] Primer avance del prototipo: inicio por día, fuera de temporada, juego terminado, tabla, historial y liga.
+- [ ] Siguiente: perfil de equipo; previa completa (Predicciones y lectura de momios); En vivo; Favoritos, Siguiendo,
+      notificaciones y Modo Estadio; búsqueda.
 - [ ] Revisar en la pretemporada (19-feb-2027) si los momios de MLB traen mercados de jugador.

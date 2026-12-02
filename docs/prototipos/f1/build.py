@@ -1,9 +1,9 @@
-"""Une los estilos compartidos con NBA (../multideporte), f1.css, nfl.css, app.js, nfl.js y el módulo de NBA en proto/index.html."""
+"""Une los estilos compartidos con NBA (../multideporte), f1.css, nfl.css, bb.css, app.js, nfl.js, bb.js y el módulo de NBA en proto/index.html."""
 import os
 S = os.path.dirname(os.path.abspath(__file__)); B = S + '/../multideporte/'
 t = open(B + 'template.html').read()
 head = t[:t.index('<script>')]
-head = head.replace('</style>', open(B + 'extra.css').read() + open(S + '/f1.css').read() + open(S + '/nfl.css').read() + '</style>', 1)
+head = head.replace('</style>', open(B + 'extra.css').read() + open(S + '/f1.css').read() + open(S + '/nfl.css').read() + open(S + '/bb.css').read() + '</style>', 1)
 for a, b in [("--logo-fx:none;", "--logo-fx:none; --hbox:rgba(0,0,0,.05); --hborder:rgba(0,0,0,.2); --ct-a:#c8935a; --ct-b:#d09d66; --ct-line:rgba(255,255,255,.95); --ct-edge:rgba(0,0,0,.1);"),
              ("--court:#12141f;", "--court:#12141f; --hbox:rgba(255,255,255,.1); --hborder:rgba(255,255,255,.4); --ct-a:#1a1a1a; --ct-b:#242424; --ct-line:rgba(255,255,255,.82); --ct-edge:rgba(255,255,255,.07);")]:
     assert a in head; head = head.replace(a, b)
@@ -11,7 +11,7 @@ head = head.replace('<title>Analistas multideporte</title>', '<title>Analistas �
 i0 = head.index('<header class="intro">'); i1 = head.index('</header>') + len('</header>')
 head = head[:i0] + '''<header class="intro">
     <h1>Analistas · Multideporte</h1>
-    <p class="lede">Cascarón común de todos los deportes: Favoritos, Siguiendo, básquetbol, Motor y, lo nuevo, <b>NFL</b>: la semana completa, la previa y el detalle del partido terminado. Abre en NFL; el título de arriba cambia de deporte.</p>
+    <p class="lede">Cascarón común de todos los deportes: Favoritos, Siguiendo, básquetbol, Motor y, lo nuevo, <b>NFL</b>: la semana completa, la previa y el detalle del partido terminado. Abre en NFL; el título de arriba cambia de deporte. <b>Béisbol</b> (MLB y LMB) ya está en ese menú: primer avance.</p>
     <div class="seg-label">Momento</div>
     <div class="seg" id="moment" role="group" aria-label="Momento" style="flex-wrap:wrap">
       <button data-moment="hoy" aria-pressed="true">Hoy · mié 2 dic</button>
@@ -36,6 +36,15 @@ head = head[:i0] + '''<header class="intro">
   </header>''' + head[i1:]
 n0 = head.index('<section class="notes">'); n1 = head.index('</section>') + len('</section>')
 notes = '''<section class="notes">
+    <h2>Béisbol · primer avance (MLB y LMB)</h2>
+    <ul>
+      <li><b>Cómo entrar:</b> toca el título <b>NFL</b> y elige <b>Béisbol</b>. Como las dos ligas ya terminaron, abre en la vista de <b>fuera de temporada</b>: campeón, la serie final juego por juego, la temporada en números y lo que sigue en 2027.</li>
+      <li><b>Días con juegos:</b> usa «Último día con juegos» (Juego 5 de la Serie Mundial) o el ícono de calendario, que tiene las fechas clave. Buen día para probar: <b>15 de agosto</b> (15 juegos de MLB y postemporada de LMB). Cada tarjeta dice cómo va la serie, que es como se lee el béisbol.</li>
+      <li><b>Juego terminado:</b> pizarra por entradas con carreras, hits y errores; el juego en una línea; <b>flujo del juego</b> (probabilidad de ganar media entrada por media entrada; toca la gráfica), la entrada que lo movió, carreras por entrada, la serie completa, estadísticas contra el promedio de cada equipo y qué tan común fue el marcador.</li>
+      <li><b>Liga:</b> toca el título del juego. Clasificación calculada, <b>cuadro de postemporada</b> serie por serie, la temporada en números y los equipos.</li>
+      <li><b>Lo que no hay:</b> alineaciones, lanzadores ni estadísticas de jugadores; el proveedor no los entrega para béisbol y se dice en pantalla. Tampoco jonrones, ponches ni jugada por jugada.</li>
+      <li><b>Falta en este avance:</b> perfil de equipo, Predicciones y momios en la previa, el vivo (se mide esta noche con la Liga Mexicana del Pacífico), y su entrada en Favoritos, Siguiendo y notificaciones.</li>
+    </ul>
     <h2>Lo nuevo en todos los deportes</h2>
     <ul>
       <li><b>La barra de abajo está siempre:</b> en partidos, Grandes Premios, perfiles y notificaciones. Dentro de una de esas pantallas, la primera pestaña te regresa al inicio del deporte.</li>
@@ -149,5 +158,5 @@ module = ("\n/* ── Módulo NBA (generado desde ../multideporte/app.js) ─�
           + "})({fo:S.fo, active:() => { const c = S.nav[S.nav.length - 1]; return !!c && c.k === 'nba'; }, exit:() => { S.nav.pop(); render(); },\n"
           + "  estm:id => S.estm[id] || 0, sheet:v => { S.sheet = v; NB.render(true); },\n"
           + "  overlay:() => bottomTabs() + (S.sheet ? sheet() : '') + (S.toast ? `<div class=\"toast\" role=\"status\">${esc(S.toast)}</div>` : '')});\n")
-open(S + '/proto/index.html', 'w').write(head + '<script>\n' + open(S + '/app.js').read() + open(S + '/nfl.js').read() + module + '</script>\n')
+open(S + '/proto/index.html', 'w').write(head + '<script>\n' + open(S + '/app.js').read() + open(S + '/nfl.js').read() + open(S + '/bb.js').read() + module + '</script>\n')
 print('built', os.path.getsize(S + '/proto/index.html'))
