@@ -134,7 +134,7 @@ for tid in T:                              # bajas: es el estado de hoy (inactiv
 # ── Temporada: promedios y lugares de cada equipo, totales por jugador y organigrama por uso real ──
 frac = lambda v: [int(x) for x in re.split(r'[-/]', str(v or '0-0'))]
 REG = [g for g in G if R[g['r']]['st'] == 'reg' and g['hq']]
-TS = {t: Counter() for t in T}; SS = {}; USE = {t: {} for t in T}; APP = {t: {} for t in T}
+TS = {t: Counter() for t in T}; SS = {}; USE = {t: {} for t in T}; APP = {t: {} for t in T}; GL = {}
 for g in REG:
     ts, ps = load(f"tstats_{g['id']}.json"), load(f"pstats_{g['id']}.json")
     if not ts or not ps: continue
@@ -149,15 +149,15 @@ for g in REG:
         tid = t['team']['id']
         for gr in t['groups']:
             for p in gr['players']:
-                pid = p['player']['id']; v = {x['name']: num(x['value']) or 0 for x in p['statistics']}; ss = SS.setdefault(pid, Counter()); u = USE[tid].setdefault(pid, []); APP[tid].setdefault(pid, set()).add(g['id'])
+                pid = p['player']['id']; v = {x['name']: num(x['value']) or 0 for x in p['statistics']}; ss = SS.setdefault(pid, Counter()); u = USE[tid].setdefault(pid, []); APP[tid].setdefault(pid, set()).add(g['id']); gl = GL.setdefault(pid, {}).setdefault(g['id'], Counter(tid=tid))
                 n = gr['name']
-                if n == 'Passing': c_, a_ = frac(v['comp att']); ss.update(pc=c_, pa=a_, py=v['yards'], ptd=v['passing touch downs'], pin=v['interceptions']); u.append((g['ts'], 'att', a_))
-                elif n == 'Rushing': ss.update(rn=v['total rushes'], ry=v['yards'], rtd=v['rushing touch downs']); u.append((g['ts'], 'car', v['total rushes']))
-                elif n == 'Receiving': ss.update(cr=v['total receptions'], ct=v['targets'], cy=v['yards'], ctd=v['receiving touch downs']); u.append((g['ts'], 'tgt', v['targets']))
-                elif n == 'Defensive': ss.update(tk=v['tackles'], sk=v['sacks'], tfl=v['tfl'], pd=v['passes defended'], qh=v['qb hts'], ff=v['ff']); u.append((g['ts'], 'def', v['tackles'] + 2 * v['sacks'] + v['passes defended']))
-                elif n == 'Interceptions': ss.update(it=v['total interceptions'])
-                elif n == 'Kicking': m_, a_ = frac(v['field goals']); xm, xa = frac(v['extra point']); ss.update(fgm=m_, fga=a_, xpm=xm, xpa=xa); u.append((g['ts'], 'kick', a_ + xa))
-                elif n == 'Punting': ss.update(pn=v['total'], pyd=v['yards']); u.append((g['ts'], 'punt', v['total']))
+                if n == 'Passing': c_, a_ = frac(v['comp att']); d_ = dict(pc=c_, pa=a_, py=v['yards'], ptd=v['passing touch downs'], pin=v['interceptions']); ss.update(d_); gl.update(d_); u.append((g['ts'], 'att', a_))
+                elif n == 'Rushing': d_ = dict(rn=v['total rushes'], ry=v['yards'], rtd=v['rushing touch downs']); ss.update(d_); gl.update(d_); u.append((g['ts'], 'car', v['total rushes']))
+                elif n == 'Receiving': d_ = dict(cr=v['total receptions'], ct=v['targets'], cy=v['yards'], ctd=v['receiving touch downs']); ss.update(d_); gl.update(d_); u.append((g['ts'], 'tgt', v['targets']))
+                elif n == 'Defensive': d_ = dict(tk=v['tackles'], sk=v['sacks'], tfl=v['tfl'], pd=v['passes defended'], qh=v['qb hts'], ff=v['ff']); ss.update(d_); gl.update(d_); u.append((g['ts'], 'def', v['tackles'] + 2 * v['sacks'] + v['passes defended']))
+                elif n == 'Interceptions': ss.update(it=v['total interceptions']); gl.update(it=v['total interceptions'])
+                elif n == 'Kicking': m_, a_ = frac(v['field goals']); xm, xa = frac(v['extra point']); d_ = dict(fgm=m_, fga=a_, xpm=xm, xpa=xa); ss.update(d_); gl.update(d_); u.append((g['ts'], 'kick', a_ + xa))
+                elif n == 'Punting': d_ = dict(pn=v['total'], pyd=v['yards']); ss.update(d_); gl.update(d_); u.append((g['ts'], 'punt', v['total']))
 for pid, st_ in APP_ALL.items() if (APP_ALL := {p: set().union(*[APP[t].get(p, set()) for t in T]) for p in SS}) else []: SS[pid]['gp'] = len(st_)
 for t, c in TS.items(): TS[t] = dict(c)
 RK = [('pf', 1), ('pa', 0), ('yds', 1), ('ydsA', 0), ('pas', 1), ('pasA', 0), ('rus', 1), ('rusA', 0)]
@@ -166,6 +166,10 @@ for k, desc in RK:
     for n, t in enumerate(order): TS[t].setdefault('rk', {})[k] = n + 1
 order = sorted(TS, key=lambda t: (TS[t].get('tk', 0) - TS[t].get('to', 0)), reverse=True)
 for n, t in enumerate(order): TS[t]['rk']['tom'] = n + 1
+for k, fn, desc in (('sk', lambda t: TS[t].get('sk', 0), 1), ('skA', lambda t: TS[t].get('skA', 0), 0), ('p3', lambda t: TS[t].get('m3', 0) / max(1, TS[t].get('a3', 1)), 1), ('rz', lambda t: TS[t].get('mr', 0) / max(1, TS[t].get('ar', 1)), 1)):
+    for n, t in enumerate(sorted(TS, key=fn, reverse=bool(desc))): TS[t]['rk'][k] = n + 1
+for t in T:
+    if homev.get(t): T[t]['venue'] = homev[t].most_common(1)[0][0]; T[t]['city'] = next(g['city'] for g in G if g['h'] == t and g['venue'] == T[t]['venue'])
 # Organigrama: el proveedor no da el oficial ni las jugadas en el campo; se ordena cada posición por el uso de los
 # últimos cinco partidos del equipo (pases lanzados, acarreos y veces buscado, tacleadas), solo con el plantel actual.
 ROSTER = {}
@@ -185,8 +189,53 @@ for tid in T:
     for grp in dc: dc[grp] = [pid for _, pid in sorted(dc[grp], reverse=True)[:KEEP[grp]]]
     for grp in dc:
         for pid in dc[grp]: r = ROSTER[tid][pid]; player(pid, r['name'], r['image'], tid)
+# Plantel completo de cada equipo (para el perfil del equipo) y a qué equipo pertenece cada jugador
+for tid, ros_ in ROSTER.items():
+    for pid, r in ros_.items(): player(pid, r['name'], r['image'], tid); P[pid]['t'] = tid
+for tid in T:
+    for pid in APP[tid]:
+        if pid in P and 't' not in P[pid]: P[pid]['t'] = tid
+for tid, l in INJ.items():
+    for r in l: P[r[0]].setdefault('t', tid)
 for pid in P:
     if pid in SS: P[pid]['ss'] = {k: (round(v, 1) if isinstance(v, float) else v) for k, v in SS[pid].items() if v}
+# Bitácora partido a partido, cifras de temporada que no vienen por partido y trayectoria (totales del proveedor por temporada)
+LOGF = {'QB': ('pc', 'pa', 'py', 'ptd', 'pin', 'rn', 'ry', 'rtd'), 'RB': ('rn', 'ry', 'rtd', 'ct', 'cr', 'cy', 'ctd'), 'WR': ('ct', 'cr', 'cy', 'ctd'), 'TE': ('ct', 'cr', 'cy', 'ctd'), 'K': ('fgm', 'fga', 'xpm', 'xpa'), 'P': ('pn', 'pyd')}
+DEFF = ('tk', 'sk', 'tfl', 'pd', 'it', 'qh')
+TSG = {g['id']: g['ts'] for g in G}
+keep = {pid for dc in DC.values() for l in dc.values() for pid in l} | {r[0] for l in INJ.values() for r in l if r[0] in SS}
+iv = lambda v: None if v in (None, '') else num(str(v).replace(',', ''))
+def season_rows(y):
+    out = {}
+    for f in glob.glob(A + f'pseason_*_{y}.json'):
+        for x in json.load(open(f))['response']:
+            for t in x['teams']:
+                d = {g['name']: {s_['name']: s_['value'] for s_ in g['statistics']} for g in t['groups']}
+                if t['team']['id'] in T: out.setdefault(x['player']['id'], []).append((t['team']['id'], d))
+    return out
+HISTF = {'QB': lambda d: [iv(d.get('Passing', {}).get(k)) for k in ('completions', 'passing attempts', 'yards', 'passing touchdowns', 'interceptions', 'quaterback rating')],
+         'RB': lambda d: [iv(d.get('Rushing', {}).get(k)) for k in ('rushing attempts', 'yards', 'rushing touchdowns')] + [iv(d.get('Receiving', {}).get(k)) for k in ('receptions', 'receiving yards')],
+         'WR': lambda d: [iv(d.get('Receiving', {}).get(k)) for k in ('receiving targets', 'receptions', 'receiving yards', 'receiving touchdowns')],
+         'K': lambda d: [iv(d.get('Kicking', {}).get(k)) for k in ('field goals made', 'field goals attempts', 'longest goal made', 'extra points made', 'extra points attempts')],
+         'P': lambda d: [iv(d.get('Punting', {}).get(k)) for k in ('punts', 'gross punting avg', 'inside 20 yards punt')],
+         'D': lambda d: [iv(d.get('Defense', {}).get(k)) for k in ('total tackles', 'sacks', 'interceptions', 'passes defended')]}
+HISTF['TE'] = HISTF['WR']
+past = {y: season_rows(y) for y in (2025, 2024, 2023)}; cur_ = season_rows(2026)
+for pid in keep:
+    if pid not in P: continue
+    grp = GRP.get(P[pid].get('pos')); fl = LOGF.get(grp, DEFF); hk = grp if grp in HISTF else 'D'
+    P[pid]['log'] = [[gid, c['tid']] + [round(c.get(f, 0), 1) if isinstance(c.get(f, 0), float) else c.get(f, 0) for f in fl] for gid, c in sorted(GL.get(pid, {}).items(), key=lambda kv: TSG[kv[0]])]
+    h = [[y, tid] + HISTF[hk](d) for y in (2025, 2024, 2023) for tid, d in past[y].get(pid, []) if any(v for v in HISTF[hk](d))]
+    if h: P[pid]['hist'] = h
+    for tid, d in cur_.get(pid, []):
+        sx = {}
+        for g_, k_, o_ in (('Passing', 'longest pass', 'lp'), ('Passing', 'sacks', 'skd'), ('Passing', 'quaterback rating', 'rt'), ('Rushing', 'longest rush', 'lr'), ('Rushing', 'rushing first downs', 'r1'), ('Rushing', 'over 20 yards', 'r20'), ('Rushing', 'fumbles lost', 'fl'),
+                           ('Receiving', 'longest reception', 'lc'), ('Receiving', 'yards after catch', 'yac'), ('Receiving', 'receiving first downs', 'c1'), ('Receiving', 'over 20 yards', 'c20'), ('Kicking', 'longest goal made', 'lk'),
+                           ('Punting', 'net punting avg', 'net'), ('Punting', 'inside 20 yards punt', 'in20'), ('Punting', 'longest punt', 'lpu'), ('Defense', 'forced fumbles', 'ff'), ('Defense', 'fumbles recovered', 'fr'), ('Scoring', 'total points', 'pts')):
+            v = iv(d.get(g_, {}).get(k_))
+            if v: sx[o_] = v
+        if 'Kicking' in d: sx['fgd'] = [frac(d['Kicking'].get(f'field goals from {r}', '0-0')) for r in ('1 19 yards', '20 29 yards', '30 39 yards', '40 49 yards', '50 yards')]
+        if sx: P[pid]['sx'] = sx
 
 # ── Próxima semana: lectura de los momios (sin nombres de casas) e historial entre los dos equipos ──
 def balanced(vals, rx):            # la línea donde los dos lados pagan casi igual
@@ -235,6 +284,5 @@ for tid, lst in PIC.items():
     for k, (pid, im) in enumerate(ok): sheet.paste(im, ((k % COLS) * CELL, (k // COLS) * CELL)); P[pid]['sp'] = [tid, k]
     sheet.save(IMG + f'afs{tid}.webp', 'WEBP', quality=78, method=6); SP[tid] = rows
 for f in glob.glob(IMG + 'afp*.webp'): os.remove(f)
-if os.path.exists(S + '/../multideporte/proto/logos/lg_nfl.webp'): shutil.copy(S + '/../multideporte/proto/logos/lg_nfl.webp', IMG + 'lg_nfl.webp')
 json.dump({'season': 2026, 'T': T, 'R': R, 'G': G, 'ST': ST, 'TS': TS, 'DC': DC, 'INJ': INJ, 'O': O, 'H': H, 'AVG': round(sum(sum(g['hq']) + sum(g['aq']) for g in REG) / max(1, len(REG)), 1), 'P': P, 'SP': SP, 'X': X}, open(S + '/proto/nfl.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 print('equipos', len(T), 'rondas', len(R), 'partidos', len(G), 'con detalle', len(X), 'momios', len(O), 'historiales', len(H), 'jugadores', len(P), 'con foto', sum('sp' in p for p in P.values()), 'nfl.json', os.path.getsize(S + '/proto/nfl.json'))

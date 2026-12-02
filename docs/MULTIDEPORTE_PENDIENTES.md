@@ -351,6 +351,10 @@ Prototipo: https://claude.ai/artifact/5jnMM1mE2fXkbiuDVexmR7 (abre en NFL) · c�
   cuanto sale el de la semana siguiente se pierden los inactivos del partido anterior. Hay que guardarlo cada semana.
 - **Momios** del partido por jugar: más de 80 mercados, incluidos los de jugador. Se usan el ganador, el hándicap y el
   total (la línea donde los dos lados pagan casi igual), las yardas por pase de cada mariscal y el anotador.
+- **Totales de temporada por jugador** (`players/statistics?team=24&season=2025`, una llamada por equipo y temporada):
+  coinciden con la suma de los partidos y agregan lo que no viene por partido (jugada más larga, yardas después de
+  atrapar, primeros y diez, capturas recibidas, goles de campo por distancia, promedio neto de despeje). Sirven también
+  para temporadas anteriores (trayectoria). No traen partidos jugados.
 - **Historial entre dos equipos** (`games?h2h=17-31`): desde 2010, con la pretemporada mezclada y sin etapa en las
   temporadas viejas (se quitan agosto y los primeros días de septiembre).
 - **No da**: jugada por jugada, series una por una, quién fue titular, estadísticas por cuarto, cuándo se falló un gol
@@ -365,6 +369,7 @@ Prototipo: https://claude.ai/artifact/5jnMM1mE2fXkbiuDVexmR7 (abre en NFL) · c�
   - La postemporada llega sin equipos (id 0) y con menos partidos de los que habrá, y aún no lista el Super Bowl; la
     semana 18 trae fecha provisional (todos los partidos el mismo día).
   - Algunas anotaciones no traen jugador («Team Safety»).
+  - **No hay logotipo de la liga**: la imagen que entrega es su relleno «image not available». Se usa un balón propio.
 - Límite del plan Pro: 300 llamadas por minuto (confirmado: lo devuelve como error `rateLimit`). La temporada completa
   con detalle son ~560 llamadas.
 - Plan gratuito (lo que se usó al empezar): 100 llamadas al día y 10 por minuto; deja pedir partidos por id y por
@@ -418,6 +423,24 @@ Prototipo: https://claude.ai/artifact/5jnMM1mE2fXkbiuDVexmR7 (abre en NFL) · c�
   ofensiva y lo que permite la defensiva rival, con su lugar entre los 32), bajas y dudas, últimos enfrentamientos.
   La campana sigue solo ese partido; 🏟️ abre el Modo Estadio del partido.
 - **Historial**: enfrentamientos anteriores con su marcador global y los últimos cinco de cada equipo.
+- **Perfiles** (misma estructura que fútbol y NBA: encabezado, seguir, cifras y pestañas):
+  - **Equipo** — Resumen · Partidos · Plantilla · Tabla. Resumen: último y próximo partido, forma, su división con la
+    línea de postemporada («Hoy sería campeón de división», «A 1 juego del último comodín»), líderes del equipo,
+    ofensiva y defensiva por partido con su lugar entre los 32 (barra llena = 1.º), puntos por cuarto e información
+    (estadio, récords en casa, visita, división y conferencia, semana de descanso). Partidos: calendario completo.
+    Plantilla: organigrama (el mismo de Alineaciones, con el reporte de lesiones del próximo partido) o plantel
+    completo por grupo con edad, experiencia y número.
+  - **Jugador** — Resumen · Estadísticas · Partidos · Trayectoria. Lo que se muestra cambia con la posición (mariscal,
+    corredor, receptor o ala cerrada, defensivo, pateador, despejador). Resumen: aviso de lesión si está en el
+    reporte, temporada con su lugar en la NFL, su lugar en el equipo (Titular / 2.º y qué parte de las yardas aporta),
+    últimos 5 partidos, dónde rinde más (casa, visita, victorias, derrotas, últimos 3), mejores marcas y datos
+    personales. Estadísticas: todo por faceta; el pateador, con goles de campo por distancia intento por intento.
+    Trayectoria: la temporada en curso y las tres anteriores, con el equipo de cada una.
+  - **Liga** — Clasificación · Partidos · Líderes · Equipos. Clasificación con «Si la temporada terminara hoy» (quién
+    descansa, cruces de comodines y los tres siguientes con su distancia). Líderes en ocho categorías. Seguir la liga
+    solo la fija arriba, como las demás ligas.
+  - Se llega desde el partido (escudos y título), la tabla, la ficha del jugador («Ver perfil») y la franja de la liga
+    en el inicio. Seguir desde un perfil no muestra aviso emergente.
 - **Estadísticas**: de dónde vinieron las yardas (pase y carrera), oportunidades intento por intento (3.ª, 4.ª y zona
   roja), posesión, **cómo terminaron sus series** (lo deducimos: touchdowns, goles de campo, fallados, despejes,
   pérdidas, 4.ª fallada y fin de tiempo; cuadra con el total de series del proveedor) y comparativas de ataque y de
@@ -431,7 +454,7 @@ Prototipo: https://claude.ai/artifact/5jnMM1mE2fXkbiuDVexmR7 (abre en NFL) · c�
 - [x] Previa del partido, organigrama, reporte de lesiones e historial entre equipos (en el prototipo).
 - [ ] Medir el vivo (programado: Chiefs en Rams, jueves 3-dic) y, con esas lecturas, armar el índice de presión
       verdadero y diseñar la pestaña En vivo. Anotar aquí el resultado.
-- [ ] Perfiles de equipo, jugador y liga (líderes de la temporada).
+- [x] Perfiles de equipo, jugador y liga (en el prototipo; por revisar con el dueño).
 - [ ] Favoritos, Siguiendo, notificaciones y Modo Estadio para NFL.
 - [ ] Backend `af_*`: calendario, lector en vivo, guardar cada lectura de estadísticas y las bajas de cada semana.
 

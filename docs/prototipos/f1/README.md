@@ -6,7 +6,7 @@ Reglas comunes y pasos para sumar un deporte: `docs/MULTIDEPORTE_GUIA.md`. Decis
 
 No es código de la app. Es el cascarón de todos los deportes: cambio de deporte, Favoritos, Siguiendo,
 notificaciones, Modo Estadio, básquetbol (por día y con el detalle de la NBA), Motor (Fórmula 1 completa) y NFL
-(la semana, la previa y el partido terminado). Falta: el vivo de Fórmula 1, el resto de NFL (vivo, perfiles) y béisbol.
+(la semana, la previa, el partido terminado y los perfiles de equipo, jugador y liga). Falta: el vivo de Fórmula 1 y de NFL, y béisbol.
 
 Comparte los estilos del prototipo de NBA (`../multideporte/template.html` y `extra.css`) y **su código**: `build.py`
 incrusta `../multideporte/app.js` como módulo para las pantallas de partido, equipo, jugador y liga de la NBA.

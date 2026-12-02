@@ -48,10 +48,10 @@ los pendientes están en `MULTIDEPORTE_PENDIENTES.md`, sección NFL. Código: `d
 
 - **Hecho (por revisar con el dueño):** inicio por semana; partido terminado (Resumen con flujo y dominio del partido,
   Alineaciones como organigrama sobre la cancha, Estadísticas, Tabla, Historial) con los 16 partidos de la semana 12;
-  y previa de los partidos de la semana 13 (Predicciones, lectura de momios, cómo llegan, formación probable con el
-  reporte de lesiones).
+  previa de los partidos de la semana 13 (Predicciones, lectura de momios, cómo llegan, formación probable con el
+  reporte de lesiones); y perfiles de equipo, jugador y liga.
 - **Sigue:** medir el vivo (programado para el jueves 3-dic) y con eso el índice de presión por tramos y la pestaña
-  En vivo; perfiles de equipo, jugador y liga; y cómo entra en Favoritos, Siguiendo y notificaciones.
+  En vivo; y cómo entra en Favoritos, Siguiendo y notificaciones.
 - Decisiones previas que se respetan: visitante primero, navegación por semana, cancha con figuras, línea de
   anotaciones, primera pestaña «Partidos» con balón de americano.
 

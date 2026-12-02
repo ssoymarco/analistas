@@ -31,6 +31,8 @@ if __name__ == '__main__':
     teams = sorted({g['teams'][s]['id'] for g in games if g['game']['stage'] == 'Regular Season' for s in ('home', 'away')})
     many([(f'players?team={t}&season={SEASON}', f'players_{t}_{SEASON}') for t in teams] + [(f'injuries?team={t}', f'injuries_{t}') for t in teams])
     reg = [g for g in games if g['game']['stage'] == 'Regular Season']
+    # totales de temporada de cada jugador, por equipo: la actual (cifras que no vienen por partido) y tres anteriores (trayectoria)
+    many([(f'players/statistics?team={t}&season={y}', f'pseason_{t}_{y}') for y in range(SEASON - 3, SEASON + 1) for t in teams])
     weeks = {g['game']['week'] for g in reg} if 'all' in sys.argv else {f'Week {w}' for w in sys.argv[1:]}
     ids = [g['game']['id'] for g in reg if g['game']['week'] in weeks and g['game']['status']['short'] in ('FT', 'AOT')]
     many([j for i in ids for j in ((f'games/events?id={i}', f'events_{i}'), (f'games/statistics/teams?id={i}', f'tstats_{i}'), (f'games/statistics/players?id={i}', f'pstats_{i}'))])

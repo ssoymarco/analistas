@@ -36,7 +36,14 @@ head = head[:i0] + '''<header class="intro">
   </header>''' + head[i1:]
 n0 = head.index('<section class="notes">'); n1 = head.index('</section>') + len('</section>')
 notes = '''<section class="notes">
-    <h2>NFL · lo nuevo (paso 2)</h2>
+    <h2>NFL · lo nuevo (paso 3: perfiles)</h2>
+    <ul>
+      <li><b>Liga:</b> toca la franja «NFL · Temporada regular · Tabla ›» del inicio, o el título de cualquier partido. Clasificación con <b>«Si la temporada terminara hoy»</b> (quién descansa, cruces de comodines y quién sigue en la pelea), partidos, líderes en ocho categorías y los 32 equipos por división.</li>
+      <li><b>Equipo:</b> toca un escudo dentro de un partido o en la tabla. Último y próximo partido, forma, su división, líderes, <b>ofensiva y defensiva con su lugar entre los 32</b>, puntos por cuarto, calendario completo con la semana de descanso y plantilla (organigrama o plantel completo).</li>
+      <li><b>Jugador:</b> desde su ficha, «Ver perfil». Temporada con su lugar en la liga, su lugar en el equipo, últimos partidos, dónde rinde más, mejores marcas, todas sus estadísticas (los pateadores, con goles de campo por distancia), partido a partido y <b>trayectoria</b> de las tres temporadas anteriores.</li>
+      <li>Seguir desde un perfil ya no muestra aviso: el botón cambia a «✓ Siguiendo».</li>
+    </ul>
+    <h2>NFL · paso 2</h2>
     <ul>
       <li><b>Previa:</b> abre cualquier partido de la <b>Semana 13</b> (el jueves, Chiefs en Rams). Predicciones, hacia dónde se inclina (lectura de momios sin casas, con marcador que sugiere, yardas esperadas de cada mariscal y candidatos a anotar), cómo llegan, ataque contra defensa con su lugar en la liga, bajas y dudas, y últimos enfrentamientos.</li>
       <li><b>Alineaciones como organigrama:</b> cada posición con su <b>Titular, 2.º y 3.º</b>, que es como se lee en la NFL. El orden sale del uso real de los últimos cinco partidos. En la previa es la formación probable, con el <b>reporte de lesiones</b> de la semana (Cuestionable, Descartado, lista de lesionados) y un «?» sobre los que están en duda.</li>
