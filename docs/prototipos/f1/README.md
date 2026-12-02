@@ -37,4 +37,11 @@ incrusta `../multideporte/app.js` como módulo para las pantallas de partido, eq
 | `favoritos.py` | Partidos reales de fútbol y NBA para la pantalla de Favoritos (`proto/fav.json`). |
 | `medir.py` | Consulta una sesión cada 10 s y registra cada cambio, para medir qué tan seguido actualiza el proveedor en vivo. |
 
+## Dos ramas trabajan sobre este prototipo
+
+`claude/great-lamport-j0n0sz` (NFL) y `claude/cool-bell-nyd6gk` (béisbol y arreglos compartidos) publican en el mismo
+artefacto. Regla del dueño (2-dic-2026) para la rama de NFL: **antes de cada publicación al artefacto y de cada push,
+traer y fusionar `claude/cool-bell-nyd6gk` y volver a armar con `build.py`**; después, pruebas, y antes de publicar,
+comparar con la versión viva del artefacto para no pisar el trabajo de la otra conversación.
+
 Para verlo: `cd docs/prototipos/f1/proto && python3 -m http.server 8766` y abrir http://127.0.0.1:8766.
