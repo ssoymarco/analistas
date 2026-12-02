@@ -180,6 +180,20 @@ Aprobado por el dueño (2-dic-2026): el inicio de F1 completo. Por confirmar: lo
   (cancha), Básquetbol «Partidos» (balón), NFL «Partidos» (balón de americano), F1 «Carreras» (casco),
   Béisbol «Juegos» (pelota), Favoritos «Favoritos» (estrella). Para no repetir la estrella, la pestaña
   Siguiendo pasa a un corazón (aprobado). Resto de pestañas: Siguiendo, Wallpapers, Perfil.
+- **Pestaña Siguiendo, multideporte** (propuesta en prototipo, 2-dic-2026; por aprobar). Sustituye a la pantalla
+  «Favoritos» actual (`FavoritosScreen.tsx`), pensada solo para fútbol:
+  - Una sola lista de todo lo que sigues, agrupada por deporte. Chips de filtro: Todo, Fútbol, Básquetbol, F1,
+    con su conteo. Al elegir un deporte, la lista se separa en Equipos, Jugadores o Pilotos, Ligas y torneos,
+    y «Solo un evento» (un Gran Premio o un partido seguido con campana, que se quita solo al terminar).
+  - Seguir la temporada de F1 equivale a seguir una liga.
+  - Un solo buscador para todos los deportes (lo que ya sigues sale primero), en lugar de uno por pestaña.
+  - Cada fila: escudo o foto, nombre, y debajo su liga y **lo próximo** («hoy 12:00 vs Real Sociedad»,
+    «Clasificación sáb 5 08:00»). A la derecha, campana (apagar avisos sin dejar de seguir) y palomita (dejar
+    de seguir). Tocar la fila abre el perfil.
+  - Sugeridos en carruseles horizontales por tipo, en lugar de una lista larga «Sugeridos 99+».
+  - Filas agrupadas en una tarjeta por deporte (como las ligas en Partidos), sin borde por fila; chips que no
+    se recortan («Equi…», «Juga…» en la versión actual).
+  - Lo que se deja de seguir aquí desaparece de Favoritos al momento.
 - **Campeonato completo**: Tabla (con victorias, podios y cambio de lugar), Por carrera (puntos de cada
   fecha) y Evolución (gráfica de puntos acumulados de los cinco primeros), para pilotos y constructores.
 - **Perfil de piloto**: Resumen (temporada, carrera por carrera, contra su compañero, siguiente GP),
@@ -193,6 +207,12 @@ Aprobado por el dueño (2-dic-2026): el inicio de F1 completo. Por confirmar: lo
     tandas); clasificación con Q1/Q2/Q3 y cortes de eliminados; prácticas con mejor tiempo y vueltas.
   - Circuito: trazado, datos, más victorias y ganadores anteriores desde 2012 (por circuito, no por nombre del GP).
   - Campeonato: la tabla antes o después de ese Gran Premio, con puntos sumados ahí y lugares ganados o perdidos.
+
+### Versión 2.0 de la app (la actual es 1.5.0)
+El multideporte es un cambio de navegación completo y necesita compilación nueva para las tiendas (no alcanza
+con OTA): menú de deportes, vista Favoritos, pestaña Siguiendo, primera pestaña según el deporte, básquetbol y F1,
+y las Live Activities de NBA. Va como 2.0. Orden sugerido: 2.0 con la navegación nueva + NBA (+ F1 si su backend
+está listo); NFL y béisbol en 2.1 y 2.2.
 
 ### F1: pendientes
 - [ ] Medir el vivo en Abu Dabi y diseñar la vista en vivo (y los avisos durante la carrera).

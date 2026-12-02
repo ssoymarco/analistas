@@ -38,3 +38,17 @@ for g in games:
 shutil.copy(f'{NB}logos/lg_nba.webp', f'{S}/proto/img/lg_nba.webp')
 json.dump({'teams': tm, 'G': games}, open(S + '/proto/nba.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 print('NBA', len(games), 'partidos', len(tm), 'equipos')
+
+# Catálogo de ejemplo para la pestaña Siguiendo: equipos y ligas de fútbol (los de la NBA y la F1 salen de sus propios datos).
+MX = {2278:'Guadalajara', 2295:'Cruz Azul', 2286:'Pumas', 2279:'Tigres', 2281:'Toluca', 2282:'Monterrey', 2287:'América'}
+cat = []
+for t in json.load(open(W + 'ligamx.json'))['response']:
+    i = t['team']['id']
+    if i in MX: logo(i, t['team']['logo']); cat.append([f'fb{i}', MX[i], 'Liga MX · México'])
+cat += [['fb541', 'Real Madrid', 'LaLiga · España'], ['fb531', 'Athletic', 'LaLiga · España'], ['fb548', 'Real Sociedad', 'LaLiga · España'], ['fb42', 'Arsenal', 'Premier League · Inglaterra']]
+fav = json.load(open(S + '/proto/fav.json'))
+fav['cat'] = {'teams': cat,
+  'leagues': [['lg262', 'Liga MX', 'México', '🇲🇽'], ['lg140', 'LaLiga', 'España', '🇪🇸'], ['lg2', 'Champions League', 'Europa', '🏆'], ['lg39', 'Premier League', 'Inglaterra', '🏴󠁧󠁢󠁥󠁮󠁧󠁿'], ['lg1', 'Copa del Mundo', 'Selecciones', '🌎']],
+  'players': [['pl1', 'Santiago Giménez', 'México'], ['pl2', 'Jude Bellingham', 'Inglaterra'], ['pl3', 'Kylian Mbappé', 'Francia'], ['pl4', 'Lamine Yamal', 'España']]}
+json.dump(fav, open(S + '/proto/fav.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+print('catálogo', len(cat), 'equipos de fútbol')

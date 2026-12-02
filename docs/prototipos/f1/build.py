@@ -36,6 +36,7 @@ n0 = head.index('<section class="notes">'); n1 = head.index('</section>') + len(
 notes = '''<section class="notes">
     <h2>Por dónde empezar</h2>
     <ul>
+      <li>Abre la pestaña <b>Siguiendo</b> (abajo): todo lo que sigues de todos los deportes en una lista, con filtro por deporte, búsqueda, campana por cada cosa y sugeridos.</li>
       <li>La <b>primera pestaña de abajo</b> cambia con el deporte («Carreras» con casco en F1, «Partidos» con balón en básquetbol). Tócala para cambiar de deporte; el título de arriba hace lo mismo.</li>
       <li>En <b>Básquetbol</b>, ve al <b>8 o 9 de diciembre</b>: no hay partidos y la pantalla dice cuándo fue el último día y cuándo es el próximo.</li>
       <li>Toca el título <b>F1</b> y elige <b>Favoritos</b>: tus equipos de fútbol y NBA junto con la F1. Con «Qué sigo de F1» (arriba) cambia lo que aparece.</li>

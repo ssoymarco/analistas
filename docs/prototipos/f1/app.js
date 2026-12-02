@@ -9,7 +9,7 @@ const km = x => x == null ? '—' : String(Math.round(x * 10) / 10);
 /* Estado. Los "momentos" mueven el reloj del prototipo para ver el inicio en distintos puntos del fin de semana. */
 const BASE = {hoy:'2026-12-02T10:00:00-06:00', sab:'2026-11-28T10:30:00-06:00', dom:'2026-11-29T12:30:00-06:00'};
 const TZN = {'America/Mexico_City':'Ciudad de México', 'America/Tijuana':'Tijuana', 'America/Sao_Paulo':'São Paulo'};
-const S = {sport:'f1', fday:'', hl:{}, moment:'hoy', tz:'America/Mexico_City', gp:null, menu:false, sheet:null, toast:'', nav:[], champ:'d', pick:'d',
+const S = {tab:'main', sq:'', ssp:'all', fo:new Set(['fb541', 'fb2287', 'bk145', 'lg262', 'lg140', 'pl1', 'lgnba']), mute:new Set(['lg140']), sport:'f1', fday:'', hl:{}, moment:'hoy', tz:'America/Mexico_City', gp:null, menu:false, sheet:null, toast:'', nav:[], champ:'d', pick:'d',
   fd:new Set([10, 105]), ft:new Set([3]), gf:{}, all:false, votes:{}, zv:{k:1, x:0, y:0}, t0:Date.now()};
 const nowMs = () => Date.parse(BASE[S.moment]) + (Date.now() - S.t0);
 const SPORTS = [['mio','⭐','Favoritos','Tus equipos de todos los deportes'],['fb','⚽','Fútbol',''],['bk','🏀','Básquetbol','NBA y LNBP'],['nfl','🏈','NFL',''],['f1','🏎️','F1','Fórmula 1'],['bb','⚾','Béisbol','']];
@@ -276,7 +276,8 @@ function bottomTabs() {
   const t1 = TAB1[S.sport] || TAB1.fb, svg = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
   const rest = {Siguiendo:'<path d="M12 20.500s-7.500-4.600-7.500-10.300A4.300 4.300 0 0 1 12 7.600a4.300 4.300 0 0 1 7.500 2.600c0 5.700-7.500 10.300-7.500 10.300z"/>',
     Wallpapers:'<rect x="5" y="4" width="14" height="16" rx="2"/><path d="M5 8h14M9 12h6M9 15h4"/>', Perfil:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.600-7 8-7s8 3 8 7"/>'};
-  return `<div class="tabs"><button class="tab on" data-tabsw="1" aria-label="${t1[0]}: toca para cambiar de deporte">${svg(t1[1])}<span>${t1[0]}<i>▴</i></span></button>${Object.keys(rest).map(k => `<div class="tab">${svg(rest[k])}${k}</div>`).join('')}</div>`;
+  const sig = S.tab === 'sig';
+  return `<div class="tabs"><button class="tab ${sig ? '' : 'on'}" data-tabsw="1" aria-label="${t1[0]}${sig ? '' : ': toca para cambiar de deporte'}">${svg(t1[1])}<span>${t1[0]}${sig ? '' : '<i>▴</i>'}</span></button>${Object.keys(rest).map(k => k === 'Siguiendo' ? `<button class="tab ${sig ? 'on' : ''}" data-tab="sig">${svg(rest[k])}${k}</button>` : `<div class="tab">${svg(rest[k])}${k}</div>`).join('')}</div>`;
 }
 
 /* ── Calendario de la temporada ── */
@@ -710,7 +711,7 @@ function f1Shown(g) {                 // qué sesiones entran: las que tienen av
   return g.S.filter(s => set.has(s.k));
 }
 function favItems() {
-  const it = FAV.ev.map(e => ({sp:e.sp, t:Date.parse(e.d), st:evSt(e), e}));
+  const it = FAV.ev.filter(e => S.fo.has(e.mine)).map(e => ({sp:e.sp, t:Date.parse(e.d), st:evSt(e), e}));      // solo de los equipos que sigues
   for (const g of rounds()) for (const s of f1Shown(g)) { const st = stt(s); it.push({sp:'f1', t:start(s), st:st === 'done' ? 'final' : st, g, s}); }
   return it.sort((a, b) => a.t - b.t);
 }
@@ -775,13 +776,79 @@ function bkHome() {
   return `<div class="view">${dayHdr(SPORTS[2])}${dn.html}<div class="scroll">${body}</div>${dn.goToday}${bottomTabs()}${S.menu ? sportMenu() : ''}</div>`;
 }
 
+/* ── Siguiendo: todo lo que sigues, de todos los deportes, en una sola lista ── */
+const SPN = {fb:['⚽', 'Fútbol'], bk:['🏀', 'Básquetbol'], f1:['🏎️', 'F1']}, TYO = ['team', 'player', 'league', 'event'];
+const TYN = {team:() => 'Equipos', player:sp => sp === 'f1' ? 'Pilotos' : 'Jugadores', league:sp => sp === 'f1' ? 'Campeonato' : 'Ligas y torneos', event:() => 'Solo un evento'};
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const ini2 = n => n.split(' ').map(w => w[0]).slice(0, 2).join('');
+function catalog() {
+  const C = FAV.cat || {teams:[], leagues:[], players:[]}, tb = table(), out = [];
+  C.teams.forEach(([k, n, sub]) => out.push({key:k, kind:'o', sp:'fb', ty:'team', n, sub, ic:`<img src="img/${k}.webp" alt="">`}));
+  C.players.forEach(([k, n, sub]) => out.push({key:k, kind:'o', sp:'fb', ty:'player', n, sub, ic:`<span class="av">${esc(ini2(n))}</span>`}));
+  C.leagues.forEach(([k, n, sub, fl]) => out.push({key:k, kind:'o', sp:'fb', ty:'league', n, sub, ic:`<span class="em">${fl}</span>`}));
+  Object.entries(NBA.teams).sort((a, b) => a[1].localeCompare(b[1])).forEach(([k, n]) => out.push({key:k, kind:'o', sp:'bk', ty:'team', n, sub:'NBA', ic:`<img src="img/${k}.webp" alt="">`}));
+  out.push({key:'lgnba', kind:'o', sp:'bk', ty:'league', n:'NBA', sub:'Estados Unidos', ic:'<img src="img/lg_nba.webp" alt="">'});
+  tb.t.forEach(e => out.push({key:'t' + e.id, kind:'t', id:e.id, sp:'f1', ty:'team', n:TM[e.id].n, sub:`${ord(e.pos)} de constructores`, ic:tlogo(e.id), go:`team:${e.id}`}));
+  tb.d.filter(e => e.t).forEach(e => out.push({key:'d' + e.id, kind:'d', id:e.id, sp:'f1', ty:'player', n:DR[e.id].n, sub:tname(e.t), ic:dv(e.id, e.t, 38), go:`drv:${e.id}`}));
+  out.push({key:'f1s', kind:'s', sp:'f1', ty:'league', n:`Temporada ${D.season}`, sub:'F1 · todos los Grandes Premios', ic:'<span class="em">🏎️</span>', go:'champ'});
+  rounds().filter(g => gpState(g) !== 'done').forEach(g => { const i = G.indexOf(g); out.push({key:'g' + i, kind:'g', id:i, sp:'f1', ty:'event', n:`GP de ${g.n}`, sub:`${range(g)} · se quita solo al terminar`, ic:`<span class="em">${g.fl}</span>`, go:`gp:${i}`}); });
+  return out;
+}
+const isFol = it => it.kind === 'd' ? S.fd.has(it.id) : it.kind === 't' ? S.ft.has(it.id) : it.kind === 's' ? S.all : it.kind === 'g' ? !!(S.gf[it.id] && S.gf[it.id].size) : S.fo.has(it.key);
+function setFol(it, on) {
+  if (it.kind === 'd') S.fd[on ? 'add' : 'delete'](it.id); else if (it.kind === 't') S.ft[on ? 'add' : 'delete'](it.id); else if (it.kind === 's') S.all = on;
+  else if (it.kind === 'g') S.gf[it.id] = new Set(on ? G[it.id].S.filter(s => DEF.includes(s.k)).map(s => s.k) : []); else S.fo[on ? 'add' : 'delete'](it.key);
+  M = {};
+}
+const relDay = t => { const k = dkey(t), now = nowMs(), iso = new Date(t).toISOString(); return k === dkey(now) ? 'hoy' : k === dkey(now + 86400e3) ? 'mañana' : `${dwl(iso)} ${lp(iso).d}`; };
+function nextOf(it) {                  // lo próximo de cada cosa que sigues, para que la lista también sirva de agenda
+  const now = nowMs();
+  if (it.kind === 'o' && it.ty === 'team') { const e = FAV.ev.find(x => x.mine === it.key && Date.parse(x.d) > now); if (!e) return ''; const t = Date.parse(e.d), home = e.sp === 'fb' ? e.L === it.key : e.R === it.key, riv = FAV.teams[e.L === it.key ? e.R : e.L];
+    return `${relDay(t)} ${hm(e.d)} vs ${riv}`; }
+  if (it.kind === 'd' || it.kind === 't' || it.kind === 's') { const g = currentGP(), s = g.S.find(x => DEF.includes(x.k) && stt(x) === 'sched'); return s ? `${SNS[s.k]} ${relDay(start(s))} ${hm(s.d)}` : ''; }
+  return '';
+}
+function sigRow(it, follow) {
+  const nx = follow ? nextOf(it) : '', mute = S.mute.has(it.key);
+  return `<div class="sgr"><button class="sgm" ${it.go ? `data-go="${it.go}"` : `data-toast="Abre el perfil de ${esc(it.n)}."`}><span class="sgi">${it.ic}</span><span class="tx"><b>${esc(it.n)}</b><small>${nx && it.kind === 't' ? '' : esc(it.sub.split(' · ')[0]) + (nx ? ' · ' : '')}${nx ? `<em>${esc(nx)}</em>` : it.sub.includes(' · ') ? esc(' · ' + it.sub.split(' · ').slice(1).join(' · ')) : ''}</small></span></button>
+    ${follow ? `<button class="bl ${mute ? '' : 'on'}" data-smute="${it.key}" aria-pressed="${!mute}" aria-label="Avisos de ${esc(it.n)}"><svg viewBox="0 0 24 24" fill="${mute ? 'none' : 'currentColor'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${bellPath}${mute ? '<path d="M4 4l16 16"/>' : ''}</svg></button><button class="sgx" data-sfol="${it.key}" aria-label="Dejar de seguir a ${esc(it.n)}">✓</button>`
+      : `<button class="sga" data-sfol="${it.key}">＋ Seguir</button>`}</div>`;
+}
+function sigBody() {
+  const cat = catalog(), fol = cat.filter(isFol), q = norm(S.sq.trim()), sp = S.ssp, inSp = it => sp === 'all' || it.sp === sp;
+  const head = (ic, t, n, more) => `<div class="sec-h"><span class="fl">${ic}</span>${t}<span class="cnt">${n}</span><span class="sp1"></span>${more || ''}</div>`;
+  if (q) {                                                                   // la búsqueda cubre todos los deportes; lo que ya sigues sale primero
+    const res = cat.filter(it => inSp(it) && norm(it.n + ' ' + it.sub).includes(q)).sort((a, b) => isFol(b) - isFol(a));
+    if (!res.length) return `<div class="empty fe"><div class="big">🔎</div><b>Sin resultados</b>Prueba con otro nombre o cambia de deporte.</div>`;
+    return Object.keys(SPN).filter(k => res.some(it => it.sp === k)).map(k => `<div class="sec">${head(SPN[k][0], SPN[k][1], res.filter(it => it.sp === k).length)}${res.filter(it => it.sp === k).slice(0, 8).map(it => sigRow(it, isFol(it))).join('')}</div>`).join('');
+  }
+  let h = '';
+  if (sp === 'all') h += Object.keys(SPN).filter(k => fol.some(it => it.sp === k)).map(k => { const l = fol.filter(it => it.sp === k).sort((a, b) => TYO.indexOf(a.ty) - TYO.indexOf(b.ty));
+    return `<div class="sec">${head(SPN[k][0], SPN[k][1], l.length, `<button class="go" data-ssp="${k}">Ver ›</button>`)}${l.map(it => sigRow(it, 1)).join('')}</div>`; }).join('');
+  else h += TYO.filter(ty => fol.some(it => it.sp === sp && it.ty === ty)).map(ty => { const l = fol.filter(it => it.sp === sp && it.ty === ty); return `<div class="sec">${head('', TYN[ty](sp), l.length)}${l.map(it => sigRow(it, 1)).join('')}</div>`; }).join('');
+  if (!fol.some(inSp)) h += `<div class="empty fe"><div class="big">${sp === 'all' ? '🤍' : SPN[sp][0]}</div><b>${sp === 'all' ? 'Aún no sigues nada' : 'Aún no sigues nada de ' + SPN[sp][1]}</b>Empieza con los sugeridos de abajo o busca por nombre.</div>`;
+  const sug = ty => { const pool = cat.filter(it => !isFol(it) && it.ty === ty && inSp(it)); return sp === 'all' ? Object.keys(SPN).flatMap(k => pool.filter(it => it.sp === k).slice(0, 4)) : pool.slice(0, 12); };
+  const row = (lab, l) => l.length ? `<div class="slabel pad">${lab}</div><div class="sgs">${l.map(it => `<button class="sgc" data-sfol="${it.key}"><span class="sgi">${it.ic}</span><b>${esc(it.n)}</b><small>${esc(it.sp === 'f1' || sp !== 'all' ? it.sub : SPN[it.sp][1])}</small><span class="add">＋ Seguir</span></button>`).join('')}</div>` : '';
+  h += row(sp === 'f1' ? 'Equipos sugeridos' : 'Equipos sugeridos', sug('team')) + row(sp === 'f1' ? 'Pilotos sugeridos' : sp === 'all' ? 'Jugadores y pilotos sugeridos' : 'Jugadores sugeridos', sug('player')) + row(sp === 'f1' ? 'Campeonato y Grandes Premios' : 'Ligas y torneos sugeridos', [...sug('league'), ...sug('event')]);
+  return h;
+}
+function sigScreen() {
+  const fol = catalog().filter(isFol), n = k => fol.filter(it => it.sp === k).length;
+  const chip = (k, l, c) => `<button class="sch" data-ssp="${k}" aria-pressed="${S.ssp === k}">${l}${c ? `<span>${c}</span>` : ''}</button>`;
+  return `<div class="view"><div class="hdr"><div class="hdr-b"><span class="chip-ic"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" style="color:var(--emerald)"><path d="M12 20.500s-7.500-4.600-7.500-10.300A4.300 4.300 0 0 1 12 7.600a4.300 4.300 0 0 1 7.500 2.600c0 5.700-7.500 10.300-7.500 10.300z"/></svg></span><span class="hdr-t">Siguiendo</span></div>
+      <div class="hdr-r"><span class="cntp">${fol.length} ${fol.length === 1 ? 'seguido' : 'seguidos'}</span></div></div>
+    <div class="sqw"><label class="sq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="sgq" type="search" placeholder="Buscar equipos, jugadores, pilotos o ligas" value="${esc(S.sq)}" autocomplete="off"></label></div>
+    <div class="schs">${chip('all', 'Todo', fol.length)}${Object.keys(SPN).map(k => chip(k, `${SPN[k][0]} ${SPN[k][1]}`, n(k))).join('')}<button class="sch dim" data-toast="NFL y béisbol aparecerán aquí cuando lleguen a la app.">＋ Más deportes</button></div>
+    <div class="scroll"><div class="list" id="sgb" style="padding-top:10px">${sigBody()}</div></div>${bottomTabs()}</div>`;
+}
+
 /* ── Render y eventos ── */
 let toastTimer;
 const cur = () => S.nav[S.nav.length - 1];
 function render(keep) {
   const ph = $('#phone'), sc = keep && $('.scroll', ph) ? $('.scroll', ph).scrollTop : 0, gx = keep && $('#gps') ? $('#gps').scrollLeft : null, shs = keep && $('.sheet', ph) ? $('.sheet', ph).scrollTop : 0, c = cur();
   const px = keep && $('.pills.sp', ph) ? $('.pills.sp', ph).scrollLeft : 0, qx = keep && $('#pq', ph) ? $('#pq', ph).scrollLeft : 0, mxs = keep && $('.mx', ph) ? $('.mx', ph).scrollLeft : 0;
-  ph.innerHTML = (c ? ({cal:calendar, gp, champ, drv:driver, team})[c.k](c) : home()) + (S.sheet ? sheet() : '') + (S.toast ? `<div class="toast" role="status">${esc(S.toast)}</div>` : '');
+  ph.innerHTML = (c ? ({cal:calendar, gp, champ, drv:driver, team})[c.k](c) : S.tab === 'sig' ? sigScreen() : home()) + (S.sheet ? sheet() : '') + (S.toast ? `<div class="toast" role="status">${esc(S.toast)}</div>` : '');
   if (keep && $('.scroll', ph)) $('.scroll', ph).scrollTop = sc;
   if ($('.sheet', ph)) $('.sheet', ph).scrollTop = shs;
   if ($('#pq', ph)) $('#pq', ph).scrollLeft = qx;
@@ -796,7 +863,7 @@ function render(keep) {
 }
 function toast(msg) { S.toast = msg; render(true); clearTimeout(toastTimer); toastTimer = setTimeout(() => { S.toast = ''; render(true); }, 3000); }
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-tabsw],[data-fday],[data-f1f],[data-hl],[data-hlp],[data-flow],[data-zoom],[data-vote],[data-fd],[data-ft],[data-pick],[data-sbell],[data-gbell],[data-allgp],[data-sheet],[data-toast],[data-set],[data-go],[data-gp],[data-back],[data-moment],[data-tz],[data-sport],[data-menu],[data-champ]'); if (!b || !D) return;
+  const b = e.target.closest('[data-tab],[data-ssp],[data-sfol],[data-smute],[data-tabsw],[data-fday],[data-f1f],[data-hl],[data-hlp],[data-flow],[data-zoom],[data-vote],[data-fd],[data-ft],[data-pick],[data-sbell],[data-gbell],[data-allgp],[data-sheet],[data-toast],[data-set],[data-go],[data-gp],[data-back],[data-moment],[data-tz],[data-sport],[data-menu],[data-champ]'); if (!b || !D) return;
   const d = b.dataset;
   if (d.zoom) { if (+d.zoom) zoomBy(+d.zoom, .5, .5); else { S.zv = {k:1, x:0, y:0}; zoomApply(); } return; }
   if (d.vote) { const [i, k, o] = d.vote.split(':'), key = i + ':' + k; if (S.votes[key] == null) S.votes[key] = /^\d+$/.test(o) ? +o : o; return render(true); }
@@ -813,8 +880,12 @@ document.addEventListener('click', e => {
   if (d.moment) { S.fday = ''; S.t0 = Date.now(); S.moment = d.moment; S.nav = []; S.sheet = null; M = {}; S.gp = G.indexOf(currentGP()); return render(); }
   if (d.tz) { S.tz = d.tz; return render(true); }
   if (d.menu) { if (d.menu === 'edit') { S.menu = false; S.sheet = null; return toast('Aquí eliges qué deportes sigues. Quien solo sigue fútbol no ve los demás.'); } S.menu = d.menu === 'toggle' ? !S.menu : false; return render(true); }
-  if (d.tabsw) { S.menu = false; S.sheet = 'sports'; return render(true); }
-  if (d.sport) { S.menu = false; S.sheet = null; if (['f1', 'mio', 'bk'].includes(d.sport)) { S.sport = d.sport; S.nav = []; S.fday = ''; return render(); } return toast(d.sport === 'fb' ? 'Fútbol es la pantalla que ya tiene la app.' : 'NFL y béisbol se diseñan después de F1.'); }
+  if (d.tab) { S.tab = d.tab; S.menu = false; S.sheet = null; S.nav = []; return render(); }
+  if (d.ssp) { S.ssp = d.ssp; return render(); }
+  if (d.sfol) { const it = catalog().find(x => x.key === d.sfol), on = !isFol(it); setFol(it, on); return toast(on ? `Sigues ${it.kind === 'g' ? 'el ' + it.n : it.kind === 's' ? 'la temporada de F1' : 'a ' + it.n}. Aparecerá en Favoritos cuando compita.` : `Dejaste de seguir ${it.kind === 'g' ? 'el ' + it.n : it.kind === 's' ? 'la temporada de F1' : 'a ' + it.n}.`); }
+  if (d.smute) { const it = catalog().find(x => x.key === d.smute), on = S.mute.has(d.smute); S.mute[on ? 'delete' : 'add'](d.smute); return toast(on ? `Avisos de ${it.n} activados.` : `Avisos de ${it.n} apagados. Sigue apareciendo en Favoritos.`); }
+  if (d.tabsw) { if (S.tab === 'sig') { S.tab = 'main'; S.nav = []; return render(); } S.menu = false; S.sheet = 'sports'; return render(true); }
+  if (d.sport) { S.menu = false; S.sheet = null; if (['f1', 'mio', 'bk'].includes(d.sport)) { S.tab = 'main'; S.sport = d.sport; S.nav = []; S.fday = ''; return render(); } return toast(d.sport === 'fb' ? 'Fútbol es la pantalla que ya tiene la app.' : 'NFL y béisbol se diseñan después de F1.'); }
   if (d.fday) { S.fday = d.fday; return render(); }
   if (d.f1f) { const cur = G.indexOf(currentGP()); S.fd = new Set(d.f1f === 'drv' ? [10, 105] : []); S.ft = new Set(d.f1f === 'drv' ? [3] : []); S.all = d.f1f === 'all'; S.gf = d.f1f === 'gp' ? {[cur]:new Set(['q', 'race'])} : {}; M = {}; S.f1f = d.f1f; return render(true); }
   if (d.hl) { const [i, id] = d.hl.split(':').map(Number), set = flowSel(G[i]); set[set.has(id) ? 'delete' : 'add'](id); return render(true); }
@@ -831,6 +902,7 @@ document.addEventListener('click', e => {
     else S.nav.push({k});
     return render(); }
 });
+document.addEventListener('input', e => { if (e.target.id !== 'sgq') return; S.sq = e.target.value; $('#sgb').innerHTML = sigBody(); });
 setInterval(() => document.querySelectorAll('[data-cd]').forEach(el => { el.textContent = cdText(+el.dataset.cd - nowMs()); }), 1000);
 $('#phone').innerHTML = '<div class="empty"><b>Cargando la temporada…</b></div>';
 const opt = (f, def) => fetch(f).then(r => r.json()).catch(() => def);
