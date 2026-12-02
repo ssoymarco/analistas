@@ -19,7 +19,8 @@ escribirse directo en `docs/prototipos/f1/app.js` o como módulo aparte con el m
 | --- | --- |
 | Cambio de deporte | Dos entradas a la misma lista: el título de arriba (desplegable) y la primera pestaña de abajo. |
 | Primera pestaña | Nombre e ícono según el deporte: Fútbol «Partidos» (cancha), Básquetbol «Partidos» (balón), NFL «Partidos» (balón de americano), Motor «Carreras» (casco), Béisbol «Juegos» (pelota), Favoritos (estrella). Después: Siguiendo (corazón), Wallpapers, Perfil. |
-| Calendario | El `DateNavigator` de la app: celdas de 100 px, «Ayer / Hoy / Mañana / 3 dic», conteo debajo, fecha completa si no es hoy. Botón flotante «↩ Hoy» a 3 días o más. Motor es la excepción: tira de Grandes Premios. |
+| Calendario | El `DateNavigator` de la app: celdas de 100 px, «Ayer / Hoy / Mañana / 3 dic», conteo debajo, fecha completa si no es hoy. La unidad cambia con el deporte: día (fútbol, básquetbol), semana (NFL) o Gran Premio (Motor). |
+| Botón «↩ Hoy» | **En todos los deportes**, flotante sobre las pestañas, mismo texto y mismo lugar. Por día aparece a 3 días o más de hoy; por semana o por Gran Premio, en cuanto sales de la semana o del Gran Premio en curso. |
 | Tarjeta de partido | La `MatchCard` de la app: nombre a cada lado, hora o marcador al centro, hora en 12/24 h según el ajuste. Estadio solo cuando la sede varía. En NBA y NFL el visitante va primero. |
 | Día sin partidos | Ícono, «Hoy no hay partidos de …» y dos botones: último y próximo día con partidos. |
 | Favoritos | Solo lo del día elegido, sin encabezados ni fila de escudos, en vivo → por jugar → terminados. Cada tarjeta lleva su competencia. Día vacío: una sola leyenda. Abajo, una fila por deporte. |
@@ -31,6 +32,42 @@ escribirse directo en `docs/prototipos/f1/app.js` o como módulo aparte con el m
 | Perfiles | Misma estructura que fútbol: encabezado, seguir, cifras, pestañas Resumen / Resultados / datos. |
 | Textos | Español con i18n. Nunca nombrar casas de apuestas. Sin textos explicativos largos en pantalla. |
 | Legalidad | Solo datos del proveedor contratado (API-Sports) y dibujos propios. Lo que no se pueda usar, no se hace. |
+
+## Lista de comprobación: lo que todo deporte debe tener
+
+Todos los deportes deben verse muy parecidos (pedido del dueño, 2-dic-2026). Antes de dar por terminado un deporte se
+revisa esta lista completa; lo que el deporte no pueda tener se anota con su motivo, no se omite en silencio.
+
+**Inicio del deporte**
+- [ ] Título desplegable y primera pestaña con su nombre e ícono; texto de estado en el menú de deportes («Semana 13», «● En vivo»).
+- [ ] Encabezado igual: racha, campana (abre las notificaciones de ese deporte) y búsqueda.
+- [ ] Calendario con su conteo, en la unidad del deporte (día, semana, Gran Premio), y la línea de fecha debajo.
+- [ ] **Botón flotante «↩ Hoy»** para volver a hoy, a la semana o al Gran Premio en curso.
+- [ ] Acceso a la liga (tabla) desde el inicio.
+- [ ] La tarjeta de partido común: visitante primero en deportes de Estados Unidos, sede solo si no es la habitual, y «🏟️ 3 min» cuando tiene Modo Estadio.
+- [ ] Qué se ve cuando no hay partidos (mensaje y saltos al último y al próximo) y fuera de temporada.
+
+**Partido**
+- [ ] Encabezado: título que abre la liga, campana (seguir solo ese partido), 🏟️ Modo Estadio, compartir, seguir a cada equipo desde su escudo y encabezado compacto al desplazar.
+- [ ] Previa: Predicciones, hacia dónde se inclina (momios sin casas), cómo llegan, alineación o formación probable con sus bajas, últimos enfrentamientos, información y «Seguir solo este partido».
+- [ ] En vivo: el índice de presión (la onda en el tiempo) como primer bloque y el destello en el marcador.
+- [ ] Terminado: el partido en una línea, figura, la gráfica del partido, eventos o anotaciones, estadísticas con gráficas y alineaciones con «Compartir».
+- [ ] Tabla e Historial dentro del partido.
+- [ ] Lo que el proveedor no da se dice o se oculta; nunca se muestran ceros ni datos inventados.
+
+**Perfiles**
+- [ ] Equipo, jugador y liga con la misma estructura: encabezado, seguir (sin aviso emergente), cifras y pestañas.
+
+**Lo común**
+- [ ] Favoritos: sus partidos entran en la lista del día con su línea de competencia, y el deporte tiene su fila en «Más de cada deporte».
+- [ ] Siguiendo: chip del deporte, equipos, jugadores, liga (con pin, sin campana) y «solo un evento»; sugeridos por popularidad.
+- [ ] Notificaciones: ajustes propios del deporte, su fila en el índice, recordatorio de 5, 15 o 30 minutos y la fila de Modo Estadio.
+- [ ] Modo Estadio por partido (3 o 5 minutos) desde el partido, su campana y los ajustes.
+
+**Datos y revisión**
+- [ ] Inventario del proveedor anotado, medición en vivo hecha y respuestas guardadas.
+- [ ] Textos en español, sin nombres de casas de apuestas, solo datos del proveedor y dibujos propios (incluido el ícono de la liga si el proveedor no lo da).
+- [ ] Prueba automática de todas las pantallas y revisión en tema claro y oscuro.
 
 ## Pasos para un deporte nuevo
 
@@ -46,12 +83,14 @@ Plan de pago activo desde el 2-dic-2026 (vence el 2-ene-2027). El inventario del
 los pendientes están en `MULTIDEPORTE_PENDIENTES.md`, sección NFL. Código: `docs/prototipos/f1/nfl.js`, `nfl.css`,
 `nfl_fetch.py` y `nfl_prep.py`.
 
+- **Lista de comprobación:** cumplida salvo el vivo, la búsqueda y la vista de fuera de temporada (ver pendientes).
 - **Hecho (por revisar con el dueño):** inicio por semana; partido terminado (Resumen con flujo y dominio del partido,
   Alineaciones como organigrama sobre la cancha, Estadísticas, Tabla, Historial) con los 16 partidos de la semana 12;
   previa de los partidos de la semana 13 (Predicciones, lectura de momios, cómo llegan, formación probable con el
-  reporte de lesiones); y perfiles de equipo, jugador y liga.
+  reporte de lesiones); perfiles de equipo, jugador y liga; y su entrada en Favoritos, Siguiendo, notificaciones y
+  Modo Estadio.
 - **Sigue:** medir el vivo (programado para el jueves 3-dic) y con eso el índice de presión por tramos y la pestaña
-  En vivo; y cómo entra en Favoritos, Siguiendo y notificaciones.
+  En vivo; postemporada y fuera de temporada.
 - Decisiones previas que se respetan: visitante primero, navegación por semana, cancha con figuras, línea de
   anotaciones, primera pestaña «Partidos» con balón de americano.
 

@@ -36,7 +36,14 @@ head = head[:i0] + '''<header class="intro">
   </header>''' + head[i1:]
 n0 = head.index('<section class="notes">'); n1 = head.index('</section>') + len('</section>')
 notes = '''<section class="notes">
-    <h2>NFL · lo nuevo (paso 3: perfiles)</h2>
+    <h2>NFL · lo nuevo (paso 4: igual que los demás deportes)</h2>
+    <ul>
+      <li><b>«↩ Hoy»:</b> cambia de semana y aparece el botón flotante para volver a la semana en curso. También quedó en Motor, al salir del Gran Premio de la semana.</li>
+      <li><b>Favoritos:</b> los partidos de tus equipos de NFL (de ejemplo, Chiefs y Buccaneers) y los que sigues con la campana. Ve a «Mañana» para ver Chiefs en Rams.</li>
+      <li><b>Siguiendo:</b> chip de NFL con los 32 equipos, jugadores, la liga y los partidos sueltos.</li>
+      <li><b>Notificaciones:</b> la campana de NFL abre sus ajustes (recordatorio, inactivos confirmados, inicio, anotaciones, cierre apretado, final, jugador seguido) y el Modo Estadio de tus próximos partidos.</li>
+    </ul>
+    <h2>NFL · paso 3: perfiles</h2>
     <ul>
       <li><b>Liga:</b> toca la franja «NFL · Temporada regular · Tabla ›» del inicio, o el título de cualquier partido. Clasificación con <b>«Si la temporada terminara hoy»</b> (quién descansa, cruces de comodines y quién sigue en la pelea), partidos, líderes en ocho categorías y los 32 equipos por división.</li>
       <li><b>Equipo:</b> toca un escudo dentro de un partido o en la tabla. Último y próximo partido, forma, su división, líderes, <b>ofensiva y defensiva con su lugar entre los 32</b>, puntos por cuarto, calendario completo con la semana de descanso y plantilla (organigrama o plantel completo).</li>

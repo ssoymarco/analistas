@@ -39,12 +39,12 @@ const NF = (function () {
   const weeks = () => N.R.map((_, i) => i), ofWeek = w => N.G.filter(g => g.r === w), STAGE = {pre:'Pretemporada', reg:'Temporada regular', post:'Postemporada'};
   const curWeek = () => { const t = nowMs() / 1000, w = weeks(), k = w.find(k => Math.max(...ofWeek(k).map(g => g.ts)) + 30 * 3600 > t); return k == null ? w[w.length - 1] : k; };
   const rangeTxt = gs => { const a = lp(iso(gs[0])), b = lp(iso(gs[gs.length - 1])); return a.m === b.m ? (a.d === b.d ? `${a.d} ${MES[a.m]}` : `${a.d}–${b.d} ${MES[a.m]}`) : `${a.d} ${MES[a.m]} – ${b.d} ${MES[b.m]}`; };
-  function card(g) {
+  function card(g, meta) {
     const st = stOf(g), fin = st === 'final', as = fin ? tot(g.aq) : null, hs = fin ? tot(g.hq) : null, lw = fin && as > hs, rw = fin && hs > as, det = !!N.X[g.id];
     const ctr = fin ? `<span class="sc"><span class="${lw ? '' : 'lo'}">${as}</span><span class="d">—</span><span class="${rw ? '' : 'lo'}">${hs}</span></span><span class="stt">Final${g.hq.length > 4 ? ' · TE' : ''}</span>` : st === 'live' ? liveB : `<span class="tp">${hm(iso(g))}</span>`;
     const act = det || !fin ? `data-go="nflg:${g.id}"` : 'data-toast="En el prototipo, el detalle está cargado para los 16 partidos de la semana 12."';
-    return `<button class="mc" ${act}><div class="mc-row"><div class="tm ${lw ? 'w' : ''}">${lg(g.a)}<span>${esc(T(g.a).s)}</span></div><div class="ctr">${ctr}</div><div class="tm r ${rw ? 'w' : ''}"><span>${esc(T(g.h).s)}</span>${lg(g.h)}</div></div>
-      ${g.nv ? `<div class="vn"><span>🏟️</span>${esc(g.venue)}, ${esc(tl(g.city))}</div>` : ''}${S.estm[g.id] ? `<div class="vn"><span class="estc">🏟️ ${S.estm[g.id]} min</span></div>` : ''}</button>`;
+    return `<button class="mc" ${act}>${meta || ''}<div class="mc-row"><div class="tm ${lw ? 'w' : ''}">${lg(g.a)}<span>${esc(T(g.a).s)}</span></div><div class="ctr">${ctr}</div><div class="tm r ${rw ? 'w' : ''}"><span>${esc(T(g.h).s)}</span>${lg(g.h)}</div></div>
+      ${g.nv ? `<div class="vn"><span>🏟️</span>${esc(g.venue)}, ${esc(tl(g.city))}</div>` : ''}${S.estm[g.id] && !meta ? `<div class="vn"><span class="estc">🏟️ ${S.estm[g.id]} min</span></div>` : ''}</button>`;
   }
   function home() {
     const sp = SPORTS.find(s => s[0] === 'nfl'), wks = weeks(), cw = curWeek(); if (!wks.includes(S.nwk)) S.nwk = cw;
@@ -52,11 +52,11 @@ const NF = (function () {
     const gs = ofWeek(S.nwk), days = [...new Set(gs.map(g => dkey(g.ts * 1000)))], playing = new Set(gs.flatMap(g => [g.h, g.a])), bye = N.R[S.nwk].st === 'reg' ? Object.keys(N.T).filter(k => !playing.has(+k)).map(k => T(k).s).sort() : [];
     let body = '<div class="list" style="padding-top:12px">';
     for (const d of days) { const l = gs.filter(g => dkey(g.ts * 1000) === d), p = lp(iso(l[0]));
-      body += `<div class="sec"><div class="sec-h">${DFULL[p.w][0].toUpperCase() + DFULL[p.w].slice(1)} ${p.d} de ${MFULL[p.m]}${l.some(g => stOf(g) === 'live') ? liveB : ''}<span class="sp1"></span><small>${pl(l.length, 'partido', 'partidos')}</small></div>${l.map(card).join('')}</div>`; }
+      body += `<div class="sec"><div class="sec-h">${DFULL[p.w][0].toUpperCase() + DFULL[p.w].slice(1)} ${p.d} de ${MFULL[p.m]}${l.some(g => stOf(g) === 'live') ? liveB : ''}<span class="sp1"></span><small>${pl(l.length, 'partido', 'partidos')}</small></div>${l.map(g => card(g)).join('')}</div>`; }
     if (bye.length && bye.length <= 6) body += `<div class="nfbye"><b>Descansan</b>${esc(joinEs(bye))}</div>`;
     body += '</div>';
     return `<div class="view">${dayHdr(sp)}<div class="dnav nfs"><div class="dnav-s" id="dnav">${strip}</div><button class="cal" data-toast="Abre el calendario de la temporada: 18 semanas y la postemporada." aria-label="Calendario"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button></div>
-      <button class="dfull nfst" data-go="nfll">${LGI}NFL · ${STAGE[N.R[S.nwk].st]} · ${rangeTxt(gs)}<span class="go">Tabla ›</span></button><div class="scroll">${body}</div>${bottomTabs()}${S.menu ? sportMenu() : ''}</div>`;
+      <button class="dfull nfst" data-go="nfll">${LGI}NFL · ${STAGE[N.R[S.nwk].st]} · ${rangeTxt(gs)}<span class="go">Tabla ›</span></button><div class="scroll">${body}</div>${S.nwk !== cw ? `<button class="gotoday" data-nf="wk:${cw}" aria-label="Volver a la semana en curso">↩ Hoy</button>` : ''}${bottomTabs()}${S.menu ? sportMenu() : ''}</div>`;
   }
 
   /* ── Lo que se deduce de las anotaciones: marcador minuto a minuto, quién mandó y cuánto tiempo ── */
@@ -493,6 +493,7 @@ const NF = (function () {
     return o;
   }
   function sheet(kind, arg) {
+    if (kind === 'nfel') return {title:'🏟️ Modo Estadio', body:estList()};
     if (kind === 'nfe') { const g = byId(+arg), i = iso(g);
       return {title:'🏟️ Modo Estadio', body:`<div class="estm"><div class="estt">${lg(g.a)}<b>${esc(T(g.a).s)} en ${esc(T(g.h).s)}</b>${lg(g.h)}</div><small>NFL · ${dwl(i)} ${dm(i)} · ${hm(i)}</small>
         <div class="estw">${[[3, 'Cable o antena', '3 minutos'], [5, 'Streaming', '5 minutos']].map(([m, l, d]) => `<button class="esto" data-estm="${g.id}:${m}" aria-pressed="${S.estm[g.id] === m}"><b>${l}</b><span>${d}</span></button>`).join('')}</div></div>
@@ -667,6 +668,29 @@ const NF = (function () {
         ${strip([[TIDS().length, 'Equipos'], [played, 'Partidos jugados'], [N.R[cw].lab.replace('Semana ', ''), N.R[cw].st === 'reg' ? 'Semana' : 'Ronda']])}${folBtn('lgnfl', 'Seguir liga')}</div>
       ${ptabs(tabs, c)}<div class="pane p2">${pane}</div></div></div>`;
   }
+  /* ── Lo común a todos los deportes: Favoritos, Siguiendo y Modo Estadio (las notificaciones viven en el cascarón) ── */
+  const teamFol = g => S.fo.has('af' + g.a) || S.fo.has('af' + g.h);
+  const fav = () => N ? N.G.filter(g => S.ngf.has(g.id) || (teamFol(g) && !S.ngm.has(g.id))).map(g => ({sp:'nfl', t:g.ts * 1000, st:g.hq ? 'final' : stOf(g), g})) : [];
+  const favCard = x => { const g = x.g, only = !teamFol(g);
+    return card(g, `<div class="mc-meta"><span>🏈</span>NFL · ${N.R[g.r].lab}${only ? '<span class="why">Sigues este partido</span>' : ''}${S.estm[g.id] ? `<span class="estc" style="margin-left:${only ? '6px' : 'auto'}">🏟️ ${S.estm[g.id]} min</span>` : ''}</div>`); };
+  let CAT = null;
+  function catalog() {            // lo que se puede seguir de NFL: los 32 equipos, la liga, jugadores y partidos sueltos
+    if (!N) return [];
+    if (!CAT) CAT = {teams:TIDS().sort((a, b) => T(a).s.localeCompare(T(b).s)).map(t => ({key:'af' + t, kind:'o', sp:'nfl', ty:'team', n:T(t).s, sub:`${T(t).conf} ${T(t).div}`, ic:lg(t), go:`nflt:${t}`})),
+      league:{key:'lgnfl', kind:'o', sp:'nfl', ty:'league', n:'NFL', sub:'Estados Unidos', ic:`<span class="em">${LGI}</span>`, go:'nfll'},
+      sug:[...new Set(['py', 'ry', 'cy'].flatMap(k => ranking('lead:' + k, LEAD.find(x => x[0] === k)[3]).slice(0, 4).map(x => x[0])))]};
+    const pl2 = [...new Set([...[...S.fo].filter(k => /^afp\d+$/.test(k)).map(k => +k.slice(3)), ...CAT.sug])].filter(id => N.P[id]);
+    const ev = N.G.filter(g => !g.hq && S.ngf.has(g.id)).map(g => { const p = lp(iso(g)); return {key:'afg' + g.id, kind:'n', id:g.id, sp:'nfl', ty:'event', n:`${T(g.a).s} en ${T(g.h).s}`, sub:`${DOWL[p.w]} ${p.d} ${MES[p.m]} · se quita solo al terminar`, ic:'<span class="em">🏈</span>', go:`nflg:${g.id}`}; });
+    return [...CAT.teams, CAT.league, ...pl2.map(id => ({key:'afp' + id, kind:'o', sp:'nfl', ty:'player', n:P(id).n, sub:P(id).t ? T(P(id).t).s : 'NFL', ic:face(id), go:`nflp:${id}`})), ...ev];
+  }
+  function estList() {            // Modo Estadio desde los ajustes: los próximos partidos de lo que sigues
+    const l = fav().filter(x => x.st !== 'final' && x.t + 4 * 3600e3 > nowMs()).sort((a, b) => a.t - b.t).slice(0, 3);
+    return l.length ? l.map(({g}) => { const i = iso(g), today = dkey(g.ts * 1000) === dkey(nowMs());
+        return `<div class="estm"><div class="estt">${lg(g.a)}<b>${esc(T(g.a).s)} en ${esc(T(g.h).s)}</b>${lg(g.h)}</div><small>NFL · ${N.R[g.r].lab} · ${today ? 'hoy' : `${dwl(i)} ${dm(i)}`} ${hm(i)}</small>
+          <div class="estw">${[[3, 'Cable o antena', '3 minutos'], [5, 'Streaming', '5 minutos']].map(([m, l2, d]) => `<button class="esto" data-estm="${g.id}:${m}" aria-pressed="${S.estm[g.id] === m}"><b>${l2}</b><span>${d}</span></button>`).join('')}</div></div>`; }).join('')
+        + `<div class="cap">Retrasa los avisos de ese partido para que no te cuenten una jugada antes de verla. Se apaga solo al terminar.</div>`
+      : `<div class="empty fe"><div class="big">🏟️</div><b>Tus equipos no tienen partidos próximos</b>Cuando haya uno, aquí podrás retrasar sus avisos.</div>`;
+  }
   function click(v) {
     const [k, a] = v.split(':');
     if (k === 'wk') { S.nwk = +a; render(); const sc = $('.scroll'); if (sc) sc.scrollTop = 0; return; }
@@ -689,6 +713,6 @@ const NF = (function () {
     el.addEventListener('pointermove', move); el.addEventListener('pointerdown', move);
     el.addEventListener('pointerleave', () => { tip.hidden = true; ch.setAttribute('x1', -9); ch.setAttribute('x2', -9); });
   }
-  return {load:d => { N = d; S.ngf = S.ngf || new Set(); S.ngm = S.ngm || new Set(); }, ready:() => !!N, home, game, team, player, league, sheet, click, init, can:(k, id) => !!N && (k === 'nfll' || (k === 'nflt' ? !!N.T[id] : !!N.P[id])), has:id => { const g = N && byId(id); return !!(g && (N.X[id] || !g.hq)); },
+  return {load:d => { N = d; }, ready:() => !!N, home, game, team, player, league, sheet, click, init, fav, favCard, catalog, can:(k, id) => !!N && (k === 'nfll' || (k === 'nflt' ? !!N.T[id] : !!N.P[id])), has:id => { const g = N && byId(id); return !!(g && (N.X[id] || !g.hq)); },
     menu:() => { if (!N) return ''; const w = curWeek(); return ofWeek(w).some(g => stOf(g) === 'live') ? '● En vivo' : N.R[w].lab; }};
 })();

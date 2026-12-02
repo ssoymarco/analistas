@@ -441,6 +441,13 @@ Prototipo: https://claude.ai/artifact/5jnMM1mE2fXkbiuDVexmR7 (abre en NFL) · c�
     solo la fija arriba, como las demás ligas.
   - Se llega desde el partido (escudos y título), la tabla, la ficha del jugador («Ver perfil») y la franja de la liga
     en el inicio. Seguir desde un perfil no muestra aviso emergente.
+- **Botón «↩ Hoy» en todos los deportes** (pedido del dueño, 2-dic-2026): en NFL vuelve a la semana en curso y en Motor
+  al Gran Premio de la semana; aparece en cuanto sales de ellos. Queda como regla en `MULTIDEPORTE_GUIA.md`, junto con
+  la **lista de comprobación** que todo deporte debe cumplir.
+- **Lo común, ya con NFL**: sus partidos entran en Favoritos (los de tus equipos y los que sigues con la campana, con
+  «NFL · Semana 13» y el chip de Modo Estadio); en Siguiendo tiene su chip, los 32 equipos, jugadores, la liga (con
+  pin) y los partidos sueltos; y tiene sus notificaciones: recordatorio, inactivos confirmados, inicio, anotaciones,
+  cierre apretado (8 puntos o menos en el último cuarto), final y jugador seguido, más la fila de Modo Estadio.
 - **Estadísticas**: de dónde vinieron las yardas (pase y carrera), oportunidades intento por intento (3.ª, 4.ª y zona
   roja), posesión, **cómo terminaron sus series** (lo deducimos: touchdowns, goles de campo, fallados, despejes,
   pérdidas, 4.ª fallada y fin de tiempo; cuadra con el total de series del proveedor) y comparativas de ataque y de
@@ -455,7 +462,9 @@ Prototipo: https://claude.ai/artifact/5jnMM1mE2fXkbiuDVexmR7 (abre en NFL) · c�
 - [ ] Medir el vivo (programado: Chiefs en Rams, jueves 3-dic) y, con esas lecturas, armar el índice de presión
       verdadero y diseñar la pestaña En vivo. Anotar aquí el resultado.
 - [x] Perfiles de equipo, jugador y liga (en el prototipo; por revisar con el dueño).
-- [ ] Favoritos, Siguiendo, notificaciones y Modo Estadio para NFL.
+- [x] Favoritos, Siguiendo, notificaciones y Modo Estadio para NFL (en el prototipo).
+- [ ] Postemporada (cuadro real cuando el proveedor ponga los equipos y el Super Bowl) y vista de fuera de temporada.
+- [ ] Búsqueda dentro de NFL y calendario de la temporada (hoy son un aviso, igual que en los demás deportes).
 - [ ] Backend `af_*`: calendario, lector en vivo, guardar cada lectura de estadísticas y las bajas de cada semana.
 
 ### Después de NBA
