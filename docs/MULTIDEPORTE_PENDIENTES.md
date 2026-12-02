@@ -152,11 +152,24 @@ Aprobado por el dueño (2-dic-2026): el inicio de F1 completo. Por confirmar: lo
 - **Textos en español con i18n**: lugares y países del proveedor llegan en inglés («Milton Keynes, United
   Kingdom»); en la app pasan por el sistema de traducciones, como los nombres de selecciones en fútbol. El
   circuito de Madrid llega como «Circuit De Espana»; se muestra «Madring».
-- **Pantalla de Favoritos con F1**: cada sesión de F1 es una tarjeta más entre los partidos del día (en vivo,
-  hoy más tarde, ya terminó, lo que sigue), con una etiqueta que dice por qué aparece («Sigues a Pérez»,
-  «Sigues este Gran Premio», «Sigues la temporada») y, al terminar, cómo les fue a tus pilotos y equipos.
-  Entran las sesiones con aviso activo; por seguir a un piloto o equipo entran clasificación, sprint y
-  carrera (las prácticas no). Los pilotos y equipos seguidos se suman a la fila de escudos.
+- **Pantalla de Favoritos** (corregida con el dueño, 2-dic-2026; aplica a todos los deportes):
+  - Se ve como la app: mismo calendario (`DateNavigator`: celdas de 100 px, «Ayer / Hoy / Mañana / 3 dic», conteo
+    debajo, fecha completa cuando no es hoy) y misma tarjeta de partido (`MatchCard`: hora en pastilla al centro
+    en el formato 12/24 h que eligió el usuario, estadio solo en copas).
+  - **Sin encabezados de sección** («Tus equipos», «Hoy más tarde», «Ya terminó») y **sin la fila de escudos**:
+    estando en Favoritos sobran; lo que se sigue se administra en la pestaña Siguiendo.
+  - Solo lo del día elegido. **No hay «Lo que sigue»** con partidos de otros días: para eso está el calendario.
+    Orden: en vivo, por jugar y terminados; dentro de cada grupo, por hora.
+  - Cada tarjeta lleva su línea de competencia: «LaLiga · Jornada 23», «NBA · Temporada regular»,
+    «F1 · Gran Premio · Ronda 23».
+  - Tarjeta de F1 con la misma retícula que un partido: Gran Premio a la izquierda, hora o ganador al centro,
+    sesión a la derecha; debajo el circuito y, al terminar, 2.º y 3.º y cómo les fue a tus pilotos y equipos.
+    Lleva una etiqueta de por qué aparece («Sigues a Pérez y 2 más», «Sigues este Gran Premio», «Sigues la
+    temporada»). Entran las sesiones con aviso activo; por seguir a un piloto o equipo, clasificación, sprint
+    y carrera (las prácticas no).
+  - Día sin actividad (?): mensaje y dos atajos, «Lo próximo» y «Lo último», que saltan a ese día. Sustituye a
+    las listas «Lo que sigue / Lo último» decididas con NBA; falta que el dueño confirme el cambio.
+  - Pestañas inferiores: Partidos, Siguiendo, Wallpapers, Perfil.
 - **Campeonato completo**: Tabla (con victorias, podios y cambio de lugar), Por carrera (puntos de cada
   fecha) y Evolución (gráfica de puntos acumulados de los cinco primeros), para pilotos y constructores.
 - **Perfil de piloto**: Resumen (temporada, carrera por carrera, contra su compañero, siguiente GP),

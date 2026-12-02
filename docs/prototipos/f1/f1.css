@@ -408,3 +408,28 @@ div.gpm{display:block}
 .fav .ring .dv{--s:46px}
 .fav .ring .dv img{width:144%;height:144%;object-fit:cover}
 .mrw{font-family:inherit}
+
+/* ── v5: Favoritos con el calendario y las tarjetas de la app ── */
+.dnav{display:flex;border-bottom:1px solid var(--border)}
+.dnav-s{flex:1;min-width:0;display:flex;overflow-x:auto;scrollbar-width:none}
+.dnav-s::-webkit-scrollbar{display:none}
+.dnv{flex:none;width:100px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 0;min-height:54px;border-bottom:2px solid transparent;color:var(--t3);font-family:inherit}
+.dnv .w{font-size:10px;font-weight:500}
+.dnv .n{font-size:15px;font-weight:700;margin-top:1px}
+.dnv .c{font-size:9px;font-weight:600;margin-top:2px}
+.dnv[aria-pressed="true"]{border-bottom-color:var(--emerald)}
+.dnv[aria-pressed="true"] .n{color:var(--t1)}.dnv[aria-pressed="true"] .w{color:var(--t2)}.dnv[aria-pressed="true"] .c{color:var(--emerald)}
+.dnv.today:not([aria-pressed="true"]) .n{color:var(--emerald)}
+.dfull{text-align:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;font-weight:600;color:var(--t3)}
+.mc{padding:12px 16px}
+.mc-row{gap:6px}
+.mc .tm{gap:8px}
+.mc .ctr{width:76px}.mc .ctr.wide{width:98px}
+.mc .tp{border-radius:8px;padding:4px 10px;font-size:13px;font-weight:600}
+.mc .tm .fg{font-size:20px;line-height:1;flex:none;width:24px;text-align:center}
+.mc .sc.f1w{font-size:15px;gap:4px;letter-spacing:.02em}
+.mc .sc.f1w .tk{height:13px}
+.vn{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:11px;font-weight:500;letter-spacing:.15px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vn span{font-size:11px;flex:none}
+.mc .f1m{margin-top:8px}
+.mc-meta{margin-bottom:8px}

@@ -969,6 +969,31 @@ div.gpm{display:block}
 .fav .ring .dv{--s:46px}
 .fav .ring .dv img{width:144%;height:144%;object-fit:cover}
 .mrw{font-family:inherit}
+
+/* ── v5: Favoritos con el calendario y las tarjetas de la app ── */
+.dnav{display:flex;border-bottom:1px solid var(--border)}
+.dnav-s{flex:1;min-width:0;display:flex;overflow-x:auto;scrollbar-width:none}
+.dnav-s::-webkit-scrollbar{display:none}
+.dnv{flex:none;width:100px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 0;min-height:54px;border-bottom:2px solid transparent;color:var(--t3);font-family:inherit}
+.dnv .w{font-size:10px;font-weight:500}
+.dnv .n{font-size:15px;font-weight:700;margin-top:1px}
+.dnv .c{font-size:9px;font-weight:600;margin-top:2px}
+.dnv[aria-pressed="true"]{border-bottom-color:var(--emerald)}
+.dnv[aria-pressed="true"] .n{color:var(--t1)}.dnv[aria-pressed="true"] .w{color:var(--t2)}.dnv[aria-pressed="true"] .c{color:var(--emerald)}
+.dnv.today:not([aria-pressed="true"]) .n{color:var(--emerald)}
+.dfull{text-align:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;font-weight:600;color:var(--t3)}
+.mc{padding:12px 16px}
+.mc-row{gap:6px}
+.mc .tm{gap:8px}
+.mc .ctr{width:76px}.mc .ctr.wide{width:98px}
+.mc .tp{border-radius:8px;padding:4px 10px;font-size:13px;font-weight:600}
+.mc .tm .fg{font-size:20px;line-height:1;flex:none;width:24px;text-align:center}
+.mc .sc.f1w{font-size:15px;gap:4px;letter-spacing:.02em}
+.mc .sc.f1w .tk{height:13px}
+.vn{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:11px;font-weight:500;letter-spacing:.15px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vn span{font-size:11px;flex:none}
+.mc .f1m{margin-top:8px}
+.mc-meta{margin-bottom:8px}
 </style>
 
 <div class="page">
@@ -1055,7 +1080,7 @@ function lp(iso) {
   const o = {}; for (const p of f.formatToParts(new Date(iso))) o[p.type] = p.value;
   return {y:+o.year, m:+o.month - 1, d:+o.day, h:+o.hour % 24, mi:+o.minute, w:WD.indexOf(o.weekday)};
 }
-const hm = iso => { const p = lp(iso), h = p.h % 12 || 12; return `${h}:${String(p.mi).padStart(2, '0')} ${p.h >= 12 ? 'pm' : 'am'}`; };
+const hm = iso => { const p = lp(iso); return `${String(p.h).padStart(2, '0')}:${String(p.mi).padStart(2, '0')}`; };      // 24 h, como el ajuste de hora de la app
 const dm = iso => { const p = lp(iso); return `${p.d} ${MES[p.m]}`; };
 const dwl = iso => DOWL[lp(iso).w];
 function range(g) {
@@ -1299,8 +1324,8 @@ function sportMenu() {
   return `<button class="scrim" data-menu="close" aria-label="Cerrar menú"></button><div class="menu" role="menu">${rows}<button class="mi-foot" data-menu="edit">Elegir qué deportes aparecen aquí</button></div>`;
 }
 function bottomTabs() {
-  const ic = {Partidos:'<path d="M4 6h16M4 12h16M4 18h10"/>', Siguiendo:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.200 9.500l6.100-.9z"/>',
-    Noticias:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/>', Perfil:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.600-7 8-7s8 3 8 7"/>'};
+  const ic = {Partidos:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 12h16"/><circle cx="12" cy="12" r="2.500"/>', Siguiendo:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.200 9.500l6.100-.9z"/>',
+    Wallpapers:'<rect x="5" y="4" width="14" height="16" rx="2"/><path d="M5 8h14M9 12h6M9 15h4"/>', Perfil:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.600-7 8-7s8 3 8 7"/>'};
   return `<div class="tabs">${Object.keys(ic).map((k, n) => `<div class="tab ${n ? '' : 'on'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic[k]}</svg>${k}</div>`).join('')}</div>`;
 }
 
@@ -1727,7 +1752,7 @@ const evSt = e => { const t = nowMs(), s = Date.parse(e.d); return t < s ? 'sche
 const joinEs = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1];
 function f1Why(g) {                   // por qué aparece un Gran Premio en Favoritos (si no hay razón, no aparece)
   const i = G.indexOf(g); if (S.all) return 'Sigues la temporada'; if (S.gf[i] && S.gf[i].size) return 'Sigues este Gran Premio';
-  const names = [...[...S.fd].map(id => DR[id].s), ...[...S.ft].map(id => TM[id].n)]; return names.length ? 'Sigues a ' + joinEs(names) : null;
+  const names = [...[...S.fd].map(id => DR[id].s), ...[...S.ft].map(id => TM[id].n)]; return names.length ? 'Sigues a ' + (names.length > 2 ? `${names[0]} y ${names.length - 1} más` : joinEs(names)) : null;
 }
 function f1Shown(g) {                 // qué sesiones entran: las que tienen aviso; por seguir a un piloto o equipo, clasificación, sprint y carrera
   if (g.x || !f1Why(g)) return []; const set = new Set(gset(G.indexOf(g))); if (S.fd.size || S.ft.size) DEF.forEach(k => set.add(k));
@@ -1738,47 +1763,46 @@ function favItems() {
   for (const g of rounds()) for (const s of f1Shown(g)) { const st = stt(s); it.push({sp:'f1', t:start(s), st:st === 'done' ? 'final' : st, g, s}); }
   return it.sort((a, b) => a.t - b.t);
 }
-function f1Card(x, withDay) {
-  const {g, s} = x, i = G.indexOf(g), done = hasRes(s), lab = SN[s.k];
-  const right = x.st === 'live' ? liveB : done ? `<span class="t3">${s.R.slice(0, 3).map(r => `<span>${tk(r[1])}${esc(DR[r[0]].a)}</span>`).join('')}</span>` : `<span class="tp">${hm(s.d)}</span>`;
-  const sub = done ? (s.k === 'race' || s.k === 'spr' ? `Ganó ${esc(DR[s.R[0][0]].s)}` : s.k === 'q' || s.k === 'sq' ? `Pole de ${esc(DR[s.R[0][0]].s)}` : `El más rápido: ${esc(DR[s.R[0][0]].s)}`) : x.st === 'live' ? 'En pista ahora' : withDay ? `${dwl(s.d)} ${dm(s.d)}` : s.k === 'race' ? `${g.C.laps || ''} vueltas` : s.k === 'q' ? 'Q1, Q2 y Q3' : '';
+function f1Card(x) {                  // misma retícula que un partido: Gran Premio a la izquierda, hora o resultado al centro, sesión a la derecha
+  const {g, s} = x, i = G.indexOf(g), done = hasRes(s), w = done ? s.R[0] : null;
+  const ctr = x.st === 'live' ? liveB : done ? `<span class="sc f1w">${tk(w[1])}${esc(DR[w[0]].a)}</span><span class="stt">${s.k === 'race' || s.k === 'spr' ? 'Ganó' : s.k === 'q' || s.k === 'sq' ? 'Pole' : 'El más rápido'}</span>` : `<span class="tp">${hm(s.d)}</span>`;
+  const rest = done ? s.R.slice(1, 3).map((r, n) => `${ord(n + 2)} ${esc(DR[r[0]].s)}`) : [];
   const mineR = done ? [...[...S.fd].map(id => { const r = s.R.find(v => v[0] === id); return r ? `${esc(DR[id].s)} <b>${out(r) ? 'AB' : ord(r[2])}</b>` : ''; }), ...[...S.ft].map(id => { const rs = s.R.filter(v => v[1] === id).map(v => out(v) ? 'AB' : ord(v[2])); return rs.length ? `${esc(TM[id].n)} <b>${rs.join(' y ')}</b>` : ''; })].filter(Boolean) : [];
-  return `<button class="mc f1c" data-go="gp:${i}:${s.k}"><div class="mc-meta"><span>🏎️</span>F1 · GP de ${esc(g.n)}<span class="why">${f1Why(g)}</span></div>
-    <div class="f1r"><span class="f">${g.fl}</span><div class="mm"><b>${lab}</b><small>${sub}</small></div>${right}</div>${mineR.length ? `<div class="f1m">${mineR.join('<i>·</i>')}</div>` : ''}</button>`;
+  return `<button class="mc" data-go="gp:${i}:${s.k}"><div class="mc-meta"><span>🏎️</span>F1 · Gran Premio · Ronda ${g.r}<span class="why">${f1Why(g)}</span></div>
+    <div class="mc-row"><div class="tm"><span class="fg">${g.fl}</span><span>${esc(g.n)}</span></div><div class="ctr">${ctr}</div><div class="tm r"><span>${SN[s.k]}</span></div></div>
+    <div class="vn"><span>🏁</span>${esc(tl(g.circ))}${rest.length ? ' · ' + rest.join(' · ') : ''}</div>${mineR.length ? `<div class="f1m">${mineR.join('<i>·</i>')}</div>` : ''}</button>`;
 }
-function evCard(x, withDay) {
+function evCard(x) {
   const e = x.e, fin = x.st === 'final', lw = fin && e.ls > e.rs, rw = fin && e.rs > e.ls, img = k => `<img src="img/${k}.webp" alt="" loading="lazy">`;
   const ctr = fin ? `<span class="sc"><span class="${lw ? '' : 'lo'}">${e.ls}</span><span class="d">—</span><span class="${rw ? '' : 'lo'}">${e.rs}</span></span><span class="stt">Final</span>` : x.st === 'live' ? liveB : `<span class="tp">${hm(e.d)}</span>`;
-  return `<button class="mc" data-toast="${e.sp === 'fb' ? 'El detalle de fútbol ya existe en la app.' : 'El detalle de NBA está en el prototipo multideporte.'}"><div class="mc-meta"><span>${SPE[e.sp]}</span>${esc(e.lg)}${withDay ? ` · ${dwl(e.d)} ${dm(e.d)}` : ''}</div>
-    <div class="mc-row"><div class="tm ${lw ? 'w' : ''}">${img(e.L)}<span>${esc(FAV.teams[e.L])}</span></div><div class="ctr ${fin ? (e.sp === 'bk' ? 'wide' : '') : 'pill'}">${ctr}</div><div class="tm r ${rw ? 'w' : ''}"><span>${esc(FAV.teams[e.R])}</span>${img(e.R)}</div></div></button>`;
+  return `<button class="mc" data-toast="${e.sp === 'fb' ? 'El detalle de fútbol ya existe en la app.' : 'El detalle de NBA está en el prototipo multideporte.'}"><div class="mc-meta"><span>${SPE[e.sp]}</span>${esc(e.lg)}</div>
+    <div class="mc-row"><div class="tm ${lw ? 'w' : ''}">${img(e.L)}<span>${esc(FAV.teams[e.L])}</span></div><div class="ctr ${fin && e.sp === 'bk' ? 'wide' : ''}">${ctr}</div><div class="tm r ${rw ? 'w' : ''}"><span>${esc(FAV.teams[e.R])}</span>${img(e.R)}</div></div>
+    ${e.venue ? `<div class="vn"><span>🏟️</span>${esc(e.venue)}</div>` : ''}</button>`;
 }
-const favCard = (x, wd) => x.sp === 'f1' ? f1Card(x, wd) : evCard(x, wd);
-const favSec = (ic, title, list, wd, live) => list.length ? `<div class="sec"><div class="sec-h"><span class="fl">${ic}</span>${title}${live ? liveB : ''}<span class="sp1"></span></div>${list.map(x => favCard(x, wd)).join('')}</div>` : '';
+const favCard = x => x.sp === 'f1' ? f1Card(x) : evCard(x);
+const DFULL = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'], MFULL = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 function favHome() {
-  const now = nowMs(), today = dkey(now), all = favItems(), days = [-2, -1, 0, 1, 2, 3, 4].map(k => { const t = now + k * 86400e3, p = lp(new Date(t).toISOString()); return {k:dkey(t), w:DOW[p.w], n:p.d}; });
+  const now = nowMs(), today = dkey(now), all = favItems(), sp = SPORTS[0], cur = currentGP(), st = gpState(cur);
+  const days = []; for (let k = -14; k <= 14; k++) { const t = now + k * 86400e3, p = lp(new Date(t).toISOString()); days.push({k:dkey(t), off:k, p}); }
   if (!days.some(d => d.k === S.fday)) S.fday = today;
-  const isToday = S.fday === today, list = all.filter(x => dkey(x.t) === S.fday), cur = currentGP(), sp = SPORTS[0];
-  const liveNow = new Set(all.filter(x => x.st === 'live' && x.e).map(x => x.e.mine));
-  const strip = [...FAV.follow.map(k => `<button class="fav ${liveNow.has(k) ? 'on' : ''}" data-toast="Los perfiles de equipo de fútbol y NBA ya existen."><div class="ring"><img src="img/${k}.webp" alt=""></div><span>${esc(FAV.teams[k])}</span></button>`),
-    ...[...S.fd].map(id => { const e = table().d.find(v => v.id === id) || {}; return `<button class="fav" data-go="drv:${id}"><div class="ring rd">${dv(id, e.t, 46)}</div><span>${esc(DR[id].s)}</span></button>`; }),
-    ...[...S.ft].map(id => `<button class="fav" data-go="team:${id}"><div class="ring">${tlogo(id)}</div><span>${esc(TM[id].n)}</span></button>`)].join('');
-  let body = `<div class="favs">${strip}</div><div class="list">`;
-  if (isToday) {
-    body += favSec('🔴', 'En vivo ahora', list.filter(x => x.st === 'live'), 0, 1) + favSec('🕐', 'Hoy más tarde', list.filter(x => x.st === 'sched'), 0) + favSec('🏁', 'Ya terminó', list.filter(x => x.st === 'final').reverse(), 0);
-    if (!list.length) body += `<div class="idle"><b>Hoy no juega ni corre nadie de los tuyos</b>Aquí está lo que sigue y lo último de cada uno.</div>`;
-    body += favSec('🗓️', 'Lo que sigue', all.filter(x => x.t > now && dkey(x.t) !== today).slice(0, 5), 1);
-    if (!list.length) body += favSec('↩️', 'Lo último', all.filter(x => x.st === 'final').slice(-3).reverse(), 1);
-  } else body += favSec('⭐', 'Tus equipos y pilotos', list, 0) || `<div class="idle"><b>Nada de lo tuyo este día</b>Elige otro día o entra a un deporte desde el título.</div>`;
-  const f1w = f1Why(cur), st = gpState(cur);
+  const of = k => all.filter(x => dkey(x.t) === k), word = l => { const n = l.length, f1 = l.some(x => x.sp === 'f1'); return `${n} ${f1 ? (n === 1 ? 'evento' : 'eventos') : n === 1 ? 'partido' : 'partidos'}`; };
+  const sel = days.find(d => d.k === S.fday), list = of(S.fday), rank = {live:0, sched:1, final:2};
+  list.sort((a, b) => rank[a.st] - rank[b.st] || a.t - b.t);           // en vivo, luego por jugar, luego terminados; dentro de cada grupo, por hora
+  const nav = days.map(d => { const l = of(d.k), rel = d.off === 0 ? 'Hoy' : d.off === -1 ? 'Ayer' : d.off === 1 ? 'Mañana' : '';
+    return `<button class="dnv ${d.off === 0 ? 'today' : ''}" data-fday="${d.k}" aria-pressed="${S.fday === d.k}">${rel ? '' : `<span class="w">${DOW[d.p.w][0] + DOW[d.p.w].slice(1).toLowerCase()}</span>`}<span class="n">${rel || d.p.d + ' ' + MES[d.p.m]}</span>${l.length ? `<span class="c">${word(l)}</span>` : ''}</button>`; }).join('');
+  let body = '<div class="list" style="padding-top:12px">';
+  if (list.length) body += `<div class="sec">${list.map(favCard).join('')}</div>`;
+  else { const nx = days.find(d => d.off > sel.off && of(d.k).length), pv = [...days].reverse().find(d => d.off < sel.off && of(d.k).length), go = (d, lab) => d ? `<button class="mrw" data-fday="${d.k}"><span class="e">${lab === 'Lo próximo' ? '🗓️' : '↩️'}</span><b>${lab}</b><span class="n">${DOWL[d.p.w]} ${d.p.d} ${MES[d.p.m]} · ${word(of(d.k))}</span><span class="chv">›</span></button>` : '';
+    body += `<div class="idle"><b>${sel.off === 0 ? 'Hoy no juega ni corre nadie de los tuyos' : 'Nada de lo tuyo este día'}</b>Los días con actividad traen su conteo en el calendario de arriba.</div>${nx || pv ? `<div class="sec">${go(nx, 'Lo próximo')}${go(pv, 'Lo último')}</div>` : ''}`; }
   body += `<div class="slabel pad">Más de cada deporte</div><div class="sec"><button class="mrw" data-toast="Abre la pantalla de fútbol, como hoy."><span class="e">⚽</span><b>Fútbol</b><span class="n">Todos los partidos</span><span class="chv">›</span></button>
     <button class="mrw" data-toast="Abre la pantalla de básquetbol (prototipo multideporte)."><span class="e">🏀</span><b>Básquetbol</b><span class="n">NBA</span><span class="chv">›</span></button>
     <button class="mrw" data-sport="f1"><span class="e">🏎️</span><b>F1</b><span class="n">${st === 'done' ? 'Terminó el GP de ' + esc(cur.n) : 'GP de ' + esc(cur.n) + ' · ' + range(cur)}</span>${st === 'live' ? '<span class="lvn">● en vivo</span>' : ''}<span class="chv">›</span></button></div>
-    ${f1w ? '' : `<div class="note" style="margin:0 16px 10px"><b>No sigues nada de F1</b>, así que aquí no aparece. Entra a F1 para seguir la temporada, un piloto o un solo Gran Premio con su campana.</div>`}</div>`;
-  const cnt = k => all.filter(x => dkey(x.t) === k).length;
+    ${f1Why(cur) ? '' : `<div class="note" style="margin:0 16px 10px"><b>No sigues nada de F1</b>, así que aquí no aparece. Entra a F1 para seguir la temporada, un piloto o un solo Gran Premio con su campana.</div>`}</div>`;
   return `<div class="view">
     <div class="hdr"><button class="hdr-b" data-menu="toggle" aria-expanded="${S.menu}" aria-haspopup="true"><span class="chip-ic">${sp[1]}</span><span class="hdr-t">${sp[2]}</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
       <div class="hdr-r"><span class="streak">12 🔥</span><span class="rbtn">${bellIc}</span><button class="rbtn" data-toast="Desde Favoritos la búsqueda cubre todos los deportes." aria-label="Buscar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></div></div>
-    <div class="dates">${days.map(d => `<button class="dt ${d.k === today ? 'today' : ''}" data-fday="${d.k}" aria-pressed="${S.fday === d.k}"><span class="w">${d.k === today ? 'HOY' : d.w}</span><span class="n">${d.n}</span><span class="c">${cnt(d.k) || ''}</span></button>`).join('')}</div>
+    <div class="dnav"><div class="dnav-s" id="dnav">${nav}</div><button class="cal" data-toast="Abre el calendario del mes, igual que en la app." aria-label="Calendario"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button></div>
+    ${sel.off ? `<div class="dfull">${DFULL[sel.p.w][0].toUpperCase() + DFULL[sel.p.w].slice(1)}, ${sel.p.d} de ${MFULL[sel.p.m]} de ${sel.p.y}</div>` : ''}
     <div class="scroll">${body}</div>${bottomTabs()}${S.menu ? sportMenu() : ''}</div>`;
 }
 
@@ -1796,6 +1820,7 @@ function render(keep) {
   zoomInit(); evoInit(); flowInit();
   document.querySelectorAll('#f1f button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f1f === (S.f1f || 'drv')));
   if ($('.pills.sp', ph)) { const el = $('.pills.sp', ph), b = $('[aria-pressed="true"]', el); el.scrollLeft = keep ? px : b ? b.offsetLeft - el.offsetLeft - 40 : 0; }
+  const dn = $('#dnav'); if (dn) { const b = $('[aria-pressed="true"]', dn); if (b) dn.scrollLeft = b.offsetLeft - dn.offsetLeft - (dn.clientWidth - b.offsetWidth) / 2; }
   const gs = $('#gps'); if (gs) { const b = $('[aria-pressed="true"]', gs); gs.scrollLeft = gx != null ? gx : b ? b.offsetLeft - gs.offsetLeft - (gs.clientWidth - b.offsetWidth) / 2 : 0; }
   document.querySelectorAll('#moment button').forEach(b => b.setAttribute('aria-pressed', b.dataset.moment === S.moment));
   document.querySelectorAll('#tz button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tz === S.tz));
