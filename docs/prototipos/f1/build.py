@@ -37,6 +37,14 @@ head = head[:i0] + '''<header class="intro">
   </header>''' + head[i1:]
 n0 = head.index('<section class="notes">'); n1 = head.index('</section>') + len('</section>')
 notes = '''<section class="notes">
+    <h2>Béisbol · paso 4: igual que los demás deportes</h2>
+    <ul>
+      <li>Usa el momento <b>«Sáb 15 ago · béisbol en temporada»</b> para verlo con juegos.</li>
+      <li><b>Favoritos:</b> los juegos de tus equipos de béisbol (de ejemplo, Dodgers y Diablos Rojos) y los que sigues con la campana, con su liga, cómo va la serie y el chip de Modo Estadio. Abajo, la fila de Béisbol.</li>
+      <li><b>Siguiendo:</b> chip de Béisbol con equipos de MLB y de LMB, las dos ligas (con pin, sin campana) y «Solo un evento» para los juegos sueltos. Sin jugadores.</li>
+      <li><b>Notificaciones:</b> la campana de Béisbol abre sus ajustes: recordatorio, inicio, cada carrera (apagado de inicio), cambio de ventaja, cierre apretado, entradas extra y final, más el Modo Estadio de tus próximos juegos.</li>
+      <li><b>Corregido:</b> al votar en Predicciones el carrusel ya no regresa a la primera pregunta (en todos los deportes); las pestañas de equipo y liga quedan parejas; y el selector de semanas de NFL ya no encima «Salón de la Fama» y «Pretemporada».</li>
+    </ul>
     <h2>Béisbol · paso 3: previa y perfil de equipo</h2>
     <ul>
       <li><b>Momento nuevo:</b> arriba, elige <b>«Sáb 15 ago · béisbol en temporada»</b> y entra a Béisbol (título → Béisbol). Todo se calcula a esa fecha: tabla, series en curso, rachas y cruces de postemporada. Con «Hoy · mié 2 dic» ves la vista de fuera de temporada.</li>
@@ -44,7 +52,7 @@ notes = '''<section class="notes">
       <li><b>«Hacia dónde se inclina»:</b> el proveedor publica los momios el mismo día del juego y los borra a la semana, así que hoy no hay ninguno de MLB ni de LMB. Mientras no existan, se muestra un cálculo propio con el récord y las carreras de cada equipo, y se dice. Cuando haya momios, ese bloque pasa a ser su lectura (sin nombres de casas).</li>
       <li><b>Perfil de equipo:</b> toca un escudo en un juego, en la tabla o en la liga. Resumen (último y próximo juego, su postemporada, forma, <b>la temporada juego a juego</b>, su lugar en la tabla, carreras por entrada, ataque y pitcheo con su lugar en la liga, y «cuando el juego se aprieta»), Juegos por mes agrupados por serie, Números (récord que sugieren sus carreras, series, mes a mes, dónde y contra quién, cuántas carreras anota) y Tabla.</li>
       <li><b>Liga en temporada:</b> en Postemporada, «así quedarían los cruces si la temporada terminara hoy»; en LMB (ese día está en el Primer Playoff), las series en curso.</li>
-      <li><b>Sin jugadores:</b> no hay plantilla ni perfil de jugador; se dice en pantalla.</li>
+      <li><b>Sin jugadores:</b> no hay plantilla ni perfil de jugador.</li>
     </ul>
     <h2>Béisbol · paso 2: inicio, juego terminado y liga</h2>
     <ul>
@@ -53,7 +61,7 @@ notes = '''<section class="notes">
       <li><b>Juego terminado:</b> pizarra por entradas con carreras, hits y errores; el juego en una línea; <b>flujo del juego</b> (probabilidad de ganar media entrada por media entrada; toca la gráfica), la entrada que lo movió, carreras por entrada, la serie completa, estadísticas contra el promedio de cada equipo y qué tan común fue el marcador.</li>
       <li><b>Liga:</b> toca el título del juego. Clasificación calculada, <b>cuadro de postemporada</b> serie por serie, la temporada en números y los equipos.</li>
       <li><b>Lo que no hay:</b> alineaciones, lanzadores ni estadísticas de jugadores; el proveedor no los entrega para béisbol y se dice en pantalla. Tampoco jonrones, ponches ni jugada por jugada.</li>
-      <li><b>Falta:</b> el vivo (se mide con la Liga Mexicana del Pacífico), y su entrada en Favoritos, Siguiendo y notificaciones.</li>
+      <li><b>Falta:</b> el vivo (se mide con la Liga Mexicana del Pacífico).</li>
     </ul>
     <h2>Lo nuevo en todos los deportes</h2>
     <ul>

@@ -1,6 +1,6 @@
 
 /* ── NFL ── */
-.nfs .dnv{width:108px}.nfs .dnv .n{font-size:14px;white-space:nowrap}
+.nfs .dnv{width:auto;min-width:108px;padding-left:14px;padding-right:14px}.nfs .dnv .n{font-size:14px;white-space:nowrap}
 .dfull.nfst{display:flex;align-items:center;justify-content:center;gap:7px}
 .nfbye{margin:2px 16px 8px;padding:10px 14px;border-radius:12px;background:var(--surface);border:1px dashed var(--border);font-size:12px;color:var(--t3)}
 .nfbye b{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--t2);margin-bottom:2px}

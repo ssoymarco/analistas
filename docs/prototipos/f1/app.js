@@ -312,6 +312,7 @@ function sheet() {
       <div class="cap">Retrasa los avisos de este Gran Premio para que no te cuenten la carrera antes de verla. Se apaga solo al terminar.</div>
       <div class="swr big sep"><span class="tx"><b>Seguir toda la Fórmula 1</b><small>Es seguir la liga completa: avisos de clasificación, sprint y carrera de cada Gran Premio.</small></span>${sw(S.all, 'data-allgp="1"', 'Seguir toda la Fórmula 1')}</div>`; }
   if (k === 'est' && a === 'nfl') { const r = NF.sheet('nfel'); title = r.title; body = r.body; }
+  else if (k === 'est' && a === 'bb') { const r = BB.sheet('estl'); title = r.title; body = r.body; }
   else if (k === 'est') { const now = nowMs(), evs = FAV.ev.filter(e => e.sp === a && S.fo.has(e.mine) && Date.parse(e.d) + DUR[a] > now).slice(0, 3); title = '🏟️ Modo Estadio';
     body = evs.length ? evs.map(e => { const iso = e.d, t = Date.parse(iso), day = dkey(t) === dkey(now) ? 'hoy' : dkey(t) === dkey(now + 86400e3) ? 'mañana' : `${dwl(iso)} ${dm(iso)}`;
         return `<div class="estm"><div class="estt"><img src="img/${e.L}.webp" alt=""><b>${esc(FAV.teams[e.L])} ${a === 'bk' ? 'en' : 'vs'} ${esc(FAV.teams[e.R])}</b><img src="img/${e.R}.webp" alt=""></div><small>${esc(e.lg)} · ${day} ${hm(iso)}</small>
@@ -736,7 +737,7 @@ function f1Shown(g) {                 // qué sesiones entran: las que tienen av
 function favItems() {
   const it = FAV.ev.filter(e => S.fo.has(e.mine)).map(e => ({sp:e.sp, t:Date.parse(e.d), st:evSt(e), e}));      // solo de los equipos que sigues
   for (const g of rounds()) for (const s of f1Shown(g)) { const st = stt(s); it.push({sp:'f1', t:start(s), st:st === 'done' ? 'final' : st, g, s}); }
-  it.push(...NF.fav());                                                                                      // NFL: partidos de tus equipos y los que sigues con su campana
+  it.push(...NF.fav(), ...BB.fav());                                                                                      // NFL: partidos de tus equipos y los que sigues con su campana
   return it.sort((a, b) => a.t - b.t);
 }
 function f1Card(x) {                  // misma retícula que un partido: Gran Premio a la izquierda, hora o resultado al centro, sesión a la derecha
@@ -755,7 +756,7 @@ function evCard(x) {
     <div class="mc-row"><div class="tm ${lw ? 'w' : ''}">${img(e.L)}<span>${esc(FAV.teams[e.L])}</span></div><div class="ctr ${fin && e.sp === 'bk' ? 'wide' : ''}">${ctr}</div><div class="tm r ${rw ? 'w' : ''}"><span>${esc(FAV.teams[e.R])}</span>${img(e.R)}</div></div>
     ${e.venue ? `<div class="vn"><span>🏟️</span>${esc(e.venue)}</div>` : ''}</button>`;
 }
-const favCard = x => x.sp === 'f1' ? f1Card(x) : x.sp === 'nfl' ? NF.favCard(x) : evCard(x);
+const favCard = x => x.sp === 'f1' ? f1Card(x) : x.sp === 'nfl' ? NF.favCard(x) : x.sp === 'bb' ? BB.favCard(x) : evCard(x);
 const DFULL = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'], MFULL = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 function dayNav(of, word) {            // el DateNavigator de la app: celdas de 100 px, «Ayer / Hoy / Mañana / 3 dic» y conteo
   const now = nowMs(), today = dkey(now), days = []; for (let k = -16; k <= 16; k++) { const t = now + k * 86400e3, p = lp(new Date(t).toISOString()); days.push({k:dkey(t), off:k, p}); }
@@ -780,6 +781,7 @@ function favHome() {
   body += `<div class="slabel pad">Más de cada deporte</div><div class="sec"><button class="mrw" data-toast="Abre la pantalla de fútbol, como hoy."><span class="e">⚽</span><b>Fútbol</b><span class="n">Todos los partidos</span><span class="chv">›</span></button>
     <button class="mrw" data-sport="bk"><span class="e">🏀</span><b>Básquetbol</b><span class="n">NBA</span><span class="chv">›</span></button>
     <button class="mrw" data-sport="nfl"><span class="e">🏈</span><b>NFL</b><span class="n">${NF.menu()}</span><span class="chv">›</span></button>
+    <button class="mrw" data-sport="bb"><span class="e">⚾</span><b>Béisbol</b><span class="n">${BB.favRow()}</span><span class="chv">›</span></button>
     <button class="mrw" data-sport="f1"><span class="e">🏎️</span><b>Motor</b><span class="n">${seasonOver() ? 'Temporada terminada · campeón ' + esc(DR[table().d[0].id].s) : st === 'done' ? 'Terminó el GP de ' + esc(cur.n) : 'GP de ' + esc(cur.n) + ' · ' + range(cur)}</span>${st === 'live' ? '<span class="lvn">● en vivo</span>' : ''}<span class="chv">›</span></button></div>
     ${f1Why(cur) ? '' : `<div class="note" style="margin:0 16px 10px"><b>No sigues nada de Fórmula 1</b>, así que aquí no aparece. Entra a Motor para seguir la liga, un piloto o un solo Gran Premio con su campana.</div>`}</div>`;
   return `<div class="view">${dayHdr(SPORTS[0])}${dn.html}<div class="scroll">${body}</div>${dn.goToday}${bottomTabs()}${S.menu ? sportMenu() : ''}</div>`;
@@ -802,7 +804,7 @@ function bkHome() {
 }
 
 /* ── Siguiendo: todo lo que sigues, de todos los deportes, en una sola lista ── */
-const SPN = {fb:['⚽', 'Fútbol'], bk:['🏀', 'Básquetbol'], nfl:['🏈', 'NFL'], f1:['🏎️', 'Motor']}, TYO = ['team', 'player', 'league', 'event'];
+const SPN = {fb:['⚽', 'Fútbol'], bk:['🏀', 'Básquetbol'], nfl:['🏈', 'NFL'], bb:['⚾', 'Béisbol'], f1:['🏎️', 'Motor']}, TYO = ['team', 'player', 'league', 'event'];
 const TYN = {team:sp => sp === 'f1' ? 'Escuderías' : 'Equipos', player:sp => sp === 'f1' ? 'Pilotos' : 'Jugadores', league:sp => sp === 'fb' ? 'Ligas y torneos' : 'Ligas', event:() => 'Solo un evento'};
 const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const ini2 = n => n.split(' ').map(w => w[0]).slice(0, 2).join('');
@@ -819,7 +821,7 @@ function catalog() {
   out.push({key:'lgnba', kind:'o', sp:'bk', ty:'league', n:'NBA', sub:'Estados Unidos', ic:'<img src="img/lg_nba.webp" alt="">', nb:'league'});
   out.push({key:'lglnbp', kind:'o', sp:'bk', ty:'league', n:'LNBP', sub:'México', ic:'<img src="img/lg_lnbp.webp" alt="">'});
   (NBA.lnbp || []).forEach(([k, n, has]) => out.push({key:k, kind:'o', sp:'bk', ty:'team', n, sub:'LNBP', ic:has ? `<img src="img/${k}.webp" alt="">` : `<span class="av">${esc(ini2(n))}</span>`}));
-  out.push(...NF.catalog());
+  out.push(...NF.catalog(), ...BB.catalog());
   tb.t.forEach(e => out.push({key:'t' + e.id, kind:'t', id:e.id, sp:'f1', ty:'team', n:TM[e.id].n, sub:`${ord(e.pos)} de constructores`, ic:tlogo(e.id), go:`team:${e.id}`}));
   tb.d.filter(e => e.t).forEach(e => out.push({key:'d' + e.id, kind:'d', id:e.id, sp:'f1', ty:'player', n:DR[e.id].n, sub:tname(e.t), ic:dv(e.id, e.t, 38), go:`drv:${e.id}`}));
   out.push({key:'f1s', kind:'s', sp:'f1', ty:'league', n:'Fórmula 1', sub:'Campeonato mundial', ic:'<span class="em">🏎️</span>', go:'champ'});
@@ -864,6 +866,7 @@ function sigBody() {
   const sug = ty => { const pool = cat.filter(it => !was(it) && it.ty === ty && inSp(it)), bk = sub => pool.filter(it => it.sp === 'bk' && it.sub === sub);
     return sp === 'all' ? Object.keys(SPN).flatMap(k => k === 'bk' && ty === 'team' ? [...bk('NBA').slice(0, 3), ...bk('LNBP').slice(0, 2)] : pool.filter(it => it.sp === k).slice(0, 4)) : pool.slice(0, 14); };
   const car = (lab, l) => l.length ? `<div class="slabel pad">${lab}</div><div class="sgs">${l.map(it => { const on = isFol(it); return `<button class="sgc ${on ? 'on' : ''}" data-sfol="${it.key}" aria-pressed="${on}"><span class="sgi">${it.ic}</span><b>${esc(it.n)}</b><small>${esc(it.sp === 'f1' || sp !== 'all' ? it.sub : SPN[it.sp][1])}</small><span class="add">${on ? '✓ Siguiendo' : '＋ Seguir'}</span></button>`; }).join('')}</div>` : '';
+  if (sp === 'bb') return h + car('Equipos de la MLB', cat.filter(it => !was(it) && it.sp === 'bb' && it.ty === 'team' && it.sub === 'MLB').slice(0, 14)) + car('Equipos de la LMB', cat.filter(it => !was(it) && it.sp === 'bb' && it.ty === 'team' && it.sub === 'LMB').slice(0, 14)) + car('Ligas sugeridas', sug('league'));
   if (sp === 'bk') return h + car('Equipos de la NBA', sug('team').filter(it => it.sub === 'NBA')) + car('Equipos de la LNBP', cat.filter(it => !was(it) && it.sp === 'bk' && it.sub === 'LNBP')) + car('Ligas sugeridas', sug('league'));
   return h + car('Equipos sugeridos', sug('team')) + car(sp === 'all' ? 'Jugadores y pilotos sugeridos' : 'Jugadores sugeridos', sug('player')) + car('Ligas y torneos sugeridos', [...sug('league'), ...sug('event')]);
 }
@@ -873,7 +876,7 @@ function sigScreen() {
   return `<div class="view"><div class="hdr"><div class="hdr-b"><span class="chip-ic"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" style="color:var(--emerald)"><path d="M12 20.500s-7.500-4.600-7.500-10.300A4.300 4.300 0 0 1 12 7.600a4.300 4.300 0 0 1 7.500 2.600c0 5.700-7.500 10.300-7.500 10.300z"/></svg></span><span class="hdr-t">Siguiendo</span></div>
       <div class="hdr-r"><span class="cntp">${fol.length} ${fol.length === 1 ? 'seguido' : 'seguidos'}</span></div></div>
     <div class="sqw"><label class="sq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="sgq" type="search" placeholder="Buscar equipos, jugadores, pilotos o ligas" value="${esc(S.sq)}" autocomplete="off"></label></div>
-    <div class="schs">${chip('all', 'Todo', fol.length)}${Object.keys(SPN).map(k => chip(k, `${SPN[k][0]} ${SPN[k][1]}`, n(k))).join('')}<button class="sch dim" data-toast="Béisbol aparecerá aquí cuando llegue a la app.">＋ Más deportes</button></div>
+    <div class="schs">${chip('all', 'Todo', fol.length)}${Object.keys(SPN).map(k => chip(k, `${SPN[k][0]} ${SPN[k][1]}`, n(k))).join('')}<button class="sch dim" data-toast="Aquí aparecerán los deportes que se sumen a la app.">＋ Más deportes</button></div>
     <div class="scroll"><div class="list" id="sgb" style="padding-top:10px">${sigBody()}</div></div>${bottomTabs()}</div>`;
 }
 
@@ -908,15 +911,15 @@ function notif(c) {
   const sp = c.sp, tg = (path, ic, l, desc) => { const [a, b] = path.split('.'), on = b ? S.np[a][b] : S.np[a]; return `<div class="swr"><span class="nic">${ic}</span><span class="tx"><b>${l}</b>${desc ? `<small>${desc}</small>` : ''}</span>${sw(on, `data-np="${path}"`, l)}</div>`; };
   let body;
   if (sp === 'all') {
-    const sum = k => { const p = S.np[k]; return !p.on ? 'Apagadas' : k === 'f1' ? [p.q && 'clasificación', p.spr && 'sprint', p.race && 'carrera', p.fp && 'prácticas'].filter(Boolean).join(', ') || 'sin sesiones' : k === 'bk' ? [p.start && 'inicio', p.close && 'cierre apretado', p.end && 'final'].filter(Boolean).join(', ') : k === 'nfl' ? [p.start && 'inicio', p.score && 'anotaciones', p.end && 'final'].filter(Boolean).join(', ') : [p.goals && 'goles', p.cards && 'tarjetas', p.flow && 'final'].filter(Boolean).join(', '); };
+    const sum = k => { const p = S.np[k]; return !p.on ? 'Apagadas' : k === 'f1' ? [p.q && 'clasificación', p.spr && 'sprint', p.race && 'carrera', p.fp && 'prácticas'].filter(Boolean).join(', ') || 'sin sesiones' : k === 'bk' ? [p.start && 'inicio', p.close && 'cierre apretado', p.end && 'final'].filter(Boolean).join(', ') : k === 'nfl' ? [p.start && 'inicio', p.score && 'anotaciones', p.end && 'final'].filter(Boolean).join(', ') : k === 'bb' ? [p.start && 'inicio', p.runs && 'carreras', p.flip && 'cambio de ventaja', p.end && 'final'].filter(Boolean).join(', ') : [p.goals && 'goles', p.cards && 'tarjetas', p.flow && 'final'].filter(Boolean).join(', '); };
     body = `<div class="blk nin"><b>Tú decides qué te interrumpe</b>Solo te llegan avisos de lo que sigues. Cada deporte tiene sus propios ajustes.</div>
       <div class="pc">${tg('on', '🔔', 'Recibir notificaciones', 'Apágalo para silenciar todas las alertas temporalmente.')}</div>
-      <div class="slabel">Por deporte</div><div class="sec">${[['fb', '⚽', 'Fútbol'], ['bk', '🏀', 'Básquetbol'], ['nfl', '🏈', 'NFL'], ['f1', '🏎️', 'Motor']].map(([k, e, l]) => `<button class="mrw nrow" data-go="notif:${k}"><span class="e">${e}</span><span class="tx"><b>${l}</b><small>${sum(k)}</small></span><span class="chv">›</span></button>`).join('')}</div>`;
+      <div class="slabel">Por deporte</div><div class="sec">${[['fb', '⚽', 'Fútbol'], ['bk', '🏀', 'Básquetbol'], ['nfl', '🏈', 'NFL'], ['bb', '⚾', 'Béisbol'], ['f1', '🏎️', 'Motor']].map(([k, e, l]) => `<button class="mrw nrow" data-go="notif:${k}"><span class="e">${e}</span><span class="tx"><b>${l}</b><small>${sum(k)}</small></span><span class="chv">›</span></button>`).join('')}</div>`;
   } else {
     const d = NPD[sp], p = S.np[sp];
     body = d.secs.map(([lab, rows], n) => `${lab ? `<div class="slabel">${lab}</div>` : ''}<div class="pc ${n && !p.on ? 'dis' : ''}">${rows.map(([k, ic, l, desc]) => tg(`${sp}.${k}`, ic, l, desc)).join('')}${
       rows[0][0] === 'rem' && p.rem ? `<div class="swr"><span class="tx"><b style="overflow:visible">¿Cuánto antes?</b></span><span class="ldc">${[5, 15, 30].map(m => `<button data-lead="${sp}:${m}" aria-pressed="${p.lead === m}">${m} min</button>`).join('')}</span></div>` : ''}</div>`).join('')
-      + `<div class="slabel">Modo Estadio</div><div class="sec"><button class="mrw nrow" ${sp === 'f1' && gpState(currentGP()) !== 'done' ? `data-sheet="bell:${G.indexOf(currentGP())}"` : `data-sheet="est:${sp}"`}><span class="e">🏟️</span><span class="tx"><b>Retrasar mis avisos</b><small>Cable o antena, 3 min · Streaming, 5 min. Se activa en cada ${sp === 'f1' ? 'Gran Premio' : 'partido'}.</small></span><span class="chv">›</span></button></div>
+      + `<div class="slabel">Modo Estadio</div><div class="sec"><button class="mrw nrow" ${sp === 'f1' && gpState(currentGP()) !== 'done' ? `data-sheet="bell:${G.indexOf(currentGP())}"` : `data-sheet="est:${sp}"`}><span class="e">🏟️</span><span class="tx"><b>Retrasar mis avisos</b><small>Cable o antena, 3 min · Streaming, 5 min. Se activa en cada ${sp === 'f1' ? 'Gran Premio' : sp === 'bb' ? 'juego' : 'partido'}.</small></span><span class="chv">›</span></button></div>
       <div class="cap" style="padding:0 4px">${d.foot}</div>`;
   }
   return `<div class="view"><div class="top">${backBtn}<div class="ttl">${sp === 'all' ? 'Notificaciones' : NPD[sp].title}</div><span class="ib"></span></div><div class="scroll"><div class="pane p2">${body}</div></div></div>`;
@@ -951,7 +954,7 @@ const cur = () => S.nav[S.nav.length - 1];
 function render(keep) {
   if (cur() && cur().k === 'nba') return NB.render(keep);          // pantallas de la NBA: las dibuja su módulo
   const ph = $('#phone'), sc = keep && $('.scroll', ph) ? $('.scroll', ph).scrollTop : 0, gx = keep && $('#gps') ? $('#gps').scrollLeft : null, shs = keep && $('.sheet', ph) ? $('.sheet', ph).scrollTop : 0, c = cur();
-  const hs = keep ? [...ph.querySelectorAll('.sgs,.schs')].map(el => el.scrollLeft) : [];
+  const hs = keep ? [...ph.querySelectorAll('.sgs,.schs,.prc')].map(el => el.scrollLeft) : [];
   const px = keep && $('.pills.sp', ph) ? $('.pills.sp', ph).scrollLeft : 0, qx = keep && $('#pq', ph) ? $('#pq', ph).scrollLeft : 0, mxs = keep && $('.mx', ph) ? $('.mx', ph).scrollLeft : 0;
   ph.innerHTML = (c ? ({cal:calendar, gp, champ, drv:driver, team, notif, nflg:NF.game, nflt:NF.team, nflp:NF.player, nfll:NF.league, bbg:BB.game, bbt:BB.team, bbl:BB.league})[c.k](c) : S.tab === 'sig' ? sigScreen() : home()) + (S.sheet ? sheet() : '') + (S.toast ? `<div class="toast" role="status">${esc(S.toast)}</div>` : '');
   if ($('.view', ph) && !$('.tabs', ph)) $('.view', ph).insertAdjacentHTML('beforeend', bottomTabs());
@@ -959,7 +962,7 @@ function render(keep) {
   if ($('.sheet', ph)) $('.sheet', ph).scrollTop = shs;
   if ($('#pq', ph)) $('#pq', ph).scrollLeft = qx;
   if ($('.mx', ph)) $('.mx', ph).scrollLeft = mxs;
-  ph.querySelectorAll('.sgs,.schs').forEach((el, n) => { if (hs[n]) el.scrollLeft = hs[n]; });
+  ph.querySelectorAll('.sgs,.schs,.prc').forEach((el, n) => { if (hs[n]) el.scrollLeft = hs[n]; });          // al votar, el carrusel de Predicciones se queda en su tarjeta
   zoomInit(); evoInit(); flowInit(); NF.init(); BB.init();
   document.querySelectorAll('#f1f button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f1f === (S.f1f || 'drv')));
   if ($('.pills.sp', ph)) { const el = $('.pills.sp', ph), b = $('[aria-pressed="true"]', el); el.scrollLeft = keep ? px : b ? b.offsetLeft - el.offsetLeft - 40 : 0; }

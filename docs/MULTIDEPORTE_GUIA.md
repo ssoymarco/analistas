@@ -105,11 +105,10 @@ Código: `docs/prototipos/f1/bb_fetch.py`, `bb_medir.py` y `bb_api.tar.gz`; el m
 
 - **Hecho:** inventario del proveedor (2-dic-2026); inicio por día, fuera de temporada, juego terminado (pizarra, flujo
   del juego, estadísticas, tabla, historial), previa completa, perfil de equipo y liga con cuadro de postemporada.
-- **Lista de comprobación:** falta el vivo, lo común (Favoritos, Siguiendo, notificaciones) y la búsqueda. No aplica el
-  perfil de jugador ni las alineaciones (el proveedor no entrega jugadores).
+- **Lista de comprobación:** cumplida salvo el vivo y la búsqueda. No aplican el perfil de jugador ni las alineaciones
+  (el proveedor no entrega jugadores). Ya entra en Favoritos, Siguiendo, notificaciones y Modo Estadio.
 - **Decisión del dueño:** sin alineaciones ni jugadores (el proveedor no los da); se dice en pantalla.
 - **Lo esencial:** el proveedor solo da el juego (carreras por entrada, hits y errores), la tabla, el historial y los
   momios. **No da nada de jugadores** (ni alineación, ni abridores, ni estadísticas), ni jugada por jugada, ni estadio.
   La tabla de 2026 llega en ceros y la de LMB no existe: se calculan con los juegos.
-- **Sigue:** medir el vivo con la Liga Mexicana del Pacífico (programado el 2-dic) y lo común (Favoritos, Siguiendo,
-  notificaciones).
+- **Sigue:** medir el vivo con la Liga Mexicana del Pacífico (programado el 2-dic) y, con eso, la pestaña En vivo.

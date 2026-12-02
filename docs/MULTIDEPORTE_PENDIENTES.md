@@ -614,7 +614,8 @@ Código: `docs/prototipos/f1/bb.js`, `bb.css`, `bb_prep.py`. En el prototipo se 
   5 entradas, carrera en la 1.ª entrada y entradas extra. `bb_prep.py` ya los lee (probado con la LMP).
   - Cuidado: en la línea de carreras el proveedor escribe la línea siempre desde el local («Home -1.5» contra
     «Away -1.5» significa local −1.5 contra visitante +1.5).
-- **Perfil de equipo** — Resumen · Juegos · Números · Tabla (sin Plantilla; se dice).
+- **Perfil de equipo** — Resumen · Juegos · Números · Tabla. Sin Plantilla y **sin nota que lo explique** (decisión del
+  dueño, 2-dic-2026: es innecesaria). La nota «Sin alineaciones» se queda solo en el juego.
   - Resumen: último y próximo juego, su postemporada serie por serie, forma (últimos 10), **la temporada juego a juego**
     (juegos sobre o bajo .500), su lugar en la tabla con la línea de clasificación, carreras por entrada a favor y en
     contra, ataque y pitcheo con su lugar en la liga, y «cuando el juego se aprieta» (una carrera, extras, ganando o
@@ -633,6 +634,29 @@ Código: `docs/prototipos/f1/bb.js`, `bb.css`, `bb_prep.py`. En el prototipo se 
       y anotar aquí el resultado; con eso, decidir si existe el índice de presión.
 - [x] Primer avance del prototipo: inicio por día, fuera de temporada, juego terminado, tabla, historial y liga.
 - [x] Paso 3: perfil de equipo y previa completa (Predicciones, hacia dónde se inclina, Modo Estadio del juego).
-- [ ] Siguiente: Favoritos, Siguiendo y notificaciones de béisbol (lo común); En vivo (tras la medición); búsqueda.
+- [x] Paso 4: Favoritos, Siguiendo, notificaciones y Modo Estadio desde los ajustes (ver abajo).
+- [ ] Siguiente: En vivo (tras la medición) y búsqueda dentro de béisbol.
 - [ ] Ver la lectura de momios con un juego real de MLB o LMB en cuanto el proveedor los publique (temporada 2027).
 - [ ] Revisar en la pretemporada (19-feb-2027) si los momios de MLB traen mercados de jugador.
+
+### Béisbol: paso 4, lo común (2-dic-2026; por confirmar con el dueño)
+- **Favoritos**: entran los juegos de los equipos que sigues y los que sigues con la campana, con «MLB · Temporada
+  regular» o «LMB · Primer Playoff», la línea de la serie y el chip de Modo Estadio; abajo, la fila de Béisbol («17 juegos
+  hoy», «Fuera de temporada · campeón Brewers»). En el prototipo, de ejemplo, se siguen Dodgers, Diablos Rojos y la LMB.
+- **Siguiendo**: chip de Béisbol con Equipos, Ligas (MLB y LMB, con pin y sin campana) y «Solo un evento»; sugeridos en
+  dos carruseles, «Equipos de la MLB» y «Equipos de la LMB». **No hay jugadores.** Un juego seguido con la campana se
+  guarda junto a lo demás que sigues y se quita solo al terminar.
+- **Notificaciones de béisbol**: recordatorio (5, 15 o 30 min), inicio del juego, **cada carrera (apagado de inicio:
+  pueden ser muchas)**, cambio de ventaja (un equipo toma la delantera o empata), cierre apretado (empate o una carrera de
+  diferencia desde la 8.ª), entradas extra y final (con la pizarra y cómo queda la serie), más la fila de Modo Estadio.
+  Sin avisos de jugadores. Todo sale del marcador por entrada, que es lo que da el proveedor.
+- **Correcciones pedidas por el dueño (2-dic-2026)**:
+  - Al votar en Predicciones, el carrusel se queda en su tarjeta (antes regresaba a la primera). Aplica a NFL, Motor y
+    béisbol: el arreglo está en el cascarón (`app.js`).
+  - Pestañas de equipo y liga de béisbol con ancho según su texto, para que no se vean cargadas a la izquierda.
+  - **NFL**: las celdas del selector de semanas se encimaban con nombres largos («Salón de la Fama», «Pretemporada 1»);
+    ahora cada celda crece con su texto (`nfl.css`, una línea).
+  - Cuenta regresiva corta en la previa cuando faltan más de dos días («en 114 días»): la larga se encimaba con los nombres.
+- **Lista de comprobación de béisbol**: cumplida salvo el vivo (índice de presión y pestaña En vivo, pendientes de la
+  medición) y la búsqueda. No aplican alineaciones ni perfil de jugador: el proveedor no entrega jugadores.
+

@@ -107,3 +107,6 @@ table.mini .bbi{width:18px;height:18px;font-size:6px;vertical-align:middle;margi
 button.tr{width:100%;font-family:inherit;text-align:left}
 .bbsr .tr b.sd{width:auto;font-size:12px;color:var(--t3)}
 .bbbye{padding:10px 14px;border-top:1px solid var(--border2);font-size:12px;color:var(--t3)}.bbbye b{color:var(--t1)}
+/* pestañas de equipo y liga: cada una del ancho de su texto, para que no se vean cargadas a un lado */
+.ptabs.bbtabs{padding:0 10px}.ptabs.bbtabs .pt{flex:1 1 auto;padding-left:8px;padding-right:8px}
+.hero.pre.nfh .cd{white-space:nowrap}
