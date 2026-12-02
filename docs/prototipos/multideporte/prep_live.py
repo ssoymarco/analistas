@@ -45,6 +45,9 @@ print('frames',{k:len(v['f']) for k,v in out['g'].items()},'sum mismatches',bad)
 # stats snapshots
 st_rows=[json.loads(l) for l in open(L+'/nba_stats.jsonl')]
 P=D['P']; newp=0
+END=int(rows[-1]['ts'])-t0; FIN={}
+# A line marked "final" (api/final_stats.py) is the box score as corrected by the provider after the game.
+# It was read later than the recording, so it is placed five minutes after the final whistle.
 for r in st_rows:
     t=int(r['ts'])-t0
     by={}
@@ -61,6 +64,7 @@ for r in st_rows:
             a2=2*f+3*tp+ft==pts; at=2*f+tp+ft==pts
             two+=a2 and not at; tot+=at and not a2
         mode='tot' if tot>two else 'two'
+        has=any(x[10] for x in xs)                      # the game has field goals: a player on 0 attempts is a real 0
         B=[]
         for x in xs:
             _,tid,pid,name,stt,mn,pts,reb,ast,f,fa,tp,tpa,ft,fta=x
@@ -70,8 +74,8 @@ for r in st_rows:
             if str(pid) not in P and str(pid) not in out['P']:
                 s,full=names(name); out['P'][str(pid)]=[s,full,'','']; newp+=1
             tp=tp or 0; tpa=tpa or 0; ft=ft or 0; fta=fta or 0
-            if fa:
-                fgm,fga=(f or 0),fa
+            if has:
+                fgm,fga=(f or 0),(fa or 0)
                 if mode=='two': fgm+=tp; fga+=tpa
             else:
                 tw=(pts-3*tp-ft)/2; fgm=int(tw)+tp if tw==int(tw) and tw>=0 else 0; fga=-1
@@ -82,8 +86,14 @@ for r in st_rows:
             if f is not None and mode=='two': f+=tp or 0; fa=(fa or 0)+(tpa or 0)
             TB[0 if tid==home else 1]=[f,fa,tp,tpa,ft,fta,reb,ast,stl,blk,tov]
         sn=out['g'][str(gid)]['s']
-        if not sn or sn[-1][1]!=B or sn[-1][2]!=TB: sn.append([max(t,0),B,TB])
-out['end']=int(rows[-1]['ts'])-t0
+        if r.get('final'):
+            F=out['g'][str(gid)]['f']
+            if not F or F[-1][1] not in('FT','AOT'): continue
+            if gid in FIN: sn.pop()
+            last=sn[-1][0] if sn else 0
+            sn.append([max(last,min(END,max(F[-1][0]+300,last+60))),B,TB]); FIN[gid]=1
+        elif not sn or sn[-1][1]!=B or sn[-1][2]!=TB: sn.append([max(t,0),B,TB])
+out['end']=END
 out['done']=all(f['f'] and f['f'][-1][1] in('FT','AOT') for f in out['g'].values())
 json.dump(out,open(S+'/proto/live.json','w'),separators=(',',':'),ensure_ascii=False)
 print('snapshots',{k:len(v['s']) for k,v in out['g'].items()},'new players',newp,'end',out['end'],'done',out['done'],'bytes',os.path.getsize(S+'/proto/live.json'))

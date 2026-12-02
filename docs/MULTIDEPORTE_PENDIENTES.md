@@ -50,6 +50,13 @@ https://claude.ai/artifact/VxL3pzyfZnXYTCb9bqQ2Pu. Código en `docs/prototipos/m
     (basta pedirlas cada 2 min). Los titulares vienen marcados desde el inicio.
   - En vivo **no llegan los tiros de campo** (jugadores en 0, equipos en nulo): los anotados se deducen de los
     puntos y los intentados no se muestran. Triples, tiros libres, rebotes, asistencias, robos, tapones y pérdidas sí llegan.
+  - **Después del final el proveedor corrige las estadísticas.** La lectura tomada al terminar el partido
+    quedó atrasada en los ocho partidos (ej. Warriors: triples 12/48 al final, 13/51 una hora después).
+    Hay que seguir pidiendo las estadísticas de un partido terminado: cada 2 min durante 15 min y luego
+    cada hora hasta que lleguen los tiros de campo.
+  - Los **tiros de campo llegan tarde y sin orden**: una hora después del final ya estaban en un partido,
+    y cuatro horas después seguían faltando en los primeros que terminaron. Mientras falten, se muestran
+    solo los anotados (deducidos de los puntos).
 - No da: jugada por jugada, cambios, lesiones, ubicación de tiros, fotos, estatura, entrenador,
   árbitro, asistencia, canal de TV.
 - Cuidado con:

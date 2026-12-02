@@ -17,6 +17,7 @@ No es código de la app: es HTML, CSS y JavaScript sueltos para decidir el dise�
 | `prep2.py` | Arma `proto/data.json` a partir de las respuestas del proveedor. |
 | `proto/live.json` | La noche del 1-dic-2026 grabada del proveedor: cada cambio del marcador y cada corte de estadísticas. Alimenta el momento «en vivo real». |
 | `prep_live.py` | Arma `proto/live.json` a partir de la grabación (`live-raw/`). Aquí están las reglas que corrigen los saltos del reloj del proveedor. |
+| `live-raw/` | Grabación de la noche del 1 de diciembre de 2026 (marcador cada 5–10 s, estadísticas cada minuto), el programa que la tomó (`rec_nba.py`) y el que agrega la lectura corregida después del final (`final_stats.py`). |
 | `name_fix.json` | Nombres de jugadores que el proveedor manda en un orden que no se puede adivinar. |
 | `base-data.json`, `team_colors.json` | Datos de apoyo para `prep2.py` (fútbol y NFL de ejemplo, colores sacados de los escudos). |
 
