@@ -2,13 +2,13 @@
 
 > Para agregar un deporte nuevo (NFL, béisbol) sin empezar de cero, leer primero `docs/MULTIDEPORTE_GUIA.md`.
 
-Última actualización: 1 dic 2026. Prototipo navegable con datos reales:
+Última actualización: 2 dic 2026. Prototipo navegable con datos reales:
 https://claude.ai/artifact/VxL3pzyfZnXYTCb9bqQ2Pu. Código en `docs/prototipos/multideporte/`.
 
 ## Decisiones del dueño (no re-litigar)
 
-- Proveedor: API-Sports. Básquetbol en plan Pro (7,500 llamadas/día) desde el 1-dic-2026. NFL, F1 y
-  béisbol siguen en Free; se pagan cuando toque cada deporte. Orden: NBA → F1 → NFL → béisbol.
+- Proveedor: API-Sports. Básquetbol y F1 en plan Pro (7,500 llamadas/día) desde el 1-dic-2026; fútbol americano
+  desde el 2-dic-2026 (vence el 2-ene-2027). Béisbol sigue en Free. Orden: NBA → F1 → NFL → béisbol.
 - Básquetbol cubre solo **NBA** (más NBA Cup) y **LNBP**. No se agregan más ligas.
 - Cambio de deporte: menú desplegable en el título de Partidos (lista vertical). Primera opción
   **Favoritos** (equipos de todos los deportes). La pestaña inferior "Favoritos" pasa a llamarse **Siguiendo**.
@@ -326,7 +326,85 @@ está listo); NFL y béisbol en 2.1 y 2.2.
       equipo) llegarían hasta tres; hay que resolverlo en el envío (un solo mensaje por sesión con el resultado
       completo y que el dispositivo arme el texto con lo que sigue, o envío por dispositivo como en Modo Estadio).
 
+### NFL: lo que entrega el proveedor (verificado el 2-dic-2026 con la temporada 2026, plan Pro)
+Prototipo: https://claude.ai/artifact/5jnMM1mE2fXkbiuDVexmR7 (abre en NFL) · código en `docs/prototipos/f1/nfl*`.
+- **Calendario** (`games?league=1&season=2026`, una llamada): 328 partidos con etapa y semana (Salón de la Fama y tres
+  semanas de pretemporada, 18 semanas, postemporada), sede, estado y marcador por cuarto y tiempo extra. Estados
+  vistos: `NS`, `FT`, `AOT` (terminó en tiempo extra). Las semanas con descanso traen 13-15 partidos.
+- **Anotaciones** (`games/events`): cuarto, reloj (el tiempo que **quedaba** en el cuarto), equipo, jugador, tipo
+  (`TD`, `FG`, `Safety`), texto en inglés («Chuba Hubbard 3 Yd Rush (Ryan Fitzgerald Kick)») y marcador acumulado.
+  Con eso se arma el marcador minuto a minuto. El texto se traduce por patrones (acarreo, pase, gol de campo,
+  regresos, punto extra, conversión de 2).
+- **Estadísticas de equipo**: primeros y diez (total, por pase, por carrera, por castigo), 3.ª y 4.ª oportunidad,
+  jugadas, yardas (totales, por jugada, por pase, por carrera), series ofensivas, pases completos, intercepciones,
+  capturas, zona roja, castigos, pérdidas, posesión, safeties.
+- **Estadísticas de jugador** en diez grupos: pase, carrera, recepción (con veces buscado), balones sueltos,
+  intercepciones, defensa (tacleadas, capturas, para pérdida, pases defendidos, golpes al mariscal, balones forzados),
+  regresos de patada y de despeje, patadas (goles de campo e intentos) y despejes.
+- **Tabla**: récord, casa, visita, conferencia, división, racha, puntos a favor y en contra, y el lugar **dentro de la
+  división**. La siembra de la conferencia (campeones 1-4, comodines 5-7) la calculamos nosotros.
+- **Planteles**: 74-96 jugadores por equipo con grupo (ofensiva, defensiva, equipos especiales, lesionados, equipo de
+  práctica), posición, número, edad, estatura, peso, universidad, años de experiencia y foto.
+- **Bajas** (`injuries?team=`): los inactivos del último partido con su motivo («Ankle», «Coach's Decision»), la lista
+  de lesionados y los PUP con semana de regreso esperada. Solo da el estado de hoy: para tener historial hay que
+  guardarlo cada semana.
+- **Momios** del partido por jugar: ganador, hándicap y totales, entre otros mercados.
+- **No da**: jugada por jugada, series una por una, quién fue titular, estadísticas por cuarto, cuándo se falló un gol
+  de campo (solo cuántos), clima, canal de TV, árbitros ni entrenadores.
+- **Cuidado con**:
+  - Los planteles **casi no traen línea ofensiva** (entre 0 y 6 tackles, guardias y centros por equipo).
+  - Solo **la mitad de los jugadores tiene foto** (735 de 1,416 en la semana 12); el resto llega con una imagen de
+    relleno idéntica, que se detecta y se cambia por iniciales. Algunas fotos son viejas (otro uniforme).
+  - Posiciones gruesas: los alas defensivas de pie vienen como `LB`.
+  - El `rating` del pasador no es el rating de pasador (parece otro índice): se calcula con la fórmula pública.
+  - Los apellidos compuestos pierden el guion en las estadísticas («SmithNjigba»).
+  - La postemporada llega sin equipos (id 0) y con menos partidos de los que habrá, y aún no lista el Super Bowl; la
+    semana 18 trae fecha provisional (todos los partidos el mismo día).
+  - Algunas anotaciones no traen jugador («Team Safety»).
+- Plan gratuito (lo que se usó al empezar): 100 llamadas al día y 10 por minuto; deja pedir partidos por id y por
+  fecha de hoy ±1 día, su detalle, bajas y fichas de jugador, pero no la temporada actual, la tabla ni los planteles.
+- **Falta medir el vivo**: estados durante el partido, cada cuánto cambian el marcador y las estadísticas. De eso
+  dependen el índice de presión por tramo y las estadísticas por cuarto (guardando cada lectura).
+
+### NFL: decisiones de diseño en el prototipo (paso 1; por confirmar con el dueño)
+- **Inicio por semana**: el mismo `DateNavigator`, con una celda por semana (pretemporada, 18 semanas, postemporada).
+  Abre en la semana en curso y pasa a la siguiente 30 h después del último partido. Dentro, una tarjeta por día;
+  al final, «Descansan». La sede solo se muestra cuando no es la habitual del local (Londres, Río, Melbourne).
+- **Partido terminado**: pestañas Resumen · Alineaciones · Estadísticas · Tabla.
+- **Resumen**: el partido en una línea (remontada, tiempo extra, nunca estuvo abajo…), figura del partido, **flujo
+  del partido** (ventaja minuto a minuto con cada anotación; al tocar, el marcador en ese momento), quién mandó en el
+  marcador (tiempo al frente de cada uno), mayor ventaja y cambios de líder, índice de presión, anotaciones por
+  cuarto y figuras (pase, carrera, recepción, defensa).
+- **Índice de presión** (propio, 0-100 entre los dos equipos; **no usa el marcador**): avance (yardas por jugada, 25),
+  primeros y diez (15), 3.ª y 4.ª oportunidad (15), llegadas a zona roja (15), cuidado del balón (10), presión al
+  mariscal (capturas ×2 + golpes + tacleadas para pérdida, 10) y posesión (10). Con 4 puntos o menos de diferencia se
+  dice «partido parejo». En vivo se recalcularía con cada lectura y se dibujaría por tramos (pendiente de medir).
+- **Figura del partido**: la elegimos con sus números (yardas, anotaciones, intercepciones, capturas), con ventaja
+  para el equipo que ganó.
+- **Alineaciones**: la ofensiva de un equipo contra la defensiva del otro sobre una cancha propia, con botón para
+  cambiar quién ataca. Como el proveedor no marca titulares, son **titulares por participación** (más pases, acarreos,
+  veces buscado o tacleadas); la línea ofensiva va sin nombres. Debajo, por equipo: ofensiva y defensiva (titulares y
+  rotación) con lo que hizo cada uno, equipos especiales, **no jugaron** (inactivos con motivo) y **lista de
+  lesionados**. Tocar a un jugador abre su ficha (edad, estatura y peso en métrico, experiencia, universidad).
+- **Estadísticas**: de dónde vinieron las yardas (pase y carrera), oportunidades intento por intento (3.ª, 4.ª y zona
+  roja), posesión, **cómo terminaron sus series** (lo deducimos: touchdowns, goles de campo, fallados, despejes,
+  pérdidas, 4.ª fallada y fin de tiempo; cuadra con el total de series del proveedor) y comparativas de ataque y de
+  defensa y disciplina.
+- **Tabla**: AFC, NFC y divisiones, con los siete que hoy irían a postemporada.
+- **Vocabulario**: primeros y diez, 3.ª oportunidad, zona roja, capturas, tacleadas, despejes, gol de campo, punto
+  extra, balón perdido, mariscal de campo, corredor, receptor, ala cerrada, apoyador, esquinero, profundo.
+
+### NFL: pendientes
+- [ ] Revisión del paso 1 con el dueño.
+- [ ] Previa del partido: Predicciones, hacia dónde se inclina (momios sin casas), cómo llegan, formación probable
+      con las bajas, últimos enfrentamientos.
+- [ ] Medir el vivo (primer partido disponible: Chiefs en Rams, jueves 3-dic 19:15 de la Ciudad de México) y diseñar
+      la pestaña En vivo con el índice de presión por tramo.
+- [ ] Historial entre equipos; perfiles de equipo, jugador y liga (líderes de la temporada).
+- [ ] Favoritos, Siguiendo, notificaciones y Modo Estadio para NFL.
+- [ ] Backend `af_*`: calendario, lector en vivo, guardar cada lectura de estadísticas y las bajas de cada semana.
+
 ### Después de NBA
 - [ ] F1: fin de semana de Gran Premio (prácticas, clasificación, carrera, campeonatos).
-- [ ] NFL: navegación por semana; cancha con figuras de la ofensiva; línea de anotaciones.
+- [x] NFL: navegación por semana; cancha con figuras de la ofensiva; línea de anotaciones (en el prototipo; ver «NFL»).
 - [ ] Béisbol: revisar qué entrega el proveedor antes de diseñar.

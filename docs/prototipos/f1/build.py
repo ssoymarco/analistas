@@ -1,17 +1,17 @@
-"""Une los estilos compartidos con NBA (../multideporte), f1.css y app.js en proto/index.html."""
+"""Une los estilos compartidos con NBA (../multideporte), f1.css, nfl.css, app.js, nfl.js y el módulo de NBA en proto/index.html."""
 import os
 S = os.path.dirname(os.path.abspath(__file__)); B = S + '/../multideporte/'
 t = open(B + 'template.html').read()
 head = t[:t.index('<script>')]
-head = head.replace('</style>', open(B + 'extra.css').read() + open(S + '/f1.css').read() + '</style>', 1)
+head = head.replace('</style>', open(B + 'extra.css').read() + open(S + '/f1.css').read() + open(S + '/nfl.css').read() + '</style>', 1)
 for a, b in [("--logo-fx:none;", "--logo-fx:none; --hbox:rgba(0,0,0,.05); --hborder:rgba(0,0,0,.2); --ct-a:#c8935a; --ct-b:#d09d66; --ct-line:rgba(255,255,255,.95); --ct-edge:rgba(0,0,0,.1);"),
              ("--court:#12141f;", "--court:#12141f; --hbox:rgba(255,255,255,.1); --hborder:rgba(255,255,255,.4); --ct-a:#1a1a1a; --ct-b:#242424; --ct-line:rgba(255,255,255,.82); --ct-edge:rgba(255,255,255,.07);")]:
     assert a in head; head = head.replace(a, b)
 head = head.replace('<title>Analistas multideporte</title>', '<title>Analistas · Fórmula 1</title>')
 i0 = head.index('<header class="intro">'); i1 = head.index('</header>') + len('</header>')
 head = head[:i0] + '''<header class="intro">
-    <h1>Analistas · Fórmula 1</h1>
-    <p class="lede">Inicio de F1, detalle del Gran Premio, campeonato, perfiles y Favoritos. La unidad es el fin de semana; la tira de arriba cambia de carrera en lugar de cambiar de día. Mismo diseño que fútbol y NBA.</p>
+    <h1>Analistas · Multideporte</h1>
+    <p class="lede">Cascarón común de todos los deportes: Favoritos, Siguiendo, básquetbol, Motor y, lo nuevo, <b>NFL</b>: la semana completa y el detalle del partido terminado. Abre en NFL; el título de arriba cambia de deporte.</p>
     <div class="seg-label">Momento</div>
     <div class="seg" id="moment" role="group" aria-label="Momento" style="flex-wrap:wrap">
       <button data-moment="hoy" aria-pressed="true">Hoy · mié 2 dic</button>
@@ -36,6 +36,24 @@ head = head[:i0] + '''<header class="intro">
   </header>''' + head[i1:]
 n0 = head.index('<section class="notes">'); n1 = head.index('</section>') + len('</section>')
 notes = '''<section class="notes">
+    <h2>NFL · paso 1</h2>
+    <ul>
+      <li>La tira de arriba va <b>por semana</b>, no por día: pretemporada, las 18 semanas y la postemporada cuando se defina. Abre en la semana en curso.</li>
+      <li>Toca <b>Semana 12</b> y entra a cualquier partido: los 16 tienen detalle. El de tus capturas es <b>Panthers 38, Buccaneers 20</b> (lunes 30).</li>
+      <li><b>Resumen</b>: el partido en una línea, figura del partido, <b>flujo del partido</b> (ventaja minuto a minuto; toca la gráfica), <b>índice de presión</b>, anotaciones y figuras.</li>
+      <li><b>Alineaciones</b>: ofensiva contra defensiva sobre la cancha (cambia quién ataca), titulares y rotación con lo que hizo cada uno, inactivos y lista de lesionados. Toca a un jugador para ver su ficha.</li>
+      <li><b>Estadísticas</b>: de dónde vinieron las yardas, oportunidades intento por intento, posesión y cómo terminó cada serie.</li>
+      <li><b>Tabla</b>: AFC, NFC y divisiones, con los siete que hoy irían a postemporada.</li>
+      <li>Buenos para probar: <b>Ravens en Texans</b> (tiempo extra), <b>Eagles en Cowboys</b> (39–38) y <b>Broncos en Steelers</b> (safety y regresos).</li>
+      <li>Siguiente paso: la previa (partidos de la semana 13), el vivo, perfiles y cómo entra en Favoritos, Siguiendo y notificaciones.</li>
+    </ul>
+    <h2>NFL · de dónde salen los datos</h2>
+    <ul>
+      <li>API-Sports, temporada 2026: calendario y marcador por cuarto, anotaciones con su reloj, estadísticas de equipo y de cada jugador, tabla, planteles, fichas con foto y bajas.</li>
+      <li><b>Lo calculamos nosotros:</b> el flujo del partido y quién mandó en el marcador (con las anotaciones), el índice de presión, la figura del partido, cómo terminó cada serie, el rating de pasador y los titulares por participación.</li>
+      <li><b>Tablas propias:</b> abreviaturas, colores, conferencia y división de cada equipo, y el dibujo de la cancha.</li>
+      <li><b>El proveedor no da:</b> jugada por jugada, quién fue titular, la línea ofensiva (los planteles casi no traen tackles ni guardias) ni cuándo se falló un gol de campo.</li>
+    </ul>
     <h2>Por dónde empezar</h2>
     <ul>
       <li>Momento <b>«Lun 14 dic · temporada terminada»</b>: así queda el inicio de F1 entre la última carrera y la primera del año siguiente.</li>
@@ -105,5 +123,5 @@ module = ("\n/* ── Módulo NBA (generado desde ../multideporte/app.js) ─�
           + "})({fo:S.fo, active:() => { const c = S.nav[S.nav.length - 1]; return !!c && c.k === 'nba'; }, exit:() => { S.nav.pop(); render(); },\n"
           + "  estm:id => S.estm[id] || 0, sheet:v => { S.sheet = v; NB.render(true); },\n"
           + "  overlay:() => (S.sheet ? sheet() : '') + (S.toast ? `<div class=\"toast\" role=\"status\">${esc(S.toast)}</div>` : '')});\n")
-open(S + '/proto/index.html', 'w').write(head + '<script>\n' + open(S + '/app.js').read() + module + '</script>\n')
+open(S + '/proto/index.html', 'w').write(head + '<script>\n' + open(S + '/app.js').read() + open(S + '/nfl.js').read() + module + '</script>\n')
 print('built', os.path.getsize(S + '/proto/index.html'))

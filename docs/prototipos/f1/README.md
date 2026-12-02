@@ -5,17 +5,21 @@ Reglas comunes y pasos para sumar un deporte: `docs/MULTIDEPORTE_GUIA.md`. Decis
 `docs/MULTIDEPORTE_PENDIENTES.md`.
 
 No es código de la app. Es el cascarón de todos los deportes: cambio de deporte, Favoritos, Siguiendo,
-notificaciones, Modo Estadio, básquetbol (por día y con el detalle de la NBA) y Motor (Fórmula 1 completa).
-Falta: el vivo de Fórmula 1, NFL y béisbol.
+notificaciones, Modo Estadio, básquetbol (por día y con el detalle de la NBA), Motor (Fórmula 1 completa) y NFL
+(paso 1: la semana y el partido terminado). Falta: el vivo de Fórmula 1, el resto de NFL (previa, vivo, perfiles) y béisbol.
 
 Comparte los estilos del prototipo de NBA (`../multideporte/template.html` y `extra.css`) y **su código**: `build.py`
 incrusta `../multideporte/app.js` como módulo para las pantallas de partido, equipo, jugador y liga de la NBA.
 
 | Archivo | Qué es |
 | --- | --- |
-| `proto/` | Lo que se publica: `index.html`, `data.json` (F1 2026 hasta Qatar), `tracks.json`, `flow.json`, `fav.json`, `nba.json`, `nbafull.json` (temporada de la NBA con estadísticas) e `img/`. |
-| `app.js`, `f1.css` | Lógica y estilos propios de F1. |
-| `build.py` | Une estilos compartidos + `f1.css` + `app.js` + el módulo de NBA en `proto/index.html`. |
+| `proto/` | Lo que se publica: `index.html`, `data.json` (F1 2026 hasta Qatar), `tracks.json`, `flow.json`, `fav.json`, `nba.json`, `nbafull.json` (temporada de la NBA con estadísticas), `nfl.json` (NFL 2026) e `img/`. |
+| `app.js`, `f1.css` | El cascarón (cambio de deporte, Favoritos, Siguiendo, notificaciones) y lo propio de F1. |
+| `nfl.js`, `nfl.css` | NFL como módulo dentro del cascarón: semana por semana y detalle del partido. |
+| `nfl_fetch.py` | Descarga la NFL del proveedor a `api_nfl/`: calendario, tabla, planteles, bajas y el detalle de las semanas pedidas (`nfl_fetch.py 12`). |
+| `nfl_prep.py` | Arma `proto/nfl.json`, los escudos (`img/af*.webp`) y una hoja de fotos por equipo (`img/afs*.webp`). Incluye la tabla propia de equipos (abreviatura, colores, conferencia, división). |
+| `nfl_api.tar.gz` | Las respuestas del proveedor usadas para la NFL (2-dic-2026), para rearmar los datos sin volver a pedirlas. `nfl_prep.py` la descomprime sola. |
+| `build.py` | Une estilos compartidos + `f1.css` + `nfl.css` + `app.js` + `nfl.js` + el módulo de NBA en `proto/index.html`. |
 | `fetch.py` | Descarga la temporada del proveedor a una carpeta `api/` (no está en el repositorio). Respeta ~300 llamadas por minuto. |
 | `prep.py` | Arma `proto/data.json` e `img/` desde `api/`. Incluye las tablas propias (abreviaturas, países, colores, nombres en español). |
 | `hist.py` | Descarga podio y pole de cada carrera 2012-2024 (ganadores anteriores por circuito). |

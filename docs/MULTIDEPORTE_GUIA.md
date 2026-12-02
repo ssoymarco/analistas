@@ -1,13 +1,13 @@
 # Guía multideporte: cómo se agrega un deporte sin empezar de cero
 
-Última actualización: 2 dic 2026. Todo deporte nuevo (NFL, béisbol…) se construye sobre lo que ya se decidió con
+Última actualización: 2 dic 2026. Todo deporte nuevo (béisbol…) se construye sobre lo que ya se decidió con
 NBA y Fórmula 1. Las decisiones del dueño están en `docs/MULTIDEPORTE_PENDIENTES.md`; aquí va el resumen que hay que
 respetar y la lista de pasos.
 
 Prototipo común (base de código y de diseño): `docs/prototipos/f1/`, publicado en
 https://claude.ai/artifact/5jnMM1mE2fXkbiuDVexmR7. A pesar del nombre de la carpeta, ya es el cascarón de todos los
 deportes: Favoritos, Siguiendo, notificaciones, básquetbol (por día, con el detalle del partido, equipos, jugadores y
-liga de la NBA) y Motor. **Un deporte nuevo se agrega ahí**, no en un prototipo aparte.
+liga de la NBA), Motor y NFL (en curso). **Un deporte nuevo se agrega ahí**, no en un prototipo aparte.
 
 Las pantallas de la NBA no se copiaron: `build.py` toma `docs/prototipos/multideporte/app.js` y lo incrusta como
 módulo (`NB`). Para cambiar algo de la NBA se edita ese archivo y se vuelve a armar. Un deporte nuevo puede
@@ -40,30 +40,18 @@ escribirse directo en `docs/prototipos/f1/app.js` o como módulo aparte con el m
 4. **Revisión del dueño**, un paso a la vez, en español.
 5. Solo después: plan de construcción (servidor y app). No se toca la app antes.
 
-## NFL: punto de partida
+## NFL: en curso
 
-Decisiones ya tomadas: visitante primero; navegación **por semana** (no por día); cancha con figuras de la ofensiva;
-línea de anotaciones; primera pestaña «Partidos» con balón de americano; Modo Estadio.
+Plan de pago activo desde el 2-dic-2026 (vence el 2-ene-2027). El inventario del proveedor, las decisiones de diseño y
+los pendientes están en `MULTIDEPORTE_PENDIENTES.md`, sección NFL. Código: `docs/prototipos/f1/nfl.js`, `nfl.css`,
+`nfl_fetch.py` y `nfl_prep.py`.
 
-Lo que entrega API-Sports (`v1.american-football.api-sports.io`), verificado el 2-dic-2026 con la temporada 2024
-en plan gratuito:
-- Ligas: NFL y NCAA. Partidos por temporada con etapa y semana (pretemporada, temporada regular, postemporada),
-  sede, estado y marcador por cuarto y tiempo extra.
-- **Anotaciones** de cada partido: cuarto, minuto, equipo, jugador, tipo (TD, FG…), descripción y marcador
-  acumulado. No vimos jugada por jugada.
-- Estadísticas por equipo (primeros y diez, yardas, pase, carrera, zona roja, castigos, pérdidas, posesión,
-  capturas) y por jugador en diez grupos (pase, carrera, recepción, defensa, patadas…).
-- Tabla por conferencia y división. Planteles con posición, número, edad, estatura, peso, universidad y foto.
-  Estadísticas de temporada por jugador. **Lesiones** al día.
-- Momios: vacíos en el partido de prueba (antiguo); hay que verlos con un partido actual.
-
-Lo que hace falta para empezar:
-- **Plan de pago de fútbol americano.** El gratuito da 100 llamadas al día y 10 por minuto, solo temporadas
-  2022-2024 y solo las fechas de hoy ±1 día: no alcanza para la temporada 2026 ni para medir en vivo.
-  Conviene pagarlo ya: la NFL está en temporada (quedan semanas de temporada regular, playoffs en enero y Super
-  Bowl en febrero), así que el vivo se puede medir de inmediato.
-- Capturas de referencia de otras apps (opcionales): lista de la semana, partido en vivo, partido terminado
-  (resumen, estadísticas, anotaciones), tabla y perfil de equipo.
+- **Hecho (paso 1, por revisar con el dueño):** inicio por semana y partido terminado (Resumen con flujo del partido e
+  índice de presión, Alineaciones sobre la cancha, Estadísticas, Tabla), con los 16 partidos de la semana 12.
+- **Sigue:** previa del partido, medir el vivo y diseñarlo, historial entre equipos, perfiles de equipo, jugador y liga,
+  y cómo entra en Favoritos, Siguiendo, notificaciones y Modo Estadio.
+- Decisiones previas que se respetan: visitante primero, navegación por semana, cancha con figuras, línea de
+  anotaciones, primera pestaña «Partidos» con balón de americano.
 
 ## Béisbol
 
