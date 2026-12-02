@@ -781,6 +781,10 @@ const SPN = {fb:['⚽', 'Fútbol'], bk:['🏀', 'Básquetbol'], f1:['🏎️', '
 const TYN = {team:sp => sp === 'f1' ? 'Escuderías' : 'Equipos', player:sp => sp === 'f1' ? 'Pilotos' : 'Jugadores', league:sp => sp === 'fb' ? 'Ligas y torneos' : 'Ligas', event:() => 'Solo un evento'};
 const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const ini2 = n => n.split(' ').map(w => w[0]).slice(0, 2).join('');
+/* Sugeridos por popularidad. En la app el orden sale de cuánta gente sigue cada cosa en tu país; aquí va un orden de ejemplo para México. */
+const POP = ['América', 'Guadalajara', 'Cruz Azul', 'Pumas', 'Tigres', 'Monterrey', 'Real Madrid', 'Toluca', 'Arsenal', 'Lakers', 'Warriors', 'Celtics', 'Bulls', 'Heat', 'Knicks', 'Mavericks', 'Spurs', 'Suns', 'Bucks',
+  'Fuerza Regia', 'Diablos Rojos', 'Soles', 'Astros', 'Dorados', 'Liga MX', 'Champions League', 'LaLiga', 'Premier League', 'Copa del Mundo', 'NBA', 'LNBP', 'Santiago Giménez', 'Kylian Mbappé', 'Lamine Yamal', 'Jude Bellingham'];
+const pop = it => { const i = POP.indexOf(it.n); return i < 0 ? 999 : i; };
 function catalog() {
   const C = FAV.cat || {teams:[], leagues:[], players:[]}, tb = table(), out = [];
   C.teams.forEach(([k, n, sub]) => out.push({key:k, kind:'o', sp:'fb', ty:'team', n, sub, ic:`<img src="img/${k}.webp" alt="">`}));
@@ -825,6 +829,7 @@ function sigBody() {
     const sec = (lab, l) => l.length ? `<div class="sec">${head('', lab, nfol(l) || null)}${l.map(row).join('')}</div>` : '', f1 = cat.filter(it => it.sp === 'f1').sort((x, y) => was(y) - was(x));       // lo que ya seguías, primero; el resto en orden de campeonato
     return sec('Liga', f1.filter(it => it.ty === 'league')) + sec('Pilotos', f1.filter(it => it.ty === 'player')) + sec('Escuderías', f1.filter(it => it.ty === 'team')) + sec('Grandes Premios', f1.filter(it => it.ty === 'event'));
   }
+  cat.sort((x, y) => (x.sp === 'f1' || y.sp === 'f1' ? 0 : pop(x) - pop(y)));          // la F1 conserva el orden del campeonato
   const fol = cat.filter(was); let h = '';
   if (sp === 'all') h += Object.keys(SPN).filter(k => fol.some(it => it.sp === k)).map(k => { const l = fol.filter(it => it.sp === k).sort((a, b) => TYO.indexOf(a.ty) - TYO.indexOf(b.ty));
     return `<div class="sec">${head(SPN[k][0], SPN[k][1], nfol(l), `<button class="go" data-ssp="${k}">Ver ›</button>`)}${l.map(row).join('')}</div>`; }).join('');

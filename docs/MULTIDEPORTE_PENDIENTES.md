@@ -212,6 +212,14 @@ Aprobado por el dueño (2-dic-2026): el inicio de F1 completo. Por confirmar: lo
     y «＋ Seguir» (botón relleno), del mismo ancho. La fila que se dejó de seguir queda atenuada.
   - Básquetbol: NBA y LNBP (decisión vigente), aunque el proveedor trae 428 ligas de básquetbol. Los sugeridos de
     básquetbol van por liga: «Equipos de la NBA» y «Equipos de la LNBP» (14 equipos, liga 63 del proveedor).
+  - **Sugeridos por popularidad** (decisión del dueño, 2-dic-2026; el detalle quedó a criterio de Claude):
+    1. Orden: cuántos usuarios **del mismo país** siguen cada equipo, jugador o liga, por deporte. Se calcula en el
+       servidor una vez al día y se guardan los 30 primeros por deporte y país.
+    2. Arranque en frío: si un deporte o país aún no tiene suficientes seguidores (menos de ~200 en total), se usa
+       el orden curado que ya existe (`getLeaguePopularity`, listas de populares) y, a falta de eso, la tabla.
+    3. Cercanía: suben los equipos de las ligas que ya sigues y los compañeros o rivales directos de lo que sigues.
+    4. Nunca se sugiere lo que ya sigues. En F1 no aplica: se listan todos en orden de campeonato.
+    En el prototipo el orden es un ejemplo para México (América, Guadalajara, Cruz Azul…; Lakers, Warriors…).
   - **Béisbol, cuando llegue: MLB y Liga Mexicana de Béisbol (LMB)** (decisión del dueño, 2-dic-2026). El
     proveedor trae 77 ligas de béisbol.
   - Filas agrupadas en una tarjeta por deporte (como las ligas en Partidos), sin borde por fila; chips que no
