@@ -25,17 +25,19 @@ const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ?
 const URL = arg('url', 'http://127.0.0.1:8766/index.html'), OUT = arg('out', path.join(require('os').tmpdir(), 'analistas-v2-pruebas')), SHOTS = !!arg('shots', false), MAX = +arg('max', 2500);
 
 const ROOTS = [
+  ['hoy', 'fb'], ['dom', 'fb'], ['sab', 'fb'],
   ['hoy', 'nfl'], ['hoy', 'bk'], ['hoy', 'f1'], ['hoy', 'mio'], ['hoy', 'bb'], ['hoy', 'sig'],
   ['sab', 'f1'], ['sab', 'mio'], ['dom', 'f1'], ['dom', 'mio'], ['fin', 'f1'], ['fin', 'mio'], ['bb', 'bb'], ['bb', 'mio'],
 ];
 /* Acciones que llevan a otra pantalla o a otro estado visible. El resto (votar, seguir, avisos, zoom) no se recorre. */
 const NAV = ['go', 'nb', 'open', 'set', 'sheet', 'tab', 'ssp', 'champ', 'pick', 'menu', 'tabsw', 'filter', 'flow', 'sort'];
-const DATEY = ['nf', 'bb', 'fday', 'gp'];          // cambian de semana, de día o de Gran Premio: solo los vecinos del elegido y los saltos
+const DATEY = ['nf', 'bb', 'fb', 'fday', 'gp'];          // cambian de semana, de día o de Gran Premio: solo los vecinos del elegido y los saltos
 
 /* ── Código que corre dentro de la página ── */
 const inPage = () => {
   const vis = el => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
-  const norm = (a, v) => ['set', 'tab', 'ssp', 'champ', 'pick', 'menu', 'filter', 'sort'].includes(a) ? v.replace(/\d{3,}/g, '#') : v.split(/[:=]/)[0];
+  const norm = (a, v) => ['set', 'tab', 'ssp', 'champ', 'pick', 'menu', 'filter', 'sort'].includes(a) || (a === 'fbx' && v.startsWith('f:')) ? v.replace(/\d{3,}/g, '#') : v.split(/[:=]/)[0];
+  const FBX = /^(f|more):/;          // de fútbol, además de los días: los filtros del día y «Ver más partidos»
   window.__t = {
     sig() {
       const c = S.nav[S.nav.length - 1], ph = document.getElementById('phone'), txt = e => e.textContent.trim().replace(/\d+/g, '#').slice(0, 16);
@@ -45,7 +47,7 @@ const inPage = () => {
         && (e.hasAttribute('aria-selected') || ['set', 'tab', 'ssp', 'champ', 'pick', 'filter', 'sort'].some(a => a in e.dataset) || e.closest('.tseg,.gtabs,.seg2'))).map(txt).join('|');
       const h3 = [...ph.querySelectorAll('.blk h3, .subh')].slice(0, 7).map(e => e.textContent.trim().replace(/\d+/g, '#').slice(0, 14)).join('|');
       const sh = ph.querySelector('.sheet'), shk = S.sheet ? String(S.sheet).split(':')[0] : sh ? 'hoja' : '';
-      const home = S.tab === 'sig' ? 'sig:' + S.ssp : S.sport, when = S.tab === 'sig' ? '' : String({nfl:S.nwk, bk:S.fday, mio:S.fday, bb:S.bbd, f1:S.gp}[S.sport] || '');          // solo la fecha del deporte que se ve
+      const home = S.tab === 'sig' ? 'sig:' + S.ssp : S.sport, when = S.tab === 'sig' ? '' : String({nfl:S.nwk, bk:S.fday, mio:S.fday, bb:S.bbd, f1:S.gp, fb:(S.fbd || '') + (S.fbf && S.fbf !== 'all' ? ' ' + S.fbf : '') + (S.fbx && S.fbx.size ? ' +' : '')}[S.sport] || '');          // solo la fecha del deporte que se ve
       const tabs = [...ph.querySelectorAll('.gtabs > *')].map(e => e.textContent.trim().slice(0, 5)).join(',');          // una previa y un partido terminado ofrecen pestañas distintas
       const base = c ? c.k + (c.k === 'notif' ? ' ' + c.sp : '') + (tabs ? ' [' + tabs + ']' : '') : 'inicio ' + home;          // los avisos tienen una pantalla por deporte
       const kind = base + (sel ? ' {' + sel + '}' : '') + (shk ? ' · hoja ' + shk : '') + (S.menu ? ' · menú' : '');
@@ -58,7 +60,8 @@ const inPage = () => {
       const add = (attr, key, label) => { const id = attr + '~' + key; if (!seen.has(id)) { seen.add(id); out.push({attr, key, label}); } };
       for (const a of ['go', 'nb', 'open', 'set', 'sheet', 'tab', 'ssp', 'champ', 'pick', 'menu', 'tabsw', 'filter', 'flow', 'sort'])
         ph.querySelectorAll(`[data-${a}]`).forEach(el => { if (vis(el) && !el.disabled && el.dataset[a] !== 'close') add(a, norm(a, el.dataset[a]), (el.getAttribute('aria-label') || el.textContent).trim().slice(0, 30)); });
-      if (!S.nav.length && !S.sheet) for (const a of ['nf', 'bb', 'fday', 'gp']) {
+      ph.querySelectorAll('[data-fb]').forEach(el => { if (vis(el) && !el.disabled && FBX.test(el.dataset.fb)) add('fbx', norm('fbx', el.dataset.fb), el.textContent.trim().slice(0, 30)); });
+      if (!S.nav.length && !S.sheet) for (const a of ['nf', 'bb', 'fb', 'fday', 'gp']) {
         const els = [...ph.querySelectorAll(`[data-${a}]`)].filter(el => vis(el) && (a === 'gp' || a === 'fday' || /^(wk|day):/.test(el.dataset[a])));
         const i = els.findIndex(el => el.getAttribute('aria-pressed') === 'true');
         if (i > 0) add(a, '@prev', 'anterior'); if (i >= 0 && i < els.length - 1) add(a, '@next', 'siguiente');
@@ -72,12 +75,13 @@ const inPage = () => {
         const els = [...ph.querySelectorAll(`[data-${attr}]`)].filter(e => vis(e) && (attr === 'gp' || attr === 'fday' || /^(wk|day):/.test(e.dataset[attr])));
         const i = els.findIndex(e => e.getAttribute('aria-pressed') === 'true');
         el = key === '@prev' ? els[i - 1] : key === '@next' ? els[i + 1] : els.find(e => e.closest('.jmp') && '@jmp' + [...e.parentNode.children].indexOf(e) === key);
-      } else el = [...ph.querySelectorAll(`[data-${attr}]`)].find(e => vis(e) && !e.disabled && e.dataset[attr] !== 'close' && norm(attr, e.dataset[attr]) === key);
+      } else if (attr === 'fbx') el = [...ph.querySelectorAll('[data-fb]')].find(e => vis(e) && !e.disabled && FBX.test(e.dataset.fb) && norm('fbx', e.dataset.fb) === key);
+      else el = [...ph.querySelectorAll(`[data-${attr}]`)].find(e => vis(e) && !e.disabled && e.dataset[attr] !== 'close' && norm(attr, e.dataset[attr]) === key);
       if (!el) return false; el.click(); return true;
     },
     reset(moment, sport) {
       document.querySelector(`#moment [data-moment="${moment}"]`).click();
-      S.sheet = null; S.menu = false; S.nav = []; S.fday = ''; S.nwk = null; S.bbd = null; S.sq = ''; S.ssp = 'all'; S.snap = null; S.toast = '';
+      S.sheet = null; S.menu = false; S.nav = []; S.fday = ''; S.nwk = null; S.bbd = null; S.fbd = null; S.fbf = 'all'; S.fbx = new Set(); S.sq = ''; S.ssp = 'all'; S.snap = null; S.toast = '';
       if (sport === 'sig') S.tab = 'sig'; else { S.tab = 'main'; S.sport = sport; }
       render();
     },

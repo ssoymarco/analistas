@@ -57,7 +57,17 @@
       <div class="k"><span><b class="n">58%</b>Cavaliers</span><span><b class="n">373</b>yardas</span><span><b class="n">1:23.4</b>vuelta</span></div></button>`;
 
   function notes() {
-    return `<h2>Rediseño v2 · paso 3: la barra inferior (falta un detalle)</h2>
+    return `<h2>Rediseño v2 · paso 4: fútbol, primer avance</h2>
+    <ul>
+      <li><b>Fútbol ya está dentro del prototipo</b>, con el mismo cascarón que los demás deportes y con partidos reales del proveedor (28 de noviembre a 6 de diciembre de 2026). El prototipo abre en Fútbol.</li>
+      <li><b>Inicio:</b> días con su conteo, filtros (Todos, En vivo, Finalizados, Próximos), ligas que sigues primero y «Tabla ›» en cada liga. En fútbol va primero el <b>local</b>.</li>
+      <li><b>Un partido terminado:</b> ve a «Ayer» o al sábado 28 y abre Real Madrid–Alavés. Resumen con el partido en una línea, la figura (con la calificación del proveedor), minuto a minuto y «Cómo se jugó» con gráficas; Alineaciones en una sola cancha con la calificación de cada jugador (toca a cualquiera); Estadísticas por grupos; Tabla e Historial.</li>
+      <li><b>Una previa:</b> hoy, Real Sociedad–Real Madrid. Predicciones, hacia dónde se inclina (momios sin nombres de casas), cómo llegan, bajas y dudas, y la alineación.</li>
+      <li><b>Partidos en juego:</b> elige el momento «Dom 29 nov» (arriba de la página). Marcador, minuto y minuto a minuto; <b>falta la onda del índice de presión</b>, que necesita lecturas en vivo: ya se midió un partido real y entra en el siguiente avance.</li>
+      <li><b>Lo que cambia frente a la app de hoy</b> y hay que confirmar: se quita la pestaña «Noticias» del partido (hoy es un «próximamente») y entra «Historial»; las predicciones ya no muestran porcentajes inventados; las gráficas usan el color de cada equipo.</li>
+      <li><b>Falta:</b> el vivo con su índice de presión, perfiles de equipo, jugador y liga, el cuadro de las copas y la búsqueda de fútbol.</li>
+    </ul>
+    <h2>Paso 3 · la barra inferior (falta un detalle)</h2>
     <ul>
       <li><b>Decidido:</b> en iPhone, barra de vidrio con la búsqueda dentro de la barra; en Android, Material 3 con la búsqueda arriba. Ya es lo que abre.</li>
       <li><b>Falta decidir qué hace la barra al bajar</b> por una lista. En la pestaña <b>Barra</b> hay tres opciones; baja y sube por una lista larga para sentirlas:</li>
@@ -140,7 +150,7 @@
   }
 
   const bar = document.createElement('div'); bar.id = 'v2bar'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Rediseño v2: opciones para comparar');
-  bar.innerHTML = `<div class="v2in"><span class="v2k">Rediseño v2 <small>· paso 3</small></span>
+  bar.innerHTML = `<div class="v2in"><span class="v2k">Rediseño v2 <small>· paso 4</small></span>
     <div class="v2g tem"><div class="v2seg" role="group" aria-label="Tema"><button data-v2="tema:light" aria-pressed="false" aria-label="Tema claro">${sun}<span>Claro</span></button><button data-v2="tema:dark" aria-pressed="false" aria-label="Tema oscuro">${moon}<span>Oscuro</span></button></div></div>
     <div class="v2g pas"><span class="v2l">Comparar</span>${seg('paso', PASOS, 'Qué comparar')}</div><span class="v2br"></span>
     ${grp('barra', 'plat', 'Teléfono', 'Teléfono')}${grp('barra', 'barra', 'Barra', 'Barra inferior')}${grp('barra', 'buscar', 'Buscar', 'Dónde va la búsqueda')}${grp('barra', 'bajar', 'Al bajar', 'Qué hace la barra al bajar')}

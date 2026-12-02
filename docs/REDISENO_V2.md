@@ -14,7 +14,7 @@ decide y lo que se verifica, un paso a la vez. Rama de trabajo: `claude/dazzling
 | 1 | Negro del modo oscuro (y tema claro parejo) | **Decidido: Gris iOS y claro neutro** |
 | 2 | Tipografía | **Decidido: Geist con cifras condensadas** |
 | 3 | Barra inferior y botones: vidrio en iOS, Material 3 en Android | **Decidido, salvo qué hace la barra de iPhone al bajar** |
-| 4 | Fútbol dentro del prototipo, rediseñado | **En curso** |
+| 4 | Fútbol dentro del prototipo, rediseñado | **En curso: listo el paso 1 (inicio y partido); faltan el vivo, perfiles y búsqueda** |
 | 5 | Live Activities por deporte | Pendiente |
 | 6 | Plan de construcción (no se toca la app antes de aprobar) | Pendiente |
 
@@ -58,6 +58,8 @@ Publicado: paso 1, versión `1796213060-2842` del artefacto (2-dic-2026), sobre 
 Paso 2, versión `1796230611-d6d1` (2-dic-2026): `index.html` y las ocho fuentes de `proto/fonts/`. Comprobado en el visor
 real del artefacto que las fuentes cargan y que no hay errores.
 Paso 3, versión `1796232510-4f4c` (2-dic-2026): `index.html` y `fonts/roboto.woff2`.
+Decisiones de letra y barra, y barra «más pequeña» al bajar: versión `1796234068-c752` (2-dic-2026).
+Fútbol, paso 1: versión `1796236404-e87c` (2-dic-2026): `index.html`, `fb.json` y 245 escudos (`img/fb*.webp`, `img/fbl*.webp`).
 
 ### Prueba automática
 
@@ -226,6 +228,74 @@ y se compara la barra nueva con la actual sobre las mismas pantallas.
   propia. Si algo falla, el plan B es la barra actual con material de vidrio.
 - **En iPhones con iOS anterior a 26** se ve la barra clásica del sistema y los botones caen al estilo actual.
 
+## Paso 4 · Fútbol (en curso; paso 1 hecho el 2-dic-2026, por confirmar con el dueño)
+
+Fútbol ya vive dentro del prototipo común, con el mismo cascarón que NFL, béisbol, básquetbol y Motor, y con **datos
+reales del proveedor** (28-nov a 6-dic-2026: 243 partidos de 15 competencias, 91 con detalle completo, 13 previas con
+momios y bajas, 9 tablas). El prototipo abre en Fútbol. Lo que la app hace hoy y no se puede perder está en
+`docs/FUTBOL_INVENTARIO.md`; el inventario del proveedor y los pendientes, en `MULTIDEPORTE_PENDIENTES.md`, sección Fútbol.
+
+**Qué se construyó**
+
+- **Inicio**: título desplegable, racha, campana y búsqueda como los demás deportes; días con su conteo; filtros «Todos /
+  En vivo / Finalizados / Próximos» (solo hoy, como en la app); secciones por liga y jornada con «Tabla ›», primero las
+  ligas que sigues; «Ver más partidos» en ligas largas; día sin partidos con saltos al último y al próximo; «↩ Hoy».
+- **Tarjeta de partido**: la común. **Local primero** (convención del fútbol; en los deportes de Estados Unidos va primero
+  el visitante). Perdedor atenuado, rojas junto al nombre, «Final · 4-3 pen», «Descanso», minuto en rojo.
+- **Partido**, mismas piezas y orden que los otros deportes:
+  - *Previa*: Predicciones (votos sin porcentajes inventados), **Hacia dónde se inclina** (lectura de los momios, sin
+    nombres de casas), Cómo llegan, Bajas y dudas, Últimos enfrentamientos, Información y «Seguir solo este partido».
+  - *Resumen* (terminado): el partido en una línea, **Figura del partido** (con la calificación del proveedor, que la app
+    recibe hoy y no usa), índice de presión, minuto a minuto («Destacados / Todo», con la tanda de penales aparte),
+    **Cómo se jugó** con gráficas (posesión, de cada remate cuántos al arco, fuera y bloqueados, goles esperados contra
+    goles) e Información.
+  - *Alineaciones*: una sola cancha con los dos equipos, calificación de cada jugador, goles, tarjetas y cambios; banca
+    por equipo; entrenadores; «Compartir alineación». En previa: la confirmada o, si aún no sale, la última que usó cada
+    uno, con sus bajas. Si el proveedor no da la formación (copas menores), van en lista.
+  - *Estadísticas*: por grupos (Ataque, Pases, Defensa y disciplina) con barras desde el centro y **Quién hizo más**
+    (el jugador líder de cada rubro).
+  - *Tabla* e *Historial* dentro del partido, como en los demás deportes.
+- **Hoja del jugador** (tocando a cualquiera): lo que hizo en ese partido. **Liga**: clasificación y partidos (provisional).
+- **Favoritos**: los partidos de tus equipos entran en la lista del día y Fútbol tiene su fila («41 partidos hoy»).
+- **Colores de equipo**: cada partido usa el color del local y el del visitante en todas sus gráficas (hoy la app usa un
+  azul y un naranja fijos en unas pantallas y los del equipo en otras).
+
+**Cambios frente a la app de hoy que el dueño debe confirmar**
+
+1. **Se quita la pestaña «Noticias»** del partido (hoy es un aviso de «próximamente») y entra **Historial**.
+2. Predicciones sin porcentajes ni «N votos» mientras no haya servidor que los cuente (hoy son inventados).
+3. Las pestañas pasan a ser las mismas de los otros deportes: Previa · Alineaciones · Tabla · Historial antes del
+   partido; Resumen (o En vivo) · Alineaciones · Estadísticas · Tabla · Historial después.
+4. El índice de presión de un partido que no se siguió en vivo se muestra como **una barra de dominio** con una nota
+   honesta; la onda minuto a minuto solo existe con lecturas en vivo (ver abajo).
+
+**Lo que falta de fútbol (siguientes pasos)**
+
+- **En vivo e índice de presión de verdad.** La onda necesita una lectura del proveedor por minuto. Se midió en vivo el
+  2-dic-2026 (Real Sociedad–Real Madrid y otros nueve partidos, `mediciones/fb_*.jsonl`); con eso se dibuja la curva
+  real y la pestaña En vivo. En el prototipo, el momento «Dom 29 nov» ya enseña partidos en juego reconstruidos con sus
+  eventos (marcador, minuto, descanso), sin la onda.
+- Perfiles de equipo, jugador y liga con la estructura común; cuadro de las copas; goleadores.
+- Búsqueda dentro de fútbol.
+- Revisar Siguiendo y Notificaciones de fútbol contra la lista de comprobación de la guía (hoy usan lo que ya traía el
+  cascarón).
+- Live Activity de fútbol (paso 5).
+
+**Cuidado con la cuenta del proveedor:** fútbol usa la misma cuenta que la app en producción (7,500 llamadas al día).
+Armar los datos del prototipo gastó unas 70 llamadas y la medición en vivo, una por minuto durante dos horas (un solo pedido trae hasta
+20 partidos). No se repite sin necesidad: las respuestas quedan guardadas en `fb_api.tar.gz`.
+
+**Prueba automática (2-dic-2026, con fútbol):** 296 pantallas de 208 tipos (29 tipos son de fútbol: inicio, filtros,
+previa, partido en juego y terminado con todas sus pestañas, hoja del jugador, liga, notificaciones y Siguiendo), en
+claro y oscuro: 0 errores, 0 desbordes, 0 regresiones de contraste; ningún texto nuevo cortado con Geist y cifras
+condensadas; la barra bien en las seis variantes y todas sus reglas cumplidas. La prueba (`v2_pruebas.js`) ya recorre
+los días, los filtros y «Ver más partidos» de fútbol.
+
+Errores que encontró la revisión visual y se corrigieron antes de publicar: la tanda de penales se contaba como goles
+del partido (Europa–Rayo salía 8–7; ahora 4–4 y la tanda aparte); en un partido en juego se veían las calificaciones del
+partido completo; escudos sin tamaño en «Entrenadores»; nombres encimados en la cancha (ahora apellido corto y cancha
+más alta); alineaciones sin formación (ahora en lista); penales sin marcador («Final · penales»).
+
 ## Liquid Glass con Expo 54 y React Navigation (verificado el 2-dic-2026)
 
 Fuentes al final de la sección. Lo que no se pudo confirmar en documentación está marcado.
@@ -307,4 +377,6 @@ En los tres casos la barra **sigue visible** al entrar a un partido o a un perfi
   pestaña actual (barra del sistema) o se queda fija?
 - ¿El verde de marca y el azul de acento se quedan como están?
 - Dos o tres apps cuyo aspecto le guste, para afinar tipografía y barra.
-- ¿Qué pantallas de fútbol considera más flojas hoy?
+- Fútbol: ¿se quita la pestaña «Noticias» del partido (hoy es un «próximamente») y entra «Historial»?
+- Fútbol: ¿algo de lo que hace hoy la app que no esté en `docs/FUTBOL_INVENTARIO.md`, o alguna pantalla que le parezca
+  la más floja, para darle prioridad?

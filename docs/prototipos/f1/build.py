@@ -1,9 +1,9 @@
-"""Une los estilos compartidos con NBA (../multideporte), f1.css, nfl.css, bb.css, v2.css, app.js, nfl.js, bb.js, el módulo de NBA y v2.js (rediseño v2) en proto/index.html."""
+"""Une los estilos compartidos con NBA (../multideporte), f1.css, nfl.css, bb.css, fb.css, v2.css, app.js, nfl.js, bb.js, fb.js, el módulo de NBA y v2.js (rediseño v2) en proto/index.html."""
 import os
 S = os.path.dirname(os.path.abspath(__file__)); B = S + '/../multideporte/'
 t = open(B + 'template.html').read()
 head = t[:t.index('<script>')]
-head = head.replace('</style>', open(B + 'extra.css').read() + open(S + '/f1.css').read() + open(S + '/nfl.css').read() + open(S + '/bb.css').read() + open(S + '/v2.css').read() + '</style>', 1)
+head = head.replace('</style>', open(B + 'extra.css').read() + open(S + '/f1.css').read() + open(S + '/nfl.css').read() + open(S + '/bb.css').read() + open(S + '/fb.css').read() + open(S + '/v2.css').read() + '</style>', 1)
 for a, b in [("--logo-fx:none;", "--logo-fx:none; --hbox:rgba(0,0,0,.05); --hborder:rgba(0,0,0,.2); --ct-a:#c8935a; --ct-b:#d09d66; --ct-line:rgba(255,255,255,.95); --ct-edge:rgba(0,0,0,.1);"),
              ("--court:#12141f;", "--court:#12141f; --hbox:rgba(255,255,255,.1); --hborder:rgba(255,255,255,.4); --ct-a:#1a1a1a; --ct-b:#242424; --ct-line:rgba(255,255,255,.82); --ct-edge:rgba(255,255,255,.07);")]:
     assert a in head; head = head.replace(a, b)
@@ -11,7 +11,7 @@ head = head.replace('<title>Analistas multideporte</title>', '<title>Analistas �
 i0 = head.index('<header class="intro">'); i1 = head.index('</header>') + len('</header>')
 head = head[:i0] + '''<header class="intro">
     <h1>Analistas · Multideporte</h1>
-    <p class="lede">Cascarón común de todos los deportes: Favoritos, Siguiendo, básquetbol, Motor y, lo nuevo, <b>NFL</b>: la semana completa, la previa y el detalle del partido terminado. Abre en NFL; el título de arriba cambia de deporte. <b>Béisbol</b> (MLB y LMB) ya está en ese menú; para verlo en plena temporada, elige abajo el momento «Sáb 15 ago».</p>
+    <p class="lede">Cascarón común de todos los deportes: Favoritos, Siguiendo, básquetbol, Motor NFL, béisbol y, lo nuevo, <b>fútbol rediseñado</b>: el inicio por día y el partido (previa, en juego y terminado) con datos reales. Abre en Fútbol; el título de arriba cambia de deporte. Para ver un partido de fútbol en juego, elige el momento «Dom 29 nov». <b>Béisbol</b> en plena temporada: momento «Sáb 15 ago».</p>
     <div class="seg-label">Momento</div>
     <div class="seg" id="moment" role="group" aria-label="Momento" style="flex-wrap:wrap">
       <button data-moment="hoy" aria-pressed="true">Hoy · mié 2 dic</button>
@@ -177,5 +177,5 @@ module = ("\n/* ── Módulo NBA (generado desde ../multideporte/app.js) ─�
           + "})({fo:S.fo, active:() => { const c = S.nav[S.nav.length - 1]; return !!c && c.k === 'nba'; }, exit:() => { S.nav.pop(); render(); },\n"
           + "  estm:id => S.estm[id] || 0, sheet:v => { S.sheet = v; NB.render(true); },\n"
           + "  overlay:() => bottomTabs() + (S.sheet ? sheet() : '') + (S.toast ? `<div class=\"toast\" role=\"status\">${esc(S.toast)}</div>` : '')});\n")
-open(S + '/proto/index.html', 'w').write(head + '<script>\n' + open(S + '/app.js').read() + open(S + '/nfl.js').read() + open(S + '/bb.js').read() + module + open(S + '/v2.js').read() + '</script>\n')
+open(S + '/proto/index.html', 'w').write(head + '<script>\n' + open(S + '/app.js').read() + open(S + '/nfl.js').read() + open(S + '/bb.js').read() + open(S + '/fb.js').read() + module + open(S + '/v2.js').read() + '</script>\n')
 print('built', os.path.getsize(S + '/proto/index.html'))

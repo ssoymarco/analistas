@@ -1,0 +1,413 @@
+/* ── Fútbol: el deporte que la app ya tiene, dentro del prototipo común y rediseñado con las piezas de los deportes nuevos. ──
+   Datos de API-Sports ya preparados en fb.json (fb_prep.py): partidos por día, eventos, alineaciones, estadísticas de equipo
+   y de jugadores con su calificación, tablas, forma, enfrentamientos, bajas y momios.
+   Todo se calcula «a la hora del prototipo» (nowMs): un partido que a esa hora va en juego se reconstruye con sus eventos
+   (minuto, marcador y lo ocurrido hasta entonces); lo que aún no pasa no se muestra.
+   Vive dentro del cascarón: usa su estado (S), su navegación (S.nav), sus hojas y sus piezas (dayHdr, bottomTabs…).
+   Regla de fútbol que se conserva: el local va primero. */
+const FB = (function () {
+  let F = null, ALL = [], BY = {}, MEMO = {};
+  const T = id => F.T[id], LGA = id => F.L[id];
+  const ini = n => n.replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ ]/g, '').split(' ').filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+  const lg = id => T(id).i ? `<img src="img/fb${id}.webp" alt="" loading="lazy">` : `<span class="bbi" style="--tc:${T(id).c[0]}">${esc(T(id).a)}</span>`;
+  const sn = id => T(id).s || T(id).n;          // nombre corto para tarjetas y tablas
+  const lgi = k => `<img src="img/fbl${k}.webp" alt="" loading="lazy">`;
+  const pl = (n, one, many) => `${n} ${n === 1 ? one : many}`, f1 = x => (Math.round(x * 10) / 10).toFixed(1), pct = (a, b) => a + b ? Math.round(100 * a / (a + b)) : 50;
+  const iso = g => new Date(g.ts * 1000).toISOString(), now = () => nowMs() / 1000;
+  const memo = (k, fn) => { const m = S.moment + Math.floor(nowMs() / 60e3); if (MEMO._m !== m) MEMO = {_m:m}; return k in MEMO ? MEMO[k] : (MEMO[k] = fn()); };
+  /* Días: la clave es año-mes-día en la zona horaria del teléfono. */
+  const dk = g => dkey(g.ts * 1000), todayK = () => dkey(nowMs()), keyTs = k => { const [y, m, d] = k.split('-').map(Number); return Date.UTC(y, m - 1, d, 12); };
+  const keyAt = (k, off) => { const d = new Date(keyTs(k) + off * 86400e3); return `${d.getUTCFullYear()}-${d.getUTCMonth() + 1}-${d.getUTCDate()}`; };
+  const kParts = k => { const d = new Date(keyTs(k)); return {y:d.getUTCFullYear(), m:d.getUTCMonth(), d:d.getUTCDate(), w:d.getUTCDay()}; }, dShort = k => { const p = kParts(k); return `${DOWL[p.w]} ${p.d} ${MES[p.m]}`; };
+
+  function load(d) {
+    F = d;
+    ALL = d.G.map(a => ({id:a[0], lg:a[1], rd:a[2], ts:a[3], st0:a[4], h:a[5], a:a[6], hs0:a[7], as0:a[8], ht:a[9], pen:a[10], venue:a[11], city:a[12], ref:a[13], det:a[14]}));
+    for (const g of ALL) BY[g.id] = g;
+  }
+  const byId = id => BY[id], D = g => F.D[g.id] || null, P = g => F.P[g.id] || null;
+
+  /* ── El reloj del prototipo ──
+     Un partido dura 47 min de primer tiempo, 15 de descanso y el segundo hasta el minuto 90 más el añadido: se da por
+     terminado 113 minutos después de empezar (más la prórroga o los penales si los hubo). */
+  const dur = g => (g.st0 === 2 ? 148 : g.st0 === 3 ? 160 : 113) * 60;
+  function stt(g) {
+    if (g.st0 === 5) return 'post'; if (g.st0 === 6) return 'canc';
+    const t = now(); if (t < g.ts) return 'sched';
+    if (g.st0 >= 1 && g.st0 <= 3) return t >= g.ts + dur(g) ? 'final' : g.det ? 'live' : 'nodata';
+    return 'nodata';          // ya debió empezar y el proveedor no tenía su resultado al descargar: «Sin datos», como en la app
+  }
+  const fin = g => stt(g) === 'final', live = g => stt(g) === 'live', open = g => ['sched', 'live', 'final'].includes(stt(g));
+  /* Minuto de juego a la hora del prototipo: [minuto, etiqueta, mitad] */
+  function clock(g) {
+    const t = (now() - g.ts) / 60;
+    if (t < 45) return [Math.floor(t) + 1, `${Math.floor(t) + 1}'`, 1];
+    if (t < 47) return [45, `45+${Math.floor(t) - 44}'`, 1];
+    if (t < 62) return [45, 'Descanso', 0];
+    const m = 46 + Math.floor(t - 62); if (m <= 90) return [m, `${m}'`, 2];
+    if (g.st0 === 1) return [90, `90+${m - 90}'`, 2];
+    if (m <= 96) return [90, `90+${m - 90}'`, 2];
+    const x = m - 96; return x <= 30 ? [90 + x, `${90 + x}'`, 3] : [120, 'Penales', 4];
+  }
+  /* Eventos ocurridos hasta ahora (todos si ya terminó) y marcador en ese momento. */
+  function evs(g) {
+    const d = D(g); if (!d) return []; if (fin(g)) return d.e;
+    const [m, , half] = clock(g); return d.e.filter(e => half === 0 ? e[0] <= 45 : e[0] < m || (e[0] === m && half !== 1) || (e[0] <= 45 && half === 1 && e[0] <= m));
+  }
+  const isGoal = e => e[3] === 'g' || e[3] === 'p' || e[3] === 'og';
+  const sideOf = e => e[3] === 'og' ? 1 - e[2] : e[2];          // un autogol cuenta para el otro
+  function score(g) {
+    if (fin(g) || !g.det) return [g.hs0, g.as0];
+    const s = [0, 0]; for (const e of evs(g)) if (isGoal(e)) s[sideOf(e)]++; return s;
+  }
+  const reds = (g, side) => evs(g).filter(e => e[2] === side && (e[3] === 'r' || e[3] === 'yr')).length;
+  const penN = g => g.pen && g.pen[0] != null;       // hay marcador de la tanda (en copas menores el proveedor solo dice quién avanzó)
+  const won = g => { const [a, b] = score(g); return g.pen ? (penN(g) ? (g.pen[0] > g.pen[1] ? 0 : 1) : g.pen[2]) : a > b ? 0 : b > a ? 1 : -1; };
+
+  /* Colores: el de cada equipo; si se parecen demasiado, el visitante usa su alterno (misma regla que NBA, NFL y béisbol). */
+  const rgb = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; };
+  const near = (a, b) => { const [r1, g1, b1] = rgb(a), [r2, g2, b2] = rgb(b); return Math.hypot(r1 - r2, g1 - g2, b1 - b2) < 110; };
+  const cols = g => { const a = T(g.h).c[0]; let b = T(g.a).c[0]; if (near(a, b)) b = near(a, T(g.a).c[1]) ? '#94a3b8' : T(g.a).c[1]; return [a, b]; };
+  const mix = c => `color-mix(in srgb, ${c} 86%, var(--t1))`, pair = g => { const [a, b] = cols(g); return `--home:${mix(a)};--away:${mix(b)}`; };
+  const lum = h => { const [r, g, b] = rgb(h); return (0.299 * r + 0.587 * g + 0.114 * b) / 255; };
+
+  /* ── Tabla de la liga ── */
+  const table = k => F.TB[k] || null, rowOf = (k, t) => { for (const gp of table(k) || []) { const r = gp.r.find(r => r[1] === t); if (r) return r; } return null; };
+  const rec = r => r ? `${r[4]}-${r[5]}-${r[6]}` : '', place = (k, t) => { const r = rowOf(k, t); return r ? `${ord(r[0])} · ${r[2]} pts` : ''; };
+  const dots = f => `<span class="fb">${[...(f || '')].slice(-5).map(r => `<i class="${{W:'g', D:'e', L:'p'}[r]}">${{W:'G', D:'E', L:'P'}[r]}</i>`).join('')}</span>`;
+  const lgAvg = k => memo('avg' + k, () => { const t = table(k); if (!t) return null; let g = 0, n = 0; for (const gp of t) for (const r of gp.r) { g += r[7]; n += r[3]; } return n ? g / (n / 2) / 1 : null; });
+
+  /* ── Tarjeta de partido: la MatchCard de la app, local a la izquierda ── */
+  const ST_TXT = {post:'Aplazado', canc:'Cancelado', nodata:'Sin datos'};
+  function card(g, meta) {
+    const st = stt(g), f = st === 'final', lv = st === 'live', [hs, as] = f || lv ? score(g) : [null, null], w = f ? won(g) : -1;
+    const rc = side => { const n = f || lv ? reds(g, side) : 0; return n ? `<i class="fbrc" aria-label="${pl(n, 'tarjeta roja', 'tarjetas rojas')}">${n > 1 ? n : ''}</i>` : ''; };
+    const ctr = f ? `<span class="sc"><span class="${w === 1 ? 'lo' : ''}">${hs}</span><span class="d">–</span><span class="${w === 0 ? 'lo' : ''}">${as}</span></span><span class="stt">Final${g.pen ? (penN(g) ? ` · ${g.pen[0]}-${g.pen[1]} pen` : ' · penales') : g.st0 === 2 ? ' · prórroga' : ''}</span>`
+      : lv ? `<span class="sc"><span>${hs}</span><span class="d">–</span><span>${as}</span></span><span class="stt lv">${clock(g)[1]}</span>`
+      : st === 'sched' ? `<span class="tp">${hm(iso(g))}</span>` : `<span class="tp">${hm(iso(g))}</span><span class="stt fbnd">${ST_TXT[st]}</span>`;
+    const act = open(g) ? `data-go="fbg:${g.id}"` : `data-toast="${st === 'nodata' ? 'El proveedor no tenía datos de este partido cuando se armó el prototipo.' : st === 'post' ? 'Partido aplazado.' : 'Este partido no se jugó.'}"`;
+    const cup = LGA(g.lg).cup && g.venue;
+    return `<button class="mc" ${act}>${meta || ''}<div class="mc-row"><div class="tm ${w === 0 ? 'w' : ''}">${lg(g.h)}<span>${esc(sn(g.h))}</span>${rc(0)}</div><div class="ctr">${ctr}</div><div class="tm r ${w === 1 ? 'w' : ''}">${rc(1)}<span>${esc(sn(g.a))}</span>${lg(g.a)}</div></div>
+      ${cup && !meta ? `<div class="vn">🏟️ ${esc(g.venue)}${g.city ? ' · ' + esc(g.city) : ''}</div>` : ''}${S.estm[g.id] && !meta ? `<div class="vn"><span class="estc">🏟️ ${S.estm[g.id]} min</span></div>` : ''}</button>`;
+  }
+
+  /* ── Inicio: día por día ── */
+  const on = k => memo('on' + k + S.tz, () => ALL.filter(g => dk(g) === k));
+  const dayKeys = () => memo('dks' + S.tz, () => [...new Set(ALL.map(dk))].sort((a, b) => keyTs(a) - keyTs(b)));
+  function home() {
+    const sp = SPORTS.find(s => s[0] === 'fb'), today = todayK(); if (!S.fbd || S.fbm !== S.moment) { S.fbd = today; S.fbm = S.moment; S.fbf = 'all'; S.fbx = new Set(); }
+    const sel = S.fbd, off = Math.round((keyTs(sel) - keyTs(today)) / 86400e3), days = []; for (let k = -16; k <= 16; k++) days.push(keyAt(sel, k));
+    const nav = days.map(k => { const o = Math.round((keyTs(k) - keyTs(today)) / 86400e3), p = kParts(k), n = on(k).length, rel = o === 0 ? 'Hoy' : o === -1 ? 'Ayer' : o === 1 ? 'Mañana' : '';
+      return `<button class="dnv ${o === 0 ? 'today' : ''}" data-fb="day:${k}" aria-pressed="${k === sel}">${rel ? '' : `<span class="w">${DOW[p.w][0] + DOW[p.w].slice(1).toLowerCase()}</span>`}<span class="n">${rel || p.d + ' ' + MES[p.m]}</span>${n ? `<span class="c">${pl(n, 'partido', 'partidos')}</span>` : ''}</button>`; }).join('');
+    const p = kParts(sel), all = on(sel), ix = dayKeys(), pv = [...ix].reverse().find(k => keyTs(k) < keyTs(sel)), nx = ix.find(k => keyTs(k) > keyTs(sel));
+    const cnt = {all:all.length, live:all.filter(live).length, fin:all.filter(fin).length, next:all.filter(g => stt(g) === 'sched').length};
+    if (off || !cnt[S.fbf]) S.fbf = 'all';
+    const list = S.fbf === 'all' ? all : all.filter(g => S.fbf === 'live' ? live(g) : S.fbf === 'fin' ? fin(g) : stt(g) === 'sched');
+    const pills = !off && all.length ? `<div class="pills fbp">${[['all', 'Todos'], ['live', 'En vivo'], ['fin', 'Finalizados'], ['next', 'Próximos']].filter(([k]) => k === 'all' || cnt[k]).map(([k, l]) =>
+      `<button class="pill" data-fb="f:${k}" aria-pressed="${S.fbf === k}">${l}<span class="b ${k === 'live' ? 'lv' : ''}">${cnt[k]}</span></button>`).join('')}</div>` : '';
+    let body = pills + '<div class="list" style="padding-top:12px">';
+    if (list.length) { const secs = []; for (const g of list) { const key = g.lg + '|' + g.rd; let s = secs.find(x => x.key === key); if (!s) secs.push(s = {key, lg:g.lg, rd:g.rd, gs:[]}); s.gs.push(g); }
+      const pin = k => S.fo.has('lg' + k) ? 0 : 1; secs.sort((a, b) => pin(a.lg) - pin(b.lg) || LGA(a.lg).o - LGA(b.lg).o);          // las ligas que sigues van primero; después, por popularidad en tu país
+      body += secs.map(s => { const L = LGA(s.lg), big = s.gs.length > 12 && !S.fbx.has(s.key), gs = big ? s.gs.slice(0, 8) : s.gs;
+        return `<div class="sec"><button class="sec-h" data-go="fbl:${s.lg}">${lgi(s.lg)}${esc(L.n)} · ${esc(s.rd)}${s.gs.some(live) ? liveB : ''}<span class="sp1"></span><span class="go">${L.cup ? 'Ver' : 'Tabla'} ›</span></button>${gs.map(g => card(g)).join('')}
+          ${big ? `<button class="more" data-fb="more:${s.key}">Ver más partidos (${s.gs.length - 8})</button>` : ''}</div>`; }).join(''); }
+    else body += `<div class="empty es"><div class="big">⚽</div><b>${off ? 'Este día no hay partidos' : 'Hoy no hay partidos'}</b>De las ligas que cubre el prototipo.
+        <div class="jmp">${pv ? `<button data-fb="day:${pv}"><span class="ar">‹</span><span><small>Último día con partidos</small><b>${dShort(pv)}</b></span></button>` : '<span></span>'}${nx ? `<button data-fb="day:${nx}" class="r"><span><small>Próximo día con partidos</small><b>${dShort(nx)}</b></span><span class="ar">›</span></button>` : '<span></span>'}</div></div>`;
+    body += '</div>';
+    return `<div class="view">${dayHdr(sp)}<div class="dnav"><div class="dnav-s" id="dnav">${nav}</div><button class="cal" data-toast="Aquí se abre el calendario del mes, como hoy en la app." aria-label="Calendario"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button></div>
+      ${off ? `<div class="dfull">${DFULL[p.w][0].toUpperCase() + DFULL[p.w].slice(1)}, ${p.d} de ${MFULL[p.m]} de ${p.y}</div>` : ''}<div class="scroll">${body}</div>${Math.abs(off) >= 3 ? `<button class="gotoday" data-fb="day:${today}" aria-label="Volver a hoy">↩ Hoy</button>` : ''}${bottomTabs()}${S.menu ? sportMenu() : ''}</div>`;
+  }
+
+  /* ── El partido en una línea: se deduce de los goles, sus minutos y las expulsiones ── */
+  function story(g) {
+    const [hs, as] = score(g), E = evs(g), goals = E.filter(isGoal), w = won(g), W = w < 0 ? null : T(w ? g.a : g.h), Lo = w < 0 ? null : T(w ? g.h : g.a), em = t => `<em>${esc(t.n)}</em>`;
+    if (!D(g)) return w < 0 ? `Empate a ${hs}.` : `${em(W)} ganó ${Math.max(hs, as)}–${Math.min(hs, as)}.`;
+    let s = [0, 0], led = [false, false], last = null; for (const e of goals) { s[sideOf(e)]++; if (s[0] !== s[1]) led[s[0] > s[1] ? 0 : 1] = true; last = e; }
+    const dif = Math.abs(hs - as), late = last && last[0] >= 85, redsL = w >= 0 ? reds(g, 1 - w) : 0, redsW = w >= 0 ? reds(g, w) : 0, who = e => esc(e[4] || 'gol');
+    if (g.pen) return `${em(W)} avanzó en penales${penN(g) ? ` (${g.pen[0]}–${g.pen[1]})` : ''} tras empatar a ${hs}${hs === 0 ? ' sin goles' : ''}.`;
+    if (w < 0) return hs === 0 ? 'Empate sin goles.' : late ? `Empate a ${hs}: ${who(last)} igualó al ${last[0]}'${last[1] ? '+' + last[1] : ''}.` : (led[0] && led[1]) ? `Empate a ${hs} en un partido en el que los dos estuvieron arriba.` : `Empate a ${hs}.`;
+    const come = led[1 - w], decided = late && sideOf(last) === w && dif === 1;
+    let t = come ? `${em(W)} remontó y ganó ${Math.max(hs, as)}–${Math.min(hs, as)}` : dif >= 3 ? `${em(W)} goleó ${Math.max(hs, as)}–${Math.min(hs, as)}` : !led[1 - w] && goals.length && Math.min(hs, as) === 0 ? `${em(W)} ganó ${Math.max(hs, as)}–0 sin recibir gol` : `${em(W)} ganó ${Math.max(hs, as)}–${Math.min(hs, as)} y nunca estuvo abajo`;
+    if (decided) t += `; lo definió ${who(last)} al ${last[0]}'${last[1] ? '+' + last[1] : ''}`;
+    const multi = {}; for (const e of goals) if (e[3] !== 'og' && e[4]) multi[e[4] + '|' + e[2]] = (multi[e[4] + '|' + e[2]] || 0) + 1;
+    const star = Object.entries(multi).sort((a, b) => b[1] - a[1])[0];
+    if (star && star[1] >= 2) t += `. ${esc(star[0].split('|')[0])} hizo ${star[1] === 2 ? 'doblete' : star[1] === 3 ? 'triplete' : star[1] + ' goles'}`;
+    if (redsL) t += `. ${esc(Lo.n)} terminó con ${11 - redsL}`; else if (redsW) t += `, pese a quedarse con ${11 - redsW}`;
+    return t + (g.st0 === 2 ? ' en la prórroga.' : '.');
+  }
+
+  /* ── Figura del partido: la mejor calificación del proveedor, con lo que hizo ── */
+  const PST = ['rt', 'm', 'g', 'as', 'sh', 'so', 'kp', 'pa', 'tk', 'in', 'dw', 'dt', 'dr', 'sv', 'fd'];
+  const pobj = r => { const o = {id:r[0], n:r[1], side:r[2]}; PST.forEach((k, i) => o[k] = r[3 + i]); return o; };
+  const rtCls = v => v >= 8 ? 'a' : v >= 7 ? 'b' : v >= 6 ? 'c' : 'd', rtChip = v => v ? `<i class="fbrt ${rtCls(v)}">${f1(v)}</i>` : '';
+  const posOf = (g, pid) => { for (const l of D(g).l) for (const q of [...l.xi, ...l.bn]) if (q[0] === pid) return {G:'Portero', D:'Defensa', M:'Mediocampista', F:'Delantero'}[q[3]] || ''; return ''; };
+  function mvp(g) {
+    const d = D(g); if (!d || !d.p.length || !d.p[0][3] || !fin(g)) return '';
+    const p = pobj(d.p[0]), tid = p.side ? g.a : g.h, gk = posOf(g, p.id) === 'Portero';
+    const tiles = (gk ? [[p.sv, 'atajadas'], [p.pa, 'pases'], [p.m + "'", 'minutos']] : [[p.g, p.g === 1 ? 'gol' : 'goles'], p.as ? [p.as, p.as === 1 ? 'asistencia' : 'asistencias'] : [p.sh, 'remates'], p.kp ? [p.kp, 'pases clave'] : [p.dw, 'duelos ganados']]);
+    return `<div class="blk"><h3>Figura del partido</h3><button class="fbmv" data-sheet="fbs:pl-${g.id}-${p.id}"><span class="fbav" style="--tc:${T(tid).c[0]}">${esc(ini(p.n))}</span><span class="tx"><b>${esc(p.n)}</b><small>${lg(tid)}${esc(T(tid).n)}${posOf(g, p.id) ? ' · ' + posOf(g, p.id) : ''}</small></span>${rtChip(p.rt)}<span class="chv">›</span></button>
+      <div class="tiles c3">${tiles.map(([v, l]) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`).join('')}</div><div class="cap">Calificación del proveedor de datos, de 1 a 10, con lo que hizo cada jugador en el partido.</div></div>`;
+  }
+
+  /* ── Índice de presión ──
+     La curva minuto a minuto solo existe para partidos seguidos en vivo (el servidor guarda una lectura por minuto). Para los
+     demás queda el dominio del partido: el mismo cálculo con los totales finales. Pesos, los de la app: remates al arco 3,
+     dentro del área 2, remates 1, córners 1.2, goles esperados 6 y pases 0.04. */
+  const SK = k => F.SK.indexOf(k), sv = (g, side, k) => { const d = D(g); return d && d.s ? d.s[side][SK(k)] : null; };
+  function dominance(g) {
+    const d = D(g); if (!d || !d.s) return null;
+    const w = side => 3 * (sv(g, side, 'Shots on Goal') || 0) + 2 * (sv(g, side, 'Shots insidebox') || 0) + (sv(g, side, 'Total Shots') || 0) + 1.2 * (sv(g, side, 'Corner Kicks') || 0) + 6 * (sv(g, side, 'expected_goals') || 0) + 0.04 * (sv(g, side, 'Total passes') || 0);
+    const a = w(0), b = w(1); return a + b ? Math.round(100 * a / (a + b)) : null;
+  }
+  function pressure(g) {
+    const dm = dominance(g); if (dm == null || !fin(g)) return '';
+    const lead = dm >= 54 ? T(g.h) : dm <= 46 ? T(g.a) : null;
+    return `<div class="blk"><h3>Índice de presión</h3><div class="sides"><span><i style="background:var(--home)"></i>${lg(g.h)}${esc(T(g.h).n)}</span><span>${esc(T(g.a).n)}${lg(g.a)}<i style="background:var(--away)"></i></span></div>
+      <div class="prob fbdm"><div class="nums"><div>${dm}%</div><small>Dominio en el partido</small><div>${100 - dm}%</div></div><div class="trk"><i style="flex:${dm};background:var(--home)"></i><i style="flex:${100 - dm};background:var(--away)"></i></div></div>
+      <div class="story sm">${lead ? `<em>${esc(lead.n)}</em> llevó el peso del partido.` : 'Partido parejo: ninguno dominó con claridad.'}</div>
+      <div class="note"><b>Sin la curva minuto a minuto.</b> La onda del índice de presión se dibuja con lecturas en vivo, una por minuto, y este partido no se siguió así. El dominio sale de los totales del partido.</div></div>`;
+  }
+
+  /* ── Minuto a minuto ── */
+  const mm = e => `${e[0]}${e[1] ? '+' + e[1] : ''}'`;
+  const EV_IC = {g:'⚽', p:'⚽', og:'⚽', mp:'❌', ps:'⚽', pm:'❌', y:'<i class="fbcd y"></i>', yr:'<i class="fbcd y"></i><i class="fbcd r"></i>', r:'<i class="fbcd r"></i>', s:'<i class="fbsw">⇄</i>', v:'<i class="fbvar">VAR</i>'};
+  function timeline(g, c) {
+    const E = evs(g); if (!D(g)) return `<div class="note"><b>Sin detalle del partido.</b> El proveedor no entregó sus eventos.</div>`;
+    const all = c.tl === 'todo', key = e => all || isGoal(e) || ['mp', 'r', 'yr', 'v', 'ps', 'pm'].includes(e[3]), sc = [0, 0], ps = [0, 0], rows = [], lv = live(g), half = lv ? clock(g)[2] : 9;
+    const txt = e => { const k = e[3];
+      if (isGoal(e)) { sc[sideOf(e)]++; return `<b>${esc(e[4] || 'Gol')}</b><small>${sc[0]}–${sc[1]}${k === 'og' ? ' · En propia puerta' : k === 'p' ? ' · De penal' : e[5] ? ' · Asistencia: ' + esc(e[5]) : ''}</small>`; }
+      if (k === 'ps' || k === 'pm') { if (k === 'ps') ps[e[2]]++; return `<b>${esc(e[4] || '')}</b><small>${k === 'ps' ? 'Anotó' : 'Falló'} · ${ps[0]}–${ps[1]}</small>`; }
+      if (k === 'mp') return `<b>${esc(e[4] || '')}</b><small>Penal fallado</small>`;
+      if (k === 's') return `<b class="in">▲ ${esc(e[4] || '')}</b><small class="out">▼ ${esc(e[5] || '')}</small>`;
+      if (k === 'v') return `<b>${esc(e[6] || 'Revisión del VAR')}</b><small>${esc(e[4] || '')}</small>`;
+      return `<b>${esc(e[4] || '')}</b><small>${k === 'yr' ? 'Segunda amarilla' : k === 'r' ? 'Roja directa' : 'Amarilla'}${e[6] ? ' · ' + e[6] : ''}</small>`; };
+    const mark = (l, strong) => `<div class="fbtm ${strong ? 'st' : ''}"><span>${l}</span></div>`;
+    let period = 0;
+    for (const e of E) { const tanda = e[3] === 'ps' || e[3] === 'pm', pe = tanda ? 4 : e[0] <= 45 ? 1 : e[0] <= 90 ? 2 : 3;
+      if (pe !== period) { if (period === 1) rows.push(mark(`Medio tiempo · ${sc[0]}–${sc[1]}`)); if (period === 2) rows.push(mark(`Final del tiempo reglamentario · ${sc[0]}–${sc[1]}`)); if (period === 3 && pe === 4) rows.push(mark(`Final de la prórroga · ${sc[0]}–${sc[1]}`)); rows.push(`<div class="fbth">${['', 'Primer tiempo', 'Segundo tiempo', 'Prórroga', 'Tanda de penales'][pe]}</div>`); period = pe; }
+      const t = txt(e); if (key(e)) rows.push(`<div class="fbev ${e[2] ? 'r' : ''} ${isGoal(e) || e[3] === 'ps' ? 'gl' : ''}"><div class="tx">${e[2] ? '' : t}</div><div class="md"><span class="ic">${EV_IC[e[3]]}</span><em>${tanda ? (e[1] || '') + '.º' : mm(e)}</em></div><div class="tx">${e[2] ? t : ''}</div></div>`); }
+    if (!E.length) rows.push(`<div class="fbth">Primer tiempo</div>`);
+    if (period === 1 && (half === 0 || half >= 2)) rows.push(mark(`Medio tiempo · ${sc[0]}–${sc[1]}`));
+    if (fin(g)) rows.push(mark(`Final del partido · ${sc[0]}–${sc[1]}${g.pen ? (penN(g) ? ` · penales ${g.pen[0]}–${g.pen[1]}` : ' · se definió en penales') : ''}`, 1));
+    const shown = rows.some(r => r.includes('fbev'));
+    return `<div class="blk"><h3>Minuto a minuto</h3><div class="tseg fbtg"><button data-set="tl=dest" aria-pressed="${!all}">Destacados</button><button data-set="tl=todo" aria-pressed="${all}">Todo</button></div>
+      <div class="sides fbts"><span>${lg(g.h)}${esc(T(g.h).n)}</span><span>${esc(T(g.a).n)}${lg(g.a)}</span></div>${rows.join('')}${shown ? '' : `<div class="fbno">Sin jugadas destacadas${lv ? ' todavía' : ''}. Toca «Todo» para ver cambios y amarillas.</div>`}</div>`;
+  }
+
+  /* ── Cómo se jugó: posesión, remates y goles esperados con gráficas ── */
+  const cmp = (l, a, b, o = {}) => { if (a == null || b == null) return ''; const mx = o.max || Math.max(a, b, 1e-9), fmt = o.fmt || (v => Number.isInteger(v) ? v : f1(v)), hi = o.low ? a < b : a > b, lo = o.low ? b < a : b > a;
+    return `<div class="r"><div class="h"><b class="${hi ? '' : 'dim'}">${fmt(a)}</b><span>${l}</span><b class="${lo ? '' : 'dim'}">${fmt(b)}</b></div><div class="t"><div><i class="b ${hi ? '' : 'dimb'}" style="width:${Math.max(3, 100 * a / mx)}%;background:var(--home)"></i></div><div><i class="a ${lo ? '' : 'dimb'}" style="width:${Math.max(3, 100 * b / mx)}%;background:var(--away)"></i></div></div></div>`; };
+  const sidesH = g => `<div class="sides"><span><i style="background:var(--home)"></i>${lg(g.h)}${esc(T(g.h).n)}</span><span>${esc(T(g.a).n)}${lg(g.a)}<i style="background:var(--away)"></i></span></div>`;
+  function shots(g) {          // de cada remate: al arco, fuera o bloqueado; y cuántos fueron gol
+    const row = side => { const tot = sv(g, side, 'Total Shots'), onT = sv(g, side, 'Shots on Goal') || 0, off = sv(g, side, 'Shots off Goal') || 0, bl = sv(g, side, 'Blocked Shots') || 0, gl = score(g)[side]; if (!tot) return '';
+      return `<div class="fbsh"><div class="fbsd">${lg(side ? g.a : g.h)}<b>${tot}</b><span>${tot === 1 ? 'remate' : 'remates'}</span><em>${gl} ${gl === 1 ? 'gol' : 'goles'}</em></div><div class="bar"><i class="on" style="flex:${onT};background:var(--${side ? 'away' : 'home'})">${onT || ''}</i><i class="of" style="flex:${off}">${off || ''}</i><i class="bl" style="flex:${bl}">${bl || ''}</i></div></div>`; };
+    const h = row(0) + row(1); return h ? h + `<div class="lg"><span><i style="background:var(--t1)"></i>Al arco</span><span><i class="fblo"></i>Fuera</span><span><i class="fblb"></i>Bloqueados</span></div>` : '';
+  }
+  function played(g) {
+    const d = D(g); if (!d || !d.s || !fin(g)) return '';
+    const po = sv(g, 0, 'Ball Possession'), xa = sv(g, 0, 'expected_goals'), xb = sv(g, 1, 'expected_goals'), [hs, as] = score(g);
+    const xg = xa != null && xb != null ? `<div class="fbxg"><div class="fbxh"><span>Goles esperados y goles</span></div>${[[0, xa, hs], [1, xb, as]].map(([s, x, gl]) => `<div class="fbxr">${lg(s ? g.a : g.h)}<div class="fbxt"><i style="width:${Math.min(100, 100 * x / Math.max(xa, xb, hs, as, 1))}%;background:var(--${s ? 'away' : 'home'})"></i><u style="left:${Math.min(100, 100 * gl / Math.max(xa, xb, hs, as, 1))}%"></u></div><b>${f1(x)}</b><small>${gl} ${gl === 1 ? 'gol' : 'goles'}</small></div>`).join('')}
+        <div class="cap">La barra es lo que merecían anotar por la calidad de sus remates; la marca, lo que anotaron.</div></div>` : '';
+    return `<div class="blk"><h3>Cómo se jugó</h3>${sidesH(g)}${po != null ? `<div class="prob fbpo"><div class="nums"><div>${Math.round(po)}%</div><small>Posesión</small><div>${100 - Math.round(po)}%</div></div><div class="trk"><i style="flex:${po};background:var(--home)"></i><i style="flex:${100 - po};background:var(--away)"></i></div></div>` : ''}
+      ${shots(g)}${xg}<button class="more" data-set="tab=stats" style="display:block;width:100%;text-align:center;margin-top:10px;padding-bottom:0">Todas las estadísticas ›</button></div>`;
+  }
+  const info = g => { const i = iso(g), p = lp(i); return `<div class="blk"><h3>Información</h3>${kv('Competencia', `${esc(LGA(g.lg).n)} · ${esc(g.rd)}`)}${kv('Inicio', `${DOWL[p.w]} ${p.d} ${MES[p.m]} ${p.y} · ${hm(i)}`)}${g.venue ? kv('Estadio', esc(g.venue) + (g.city ? ' · ' + esc(g.city) : '')) : ''}${g.ref ? kv('Árbitro', esc(g.ref.split(',')[0])) : ''}</div>`; };
+
+  function paneResumen(g, c) {
+    if (live(g)) return `<div class="blk"><h3>El partido ahora</h3><div class="story">${story(g).replace('ganó', 'gana').replace('remontó y gana', 'remontó y gana').replace('goleó', 'golea')}</div></div>${timeline(g, c)}
+      <div class="note"><b>Falta el índice de presión en vivo.</b> Se dibuja con lecturas del proveedor minuto a minuto; ya se está midiendo un partido real para mostrarlo aquí con datos de verdad.</div>${info(g)}`;
+    return `<div class="blk"><h3>El partido en una línea</h3><div class="story">${story(g)}</div></div>${mvp(g)}${pressure(g)}${timeline(g, c)}${played(g)}${info(g)}`;
+  }
+
+  /* ── Alineaciones: una cancha con los dos equipos, local arriba ── */
+  /* En la cancha cabe poco: el apellido (con su partícula) o, si acaba en «Júnior», el nombre. */
+  const pshort = n => { n = n.replace(/^[A-ZÁÉÍÓÚ]\. ?/, ''); const w = n.split(' '); if (w.length < 2 || n.length <= 9) return n;
+    if (/^(j[úu]nior|jr\.?|neto|filho)$/i.test(w[w.length - 1])) return w[0];
+    const k = w.length - 1; return (k > 0 && /^(de|del|da|dos|di|van|von|der|den|ten|el|al|la|le|mac|mc|st\.?)$/i.test(w[k - 1]) ? w[k - 1] + ' ' : '') + w[k]; };
+  function pitch(g, lus, opt = {}) {
+    const E = opt.plain ? [] : evs(g), by = {}; for (const e of E) { const id = e[7]; if (id == null) continue; const o = by[id] = by[id] || {g:0, y:0, r:0}; if (e[3] === 'g' || e[3] === 'p') o.g++; if (e[3] === 'y') o.y++; if (e[3] === 'r' || e[3] === 'yr') o.r++; }
+    const out = {}; for (const e of E) if (e[3] === 's' && e[5]) out[e[5]] = e[0];
+    const dotsOf = (l, side) => { const rows = {}; for (const q of l.xi) (rows[q[4]] = rows[q[4]] || []).push(q); const nR = Math.max(...Object.keys(rows).map(Number), 1), col = T(side ? g.a : g.h).c[0];
+      return Object.entries(rows).map(([r, qs]) => qs.sort((a, b) => a[5] - b[5]).map((q, i) => { const y0 = 5 + (r - 1) * ((nR > 5 ? 41.5 : 40) / Math.max(nR - 1, 1)), y = side ? 100 - y0 : y0, x = (qs.length - i) * 100 / (qs.length + 1), xx = side ? 100 - x : x, ev = by[q[0]] || {}, off = out[q[1]];
+        return `<button class="fbpl" style="left:${xx}%;top:${y}%;--tc:${col};--tt:${lum(col) > .62 ? '#111' : '#fff'}" data-sheet="fbs:pl-${g.id}-${q[0]}"><span class="dot ${q[10] ? 'cap' : ''}">${q[2] != null ? q[2] : ''}${!opt.plain && !opt.noRt && q[6] ? `<i class="fbrt ${rtCls(q[6])}">${f1(q[6])}</i>` : ''}${ev.g ? `<i class="gl">⚽${ev.g > 1 ? ev.g : ''}</i>` : ''}${ev.r ? '<i class="fbcd r"></i>' : ev.y ? '<i class="fbcd y"></i>' : ''}</span><b>${esc(pshort(q[1]))}</b>${off ? `<small>▼ ${off}'</small>` : ''}</button>`; }).join('')).join(''); };
+    return `<div class="fbpitch"><svg viewBox="0 0 100 180" preserveAspectRatio="none" aria-hidden="true"><rect x="1" y="1" width="98" height="178" rx="1.500"/><path d="M1 90h98M30 1v20h40V1M40 1v8h20V1M30 179v-20h40v20M40 179v-8h20v8"/><circle cx="50" cy="90" r="11"/><circle cx="50" cy="90" r=".8" class="f"/></svg>
+      <span class="tg t">${lg(g.h)}${esc(T(g.h).a)} · ${esc(lus[0].f || '')}</span><span class="tg b">${lg(g.a)}${esc(T(g.a).a)} · ${esc(lus[1].f || '')}</span>${dotsOf(lus[0], 0)}${dotsOf(lus[1], 1)}</div>`;
+  }
+  const lastXI = (tid, g) => { const pv = ALL.filter(x => (x.h === tid || x.a === tid) && x.ts < g.ts && fin(x) && D(x) && D(x).l.length === 2).pop(); return pv ? {g:pv, l:D(pv).l[pv.h === tid ? 0 : 1]} : null; };
+  function absences(g) {
+    const p = P(g); if (!p || !p.b.length) return '';
+    const col = side => { const l = p.b.filter(b => b[0] === side); return `<div><div class="h">${lg(side ? g.a : g.h)}${esc(T(side ? g.a : g.h).n)}</div>${l.length ? l.map(b => `<div class="fbbj"><i class="${b[2]}">${b[2] === 'd' ? '?' : '✕'}</i><span><b>${esc(b[1])}</b><small>${b[2] === 'd' ? 'En duda · ' : ''}${esc(b[3])}</small></span></div>`).join('') : '<div class="fbbj none">Sin bajas</div>'}</div>`; };
+    return `<div class="blk"><h3>Bajas y dudas</h3><div class="fbbjs">${col(0)}${col(1)}</div></div>`;
+  }
+  function paneAlin(g, c) {
+    const d = D(g), f = fin(g) || live(g), ft = fin(g);          // las calificaciones solo al terminar: en vivo serían las del partido completo
+    if (d && d.l.length === 2) { const side = c.bn === '1' ? 1 : 0, l = d.l[side], E = evs(g), inAt = {}; for (const e of E) if (e[3] === 's' && e[4]) inAt[e[4]] = e[0];
+      const bench = l.bn.map(q => `<button class="fbbn ${inAt[q[1]] != null ? 'in' : ''}" data-sheet="fbs:pl-${g.id}-${q[0]}"><span class="nu">${q[2] != null ? q[2] : ''}</span><b>${esc(q[1])}</b>${inAt[q[1]] != null ? `<small class="in">▲ ${inAt[q[1]]}'</small>` : ''}${ft && q[6] ? rtChip(q[6]) : ''}</button>`).join('');
+      const seg = `<div class="tseg"><button data-set="bn=0" aria-pressed="${!side}">${lg(g.h)}${esc(T(g.h).n)}</button><button data-set="bn=1" aria-pressed="${!!side}">${lg(g.a)}${esc(T(g.a).n)}</button></div>`;
+      const coach = `<div class="blk fbco"><h3>Entrenadores</h3>${d.l.map((x, s) => kv(lg(s ? g.a : g.h) + esc(T(s ? g.a : g.h).n), esc(x.co || '—'))).join('')}</div>`;
+      const noGrid = d.l.some(x => !x.f || x.xi.some(q => !q[4]));       // sin formación no hay dónde poner a cada uno: van en lista
+      if (noGrid) { const out = {}; for (const e of E) if (e[3] === 's' && e[5]) out[e[5]] = e[0];
+        const grp = [['G', 'Portero'], ['D', 'Defensas'], ['M', 'Medios'], ['F', 'Delanteros']].map(([k, t]) => { const qs = l.xi.filter(q => q[3] === k); return qs.length ? `<div class="fbth l">${t}</div>` + qs.map(q => `<button class="fbbn in" data-sheet="fbs:pl-${g.id}-${q[0]}"><span class="nu">${q[2] != null ? q[2] : ''}</span><b>${esc(q[1])}</b>${out[q[1]] != null ? `<small class="out">▼ ${out[q[1]]}'</small>` : ''}${ft && q[6] ? rtChip(q[6]) : ''}</button>`).join('') : ''; }).join('');
+        return `<div class="blk"><h3>${f ? 'Titulares' : 'Así salen'}</h3>${seg}<div class="fbbns">${grp}</div><div class="cap">El proveedor no dio la formación de este partido; por eso van en lista y no sobre la cancha.</div></div>
+          <div class="blk"><h3>Banca · ${esc(T(side ? g.a : g.h).n)}</h3><div class="fbbns">${bench || '<div class="fbbj none">Sin suplentes registrados</div>'}</div></div>${coach}${f ? '' : absences(g)}`; }
+      return `${f ? '' : `<div class="note"><b>Alineaciones confirmadas.</b> Las publicó el proveedor antes del partido.</div>`}<div class="blk fbpb"><h3>${ft ? 'Así jugaron' : f ? 'Así juegan' : 'Así salen'}</h3>${pitch(g, d.l, {plain:!f, noRt:!ft})}
+          ${ft ? `<div class="lg fbrl"><span><i class="fbrt a">8+</i>Destacado</span><span><i class="fbrt b">7</i>Bien</span><span><i class="fbrt c">6</i>Regular</span><span><i class="fbrt d">5</i>Flojo</span></div>` : ''}
+          <button class="cta ghost" data-toast="Se comparte la alineación como imagen, como hoy en la app.">${shareIc} Compartir alineación</button></div>
+        <div class="blk"><h3>Banca</h3>${seg}<div class="fbbns">${bench || '<div class="fbbj none">Sin suplentes registrados</div>'}</div></div>${coach}${f ? '' : absences(g)}`; }
+    if (f) return `<div class="note"><b>Sin alineaciones.</b> El proveedor no las entregó para este partido.</div>`;
+    const a = lastXI(g.h, g), b = lastXI(g.a, g);
+    return `<div class="note"><b>Alineaciones sin confirmar.</b> El proveedor las publica cerca de una hora antes del partido.</div>${a && b ? `<div class="blk fbpb"><h3>Su última alineación</h3>${pitch(g, [a.l, b.l], {plain:true})}<div class="cap">La que usó cada uno en su partido anterior (${esc(T(g.h).a)}: ${dShort(dk(a.g))}; ${esc(T(g.a).a)}: ${dShort(dk(b.g))}). No es un pronóstico: revisa las bajas.</div></div>` : ''}${absences(g)}`;
+  }
+
+  /* ── Estadísticas ── */
+  function leaders(g) {
+    const d = D(g); if (!d || !d.p.length) return '';
+    const ps = d.p.map(pobj), top = (key, l, fmt) => { const r = [...ps].sort((a, b) => (b[key] || 0) - (a[key] || 0))[0]; return r && r[key] ? `<button class="fbld" data-sheet="fbs:pl-${g.id}-${r.id}"><span class="k">${l}</span>${lg(r.side ? g.a : g.h)}<b>${esc(r.n)}</b><em>${fmt ? fmt(r) : r[key]}</em></button>` : ''; };
+    return `<div class="blk"><h3>Quién hizo más</h3>${top('sh', 'Remates', r => `${r.sh} <small>${r.so} al arco</small>`)}${top('kp', 'Pases clave')}${top('pa', 'Pases')}${top('dw', 'Duelos ganados', r => `${r.dw} <small>de ${r.dt}</small>`)}${top('tk', 'Entradas')}${top('in', 'Intercepciones')}${top('dr', 'Regates')}${top('sv', 'Atajadas')}</div>`;
+  }
+  function paneStats(g) {
+    const d = D(g); if (live(g)) return `<div class="note"><b>Faltan las estadísticas en vivo.</b> Se llenan con cada lectura del proveedor; este partido de ejemplo se armó con sus eventos y no tiene lecturas a mitad del juego. Entran con la medición en vivo, en el siguiente avance.</div>`;
+    if (!fin(g)) return `<div class="note"><b>Las estadísticas se activan al empezar el partido.</b> En vivo se actualizan con cada lectura del proveedor.</div>`;
+    if (!d || !d.s) return `<div class="note"><b>Sin estadísticas.</b> El proveedor no las registró para este partido.</div>` + leaders(g);
+    const v = k => [sv(g, 0, k), sv(g, 1, k)], row = (l, k, o) => cmp(l, ...v(k), o), pp = side => { const t = sv(g, side, 'Total passes'), a = sv(g, side, 'Passes accurate'); return t ? Math.round(100 * a / t) : null; };
+    const grp = (t, rows) => rows.join('') ? `<div class="blk"><h3>${t}</h3><div class="cmp">${rows.join('')}</div></div>` : '';
+    const po = sv(g, 0, 'Ball Possession');
+    return `<div class="blk"><h3>Posesión y remates</h3>${sidesH(g)}${po != null ? `<div class="prob fbpo"><div class="nums"><div>${Math.round(po)}%</div><small>Posesión</small><div>${100 - Math.round(po)}%</div></div><div class="trk"><i style="flex:${po};background:var(--home)"></i><i style="flex:${100 - po};background:var(--away)"></i></div></div>` : ''}${shots(g)}</div>
+      ${grp('Ataque', [row('Goles esperados', 'expected_goals', {fmt:f1}), row('Remates', 'Total Shots'), row('Remates al arco', 'Shots on Goal'), row('Dentro del área', 'Shots insidebox'), row('Fuera del área', 'Shots outsidebox'), row('Tiros de esquina', 'Corner Kicks'), row('Fueras de juego', 'Offsides', {low:1})])}
+      ${grp('Pases', [row('Pases', 'Total passes'), row('Pases precisos', 'Passes accurate'), cmp('Precisión', pp(0), pp(1), {max:100, fmt:x => x + '%'})])}
+      ${grp('Defensa y disciplina', [row('Atajadas', 'Goalkeeper Saves'), row('Faltas', 'Fouls', {low:1}), row('Amarillas', 'Yellow Cards', {low:1}), row('Rojas', 'Red Cards', {low:1})])}${leaders(g)}`;
+  }
+
+  /* ── Tabla ── */
+  const ZN = {1:['var(--emerald)', 'Clasifica'], 2:['var(--accent)', 'Segunda plaza'], 3:['#f59e0b', 'Tercera plaza'], r:['var(--live)', 'Descenso']};
+  function zoneName(k, z) { const t = table(k); for (const gp of t) for (const r of gp.r) if (r[10] === z) { const d = (r[11] || ''); return /Champions/i.test(d) ? 'Champions League' : /Europa League/i.test(d) ? 'Europa League' : /Conference/i.test(d) ? 'Conference League' : /Relegation/i.test(d) ? 'Descenso' : /Libertadores/i.test(d) ? 'Copa Libertadores' : /Sudamericana/i.test(d) ? 'Copa Sudamericana' : /Play.?in|Reclasif/i.test(d) ? 'Repechaje' : /Quarter|Play Offs|1\/8|Knockout|Semi/i.test(d) ? 'Fase final' : ZN[z][1]; } return ZN[z][1]; }
+  function standRows(k, rows, hi) {
+    return `<div class="st-t fbst"><table><colgroup><col class="c1"><col class="c2"><col class="cn"><col class="cn"><col class="cn"><col class="cn"><col class="cl"><col class="cl"></colgroup><tr><th>#</th><th>Equipo</th><th>J</th><th>G</th><th>E</th><th>P</th><th>DG</th><th>Pts</th></tr>${rows.map(r => { const dg = r[7] - r[8];
+      return `<tr data-fb="tm:${r[1]}" class="${hi.includes(r[1]) ? 'me' : ''}"><td style="${r[10] ? `box-shadow:inset 3px 0 ${ZN[r[10]][0]}` : ''}">${r[0]}</td><td class="tn"><span>${lg(r[1])}<i>${esc(sn(r[1]))}</i></span></td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td><td>${r[6]}</td><td class="${dg >= 0 ? 'up' : 'dn'}">${dg > 0 ? '+' : ''}${dg}</td><td class="pts">${r[2]}</td></tr>`; }).join('')}</table></div>`;
+  }
+  function paneTabla(k, hi) {
+    const t = table(k); if (!t) return `<div class="note"><b>${LGA(k).cup ? 'Es eliminatoria: no hay tabla.' : 'Sin tabla.'}</b> ${LGA(k).cup ? 'El cuadro de la competencia llega en el siguiente paso.' : 'El proveedor no la entrega para esta liga.'}</div>`;
+    const zs = [...new Set(t.flatMap(gp => gp.r.map(r => r[10])).filter(Boolean))];
+    return t.map(gp => (t.length > 1 ? `<div class="subh">${esc((gp.n || '').replace(/^.*?: ?/, '').replace('Eastern Conference', 'Conferencia Este').replace('Western Conference', 'Conferencia Oeste').replace('Group', 'Grupo'))}</div>` : '') + standRows(k, gp.r, hi)).join('')
+      + (zs.length ? `<div class="lg">${zs.map(z => `<span><i style="background:${ZN[z][0]}"></i>${zoneName(k, z)}</span>`).join('')}</div>` : '') + `<div class="cap">J: jugados · G-E-P: ganados, empatados y perdidos · DG: diferencia de goles.</div>`;
+  }
+
+  /* ── Historial ── */
+  const h2list = g => F.H[g.id] || (P(g) ? P(g).h2h : null);
+  const h2row = (x, g) => { const p = lp(new Date(x[0] * 1000).toISOString()), w = x[3] > x[4] ? 0 : x[4] > x[3] ? 1 : -1; return `<div class="h2 ${x[6] === g.id ? 'cur' : ''}"><div class="dd">${p.d} ${MES[p.m]} ${p.y}<br>${esc(x[5])}</div><div class="mm"><div class="ln ${w === 0 ? 'w' : ''}">${lg(x[1])}${esc(T(x[1]).n)}<b>${x[3]}</b></div><div class="ln ${w === 1 ? 'w' : ''}">${lg(x[2])}${esc(T(x[2]).n)}<b>${x[4]}</b></div></div></div>`; };
+  function h2sum(g, l) {
+    let a = 0, b = 0, e = 0; for (const x of l) { const w = x[3] > x[4] ? x[1] : x[4] > x[3] ? x[2] : 0; if (!w) e++; else if (w === g.h) a++; else b++; }
+    return `<div class="fbh2"><div class="n"><b>${a}</b><small>${esc(T(g.h).a)}</small></div><div class="n"><b>${e}</b><small>Empates</small></div><div class="n"><b>${b}</b><small>${esc(T(g.a).a)}</small></div></div><div class="prob"><div class="trk"><i style="flex:${a || .15};background:var(--home)"></i><i style="flex:${e || .15};background:var(--border)"></i><i style="flex:${b || .15};background:var(--away)"></i></div></div>`;
+  }
+  function paneH2H(g) {
+    const l = (h2list(g) || []).filter(x => x[0] <= now() && x[6] !== g.id), form = t => { const r = rowOf(g.lg, t); return r && r[9] ? `<div class="pc"><div class="pch up"><b>${lg(t)} Últimos 5 de ${esc(T(t).n)}</b><span>${place(g.lg, t)}</span></div><div class="fbfm">${dots(r[9])}<small>${[...r[9]].slice(-5).reduce((s, x) => s + (x === 'W' ? 3 : x === 'D' ? 1 : 0), 0)} puntos de 15</small></div></div>` : ''; };
+    return (l.length ? `<div class="blk"><h3>Entre ellos · últimos ${l.length}</h3>${sidesH(g)}${h2sum(g, l)}</div><div class="blk"><h3>Partidos anteriores</h3>${l.map(x => h2row(x, g)).join('')}</div>` : `<div class="note"><b>Sin historial entre ellos en el prototipo.</b> En la app se muestra siempre; aquí se descargó solo para algunos partidos.</div>`) + form(g.h) + form(g.a);
+  }
+
+  /* ── Previa ── */
+  function predictions(g) {          // mismo carrusel que en la app; solo porcentajes, de ejemplo
+    const o = (P(g) || {}).o, v = k => S.votes[`fb${g.id}:${k}`], seed = n => ((g.id * 7 + n * 13) % 13) - 6, cl = (x, lo, hi) => Math.max(lo, Math.min(hi, Math.round(x)));
+    const p = o && o.p ? o.p : [40, 27, 33], p1 = cl(p[0] + seed(1), 6, 86), p2 = cl(p[2] - seed(1), 6, 90 - p1), px = 100 - p1 - p2, bt = cl((o && o.bt || 52) + seed(2), 20, 82), ov = cl((o && o.o25 || 52) + seed(3), 18, 85);
+    const cards = [{q:'w', t:'¿Quién crees que ganará?', o:[['1', T(g.h).a, T(g.h).n, p1], ['x', 'X', 'Empate', px], ['2', T(g.a).a, T(g.a).n, p2]]}, {q:'b', t:'¿Ambos equipos anotarán?', o:[['s', 'Sí', 'los dos anotan', bt], ['n', 'No', 'alguno se queda en cero', 100 - bt]]},
+      {q:'o', t:'¿Habrá más de 2.5 goles?', o:[['o', 'Más', '3 goles o más', ov], ['u', 'Menos', '2 goles o menos', 100 - ov]]}], done = cards.filter(c => v(c.q)).length;
+    return `<div class="prh"><i></i><b>Predicciones</b><span>· ${esc(LGA(g.lg).n)}</span><span class="sp1"></span><em>${done}/${cards.length}</em></div><div class="prc">${cards.map(c => `<div class="prd"><h4>${c.t}</h4><div class="pro">${c.o.map(([k, big, sub, pc]) =>
+      `<button class="po ${v(c.q) === k ? 'sel' : ''} ${v(c.q) ? 'done' : ''}" data-vote="fb${g.id}:${c.q}:${k}"><b>${esc(big)}</b><span>${esc(sub)}</span>${v(c.q) ? `<em>${pc}%</em>` : ''}</button>`).join('')}</div></div>`).join('')}</div>`;
+  }
+  function market(g) {               // lectura de los momios: nunca se nombra una casa
+    const o = (P(g) || {}).o; if (!o || !o.p) return `<div class="note"><b>Hacia dónde se inclina:</b> aquí va la lectura de los momios del mercado cuando el proveedor los publica.</div>`;
+    const [a, x, b] = o.p.map(Math.round), avg = lgAvg(g.lg), sc = (o.sc || [])[0], fav = a >= b ? T(g.h) : T(g.a);
+    return `<div class="blk"><h3>Hacia dónde se inclina</h3><div class="fb3"><div><b>${a}%</b><small>${esc(T(g.h).n)}</small></div><div><b>${x}%</b><small>Empate</small></div><div><b>${b}%</b><small>${esc(T(g.a).n)}</small></div></div>
+      <div class="prob"><div class="trk"><i style="flex:${a};background:var(--home)"></i><i style="flex:${x};background:var(--border)"></i><i style="flex:${b};background:var(--away)"></i></div></div>
+      <div class="kvs">${o.tot ? kv('Goles esperados', `${f1(o.tot)}${avg ? `<small>la liga promedia ${f1(avg)}</small>` : ''}`) : ''}${sc ? kv('Marcador que sugiere', `${esc(T(g.h).a)} ${sc.replace(':', ' – ')} ${esc(T(g.a).a)}`) : ''}${o.bt != null ? kv('Anotan los dos', Math.round(o.bt) + '%') : ''}${o.o25 != null ? kv('Tres goles o más', Math.round(o.o25) + '%') : ''}${o.fh ? kv('Al descanso', o.fh[1] >= Math.max(o.fh[0], o.fh[2]) ? `Empate ${Math.round(o.fh[1])}%` : `${esc((o.fh[0] > o.fh[2] ? T(g.h) : T(g.a)).n)} ${Math.round(Math.max(o.fh[0], o.fh[2]))}%`) : ''}</div>
+      <div class="story sm">${Math.max(a, b) >= 60 ? `<em>${esc(fav.n)}</em> es claro favorito.` : Math.max(a, b) >= 45 ? `<em>${esc(fav.n)}</em> llega con ventaja, sin ser definitiva.` : 'Partido abierto: ninguno es favorito claro.'}${o.tot ? (avg && o.tot > avg + .35 ? ' Se esperan más goles de lo normal.' : avg && o.tot < avg - .35 ? ' Se esperan pocos goles.' : '') : ''}</div>
+      <div class="cap">Lectura de los momios del mercado, sin nombres de casas. Los porcentajes son la probabilidad que el mercado le da a cada cosa.</div></div>`;
+  }
+  function how(g) {
+    const p = P(g); if (!p) return ''; const h = p.h, a = p.a, row = (l, x, y) => `<div class="vs"><b>${x}</b><span>${l}</span><b>${y}</b></div>`, r3 = x => x.join('-'), pg = v => v == null ? '—' : f1(v);
+    return `<div class="blk"><h3>Cómo llegan</h3><div class="sides"><span>${lg(g.h)}${esc(T(g.h).n)}</span><span>${esc(T(g.a).n)}${lg(g.a)}</span></div>
+      ${rowOf(g.lg, g.h) && rowOf(g.lg, g.a) ? row('Lugar', place(g.lg, g.h), place(g.lg, g.a)) : ''}${row('Ganados-empatados-perdidos', `${h.w}-${h.d}-${h.l}`, `${a.w}-${a.d}-${a.l}`)}${row('Últimos 5', dots(h.f), dots(a.f))}${row('En casa / De visitante', r3(h.hm), r3(a.aw))}
+      ${row('Goles por partido', pg(h.gf), pg(a.gf))}${row('Goles recibidos por partido', pg(h.gc), pg(a.gc))}${row('Partidos sin recibir gol', h.cs, a.cs)}${row('Partidos sin anotar', h.fs, a.fs)}<div class="cap">Todo en ${esc(LGA(g.lg).n)}, esta temporada.</div></div>`;
+  }
+  const gfOn = g => S.fo.has('fbg' + g.id);
+  function panePrevia(g) {
+    const l = (h2list(g) || []).filter(x => x[0] <= now());
+    return `${predictions(g)}${market(g)}${how(g)}${absences(g)}${l.length ? `<div class="blk"><h3>Últimos enfrentamientos</h3>${l.slice(0, 3).map(x => h2row(x, g)).join('')}<button class="more" data-set="tab=h2h" style="display:block;width:100%;text-align:center;margin-top:8px;padding-bottom:0">Ver historial ›</button></div>` : ''}${info(g)}
+      <button class="cta ${gfOn(g) ? 'on' : ''}" data-fb="gf:${g.id}">${gfOn(g) ? '✓ Sigues este partido' : '🔔 Seguir solo este partido'}</button>`;
+  }
+
+  /* ── Pantalla del partido ── */
+  function scorers(g) {          // goleadores bajo el marcador, como hoy en la app
+    const col = side => { const m = {}; for (const e of evs(g)) if (isGoal(e) && sideOf(e) === side) { const k = (e[4] || 'Gol') + (e[3] === 'og' ? '|og' : ''); (m[k] = m[k] || []).push(mm(e) + (e[3] === 'p' ? ' (p)' : '')); }
+      return Object.entries(m).map(([k, v]) => `<span>${esc(k.split('|')[0].replace(/^[A-ZÁÉÍÓÚ]\. /, ''))} ${v.join(', ')}${k.endsWith('|og') ? ' (pp)' : ''}</span>`).join(''); };
+    const a = col(0), b = col(1); return a || b ? `<div class="fbgs"><div>${a}</div><i>⚽</i><div>${b}</div></div>` : '';
+  }
+  function game(c) {
+    const g = byId(c.id), st = stt(g), f = st === 'final', lv = st === 'live', pre = !f && !lv, L = LGA(g.lg);
+    const tabs = pre ? [['resumen', 'Previa'], ['alin', 'Alineaciones'], ['tabla', 'Tabla'], ['h2h', 'Historial']] : [['resumen', lv ? 'En vivo' : 'Resumen'], ['alin', 'Alineaciones'], ['stats', 'Estadísticas'], ['tabla', 'Tabla'], ['h2h', 'Historial']];
+    if (!tabs.some(t => t[0] === c.tab)) c.tab = 'resumen';
+    const i = iso(g), p = lp(i), est = S.estm[g.id], fol = (k, cls) => `<button class="fol ${cls} ${S.fo.has('fb' + k) ? 'on' : ''}" data-fb="fol:${k}" aria-label="Seguir a ${esc(T(k).n)}">${S.fo.has('fb' + k) ? '✓' : '+'}</button>`;
+    const pane = {resumen:() => pre ? panePrevia(g) : paneResumen(g, c), alin:() => paneAlin(g, c), stats:() => paneStats(g), tabla:() => paneTabla(g.lg, [g.h, g.a]), h2h:() => paneH2H(g)}[c.tab]();
+    const ttl = `<button class="ttl" data-go="fbl:${g.lg}">${lgi(g.lg)}<span>${esc(L.n)} · ${esc(g.rd)}</span></button>`;
+    const gt = `<div class="gtabs" role="tablist">${tabs.map(([k, l]) => `<button class="gt" role="tab" data-set="tab=${k}" aria-selected="${c.tab === k}">${l}</button>`).join('')}</div><div class="pane">${pane}</div>`;
+    const btns = `<button class="ib sm ${gfOn(g) ? 'on' : ''}" data-fb="gf:${g.id}" aria-label="Seguir este partido">${bellIc}</button><button class="ib sm ${est ? 'on' : ''}" data-sheet="fbs:est-${g.id}" aria-label="Modo Estadio">🏟️</button><button class="ib sm" data-toast="Se comparte el partido, como hoy en la app.">${shareIc}</button>`;
+    const estp = est ? `<div class="estp">Modo Estadio · avisos ${est} min después</div>` : '', lugar = k => place(g.lg, k).split(' · ')[0];
+    if (pre) { const today = dk(g) === todayK(), side = (k, l) => `<button class="side" data-fb="tm:${k}">${lg(k)}<b>${esc(T(k).n)}</b><small>${l}${lugar(k) ? ' · ' + lugar(k) : ''}</small></button>`;
+      return `<div class="view" style="${pair(g)}"><div class="top">${backBtn}<div class="tt">${ttl}<div class="mini">${lg(g.h)}<span class="ms"><b>${hm(i)}</b><small>${today ? 'Hoy' : `${DOWL[p.w]} ${p.d} ${MES[p.m]}`}</small></span>${lg(g.a)}</div></div>${btns}</div>
+        <div class="scroll">${estp}<div class="whenp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${hm(i)} · ${DOWL[p.w]} ${p.d} ${MES[p.m]}</div>
+          <div class="hero pre nfh">${fol(g.h, '')}${side(g.h, 'Local')}<div class="mid"><div class="vsx">VS</div>${g.ts - now() > 2 * 86400 ? `<div class="cd">en ${Math.ceil((g.ts - now()) / 86400)} días</div>` : `<div class="cd" data-cd="${g.ts * 1000}">${cdText(g.ts * 1000 - nowMs())}</div>`}</div>${side(g.a, 'Visitante')}${fol(g.a, '')}</div>${gt}</div></div>`; }
+    const [hs, as] = score(g), w = f ? won(g) : -1, ck = lv ? clock(g) : null;
+    const sidew = (k, l) => `<div class="sidew"><button class="side" data-fb="tm:${k}">${lg(k)}<b>${esc(T(k).n)}</b><small>${l}${lugar(k) ? ' · ' + lugar(k) : ''}</small></button>${fol(k, 'bdg')}</div>`;
+    const stl = f ? `Final${g.pen ? (penN(g) ? ` · penales ${g.pen[0]}–${g.pen[1]}` : ' · penales') : g.st0 === 2 ? ' · tras prórroga' : ''} · ${p.d} ${MES[p.m]}` : `EN VIVO · ${ck[1]}`;
+    return `<div class="view" style="${pair(g)}"><div class="top">${backBtn}<div class="tt">${ttl}<div class="mini">${lg(g.h)}<span class="ms"><b>${hs} – ${as}</b><small class="${lv ? 'lv' : ''}">${f ? 'Final' : ck[1]}</small></span>${lg(g.a)}</div></div>${lv ? btns : `<button class="ib sm" data-toast="Se comparte el resultado, como hoy en la app.">${shareIc}</button>`}</div>
+      <div class="scroll">${estp}<div class="hero">${sidew(g.h, 'Local')}<div class="mid"><div class="big"><span class="${w === 1 ? 'lo' : ''}">${hs}</span><span class="d">–</span><span class="${w === 0 ? 'lo' : ''}">${as}</span></div><div class="st ${lv ? 'lv' : ''}">${stl}</div></div>${sidew(g.a, 'Visitante')}</div>${scorers(g)}${gt}</div></div>`;
+  }
+
+  /* ── Liga: por ahora la tabla y los partidos de estos días (el perfil completo es el siguiente paso) ── */
+  function league(c) {
+    const k = c.lg, L = LGA(k), gs = ALL.filter(g => g.lg === +k), near = gs.filter(g => Math.abs(g.ts - now()) < 4 * 86400), by = {}; for (const g of near) (by[dk(g)] = by[dk(g)] || []).push(g);
+    const tabs = L.cup ? [['partidos', 'Partidos']] : [['tabla', 'Clasificación'], ['partidos', 'Partidos']]; if (!tabs.some(t => t[0] === c.tab)) c.tab = tabs[0][0];
+    const pane = c.tab === 'tabla' ? paneTabla(k, []) : Object.keys(by).sort((a, b) => keyTs(a) - keyTs(b)).map(d => `<div class="subh">${dShort(d)}</div><div class="sec" style="margin:0">${by[d].map(g => card(g, `<div class="mc-meta">${esc(g.rd)}</div>`)).join('')}</div>`).join('') || `<div class="note">Sin partidos estos días.</div>`;
+    return `<div class="view"><div class="top">${backBtn}<div class="tt"><span class="ttl">${lgi(k)}<span>${esc(L.n)}</span></span></div><span class="ib"></span></div><div class="scroll"><div class="phero"><div class="pav">${lgi(k)}</div><h2>${esc(L.n)}</h2><div class="psub">${L.fl} ${esc(L.c)} · Temporada 2026${L.cup ? '' : '/27'}</div>
+        <button class="follow ${S.fo.has('lg' + k) ? 'on' : ''}" data-fb="fo:lg${k}">${S.fo.has('lg' + k) ? '✓ Siguiendo' : '＋ Seguir liga'}</button></div>${ptabs(tabs, c)}<div class="pane">${pane}<div class="note"><b>Perfil de liga en construcción.</b> Goleadores, asistentes, equipos y el cuadro de las copas llegan en el siguiente paso de fútbol.</div></div></div></div>`;
+  }
+
+  /* ── Hojas: ficha del jugador en el partido y Modo Estadio ── */
+  const estBlock = g => { const i = iso(g), today = dk(g) === todayK();
+    return `<div class="estm"><div class="estt">${lg(g.h)}<b>${esc(T(g.h).n)} – ${esc(T(g.a).n)}</b>${lg(g.a)}</div><small>${esc(LGA(g.lg).n)} · ${today ? 'hoy' : dShort(dk(g))} ${hm(i)}</small>
+      <div class="estw">${[[3, 'Cable o antena', '3 minutos'], [5, 'Streaming', '5 minutos']].map(([m, l, d]) => `<button class="esto" data-estm="${g.id}:${m}" aria-pressed="${S.estm[g.id] === m}"><b>${l}</b><span>${d}</span></button>`).join('')}</div></div>`; };
+  function sheet(a) {
+    if (a.startsWith('est-')) return {title:'🏟️ Modo Estadio', body:estBlock(byId(+a.slice(4))) + `<div class="cap">Retrasa los avisos de este partido para que no te cuenten un gol antes de verlo. Se apaga solo al terminar.</div>`};
+    if (a.startsWith('pl-')) { const [, gid, pid] = a.split('-'), g = byId(+gid), d = D(g), r = d.p.find(x => x[0] === +pid), q = d.l.flatMap((l, s) => [...l.xi, ...l.bn].map(x => [x, s])).find(([x]) => x[0] === +pid);
+      const side = q ? q[1] : r ? r[2] : 0, tid = side ? g.a : g.h, name = q ? q[0][1] : r[1], num = q ? q[0][2] : null, pos = posOf(g, +pid);
+      if (!r || !fin(g)) return {title:'Jugador', body:`<div class="fbps"><span class="fbav" style="--tc:${T(tid).c[0]}">${num != null ? num : esc(ini(name))}</span><span class="tx"><b>${esc(name)}</b><small>${lg(tid)}${esc(T(tid).n)}${pos ? ' · ' + pos : ''}</small></span></div><div class="note">${fin(g) ? 'No jugó en este partido.' : 'Sus cifras del partido aparecen cuando se juega.'}</div><div class="cap">El perfil completo del jugador llega en el siguiente paso de fútbol.</div>`};
+      const p = pobj(r), gk = pos === 'Portero', t = (v, l) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`;
+      return {title:'En este partido', body:`<div class="fbps"><span class="fbav" style="--tc:${T(tid).c[0]}">${num != null ? num : esc(ini(name))}</span><span class="tx"><b>${esc(name)}</b><small>${lg(tid)}${esc(T(tid).n)}${pos ? ' · ' + pos : ''}</small></span>${rtChip(p.rt)}</div>
+        <div class="tiles c4">${t(p.m + "'", 'minutos')}${gk ? t(p.sv, 'atajadas') : t(p.g, 'goles')}${gk ? t(p.pa, 'pases') : t(p.as, 'asistencias')}${gk ? t(p.dw, 'duelos gan.') : t(p.sh, 'remates')}</div>
+        <div class="kvs">${gk ? '' : kv('Remates al arco', p.so)}${kv('Pases', `${p.pa}<small>${p.kp} clave</small>`)}${kv('Duelos ganados', `${p.dw}<small>de ${p.dt}</small>`)}${kv('Entradas e intercepciones', p.tk + p.in)}${kv('Regates', p.dr)}${kv('Faltas recibidas', p.fd)}</div>
+        <div class="cap">Lo que hizo en este partido, con la calificación del proveedor. El perfil completo del jugador llega en el siguiente paso de fútbol.</div>`}; }
+    return {title:'', body:''};
+  }
+  function click(v) {
+    const i = v.indexOf(':'), k = v.slice(0, i), a = v.slice(i + 1);
+    if (k === 'day') { S.fbd = a; S.fbf = 'all'; S.sheet = null; S.nav = []; render(); const sc = $('.scroll'); if (sc) sc.scrollTop = 0; return; }
+    if (k === 'f') { S.fbf = a; return render(); }
+    if (k === 'more') { S.fbx.add(a); return render(true); }
+    if (k === 'tm') return toast(`El perfil de ${T(+a).n} llega en el siguiente paso de fútbol.`);
+    if (k === 'fol') { const key = 'fb' + a, onF = !S.fo.has(key); S.fo[onF ? 'add' : 'delete'](key); return render(true); }          // sin aviso: el botón ya muestra el cambio
+    if (k === 'fo') { S.fo[S.fo.has(a) ? 'delete' : 'add'](a); return render(true); }
+    if (k === 'gf') { const g = byId(+a), onF = !gfOn(g); S.fo[onF ? 'add' : 'delete']('fbg' + g.id); return toast(onF ? 'Sigues solo este partido: inicio, goles y final. Aparecerá en Favoritos hasta que termine.' : 'Dejaste de seguir este partido.'); }
+  }
+  function init() {                  // encabezado compacto al desplazar
+    const ph = $('#phone'), sc = $('.scroll', ph), top = $('.top', ph), c = cur();
+    if (c && c.k === 'fbg' && sc && top) { const f = () => top.classList.toggle('compact', sc.scrollTop > 118); sc.addEventListener('scroll', f, {passive:true}); f(); }
+  }
+
+  /* ── Lo común: Favoritos y menú de deportes ── */
+  const teamFol = g => S.fo.has('fb' + g.h) || S.fo.has('fb' + g.a);
+  const fav = () => F ? ALL.filter(g => (gfOn(g) || teamFol(g)) && open(g)).map(g => ({sp:'fb', t:g.ts * 1000, st:stt(g), g})) : [];
+  const favCard = x => card(x.g, `<div class="mc-meta">${lgi(x.g.lg)}${esc(LGA(x.g.lg).n)} · ${esc(x.g.rd)}${S.estm[x.g.id] ? `<span class="estc">🏟️ ${S.estm[x.g.id]} min</span>` : ''}</div>`);
+  const menu = () => { if (!F) return ''; const l = on(todayK()); return l.some(live) ? '● En vivo' : l.length ? pl(l.length, 'partido hoy', 'partidos hoy') : 'Sin partidos hoy'; };
+  return {load, ready:() => !!F, home, game, league, sheet, click, init, menu, fav, favCard, favRow:menu,
+    nav:(k, i) => k === 'fbg' ? {k, id:+i, tab:'resumen', tl:'dest'} : {k, lg:String(i), tab:'tabla'},
+    can:(k, i) => !!F && (k === 'fbg' ? !!BY[+i] && open(BY[+i]) : !!F.L[i])};
+})();

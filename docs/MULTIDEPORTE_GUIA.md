@@ -113,6 +113,20 @@ Código: `docs/prototipos/f1/bb_fetch.py`, `bb_medir.py` y `bb_api.tar.gz`; el m
   La tabla de 2026 llega en ceros y la de LMB no existe: se calculan con los juegos.
 - **Sigue:** medir el vivo con la Liga Mexicana del Pacífico (programado el 2-dic) y, con eso, la pestaña En vivo.
 
+## Fútbol (rediseño de la versión 2)
+
+Fútbol ya existe en la app; aquí se rediseña para que se vea como los demás. Va dentro del prototipo común: `fb.js`,
+`fb.css`, `fb_prep.py`, `fb_fetch.py`, `fb_medir.py` y `fb_api.tar.gz`. Lo que hace hoy la app está en
+`docs/FUTBOL_INVENTARIO.md`; decisiones y avance, en `docs/REDISENO_V2.md` (paso 4) y en `MULTIDEPORTE_PENDIENTES.md`.
+
+- **Hecho (2-dic-2026):** inventario de la app y del proveedor; inicio por día con filtros; partido terminado (resumen,
+  alineaciones en cancha, estadísticas con gráficas, tabla, historial); previa completa; hoja del jugador; liga
+  provisional; entra en Favoritos. Medición en vivo hecha.
+- **Regla propia:** en fútbol va primero el **local**.
+- **Cuidado:** usa la cuenta del proveedor de la app en producción (7,500 llamadas al día). No repetir descargas.
+- **Lista de comprobación:** cumplida en inicio y partido; faltan el vivo (índice de presión), los perfiles y la búsqueda.
+- **Sigue:** índice de presión y En vivo con la medición; perfiles; búsqueda; Live Activity.
+
 ## Versión 2: rediseño y pruebas
 
 Dos documentos de arranque para conversaciones nuevas (2-dic-2026): `docs/V2_REDISENO_BRIEF.md` (tipografía, negro del

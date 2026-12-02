@@ -25,10 +25,15 @@ incrusta `../multideporte/app.js` como módulo para las pantallas de partido, eq
 | `bb_fetch.py` | Descarga béisbol (MLB, LMB y, como liga en curso, la LMP) a `api_bb/`: calendario 2026 y 2027, equipos, tablas, estadísticas de equipo, historial y momios. Con `hist`, todas las temporadas desde 2010 (MLB) y 2008 (LMB). |
 | `bb_medir.py` | Consulta todos los juegos de béisbol del día cada 15 s (una llamada) y guarda cada cambio, para medir el vivo. |
 | `bb_api.tar.gz` | Las respuestas del proveedor usadas para béisbol (2-dic-2026), sin las temporadas anteriores (se bajan con `bb_fetch.py hist`, 36 llamadas). |
+| `fb.js`, `fb.css` | Fútbol rediseñado (versión 2) como módulo dentro del cascarón: día por día con filtros, previa, partido terminado (resumen, cancha con alineaciones, estadísticas con gráficas, tabla, historial), hoja del jugador y liga provisional. Local primero. Todo se calcula a la hora del prototipo. |
+| `fb_prep.py` | Arma `proto/fb.json` y los escudos (`img/fb*.webp`, `img/fbl*.webp`): partidos, eventos (la tanda de penales aparte), alineaciones, estadísticas, jugadores, tablas, previas (consenso de momios sin casas, bajas) e historial. Incluye nombres en español, nombres cortos y colores de equipo revisados. |
+| `fb_fetch.py` | Descarga fútbol a `api_fb/`: los partidos de nueve días, el detalle de los terminados (de 20 en 20), tablas, previas e historial. **Usa la cuenta de la app en producción (7,500 llamadas al día): unas 70 llamadas; no repetir sin necesidad.** |
+| `fb_medir.py` | Mide partidos de fútbol en vivo: una llamada por minuto para hasta 20 partidos (`fb_medir.py <minutos> <id>…`); guarda cada lectura en `mediciones/fb_<id>.jsonl`. |
+| `fb_api.tar.gz` | Las respuestas del proveedor usadas para fútbol (2-dic-2026), sin los escudos originales (`fb_prep.py` los vuelve a bajar si faltan). |
 | `v2.css`, `v2.js` | Rediseño de la versión 2 (`docs/REDISENO_V2.md`): la barra fija de arriba de la página para comparar opciones (barra inferior en iPhone y Android, tipografía, cifras y color) sobre las mismas pantallas. Abre con lo ya decidido (oscuro «Gris iOS», claro «Neutro»); con «Anterior» y «Sistema» se ve como antes. No toca el cascarón ni los deportes. |
 | `proto/fonts/` | Tipografías candidatas del rediseño (woff2, licencia SIL OFL 1.1; ver `LICENCIAS.md` ahí). Se publican junto con `index.html`. |
 | `v2_pruebas.js` | Prueba automática: recorre todas las pantallas y revisa contraste, restos de azul, desbordes y errores con cada tema y paleta, y qué textos se cortan con cada tipografía (`node v2_pruebas.js`, con el prototipo servido en el puerto 8766). |
-| `build.py` | Une estilos compartidos + `f1.css` + `nfl.css` + `bb.css` + `v2.css` + `app.js` + `nfl.js` + `bb.js` + el módulo de NBA + `v2.js` en `proto/index.html`. |
+| `build.py` | Une estilos compartidos + `f1.css` + `nfl.css` + `bb.css` + `fb.css` + `v2.css` + `app.js` + `nfl.js` + `bb.js` + `fb.js` + el módulo de NBA + `v2.js` en `proto/index.html`. |
 | `fetch.py` | Descarga la temporada del proveedor a una carpeta `api/` (no está en el repositorio). Respeta ~300 llamadas por minuto. |
 | `prep.py` | Arma `proto/data.json` e `img/` desde `api/`. Incluye las tablas propias (abreviaturas, países, colores, nombres en español). |
 | `hist.py` | Descarga podio y pole de cada carrera 2012-2024 (ganadores anteriores por circuito). |

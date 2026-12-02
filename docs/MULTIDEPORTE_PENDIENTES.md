@@ -667,3 +667,55 @@ Código: `docs/prototipos/f1/bb.js`, `bb.css`, `bb_prep.py`. En el prototipo se 
 - **Lista de comprobación de béisbol**: cumplida salvo el vivo (índice de presión y pestaña En vivo, pendientes de la
   medición). No aplican alineaciones ni perfil de jugador: el proveedor no entrega jugadores.
 
+### Fútbol: lo que entrega el proveedor (verificado el 2-dic-2026 con la temporada 2026, plan Pro)
+
+API-Sports, `v3.football`. **Es la misma cuenta que usa la app en producción: 7,500 llamadas al día, compartidas.**
+Guiones: `docs/prototipos/f1/fb_fetch.py` (días, detalle, tablas, previas), `fb_medir.py` (vivo) y `fb_prep.py`
+(arma `proto/fb.json`); respuestas guardadas en `fb_api.tar.gz`.
+
+| Pedido | Qué trae | Notas |
+| --- | --- | --- |
+| `fixtures?date=&timezone=` | Todos los partidos del día: estado, minuto, marcador, descanso, penales, estadio, árbitro, ronda | Una llamada por día. 243 partidos de 15 competencias en nueve días |
+| `fixtures?ids=a-b-…` | Hasta 20 partidos con **eventos, alineaciones, estadísticas de equipo y de cada jugador** | Lo más rendidor: una llamada sirve para medir 20 partidos en vivo |
+| `standings` | Tabla con forma, local y visitante, y la zona de cada lugar | Ligas; las copas no tienen |
+| `predictions?fixture=` | Forma, comparación, últimos cinco y enfrentamientos | Su «consejo» de apuesta no se usa |
+| `odds?fixture=` | Momios de varias casas y mercados | Se muestra solo el consenso (mediana), **sin nombres de casas** |
+| `injuries?fixture=` | Bajas y dudas con motivo | Solo ligas grandes |
+| `fixtures/headtohead` | Historial entre dos equipos | |
+
+- **Sí da:** goles con asistente, tarjetas con motivo, cambios, VAR, penal fallado, tanda de penales (marcada aparte);
+  formación y lugar de cada titular en la cancha; calificación de cada jugador (1 a 10) y sus cifras; goles esperados en
+  las ligas grandes (74 de 91 partidos); alineación confirmada cerca de una hora antes.
+- **No da o da a medias:** una curva de presión o dominio (hay que medir en vivo, una lectura por minuto, y calcularla);
+  mapa de remates; formación en copas menores (16 alineaciones sin ella: se muestran en lista); marcador de la tanda en
+  partidos menores (solo quién avanzó); detalle en las primeras rondas de la Copa de Francia y la FA Cup (se listan sin
+  detalle).
+- **Medición en vivo (2-dic-2026):** diez partidos, una lectura por minuto durante dos horas, entre ellos Real
+  Sociedad–Real Madrid completo (`mediciones/fb_*.jsonl`). Sirve para el índice de presión y la pestaña En vivo.
+
+### Fútbol: decisiones de diseño en el prototipo (paso 1, 2-dic-2026; por confirmar con el dueño)
+
+Detalle en `docs/REDISENO_V2.md`, «Paso 4 · Fútbol», y lo que hace hoy la app en `docs/FUTBOL_INVENTARIO.md`.
+
+- Mismo cascarón y mismas piezas que los otros deportes. **Local primero** en la tarjeta y en el partido.
+- Pestañas del partido iguales a las de los demás: Previa · Alineaciones · Tabla · Historial; después, Resumen (o En vivo)
+  · Alineaciones · Estadísticas · Tabla · Historial. **Se propone quitar «Noticias»** (hoy es un «próximamente»).
+- Predicciones sin porcentajes inventados; «Hacia dónde se inclina» con el consenso de los momios, sin casas.
+- Figura del partido y calificaciones del proveedor a la vista (la app las recibe y no las usa).
+- Gráficas con el color de cada equipo: posesión, remates (al arco, fuera, bloqueados), goles esperados contra goles y
+  estadísticas por grupos; «Quién hizo más» por jugador.
+- Una sola cancha con los dos equipos; si no hay formación, lista. En previa sin alineación confirmada: la última de
+  cada equipo, dicho así, con sus bajas.
+- Lo que no se sabe se dice: sin curva de presión si el partido no se midió, «Final · penales» si no hay marcador de la
+  tanda, «Sin detalle del partido» si el proveedor no lo dio.
+- Colores de equipo: se toman de una lista revisada a mano para los equipos conocidos y, para el resto, del escudo.
+
+### Fútbol: pendientes
+
+- Índice de presión real y pestaña En vivo, con la medición del 2-dic-2026.
+- Perfil de equipo, de jugador y de liga con la estructura común; cuadro de copas; goleadores.
+- Búsqueda dentro de fútbol.
+- Siguiendo y notificaciones de fútbol revisados contra la lista de comprobación (hoy usan lo que traía el cascarón).
+- Live Activity de fútbol (paso 5 del rediseño).
+- Lista de comprobación de la guía: **cumplida en inicio y partido; faltan el vivo, los perfiles y la búsqueda.**
+
