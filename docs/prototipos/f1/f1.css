@@ -520,3 +520,9 @@ button.tab{font-family:inherit}
 .nx27 .cta{font-family:inherit;width:100%}
 .sov .flap{margin-top:12px}
 .chm .tx span{display:block}
+.estw{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.esto{font-family:inherit;text-align:left;padding:10px 12px;border-radius:12px;border:1.5px solid var(--border);background:var(--surface)}
+.esto b{display:block;font-size:13.5px;font-weight:700}.esto span{font-size:11.5px;color:var(--t3);font-weight:600}
+.esto[aria-pressed="true"]{border-color:var(--brand);background:var(--emerald-dim)}.esto[aria-pressed="true"] span{color:var(--emerald)}
+.estc{font-size:9.5px;font-weight:800;padding:3px 7px;border-radius:8px;background:var(--emerald-dim);color:var(--emerald);white-space:nowrap}
+.sheet .cap{margin-top:6px}

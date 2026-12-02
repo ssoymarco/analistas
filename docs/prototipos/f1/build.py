@@ -25,10 +25,10 @@ head = head[:i0] + '''<header class="intro">
       <button data-tz="America/Tijuana" aria-pressed="false">Tijuana</button>
       <button data-tz="America/Sao_Paulo" aria-pressed="false">São Paulo</button>
     </div>
-    <div class="seg-label" style="margin-top:14px">Qué sigo de F1 (para probar Favoritos)</div>
-    <div class="seg" id="f1f" role="group" aria-label="Qué sigo de F1" style="flex-wrap:wrap">
-      <button data-f1f="drv" aria-pressed="true">La F1, Pérez, Colapinto y Ferrari</button>
-      <button data-f1f="all" aria-pressed="false">Solo la liga F1</button>
+    <div class="seg-label" style="margin-top:14px">Qué sigo de Fórmula 1 (para probar Favoritos)</div>
+    <div class="seg" id="f1f" role="group" aria-label="Qué sigo de Fórmula 1" style="flex-wrap:wrap">
+      <button data-f1f="drv" aria-pressed="true">La Fórmula 1, Pérez, Colapinto y Ferrari</button>
+      <button data-f1f="all" aria-pressed="false">Solo la liga</button>
       <button data-f1f="one" aria-pressed="false">Solo a Pérez</button>
       <button data-f1f="gp" aria-pressed="false">Solo el GP de la semana</button>
       <button data-f1f="none" aria-pressed="false">Nada</button>

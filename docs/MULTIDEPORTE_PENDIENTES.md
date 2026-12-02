@@ -239,6 +239,37 @@ Aprobado por el dueño (2-dic-2026): el inicio de F1 completo. Por confirmar: lo
   - Circuito: trazado, datos, más victorias y ganadores anteriores desde 2012 (por circuito, no por nombre del GP).
   - Campeonato: la tabla antes o después de ese Gran Premio, con puntos sumados ahí y lugares ganados o perdidos.
 
+### Legalidad primero (decisión del dueño, 2-dic-2026)
+- En la app de F1 solo entran **datos de API-Sports** (el proveedor contratado) y **dibujos propios**. Lo que no
+  se pueda usar por condiciones comerciales no se hace.
+- Trazados: la forma con licencia MIT sí. Meta, sentido, sectores y números de curva solo si los marcamos
+  nosotros; nada tomado de OpenF1 ni de MultiViewer.
+- **Flujo de la carrera**: solo si se puede construir con lo que API-Sports entregue en vivo (se decide con la
+  medición de Abu Dabi). Si no, no va; el dueño lo acepta. No se usa OpenF1 en la app.
+- **El deporte se llama «Motor»** y «Fórmula 1» es la liga dentro de él, igual que Básquetbol → NBA. Evita usar
+  la marca como nombre de sección y deja lugar a otras categorías. Sin logotipo de F1, sin su tipografía y sin
+  la palabra «oficial»; conviene un aviso de «app no afiliada» y que un abogado revise marcas antes de publicar.
+
+### Modo Estadio en todos los deportes (decisión del dueño, 2-dic-2026)
+- Es sello de la app: va también en Fórmula 1 y básquetbol, con el mismo nombre y las mismas dos opciones
+  (cable o antena, 3 min; streaming, 5 min).
+- En F1 se activa por Gran Premio desde la hoja de su campana; retrasa resultados y momentos de carrera, nunca el
+  recordatorio de inicio; se apaga solo al terminar. La tarjeta muestra «🏟️ 5 min» mientras está activo.
+- En los ajustes de notificaciones de cada deporte hay una fila «Modo Estadio» que lleva a activarlo.
+
+### Notificaciones de F1 y NBA: nada está construido todavía
+El prototipo es solo diseño. Para que lleguen avisos reales hace falta, en este orden:
+1. Servidor: lector de F1 y de NBA, armado de avisos y envío (se reutiliza lo de fútbol: FCM, Cloud Functions,
+   Cloud Tasks para Modo Estadio).
+2. App 2.0 con las suscripciones nuevas. Va por tiendas.
+3. Despliegue de funciones (lo corre el dueño) y prueba en su teléfono.
+- **Cómo se prueba F1 si la temporada acaba el 6-dic**: no habrá sesiones reales hasta 2027. Por eso las
+  mediciones de Abu Dabi guardan cada respuesta del proveedor en `docs/prototipos/f1/mediciones/`: sirven para
+  reproducir un fin de semana completo contra el servidor y comprobar qué aviso sale y cuándo. NBA sí se puede
+  probar cualquier noche.
+- Puntualidad: los recordatorios dependen solo del horario (fiables); resultados y momentos dependen de qué tan
+  rápido actualice API-Sports, que es justo lo que se mide este fin de semana. No prometer tiempos antes de eso.
+
 ### Campana del encabezado: notificaciones por deporte (decisión del dueño, 2-dic-2026)
 Hoy la campana de Partidos abre `NotificationSettingsScreen` (ajustes de fútbol). Con varios deportes:
 - Dentro de un deporte abre **las notificaciones de ese deporte** («Notificaciones de F1», «…de básquetbol»).
