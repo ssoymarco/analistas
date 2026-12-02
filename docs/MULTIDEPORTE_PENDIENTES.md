@@ -607,7 +607,8 @@ Código: `docs/prototipos/f1/bb.js`, `bb.css`, `bb_prep.py`. En el prototipo se 
   racha, visita/casa, juegos de una carrera con su lugar en la liga, descanso), ataque contra pitcheo, en qué entradas
   hace daño cada uno (mapa de calor), últimos enfrentamientos, información y «Seguir solo este juego». Campana y 🏟️ en
   el encabezado. Para un juego de la temporada siguiente, «Cómo terminaron 2026».
-- **«Hacia dónde se inclina» sin momios**: hoy no existe ningún momio de MLB ni de LMB (solo salen el día del juego).
+- **«Hacia dónde se inclina» sin momios** (aprobado por el dueño, 2-dic-2026: se deja el cálculo propio mientras no
+  haya momios): hoy no existe ningún momio de MLB ni de LMB (solo salen el día del juego).
   Mientras no haya, se muestra un **cálculo propio** y se dice: probabilidad con el récord de cada equipo y la ventaja
   de local, y carreras esperadas con lo que anota uno y permite el otro. Cuando haya momios, el bloque es su lectura:
   probabilidad, carreras esperadas contra el promedio de la liga, marcador que sugiere, gana por 2 o más, al frente tras
