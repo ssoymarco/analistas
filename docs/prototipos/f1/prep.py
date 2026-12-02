@@ -91,7 +91,17 @@ for g in groups:
     if canc: e['x'] = 1
     elif g['comp'] in prev and c['id'] != 62: e['prev'] = prev[g['comp']]
     G.append(e)
-used = {x[0] for g in G for s in g['S'] for x in s.get('R', [])} | {d for p in prev.values() for d in p['pod']} | {x['driver']['id'] for x in get('rankings/drivers?season=2026')}
+NAMES = {}
+for y in range(2025, 2011, -1):                # ganadores anteriores en el mismo circuito (podio y pole)
+    for r in (get(f'races?season={y}') if y == 2025 else get(f'races?season={y}&type=Race')) or []:
+        if r['type'] != 'Race' or r['status'] != 'Completed': continue
+        res = get(f"rankings/races?race={r['id']}") or []; grid = get(f"rankings/startinggrid?race={r['id']}") or []
+        if len(res) < 3: continue
+        for x in res[:3] + grid[:1]: NAMES[x['driver']['id']] = (x['driver']['name'], x['driver']['abbr'])
+        for g in G:
+            if g['cid'] == r['circuit']['id'] and not g.get('x'):
+                g.setdefault('H', []).append([y] + [x['driver']['id'] for x in res[:3]] + [grid[0]['driver']['id'] if grid else None])
+used = {x[0] for g in G for s in g['S'] for x in s.get('R', [])} | {d for p in prev.values() for d in p['pod']} | {x['driver']['id'] for x in get('rankings/drivers?season=2026')} | {d for g in G for h in g.get('H', []) for d in h[1:] if d}
 from PIL import Image
 def webp(src, dst, w):
     try: im = Image.open(IMG + src).convert('RGBA')
@@ -100,7 +110,8 @@ def webp(src, dst, w):
     im.save(S + '/proto/img/' + dst, 'WEBP', quality=82, method=6); return 1
 D = {}
 for i in sorted(used):
-    p = (get(f'drivers?id={i}') or [{}])[0]; n = DRV.get(i) or (p.get('name', '?'), p.get('name', '?').split()[-1], (p.get('abbr') or '???'), None)
+    p = (get(f'drivers?id={i}') or [{}])[0]; pn = p.get('name') or NAMES.get(i, ('?', None))[0]
+    n = DRV.get(i) or (pn, pn.replace(' Jr', '').split()[-1], p.get('abbr') or NAMES.get(i, (0, None))[1] or pn[:3].upper(), None)
     D[i] = {'n': n[0], 's': n[1], 'a': n[2], 'cc': n[3], 'img': webp(f'd{i}.png', f'd{i}.webp', 150)}
 T = {}
 for i, (n, c) in TEAM.items():

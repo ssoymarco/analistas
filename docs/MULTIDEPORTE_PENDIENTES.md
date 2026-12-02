@@ -109,11 +109,38 @@ Prototipo: https://claude.ai/artifact/5jnMM1mE2fXkbiuDVexmR7 · código en `docs
 - Límite por minuto: ~300 llamadas (se alcanzó al bajar la temporada de corrido).
 - Medición en vivo programada para Abu Dabi (4–6 dic) con `docs/prototipos/f1/medir.py`. **Pendiente anotar aquí el resultado.**
 
-### F1: decisiones de diseño tomadas en el prototipo (por confirmar con el dueño)
+### F1: decisiones de diseño tomadas en el prototipo
+Aprobado por el dueño (2-dic-2026): el inicio de F1 completo. Por confirmar: lo marcado con (?).
 - El inicio de F1 cambia la tira de días por una **tira de Grandes Premios**. Abre en el de la semana; hasta
   36 h después de la carrera sigue mostrando el resultado y luego pasa al siguiente.
-- «Lo que está en juego» se deduce de la tabla y de los puntos que quedan.
-- En F1 se siguen **pilotos y equipos**; el inicio muestra cómo le fue a cada uno en la última sesión.
+- **«Lo que está en juego»** se deduce de la tabla y de los puntos que quedan. Muestra siempre desde el 1.º:
+  primero los lugares ya asegurados («Campeón», «Asegurado») y luego la primera pelea abierta.
+- **Tres formas de seguir F1**, independientes:
+  1. *Un Gran Premio*: la campana de su tarjeta (inicio, detalle y calendario). Avisa solo de ese fin de
+     semana y lo muestra en Favoritos mientras dura. Por omisión: clasificación, sprint y carrera.
+  2. *Sesión por sesión*: cada sesión por correr tiene su campana; también desde la hoja de avisos.
+     Cada sesión avisa 15 min antes y el resultado al terminar.
+  3. *Toda la temporada*: interruptor «Todos los Grandes Premios» en la misma hoja.
+  Aparte, seguir **pilotos y equipos** avisa de su resultado en todos los Grandes Premios; se sigue desde
+  «＋ Seguir pilotos o equipos» en el inicio, desde el perfil y desde el campeonato.
+- Las horas se muestran en la **zona horaria del teléfono**, con el nombre de la ciudad a la vista.
+- El trazado se amplía al tocarlo, pero la imagen del proveedor es de 266×150 con etiquetas en inglés (?):
+  para verlo nítido habría que dibujar los 24 trazados.
+- Número de auto: no se muestra (el proveedor lo trae desactualizado) (?).
+- **Detalle del Gran Premio**: pestañas Previa/Resumen · Sesiones · Circuito · Campeonato.
+  - Previa: sesiones, lo que está en juego, encuesta «¿Quién gana?», cómo llegan (últimas 5 carreras), tus
+    pilotos, el año pasado aquí.
+  - Resumen: texto de la carrera, pole, vuelta rápida, paso por pits más rápido, mayor remontada, tus pilotos.
+  - Sesiones: carrera y sprint con Resultado, Parrilla (escalonada), Vueltas rápidas y Pits (estrategia por
+    tandas); clasificación con Q1/Q2/Q3 y cortes de eliminados; prácticas con mejor tiempo y vueltas.
+  - Circuito: trazado, datos, más victorias y ganadores anteriores desde 2012 (por circuito, no por nombre del GP).
+  - Campeonato: la tabla antes o después de ese Gran Premio, con puntos sumados ahí y lugares ganados o perdidos.
+
+### F1: pendientes
+- [ ] Medir el vivo en Abu Dabi y diseñar la vista en vivo (y los avisos durante la carrera).
+- [ ] Campeonatos completos, perfiles de piloto y de equipo, F1 dentro de Favoritos.
+- [ ] Backend `f1_*`: calendario, resultados por sesión, tabla calculada, topics por Gran Premio
+      (`f1_gp_{id}_{sesión}`), por temporada y por piloto/equipo.
 
 ### Después de NBA
 - [ ] F1: fin de semana de Gran Premio (prácticas, clasificación, carrera, campeonatos).
