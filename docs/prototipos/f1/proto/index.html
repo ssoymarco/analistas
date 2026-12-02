@@ -994,6 +994,22 @@ div.gpm{display:block}
 .vn span{font-size:11px;flex:none}
 .mc .f1m{margin-top:8px}
 .mc-meta{margin-bottom:8px}
+
+/* ── v6: pestaña según el deporte, «Volver a Hoy» y días vacíos ── */
+button.tab{font-family:inherit}
+.tab span{display:flex;align-items:center;gap:3px}
+.tab span i{font-style:normal;font-size:8px;color:var(--t3)}
+.gotoday{position:absolute;left:50%;transform:translateX(-50%);bottom:84px;z-index:4;background:var(--emerald);color:#fff;font-family:inherit;font-size:13px;font-weight:700;letter-spacing:-.2px;padding:10px 20px;border-radius:24px;box-shadow:0 4px 8px rgba(0,0,0,.3);white-space:nowrap}
+.empty.fe{padding:44px 28px 30px}
+.empty.es{padding:48px 20px 20px}
+.jmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+.jmp button{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 12px;font-family:inherit;text-align:left;min-width:0}
+.jmp button.r{text-align:right;justify-content:flex-end}
+.jmp small{display:block;font-size:10.5px;color:var(--t3);font-weight:600;line-height:1.25}
+.jmp b{display:block;font-size:13.5px;font-weight:800;color:var(--t1);margin:2px 0 0}
+.jmp .ar{font-size:22px;color:var(--t3);line-height:1;flex:none}
+.spsh .mi{padding-left:2px;padding-right:2px}
+.sheet .mi-foot{padding-bottom:0}
 </style>
 
 <div class="page">
@@ -1026,6 +1042,8 @@ div.gpm{display:block}
   <section class="notes">
     <h2>Por dónde empezar</h2>
     <ul>
+      <li>La <b>primera pestaña de abajo</b> cambia con el deporte («Carreras» con casco en F1, «Partidos» con balón en básquetbol). Tócala para cambiar de deporte; el título de arriba hace lo mismo.</li>
+      <li>En <b>Básquetbol</b>, ve al <b>8 o 9 de diciembre</b>: no hay partidos y la pantalla dice cuándo fue el último día y cuándo es el próximo.</li>
       <li>Toca el título <b>F1</b> y elige <b>Favoritos</b>: tus equipos de fútbol y NBA junto con la F1. Con «Qué sigo de F1» (arriba) cambia lo que aparece.</li>
       <li>En <b>Qatar › Ver Gran Premio</b> está el <b>Flujo de la carrera</b>: posición vuelta por vuelta. Toca la gráfica o elige pilotos.</li>
       <li>Toca el <b>trazado</b> de la tarjeta: es un dibujo propio con sectores, meta y curvas numeradas. Pellizca o usa ＋ para acercarte.</li>
@@ -1040,7 +1058,7 @@ div.gpm{display:block}
     <ul>
       <li>API-Sports: calendario, resultados de cada sesión, parrilla, vueltas rápidas, paradas, fichas, fotos y logos. Temporada 2026 hasta Qatar e historial desde 2012.</li>
       <li><b>Flujo de la carrera:</b> API-Sports no entrega posiciones vuelta por vuelta; salen de la telemetría abierta de OpenF1.</li>
-      <li><b>Favoritos:</b> partidos reales de Real Madrid, América y Lakers (API-Sports) como equipos de ejemplo.</li>
+      <li><b>Favoritos y básquetbol:</b> partidos reales de Real Madrid, América y la NBA (API-Sports); los equipos seguidos son de ejemplo.</li>
       <li><b>Trazados:</b> la forma viene de un catálogo abierto de circuitos; sectores, meta y sentido, de la telemetría abierta de cada carrera; los números de curva, de datos de la comunidad (faltan Madrid y Sepang).</li>
       <li><b>Lo calculamos nosotros:</b> el campeonato a cualquier fecha (coincide con el del proveedor), «Lo que está en juego», el texto de la carrera, victorias, podios, poles, comparación entre compañeros y la estrategia de pits.</li>
       <li><b>Tablas propias:</b> número de auto, abreviaturas, banderas y colores de equipo. El proveedor los trae mal o no los trae.</li>
@@ -1057,7 +1075,7 @@ div.gpm{display:block}
 </div>
 
 <script>
-let D, G, DR, TM, TR = {}, FL = {}, FAV = {follow:[], teams:{}, ev:[]}, M = {};
+let D, G, DR, TM, TR = {}, FL = {}, FAV = {follow:[], teams:{}, ev:[]}, NBA = {teams:{}, G:[]}, M = {};
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const MES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
@@ -1297,6 +1315,7 @@ function otherGP(g) {
 /* ── Inicio de F1 ── */
 function home() {
   if (S.sport === 'mio') return favHome();
+  if (S.sport === 'bk') return bkHome();
   const g = G[S.gp], cur = currentGP(), st = gpState(g), sp = SPORTS.find(s => s[0] === 'f1');
   const strip = rounds().map(o => { const i = G.indexOf(o), s = gpState(o);
     return `<button class="gpt ${o === cur ? 'cur' : ''} ${s === 'done' ? 'past' : ''}" data-gp="${i}" aria-pressed="${S.gp === i}"><span class="w">${o === cur ? (s === 'done' ? 'ÚLTIMO' : 'ESTA SEMANA') : range(o)}</span><span class="f">${o.fl}</span><span class="c">${esc(o.n)}</span></button>`; }).join('');
@@ -1315,18 +1334,26 @@ function home() {
     <div class="scroll"><div class="list" style="padding-top:0">${body}</div></div>${bottomTabs()}${S.menu ? sportMenu() : ''}
   </div>`;
 }
-function sportMenu() {
-  const cur = currentGP(), st = gpState(cur);
-  const rows = SPORTS.map(([k, e, l, sub]) => {
-    const on = k === S.sport, f1 = k === 'f1', rt = f1 ? (st === 'live' ? '● En vivo' : st === 'done' ? 'Terminó el Gran Premio' : 'Gran Premio esta semana') : k === 'bb' ? 'Pronto' : '';
+function sportRows() {
+  const cur = currentGP(), st = gpState(cur), today = dkey(nowMs()), nb = NBA.G.filter(g => dkey(Date.parse(`${g[0]}T${g[1]}:00-06:00`)) === today).length;
+  return SPORTS.map(([k, e, l, sub]) => {
+    const on = k === S.sport, f1 = k === 'f1', rt = f1 ? (st === 'live' ? '● En vivo' : st === 'done' ? 'Terminó el Gran Premio' : 'Gran Premio esta semana') : k === 'bk' ? (nb ? nb + ' hoy' : 'Sin partidos hoy') : k === 'bb' ? 'Pronto' : '';
     return `<button class="mi ${k === 'bb' ? 'soon' : ''}" data-sport="${k}" aria-current="${on}"><span class="e">${e}</span><span class="tx"><b>${l}</b>${sub ? `<small>${sub}</small>` : ''}</span><span class="rt ${f1 && st === 'live' ? 'lv' : ''}">${rt}</span>${on ? '<svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>' : ''}</button>`;
   }).join('');
-  return `<button class="scrim" data-menu="close" aria-label="Cerrar menú"></button><div class="menu" role="menu">${rows}<button class="mi-foot" data-menu="edit">Elegir qué deportes aparecen aquí</button></div>`;
 }
+const sportMenu = () => `<button class="scrim" data-menu="close" aria-label="Cerrar menú"></button><div class="menu" role="menu">${sportRows()}<button class="mi-foot" data-menu="edit">Elegir qué deportes aparecen aquí</button></div>`;
+/* La primera pestaña dice qué estás viendo: su nombre y su ícono cambian con el deporte, y al tocarla estando en ella abre el cambio de deporte. */
+const TAB1 = {mio:['Favoritos', '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.200 9.500l6.100-.9z"/>'],
+  fb:['Partidos', '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 12h16"/><circle cx="12" cy="12" r="2.500"/>'],
+  bk:['Partidos', '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.600 5.600c3.200 3.400 3.200 9.400 0 12.800M18.400 5.600c-3.200 3.400-3.200 9.400 0 12.800"/>'],
+  nfl:['Partidos', '<path d="M4 20c-1-7 5-16 16-16 1 7-5 16-16 16z"/><path d="m9 15 6-6M10.500 11.500l2 2M12.500 9.500l2 2"/>'],
+  f1:['Carreras', '<path d="M3 14a9 9 0 0 1 18 0v2a3 3 0 0 1-3 3H9l-6-3z"/><path d="M11 13h10M11 13l-2 6"/>'],
+  bb:['Juegos', '<circle cx="12" cy="12" r="9"/><path d="M6 5.500c2.500 3.500 2.500 9.500 0 13M18 5.500c-2.500 3.500-2.500 9.500 0 13"/>']};
 function bottomTabs() {
-  const ic = {Partidos:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 12h16"/><circle cx="12" cy="12" r="2.500"/>', Siguiendo:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.200 9.500l6.100-.9z"/>',
+  const t1 = TAB1[S.sport] || TAB1.fb, svg = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+  const rest = {Siguiendo:'<path d="M12 20.500s-7.500-4.600-7.500-10.300A4.300 4.300 0 0 1 12 7.600a4.300 4.300 0 0 1 7.500 2.600c0 5.700-7.500 10.300-7.500 10.300z"/>',
     Wallpapers:'<rect x="5" y="4" width="14" height="16" rx="2"/><path d="M5 8h14M9 12h6M9 15h4"/>', Perfil:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.600-7 8-7s8 3 8 7"/>'};
-  return `<div class="tabs">${Object.keys(ic).map((k, n) => `<div class="tab ${n ? '' : 'on'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic[k]}</svg>${k}</div>`).join('')}</div>`;
+  return `<div class="tabs"><button class="tab on" data-tabsw="1" aria-label="${t1[0]}: toca para cambiar de deporte">${svg(t1[1])}<span>${t1[0]}<i>▴</i></span></button>${Object.keys(rest).map(k => `<div class="tab">${svg(rest[k])}${k}</div>`).join('')}</div>`;
 }
 
 /* ── Calendario de la temporada ── */
@@ -1352,6 +1379,7 @@ function sheet() {
       ${g.S.map(s => `<div class="swr ${stt(s) !== 'sched' ? 'off' : ''}"><span class="tx"><b>${SN[s.k]}</b><small>${stt(s) === 'sched' ? `${dwl(s.d)} ${dm(s.d)} · ${hm(s.d)}` : 'Ya se corrió'}</small></span>${stt(s) === 'sched' ? sw(set.has(s.k), `data-sbell="${i}:${s.k}"`, SN[s.k]) : ''}</div>`).join('')}
       <div class="note"><b>Qué llega de cada sesión:</b> un recordatorio 15 minutos antes y el resultado al terminar (los tres primeros y tus pilotos). Los avisos durante la carrera se definen cuando midamos el vivo este fin de semana.</div>
       <div class="swr big sep"><span class="tx"><b>Todos los Grandes Premios</b><small>Para quien sigue la temporada completa: clasificación, sprint y carrera de cada fecha.</small></span>${sw(S.all, 'data-allgp="1"', 'Todos los Grandes Premios')}</div>`; }
+  if (k === 'sports') { title = 'Cambiar de deporte'; body = `<div class="spsh">${sportRows()}</div><button class="mi-foot" data-menu="edit">Elegir qué deportes aparecen aquí</button>`; }
   if (k === 'pick') { const tb = table(), isD = S.pick === 'd'; title = 'Seguir pilotos y equipos';
     const fb = (on, attr) => `<button class="fbtn ${on ? 'on' : ''}" ${attr}>${on ? 'Siguiendo' : 'Seguir'}</button>`;
     body = `<div class="tseg"><button data-pick="d" aria-pressed="${isD}">Pilotos</button><button data-pick="t" aria-pressed="${!isD}">Equipos</button></div>
@@ -1781,29 +1809,47 @@ function evCard(x) {
 }
 const favCard = x => x.sp === 'f1' ? f1Card(x) : evCard(x);
 const DFULL = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'], MFULL = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
-function favHome() {
-  const now = nowMs(), today = dkey(now), all = favItems(), sp = SPORTS[0], cur = currentGP(), st = gpState(cur);
-  const days = []; for (let k = -14; k <= 14; k++) { const t = now + k * 86400e3, p = lp(new Date(t).toISOString()); days.push({k:dkey(t), off:k, p}); }
+function dayNav(of, word) {            // el DateNavigator de la app: celdas de 100 px, «Ayer / Hoy / Mañana / 3 dic» y conteo
+  const now = nowMs(), today = dkey(now), days = []; for (let k = -16; k <= 16; k++) { const t = now + k * 86400e3, p = lp(new Date(t).toISOString()); days.push({k:dkey(t), off:k, p}); }
   if (!days.some(d => d.k === S.fday)) S.fday = today;
-  const of = k => all.filter(x => dkey(x.t) === k), word = l => { const n = l.length, f1 = l.some(x => x.sp === 'f1'); return `${n} ${f1 ? (n === 1 ? 'evento' : 'eventos') : n === 1 ? 'partido' : 'partidos'}`; };
-  const sel = days.find(d => d.k === S.fday), list = of(S.fday), rank = {live:0, sched:1, final:2};
-  list.sort((a, b) => rank[a.st] - rank[b.st] || a.t - b.t);           // en vivo, luego por jugar, luego terminados; dentro de cada grupo, por hora
+  const sel = days.find(d => d.k === S.fday);
   const nav = days.map(d => { const l = of(d.k), rel = d.off === 0 ? 'Hoy' : d.off === -1 ? 'Ayer' : d.off === 1 ? 'Mañana' : '';
     return `<button class="dnv ${d.off === 0 ? 'today' : ''}" data-fday="${d.k}" aria-pressed="${S.fday === d.k}">${rel ? '' : `<span class="w">${DOW[d.p.w][0] + DOW[d.p.w].slice(1).toLowerCase()}</span>`}<span class="n">${rel || d.p.d + ' ' + MES[d.p.m]}</span>${l.length ? `<span class="c">${word(l)}</span>` : ''}</button>`; }).join('');
+  const html = `<div class="dnav"><div class="dnav-s" id="dnav">${nav}</div><button class="cal" data-toast="Abre el calendario del mes, igual que en la app." aria-label="Calendario"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button></div>
+    ${sel.off ? `<div class="dfull">${DFULL[sel.p.w][0].toUpperCase() + DFULL[sel.p.w].slice(1)}, ${sel.p.d} de ${MFULL[sel.p.m]} de ${sel.p.y}</div>` : ''}`;
+  return {html, sel, days, today, goToday:sel.off ? `<button class="gotoday" data-fday="${today}">↩ Volver a Hoy</button>` : ''};
+}
+const dayHdr = sp => `<div class="hdr"><button class="hdr-b" data-menu="toggle" aria-expanded="${S.menu}" aria-haspopup="true"><span class="chip-ic">${sp[1]}</span><span class="hdr-t">${sp[2]}</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+  <div class="hdr-r"><span class="streak">12 🔥</span><span class="rbtn">${bellIc}</span><button class="rbtn" data-toast="${sp[0] === 'mio' ? 'Desde Favoritos la búsqueda cubre todos los deportes.' : 'Dentro de un deporte, la búsqueda cubre solo ese deporte.'}" aria-label="Buscar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></div></div>`;
+function favHome() {
+  const all = favItems(), cur = currentGP(), st = gpState(cur);
+  const of = k => all.filter(x => dkey(x.t) === k), word = l => { const n = l.length, f1 = l.some(x => x.sp === 'f1'); return `${n} ${f1 ? (n === 1 ? 'evento' : 'eventos') : n === 1 ? 'partido' : 'partidos'}`; };
+  const dn = dayNav(of, word), list = of(S.fday), rank = {live:0, sched:1, final:2};
+  list.sort((a, b) => rank[a.st] - rank[b.st] || a.t - b.t);           // en vivo, luego por jugar, luego terminados; dentro de cada grupo, por hora
   let body = '<div class="list" style="padding-top:12px">';
-  if (list.length) body += `<div class="sec">${list.map(favCard).join('')}</div>`;
-  else { const nx = days.find(d => d.off > sel.off && of(d.k).length), pv = [...days].reverse().find(d => d.off < sel.off && of(d.k).length), go = (d, lab) => d ? `<button class="mrw" data-fday="${d.k}"><span class="e">${lab === 'Lo próximo' ? '🗓️' : '↩️'}</span><b>${lab}</b><span class="n">${DOWL[d.p.w]} ${d.p.d} ${MES[d.p.m]} · ${word(of(d.k))}</span><span class="chv">›</span></button>` : '';
-    body += `<div class="idle"><b>${sel.off === 0 ? 'Hoy no juega ni corre nadie de los tuyos' : 'Nada de lo tuyo este día'}</b>Los días con actividad traen su conteo en el calendario de arriba.</div>${nx || pv ? `<div class="sec">${go(nx, 'Lo próximo')}${go(pv, 'Lo último')}</div>` : ''}`; }
+  body += list.length ? `<div class="sec">${list.map(favCard).join('')}</div>`
+    : `<div class="empty fe"><div class="big">⭐</div><b>Ninguno de tus favoritos compite ${dn.sel.off ? 'este día' : 'hoy'}</b>Cambia de día en el calendario o explora otro deporte.</div>`;
   body += `<div class="slabel pad">Más de cada deporte</div><div class="sec"><button class="mrw" data-toast="Abre la pantalla de fútbol, como hoy."><span class="e">⚽</span><b>Fútbol</b><span class="n">Todos los partidos</span><span class="chv">›</span></button>
-    <button class="mrw" data-toast="Abre la pantalla de básquetbol (prototipo multideporte)."><span class="e">🏀</span><b>Básquetbol</b><span class="n">NBA</span><span class="chv">›</span></button>
+    <button class="mrw" data-sport="bk"><span class="e">🏀</span><b>Básquetbol</b><span class="n">NBA</span><span class="chv">›</span></button>
     <button class="mrw" data-sport="f1"><span class="e">🏎️</span><b>F1</b><span class="n">${st === 'done' ? 'Terminó el GP de ' + esc(cur.n) : 'GP de ' + esc(cur.n) + ' · ' + range(cur)}</span>${st === 'live' ? '<span class="lvn">● en vivo</span>' : ''}<span class="chv">›</span></button></div>
     ${f1Why(cur) ? '' : `<div class="note" style="margin:0 16px 10px"><b>No sigues nada de F1</b>, así que aquí no aparece. Entra a F1 para seguir la temporada, un piloto o un solo Gran Premio con su campana.</div>`}</div>`;
-  return `<div class="view">
-    <div class="hdr"><button class="hdr-b" data-menu="toggle" aria-expanded="${S.menu}" aria-haspopup="true"><span class="chip-ic">${sp[1]}</span><span class="hdr-t">${sp[2]}</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
-      <div class="hdr-r"><span class="streak">12 🔥</span><span class="rbtn">${bellIc}</span><button class="rbtn" data-toast="Desde Favoritos la búsqueda cubre todos los deportes." aria-label="Buscar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></div></div>
-    <div class="dnav"><div class="dnav-s" id="dnav">${nav}</div><button class="cal" data-toast="Abre el calendario del mes, igual que en la app." aria-label="Calendario"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button></div>
-    ${sel.off ? `<div class="dfull">${DFULL[sel.p.w][0].toUpperCase() + DFULL[sel.p.w].slice(1)}, ${sel.p.d} de ${MFULL[sel.p.m]} de ${sel.p.y}</div>` : ''}
-    <div class="scroll">${body}</div>${bottomTabs()}${S.menu ? sportMenu() : ''}</div>`;
+  return `<div class="view">${dayHdr(SPORTS[0])}${dn.html}<div class="scroll">${body}</div>${dn.goToday}${bottomTabs()}${S.menu ? sportMenu() : ''}</div>`;
+}
+/* ── Un deporte por día (básquetbol): mismo calendario; si no hay partidos, dice cuándo fue el último y cuándo es el próximo ── */
+function bkHome() {
+  const now = nowMs(), games = NBA.G.map(g => { const t = Date.parse(`${g[0]}T${g[1]}:00-06:00`); return {t, g, st:now < t ? 'sched' : now < t + DUR.bk ? 'live' : 'final'}; });
+  const of = k => games.filter(x => dkey(x.t) === k), word = l => `${l.length} ${l.length === 1 ? 'partido' : 'partidos'}`, dn = dayNav(of, word), list = of(S.fday).sort((a, b) => a.t - b.t);
+  const img = k => `<img src="img/${k}.webp" alt="" loading="lazy">`, iso = t => new Date(t).toISOString();
+  const card = x => { const [, , h, a, hs, as] = x.g, fin = x.st === 'final' && hs != null, lw = fin && as > hs, rw = fin && hs > as;       // visitante primero
+    const ctr = fin ? `<span class="sc"><span class="${lw ? '' : 'lo'}">${as}</span><span class="d">—</span><span class="${rw ? '' : 'lo'}">${hs}</span></span><span class="stt">Final</span>` : x.st === 'live' ? liveB : `<span class="tp">${hm(iso(x.t))}</span>`;
+    return `<button class="mc" data-toast="El detalle de NBA está en el prototipo multideporte."><div class="mc-row"><div class="tm ${lw ? 'w' : ''}">${img(a)}<span>${esc(NBA.teams[a])}</span></div><div class="ctr ${fin ? 'wide' : ''}">${ctr}</div><div class="tm r ${rw ? 'w' : ''}"><span>${esc(NBA.teams[h])}</span>${img(h)}</div></div></button>`; };
+  let body = '<div class="list" style="padding-top:12px">';
+  if (list.length) body += `<div class="sec"><div class="sec-h">${img('lg_nba')}NBA · Temporada regular${list.some(x => x.st === 'live') ? liveB : ''}<span class="sp1"></span><span class="chv">›</span></div>${list.map(card).join('')}</div>`;
+  else { const pv = [...dn.days].reverse().find(d => d.off < dn.sel.off && of(d.k).length), nx = dn.days.find(d => d.off > dn.sel.off && of(d.k).length), lab = d => `${dwl(iso(now + d.off * 86400e3))} ${d.p.d} ${MES[d.p.m]}`;
+    body += `<div class="empty es"><div class="big">🏀</div><b>${dn.sel.off ? 'Este día no hay partidos de NBA' : 'Hoy no hay partidos de NBA'}</b>
+      <div class="jmp">${pv ? `<button data-fday="${pv.k}"><span class="ar">‹</span><span><small>Último día con partidos</small><b>${lab(pv)}</b></span></button>` : '<span></span>'}${nx ? `<button data-fday="${nx.k}" class="r"><span><small>Próximo día con partidos</small><b>${lab(nx)}</b></span><span class="ar">›</span></button>` : '<span></span>'}</div></div>`; }
+  body += '</div>';
+  return `<div class="view">${dayHdr(SPORTS[2])}${dn.html}<div class="scroll">${body}</div>${dn.goToday}${bottomTabs()}${S.menu ? sportMenu() : ''}</div>`;
 }
 
 /* ── Render y eventos ── */
@@ -1827,7 +1873,7 @@ function render(keep) {
 }
 function toast(msg) { S.toast = msg; render(true); clearTimeout(toastTimer); toastTimer = setTimeout(() => { S.toast = ''; render(true); }, 3000); }
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-fday],[data-f1f],[data-hl],[data-hlp],[data-flow],[data-zoom],[data-vote],[data-fd],[data-ft],[data-pick],[data-sbell],[data-gbell],[data-allgp],[data-sheet],[data-toast],[data-set],[data-go],[data-gp],[data-back],[data-moment],[data-tz],[data-sport],[data-menu],[data-champ]'); if (!b || !D) return;
+  const b = e.target.closest('[data-tabsw],[data-fday],[data-f1f],[data-hl],[data-hlp],[data-flow],[data-zoom],[data-vote],[data-fd],[data-ft],[data-pick],[data-sbell],[data-gbell],[data-allgp],[data-sheet],[data-toast],[data-set],[data-go],[data-gp],[data-back],[data-moment],[data-tz],[data-sport],[data-menu],[data-champ]'); if (!b || !D) return;
   const d = b.dataset;
   if (d.zoom) { if (+d.zoom) zoomBy(+d.zoom, .5, .5); else { S.zv = {k:1, x:0, y:0}; zoomApply(); } return; }
   if (d.vote) { const [i, k, o] = d.vote.split(':'), key = i + ':' + k; if (S.votes[key] == null) S.votes[key] = /^\d+$/.test(o) ? +o : o; return render(true); }
@@ -1843,8 +1889,9 @@ document.addEventListener('click', e => {
   if (d.toast) return toast(d.toast);
   if (d.moment) { S.fday = ''; S.t0 = Date.now(); S.moment = d.moment; S.nav = []; S.sheet = null; M = {}; S.gp = G.indexOf(currentGP()); return render(); }
   if (d.tz) { S.tz = d.tz; return render(true); }
-  if (d.menu) { if (d.menu === 'edit') { S.menu = false; return toast('Aquí eliges qué deportes sigues. Quien solo sigue fútbol no ve los demás.'); } S.menu = d.menu === 'toggle' ? !S.menu : false; return render(true); }
-  if (d.sport) { S.menu = false; if (d.sport === 'f1' || d.sport === 'mio') { S.sport = d.sport; S.nav = []; return render(); } return toast('Este prototipo se centra en F1 y Favoritos. Fútbol y NBA viven en el prototipo multideporte.'); }
+  if (d.menu) { if (d.menu === 'edit') { S.menu = false; S.sheet = null; return toast('Aquí eliges qué deportes sigues. Quien solo sigue fútbol no ve los demás.'); } S.menu = d.menu === 'toggle' ? !S.menu : false; return render(true); }
+  if (d.tabsw) { S.menu = false; S.sheet = 'sports'; return render(true); }
+  if (d.sport) { S.menu = false; S.sheet = null; if (['f1', 'mio', 'bk'].includes(d.sport)) { S.sport = d.sport; S.nav = []; S.fday = ''; return render(); } return toast(d.sport === 'fb' ? 'Fútbol es la pantalla que ya tiene la app.' : 'NFL y béisbol se diseñan después de F1.'); }
   if (d.fday) { S.fday = d.fday; return render(); }
   if (d.f1f) { const cur = G.indexOf(currentGP()); S.fd = new Set(d.f1f === 'drv' ? [10, 105] : []); S.ft = new Set(d.f1f === 'drv' ? [3] : []); S.all = d.f1f === 'all'; S.gf = d.f1f === 'gp' ? {[cur]:new Set(['q', 'race'])} : {}; M = {}; S.f1f = d.f1f; return render(true); }
   if (d.hl) { const [i, id] = d.hl.split(':').map(Number), set = flowSel(G[i]); set[set.has(id) ? 'delete' : 'add'](id); return render(true); }
@@ -1864,7 +1911,7 @@ document.addEventListener('click', e => {
 setInterval(() => document.querySelectorAll('[data-cd]').forEach(el => { el.textContent = cdText(+el.dataset.cd - nowMs()); }), 1000);
 $('#phone').innerHTML = '<div class="empty"><b>Cargando la temporada…</b></div>';
 const opt = (f, def) => fetch(f).then(r => r.json()).catch(() => def);
-Promise.all([fetch('data.json').then(r => r.json()), opt('tracks.json', {}), opt('flow.json', {}), opt('fav.json', FAV)]).then(([d, tr, fl, fv]) => { D = d; TR = tr; FL = fl; FAV = fv; G = d.G; DR = d.D; TM = d.T; S.gp = G.indexOf(currentGP());
+Promise.all([fetch('data.json').then(r => r.json()), opt('tracks.json', {}), opt('flow.json', {}), opt('fav.json', FAV), opt('nba.json', NBA)]).then(([d, tr, fl, fv, nb]) => { D = d; TR = tr; FL = fl; FAV = fv; NBA = nb; G = d.G; DR = d.D; TM = d.T; S.gp = G.indexOf(currentGP());
   const mx = G.findIndex(g => g.k === 21); if (mx >= 0) S.gf[mx] = new Set(['q', 'race']);          // ejemplo: solo se siguió el Gran Premio de México
   render(); })
   .catch(e => { console.error(e); $('#phone').innerHTML = '<div class="empty"><b>No se pudieron cargar los datos</b>Vuelve a abrir la página.</div>'; });

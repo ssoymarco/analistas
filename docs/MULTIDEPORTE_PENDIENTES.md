@@ -167,9 +167,18 @@ Aprobado por el dueño (2-dic-2026): el inicio de F1 completo. Por confirmar: lo
     Lleva una etiqueta de por qué aparece («Sigues a Pérez y 2 más», «Sigues este Gran Premio», «Sigues la
     temporada»). Entran las sesiones con aviso activo; por seguir a un piloto o equipo, clasificación, sprint
     y carrera (las prácticas no).
-  - Día sin actividad (?): mensaje y dos atajos, «Lo próximo» y «Lo último», que saltan a ese día. Sustituye a
-    las listas «Lo que sigue / Lo último» decididas con NBA; falta que el dueño confirme el cambio.
-  - Pestañas inferiores: Partidos, Siguiendo, Wallpapers, Perfil.
+  - Día sin nada de lo tuyo (decisión del dueño, 2-dic-2026; sustituye a «Lo que sigue / Lo último» de NBA): solo
+    el mensaje «Ninguno de tus favoritos compite hoy · Cambia de día en el calendario o explora otro deporte»,
+    sin atajos con fechas. Debajo siguen las filas «Más de cada deporte».
+  - Botón flotante **«Volver a Hoy»** cuando el día elegido no es hoy, igual que en la app.
+- **Deporte por día sin partidos** (básquetbol, NFL…): ícono, «Hoy no hay partidos de NBA» y dos botones,
+  «Último día con partidos» y «Próximo día con partidos», que saltan a ese día.
+- **Cambio de deporte** (decisión del dueño, 2-dic-2026): se conservan las dos entradas y abren la misma lista:
+  el título de arriba (desplegable) y la primera pestaña de abajo (al tocarla estando en ella abre una hoja).
+- **Primera pestaña según el deporte**: nombre e ícono cambian con lo que se está viendo — Fútbol «Partidos»
+  (cancha), Básquetbol «Partidos» (balón), NFL «Partidos» (balón de americano), F1 «Carreras» (casco),
+  Béisbol «Juegos» (pelota), Favoritos «Favoritos» (estrella). Para no repetir la estrella, la pestaña
+  Siguiendo pasa a un corazón (?). Resto de pestañas: Siguiendo, Wallpapers, Perfil.
 - **Campeonato completo**: Tabla (con victorias, podios y cambio de lugar), Por carrera (puntos de cada
   fecha) y Evolución (gráfica de puntos acumulados de los cinco primeros), para pilotos y constructores.
 - **Perfil de piloto**: Resumen (temporada, carrera por carrera, contra su compañero, siguiente GP),

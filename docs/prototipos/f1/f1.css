@@ -433,3 +433,19 @@ div.gpm{display:block}
 .vn span{font-size:11px;flex:none}
 .mc .f1m{margin-top:8px}
 .mc-meta{margin-bottom:8px}
+
+/* ── v6: pestaña según el deporte, «Volver a Hoy» y días vacíos ── */
+button.tab{font-family:inherit}
+.tab span{display:flex;align-items:center;gap:3px}
+.tab span i{font-style:normal;font-size:8px;color:var(--t3)}
+.gotoday{position:absolute;left:50%;transform:translateX(-50%);bottom:84px;z-index:4;background:var(--emerald);color:#fff;font-family:inherit;font-size:13px;font-weight:700;letter-spacing:-.2px;padding:10px 20px;border-radius:24px;box-shadow:0 4px 8px rgba(0,0,0,.3);white-space:nowrap}
+.empty.fe{padding:44px 28px 30px}
+.empty.es{padding:48px 20px 20px}
+.jmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+.jmp button{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 12px;font-family:inherit;text-align:left;min-width:0}
+.jmp button.r{text-align:right;justify-content:flex-end}
+.jmp small{display:block;font-size:10.5px;color:var(--t3);font-weight:600;line-height:1.25}
+.jmp b{display:block;font-size:13.5px;font-weight:800;color:var(--t1);margin:2px 0 0}
+.jmp .ar{font-size:22px;color:var(--t3);line-height:1;flex:none}
+.spsh .mi{padding-left:2px;padding-right:2px}
+.sheet .mi-foot{padding-bottom:0}

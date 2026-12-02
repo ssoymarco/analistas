@@ -27,3 +27,14 @@ for g in nb['G']:
 ev.sort(key=lambda e: e['d'])
 json.dump({'follow': ['fb541', 'fb2287', 'bk145'], 'teams': teams, 'ev': ev}, open(S + '/proto/fav.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 print(len(ev), 'partidos', teams)
+
+# Básquetbol: calendario real de la NBA alrededor de la fecha del prototipo, para la pantalla del deporte
+# (cambio de pestaña «Partidos» y estado de «día sin partidos»).
+games = [[g[1], g[2], g[3], g[4], sum(g[6]) if g[5] == 'F' else None, sum(g[7]) if g[5] == 'F' else None] for g in nb['G'] if '2026-11-16' <= g[1] <= '2026-12-18']
+tm = {}
+for g in games:
+    for k in (g[2], g[3]):
+        tm[k] = nb['teams'][k]['s']; shutil.copy(f'{NB}logos/{k}.webp', f'{S}/proto/img/{k}.webp')
+shutil.copy(f'{NB}logos/lg_nba.webp', f'{S}/proto/img/lg_nba.webp')
+json.dump({'teams': tm, 'G': games}, open(S + '/proto/nba.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+print('NBA', len(games), 'partidos', len(tm), 'equipos')
