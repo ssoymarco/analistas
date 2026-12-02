@@ -33,15 +33,19 @@ const inPage = () => {
   const norm = (a, v) => ['set', 'tab', 'ssp', 'champ', 'pick', 'menu', 'filter', 'sort'].includes(a) ? v.replace(/\d{3,}/g, '#') : v.split(/[:=]/)[0];
   window.__t = {
     sig() {
-      const c = S.nav[S.nav.length - 1], ph = document.getElementById('phone');
-      const top = c ? Object.entries(c).filter(([k, v]) => k !== 'k' && typeof v === 'string' && !/^\d+$/.test(v) && v.length < 14).map(([k, v]) => k + '=' + v).join(',') : '';
-      const sel = [...ph.querySelectorAll('[aria-selected="true"], .tseg [aria-pressed="true"], .gtabs [aria-pressed="true"], .seg2 [aria-pressed="true"]')].map(e => e.textContent.trim().replace(/\d+/g, '#').slice(0, 16)).join('|');
+      const c = S.nav[S.nav.length - 1], ph = document.getElementById('phone'), txt = e => e.textContent.trim().replace(/\d+/g, '#').slice(0, 16);
+      /* La identidad de una pantalla es lo que se ve: qué pantalla es, qué pestañas ofrece y qué tiene elegido (pestañas y
+         selectores de vista; no fechas ni botones de seguir). Otro partido con las mismas pestañas no es otra pantalla. */
+      const sel = [...ph.querySelectorAll('[aria-selected="true"], [aria-pressed="true"]')].filter(e => vis(e) && !e.closest('.sheet')
+        && (e.hasAttribute('aria-selected') || ['set', 'tab', 'ssp', 'champ', 'pick', 'filter', 'sort'].some(a => a in e.dataset) || e.closest('.tseg,.gtabs,.seg2'))).map(txt).join('|');
       const h3 = [...ph.querySelectorAll('.blk h3, .subh')].slice(0, 7).map(e => e.textContent.trim().replace(/\d+/g, '#').slice(0, 14)).join('|');
       const sh = ph.querySelector('.sheet'), shk = S.sheet ? String(S.sheet).split(':')[0] : sh ? 'hoja' : '';
-      const home = S.tab === 'sig' ? 'sig:' + S.ssp : S.sport, when = [S.nwk, S.fday, S.bbd, S.sport === 'f1' ? S.gp : ''].join(',');
-      const tabs = [...ph.querySelectorAll('.gtabs > *')].map(e => e.textContent.trim().slice(0, 5)).join(',');          // qué pestañas ofrece: una previa y un partido terminado no son el mismo tipo
-      const kind = (c ? c.k + (top ? ' ' + top : '') + (tabs ? ' [' + tabs + ']' : '') : 'inicio ' + home) + (shk ? ' · hoja ' + shk : '') + (S.menu ? ' · menú' : '');
-      const sig = (c ? [c.k, top, tabs] : [S.moment, home, when]).concat([shk, S.menu ? 'menú' : '', sel, h3]).join(' / ');
+      const home = S.tab === 'sig' ? 'sig:' + S.ssp : S.sport, when = S.tab === 'sig' ? '' : String({nfl:S.nwk, bk:S.fday, mio:S.fday, bb:S.bbd, f1:S.gp}[S.sport] || '');          // solo la fecha del deporte que se ve
+      const tabs = [...ph.querySelectorAll('.gtabs > *')].map(e => e.textContent.trim().slice(0, 5)).join(',');          // una previa y un partido terminado ofrecen pestañas distintas
+      const base = c ? c.k + (c.k === 'notif' ? ' ' + c.sp : '') + (tabs ? ' [' + tabs + ']' : '') : 'inicio ' + home;          // los avisos tienen una pantalla por deporte
+      const kind = base + (sel ? ' {' + sel + '}' : '') + (shk ? ' · hoja ' + shk : '') + (S.menu ? ' · menú' : '');
+      const sig = shk ? ['hoja', shk, base].join(' / ') : S.menu ? ['menú', home].join(' / ')
+        : (c ? [base, sel, c.k === 'nba' ? h3 : ''] : [S.moment, home, when, sel, h3]).join(' / ');          // la NBA guarda su estado en su módulo: se distingue por sus bloques
       return {sig, kind, from:c ? kind : kind + ' @' + S.moment + ' ' + when, leaf:!!(shk || S.menu)};
     },
     actions() {

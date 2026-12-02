@@ -49,6 +49,18 @@ pantallas nuevas. En cada pantalla, con cada combinación (oscuro × 4 negros, c
 
 Termina con error si hay fallos de JavaScript, desbordes o textos que pasaban con la paleta actual y dejan de pasar.
 
+Resultado del paso 1 (2-dic-2026): 248 pantallas de 182 tipos (todos los deportes, partidos en previa y terminados, cada
+pestaña y selector, perfiles, ligas, Favoritos, Siguiendo, notificaciones, hojas y menús), en las seis combinaciones.
+**Sin errores de JavaScript, sin desbordes y sin ningún texto que pierda contraste.** De 40,551 textos medidos, quedan
+bajo el mínimo:
+
+| | Oscuro actual | Negro puro | Gris iOS | Carbón | Claro actual | Claro neutro |
+| --- | --- | --- | --- | --- | --- | --- |
+| Textos bajo el mínimo | 10,296 (25 %) | 1,324 (3 %) | 1,193 (3 %) | 1,324 (3 %) | 21,108 (52 %) | 4,064 (10 %) |
+
+Lo que queda bajo el mínimo en las paletas nuevas es texto atenuado a propósito (Grandes Premios ya corridos, días
+repetidos) y algunas etiquetas de color muy pequeñas; se revisan en el paso de tipografía.
+
 ## Paso 0 · Inventario visual
 
 Lo que hay hoy en la app (`src/theme/colors.ts`, `tokens.ts`, `src/navigation/AppNavigator.tsx`) y en qué difiere el
