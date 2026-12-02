@@ -186,6 +186,7 @@ const inPage = () => {
   const ponBarra = c => page.evaluate(([plat, barra, buscar, bajar]) => { V2.set('plat', plat); V2.set('barra', barra); V2.set('buscar', buscar); V2.set('bajar', bajar); }, c);
   /* Comportamiento de la barra: las reglas ya decididas se cumplen con cada variante. */
   const reglas = [];
+  const irA = async y => { await page.evaluate(y => { document.querySelector('#phone .scroll').scrollTop = y; }, y); await page.waitForTimeout(90); };          // desplaza la lista y espera a que la página reaccione
   for (const c of BARRAS) { const nombre = c.join(' '), mal = m => reglas.push(nombre + ': ' + m);
     await ponBarra(c); await page.evaluate(() => __t.reset('hoy', 'nfl')); await page.waitForTimeout(60);
     await page.click('#phone .tabs [data-tabsw]'); if (await page.evaluate(() => S.sheet) !== 'sports') mal('tocar la primera pestaña en el inicio no abrió el cambio de deporte');
@@ -195,13 +196,22 @@ const inPage = () => {
     if (c[2] === 'barra') { await page.evaluate(() => __t.reset('bb', 'bb')); await page.waitForTimeout(60);
       if (await page.evaluate(() => { const h = document.querySelector('#phone .hdr .rbtn[aria-label^="Buscar"]'); return !document.querySelector('#phone .v2srch') || (h && h.getClientRects().length > 0); })) mal('la búsqueda no pasó del encabezado a la barra');
       else { await page.click('#phone .v2srch'); if (await page.evaluate(() => (S.nav[S.nav.length - 1] || {}).k) !== 'bbq') mal('la búsqueda de la barra no abrió el buscador de béisbol'); } }
+    if (c[3] === 'chica') { await page.evaluate(() => __t.reset('hoy', 'nfl')); await page.waitForTimeout(60);
+      const box = await page.locator('#phone .scroll').first().boundingBox(); await page.mouse.move(box.x + 150, box.y + 200);
+      await irA(120); await irA(260);
+      const chica = await page.evaluate(() => { const t = document.querySelector('#phone .tabs'), b = document.querySelector('#phone .v2srch'); return [t.classList.contains('v2ch'), t.offsetHeight, t.querySelectorAll('.tab').length, [...t.querySelectorAll('.tab')].every(x => x.getClientRects().length && x.offsetWidth > 30), b ? b.offsetWidth : 0]; });
+      if (!chica[0] || chica[1] >= 60) mal('al bajar no se hizo más pequeña'); if (chica[2] !== 4 || !chica[3]) mal('más pequeña, pero no conserva sus cuatro pestañas');
+      await page.locator('#phone .tabs [data-tabsw]').click(); if (await page.evaluate(() => S.sheet) !== 'sports') mal('con la barra más pequeña, la primera pestaña no abrió el cambio de deporte');
+      await page.evaluate(() => { S.sheet = null; render(true); }); await page.waitForTimeout(60); await page.mouse.move(box.x + 160, box.y + 230); await page.waitForTimeout(40);          // el teléfono se redibujó: el puntero vuelve a entrar
+      await irA(340); await irA(240);
+      if (await page.evaluate(() => document.querySelector('#phone .tabs').classList.contains('v2ch'))) mal('al subir no volvió a su tamaño'); }
     if (c[3] === 'encoge') { await page.evaluate(() => __t.reset('hoy', 'nfl')); await page.waitForTimeout(60);
       const box = await page.locator('#phone .scroll').first().boundingBox(); await page.mouse.move(box.x + 150, box.y + 200);
-      for (let i = 0; i < 5; i++) { await page.mouse.wheel(0, 60); await page.waitForTimeout(50); } await page.waitForTimeout(120);
+      await irA(120); await irA(260);
       if (!(await page.evaluate(() => document.querySelector('#phone .tabs').classList.contains('v2min')))) mal('al bajar no se encogió');
       await page.locator('#phone .tabs').click({position:{x:20, y:20}}); await page.waitForTimeout(80);
       if (await page.evaluate(() => document.querySelector('#phone .tabs').classList.contains('v2min') || S.sheet)) mal('tocar la barra encogida no la abrió (o abrió otra cosa)');
-      for (let i = 0; i < 3; i++) { await page.mouse.wheel(0, 80); await page.waitForTimeout(50); } for (let i = 0; i < 2; i++) { await page.mouse.wheel(0, -40); await page.waitForTimeout(50); } await page.waitForTimeout(120);
+      await irA(340); await irA(240);
       if (await page.evaluate(() => document.querySelector('#phone .tabs').classList.contains('v2min'))) mal('al subir no volvió a abrirse'); }
   }
   await ponBarra(BDEF);

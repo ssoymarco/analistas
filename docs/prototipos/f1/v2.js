@@ -16,16 +16,17 @@
   const BARRAS = [['nueva', 'Vidrio'], ['actual', 'Actual']];          // «nueva» es vidrio en iPhone y Material 3 en Android
   const lupa = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg>';
   const BUSCAR = [['arriba', lupa + 'arriba'], ['barra', lupa + 'en la barra']];
-  const BAJAR = [['fija', 'Fija'], ['encoge', 'Se encoge']];
+  const BAJAR = [['fija', 'Fija'], ['chica', 'Más pequeña'], ['encoge', 'Solo la actual']];
   const PASOS = [['barra', 'Barra'], ['letra', 'Letra'], ['color', 'Color']];
-  /* Lo decidido es lo predeterminado: Gris iOS y claro neutro (paso 1). La letra abre en la recomendada (Geist, cifras normales)
-     y la barra en la propuesta nueva; ahí nada está decidido. */
-  const st = {tema:'', negro:'ios', claro:'neutro', letra:'geist', cifras:'igual', plat:'ios', barra:'nueva', buscar:'arriba', bajar:'fija', paso:'barra'};          // tema '' = el del sistema
+  /* Lo decidido es lo predeterminado: Gris iOS y claro neutro (paso 1); Geist con cifras condensadas (paso 2); barra de vidrio con la
+     búsqueda dentro en iPhone y Material 3 con la búsqueda arriba en Android (paso 3). Falta decidir qué hace la barra al bajar: abre en
+     «más pequeña», que es lo que pidió ver el dueño. */
+  const st = {tema:'', negro:'ios', claro:'neutro', letra:'geist', cifras:'barlow', plat:'ios', barra:'nueva', buscar:'barra', bajar:'chica', paso:'barra'};          // tema '' = el del sistema
   try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
   const LISTAS = {negro:NEGROS, claro:CLAROS, letra:LETRAS, cifras:CIFRAS, plat:PLATS, barra:BARRAS, buscar:BUSCAR, bajar:BAJAR, paso:PASOS};
-  const DEF = {negro:'ios', claro:'neutro', letra:'geist', cifras:'igual', plat:'ios', barra:'nueva', buscar:'arriba', bajar:'fija', paso:'barra'};
+  const DEF = {negro:'ios', claro:'neutro', letra:'geist', cifras:'barlow', plat:'ios', barra:'nueva', buscar:'barra', bajar:'chica', paso:'barra'};
   for (const k in LISTAS) if (!LISTAS[k].some(n => n[0] === st[k])) st[k] = DEF[k];
-  if (!st.v3) { st.paso = 'barra'; st.v3 = 1; }          // quien ya había abierto el paso 2 entra directo al paso nuevo
+  if ((st.v || 0) < 4) { Object.assign(st, DEF); st.v = 4; delete st.v3; }          // lo que se guardó antes de estas decisiones se sustituye por lo decidido
   const dark = () => st.tema ? st.tema === 'dark' : mq.matches;
   const sun = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/></svg>';
   const moon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.500A8 8 0 0 1 9.500 4a8 8 0 1 0 10.500 10.500z"/></svg>';
@@ -56,25 +57,21 @@
       <div class="k"><span><b class="n">58%</b>Cavaliers</span><span><b class="n">373</b>yardas</span><span><b class="n">1:23.4</b>vuelta</span></div></button>`;
 
   function notes() {
-    return `<h2>Rediseño v2 · paso 3: la barra inferior y los botones</h2>
+    return `<h2>Rediseño v2 · paso 3: la barra inferior (falta un detalle)</h2>
     <ul>
-      <li><b>La barra de arriba tiene ahora tres pestañas</b> (Barra, Letra, Color). En <b>Barra</b> eliges el teléfono (iPhone o Android) y comparas la barra nueva con la actual sobre las mismas pantallas.</li>
-      <li><b>iPhone · Vidrio:</b> la barra flota sobre el contenido como una cápsula de vidrio (Liquid Glass) y lo que hay debajo se ve pasar al desplazar. También son de vidrio los botones redondos (campana, búsqueda, atrás, compartir) y «↩ Hoy». Desplaza una lista larga para verlo.</li>
-      <li><b>Lo que ves aquí es una aproximación.</b> En el iPhone ese material lo dibuja el sistema: refleja, se deforma al tocarlo y se anima solo. Eso no se puede imitar en una página; lo que sí se decide aquí es la forma, el lugar y el comportamiento.</li>
-      <li><b>Búsqueda arriba o en la barra:</b> la búsqueda puede quedarse en el encabezado o pasar a la barra como un botón redondo aparte, que es como lo hace iOS 26. En la barra queda siempre a la mano, también dentro de un partido; a cambio, la barra tiene menos ancho para las cuatro pestañas.</li>
-      <li><b>Fija / Se encoge:</b> al bajar por una lista, la barra de iOS 26 puede encogerse y dejar solo la pestaña en la que estás; vuelve al subir o al tocarla. Deja más pantalla para el contenido y la barra nunca desaparece.</li>
-      <li><b>Se respeta lo ya decidido:</b> la primera pestaña cambia de nombre e ícono con el deporte y, tocándola estando en el inicio, abre el cambio de deporte; la barra está en todas las pantallas; «↩ Hoy» flota encima.</li>
-      <li><b>Android · Material 3:</b> no hay vidrio en Android y no conviene imitarlo. La propuesta es la barra de navegación propia de Android: de lado a lado, con una píldora de color detrás de la pestaña activa. Los botones se quedan como están. Si eliges la letra «Sistema», en Android se ve Roboto.</li>
-      <li><b>Qué exige en iPhone:</b> iOS 26 o posterior y una compilación nueva (la 2.0 ya la necesita). En iPhones con iOS anterior se ve la barra clásica del sistema, sin vidrio.</li>
-      <li><b>No tengo Android ni iPhone para probarlo de verdad:</b> la vista de Android está dibujada según la guía de Material 3, y dos puntos de la barra nativa de iPhone se confirman en una compilación de prueba antes de comprometerse (ver el documento).</li>
+      <li><b>Decidido:</b> en iPhone, barra de vidrio con la búsqueda dentro de la barra; en Android, Material 3 con la búsqueda arriba. Ya es lo que abre.</li>
+      <li><b>Falta decidir qué hace la barra al bajar</b> por una lista. En la pestaña <b>Barra</b> hay tres opciones; baja y sube por una lista larga para sentirlas:</li>
+      <li><b>Más pequeña:</b> lo que viste en Instagram. La barra se achica un poco y sigue completa, con sus cuatro pestañas y la búsqueda; vuelve a su tamaño al subir.</li>
+      <li><b>Solo la actual:</b> lo que hace la barra del sistema en iOS 26. Se recoge hasta dejar solo la pestaña en la que estás y la búsqueda; se abre al subir o al tocarla.</li>
+      <li><b>Fija:</b> no cambia.</li>
+      <li><b>Lo que hay que saber para elegir:</b> «Solo la actual» y «Fija» son la barra del sistema, la más nativa: Apple la dibuja y la anima. «Más pequeña» no existe en la barra del sistema; Instagram dibuja la suya. Se puede hacer igual, con el mismo material de vidrio, pero sería una barra nuestra que hay que mantener.</li>
+      <li><b>Lo que ves aquí es una aproximación.</b> En el iPhone el vidrio lo dibuja el sistema: refleja, se deforma al tocarlo y se anima solo.</li>
+      <li><b>Se respeta lo ya decidido:</b> la primera pestaña cambia de nombre e ícono con el deporte y, tocándola en el inicio, abre el cambio de deporte; la barra está en todas las pantallas; «↩ Hoy» flota encima.</li>
+      <li><b>Qué exige en iPhone:</b> iOS 26 o posterior y una compilación nueva (la 2.0 ya la necesita). Con iOS anterior se ve la barra clásica del sistema, sin vidrio.</li>
     </ul>
-    <h2>Paso 2 · tipografía (propuesta: Geist, cifras normales)</h2>
+    <h2>Paso 2 · decidido: Geist con cifras condensadas</h2>
     <ul>
-      <li>En la pestaña <b>Letra</b> de la barra cambias la letra de todo el teléfono y, aparte, las cifras de los marcadores. Abre en <b>Geist con cifras normales</b>, que es lo que recomiendo; no está decidido.</li>
-      <li><b>Sistema:</b> la de hoy (San Francisco en iPhone, Roboto en Android). <b>Geist:</b> la más actual; sobria, cifras muy claras, afín a la del iPhone. <b>Inter:</b> la más probada; neutra y muy vista. <b>Figtree:</b> la más angosta: corta la mitad de nombres largos, con un texto chico de menos cuerpo. <b>Manrope:</b> la de más carácter; su peso máximo es 800.</li>
-      <li><b>Cifras:</b> «Condensadas» y «Finas» cambian solo los marcadores y las cifras grandes. Es opcional: serían dos familias en lugar de una.</li>
-      <li>Las cuatro son de licencia libre, traen el español completo y cifras de ancho fijo. <b>San Francisco no la puedo dibujar en mis pruebas</b>: «Sistema» solo se ve como de verdad en tu iPhone.</li>
-      <li><b>Descartadas al probarlas:</b> Plus Jakarta Sans (junta las palabras en negritas), Schibsted Grotesk (separa de más el punto decimal), Onest (cifras muy abiertas) y Hanken Grotesk (casi igual a Figtree).</li>
+      <li>La letra de toda la app pasa a <b>Geist</b> y los marcadores y las cifras grandes van en <b>condensada</b> (Barlow Condensed). Tablas, horas y texto corrido se quedan en Geist. En la pestaña <b>Letra</b> se puede seguir comparando con las demás.</li>
     </ul>
     <div class="v2tps">${LETRAS.map(tp).join('')}</div>
     <div class="v2tps three" id="v2cf">${CIFRAS.map(cf).join('')}</div>
@@ -100,15 +97,19 @@
       Object.assign(b.dataset, busca[clave] || {toast:'Aquí se abre la búsqueda del deporte que estás viendo.'}); tabs.after(b); }
     else if (!quiere && b) b.remove();
     const sc = ph.querySelector('.scroll'); if (!sc || sc.scrollTop < 30) chico = false; lastTop = sc ? sc.scrollTop : 0;
-    tabs.classList.toggle('v2min', chico && vidrio() && st.bajar === 'encoge');
+    const modo = vidrio() ? st.bajar : 'fija';
+    tabs.classList.toggle('v2min', chico && modo === 'encoge');
+    for (const el of [tabs, ph.querySelector('.v2srch')]) if (el) el.classList.toggle('v2ch', chico && modo === 'chica');
   }
   if (ph) {
     new MutationObserver(acomoda).observe(ph, {childList:true});
-    ph.addEventListener('scroll', e => {          // al bajar se encoge; al subir o llegar arriba vuelve
-      if (!e.target.classList || !e.target.classList.contains('scroll') || !(vidrio() && st.bajar === 'encoge')) return;
+    ph.addEventListener('scroll', e => {          // al bajar se achica o se recoge; al subir o llegar arriba vuelve
+      if (!e.target.classList || !e.target.classList.contains('scroll') || !vidrio() || st.bajar === 'fija') return;
       const t = e.target.scrollTop, d = t - lastTop; if (Math.abs(d) < 6) return; lastTop = t;
       const now = d > 0 && t > 60; if (now === chico) return; chico = now;
-      const tabs = ph.querySelector('.tabs'); if (tabs) tabs.classList.toggle('v2min', chico);
+      const tabs = ph.querySelector('.tabs'); if (!tabs) return;
+      if (st.bajar === 'encoge') tabs.classList.toggle('v2min', chico);
+      else for (const el of [tabs, ph.querySelector('.v2srch')]) if (el) el.classList.toggle('v2ch', chico);
     }, true);
     document.addEventListener('click', e => {          // tocar la barra encogida solo la abre, como en iOS
       const tabs = e.target.closest && e.target.closest('.tabs.v2min'); if (!tabs) return;
@@ -155,5 +156,5 @@
   apply(); alto();
   const ids = l => l.map(n => n[0]);
   window.V2 = {set, state:st, negros:ids(NEGROS), claros:ids(CLAROS), letras:ids(LETRAS), cifras:ids(CIFRAS), decidido:{negro:'ios', claro:'neutro'},
-    barras:[['ios', 'nueva', 'arriba', 'fija'], ['ios', 'nueva', 'barra', 'fija'], ['ios', 'nueva', 'barra', 'encoge'], ['android', 'nueva', 'arriba', 'fija'], ['ios', 'actual', 'arriba', 'fija']]};
+    barras:[['ios', 'nueva', 'barra', 'chica'], ['ios', 'nueva', 'barra', 'fija'], ['ios', 'nueva', 'barra', 'encoge'], ['ios', 'nueva', 'arriba', 'fija'], ['android', 'nueva', 'arriba', 'fija'], ['ios', 'actual', 'arriba', 'fija']]};
 })();

@@ -61,8 +61,8 @@
 @font-face{font-family:"V2 Cifras A";src:url(fonts/barlowc-700.woff2) format("woff2");font-weight:700;unicode-range:U+0030-0039,U+0025,U+002B,U+002D,U+002E,U+003A,U+2013,U+2212;size-adjust:112%;font-display:swap}
 @font-face{font-family:"V2 Cifras A";src:url(fonts/barlowc-800.woff2) format("woff2");font-weight:800 900;unicode-range:U+0030-0039,U+0025,U+002B,U+002D,U+002E,U+003A,U+2013,U+2212;size-adjust:112%;font-display:swap}
 @font-face{font-family:"V2 Cifras B";src:url(fonts/sofiac.woff2) format("woff2");font-weight:1 1000;unicode-range:U+0030-0039,U+0025,U+002B,U+002D,U+002E,U+003A,U+2013,U+2212;size-adjust:114%;font-display:swap}
-:root[data-cifras="barlow"] .phone :is(.sc,.hero .big,.series .n,.msc,.prob .nums,.ldr .v,.nfd .v,.tile b,.pv em,.star .sv b,.nfy .hd b,.strip b,.nfr .v,.my .rs b,.bbsr .tr b),.v2tp[data-c="barlow"] .n{font-family:"V2 Cifras A",var(--font)}
-:root[data-cifras="sofia"] .phone :is(.sc,.hero .big,.series .n,.msc,.prob .nums,.ldr .v,.nfd .v,.tile b,.pv em,.star .sv b,.nfy .hd b,.strip b,.nfr .v,.my .rs b,.bbsr .tr b),.v2tp[data-c="sofia"] .n{font-family:"V2 Cifras B",var(--font)}
+:root[data-cifras="barlow"] .phone :is(.sc,.hero .big,.hero .when,.mini .ms b,.series .n,.msc,.prob .nums,.ldr .v,.nfd .v,.tile b,.pv em,.star .sv b,.nfy .hd b,.strip b,.nfr .v,.my .rs b,.bbsr .tr b),.v2tp[data-c="barlow"] .n{font-family:"V2 Cifras A",var(--font)}
+:root[data-cifras="sofia"] .phone :is(.sc,.hero .big,.hero .when,.mini .ms b,.series .n,.msc,.prob .nums,.ldr .v,.nfd .v,.tile b,.pv em,.star .sv b,.nfy .hd b,.strip b,.nfr .v,.my .rs b,.bbsr .tr b),.v2tp[data-c="sofia"] .n{font-family:"V2 Cifras B",var(--font)}
 
 /* ── Paso 3 · Barra inferior y botones ──
    iPhone («Vidrio»): aproximación de Liquid Glass con desenfoque. La barra deja de ocupar un renglón y flota sobre el contenido
@@ -70,8 +70,8 @@
    lado con píldora en la pestaña activa. Con «Actual» no se aplica nada de esto. */
 :root[data-plat="ios"][data-barra="nueva"] .phone{--v2g:rgba(52,52,56,.50);--v2gl:rgba(255,255,255,.15);--v2gh:rgba(255,255,255,.30);--v2gs:0 10px 30px rgba(0,0,0,.55);--v2go:rgba(255,255,255,.13)}
 :root[data-theme="light"][data-plat="ios"][data-barra="nueva"] .phone{--v2g:rgba(255,255,255,.60);--v2gl:rgba(255,255,255,.85);--v2gh:#fff;--v2gs:0 8px 26px rgba(0,0,0,.16);--v2go:rgba(0,0,0,.075)}
-:root[data-plat="ios"][data-barra="nueva"] .phone .tabs{position:absolute;left:14px;bottom:16px;width:calc(100% - 28px);height:60px;z-index:5;padding:4px;border:0;border-radius:30px;align-items:stretch;overflow:hidden;
-  background:var(--v2g);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);box-shadow:var(--v2gs),inset 0 0 0 1px var(--v2gl),inset 0 1px 0 var(--v2gh);transition:width .32s cubic-bezier(.3,.7,.2,1)}
+:root[data-plat="ios"][data-barra="nueva"] .phone .tabs{position:absolute;left:14px;bottom:16px;width:calc(100% - 28px);height:60px;z-index:5;padding:4px;border:0;border-radius:30px;align-items:stretch;overflow:hidden;--v2e:cubic-bezier(.3,.7,.2,1);
+  background:var(--v2g);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);box-shadow:var(--v2gs),inset 0 0 0 1px var(--v2gl),inset 0 1px 0 var(--v2gh);transition:width .32s var(--v2e),left .32s var(--v2e),height .32s var(--v2e)}
 :root[data-plat="ios"][data-barra="nueva"] .phone .tab{border-radius:26px;justify-content:center;gap:2px;min-width:0;overflow:hidden;transition:flex .32s cubic-bezier(.3,.7,.2,1),opacity .2s}
 :root[data-plat="ios"][data-barra="nueva"] .phone .tab.on{background:var(--v2go)}
 :root[data-plat="ios"][data-barra="nueva"] .phone .scroll::after{content:"";display:block;height:90px}          /* el contenido pasa por debajo de la barra y aun así se puede ver completo */
@@ -86,7 +86,16 @@
 :root[data-plat="ios"][data-barra="nueva"] .phone .v2srch{position:absolute;right:14px;bottom:16px;width:60px;height:60px;border-radius:50%;z-index:5;display:grid;place-items:center;color:var(--t1);
   background:var(--v2g);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);box-shadow:var(--v2gs),inset 0 0 0 1px var(--v2gl),inset 0 1px 0 var(--v2gh)}
 :root[data-plat="ios"][data-barra="nueva"] .phone .v2srch svg{width:23px;height:23px}
-/* al bajar se encoge: queda solo la pestaña en la que estás */
+/* al bajar, «más pequeña» (como Instagram): toda la barra se achica un 16 % y sigue completa */
+:root[data-plat="ios"][data-barra="nueva"] .phone .tabs.v2ch{left:calc(14px + (100% - 28px) * .08);width:calc((100% - 28px) * .84);height:50px}
+:root[data-plat="ios"][data-barra="nueva"][data-buscar="barra"] .phone .tabs.v2ch{width:calc((100% - 96px) * .84)}
+:root[data-plat="ios"][data-barra="nueva"] .phone .tab svg{transition:width .32s,height .32s}
+:root[data-plat="ios"][data-barra="nueva"] .phone .tabs.v2ch .tab{font-size:8.5px;gap:1px}
+:root[data-plat="ios"][data-barra="nueva"] .phone .tabs.v2ch .tab svg{width:18.5px;height:18.5px}
+:root[data-plat="ios"][data-barra="nueva"] .phone .v2srch{transition:width .32s cubic-bezier(.3,.7,.2,1),height .32s cubic-bezier(.3,.7,.2,1),right .32s cubic-bezier(.3,.7,.2,1)}
+:root[data-plat="ios"][data-barra="nueva"] .phone .v2srch.v2ch{right:calc(14px + (100% - 28px) * .08);width:50px;height:50px}
+:root[data-plat="ios"][data-barra="nueva"] .phone .v2srch.v2ch svg{width:19.5px;height:19.5px}
+/* al bajar, «solo la actual» (la barra del sistema en iOS 26): queda solo la pestaña en la que estás */
 :root[data-plat="ios"][data-barra="nueva"] .phone .tabs.v2min{width:60px !important}
 :root[data-plat="ios"][data-barra="nueva"] .phone .tabs.v2min .tab{font-size:0;gap:0}
 :root[data-plat="ios"][data-barra="nueva"] .phone .tabs.v2min .tab span{display:none}

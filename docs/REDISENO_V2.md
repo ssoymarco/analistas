@@ -12,9 +12,9 @@ decide y lo que se verifica, un paso a la vez. Rama de trabajo: `claude/dazzling
 | --- | --- | --- |
 | 0 | Inventario visual y verificación de Liquid Glass | Hecho |
 | 1 | Negro del modo oscuro (y tema claro parejo) | **Decidido: Gris iOS y claro neutro** |
-| 2 | Tipografía | **Propuesta: Geist con cifras normales; falta que el dueño confirme** |
-| 3 | Barra inferior y botones: vidrio en iOS, propuesta para Android | **En el prototipo, por decidir con el dueño** |
-| 4 | Fútbol dentro del prototipo, rediseñado | Sigue |
+| 2 | Tipografía | **Decidido: Geist con cifras condensadas** |
+| 3 | Barra inferior y botones: vidrio en iOS, Material 3 en Android | **Decidido, salvo qué hace la barra de iPhone al bajar** |
+| 4 | Fútbol dentro del prototipo, rediseñado | **En curso** |
 | 5 | Live Activities por deporte | Pendiente |
 | 6 | Plan de construcción (no se toca la app antes de aprobar) | Pendiente |
 
@@ -25,6 +25,14 @@ decide y lo que se verifica, un paso a la vez. Rama de trabajo: `claude/dazzling
   con 10 % y 6 % de blanco.
 - **Tema claro: «Neutro»** (2-dic-2026): fondo `#f7f7f7`, superficie `#f2f2f2`, tarjeta `#ffffff`, texto `#111111` /
   `#474747` / `#6b6b6b`, bordes con 9 % y 5 % de negro.
+- **Tipografía: Geist** (2-dic-2026), para toda la app, en iPhone y en Android.
+- **Cifras condensadas** (2-dic-2026): los marcadores y las cifras grandes (17 px o más, la hora grande del partido y
+  el marcador del encabezado compacto) van en Barlow Condensed. Tablas, horas en listas, cuentas regresivas y texto
+  corrido se quedan en Geist.
+- **Barra inferior en iPhone: de vidrio, con la búsqueda dentro de la barra** (2-dic-2026), «que se sienta muy nativo».
+- **Barra inferior en Android: Material 3, con la búsqueda arriba**, en el encabezado (2-dic-2026).
+- **Por decidir:** qué hace la barra de iPhone al bajar por una lista (ver paso 3). El dueño pidió ver el efecto de
+  Instagram (la barra se achica un poco y sigue completa).
 - Los colores de acento (azul, verde, rojo de «en vivo», ámbar, verde de marca) siguen como están; no se han tocado.
 
 ## Cómo está armado el rediseño en el prototipo
@@ -127,11 +135,10 @@ notas siguen permitiendo comparar con lo anterior:
   vidrio de iOS; sus tarjetas se distinguen mejor que en «Negro puro», que es lo que más importa en una app de listas y
   tarjetas, y son los grises que el propio sistema usa en hojas y menús, así que lo nativo y lo nuestro no desentonan.
 
-## Paso 2 · Tipografía (propuesta, falta confirmar)
+## Paso 2 · Tipografía (decidido: Geist con cifras condensadas)
 
-El dueño pidió la recomendación (2-dic-2026) y se le dio: **Geist con cifras normales**. No la ha confirmado; el
-paso 3 se armó sobre esa base y el interruptor sigue en el prototipo. La única duda real es Geist contra «Sistema»,
-que solo se puede comparar en su iPhone.
+Se recomendó Geist con cifras normales; el dueño eligió **Geist con cifras condensadas** (2-dic-2026). Ya es lo
+predeterminado en el prototipo; la pestaña «Letra» de la barra sigue permitiendo comparar.
 
 En el prototipo, la barra «Rediseño v2» cambia la letra de todo el teléfono y, aparte, las cifras de los marcadores.
 Abre en la recomendada (Geist, cifras normales).
@@ -156,14 +163,32 @@ Abre en la recomendada (Geist, cifras normales).
   obliga a desplazar una fila que antes cabía. El alto total del contenido cambia menos de 0.5 %.
 - **Nota sobre «Sistema»:** San Francisco es de Apple y no se puede dibujar en el entorno de pruebas; ahí «Sistema» es
   Inter. Cómo se ve de verdad solo se aprecia en el iPhone del dueño.
-- Recomendación de Claude: **Geist con cifras normales** (una sola familia). Es la más actual, se lee igual de bien que
+- Se había recomendado **Geist con cifras normales** (una sola familia); el dueño eligió Geist con condensadas. Geist es la más actual, se lee igual de bien que
   Inter en letra chica, cabe lo mismo y es la que menos desentona junto a la barra y los menús del sistema. Las cifras
   condensadas dan aire deportivo, pero son una segunda familia que cuidar; se pueden sumar después solo al marcador.
 - **Para la app** (se detalla en el plan de construcción): archivos estáticos por peso con el complemento de `expo-font`
   (Expo 54 no admite fuentes variables); la app usa pesos 400 a 900. Pedir cifras tabulares en marcadores y tablas (hoy
   solo dos lugares lo hacen). Respetar el tamaño de letra del sistema.
 
-## Paso 3 · Barra inferior y botones (por decidir)
+## Paso 3 · Barra inferior y botones (decidido, salvo el comportamiento al bajar)
+
+Decidido por el dueño (2-dic-2026): **iPhone con barra de vidrio y la búsqueda dentro de la barra; Android con
+Material 3 y la búsqueda arriba.** Queda por decidir qué hace la barra de iPhone al bajar; las tres opciones están en
+el prototipo:
+
+| Al bajar | Qué hace | Cómo se construye |
+| --- | --- | --- |
+| **Más pequeña** (lo que el dueño vio en Instagram) | La barra se achica un 16 % y sigue completa, con sus cuatro pestañas y la búsqueda; vuelve a su tamaño al subir. | **No existe en la barra del sistema.** Hay que dibujar una barra propia con el material de vidrio (`expo-glass-effect`) y animarla nosotros. |
+| **Solo la actual** | Se recoge hasta dejar la pestaña actual y la búsqueda; se abre al subir o al tocarla. | Es la barra del sistema de iOS 26 (`minimizeBehavior`). |
+| **Fija** | No cambia. | La barra del sistema. |
+
+El dueño pidió también «que se sienta muy nativo». Las dos cosas tiran en sentidos distintos: la barra del sistema es
+la más nativa (Apple la dibuja y la anima, y cambia sola cuando cambie iOS), pero no se achica como la de Instagram;
+la barra propia sí, a cambio de mantenerla nosotros (animación al cambiar de pestaña, accesibilidad, el botón de
+búsqueda aparte). Recomendación de Claude: barra del sistema con «Solo la actual», que es el gesto nativo equivalente;
+si el dueño prefiere el de Instagram, se hace con barra propia y se prueba en un iPhone antes de comprometerse.
+
+Lo que se comparó antes de decidir:
 
 En el prototipo, la barra «Rediseño v2» tiene ahora tres pestañas (Barra, Letra, Color). En «Barra» se elige el teléfono
 y se compara la barra nueva con la actual sobre las mismas pantallas.
@@ -184,13 +209,16 @@ y se compara la barra nueva con la actual sobre las mismas pantallas.
   mismo encogiéndose; Android; actual). La barra está en todas, el final del contenido siempre se puede ver por encima
   de ella, «↩ Hoy» y los avisos no la pisan y ninguna etiqueta se corta. Las reglas se comprobaron con las cinco:
   cambio de deporte, regreso al inicio, búsqueda de béisbol desde la barra, encogerse al bajar y abrirse al tocar o subir.
-- Recomendación de Claude:
+- Se había recomendado, y el dueño decidió distinto en la búsqueda (la quiere en la barra en iPhone; ver arriba):
   - **iPhone: Vidrio, con la búsqueda arriba y la barra fija.** La búsqueda en la barra obliga a una quinta pestaña
     que en iPhones con iOS anterior y en Android se vería como una pestaña más (o habría que tratar distinto cada
     sistema), y deja menos ancho a las cuatro pestañas. Que se encoja gana poco, porque el contenido ya se ve a través
     del vidrio, y le agrega un toque al cambio de deporte, que vive en la primera pestaña.
   - **Android: Material 3.** Es lo que un usuario de Android espera y sale de la misma librería. No Material 3
     Expressive por ahora: en esa librería depende de una versión preliminar de los componentes de Google.
+- **Consecuencia de la búsqueda en la barra:** en iPhone la búsqueda es una quinta pestaña con función de búsqueda (en iOS
+  26 se dibuja como botón redondo aparte); en iPhones con iOS anterior se vería como una pestaña más, así que ahí y en
+  Android la búsqueda se queda en el encabezado. Son dos acomodos según el sistema.
 - **Por confirmar en una compilación de prueba, en un iPhone real** (no se puede desde aquí): que la primera pestaña
   cambie de título e ícono en caliente; que su toque estando activa se pueda interceptar (la documentación pide
   marcarla con `preventsDefault` en iOS 26); que la barra nativa conviva con Firebase (`useFrameworks: static`); y la
@@ -275,8 +303,8 @@ En los tres casos la barra **sigue visible** al entrar a un partido o a un perfi
 
 ## Preguntas abiertas para el dueño
 
-- Paso 2: confirmar Geist con cifras normales (o elegir otra) después de compararla con «Sistema» en su iPhone.
-- Paso 3: ¿barra de vidrio en iPhone? ¿Búsqueda arriba o en la barra? ¿Fija o que se encoja al bajar? ¿Material 3 en Android?
+- Paso 3: al bajar por una lista, ¿la barra de iPhone se hace más pequeña (barra propia, como Instagram), se recoge a la
+  pestaña actual (barra del sistema) o se queda fija?
 - ¿El verde de marca y el azul de acento se quedan como están?
 - Dos o tres apps cuyo aspecto le guste, para afinar tipografía y barra.
 - ¿Qué pantallas de fútbol considera más flojas hoy?
