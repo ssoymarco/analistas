@@ -180,12 +180,18 @@ Aprobado por el dueño (2-dic-2026): el inicio de F1 completo. Por confirmar: lo
   (cancha), Básquetbol «Partidos» (balón), NFL «Partidos» (balón de americano), F1 «Carreras» (casco),
   Béisbol «Juegos» (pelota), Favoritos «Favoritos» (estrella). Para no repetir la estrella, la pestaña
   Siguiendo pasa a un corazón (aprobado). Resto de pestañas: Siguiendo, Wallpapers, Perfil.
-- **Pestaña Siguiendo, multideporte** (propuesta en prototipo, 2-dic-2026; por aprobar). Sustituye a la pantalla
+- **Pestaña Siguiendo, multideporte** (aprobada por el dueño, 2-dic-2026: por deporte primero y con campana por fila). Sustituye a la pantalla
   «Favoritos» actual (`FavoritosScreen.tsx`), pensada solo para fútbol:
   - Una sola lista de todo lo que sigues, agrupada por deporte. Chips de filtro: Todo, Fútbol, Básquetbol, F1,
     con su conteo. Al elegir un deporte, la lista se separa en Equipos, Jugadores o Pilotos, Ligas y torneos,
     y «Solo un evento» (un Gran Premio o un partido seguido con campana, que se quita solo al terminar).
-  - Seguir la temporada de F1 equivale a seguir una liga.
+  - **Qué significa seguir una liga** (regla del dueño, ya vigente en fútbol): solo la muestra primero en su
+    deporte; **no manda avisos**. Los avisos son por equipo, jugador o partido, para no saturar cuando hay
+    muchos partidos a la vez (sigues la MLS, pero solo te avisa de LAFC). Por eso las ligas no llevan campana.
+  - **La F1 es una liga y se puede seguir entera**, igual que la NBA (y después NFL, MLB y las demás ligas de
+    básquetbol y béisbol que entrega el proveedor). Es la excepción a la regla: como hay un Gran Premio por
+    semana como mucho, seguir «Fórmula 1» sí avisa de cada uno (clasificación, sprint y carrera) y lo muestra
+    en Favoritos. En pantalla se llama «Fórmula 1» dentro de «Ligas», no «temporada».
   - Un solo buscador para todos los deportes (lo que ya sigues sale primero), en lugar de uno por pestaña.
   - Cada fila: escudo o foto, nombre, y debajo su liga y **lo próximo** («hoy 12:00 vs Real Sociedad»,
     «Clasificación sáb 5 08:00»). A la derecha, campana (apagar avisos sin dejar de seguir) y palomita (dejar

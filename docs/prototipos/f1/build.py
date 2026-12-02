@@ -26,9 +26,10 @@ head = head[:i0] + '''<header class="intro">
     </div>
     <div class="seg-label" style="margin-top:14px">Qué sigo de F1 (para probar Favoritos)</div>
     <div class="seg" id="f1f" role="group" aria-label="Qué sigo de F1" style="flex-wrap:wrap">
-      <button data-f1f="drv" aria-pressed="true">Pérez, Colapinto y Ferrari</button>
+      <button data-f1f="drv" aria-pressed="true">La F1, Pérez, Colapinto y Ferrari</button>
+      <button data-f1f="all" aria-pressed="false">Solo la liga F1</button>
+      <button data-f1f="one" aria-pressed="false">Solo a Pérez</button>
       <button data-f1f="gp" aria-pressed="false">Solo el GP de la semana</button>
-      <button data-f1f="all" aria-pressed="false">Toda la temporada</button>
       <button data-f1f="none" aria-pressed="false">Nada</button>
     </div>
   </header>''' + head[i1:]
