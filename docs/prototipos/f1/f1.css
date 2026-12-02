@@ -490,3 +490,5 @@ button.tab{font-family:inherit}
 .sgc .add{font-size:11px;font-weight:800;color:var(--emerald);margin-top:4px}
 .pin{width:30px;height:30px;display:grid;place-items:center;font-size:13px;flex:none;opacity:.8}
 .cap.lgn{margin:-2px 18px 10px;line-height:1.45}
+.sgc.on{border-color:color-mix(in srgb,var(--emerald) 45%,transparent);background:var(--emerald-dim)}
+.sgc.on .add{color:var(--emerald)}

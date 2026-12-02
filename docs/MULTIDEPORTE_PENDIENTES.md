@@ -202,6 +202,13 @@ Aprobado por el dueño (2-dic-2026): el inicio de F1 completo. Por confirmar: lo
   - Es solo para seguir y dejar de seguir: **sin próximos partidos, noticias ni textos explicativos** (decisión
     del dueño, 2-dic-2026). Lo que pasa cada día vive en Favoritos.
   - Sugeridos en carruseles horizontales por tipo, en lugar de una lista larga «Sugeridos 99+».
+  - **Sin avisos emergentes al seguir o dejar de seguir**: el botón ya muestra el cambio.
+  - **La lista no se reacomoda mientras estás en ella**: lo que dejas de seguir se queda en su fila con «＋ Seguir»
+    y lo que sigues desde un carrusel se queda en su tarjeta con «✓ Siguiendo». Se reordena al volver a entrar o
+    cambiar de filtro. Así la pantalla no brinca.
+  - **En F1 no hay «sugeridos»** porque son pocos: se listan todos en «Liga», «Pilotos», «Escuderías» y
+    «Grandes Premios», con lo que ya sigues primero. En F1 se dice «escuderías», no «equipos».
+  - Básquetbol: NBA y LNBP (decisión vigente), aunque el proveedor trae 428 ligas de básquetbol y 77 de béisbol.
   - Filas agrupadas en una tarjeta por deporte (como las ligas en Partidos), sin borde por fila; chips que no
     se recortan («Equi…», «Juga…» en la versión actual).
   - Lo que se deja de seguir aquí desaparece de Favoritos al momento.
