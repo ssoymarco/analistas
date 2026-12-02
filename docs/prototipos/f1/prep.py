@@ -21,6 +21,9 @@ DRV = {4:('Fernando Alonso','Alonso','ALO','ES'),5:('Valtteri Bottas','Bottas','
  117:('Jak Crawford','Crawford','CRA','US'),119:('Leonardo Fornaroli','Fornaroli','FOR','IT'),120:('Colton Herta','Herta','HER','US'),
  123:('Jak Crawford','Crawford','CRA','US'),124:('Nikola Tsolov','Tsolov','TSO','BG'),125:('Gabriele Minì','Minì','MIN','IT'),
  126:('Freddie Slater','Slater','SLA','GB'),127:('Rafael Câmara','Câmara','CAM','BR')}
+# Números de auto de 2026 (tabla propia: el proveedor los trae del año anterior) y fechas de nacimiento que llegan mal.
+NUM = {49:1,25:3,106:12,51:63,20:44,34:16,97:81,100:6,89:30,114:41,36:10,105:43,101:87,28:31,110:5,6:27,24:55,50:23,4:14,31:18,10:11,5:77}
+BORN = {105:('2003-05-27','Pilar, Argentina'),110:('2004-10-14','São Paulo, Brasil'),114:('2007-08-08','Londres, Reino Unido')}
 TEAM = {5:('Mercedes','#27F4D2'),3:('Ferrari','#E8002D'),1:('Red Bull','#3671C6'),2:('McLaren','#FF8000'),7:('Racing Bulls','#6692FF'),
  13:('Alpine','#FF87BC'),14:('Haas','#B6BABD'),20:('Audi','#FF4A1C'),12:('Williams','#1868DB'),17:('Aston Martin','#229971'),19:('Cadillac','#C9A227')}
 GP = {1:('Australia','🇦🇺','Melbourne'),4:('China','🇨🇳','Shanghái'),19:('Japón','🇯🇵','Suzuka'),2:('Baréin','🇧🇭','Sakhir'),
@@ -113,9 +116,18 @@ for i in sorted(used):
     p = (get(f'drivers?id={i}') or [{}])[0]; pn = p.get('name') or NAMES.get(i, ('?', None))[0]
     n = DRV.get(i) or (pn, pn.replace(' Jr', '').split()[-1], p.get('abbr') or NAMES.get(i, (0, None))[1] or pn[:3].upper(), None)
     D[i] = {'n': n[0], 's': n[1], 'a': n[2], 'cc': n[3], 'img': webp(f'd{i}.png', f'd{i}.webp', 150)}
+    if i in NUM: D[i]['num'] = NUM[i]
+    if p.get('grands_prix_entered') is not None:                      # ficha de trayectoria (solo pilotos con datos)
+        bd, bp = BORN.get(i, (p.get('birthdate'), p.get('birthplace')))
+        hb = p.get('highest_race_finish') or {}
+        D[i]['pf'] = {'born': bd, 'place': bp, 'gp': p['grands_prix_entered'], 'wc': p['world_championships'], 'pod': p['podiums'], 'pts': p['career_points'],
+                      'best': [hb.get('position'), hb.get('number')], 'grid': p.get('highest_grid_position'),
+                      'teams': [[t['season'], (t['team'] or {}).get('id'), (t['team'] or {}).get('name')] for t in p.get('teams', []) if t['team'] and t['team'].get('id')]}
 T = {}
 for i, (n, c) in TEAM.items():
-    webp(f't{i}.png', f't{i}.webp', 120); T[i] = {'n': n, 'c': c}
+    webp(f't{i}.png', f't{i}.webp', 120); p = next(t for t in get('teams') if t['id'] == i); hb = p.get('highest_race_finish') or {}
+    T[i] = {'n': n, 'c': c, 'full': p['name'], 'base': p['base'], 'first': p['first_team_entry'], 'wc': p['world_championships'], 'best': [hb.get('position'), hb.get('number')],
+            'poles': p['pole_positions'], 'fl': p['fastest_laps'], 'pres': p['president'], 'dir': p['director'], 'tec': p['technical_manager'], 'chassis': p['chassis'], 'engine': p['engine']}
 for g in G: webp(f"c{g['cid']}.png", f"c{g['cid']}.webp", 532)
 ST = {'d': [[x['driver']['id'], (x['team'] or {}).get('id'), x['points'] or 0, x['wins'] or 0] for x in get('rankings/drivers?season=2026')],
       't': [[x['team']['id'], x['points'] or 0] for x in get('rankings/teams?season=2026')]}

@@ -11,7 +11,7 @@ head = head.replace('<title>Analistas multideporte</title>', '<title>Analistas �
 i0 = head.index('<header class="intro">'); i1 = head.index('</header>') + len('</header>')
 head = head[:i0] + '''<header class="intro">
     <h1>Analistas · Fórmula 1</h1>
-    <p class="lede">Pasos 1 y 2: el inicio de F1 y el detalle del Gran Premio. La unidad es el fin de semana; la tira de arriba cambia de carrera en lugar de cambiar de día. Mismo diseño que fútbol y NBA.</p>
+    <p class="lede">Inicio de F1, detalle del Gran Premio, campeonato y perfiles de piloto y equipo. La unidad es el fin de semana; la tira de arriba cambia de carrera en lugar de cambiar de día. Mismo diseño que fútbol y NBA.</p>
     <div class="seg-label">Momento</div>
     <div class="seg" id="moment" role="group" aria-label="Momento" style="flex-wrap:wrap">
       <button data-moment="hoy" aria-pressed="true">Hoy · mié 2 dic</button>
@@ -29,27 +29,28 @@ n0 = head.index('<section class="notes">'); n1 = head.index('</section>') + len(
 notes = '''<section class="notes">
     <h2>Por dónde empezar</h2>
     <ul>
-      <li>La <b>tira de banderas</b> recorre las 23 carreras. Toca <b>Qatar</b> y luego «Ver Gran Premio» para abrir un fin de semana terminado: resumen, cada sesión, circuito y campeonato.</li>
-      <li>En <b>Sesiones › Carrera</b> prueba Resultado, Parrilla, Vueltas rápidas y Pits.</li>
-      <li>La <b>campana</b> de la tarjeta sigue solo ese Gran Premio y deja elegir sesión por sesión. Cada sesión por correr tiene además su propia campana.</li>
-      <li>Toca el <b>trazado</b> para ampliarlo. En «Tus pilotos y equipos», <b>＋ Seguir</b> abre la lista completa.</li>
-      <li>Cambia el <b>momento</b> y la <b>zona horaria</b> (arriba) para ver la misma pantalla en otro punto del fin de semana o desde Tijuana o São Paulo.</li>
-      <li>Los perfiles de piloto y equipo, el campeonato completo, el vivo y Favoritos son los siguientes pasos.</li>
+      <li>Toca el <b>trazado</b> de la tarjeta: es un dibujo propio con sectores, meta y curvas numeradas. Pellizca o usa ＋ para acercarte.</li>
+      <li><b>Predicciones</b>: tres preguntas por Gran Premio, deslizables. Cambia al momento «Dom 29 nov» para ver cómo quedan resueltas.</li>
+      <li><b>Ver campeonato completo</b>: Tabla, Por carrera (puntos de cada fecha) y Evolución (gráfica), para pilotos y constructores.</li>
+      <li>Toca cualquier <b>piloto</b> o <b>equipo</b> para abrir su perfil. Desde ahí se sigue o se deja de seguir.</li>
+      <li>Toca <b>Qatar</b> y «Ver Gran Premio» para un fin de semana terminado. En <b>Sesiones › Carrera</b> prueba Resultado, Parrilla, Vueltas rápidas y Pits.</li>
+      <li>La <b>campana</b> de la tarjeta sigue solo ese Gran Premio y deja elegir sesión por sesión.</li>
+      <li>Cambia el <b>momento</b> y la <b>zona horaria</b> (arriba). El vivo y Favoritos son los siguientes pasos.</li>
     </ul>
     <h2>De dónde salen los datos</h2>
     <ul>
-      <li>Todo es de API-Sports: calendario, resultados de cada sesión, parrilla, vueltas rápidas, paradas, circuito, fotos y logos. Temporada 2026 completa hasta Qatar e historial de ganadores desde 2012.</li>
-      <li><b>El campeonato se calcula</b> sumando los resultados; coincide punto por punto con el del proveedor. Por eso se puede mostrar antes y después de cada carrera.</li>
-      <li><b>Lo deducimos nosotros:</b> «Lo que está en juego», el texto de la carrera, la remontada, los lugares ganados y la estrategia (tandas entre paradas).</li>
-      <li>Abreviaturas, banderas de pilotos y colores de equipo son tablas propias: el proveedor las trae mal o no las trae.</li>
-      <li>Tus pilotos, el Gran Premio seguido (México) y los porcentajes de la encuesta son de ejemplo.</li>
+      <li>API-Sports: calendario, resultados de cada sesión, parrilla, vueltas rápidas, paradas, fichas, fotos y logos. Temporada 2026 hasta Qatar e historial desde 2012.</li>
+      <li><b>Trazados:</b> la forma viene de un catálogo abierto de circuitos; sectores, meta y sentido, de la telemetría abierta de cada carrera; los números de curva, de datos de la comunidad (faltan Madrid y Sepang).</li>
+      <li><b>Lo calculamos nosotros:</b> el campeonato a cualquier fecha (coincide con el del proveedor), «Lo que está en juego», el texto de la carrera, victorias, podios, poles, comparación entre compañeros y la estrategia de pits.</li>
+      <li><b>Tablas propias:</b> número de auto, abreviaturas, banderas y colores de equipo. El proveedor los trae mal o no los trae.</li>
+      <li>Tus pilotos, el Gran Premio seguido (México) y los porcentajes de las encuestas son de ejemplo.</li>
     </ul>
     <h2>Lo que el proveedor no da</h2>
     <ul class="miss">
-      <li>Neumáticos, posiciones vuelta a vuelta, sectores, banderas, auto de seguridad y motivo de abandono.</li>
+      <li>Neumáticos, posiciones vuelta a vuelta, banderas, auto de seguridad y motivo de abandono.</li>
       <li>Clima (el campo llega vacío), canal de TV, hora de fin de cada sesión y momios.</li>
-      <li>Un trazado nítido: la imagen mide 266×150 y trae etiquetas en inglés.</li>
       <li>Vueltas rápidas en prácticas y paradas en el sprint.</li>
+      <li>Totales de carrera al día: pueden ir una o dos carreras atrasados.</li>
     </ul>
   </section>'''
 head = head[:n0] + notes + head[n1:]

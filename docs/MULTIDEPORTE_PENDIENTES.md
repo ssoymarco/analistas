@@ -124,9 +124,26 @@ Aprobado por el dueño (2-dic-2026): el inicio de F1 completo. Por confirmar: lo
   Aparte, seguir **pilotos y equipos** avisa de su resultado en todos los Grandes Premios; se sigue desde
   «＋ Seguir pilotos o equipos» en el inicio, desde el perfil y desde el campeonato.
 - Las horas se muestran en la **zona horaria del teléfono**, con el nombre de la ciudad a la vista.
-- El trazado se amplía al tocarlo, pero la imagen del proveedor es de 266×150 con etiquetas en inglés (?):
-  para verlo nítido habría que dibujar los 24 trazados.
-- Número de auto: no se muestra (el proveedor lo trae desactualizado) (?).
+- **Trazados propios** (decisión del dueño, 2-dic-2026): dibujo vectorial con sectores en color, meta, sentido y
+  curvas numeradas, con zoom y adaptado a tema claro y oscuro. Fuentes (`docs/prototipos/f1/tracks.py`):
+  forma, catálogo abierto `bacinger/f1-circuits`; sectores, meta y sentido, telemetría abierta de OpenF1
+  (una vuelta de carrera por circuito); números de curva, datos de la comunidad (los que usa FastF1).
+  Las imágenes del proveedor ya no se usan: además de pequeñas, marcan zonas de DRS, que no existe desde 2026.
+- **Número de auto**: tabla propia de 22 números (`NUM` en `prep.py`), se revisa una vez al año. Se muestra en
+  el perfil, la parrilla y la ficha.
+- **Encuestas (Predicciones)**: tres preguntas por Gran Premio, deslizables, solo porcentajes: «¿Quién gana la
+  carrera?», «¿Quién se lleva la pole?» y, si sigues a un piloto, «¿[tu piloto] termina en los puntos?» (si
+  no, «¿Quién marca la vuelta rápida?»). Cada una cierra al empezar su sesión y se resuelve sola con el
+  resultado. Aparecen en el inicio de F1 la semana de carrera, en la Previa y, ya resueltas, en el Resumen.
+- **Qué aparece en Favoritos** (confirmado por el dueño): el fin de semana de Gran Premio aparece solo si
+  la persona dijo que le interesa de alguna de tres formas: sigue la temporada, sigue a un piloto o equipo
+  (la tarjeta se centra en él), o siguió ese Gran Premio con su campana (desaparece al terminar).
+  Quien no sigue nada de F1 no ve F1 en Favoritos.
+- **Campeonato completo**: Tabla (con victorias, podios y cambio de lugar), Por carrera (puntos de cada
+  fecha) y Evolución (gráfica de puntos acumulados de los cinco primeros), para pilotos y constructores.
+- **Perfil de piloto**: Resumen (temporada, carrera por carrera, contra su compañero, siguiente GP),
+  Resultados y Trayectoria. **Perfil de equipo**: Resumen (pilotos, reparto de puntos, comparación entre
+  ellos), Resultados y Datos.
 - **Detalle del Gran Premio**: pestañas Previa/Resumen · Sesiones · Circuito · Campeonato.
   - Previa: sesiones, lo que está en juego, encuesta «¿Quién gana?», cómo llegan (últimas 5 carreras), tus
     pilotos, el año pasado aquí.
@@ -138,7 +155,9 @@ Aprobado por el dueño (2-dic-2026): el inicio de F1 completo. Por confirmar: lo
 
 ### F1: pendientes
 - [ ] Medir el vivo en Abu Dabi y diseñar la vista en vivo (y los avisos durante la carrera).
-- [ ] Campeonatos completos, perfiles de piloto y de equipo, F1 dentro de Favoritos.
+- [ ] F1 dentro de Favoritos (pantalla) y estado de «temporada terminada».
+- [ ] Trazados: confirmar que los datos de curvas de la comunidad se pueden usar en la app (o colocarlos a
+      mano, ~400 números); faltan las curvas de Madrid y Sepang.
 - [ ] Backend `f1_*`: calendario, resultados por sesión, tabla calculada, topics por Gran Premio
       (`f1_gp_{id}_{sesión}`), por temporada y por piloto/equipo.
 

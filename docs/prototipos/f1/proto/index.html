@@ -830,12 +830,122 @@ div.cr{padding:0;gap:0}
 .hh span:last-child,.hr span:last-child{text-align:right}
 .rr .tx small{flex-wrap:nowrap;white-space:nowrap;overflow:hidden}
 .rr .tx{overflow:hidden}
+
+/* ── v3: trazados propios, encuestas, campeonato y perfiles ── */
+.phone{--s1:#dc2626;--s2:#0284c7;--s3:#ca8a04;--series-1:#257de0;--series-2:#f47230;--series-3:#00b894;--series-4:#f2a600;--series-5:#ee7fac}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .phone{--s1:#f87171;--s2:#38bdf8;--s3:#facc15;--series-1:#338ced;--series-2:#e76624;--series-3:#00a888;--series-4:#d28e05;--series-5:#e24d8b} }
+:root[data-theme="dark"] .phone{--s1:#f87171;--s2:#38bdf8;--s3:#facc15;--series-1:#338ced;--series-2:#e76624;--series-3:#00a888;--series-4:#d28e05;--series-5:#e24d8b}
+.tsvg{display:block;width:100%;height:auto}
+.tsvg path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.tsvg .mono{stroke:var(--t2);stroke-width:26}
+.tsvg .cas{stroke:var(--card);stroke-width:30}
+.tsvg .sc1{stroke:var(--s1);stroke-width:15}.tsvg .sc2{stroke:var(--s2);stroke-width:15}.tsvg .sc3{stroke:var(--s3);stroke-width:15}
+.tsvg .fin{fill:var(--t1);stroke:var(--card);stroke-width:4}
+.tsvg.mini .fin{fill:var(--brand);stroke:none}
+.tsvg .arr{stroke:var(--emerald);stroke-width:7}
+.tsvg .ld{stroke:var(--t3);stroke-width:2.5;opacity:.7}
+.tsvg .cn{fill:var(--surface);stroke:var(--t3);stroke-width:2}
+.tsvg .ct{font-family:var(--font);font-size:26px;font-weight:800;fill:var(--t1);text-anchor:middle}
+.trkb{width:132px;display:block}
+.trkw{background:var(--surface);padding:6px}
+.trkw .tsvg{max-height:300px}
+.tzw{position:relative;margin-top:4px}
+.tz{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;touch-action:none;cursor:grab;height:300px;display:grid}
+.tz .tsvg{width:100%;height:100%}
+.tzb{position:absolute;right:8px;bottom:8px;display:flex;gap:6px}
+.tzb button{width:36px;height:36px;border-radius:10px;background:var(--elev);border:1px solid var(--border);font-size:18px;font-weight:700;display:grid;place-items:center;font-family:inherit;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.leg{grid-template-columns:1fr 1fr 1fr;column-gap:8px}
+.leg span:nth-child(n+4){grid-column:1/-1}
+.leg i.fn{background:var(--t1);width:5px;height:14px;border-radius:2px;margin-left:2px;margin-right:11px;vertical-align:-3px}
+.leg i.nb{width:18px;height:18px;border-radius:50%;background:var(--surface);border:1px solid var(--t3);font-style:normal;font-size:10px;font-weight:800;display:inline-grid;place-items:center;margin-right:6px;margin-left:-4px;color:var(--t1)}
+.blk .leg{margin:10px 2px 0}
+
+.pq{align-items:stretch}
+.list .pq{margin:0;padding:0 16px}
+.pqc{flex:none;width:86%;scroll-snap-align:center;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px;display:grid;gap:6px;align-content:start}
+.pqh{display:flex;flex-direction:column;gap:2px;margin-bottom:4px}
+.pqh b{font-size:15px;font-weight:800;letter-spacing:-.01em}
+.pqh span{font-size:11px;font-weight:600;color:var(--t3)}
+.pqh .ok{color:var(--emerald)}.pqh .ko{color:var(--live)}
+.pqo{position:relative;display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface);font-family:inherit;font-size:13px;font-weight:700;text-align:left;overflow:hidden;min-height:42px}
+.pqo span,.pqo em,.pqo .dv{position:relative}
+.pqo span:not(.dv){flex:1;min-width:0}
+.pqo em{font-style:normal;font-variant-numeric:tabular-nums;font-weight:800;color:var(--t2)}
+.pqo>i{position:absolute;left:0;top:0;bottom:0;background:var(--border);border-radius:0}
+.pqo.sel{border-color:var(--accent)}.pqo.sel>i{background:var(--accent-dim)}
+.pqo.win{border-color:var(--emerald)}.pqo.win>i{background:var(--emerald-dim)}
+.pqo[disabled]{cursor:default}
+.pqn{padding:0 18px;margin:6px 0 10px}
+.pane .pq{margin:0 -16px}.pane .pqn{padding:0 2px;margin:-4px 0 0}
+
+.cnm{font-size:11px;font-weight:800;color:var(--t3);margin-left:6px;font-variant-numeric:tabular-nums}
+.cnm.lg3{font-size:14px;margin:0;color:color-mix(in srgb,var(--c) 70%,var(--t1))}
+.gs .b b i{font-style:normal;font-size:10px;font-weight:700;color:var(--t3);margin-left:5px}
+.follow{font-family:inherit}
+.follow.on{background:var(--emerald-dim);border-color:transparent;color:var(--emerald)}
+.phero .dv{--s:88px;border-width:2.5px}
+.phero .aff{font-size:13px;gap:10px}
+.spl{display:flex;gap:2px;height:6px;border-radius:3px;overflow:hidden;margin-top:5px;width:100%}
+.spl i{display:block;background:var(--c);min-width:3px}.spl .k1{opacity:.55}.spl .k2{opacity:.3}
+.spt2{display:block!important;font-size:10.5px!important;color:var(--t3);margin-top:3px;white-space:normal!important}
+.chr .tx .spl + .spt2{display:none!important}
+.splw .spl{height:12px;border-radius:6px}.splw .spt2{font-size:12px!important;margin-top:8px;color:var(--t2)}
+.ldt{display:grid;gap:4px;align-content:start}
+.ldr2{display:flex;align-items:baseline;gap:8px;font-family:inherit;font-size:13px;font-weight:600;color:var(--t2);text-align:left}
+.ldr2 em{font-style:normal;font-weight:900;font-size:15px;color:var(--t1);min-width:22px;font-variant-numeric:tabular-nums}
+.ldr2:first-of-type{color:var(--t1);font-weight:800}
+.st-t.mx table{min-width:0;width:max-content}
+.st-t.mx th{font-size:13px;padding:8px 5px}
+.st-t.mx th:nth-child(-n+2),.st-t.mx th:last-child{font-size:10px}
+.st-t.mx td{padding:8px 5px;min-width:26px;text-align:center}
+.st-t.mx td.hi{color:var(--emerald);font-weight:800}
+.st-t.mx td.tot{font-weight:900;color:var(--t1);position:sticky;right:0;background:var(--card);box-shadow:-6px 0 6px -6px rgba(0,0,0,.35)}
+.st-t.mx th:last-child{position:sticky;right:0;background:var(--card)}
+.st-t.wd.mx td:nth-child(2),.st-t.wd.mx th:nth-child(2){min-width:70px}
+.st-t.mx td.tn span{gap:6px}
+.viz .evw{position:relative;touch-action:pan-y}
+.viz svg{display:block;width:100%;height:auto;overflow:visible}
+.viz .gl{stroke:var(--border);stroke-width:1}
+.viz .ax{font-family:var(--font);font-size:9.5px;fill:var(--t3);font-variant-numeric:tabular-nums}
+.viz .ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.viz .en{stroke:var(--card);stroke-width:2}
+.viz .ch{stroke:var(--t3);stroke-width:1}
+.ln.sr1{stroke:var(--series-1)}.ln.sr2{stroke:var(--series-2)}.ln.sr3{stroke:var(--series-3)}.ln.sr4{stroke:var(--series-4)}.ln.sr5{stroke:var(--series-5)}
+.en.sr1{fill:var(--series-1)}.en.sr2{fill:var(--series-2)}.en.sr3{fill:var(--series-3)}.en.sr4{fill:var(--series-4)}.en.sr5{fill:var(--series-5)}
+i.sr1{background:var(--series-1)}i.sr2{background:var(--series-2)}i.sr3{background:var(--series-3)}i.sr4{background:var(--series-4)}i.sr5{background:var(--series-5)}
+.tip{position:absolute;top:4px;width:150px;background:var(--elev);border:1px solid var(--border);border-radius:10px;padding:8px 10px;box-shadow:0 8px 24px rgba(0,0,0,.3);pointer-events:none;font-size:11.5px;display:grid;gap:3px;z-index:2}
+.tip[hidden]{display:none}
+.tip b{font-size:11px;font-weight:800;margin-bottom:2px}
+.tip span{display:flex;align-items:center;gap:6px;color:var(--t2);font-weight:600}
+.tip i,.evl i{width:10px;height:3px;border-radius:2px;flex:none}
+.tip em{margin-left:auto;font-style:normal;font-weight:800;color:var(--t1);font-variant-numeric:tabular-nums}
+.evl{display:grid;gap:2px;margin-top:10px}
+.evl button{display:flex;align-items:center;gap:8px;font-family:inherit;font-size:12.5px;font-weight:600;color:var(--t2);padding:4px 0;text-align:left}
+.evl i{width:14px}
+.evl span{flex:1}.evl b{font-weight:800;color:var(--t1);font-variant-numeric:tabular-nums}
+.tiles.c4 .tile{padding:10px 2px}.tiles.c4 .tile b{font-size:17px}.tiles.c4 .tile span{font-size:9.5px}
+button.tile{font-family:inherit}
+.tile.tm3 .dv{--s:52px}
+.rbr{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -4px;padding:0 4px}
+.rbr::-webkit-scrollbar{display:none}
+.rbr button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px;flex:none;font-family:inherit}
+.sides .dv{--s:24px}
+.vs b.dim{color:var(--t3);font-weight:600}
+.f2{font-size:20px;line-height:1;flex:none;width:24px;text-align:center}
+.rr .pp.w{color:var(--t1);width:34px}
+.lk2{color:var(--accent);font-family:inherit;font-weight:600;text-align:right}
+.pane.p2 .tseg{margin-bottom:0}
+.calh + .ptabs{margin-top:0}
+.pane{grid-template-columns:minmax(0,1fr)}
+.pane>*{min-width:0}
+.tile.tm3 .dv img{width:144%;height:144%;object-fit:cover}
+.chr .tx small{white-space:nowrap;overflow:hidden;flex-wrap:nowrap}
 </style>
 
 <div class="page">
   <header class="intro">
     <h1>Analistas · Fórmula 1</h1>
-    <p class="lede">Pasos 1 y 2: el inicio de F1 y el detalle del Gran Premio. La unidad es el fin de semana; la tira de arriba cambia de carrera en lugar de cambiar de día. Mismo diseño que fútbol y NBA.</p>
+    <p class="lede">Inicio de F1, detalle del Gran Premio, campeonato y perfiles de piloto y equipo. La unidad es el fin de semana; la tira de arriba cambia de carrera en lugar de cambiar de día. Mismo diseño que fútbol y NBA.</p>
     <div class="seg-label">Momento</div>
     <div class="seg" id="moment" role="group" aria-label="Momento" style="flex-wrap:wrap">
       <button data-moment="hoy" aria-pressed="true">Hoy · mié 2 dic</button>
@@ -855,33 +965,34 @@ div.cr{padding:0;gap:0}
   <section class="notes">
     <h2>Por dónde empezar</h2>
     <ul>
-      <li>La <b>tira de banderas</b> recorre las 23 carreras. Toca <b>Qatar</b> y luego «Ver Gran Premio» para abrir un fin de semana terminado: resumen, cada sesión, circuito y campeonato.</li>
-      <li>En <b>Sesiones › Carrera</b> prueba Resultado, Parrilla, Vueltas rápidas y Pits.</li>
-      <li>La <b>campana</b> de la tarjeta sigue solo ese Gran Premio y deja elegir sesión por sesión. Cada sesión por correr tiene además su propia campana.</li>
-      <li>Toca el <b>trazado</b> para ampliarlo. En «Tus pilotos y equipos», <b>＋ Seguir</b> abre la lista completa.</li>
-      <li>Cambia el <b>momento</b> y la <b>zona horaria</b> (arriba) para ver la misma pantalla en otro punto del fin de semana o desde Tijuana o São Paulo.</li>
-      <li>Los perfiles de piloto y equipo, el campeonato completo, el vivo y Favoritos son los siguientes pasos.</li>
+      <li>Toca el <b>trazado</b> de la tarjeta: es un dibujo propio con sectores, meta y curvas numeradas. Pellizca o usa ＋ para acercarte.</li>
+      <li><b>Predicciones</b>: tres preguntas por Gran Premio, deslizables. Cambia al momento «Dom 29 nov» para ver cómo quedan resueltas.</li>
+      <li><b>Ver campeonato completo</b>: Tabla, Por carrera (puntos de cada fecha) y Evolución (gráfica), para pilotos y constructores.</li>
+      <li>Toca cualquier <b>piloto</b> o <b>equipo</b> para abrir su perfil. Desde ahí se sigue o se deja de seguir.</li>
+      <li>Toca <b>Qatar</b> y «Ver Gran Premio» para un fin de semana terminado. En <b>Sesiones › Carrera</b> prueba Resultado, Parrilla, Vueltas rápidas y Pits.</li>
+      <li>La <b>campana</b> de la tarjeta sigue solo ese Gran Premio y deja elegir sesión por sesión.</li>
+      <li>Cambia el <b>momento</b> y la <b>zona horaria</b> (arriba). El vivo y Favoritos son los siguientes pasos.</li>
     </ul>
     <h2>De dónde salen los datos</h2>
     <ul>
-      <li>Todo es de API-Sports: calendario, resultados de cada sesión, parrilla, vueltas rápidas, paradas, circuito, fotos y logos. Temporada 2026 completa hasta Qatar e historial de ganadores desde 2012.</li>
-      <li><b>El campeonato se calcula</b> sumando los resultados; coincide punto por punto con el del proveedor. Por eso se puede mostrar antes y después de cada carrera.</li>
-      <li><b>Lo deducimos nosotros:</b> «Lo que está en juego», el texto de la carrera, la remontada, los lugares ganados y la estrategia (tandas entre paradas).</li>
-      <li>Abreviaturas, banderas de pilotos y colores de equipo son tablas propias: el proveedor las trae mal o no las trae.</li>
-      <li>Tus pilotos, el Gran Premio seguido (México) y los porcentajes de la encuesta son de ejemplo.</li>
+      <li>API-Sports: calendario, resultados de cada sesión, parrilla, vueltas rápidas, paradas, fichas, fotos y logos. Temporada 2026 hasta Qatar e historial desde 2012.</li>
+      <li><b>Trazados:</b> la forma viene de un catálogo abierto de circuitos; sectores, meta y sentido, de la telemetría abierta de cada carrera; los números de curva, de datos de la comunidad (faltan Madrid y Sepang).</li>
+      <li><b>Lo calculamos nosotros:</b> el campeonato a cualquier fecha (coincide con el del proveedor), «Lo que está en juego», el texto de la carrera, victorias, podios, poles, comparación entre compañeros y la estrategia de pits.</li>
+      <li><b>Tablas propias:</b> número de auto, abreviaturas, banderas y colores de equipo. El proveedor los trae mal o no los trae.</li>
+      <li>Tus pilotos, el Gran Premio seguido (México) y los porcentajes de las encuestas son de ejemplo.</li>
     </ul>
     <h2>Lo que el proveedor no da</h2>
     <ul class="miss">
-      <li>Neumáticos, posiciones vuelta a vuelta, sectores, banderas, auto de seguridad y motivo de abandono.</li>
+      <li>Neumáticos, posiciones vuelta a vuelta, banderas, auto de seguridad y motivo de abandono.</li>
       <li>Clima (el campo llega vacío), canal de TV, hora de fin de cada sesión y momios.</li>
-      <li>Un trazado nítido: la imagen mide 266×150 y trae etiquetas en inglés.</li>
       <li>Vueltas rápidas en prácticas y paradas en el sprint.</li>
+      <li>Totales de carrera al día: pueden ir una o dos carreras atrasados.</li>
     </ul>
   </section>
 </div>
 
 <script>
-let D, G, DR, TM, M = {};
+let D, G, DR, TM, TR = {}, M = {};
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const MES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
@@ -893,7 +1004,7 @@ const km = x => x == null ? '—' : String(Math.round(x * 10) / 10);
 const BASE = {hoy:'2026-12-02T10:00:00-06:00', sab:'2026-11-28T10:30:00-06:00', dom:'2026-11-29T12:30:00-06:00'};
 const TZN = {'America/Mexico_City':'Ciudad de México', 'America/Tijuana':'Tijuana', 'America/Sao_Paulo':'São Paulo'};
 const S = {moment:'hoy', tz:'America/Mexico_City', gp:null, menu:false, sheet:null, toast:'', nav:[], champ:'d', pick:'d',
-  fd:new Set([10, 105]), ft:new Set([3]), gf:{}, all:false, votes:{}, t0:Date.now()};
+  fd:new Set([10, 105]), ft:new Set([3]), gf:{}, all:false, votes:{}, zv:{k:1, x:0, y:0}, t0:Date.now()};
 const nowMs = () => Date.parse(BASE[S.moment]) + (Date.now() - S.t0);
 const SPORTS = [['mio','⭐','Favoritos','Tus equipos de todos los deportes'],['fb','⚽','Fútbol',''],['bk','🏀','Básquetbol','NBA y LNBP'],['nfl','🏈','NFL',''],['f1','🏎️','F1','Fórmula 1'],['bb','⚾','Béisbol','']];
 
@@ -1019,7 +1130,7 @@ function hero(g) {
   return `<div class="gpc">
     <div class="gpc-top"><span>RONDA ${g.r} DE ${n}${g.r === n ? ' · CIERRE DE TEMPORADA' : ''}</span><span class="gr">${badge(g)}${gpBell(g)}</span></div>
     <div class="gpc-main"><button class="gpc-tx" data-go="gp:${i}"><div class="fl">${g.fl}</div><h2>${esc(g.full)}</h2><p>${esc(g.circ)} · ${range(g)}</p></button>
-      <button class="trkb" data-sheet="trk:${i}" aria-label="Ampliar el trazado"><img class="trk" src="img/c${g.cid}.webp" alt="Trazado de ${esc(g.circ)}"><span class="zm">⤢</span></button></div>
+      <button class="trkb" data-sheet="trk:${i}" aria-label="Ampliar el trazado">${trackSvg(g, 'mini')}<span class="zm">⤢</span></button></div>
     <button class="gpm" data-go="gp:${i}">${gpMid(g)}</button>
     <div class="facts"><div><b>${g.C.laps || race.laps || '—'}</b><span>vueltas</span></div><div><b>${g.C.len ? g.C.len.toFixed(3) : '—'} km</b><span>por vuelta</span></div><div><b>${km(g.C.dist)} km</b><span>carrera</span></div></div>
     <button class="go" data-go="gp:${i}">Ver Gran Premio ›</button></div>`;
@@ -1068,10 +1179,10 @@ function champRows(tb, isD, rows, gain) {
   return rows.map(e => { const g = gain && gain(e), mv = g && g.mv ? `<i class="${g.mv > 0 ? 'up' : 'dn'}">${g.mv > 0 ? '▲' : '▼'}${Math.abs(g.mv)}</i>` : '';
     const who = isD ? `${dv(e.id, e.t)}<span class="tx"><b>${esc(DR[e.id].n)}${e.pos === 1 && done ? ' 🏆' : ''}</b><small>${tk(e.t)} ${esc(tname(e.t))}${!gain && e.wins ? ` · ${e.wins} ${e.wins === 1 ? 'victoria' : 'victorias'}` : ''}</small></span>`
       : `<span class="lg">${tlogo(e.id)}</span><span class="tx"><b>${esc(TM[e.id].n)}${e.pos === 1 && done ? ' 🏆' : ''}</b><small>${tb.d.filter(x => x.t === e.id).slice(0, 2).map(x => esc(DR[x.id].s)).join(' · ')}</small></span>`;
-    return `<button class="chr ${e.pos === 1 ? 'l1' : ''} ${isD && S.fd.has(e.id) || !isD && S.ft.has(e.id) ? 'me' : ''}" data-toast="${PROFILE}"><span class="ps">${e.pos}${mv}</span>${who}<span class="pts">${e.pts}</span><span class="df">${gain ? (g.p ? '+' + g.p : '—') : e.pos === 1 ? '' : '−' + (top.pts - e.pts)}</span></button>`; }).join('');
+    return `<button class="chr ${e.pos === 1 ? 'l1' : ''} ${isD && S.fd.has(e.id) || !isD && S.ft.has(e.id) ? 'me' : ''}" data-go="${isD ? 'drv' : 'team'}:${e.id}"><span class="ps">${e.pos}${mv}</span>${who}<span class="pts">${e.pts}</span><span class="df">${gain ? (g.p ? '+' + g.p : '—') : e.pos === 1 ? '' : '−' + (top.pts - e.pts)}</span></button>`; }).join('');
 }
 const champSeg = () => `<div class="pcp"><div class="tseg"><button data-champ="d" aria-pressed="${S.champ === 'd'}">Pilotos</button><button data-champ="t" aria-pressed="${S.champ !== 'd'}">Constructores</button></div></div>`;
-const champMore = `<button class="more" data-toast="El campeonato completo (pilotos y constructores) es un paso posterior." style="display:block;width:100%;text-align:center">Ver campeonato completo ›</button>`;
+const champMore = `<button class="more" data-go="champ" style="display:block;width:100%;text-align:center">Ver campeonato completo ›</button>`;
 function champBlock() {
   const tb = table(), isD = S.champ === 'd';
   return `<div class="pc">${champSeg()}<div class="chh"><span></span><span>PTS</span><span>DIF</span></div>${champRows(tb, isD, (isD ? tb.d : tb.t).slice(0, 5))}${champMore}</div>`;
@@ -1082,10 +1193,10 @@ function mine(g, full) {
     return full && rr ? `Salió ${rr[6] ? ord(rr[6]) : '—'} · ${out(rr) ? 'no terminó (vuelta ' + rr[5] + ')' : 'terminó ' + ord(rr[2])}${ptsOf(race, rr) ? ' · +' + ptsOf(race, rr) + ' pts' : ''}`
       : full && qr ? `Clasificó ${ord(qr[2])}` : `${tk(e.t)} ${esc(tname(e.t))} · ${ord(e.pos)} del campeonato, ${e.pts} pts`; };
   const drv = [...S.fd].map(id => { const e = tb.d.find(x => x.id === id) || {pts:0, pos:'—', t:null}, r = ld && ld.R.find(x => x[0] === id);
-    return `<button class="my" data-toast="${PROFILE}">${dv(id, e.t, 38)}<span class="tx"><b>${esc(DR[id].n)}</b><small>${line(id, e)}</small></span>
+    return `<button class="my" data-go="drv:${id}">${dv(id, e.t, 38)}<span class="tx"><b>${esc(DR[id].n)}</b><small>${line(id, e)}</small></span>
       <span class="rs">${r ? `<b>${out(r) ? esc(r[3]) : ord(r[2])}</b><small>${lab}</small>` : ld ? `<b>—</b><small>${lab}</small>` : ''}</span></button>`; }).join('');
   const tms = [...S.ft].map(id => { const e = tb.t.find(x => x.id === id), rs = ld ? ld.R.filter(x => x[1] === id).map(x => out(x) ? x[3] : ord(x[2])) : [];
-    return `<button class="my" data-toast="${PROFILE}"><span class="lg">${tlogo(id)}</span><span class="tx"><b>${esc(TM[id].n)}</b><small>${ord(e.pos)} de constructores, ${e.pts} pts</small></span>
+    return `<button class="my" data-go="team:${id}"><span class="lg">${tlogo(id)}</span><span class="tx"><b>${esc(TM[id].n)}</b><small>${ord(e.pos)} de constructores, ${e.pts} pts</small></span>
       <span class="rs">${rs.length ? `<b>${rs.join(' y ')}</b><small>${lab}</small>` : ''}</span></button>`; }).join('');
   const none = !S.fd.size && !S.ft.size ? `<div class="idle2"><b>Aún no sigues a nadie en F1</b>Sigue a tus pilotos y equipos para ver aquí cómo les fue en cada sesión.</div>` : '';
   return `<div class="slabel">Tus pilotos y equipos<span class="eg">ejemplo</span></div><div class="pc">${none}${drv}${tms}<button class="more addf" data-sheet="pick">＋ Seguir pilotos o equipos</button></div>`;
@@ -1116,7 +1227,7 @@ function home() {
   const strip = rounds().map(o => { const i = G.indexOf(o), s = gpState(o);
     return `<button class="gpt ${o === cur ? 'cur' : ''} ${s === 'done' ? 'past' : ''}" data-gp="${i}" aria-pressed="${S.gp === i}"><span class="w">${o === cur ? (s === 'done' ? 'ÚLTIMO' : 'ESTA SEMANA') : range(o)}</span><span class="f">${o.fl}</span><span class="c">${esc(o.n)}</span></button>`; }).join('');
   let body = hero(g) + sessions(g);
-  if (g === cur) body += stakes();
+  if (g === cur) body += polls(g) + stakes();
   body += mine(g);
   body += `<div class="slabel">Campeonato${g !== cur && st === 'done' ? ' · hoy' : ''}</div>` + champBlock();
   if (st !== 'done') body += lastYear(g);
@@ -1159,9 +1270,8 @@ function calendar() {
 function sheet() {
   const [k, a] = S.sheet.split(':'); let title = '', body = '';
   if (k === 'trk') { const g = G[+a]; title = g.circ;
-    body = `<div class="trkbig"><img class="trk" src="img/c${g.cid}.webp" alt="Trazado de ${esc(g.circ)}"></div>
-      <div class="leg"><span><i style="background:#22c55e"></i>Zona de detección del DRS</span><span><i style="background:#e879f9"></i>Trampa de velocidad</span><span><i class="s3"></i>Colores del trazado: sectores 1, 2 y 3</span></div>
-      <div class="note"><b>Es lo más grande que da el proveedor.</b> La imagen mide 266×150 px y trae las etiquetas en inglés. Para verlo nítido y en español habría que dibujar los 24 trazados nosotros.</div>`; }
+    body = `<div class="tzw"><div class="tz" id="tzm">${trackSvg(g, 'full')}</div>${TR[g.cid] ? `<div class="tzb"><button data-zoom="1.6" aria-label="Acercar">＋</button><button data-zoom="0.625" aria-label="Alejar">－</button><button data-zoom="0" aria-label="Ver completo">⟲</button></div>` : ''}</div>
+      ${TR[g.cid] ? trackLegend(g) + `<div class="note"><b>Trazado dibujado por nosotros.</b> Pellizca, arrastra o usa ＋ para acercarte; al ser un dibujo y no una foto, no pierde nitidez.${turns(g) ? '' : ' De este circuito todavía no tenemos la posición de las curvas.'}</div>` : `<div class="note">Este Gran Premio se canceló; se muestra la imagen del proveedor.</div>`}`; }
   if (k === 'bell') { const i = +a, g = G[i], set = gset(i), on = set.size > 0; title = `Avisos · ${g.full}`;
     body = `<div class="swr big"><span class="tx"><b>Seguir este Gran Premio</b><small>Recibes avisos solo de este fin de semana y aparece en Favoritos mientras dura.</small></span>${sw(on, `data-gbell="${i}"`, 'Seguir este Gran Premio')}</div>
       <div class="k2">Elige de qué sesiones</div>
@@ -1212,36 +1322,29 @@ function form(g) {                      // cómo llegan: últimas cinco carreras
     ${tb.d.slice(0, 6).map(e => `<div class="fm">${tk(e.t)}<b>${esc(DR[e.id].s)}</b><span class="fc">${past.map(o => chip(raceOf(o).R.find(r => r[0] === e.id))).join('')}</span></div>`).join('')}
     <div class="lg" style="margin-top:10px"><span><i style="background:#f59e0b"></i>Victoria</span><span><i style="background:#10b981"></i>Podio</span><span><i style="background:#64748b"></i>Puntos</span><span><i style="background:#ef4444"></i>Abandono</span></div></div>`;
 }
-function poll(g) {                     // misma encuesta que fútbol y NBA: solo porcentajes, nunca número de votos
-  const i = G.indexOf(g), tb = table(), opts = tb.d.slice(0, 4), pct = [41, 27, 14, 11, 7], v = S.votes[i];
-  return `<div class="blk"><h3>Predicciones · ¿Quién gana la carrera?<span class="eg">ejemplo</span></h3><div class="pvr">
-    ${opts.map((e, n) => `<button class="pv ${v === e.id ? 'sel' : ''} ${v ? 'done' : ''}" data-vote="${i}:${e.id}">${dv(e.id, e.t, 40)}<b>${esc(DR[e.id].s)}</b>${v ? `<em>${pct[n]}%</em>` : ''}</button>`).join('')}</div>
-    <button class="pv oth ${v === 'o' ? 'sel' : ''} ${v ? 'done' : ''}" data-vote="${i}:o"><b>Otro piloto</b>${v ? `<em>${pct[4]}%</em>` : ''}</button>
-    <div class="cap">${v ? 'Así va la votación de los usuarios.' : 'Vota para ver cómo va la votación.'}</div></div>`;
-}
 function gpResumen(g) {
   const st = gpState(g), race = raceOf(g);
-  if (st === 'done' && race.R) return story(g) + raceFacts(g) + mine(g, 1) + `<button class="cta" data-set="tab=ses">Ver resultados completos</button>`;
-  return sessions(g) + (g === currentGP() ? stakes() : '') + poll(g) + form(g) + mine(g, 1) + lastYear(g);
+  if (st === 'done' && race.R) return story(g) + raceFacts(g) + mine(g, 1) + polls(g) + `<button class="cta" data-set="tab=ses">Ver resultados completos</button>`;
+  return sessions(g) + (g === currentGP() ? stakes() : '') + polls(g) + form(g) + mine(g, 1) + lastYear(g);
 }
 /* Sesiones: una tabla distinta por tipo de sesión */
 const drvCell = (r, extra) => `<span class="tx"><b>${esc(DR[r[0]].n)}</b><small>${tk(r[1])} ${esc(tname(r[1]))}${extra || ''}</small></span>`;
 const meCls = r => S.fd.has(r[0]) || S.ft.has(r[1]) ? 'me' : '';
 function tblRace(s) {
   return `<div class="pc rt">${s.R.map(r => { const o = out(r), mv = !o && r[6] ? r[6] - r[2] : 0, p = ptsOf(s, r);
-    return `<button class="rr ${meCls(r)} ${o ? 'o' : ''}" data-toast="${PROFILE}"><span class="ps">${o ? '–' : r[2]}</span>${dv(r[0], r[1], 30)}${drvCell(r, ` · salió ${r[6] ? ord(r[6]) : 'de pits'}${mv ? ` <i class="${mv > 0 ? 'up' : 'dn'}">${mv > 0 ? '▲' : '▼'}${Math.abs(mv)}</i>` : ''}`)}
+    return `<button class="rr ${meCls(r)} ${o ? 'o' : ''}" data-go="drv:${r[0]}"><span class="ps">${o ? '–' : r[2]}</span>${dv(r[0], r[1], 30)}${drvCell(r, ` · salió ${r[6] ? ord(r[6]) : 'de pits'}${mv ? ` <i class="${mv > 0 ? 'up' : 'dn'}">${mv > 0 ? '▲' : '▼'}${Math.abs(mv)}</i>` : ''}`)}
       <span class="tm2"><b>${o ? (r[3] === 'DNF' ? 'Abandonó' : r[3] === 'DNS' ? 'No salió' : esc(r[3])) : esc(gapTxt(r[3]))}</b><small>${o ? 'vuelta ' + r[5] : (r[7] != null ? r[7] + (r[7] === 1 ? ' parada' : ' paradas') : '')}</small></span><span class="pp">${p ? '+' + p : ''}</span></button>`; }).join('')}</div>`;
 }
 function tblGrid(s) {                  // parrilla escalonada, como se forma en la pista
   if (!s.grid || !s.grid.length) return `<div class="note"><b>Sin parrilla.</b> El proveedor no la publicó para esta sesión.</div>`;
-  return `<div class="blk"><h3>Parrilla de salida</h3><div class="grd">${s.grid.map(x => `<button class="gs ${x[2] % 2 ? '' : 'r'} ${S.fd.has(x[0]) ? 'me' : ''}" data-toast="${PROFILE}" style="--c:${tcol(x[1])}"><span class="n">${x[2]}</span><span class="b"><b>${esc(DR[x[0]].a)}</b><small>${esc(x[3] || '—')}</small></span></button>`).join('')}</div>
+  return `<div class="blk"><h3>Parrilla de salida</h3><div class="grd">${s.grid.map(x => `<button class="gs ${x[2] % 2 ? '' : 'r'} ${S.fd.has(x[0]) ? 'me' : ''}" data-go="drv:${x[0]}" style="--c:${tcol(x[1])}"><span class="n">${x[2]}</span><span class="b"><b>${esc(DR[x[0]].a)}${DR[x[0]].num != null ? `<i>${DR[x[0]].num}</i>` : ''}</b><small>${esc(x[3] || '—')}</small></span></button>`).join('')}</div>
     <div class="cap">Es la parrilla real, con sanciones aplicadas; por eso puede diferir del orden de la clasificación.</div></div>`;
 }
 function tblFast(s) {
   if (!s.fast || !s.fast.length) return `<div class="note"><b>Sin vueltas rápidas.</b> El proveedor solo las publica para la carrera.</div>`;
   const best = s.fast[0];
   return `<div class="pc rt">${s.fast.map(x => { const r = s.R.find(y => y[0] === x[0]) || [x[0], null];
-    return `<button class="rr ${meCls(r)}" data-toast="${PROFILE}"><span class="ps">${x[1]}</span>${dv(x[0], r[1], 30)}${drvCell(r, ` · vuelta ${x[2]}`)}<span class="tm2"><b>${esc(x[3] || '—')}</b><small>${x[4] ? x[4].toFixed(1) + ' km/h' : ''}</small></span></button>`; }).join('')}</div>`;
+    return `<button class="rr ${meCls(r)}" data-go="drv:${x[0]}"><span class="ps">${x[1]}</span>${dv(x[0], r[1], 30)}${drvCell(r, ` · vuelta ${x[2]}`)}<span class="tm2"><b>${esc(x[3] || '—')}</b><small>${x[4] ? x[4].toFixed(1) + ' km/h' : ''}</small></span></button>`; }).join('')}</div>`;
 }
 function tblPits(g, s) {               // estrategia: en qué vuelta paró cada quien (el proveedor no dice con qué neumático)
   if (!s.pits || !s.pits.length) return `<div class="note"><b>Sin paradas.</b> El proveedor solo las publica para la carrera.</div>`;
@@ -1260,12 +1363,12 @@ function tblQuali(s) {
   const best = [3, 4, 5].map(c => s.R.map(r => r[c]).filter(Boolean).sort()[0]);
   s.R.forEach((r, n) => { const seg = r[5] ? 3 : r[4] ? 2 : 1;
     if (n && seg !== cut) h += `<div class="qcut">Eliminados en ${lab}${seg}</div>`; cut = seg;
-    h += `<button class="rr q ${meCls(r)}" data-toast="${PROFILE}"><span class="ps">${r[2]}</span><span class="tx"><b>${tk(r[1])} ${esc(DR[r[0]].s)}</b></span>${[3, 4, 5].map((c, k) => `<span class="qt2 ${r[c] && r[c] === best[k] ? 'best' : ''} ${k + 1 === seg ? 'fin' : ''}">${r[c] || '—'}</span>`).join('')}</button>`; });
+    h += `<button class="rr q ${meCls(r)}" data-go="drv:${r[0]}"><span class="ps">${r[2]}</span><span class="tx"><b>${tk(r[1])} ${esc(DR[r[0]].s)}</b></span>${[3, 4, 5].map((c, k) => `<span class="qt2 ${r[c] && r[c] === best[k] ? 'best' : ''} ${k + 1 === seg ? 'fin' : ''}">${r[c] || '—'}</span>`).join('')}</button>`; });
   return `<div class="pc rt"><div class="qh"><span></span><span>${lab}1</span><span>${lab}2</span><span>${lab}3</span></div>${h}</div>
     <div class="cap" style="padding:0 4px">En verde, el mejor tiempo de cada tramo. La parrilla definitiva, con sanciones, está en Carrera › Parrilla.</div>`;
 }
 function tblPractice(s) {
-  return `<div class="pc rt">${s.R.map(r => `<button class="rr ${meCls(r)}" data-toast="${PROFILE}"><span class="ps">${r[2]}</span>${dv(r[0], r[1], 30)}${drvCell(r, r[5] ? ` · ${r[5]} vueltas` : '')}<span class="tm2"><b>${esc(r[3] || 'Sin tiempo')}</b><small>${r[2] === 1 ? '' : esc(r[4] || '')}</small></span></button>`).join('')}</div>`;
+  return `<div class="pc rt">${s.R.map(r => `<button class="rr ${meCls(r)}" data-go="drv:${r[0]}"><span class="ps">${r[2]}</span>${dv(r[0], r[1], 30)}${drvCell(r, r[5] ? ` · ${r[5]} vueltas` : '')}<span class="tm2"><b>${esc(r[3] || 'Sin tiempo')}</b><small>${r[2] === 1 ? '' : esc(r[4] || '')}</small></span></button>`).join('')}</div>`;
 }
 function gpSes(g, c) {
   const i = G.indexOf(g), s = g.S.find(x => x.k === c.ses) || lastDone(g) || nextSession(g) || g.S[0], st = stt(s);
@@ -1284,9 +1387,9 @@ function gpSes(g, c) {
 function gpCirc(g) {
   const i = G.indexOf(g), C = g.C, H = g.H || [], cnt = {}; H.forEach(h => { cnt[h[1]] = (cnt[h[1]] || 0) + 1; });
   const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]).filter(x => x[1] > 1).slice(0, 4);
-  return `<div class="blk"><h3>${esc(g.circ)}</h3><button class="trkw" data-sheet="trk:${i}" aria-label="Ampliar el trazado"><img class="trk" src="img/c${g.cid}.webp" alt="Trazado"><span class="zm">⤢ Ampliar</span></button></div>
-    <div class="tiles c3"><div class="tile"><b>${C.len ? C.len.toFixed(3) : '—'}</b><span>km por vuelta</span></div><div class="tile"><b>${C.laps || '—'}</b><span>vueltas</span></div><div class="tile"><b>${km(C.dist)}</b><span>km de carrera</span></div></div>
-    <div class="blk"><h3>Datos del circuito</h3><div class="kv"><span>Ciudad</span><b>${esc(g.city)}</b></div>
+  return `<div class="blk"><h3>${esc(g.circ)}</h3><button class="trkw" data-sheet="trk:${i}" aria-label="Ampliar el trazado">${trackSvg(g, 'full')}<span class="zm">⤢ Ampliar</span></button>${TR[g.cid] ? trackLegend(g) : ''}</div>
+    <div class="tiles c3"><div class="tile"><b>${C.len ? C.len.toFixed(3) : '—'}</b><span>km por vuelta</span></div><div class="tile"><b>${C.laps || '—'}</b><span>vueltas</span></div><div class="tile"><b>${turns(g) || km(C.dist)}</b><span>${turns(g) ? 'curvas' : 'km de carrera'}</span></div></div>
+    <div class="blk"><h3>Datos del circuito</h3><div class="kv"><span>Ciudad</span><b>${esc(g.city)}</b></div><div class="kv"><span>Distancia de carrera</span><b>${km(C.dist)} km</b></div>
       ${C.rec ? `<div class="kv"><span>Récord de vuelta</span><b>${C.rec.time} · ${esc(C.rec.driver)} (${C.rec.year})</b></div>` : ''}
       ${C.first ? `<div class="kv"><span>Primer Gran Premio</span><b>${C.first}</b></div>` : ''}${C.cap ? `<div class="kv"><span>Capacidad</span><b>${C.cap.toLocaleString('es-MX')}</b></div>` : ''}</div>
     ${top.length ? `<div class="blk"><h3>Más victorias aquí · desde 2012</h3>${top.map(([id, n]) => `<div class="kv"><span>${esc(DR[id].n)}</span><b>${n}</b></div>`).join('')}</div>` : ''}
@@ -1310,15 +1413,238 @@ function gp(c) {
       <div class="pane">${pane}</div></div></div>`;
 }
 
+/* ── Trazados propios: forma, sectores, meta, sentido y curvas numeradas (tracks.json) ── */
+function trackSvg(g, mode) {
+  const m = TR[g.cid]; if (!m) return `<img class="trk" src="img/c${g.cid}.webp" alt="Trazado de ${esc(g.circ)}">`;
+  const [sx, sy, a] = m.s, full = mode === 'full';
+  const cas = full ? m.d.map(d => `<path d="${d}" class="cas"/>`).join('') : '';
+  const paths = m.d.map((d, i) => `<path d="${d}" class="${full ? 'sc' + (i + 1) : 'mono'}"/>`).join('');
+  const corners = full ? m.c.map(([n, x, y, lx, ly]) => `<line class="ld" x1="${x}" y1="${y}" x2="${lx}" y2="${ly}"/><circle class="cn" cx="${lx}" cy="${ly}" r="${n.length > 2 ? 29 : 25}"/><text class="ct" x="${lx}" y="${ly + 9}">${n}</text>`).join('') : '';
+  const fin = `<g transform="translate(${sx} ${sy}) rotate(${a})"><rect class="fin" x="-7" y="${full ? -30 : -42}" width="14" height="${full ? 60 : 84}" rx="3"/>${full ? '<path class="arr" d="M20 -48h36m-12 -11 12 11-12 11"/>' : ''}</g>`;
+  return `<svg class="tsvg ${mode}" viewBox="0 0 ${m.w} ${m.h}" role="img" aria-label="Trazado de ${esc(g.circ)}">${cas}${paths}${corners}${fin}</svg>`;
+}
+const turns = g => { const m = TR[g.cid]; return m && m.c.length ? Math.max(...m.c.map(c => parseInt(c[0]))) : null; };
+const trackLegend = g => `<div class="leg"><span><i style="background:var(--s1)"></i>Sector 1</span><span><i style="background:var(--s2)"></i>Sector 2</span><span><i style="background:var(--s3)"></i>Sector 3</span><span><i class="fn"></i>Meta y sentido de la carrera</span>${turns(g) ? `<span><i class="nb">7</i>Número de curva</span>` : ''}</div>`;
+function zoomApply() {
+  const el = $('#tzm'); if (!el) return; const svg = $('svg', el), [, , W, H] = svg.getAttribute('data-vb').split(' ').map(Number), v = S.zv;
+  v.k = Math.max(1, Math.min(6, v.k)); const w = W / v.k, h = H / v.k;
+  v.x = Math.max(0, Math.min(W - w, v.x)); v.y = Math.max(0, Math.min(H - h, v.y));
+  svg.setAttribute('viewBox', `${v.x} ${v.y} ${w} ${h}`);
+}
+function zoomBy(f, px, py) {                 // acerca o aleja manteniendo fijo el punto (px, py) de la pantalla, en fracción 0–1
+  const el = $('#tzm'); if (!el) return; const [, , W, H] = $('svg', el).getAttribute('data-vb').split(' ').map(Number), v = S.zv;
+  const k = Math.max(1, Math.min(6, v.k * f)), ax = v.x + W / v.k * px, ay = v.y + H / v.k * py;
+  v.k = k; v.x = ax - W / k * px; v.y = ay - H / k * py; zoomApply();
+}
+function zoomInit() {
+  const el = $('#tzm'); if (!el) return; const svg = $('svg', el); svg.setAttribute('data-vb', svg.getAttribute('viewBox')); zoomApply();
+  const pts = new Map(); let last = 0;
+  const rel = e => { const r = el.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+  el.addEventListener('pointerdown', e => { el.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); last = 0; });
+  el.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; const [, , W, H] = svg.getAttribute('data-vb').split(' ').map(Number), r = el.getBoundingClientRect(), prev = pts.get(e.pointerId);
+    if (pts.size === 1) { S.zv.x -= (e.clientX - prev[0]) / r.width * W / S.zv.k; S.zv.y -= (e.clientY - prev[1]) / r.height * H / S.zv.k; zoomApply(); }
+    pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pts.size === 2) { const [p, q] = [...pts.values()], dist = Math.hypot(p[0] - q[0], p[1] - q[1]); if (last) zoomBy(dist / last, ((p[0] + q[0]) / 2 - r.left) / r.width, ((p[1] + q[1]) / 2 - r.top) / r.height); last = dist; } });
+  const up = e => { pts.delete(e.pointerId); last = 0; }; el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  el.addEventListener('wheel', e => { e.preventDefault(); const [px, py] = rel(e); zoomBy(e.deltaY < 0 ? 1.2 : 1 / 1.2, px, py); }, {passive:false});
+  el.addEventListener('dblclick', e => { const [px, py] = rel(e); zoomBy(2, px, py); });
+}
+
+/* ── Encuestas (Predicciones): tres preguntas por Gran Premio, solo porcentajes ── */
+function questions(g) {
+  const b = beforeGP(g).d.filter(e => e.t), top = b.slice(0, 4).map(e => [e.id, DR[e.id].s, e.t]), race = raceOf(g), q = g.S.find(s => s.k === 'q');
+  const mineId = [...S.fd].find(id => b.some(e => e.id === id)), me = mineId && b.find(e => e.id === mineId);
+  const qs = [
+    {k:'win', q:'¿Quién gana la carrera?', closes:start(race), opts:[...top, ['o', 'Otro piloto']], pct:[41, 27, 14, 11, 7], ans:hasRes(race) ? race.R[0][0] : null},
+    {k:'pole', q:'¿Quién se lleva la pole?', closes:start(q), opts:[...top, ['o', 'Otro piloto']], pct:[38, 24, 19, 12, 7], ans:hasRes(q) ? q.R[0][0] : null}];
+  if (me) { const r = hasRes(race) && race.R.find(x => x[0] === mineId);
+    qs.push({k:'pts', q:`¿${DR[mineId].s} termina en los puntos?`, who:[mineId, me.t], closes:start(race), opts:[['si', 'Sí, entre los 10 primeros'], ['no', 'No']], pct:[34, 66], ans:r ? (ptsOf(race, r) ? 'si' : 'no') : null}); }
+  else qs.push({k:'fl', q:'¿Quién marca la vuelta rápida?', closes:start(race), opts:[...top, ['o', 'Otro piloto']], pct:[33, 29, 16, 13, 9], ans:hasRes(race) && race.fl ? race.fl[0] : null});
+  return qs;
+}
+function polls(g) {
+  const i = G.indexOf(g), qs = questions(g), now = nowMs();
+  const cards = qs.map(x => { const key = `${i}:${x.k}`, v = S.votes[key], closed = now >= x.closes, known = x.ans != null, show = v != null || closed;
+    const right = k => known && (k === x.ans || k === 'o' && !x.opts.some(o => o[0] === x.ans));
+    const st = known ? (v == null ? 'Cerrada' : right(v) ? '✓ Acertaste' : '✗ No acertaste') : closed ? 'Cerrada · esperando resultado' : `Cierra ${dwl(new Date(x.closes).toISOString())} ${hm(new Date(x.closes).toISOString())}`;
+    return `<div class="pqc"><div class="pqh"><b>${esc(x.q)}</b><span class="${known && v != null ? (right(v) ? 'ok' : 'ko') : ''}">${st}</span></div>
+      ${x.opts.map((o, n) => `<button class="pqo ${String(v) === String(o[0]) ? 'sel' : ''} ${right(o[0]) ? 'win' : ''}" ${closed || v != null ? 'disabled' : `data-vote="${key}:${o[0]}"`}>${show ? `<i style="width:${x.pct[n]}%"></i>` : ''}${typeof o[0] === 'number' ? dv(o[0], o[2], 24) : ''}<span>${esc(o[1])}</span>${show ? `<em>${x.pct[n]}%</em>` : ''}</button>`).join('')}</div>`; }).join('');
+  return `<div class="slabel">Predicciones<span class="eg">ejemplo</span></div><div class="prc pq" id="pq">${cards}</div><div class="cap pqn">Desliza: ${qs.length} preguntas. Se ven solo porcentajes; cada pregunta cierra cuando empieza su sesión.</div>`;
+}
+
+/* ── Estadísticas de la temporada, calculadas con los resultados ── */
+function season() {
+  const key = S.moment + Math.floor(nowMs() / 60e3); if (M.sk === key) return M.ss;
+  const d = {}, t = {}, get = (o, id) => o[id] || (o[id] = {id, wins:0, pods:0, poles:0, fl:0, dnf:0, races:0, best:99, gs:0, gn:0, fs:0, fn:0, one2:0, by:{}});
+  for (const g of rounds()) { const gi = G.indexOf(g), race = raceOf(g), q = g.S.find(s => s.k === 'q');
+    for (const s of g.S) if (PTS[s.k] && hasRes(s)) for (const r of s.R) { const p = ptsOf(s, r); get(d, r[0]).by[gi] = (get(d, r[0]).by[gi] || 0) + p; if (r[1]) get(t, r[1]).by[gi] = (get(t, r[1]).by[gi] || 0) + p; }
+    if (hasRes(q)) { get(d, q.R[0][0]).poles++; if (q.R[0][1]) get(t, q.R[0][1]).poles++; }
+    if (!hasRes(race)) continue;
+    if (race.fl) { get(d, race.fl[0]).fl++; const r = race.R.find(x => x[0] === race.fl[0]); if (r && r[1]) get(t, r[1]).fl++; }
+    if (race.R[0][1] && race.R[0][1] === race.R[1][1]) get(t, race.R[0][1]).one2++;
+    for (const r of race.R) { const e = get(d, r[0]), te = r[1] ? get(t, r[1]) : null, o = out(r); e.races++;
+      if (o) { if (r[3] !== 'DNS') e.dnf++; } else { e.best = Math.min(e.best, r[2]); e.fs += r[2]; e.fn++; if (r[2] === 1) { e.wins++; if (te) te.wins++; } if (r[2] <= 3) { e.pods++; if (te) te.pods++; } }
+      if (r[6]) { e.gs += r[6]; e.gn++; } }
+  }
+  M.sk = key; return M.ss = {d, t};
+}
+const sd = id => season().d[id] || {wins:0, pods:0, poles:0, fl:0, dnf:0, races:0, best:99, gs:0, gn:0, fs:0, fn:0, by:{}};
+const st2 = id => season().t[id] || {wins:0, pods:0, poles:0, fl:0, one2:0, by:{}};
+const doneRounds = () => rounds().filter(g => g.S.some(s => PTS[s.k] && hasRes(s)));
+function h2h(a, b) {                   // quién quedó delante: clasificación y carrera
+  let q = [0, 0], r = [0, 0];
+  for (const g of rounds()) { const qs = g.S.find(s => s.k === 'q'), race = raceOf(g);
+    if (hasRes(qs)) { const x = qs.R.find(v => v[0] === a), y = qs.R.find(v => v[0] === b); if (x && y) q[x[2] < y[2] ? 0 : 1]++; }
+    if (hasRes(race)) { const x = race.R.find(v => v[0] === a), y = race.R.find(v => v[0] === b); if (x && y && !(out(x) && out(y))) r[out(y) || !out(x) && x[2] < y[2] ? 0 : 1]++; } }
+  return {q, r};
+}
+const mate = id => { const e = table().d.find(x => x.id === id); if (!e || !e.t) return null; const c = {}; for (const g of rounds()) { const race = raceOf(g); if (hasRes(race) && race.R.some(r => r[0] === id && r[1] === e.t)) race.R.filter(r => r[1] === e.t && r[0] !== id).forEach(r => c[r[0]] = (c[r[0]] || 0) + 1); } const m = Object.entries(c).sort((x, y) => y[1] - x[1])[0]; return m ? +m[0] : null; };
+const numTag = id => DR[id].num != null ? `<span class="cnm">#${DR[id].num}</span>` : '';
+
+/* ── Campeonato completo ── */
+function champTable(isD) {
+  const tb = table(), rows = isD ? tb.d : tb.t, top = rows[0], prev = tableAt(start((lastDoneGP() || rounds()[0]).S[0]) - 1), pm = new Map(prev[isD ? 'd' : 't'].map(e => [e.id, e.pos]));
+  const left = isD ? tb.left : tb.leftT, done = top.pts - rows[1].pts > left;
+  return `<div class="pc"><div class="chh"><span></span><span>PTS</span><span>DIF</span></div>${rows.map(e => { const mv = pm.has(e.id) ? pm.get(e.id) - e.pos : 0, x = isD ? sd(e.id) : st2(e.id);
+    const sub = [x.wins ? `${x.wins} V` : '', x.pods ? `${x.pods} P` : ''].filter(Boolean).join(' · ');
+    const who = isD ? `${dv(e.id, e.t)}<span class="tx"><b>${esc(DR[e.id].n)}${e.pos === 1 && done ? ' 🏆' : ''}</b><small>${tk(e.t)} ${esc(tname(e.t))}${sub ? ' · ' + sub : ''}</small></span>`
+      : `<span class="lg">${tlogo(e.id)}</span><span class="tx"><b>${esc(TM[e.id].n)}${e.pos === 1 && done ? ' 🏆' : ''}</b><small>${sub || tb.d.filter(v => v.t === e.id).slice(0, 2).map(v => esc(DR[v.id].s)).join(' · ')}</small>${ptSplit(e.id)}</span>`;
+    return `<button class="chr ${e.pos === 1 ? 'l1' : ''} ${isD && S.fd.has(e.id) || !isD && S.ft.has(e.id) ? 'me' : ''}" data-go="${isD ? 'drv' : 'team'}:${e.id}"><span class="ps">${e.pos}${mv ? `<i class="${mv > 0 ? 'up' : 'dn'}">${mv > 0 ? '▲' : '▼'}${Math.abs(mv)}</i>` : ''}</span>${who}<span class="pts">${e.pts}</span><span class="df">${e.pos === 1 ? '' : '−' + (top.pts - e.pts)}</span></button>`; }).join('')}</div>
+    <div class="cap" style="padding:0 4px">V: victorias · P: podios. Las flechas comparan con la tabla antes del último Gran Premio.</div>`;
+}
+const lastDoneGP = () => doneRounds().slice(-1)[0];
+function ptSplit(tid) {                  // de dónde salen los puntos del equipo: un tramo por piloto
+  const ds = Object.values(season().d).map(x => [x.id, rounds().reduce((s, g) => s + g.S.reduce((a, se) => a + (PTS[se.k] && hasRes(se) ? se.R.filter(r => r[0] === x.id && r[1] === tid).reduce((b, r) => b + ptsOf(se, r), 0) : 0), 0), 0)]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
+  const tot = ds.reduce((s, x) => s + x[1], 0); if (!tot) return '';
+  return `<span class="spl" style="--c:${tcol(tid)}">${ds.map((x, n) => `<i style="flex:${x[1]}" class="k${Math.min(n, 2)}"></i>`).join('')}</span><small class="spt2">${ds.map(x => `${esc(DR[x[0]].s)} ${x[1]}`).join(' · ')}</small>`;
+}
+function leadersBlock() {
+  const all = Object.values(season().d), top = (f, lab, ic) => { const r = all.filter(x => x[f]).sort((a, b) => b[f] - a[f]).slice(0, 3); return r.length ? `<div class="tile l ldt"><span>${ic} ${lab}</span>${r.map((x, n) => `<button class="ldr2" data-go="drv:${x.id}"><em>${x[f]}</em>${esc(DR[x.id].s)}</button>`).join('')}</div>` : ''; };
+  return `<div class="slabel">Líderes de la temporada</div><div class="tiles c2">${top('wins', 'Victorias', '🏆')}${top('pods', 'Podios', '🥂')}${top('poles', 'Poles', '⏱️')}${top('fl', 'Vueltas rápidas', '⚡')}</div>`;
+}
+function matrix(isD) {                 // puntos carrera por carrera (también es la vista de tabla de la gráfica)
+  const tb = table(), rows = (isD ? tb.d : tb.t), gs = doneRounds(), S_ = season()[isD ? 'd' : 't'];
+  return `<div class="st-t wd mx"><table><thead><tr><th>#</th><th>${isD ? 'Piloto' : 'Equipo'}</th>${gs.map(g => `<th title="${esc(g.n)}">${g.fl}</th>`).join('')}<th>PTS</th></tr></thead><tbody>
+    ${rows.map(e => { const by = (S_[e.id] || {by:{}}).by; return `<tr class="${isD && S.fd.has(e.id) || !isD && S.ft.has(e.id) ? 'me' : ''}" data-go="${isD ? 'drv' : 'team'}:${e.id}"><td>${e.pos}</td><td class="tn"><span>${tk(isD ? e.t : e.id)}<i>${esc(isD ? DR[e.id].a : TM[e.id].n)}</i></span></td>${gs.map(g => { const p = by[G.indexOf(g)], mx = Math.max(...rows.map(o => ((S_[o.id] || {by:{}}).by[G.indexOf(g)]) || 0)); return `<td class="${p && p === mx ? 'hi' : ''}">${p == null ? '' : p || '·'}</td>`; }).join('')}<td class="tot">${e.pts}</td></tr>`; }).join('')}</tbody></table></div>
+    <div class="cap" style="padding:0 4px">Puntos sumados en cada Gran Premio (sprint y carrera). En verde, quien más sumó ese fin de semana. Desliza hacia los lados.</div>`;
+}
+function evo(isD) {                    // evolución: puntos acumulados ronda por ronda de los cinco primeros
+  const tb = table(), rows = (isD ? tb.d : tb.t).slice(0, 5), gs = doneRounds(), S_ = season()[isD ? 'd' : 't'], n = gs.length;
+  const ser = rows.map(e => { let a = 0; return {e, v:gs.map(g => a += ((S_[e.id] || {by:{}}).by[G.indexOf(g)]) || 0)}; });
+  const W = 340, H = 210, L = 30, R = 8, T = 10, B = 22, max = Math.ceil(Math.max(...ser.map(s => s.v[n - 1])) / 100) * 100, x = i => L + (W - L - R) * (n > 1 ? i / (n - 1) : 0), y = v => T + (H - T - B) * (1 - v / max);
+  const grid = Array.from({length:max / 100 + 1}, (_, k) => k * 100).map(v => `<line class="gl" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="${L - 5}" y="${y(v) + 3}" text-anchor="end">${v}</text>`).join('');
+  const xt = gs.map((g, i) => i === 0 || i === n - 1 || (i + 1) % 5 === 0 ? `<text class="ax" x="${x(i)}" y="${H - 6}" text-anchor="middle">${g.r}</text>` : '').join('');
+  const lines = ser.map((s, k) => `<path class="ln sr${k + 1}" d="${s.v.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join('')}"/><circle class="en sr${k + 1}" cx="${x(n - 1)}" cy="${y(s.v[n - 1])}" r="4"/>`).join('');
+  M.evo = {ser, gs, x, isD, W};
+  return `<div class="blk viz"><h3>Puntos acumulados · ${isD ? 'cinco primeros pilotos' : 'cinco primeros equipos'}</h3>
+      <div class="evw" id="evo"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Puntos acumulados por ronda">${grid}${xt}<text class="ax" x="${(L + W - R) / 2}" y="${H + 8}" text-anchor="middle">Ronda</text><line class="ch" id="evc" y1="${T}" y2="${H - B}" x1="-9" x2="-9"/>${lines}</svg><div class="tip" id="evt" hidden></div></div>
+      <div class="evl">${ser.map((s, k) => `<button data-go="${isD ? 'drv' : 'team'}:${s.e.id}"><i class="sr${k + 1}"></i><span>${esc(isD ? DR[s.e.id].s : TM[s.e.id].n)}</span><b>${s.e.pts}</b></button>`).join('')}</div>
+      <div class="cap">Toca la gráfica para ver los puntos en cada ronda. La tabla completa está en «Por carrera».</div></div>`;
+}
+function evoInit() {
+  const el = $('#evo'); if (!el || !M.evo) return; const {ser, gs, x, isD, W} = M.evo, tip = $('#evt'), ch = $('#evc');
+  const move = e => { const r = el.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * W; let i = 0, bd = 1e9; gs.forEach((g, k) => { const d = Math.abs(x(k) - px); if (d < bd) { bd = d; i = k; } });
+    ch.setAttribute('x1', x(i)); ch.setAttribute('x2', x(i)); tip.hidden = false;
+    tip.innerHTML = `<b>${gs[i].fl} Ronda ${gs[i].r} · ${esc(gs[i].n)}</b>${ser.slice().sort((a, b) => b.v[i] - a.v[i]).map(s => `<span><i class="sr${ser.indexOf(s) + 1}"></i>${esc(isD ? DR[s.e.id].s : TM[s.e.id].n)}<em>${s.v[i]}</em></span>`).join('')}`;
+    tip.style.left = Math.max(0, Math.min(r.width - 150, x(i) / W * r.width + (x(i) > W / 2 ? -160 : 10))) + 'px'; };
+  el.addEventListener('pointermove', move); el.addEventListener('pointerdown', move);
+  el.addEventListener('pointerleave', () => { tip.hidden = true; ch.setAttribute('x1', -9); ch.setAttribute('x2', -9); });
+}
+function champ(c) {
+  const isD = S.champ === 'd', tabs = [['tabla','Tabla'],['carrera','Por carrera'],['evo','Evolución']];
+  const seg = `<div class="tseg"><button data-champ="d" aria-pressed="${isD}">Pilotos</button><button data-champ="t" aria-pressed="${!isD}">Constructores</button></div>`;
+  const pane = c.tab === 'tabla' ? champTable(isD) + (isD ? leadersBlock() : '') : c.tab === 'carrera' ? matrix(isD) : evo(isD);
+  const tb = table();
+  return `<div class="view"><div class="top">${backBtn}<div class="ttl">🏎️ Campeonato ${D.season}</div><span class="ib"></span></div>
+    <div class="scroll"><div class="calh">${doneRounds().length} de ${rounds().length} Grandes Premios · ${tb.races ? (tb.races === 1 ? 'queda 1 carrera' : `quedan ${tb.races} carreras`) : 'temporada terminada'}</div>
+      ${ptabs(tabs, c)}<div class="pane p2">${seg}${pane}</div></div></div>`;
+}
+const ptabs = (tabs, c) => `<div class="ptabs" role="tablist">${tabs.map(([k, l]) => `<button class="pt" role="tab" data-set="tab=${k}" aria-selected="${c.tab === k}">${l}</button>`).join('')}</div>`;
+const strip = arr => `<div class="strip">${arr.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>`;
+const kv = (l, v) => `<div class="kv"><span>${l}</span><b>${v}</b></div>`;
+const tile = (v, l) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`;
+const flagOf = cc => cc ? String.fromCodePoint(...[...cc].map(ch => 127397 + ch.charCodeAt(0))) : '';
+const CTRY = {MX:'México',AR:'Argentina',ES:'España',FI:'Finlandia',DE:'Alemania',GB:'Reino Unido',NL:'Países Bajos',FR:'Francia',CA:'Canadá',MC:'Mónaco',TH:'Tailandia',JP:'Japón',NZ:'Nueva Zelanda',AU:'Australia',IT:'Italia',BR:'Brasil',US:'Estados Unidos',DK:'Dinamarca',SE:'Suecia',EE:'Estonia',BG:'Bulgaria'};
+const fmtBorn = iso => { const [y, m, d] = iso.split('-').map(Number), now = new Date(nowMs()), age = now.getUTCFullYear() - y - (now.getUTCMonth() + 1 < m || now.getUTCMonth() + 1 === m && now.getUTCDate() < d ? 1 : 0); return `${d} ${MES[m - 1]} ${y} · ${age} años`; };
+const vsRow = (a, lab, b) => `<div class="vs"><b class="${a >= b ? '' : 'dim'}">${a}</b><span>${lab}</span><b class="${b >= a ? '' : 'dim'}">${b}</b></div>`;
+const posChip = r => !r ? '<i class="n">–</i>' : out(r) ? '<i class="x">AB</i>' : `<i class="${r[2] === 1 ? 'w' : r[2] <= 3 ? 'p' : r[2] <= 10 ? 's' : 'n'}">${r[2]}</i>`;
+
+/* ── Perfil de piloto ── */
+function driver(c) {
+  const id = c.id, p = DR[id], tb = table(), e = tb.d.find(x => x.id === id) || {pos:'—', pts:0, t:null}, x = sd(id), on = S.fd.has(id), pf = p.pf;
+  const tabs = [['resumen','Resumen'],['res','Resultados'],['tray','Trayectoria']];
+  let pane = '';
+  if (c.tab === 'resumen') {
+    const avg = (s, n) => n ? (s / n).toFixed(1) : '—', mt = mate(id), gs = rounds().filter(g => hasRes(raceOf(g))), nx = rounds().find(g => gpState(g) !== 'done');
+    pane = `<div class="slabel">Temporada ${D.season}</div><div class="tiles c4">${tile(x.wins, 'Victorias')}${tile(x.pods, 'Podios')}${tile(x.poles, 'Poles')}${tile(x.fl, 'V. rápidas')}${tile(x.best < 99 ? ord(x.best) : '—', 'Mejor')}${tile(avg(x.gs, x.gn), 'Salida prom.')}${tile(avg(x.fs, x.fn), 'Llegada prom.')}${tile(x.dnf, 'Abandonos')}</div>
+      <div class="blk"><h3>Carrera por carrera</h3><div class="rbr">${gs.map(g => `<button data-go="gp:${G.indexOf(g)}:race"><span>${g.fl}</span><span class="fc">${posChip(raceOf(g).R.find(r => r[0] === id))}</span></button>`).join('')}</div>
+        <div class="lg" style="margin-top:10px"><span><i style="background:#f59e0b"></i>Victoria</span><span><i style="background:#10b981"></i>Podio</span><span><i style="background:#64748b"></i>Puntos</span><span><i style="background:#ef4444"></i>Abandono</span></div></div>`;
+    if (mt) { const h = h2h(id, mt), me2 = tb.d.find(v => v.id === mt) || {pts:0};
+      pane += `<div class="blk"><h3>Contra su compañero</h3><div class="sides"><span>${dv(id, e.t, 24)}${esc(p.s)}</span><span>${esc(DR[mt].s)}${dv(mt, e.t, 24)}</span></div>${vsRow(h.q[0], 'Clasificación', h.q[1])}${vsRow(h.r[0], 'Carrera', h.r[1])}${vsRow(e.pts, 'Puntos', me2.pts)}
+        <button class="more" data-go="drv:${mt}" style="display:block;width:100%;text-align:center;margin-top:8px;padding-bottom:0">Ver a ${esc(DR[mt].n)} ›</button></div>`; }
+    if (nx) pane += `<div class="slabel">Siguiente Gran Premio</div><div class="pc"><button class="ogp" data-go="gp:${G.indexOf(nx)}"><span class="f">${nx.fl}</span><span class="tx"><b>${esc(nx.n)}</b><small>Ronda ${nx.r} · ${range(nx)}</small></span><span class="rt"><span class="cd" data-cd="${start(nextSession(nx))}">${cdText(start(nextSession(nx)) - nowMs())}</span>${chevR}</span></button></div>`;
+  } else if (c.tab === 'res') {
+    const gs = rounds().filter(g => g.S.some(hasRes)).reverse();
+    pane = `<div class="pc rt">${gs.map(g => { const race = raceOf(g), q = g.S.find(s => s.k === 'q'), r = hasRes(race) && race.R.find(v => v[0] === id), qr = hasRes(q) && q.R.find(v => v[0] === id), pts = (sd(id).by[G.indexOf(g)]) || 0;
+      return `<button class="rr" data-go="gp:${G.indexOf(g)}:race"><span class="f2">${g.fl}</span><span class="tx"><b>${esc(g.n)}</b><small>${qr ? `Clasificó ${ord(qr[2])}` : 'No clasificó'}${r && r[6] ? ` · salió ${ord(r[6])}` : ''}</small></span><span class="tm2"><b>${r ? (out(r) ? (r[3] === 'DNS' ? 'No salió' : 'Abandonó') : ord(r[2])) : hasRes(race) ? 'No corrió' : '—'}</b><small>${r && out(r) && r[3] !== 'DNS' ? 'vuelta ' + r[5] : ''}</small></span><span class="pp">${pts ? '+' + pts : ''}</span></button>`; }).join('')}</div>`;
+  } else {
+    if (pf) { const groups = []; pf.teams.forEach(([y, tid, nm]) => { const l = groups[groups.length - 1]; if (l && l.tid === tid && l.from === y + 1) l.from = y; else groups.push({tid, nm, from:y, to:y}); });
+      pane = `<div class="blk"><h3>Ficha</h3>${pf.born ? kv('Nacimiento', fmtBorn(pf.born)) : ''}${pf.place ? kv('Lugar', esc(pf.place)) : ''}${kv('País', `${flagOf(p.cc)} ${CTRY[p.cc] || ''}`)}${p.num != null ? kv('Número', '#' + p.num) : ''}</div>
+        <div class="tiles c3">${tile(pf.gp, 'Grandes Premios')}${tile(pf.wc, pf.wc === 1 ? 'Campeonato' : 'Campeonatos')}${tile(pf.pod, 'Podios')}</div>
+        <div class="blk"><h3>En toda su carrera</h3>${kv('Puntos', (+pf.pts).toLocaleString('es-MX'))}${pf.best[0] ? kv('Mejor resultado', `${ord(pf.best[0])}${pf.best[1] ? ` · ${pf.best[1]} ${pf.best[1] === 1 ? 'vez' : 'veces'}` : ''}`) : ''}${pf.grid ? kv('Mejor lugar de salida', ord(pf.grid)) : ''}</div>
+        <div class="blk"><h3>Equipos</h3>${groups.map(gr => `<div class="kv"><span>${gr.from === gr.to ? gr.to : gr.from + '–' + gr.to}</span><b>${TM[gr.tid] ? `<button class="lk2" data-go="team:${gr.tid}">${esc(gr.nm)}</button>` : esc(gr.nm)}</b></div>`).join('')}</div>
+        <div class="note"><b>Datos del proveedor.</b> Los totales de carrera pueden ir una o dos carreras atrasados, y el archivo de equipos empieza en 2011.</div>`; }
+    else pane = `<div class="note"><b>Sin ficha.</b> El proveedor no tiene datos de trayectoria de este piloto.</div>`;
+  }
+  return `<div class="view"><div class="top">${backBtn}<div class="ttl">🏎️ F1 · Piloto</div><button class="ib" data-toast="Compartir abre la hoja del sistema.">${shareIc}</button></div>
+    <div class="scroll"><div class="phero">${dv(id, e.t, 88)}<h2 class="big">${esc(p.n)}</h2>
+      <div class="aff"><span>${flagOf(p.cc)} ${CTRY[p.cc] || ''}</span>${p.num != null ? `<span class="cnm lg3" style="--c:${tcol(e.t)}">#${p.num}</span>` : ''}${e.t ? `<button data-go="team:${e.t}">${tlogo(e.t)}${esc(tname(e.t))}</button>` : ''}</div>
+      <button class="follow ${on ? 'on' : ''}" data-fd="${id}">${on ? '✓ Siguiendo' : 'Seguir'}</button>
+      ${strip([[typeof e.pos === 'number' ? ord(e.pos) : '—', 'Campeonato'], [e.pts, 'Puntos'], [x.wins, 'Victorias'], [x.pods, 'Podios']])}</div>
+      ${ptabs(tabs, c)}<div class="pane p2">${pane}</div></div></div>`;
+}
+
+/* ── Perfil de equipo ── */
+function team(c) {
+  const id = c.id, t = TM[id], tb = table(), e = tb.t.find(x => x.id === id) || {pos:'—', pts:0}, x = st2(id), on = S.ft.has(id), ds = tb.d.filter(v => v.t === id);
+  const tabs = [['resumen','Resumen'],['res','Resultados'],['datos','Datos']];
+  let pane = '';
+  if (c.tab === 'resumen') {
+    pane = `<div class="slabel">Pilotos</div><div class="tiles c2">${ds.slice(0, 4).map(v => `<button class="tile tm3" data-go="drv:${v.id}">${dv(v.id, id, 52)}<b>${esc(DR[v.id].n)}</b><span>${ord(v.pos)} · ${v.pts} pts</span></button>`).join('')}</div>
+      <div class="blk"><h3>De dónde salen sus puntos</h3><div class="splw">${ptSplit(id) || '<span class="cap">Aún sin puntos.</span>'}</div></div>
+      <div class="slabel">Temporada ${D.season}</div><div class="tiles c4">${tile(x.wins, 'Victorias')}${tile(x.pods, 'Podios')}${tile(x.poles, 'Poles')}${tile(x.one2 || 0, 'Dobletes')}</div>`;
+    if (ds.length >= 2) { const a = ds[0].id, b = ds[1].id, h = h2h(a, b);
+      pane += `<div class="blk"><h3>Entre sus pilotos</h3><div class="sides"><span>${dv(a, id, 24)}${esc(DR[a].s)}</span><span>${esc(DR[b].s)}${dv(b, id, 24)}</span></div>${vsRow(h.q[0], 'Clasificación', h.q[1])}${vsRow(h.r[0], 'Carrera', h.r[1])}${vsRow(ds[0].pts, 'Puntos', ds[1].pts)}</div>`; }
+  } else if (c.tab === 'res') {
+    const gs = rounds().filter(g => hasRes(raceOf(g))).reverse();
+    pane = `<div class="pc rt">${gs.map(g => { const rs = raceOf(g).R.filter(r => r[1] === id), pts = (st2(id).by[G.indexOf(g)]) || 0;
+      return `<button class="rr" data-go="gp:${G.indexOf(g)}:race"><span class="f2">${g.fl}</span><span class="tx"><b>${esc(g.n)}</b><small>${rs.map(r => `${esc(DR[r[0]].a)} ${out(r) ? 'AB' : ord(r[2])}`).join(' · ')}</small></span><span class="pp w">${pts ? '+' + pts : '0'}</span></button>`; }).join('')}</div>`;
+  } else {
+    pane = `<div class="blk"><h3>Equipo</h3>${kv('Nombre completo', esc(t.full))}${t.base ? kv('Sede', esc(t.base)) : ''}${t.dir ? kv('Director', esc(t.dir)) : ''}${t.tec ? kv('Director técnico', esc(t.tec)) : ''}${t.pres ? kv('Presidente', esc(t.pres)) : ''}</div>
+      <div class="blk"><h3>Auto ${D.season}</h3>${t.chassis ? kv('Chasis', esc(t.chassis)) : ''}${t.engine ? kv('Motor', esc(t.engine)) : ''}</div>
+      <div class="tiles c3">${tile(t.wc || 0, 'Campeonatos')}${tile(t.poles || 0, 'Poles')}${tile(t.fl || 0, 'V. rápidas')}</div>
+      <div class="blk"><h3>Historia</h3>${t.first ? kv('Primera temporada', t.first) : ''}${t.best[0] ? kv('Mejor resultado', `${ord(t.best[0])}${t.best[1] ? ` · ${t.best[1]} ${t.best[1] === 1 ? 'vez' : 'veces'}` : ''}`) : ''}</div>
+      <div class="note"><b>Datos del proveedor.</b> Los totales históricos pueden ir una o dos carreras atrasados.</div>`;
+  }
+  return `<div class="view"><div class="top">${backBtn}<div class="ttl">🏎️ F1 · Equipo</div><button class="ib" data-toast="Compartir abre la hoja del sistema.">${shareIc}</button></div>
+    <div class="scroll"><div class="phero" style="--c:${t.c}"><div class="lbox xl">${tlogo(id)}</div><h2 class="big">${esc(t.n)}</h2><div class="aff"><span>${esc(t.base || '')}</span></div>
+      <button class="follow ${on ? 'on' : ''}" data-ft="${id}">${on ? '✓ Siguiendo' : 'Seguir'}</button>
+      ${strip([[typeof e.pos === 'number' ? ord(e.pos) : '—', 'Constructores'], [e.pts, 'Puntos'], [x.wins, 'Victorias'], [x.pods, 'Podios']])}</div>
+      ${ptabs(tabs, c)}<div class="pane p2">${pane}</div></div></div>`;
+}
+
 /* ── Render y eventos ── */
 let toastTimer;
 const cur = () => S.nav[S.nav.length - 1];
 function render(keep) {
   const ph = $('#phone'), sc = keep && $('.scroll', ph) ? $('.scroll', ph).scrollTop : 0, gx = keep && $('#gps') ? $('#gps').scrollLeft : null, shs = keep && $('.sheet', ph) ? $('.sheet', ph).scrollTop : 0, c = cur();
-  const px = keep && $('.pills.sp', ph) ? $('.pills.sp', ph).scrollLeft : 0;
-  ph.innerHTML = (c ? ({cal:calendar, gp})[c.k](c) : home()) + (S.sheet ? sheet() : '') + (S.toast ? `<div class="toast" role="status">${esc(S.toast)}</div>` : '');
+  const px = keep && $('.pills.sp', ph) ? $('.pills.sp', ph).scrollLeft : 0, qx = keep && $('#pq', ph) ? $('#pq', ph).scrollLeft : 0, mxs = keep && $('.mx', ph) ? $('.mx', ph).scrollLeft : 0;
+  ph.innerHTML = (c ? ({cal:calendar, gp, champ, drv:driver, team})[c.k](c) : home()) + (S.sheet ? sheet() : '') + (S.toast ? `<div class="toast" role="status">${esc(S.toast)}</div>` : '');
   if (keep && $('.scroll', ph)) $('.scroll', ph).scrollTop = sc;
   if ($('.sheet', ph)) $('.sheet', ph).scrollTop = shs;
+  if ($('#pq', ph)) $('#pq', ph).scrollLeft = qx;
+  if ($('.mx', ph)) $('.mx', ph).scrollLeft = mxs;
+  zoomInit(); evoInit();
   if ($('.pills.sp', ph)) { const el = $('.pills.sp', ph), b = $('[aria-pressed="true"]', el); el.scrollLeft = keep ? px : b ? b.offsetLeft - el.offsetLeft - 40 : 0; }
   const gs = $('#gps'); if (gs) { const b = $('[aria-pressed="true"]', gs); gs.scrollLeft = gx != null ? gx : b ? b.offsetLeft - gs.offsetLeft - (gs.clientWidth - b.offsetWidth) / 2 : 0; }
   document.querySelectorAll('#moment button').forEach(b => b.setAttribute('aria-pressed', b.dataset.moment === S.moment));
@@ -1326,9 +1652,10 @@ function render(keep) {
 }
 function toast(msg) { S.toast = msg; render(true); clearTimeout(toastTimer); toastTimer = setTimeout(() => { S.toast = ''; render(true); }, 3000); }
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-vote],[data-fd],[data-ft],[data-pick],[data-sbell],[data-gbell],[data-allgp],[data-sheet],[data-toast],[data-set],[data-go],[data-gp],[data-back],[data-moment],[data-tz],[data-sport],[data-menu],[data-champ]'); if (!b || !D) return;
+  const b = e.target.closest('[data-zoom],[data-vote],[data-fd],[data-ft],[data-pick],[data-sbell],[data-gbell],[data-allgp],[data-sheet],[data-toast],[data-set],[data-go],[data-gp],[data-back],[data-moment],[data-tz],[data-sport],[data-menu],[data-champ]'); if (!b || !D) return;
   const d = b.dataset;
-  if (d.vote) { const [i, id] = d.vote.split(':'); if (!S.votes[i]) S.votes[i] = id === 'o' ? 'o' : +id; return render(true); }
+  if (d.zoom) { if (+d.zoom) zoomBy(+d.zoom, .5, .5); else { S.zv = {k:1, x:0, y:0}; zoomApply(); } return; }
+  if (d.vote) { const [i, k, o] = d.vote.split(':'), key = i + ':' + k; if (S.votes[key] == null) S.votes[key] = /^\d+$/.test(o) ? +o : o; return render(true); }
   if (d.fd || d.ft) { const set = d.fd ? S.fd : S.ft, id = +(d.fd || d.ft), on = !set.has(id), n = d.fd ? DR[id].n : TM[id].n; set[on ? 'add' : 'delete'](id);
     return toast(on ? `Siguiendo a ${n}. Te avisaremos cómo le va en cada Gran Premio.` : `Dejaste de seguir a ${n}.`); }
   if (d.pick) { S.pick = d.pick; return render(true); }
@@ -1337,7 +1664,7 @@ document.addEventListener('click', e => {
   if (d.gbell) { const i = +d.gbell, on = !gOn(i); S.gf[i] = new Set(on ? G[i].S.filter(s => DEF.includes(s.k) && stt(s) === 'sched').map(s => s.k) : []);
     return toast(on ? `Sigues el ${G[i].full}. Aparecerá en Favoritos durante el fin de semana.` : `Dejaste de seguir el ${G[i].full}.`); }
   if (d.allgp) { S.all = !S.all; if (S.all) S.gf = Object.fromEntries(Object.entries(S.gf).filter(([, v]) => v.size)); return toast(S.all ? 'Sigues toda la temporada: clasificación, sprint y carrera de cada Gran Premio.' : 'Ya no sigues toda la temporada. Se conservan los Grandes Premios que elegiste uno por uno.'); }
-  if (d.sheet) { S.sheet = d.sheet === 'close' ? null : d.sheet; return render(true); }
+  if (d.sheet) { S.sheet = d.sheet === 'close' ? null : d.sheet; S.zv = {k:1, x:0, y:0}; return render(true); }
   if (d.toast) return toast(d.toast);
   if (d.moment) { S.t0 = Date.now(); S.moment = d.moment; S.nav = []; S.sheet = null; M = {}; S.gp = G.indexOf(currentGP()); return render(); }
   if (d.tz) { S.tz = d.tz; return render(true); }
@@ -1346,16 +1673,18 @@ document.addEventListener('click', e => {
   if (d.champ) { S.champ = d.champ; return render(true); }
   if (d.set) { const [k, v] = d.set.split('='); cur()[k] = v; render(true); if (k === 'tab') { const sc = $('.scroll'), gt = $('.gtabs'); if (sc && gt && sc.scrollTop > gt.offsetTop) sc.scrollTop = gt.offsetTop; } return; }
   if (d.gp) { const was = S.gp; S.gp = +d.gp; S.nav = []; render(); if (was !== S.gp) $('.scroll').scrollTop = 0; return; }
-  if (d.back) { S.nav.pop(); return render(); }
+  if (d.back) { S.nav.pop(); S.sheet = null; return render(); }
   if (d.go) { const [k, i, ses] = d.go.split(':');
     if (k === 'gp') { if (G[+i].x) return; S.nav.push({k:'gp', g:+i, tab:ses ? 'ses' : 'resumen', ses:ses || '', sub:'res'}); }
+    else if (k === 'drv' || k === 'team') { if (k === 'drv' && !DR[+i]) return; S.sheet = null; S.nav.push({k, id:+i, tab:'resumen'}); }
+    else if (k === 'champ') S.nav.push({k, tab:'tabla'});
     else S.nav.push({k});
     return render(); }
 });
 setInterval(() => document.querySelectorAll('[data-cd]').forEach(el => { el.textContent = cdText(+el.dataset.cd - nowMs()); }), 1000);
 $('#phone').innerHTML = '<div class="empty"><b>Cargando la temporada…</b></div>';
-fetch('data.json').then(r => r.json()).then(d => { D = d; G = d.G; DR = d.D; TM = d.T; S.gp = G.indexOf(currentGP());
+Promise.all([fetch('data.json').then(r => r.json()), fetch('tracks.json').then(r => r.json()).catch(() => ({}))]).then(([d, tr]) => { D = d; TR = tr; G = d.G; DR = d.D; TM = d.T; S.gp = G.indexOf(currentGP());
   const mx = G.findIndex(g => g.k === 21); if (mx >= 0) S.gf[mx] = new Set(['q', 'race']);          // ejemplo: solo se siguió el Gran Premio de México
   render(); })
-  .catch(() => { $('#phone').innerHTML = '<div class="empty"><b>No se pudieron cargar los datos</b>Vuelve a abrir la página.</div>'; });
+  .catch(e => { console.error(e); $('#phone').innerHTML = '<div class="empty"><b>No se pudieron cargar los datos</b>Vuelve a abrir la página.</div>'; });
 </script>
