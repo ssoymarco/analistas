@@ -208,7 +208,12 @@ Aprobado por el dueño (2-dic-2026): el inicio de F1 completo. Por confirmar: lo
     cambiar de filtro. Así la pantalla no brinca.
   - **En F1 no hay «sugeridos»** porque son pocos: se listan todos en «Liga», «Pilotos», «Escuderías» y
     «Grandes Premios», con lo que ya sigues primero. En F1 se dice «escuderías», no «equipos».
-  - Básquetbol: NBA y LNBP (decisión vigente), aunque el proveedor trae 428 ligas de básquetbol y 77 de béisbol.
+  - Estado de cada fila con palabras, no solo con un ícono: «✓ Siguiendo» (contorno verde, con su campana al lado)
+    y «＋ Seguir» (botón relleno), del mismo ancho. La fila que se dejó de seguir queda atenuada.
+  - Básquetbol: NBA y LNBP (decisión vigente), aunque el proveedor trae 428 ligas de básquetbol. Los sugeridos de
+    básquetbol van por liga: «Equipos de la NBA» y «Equipos de la LNBP» (14 equipos, liga 63 del proveedor).
+  - **Béisbol, cuando llegue: MLB y Liga Mexicana de Béisbol (LMB)** (decisión del dueño, 2-dic-2026). El
+    proveedor trae 77 ligas de béisbol.
   - Filas agrupadas en una tarjeta por deporte (como las ligas en Partidos), sin borde por fila; chips que no
     se recortan («Equi…», «Juga…» en la versión actual).
   - Lo que se deja de seguir aquí desaparece de Favoritos al momento.

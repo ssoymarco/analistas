@@ -492,3 +492,6 @@ button.tab{font-family:inherit}
 .cap.lgn{margin:-2px 18px 10px;line-height:1.45}
 .sgc.on{border-color:color-mix(in srgb,var(--emerald) 45%,transparent);background:var(--emerald-dim)}
 .sgc.on .add{color:var(--emerald)}
+.sgf{flex:none;width:96px;text-align:center;font-family:inherit;font-size:12px;font-weight:800;padding:7px 0;border-radius:15px;background:var(--brand);color:var(--on-brand);border:1.5px solid var(--brand);white-space:nowrap}
+.sgf.on{background:none;color:var(--emerald);border-color:color-mix(in srgb,var(--emerald) 55%,transparent)}
+.sgr.off .sgm{opacity:.55}

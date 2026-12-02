@@ -789,6 +789,7 @@ function catalog() {
   Object.entries(NBA.teams).sort((a, b) => a[1].localeCompare(b[1])).forEach(([k, n]) => out.push({key:k, kind:'o', sp:'bk', ty:'team', n, sub:'NBA', ic:`<img src="img/${k}.webp" alt="">`}));
   out.push({key:'lgnba', kind:'o', sp:'bk', ty:'league', n:'NBA', sub:'Estados Unidos', ic:'<img src="img/lg_nba.webp" alt="">'});
   out.push({key:'lglnbp', kind:'o', sp:'bk', ty:'league', n:'LNBP', sub:'México', ic:'<img src="img/lg_lnbp.webp" alt="">'});
+  (NBA.lnbp || []).forEach(([k, n, has]) => out.push({key:k, kind:'o', sp:'bk', ty:'team', n, sub:'LNBP', ic:has ? `<img src="img/${k}.webp" alt="">` : `<span class="av">${esc(ini2(n))}</span>`}));
   tb.t.forEach(e => out.push({key:'t' + e.id, kind:'t', id:e.id, sp:'f1', ty:'team', n:TM[e.id].n, sub:`${ord(e.pos)} de constructores`, ic:tlogo(e.id), go:`team:${e.id}`}));
   tb.d.filter(e => e.t).forEach(e => out.push({key:'d' + e.id, kind:'d', id:e.id, sp:'f1', ty:'player', n:DR[e.id].n, sub:tname(e.t), ic:dv(e.id, e.t, 38), go:`drv:${e.id}`}));
   out.push({key:'f1s', kind:'s', sp:'f1', ty:'league', n:'Fórmula 1', sub:'Campeonato mundial', ic:'<span class="em">🏎️</span>', go:'champ'});
@@ -806,8 +807,8 @@ function sigRow(it, follow) {
   const mute = S.mute.has(it.key), sub = esc(it.sub);
   const bellB = quiet(it) ? `<span class="pin" title="Fijada arriba en su deporte">📌</span>`
     : `<button class="bl ${mute ? '' : 'on'}" data-smute="${it.key}" aria-pressed="${!mute}" aria-label="Avisos de ${esc(it.n)}"><svg viewBox="0 0 24 24" fill="${mute ? 'none' : 'currentColor'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${bellPath}${mute ? '<path d="M4 4l16 16"/>' : ''}</svg></button>`;
-  return `<div class="sgr"><button class="sgm" ${it.go ? `data-go="${it.go}"` : `data-toast="Abre el perfil de ${esc(it.n)}."`}><span class="sgi">${it.ic}</span><span class="tx"><b>${esc(it.n)}</b><small>${sub}</small></span></button>
-    ${follow ? `${bellB}<button class="sgx" data-sfol="${it.key}" aria-label="Dejar de seguir ${esc(it.n)}">✓</button>` : `<button class="sga" data-sfol="${it.key}">＋ Seguir</button>`}</div>`;
+  return `<div class="sgr ${!follow && S.snap && S.snap.has(it.key) ? 'off' : ''}"><button class="sgm" ${it.go ? `data-go="${it.go}"` : `data-toast="Abre el perfil de ${esc(it.n)}."`}><span class="sgi">${it.ic}</span><span class="tx"><b>${esc(it.n)}</b><small>${sub}</small></span></button>
+    ${follow ? bellB : ''}<button class="sgf ${follow ? 'on' : ''}" data-sfol="${it.key}" aria-pressed="${!!follow}">${follow ? '✓ Siguiendo' : '＋ Seguir'}</button></div>`;
 }
 const sigSnap = () => { S.snap = new Set(catalog().filter(isFol).map(it => it.key)); };       // foto de lo seguido al entrar o cambiar de filtro
 function sigBody() {
@@ -829,8 +830,10 @@ function sigBody() {
     return `<div class="sec">${head(SPN[k][0], SPN[k][1], nfol(l), `<button class="go" data-ssp="${k}">Ver ›</button>`)}${l.map(row).join('')}</div>`; }).join('');
   else h += TYO.filter(ty => fol.some(it => it.sp === sp && it.ty === ty)).map(ty => { const l = fol.filter(it => it.sp === sp && it.ty === ty); return `<div class="sec">${head('', TYN[ty](sp), nfol(l))}${l.map(row).join('')}</div>`; }).join('');
   if (!fol.some(inSp)) h += `<div class="empty fe"><div class="big">${sp === 'all' ? '🤍' : SPN[sp][0]}</div><b>${sp === 'all' ? 'Aún no sigues nada' : 'Aún no sigues nada de ' + SPN[sp][1]}</b>Empieza con los sugeridos de abajo o busca por nombre.</div>`;
-  const sug = ty => { const pool = cat.filter(it => !was(it) && it.ty === ty && inSp(it)); return sp === 'all' ? Object.keys(SPN).flatMap(k => pool.filter(it => it.sp === k).slice(0, 4)) : pool.slice(0, 12); };
+  const sug = ty => { const pool = cat.filter(it => !was(it) && it.ty === ty && inSp(it)), bk = sub => pool.filter(it => it.sp === 'bk' && it.sub === sub);
+    return sp === 'all' ? Object.keys(SPN).flatMap(k => k === 'bk' && ty === 'team' ? [...bk('NBA').slice(0, 3), ...bk('LNBP').slice(0, 2)] : pool.filter(it => it.sp === k).slice(0, 4)) : pool.slice(0, 14); };
   const car = (lab, l) => l.length ? `<div class="slabel pad">${lab}</div><div class="sgs">${l.map(it => { const on = isFol(it); return `<button class="sgc ${on ? 'on' : ''}" data-sfol="${it.key}" aria-pressed="${on}"><span class="sgi">${it.ic}</span><b>${esc(it.n)}</b><small>${esc(it.sp === 'f1' || sp !== 'all' ? it.sub : SPN[it.sp][1])}</small><span class="add">${on ? '✓ Siguiendo' : '＋ Seguir'}</span></button>`; }).join('')}</div>` : '';
+  if (sp === 'bk') return h + car('Equipos de la NBA', sug('team').filter(it => it.sub === 'NBA')) + car('Equipos de la LNBP', cat.filter(it => !was(it) && it.sp === 'bk' && it.sub === 'LNBP')) + car('Ligas sugeridas', sug('league'));
   return h + car('Equipos sugeridos', sug('team')) + car(sp === 'all' ? 'Jugadores y pilotos sugeridos' : 'Jugadores sugeridos', sug('player')) + car('Ligas y torneos sugeridos', [...sug('league'), ...sug('event')]);
 }
 function sigScreen() {

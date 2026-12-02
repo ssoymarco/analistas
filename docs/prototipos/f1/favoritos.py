@@ -52,3 +52,16 @@ fav['cat'] = {'teams': cat,
   'players': [['pl1', 'Santiago Giménez', 'México'], ['pl2', 'Jude Bellingham', 'Inglaterra'], ['pl3', 'Kylian Mbappé', 'Francia'], ['pl4', 'Lamine Yamal', 'España']]}
 json.dump(fav, open(S + '/proto/fav.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 print('catálogo', len(cat), 'equipos de fútbol')
+
+# LNBP: equipos de la temporada 2026-2027 (API-Basketball, liga 63), para sugerirlos en Siguiendo.
+LN = {'El Calor de Cancun': 'El Calor de Cancún'}
+nbj = json.load(open(S + '/proto/nba.json')); nbj['lnbp'] = []
+for t in json.load(open(W + 'lnbp_2026-2027.json'))['response']:
+    f = f'{S}/proto/img/bk{t["id"]}.webp'
+    if not os.path.exists(f):
+        subprocess.run(['curl', '-s', '-m', '20', '-o', W + f'bk{t["id"]}.png', t['logo']])
+        try: im = Image.open(W + f'bk{t["id"]}.png').convert('RGBA'); im.thumbnail((96, 96)); im.save(f, 'WEBP', quality=85)
+        except Exception: pass
+    nbj['lnbp'].append([f'bk{t["id"]}', LN.get(t['name'], t['name']), os.path.exists(f)])
+json.dump(nbj, open(S + '/proto/nba.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+print('LNBP', len(nbj['lnbp']), 'equipos', sum(1 for x in nbj['lnbp'] if x[2]), 'con logo')
