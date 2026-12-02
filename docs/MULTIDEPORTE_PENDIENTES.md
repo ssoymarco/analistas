@@ -136,10 +136,13 @@ Aprobado por el dueño (2-dic-2026): el inicio de F1 completo. Por confirmar: lo
   Las imágenes del proveedor ya no se usan: además de pequeñas, marcan zonas de DRS, que no existe desde 2026.
 - **Número de auto**: tabla propia de 22 números (`NUM` en `prep.py`), se revisa una vez al año. Se muestra en
   el perfil, la parrilla y la ficha.
-- **Encuestas (Predicciones)**: tres preguntas por Gran Premio, deslizables, solo porcentajes: «¿Quién gana la
-  carrera?», «¿Quién se lleva la pole?» y, si sigues a un piloto, «¿[tu piloto] termina en los puntos?» (si
-  no, «¿Quién marca la vuelta rápida?»). Cada una cierra al empezar su sesión y se resuelve sola con el
-  resultado. Aparecen en el inicio de F1 la semana de carrera, en la Previa y, ya resueltas, en el Resumen.
+- **Encuestas (Predicciones)**: mismo formato en todos los deportes, que es el que la app ya usa en fútbol
+  (`EnVivoTab.tsx`): encabezado «PREDICCIONES · liga · 1/3», carrusel de tarjetas, pregunta centrada y botones
+  grandes en fila con el porcentaje al votar; debajo «Desliza para más →». Solo porcentajes, nunca número de votos.
+  En Fórmula 1 son tres preguntas por Gran Premio: «¿Quién gana la carrera?», «¿Quién se lleva la pole?» (tres
+  pilotos y «Otro») y, si sigues a un piloto, «¿[tu piloto] termina en los puntos?» (si no, «¿Quién marca la
+  vuelta rápida?»). Cada una cierra al empezar su sesión y se resuelve sola: la opción correcta queda en verde.
+  Aparecen en el inicio de Motor la semana de carrera, en la Previa y, ya resueltas, en el Resumen.
 - **Qué aparece en Favoritos** (confirmado por el dueño): el fin de semana de Gran Premio aparece solo si
   la persona dijo que le interesa de alguna de tres formas: sigue la temporada, sigue a un piloto o equipo
   (la tarjeta se centra en él), o siguió ese Gran Premio con su campana (desaparece al terminar).
@@ -257,6 +260,8 @@ Aprobado por el dueño (2-dic-2026): el inicio de F1 completo. Por confirmar: lo
   (cable o antena, 3 min; streaming, 5 min).
 - En F1 se activa por Gran Premio desde la hoja de su campana; retrasa resultados y momentos de carrera, nunca el
   recordatorio de inicio; se apaga solo al terminar. La tarjeta muestra «🏟️ 5 min» mientras está activo.
+- Dentro de un partido de la NBA, el ícono 🏟️ del encabezado abre la misma hoja de 3 y 5 minutos; con el modo
+  activo el partido muestra «Modo Estadio · avisos 5 min después».
 - En los ajustes de notificaciones de cada deporte hay una fila «Modo Estadio» que lleva a activarlo: en Motor abre
   la hoja del Gran Premio de la semana; en básquetbol y fútbol, una hoja con los próximos partidos de tus equipos
   y las dos opciones para cada uno. El partido con el modo activo muestra «🏟️ 3 min» en Favoritos.

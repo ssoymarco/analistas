@@ -315,6 +315,12 @@ function sheet() {
           <div class="estw">${[[3, 'Cable o antena', '3 minutos'], [5, 'Streaming', '5 minutos']].map(([m, l, d]) => `<button class="esto" data-estm="${e.id}:${m}" aria-pressed="${S.estm[e.id] === m}"><b>${l}</b><span>${d}</span></button>`).join('')}</div></div>`; }).join('')
         + `<div class="cap">Retrasa los avisos de ese partido para que no te cuenten una jugada antes de verla. Se apaga solo al terminar.</div>`
       : `<div class="empty fe"><div class="big">🏟️</div><b>Tus equipos no tienen partidos próximos</b>Cuando haya uno, aquí podrás retrasar sus avisos.</div>`; }
+  if (k === 'estg') { const gm = NBA.G.find(x => x[6] === +a), id = +a; title = '🏟️ Modo Estadio';
+    if (gm) { const iso = new Date(Date.parse(`${gm[0]}T${gm[1]}:00-06:00`)).toISOString();
+      body = `<div class="estm"><div class="estt"><img src="img/${gm[3]}.webp" alt=""><b>${esc(NBA.teams[gm[3]])} en ${esc(NBA.teams[gm[2]])}</b><img src="img/${gm[2]}.webp" alt=""></div><small>NBA · ${dwl(iso)} ${dm(iso)} · ${hm(iso)}</small>
+        <div class="estw">${[[3, 'Cable o antena', '3 minutos'], [5, 'Streaming', '5 minutos']].map(([m, l, d]) => `<button class="esto" data-estm="${id}:${m}" aria-pressed="${S.estm[id] === m}"><b>${l}</b><span>${d}</span></button>`).join('')}</div></div>
+        <div class="cap">Retrasa los avisos de este partido para que no te cuenten una jugada antes de verla. Se apaga solo al terminar.</div>`; }
+    else body = `<div class="empty fe"><div class="big">🏟️</div><b>Este partido ya terminó</b>El Modo Estadio se activa antes o durante el partido.</div>`; }
   if (k === 'sports') { title = 'Cambiar de deporte'; body = `<div class="spsh">${sportRows()}</div><button class="mi-foot" data-menu="edit">Elegir qué deportes aparecen aquí</button>`; }
   if (k === 'pick') { const tb = table(), isD = S.pick === 'd'; title = 'Seguir pilotos y escuderías';
     const fb = (on, attr) => `<button class="fbtn ${on ? 'on' : ''}" ${attr}>${on ? 'Siguiendo' : 'Seguir'}</button>`;
@@ -490,24 +496,24 @@ function zoomInit() {
 
 /* ── Encuestas (Predicciones): tres preguntas por Gran Premio, solo porcentajes ── */
 function questions(g) {
-  const b = beforeGP(g).d.filter(e => e.t), top = b.slice(0, 4).map(e => [e.id, DR[e.id].s, e.t]), race = raceOf(g), q = g.S.find(s => s.k === 'q');
-  const mineId = [...S.fd].find(id => b.some(e => e.id === id)), me = mineId && b.find(e => e.id === mineId);
+  const b = beforeGP(g).d.filter(e => e.t), top = b.slice(0, 3).map(e => [e.id, DR[e.id].a, DR[e.id].s]), other = ['o', 'Otro', 'piloto'], race = raceOf(g), q = g.S.find(s => s.k === 'q');
+  const mineId = [...S.fd].find(id => b.some(e => e.id === id));
   const qs = [
-    {k:'win', q:'¿Quién gana la carrera?', closes:start(race), opts:[...top, ['o', 'Otro piloto']], pct:[41, 27, 14, 11, 7], ans:hasRes(race) ? race.R[0][0] : null},
-    {k:'pole', q:'¿Quién se lleva la pole?', closes:start(q), opts:[...top, ['o', 'Otro piloto']], pct:[38, 24, 19, 12, 7], ans:hasRes(q) ? q.R[0][0] : null}];
-  if (me) { const r = hasRes(race) && race.R.find(x => x[0] === mineId);
-    qs.push({k:'pts', q:`¿${DR[mineId].s} termina en los puntos?`, who:[mineId, me.t], closes:start(race), opts:[['si', 'Sí, entre los 10 primeros'], ['no', 'No']], pct:[34, 66], ans:r ? (ptsOf(race, r) ? 'si' : 'no') : null}); }
-  else qs.push({k:'fl', q:'¿Quién marca la vuelta rápida?', closes:start(race), opts:[...top, ['o', 'Otro piloto']], pct:[33, 29, 16, 13, 9], ans:hasRes(race) && race.fl ? race.fl[0] : null});
+    {k:'win', q:'¿Quién gana la carrera?', closes:start(race), opts:[...top, other], pct:[41, 27, 18, 14], ans:hasRes(race) ? race.R[0][0] : null},
+    {k:'pole', q:'¿Quién se lleva la pole?', closes:start(q), opts:[...top, other], pct:[38, 26, 20, 16], ans:hasRes(q) ? q.R[0][0] : null}];
+  if (mineId) { const r = hasRes(race) && race.R.find(x => x[0] === mineId);
+    qs.push({k:'pts', q:`¿${DR[mineId].s} termina en los puntos?`, closes:start(race), opts:[['si', 'Sí', 'entre los 10'], ['no', 'No', 'fuera de puntos']], pct:[34, 66], ans:r ? (ptsOf(race, r) ? 'si' : 'no') : null}); }
+  else qs.push({k:'fl', q:'¿Quién marca la vuelta rápida?', closes:start(race), opts:[...top, other], pct:[35, 29, 19, 17], ans:hasRes(race) && race.fl ? race.fl[0] : null});
   return qs;
 }
-function polls(g) {
-  const i = G.indexOf(g), qs = questions(g), now = nowMs();
-  const cards = qs.map(x => { const key = `${i}:${x.k}`, v = S.votes[key], closed = now >= x.closes, known = x.ans != null, show = v != null || closed;
+function polls(g) {                    // encabezado, carrusel y botones iguales a las Predicciones de fútbol; solo porcentajes
+  const i = G.indexOf(g), qs = questions(g), now = nowMs(), done = qs.filter(x => S.votes[`${i}:${x.k}`] != null).length;
+  const cards = qs.map(x => { const key = `${i}:${x.k}`, v = S.votes[key], closed = now >= x.closes, known = x.ans != null, show = v != null || closed, iso = new Date(x.closes).toISOString();
     const right = k => known && (k === x.ans || k === 'o' && !x.opts.some(o => o[0] === x.ans));
-    const st = known ? (v == null ? 'Cerrada' : right(v) ? '✓ Acertaste' : '✗ No acertaste') : closed ? 'Cerrada · esperando resultado' : `Cierra ${dwl(new Date(x.closes).toISOString())} ${hm(new Date(x.closes).toISOString())}`;
-    return `<div class="pqc"><div class="pqh"><b>${esc(x.q)}</b><span class="${known && v != null ? (right(v) ? 'ok' : 'ko') : ''}">${st}</span></div>
-      ${x.opts.map((o, n) => `<button class="pqo ${String(v) === String(o[0]) ? 'sel' : ''} ${right(o[0]) ? 'win' : ''}" ${closed || v != null ? 'disabled' : `data-vote="${key}:${o[0]}"`}>${show ? `<i style="width:${x.pct[n]}%"></i>` : ''}${typeof o[0] === 'number' ? dv(o[0], o[2], 24) : ''}<span>${esc(o[1])}</span>${show ? `<em>${x.pct[n]}%</em>` : ''}</button>`).join('')}</div>`; }).join('');
-  return `<div class="slabel">Predicciones<span class="eg">ejemplo</span></div><div class="prc pq" id="pq">${cards}</div><div class="cap pqn">Desliza: ${qs.length} preguntas. Se ven solo porcentajes; cada pregunta cierra cuando empieza su sesión.</div>`;
+    const st = known ? (v == null ? 'Cerrada' : right(v) ? '✓ Acertaste' : '✗ No acertaste') : closed ? 'Cerrada · esperando el resultado' : `Cierra ${dwl(iso)} ${hm(iso)}`;
+    return `<div class="prd"><h4>${esc(x.q)}</h4><div class="pro">${x.opts.map((o, n) => `<button class="po ${String(v) === String(o[0]) ? 'sel' : ''} ${right(o[0]) ? 'win' : ''} ${show ? 'done' : ''}" ${closed || v != null ? 'disabled' : `data-vote="${key}:${o[0]}"`}><b>${esc(o[1])}</b><span>${esc(o[2])}</span>${show ? `<em>${x.pct[n]}%</em>` : ''}</button>`).join('')}</div>
+      <div class="prs ${known && v != null ? (right(v) ? 'ok' : 'ko') : ''}">${st}</div></div>`; }).join('');
+  return `<div class="prh"><i></i><b>Predicciones</b><span>· Fórmula 1</span><span class="eg">ejemplo</span><span class="sp1"></span><em>${done}/${qs.length}</em></div><div class="prc pq" id="pq">${cards}</div><div class="prhint">Desliza para más →</div>`;
 }
 
 /* ── Estadísticas de la temporada, calculadas con los resultados ── */
@@ -949,7 +955,7 @@ function render(keep) {
 }
 function toast(msg) { S.toast = msg; render(true); clearTimeout(toastTimer); toastTimer = setTimeout(() => { S.toast = ''; render(true); }, 3000); }
 document.addEventListener('click', e => {
-  if (cur() && cur().k === 'nba' && e.target.closest('#phone')) return;      // dentro de la NBA, los toques son de su módulo
+  if (cur() && cur().k === 'nba' && e.target.closest('#phone') && !e.target.closest('.sheet,[data-sheet]')) return;      // dentro de la NBA, los toques son de su módulo (salvo las hojas del cascarón)
   const b = e.target.closest('[data-nb],[data-estm],[data-est],[data-np],[data-lead],[data-tab],[data-ssp],[data-sfol],[data-smute],[data-tabsw],[data-fday],[data-f1f],[data-hl],[data-hlp],[data-flow],[data-zoom],[data-vote],[data-fd],[data-ft],[data-pick],[data-sbell],[data-gbell],[data-allgp],[data-sheet],[data-toast],[data-set],[data-go],[data-gp],[data-back],[data-moment],[data-tz],[data-sport],[data-menu],[data-champ]'); if (!b || !D) return;
   const d = b.dataset;
   if (d.zoom) { if (+d.zoom) zoomBy(+d.zoom, .5, .5); else { S.zv = {k:1, x:0, y:0}; zoomApply(); } return; }

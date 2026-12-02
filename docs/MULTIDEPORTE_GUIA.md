@@ -26,8 +26,8 @@ escribirse directo en `docs/prototipos/f1/app.js` o como módulo aparte con el m
 | Siguiendo | Por deporte primero; dentro, Equipos, Jugadores y Ligas. «✓ Siguiendo» / «＋ Seguir». La lista no se reacomoda mientras estás en ella. Sin avisos emergentes. Sugeridos por popularidad en tu país. |
 | Seguir una liga | Solo la muestra primero en su deporte; no manda avisos. Excepción: Fórmula 1. |
 | Notificaciones | La campana del encabezado abre los ajustes del deporte (en Favoritos, el índice). Recordatorio con 5/15/30 min. Un solo aviso por evento aunque sigas varias cosas. |
-| Modo Estadio | En todos los deportes, mismo nombre, 3 o 5 minutos, por partido o por Gran Premio. Nunca retrasa el recordatorio. |
-| Encuestas | «Predicciones» antes del evento, deslizables, solo porcentajes, se resuelven solas. |
+| Modo Estadio | En todos los deportes, mismo nombre y misma hoja: cable o antena 3 min, streaming 5 min, por partido o por Gran Premio. Se abre desde el ícono 🏟️ del partido, desde su campana y desde los ajustes del deporte. Nunca retrasa el recordatorio. |
+| Encuestas | «Predicciones» con el formato de la app en fútbol: encabezado con contador, carrusel de tarjetas y botones grandes en fila. Solo porcentajes; cierran al empezar el evento y se resuelven solas. |
 | Perfiles | Misma estructura que fútbol: encabezado, seguir, cifras, pestañas Resumen / Resultados / datos. |
 | Textos | Español con i18n. Nunca nombrar casas de apuestas. Sin textos explicativos largos en pantalla. |
 | Legalidad | Solo datos del proveedor contratado (API-Sports) y dibujos propios. Lo que no se pueda usar, no se hace. |
