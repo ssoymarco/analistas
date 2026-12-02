@@ -1,8 +1,9 @@
 
 /* ══ Rediseño v2 ══════════════════════════════════════════════════════════════════════════════════════════════════
    Capa propia del rediseño de la versión 2 (docs/REDISENO_V2.md). Va al final de todos los estilos y solo actúa
-   cuando v2.js pone sus atributos en <html>: data-negro (paleta del modo oscuro) y data-claro (paleta del tema claro).
-   Con «actual» no cambia nada: el prototipo se ve igual que antes. No toca estilos compartidos. */
+   cuando v2.js pone sus atributos en <html>: data-negro y data-claro (paletas), data-letra (tipografía) y data-cifras
+   (cifras de los marcadores). Con «actual», «sistema» e «igual» no cambia nada: el prototipo se ve como antes del rediseño.
+   No toca estilos compartidos. */
 
 /* ── Paso 1 · Negro del modo oscuro: grises sin tinte azul ── */
 /* Negro puro: el fondo se apaga en pantallas OLED; tarjetas apenas más claras. */
@@ -37,6 +38,32 @@
   --t1:#111111; --t2:#474747; --t3:#6b6b6b; --court:#ebebeb; --court-line:rgba(17,17,17,.22);
 }
 
+/* ── Paso 2 · Tipografía ──
+   Fuentes incrustadas en proto/fonts/ (licencia SIL OFL 1.1; ver proto/fonts/LICENCIAS.md). En el prototipo son archivos
+   variables; en la app (Expo 54) van como archivos estáticos, uno por peso. */
+@font-face{font-family:"Geist";src:url(fonts/geist.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Inter";src:url(fonts/inter.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Figtree";src:url(fonts/figtree.woff2) format("woff2");font-weight:300 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Manrope";src:url(fonts/manrope.woff2) format("woff2");font-weight:200 800;font-style:normal;font-display:swap}
+/* La fuente elegida solo se aplica dentro del teléfono (y en su muestra); la página y la barra siguen con la del sistema. */
+:root[data-letra="geist"] .phone,.v2tp[data-f="geist"]{--font:"Geist",-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-family:var(--font)}
+:root[data-letra="inter"] .phone,.v2tp[data-f="inter"]{--font:"Inter",-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-family:var(--font)}
+:root[data-letra="figtree"] .phone,.v2tp[data-f="figtree"]{--font:"Figtree",-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-family:var(--font)}
+:root[data-letra="manrope"] .phone,.v2tp[data-f="manrope"]{--font:"Manrope",-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-family:var(--font)}
+:root{--v2ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+.v2tp[data-f="sistema"]{font-family:var(--font)}
+/* La bandera de la tarjeta de F1 es un emoji en una caja de su mismo alto: con otra letra cambia la línea base y se recortaba 2 px. */
+:root[data-letra]:not([data-letra="sistema"]) .phone .mc .tm .fg{overflow:visible}
+/* Cifras condensadas (opcional). Son caras que solo contienen cifras y sus signos (unicode-range), así que las letras del
+   mismo elemento siguen en la fuente del texto. Se aplican solo a marcadores y cifras grandes (17 px o más); tablas,
+   horas, cuentas regresivas y texto corrido no cambian. size-adjust compensa que una condensada se ve más chica al mismo tamaño. */
+@font-face{font-family:"V2 Cifras A";src:url(fonts/barlowc-600.woff2) format("woff2");font-weight:100 600;unicode-range:U+0030-0039,U+0025,U+002B,U+002D,U+002E,U+003A,U+2013,U+2212;size-adjust:112%;font-display:swap}
+@font-face{font-family:"V2 Cifras A";src:url(fonts/barlowc-700.woff2) format("woff2");font-weight:700;unicode-range:U+0030-0039,U+0025,U+002B,U+002D,U+002E,U+003A,U+2013,U+2212;size-adjust:112%;font-display:swap}
+@font-face{font-family:"V2 Cifras A";src:url(fonts/barlowc-800.woff2) format("woff2");font-weight:800 900;unicode-range:U+0030-0039,U+0025,U+002B,U+002D,U+002E,U+003A,U+2013,U+2212;size-adjust:112%;font-display:swap}
+@font-face{font-family:"V2 Cifras B";src:url(fonts/sofiac.woff2) format("woff2");font-weight:1 1000;unicode-range:U+0030-0039,U+0025,U+002B,U+002D,U+002E,U+003A,U+2013,U+2212;size-adjust:114%;font-display:swap}
+:root[data-cifras="barlow"] .phone :is(.sc,.hero .big,.series .n,.msc,.prob .nums,.ldr .v,.nfd .v,.tile b,.pv em,.star .sv b,.nfy .hd b,.strip b,.nfr .v,.my .rs b,.bbsr .tr b),.v2tp[data-c="barlow"] .n{font-family:"V2 Cifras A",var(--font)}
+:root[data-cifras="sofia"] .phone :is(.sc,.hero .big,.series .n,.msc,.prob .nums,.ldr .v,.nfd .v,.tile b,.pv em,.star .sv b,.nfy .hd b,.strip b,.nfr .v,.my .rs b,.bbsr .tr b),.v2tp[data-c="sofia"] .n{font-family:"V2 Cifras B",var(--font)}
+
 /* ── Barra de control del rediseño (fija arriba de la página; no es parte de la app) ── */
 #v2bar{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--page) 86%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--border)}
 #v2bar .v2in{max-width:1060px;margin:0 auto;padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
@@ -49,20 +76,22 @@
 .v2seg button{padding:7px 11px;border-radius:8px;font-size:13px;font-weight:650;color:var(--t2);white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:6px;min-height:32px}
 .v2seg button[aria-pressed="true"]{background:var(--card);color:var(--t1);box-shadow:0 1px 3px rgba(0,0,0,.18),0 0 0 1px var(--border)}
 .v2seg svg{width:15px;height:15px;flex:none}
-/* En pantallas angostas la barra cabe en un renglón (tema con íconos + opciones) y el teléfono se ajusta al alto que queda,
-   para ver la pantalla completa y la barra al mismo tiempo. */
+/* En pantallas angostas la barra ocupa dos renglones (tema con íconos + cifras; letra) y el teléfono se ajusta al alto que
+   queda, para ver la pantalla completa y la barra al mismo tiempo. */
 @media (max-width:860px){
-  #v2bar .v2in{padding-top:6px;padding-bottom:6px;gap:8px;flex-wrap:nowrap}
+  #v2bar .v2in{padding-top:6px;padding-bottom:6px;gap:6px 8px}
   #v2bar .v2k,#v2bar .v2sp,#v2bar .v2g.pal .v2l{display:none}
-  #v2bar .v2g:not(.pal) .v2seg button{padding:7px 9px}
-  #v2bar .v2g:not(.pal) .v2seg button span{display:none}
-  #v2bar .v2g.pal{flex:1}
+  #v2bar .v2g.tem{order:1}
+  #v2bar .v2g.tem .v2seg button{padding:7px 9px}
+  #v2bar .v2g.tem .v2seg button span{display:none}
+  #v2bar .v2g.cif{order:2;flex:1}
+  #v2bar .v2g.let{order:3;flex:1 0 100%}
   #v2bar .v2g.pal .v2seg{flex:1;overflow-x:auto;scrollbar-width:none}
   #v2bar .v2g.pal .v2seg::-webkit-scrollbar{display:none}
   #v2bar .v2g.pal .v2seg button{flex:1 0 auto;padding:7px 5px;font-size:12.5px}
   .v2seg button{min-height:34px}
   .page{padding-top:12px}
-  .phone{height:min(820px,calc(100vh - 76px));height:min(820px,calc(100dvh - 76px));min-height:460px;scroll-margin-top:62px}
+  .phone{height:min(820px,calc(100vh - 116px));height:min(820px,calc(100dvh - 116px));min-height:440px;scroll-margin-top:102px}
 }
 
 /* ── Notas del paso y comparación lado a lado (columna de notas) ── */
@@ -92,3 +121,29 @@
 .v2sw .m b{color:var(--accent);font-weight:700}
 .v2sw .x{padding:0 10px 9px;font-size:9.5px;color:var(--t3);font-weight:600;font-variant-numeric:tabular-nums;line-height:1.5}
 .v2sw .x b{display:block;color:var(--t1);font-size:11.5px;font-weight:800}
+
+/* ── Muestras de tipografía (notas del paso 2): las mismas líneas de la app con cada letra, con los colores del tema elegido ── */
+.v2tps{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin:14px 0 10px;max-width:640px}
+.v2tps.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:560px){.v2tps{grid-template-columns:repeat(2,minmax(0,1fr))}.v2tps.three{grid-template-columns:minmax(0,1fr)}}
+.v2tp{display:flex;flex-direction:column;gap:9px;width:100%;text-align:left;border-radius:14px;background:var(--bg);border:1px solid var(--border);color:var(--t1);padding:11px 11px 12px;min-width:0}
+.v2tp[aria-pressed="true"]{outline:2px solid var(--brand);outline-offset:2px}
+.v2tp .tn{display:grid;gap:1px;font-family:var(--v2ui)}
+.v2tp .tn b{font-size:13px;font-weight:800}
+.v2tp .tn span{font-size:10.5px;font-weight:600;color:var(--t3);line-height:1.3}
+.v2tp .s{border-radius:10px;overflow:hidden;background:var(--card)}
+.v2tp .r{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:8px 9px;font-size:13px;font-weight:500;letter-spacing:-.15px;border-bottom:1px solid var(--border)}
+.v2tp .r:last-child{border-bottom:0}
+.v2tp .r span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
+.v2tp .r span:last-child{text-align:right}
+.v2tp .r em{font-style:normal;background:var(--surface);border-radius:7px;padding:3px 7px;font-size:12px;font-weight:600;color:var(--t2);white-space:nowrap}
+.v2tp .r b{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.v2tp .g{display:flex;align-items:center;justify-content:center;gap:8px;font-size:32px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.v2tp .g i{font-style:normal;font-size:17px;font-weight:400;color:var(--t3)}
+.v2tp .g .lo{color:var(--t3)}
+.v2tp p{margin:0;font-size:14px;line-height:1.4;font-weight:500}
+.v2tp p em{font-style:normal;font-weight:700;color:var(--emerald)}
+.v2tp small{font-size:10.5px;font-weight:600;color:var(--t3);line-height:1.4}
+.v2tp .k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.v2tp .k span{display:grid;gap:1px;font-size:10px;font-weight:600;color:var(--t3);background:var(--card);border-radius:9px;padding:7px 8px}
+.v2tp .k b{font-size:19px;font-weight:800;color:var(--t1);font-variant-numeric:tabular-nums;line-height:1.1}

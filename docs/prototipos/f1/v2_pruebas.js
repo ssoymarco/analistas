@@ -1,7 +1,7 @@
 /* Prueba automática del rediseño v2: recorre todas las pantallas del prototipo y las revisa con cada tema y paleta.
 
    Uso (con el prototipo servido: cd proto && python3 -m http.server 8766):
-     node v2_pruebas.js [--url http://127.0.0.1:8766/index.html] [--out carpeta] [--shots] [--max 2500]
+     node v2_pruebas.js [--url http://127.0.0.1:8766/index.html] [--out carpeta] [--shots] [--todas] [--max 2500]
 
    Qué hace
    - Parte de cada deporte en cada «momento» y toca, pantalla por pantalla, un elemento de cada tipo (partido, pestaña,
@@ -10,6 +10,8 @@
        · contraste del texto contra su fondo real (mínimo 4.5:1; 3:1 en texto grande), comparado con la paleta actual;
        · restos de azul: fondos, textos y bordes grises que conservan tinte azul en las paletas neutras;
        · desbordes: elementos que se salen del ancho del teléfono.
+   - Con cada tipografía y cada opción de cifras mide qué textos se cortan, qué filas pasan a necesitar desplazamiento y qué se
+     sale del teléfono, comparado con la letra del sistema.
    - Registra cualquier error de JavaScript.
    - Con --shots guarda una tira por pantalla clave con todas las combinaciones lado a lado.
    Escribe <out>/informe.json y un resumen en la consola. Termina con código 1 si hay errores de JavaScript,
@@ -124,6 +126,25 @@ const inPage = () => {
       });
       return {texts, low, tint, grad:grad.n, overflow:[...new Set(overflow)].slice(0, 8), docw:document.documentElement.scrollWidth - window.innerWidth};
     },
+    /* Revisión de medidas con la letra que esté puesta: textos que no caben (cortados con puntos suspensivos o recortados), filas que
+       pasan a necesitar desplazamiento, textos recortados a lo alto, elementos fuera del teléfono y alto total del contenido. */
+    medida() {
+      const ph = document.getElementById('phone'), pr = ph.getBoundingClientRect();
+      const cls = el => el.tagName.toLowerCase() + (typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.') : ''), where = el => { const p = el.parentElement; return (p && p !== ph ? cls(p) + ' > ' : '') + cls(el); };
+      const corta = {}, fila = {}, alto = {}, fuera = [];
+      ph.querySelectorAll('*').forEach(el => {
+        if (!vis(el) || el.closest('svg')) return; const cs = getComputedStyle(el), ox = cs.overflowX, oy = cs.overflowY;
+        const own = [...el.childNodes].some(n => n.nodeType === 3 && n.nodeValue.trim()), tx = () => ' «' + el.textContent.trim().replace(/\s+/g, ' ').slice(0, 24) + '»';
+        if (own && (ox === 'hidden' || ox === 'clip') && el.scrollWidth > el.clientWidth + 1) { const k = where(el) + tx(); corta[k] = (corta[k] || 0) + 1; }
+        if ((ox === 'auto' || ox === 'scroll') && el.scrollWidth > el.clientWidth + 1) { const k = cls(el); fila[k] = (fila[k] || 0) + 1; }
+        if (own && (oy === 'hidden' || oy === 'clip') && cs.display !== 'inline' && el.scrollHeight > el.clientHeight + 2) { const k = where(el) + tx(); alto[k] = (alto[k] || 0) + 1; }
+        const r = el.getBoundingClientRect();
+        if (r.width > 0 && (r.right > pr.right + 1.5 || r.left < pr.left - 1.5)) { let p = el.parentElement, clip = false; while (p && p !== ph) { if (getComputedStyle(p).overflowX !== 'visible') { clip = true; break; } p = p.parentElement; }
+          if (!clip && cs.position !== 'fixed') fuera.push(where(el)); }
+      });
+      const sc = ph.querySelector('.scroll');
+      return {corta, fila, alto, fuera:[...new Set(fuera)].slice(0, 8), h:sc ? sc.scrollHeight : 0};
+    },
   };
 };
 
@@ -135,13 +156,19 @@ const inPage = () => {
   await page.goto(URL); await page.waitForSelector('#phone .tabs', {timeout:20000});
   await page.waitForFunction(() => typeof V2 === 'object' && typeof NB === 'object');
   await page.evaluate(inPage); await page.waitForTimeout(600);          // el módulo de la NBA carga su temporada aparte
-  const COMBOS = await page.evaluate(() => [...V2.negros.map(p => ['negro', p]), ...V2.claros.map(p => ['claro', p])]);
+  await page.evaluate(() => Promise.all([...document.fonts].map(f => f.load().catch(() => null))));          // todas las fuentes cargadas antes de medir
+  /* Colores: la paleta anterior (referencia) y la decidida, en oscuro y en claro; con --todas, las que se compararon en el paso 1.
+     Letras: cada tipografía con cada opción de cifras; la referencia es la del sistema con cifras normales. */
+  const COMBOS = await page.evaluate(todas => todas ? [...V2.negros.map(p => ['negro', p]), ...V2.claros.map(p => ['claro', p])] : [['negro', 'actual'], ['negro', V2.decidido.negro], ['claro', 'actual'], ['claro', V2.decidido.claro]], !!arg('todas', false));
+  const LETRAS = await page.evaluate(() => V2.letras.flatMap(l => V2.cifras.map(c => [l, c]))), DEF = await page.evaluate(() => [V2.state.letra, V2.state.cifras]), BASE = LETRAS[0].join('+');
   const visited = new Map(), queue = [];
   const goto = async (root, steps) => { await page.evaluate(([m, s]) => __t.reset(m, s), root); for (const st of steps) { const ok = await page.evaluate(a => __t.act(a), st); if (!ok) return false; } return true; };
   const kinds = new Set(), tried = new Set();
   const visit = async (root, steps) => {
     const {sig, kind, from, leaf} = await page.evaluate(() => __t.sig()); if (visited.has(sig) || visited.size >= MAX) return;
-    where = sig; const rec = {sig, kind, root, steps:steps.map(s => s.attr + ':' + s.key), res:{}}; visited.set(sig, rec);
+    where = sig; const rec = {sig, kind, root, steps:steps.map(s => s.attr + ':' + s.key), res:{}, med:{}}; visited.set(sig, rec);
+    for (const [l, c] of LETRAS) { await page.evaluate(([l, c]) => { V2.set('letra', l); V2.set('cifras', c); }, [l, c]); rec.med[l + '+' + c] = await page.evaluate(() => __t.medida()); }
+    await page.evaluate(([l, c]) => { V2.set('letra', l); V2.set('cifras', c); }, DEF);
     for (const [k, p] of COMBOS) { await page.evaluate(([k, p]) => V2.set(k, p), [k, p]); rec.res[k + ':' + p] = await page.evaluate(m => __t.audit(m), p === 'ios' ? 9 : 5); }          // los grises de iOS llevan una pizca de azul a propósito
     if (SHOTS && !kinds.has(kind)) {          // una captura por tipo de pantalla, con todas las combinaciones
       const n = String(visited.size).padStart(3, '0'), dir = path.join(OUT, 'pantallas'); fs.mkdirSync(dir, {recursive:true});
@@ -173,13 +200,27 @@ const inPage = () => {
     if (a.overflow.length || a.docw > 0) overflow.push({combo, sig:r.sig, els:a.overflow, docw:a.docw});
   }
   for (const s of Object.values(sum)) s.tiposBajos = s.tiposBajos.size;
+  /* Letras: contra la del sistema con cifras normales, qué se corta de más (o de menos), qué filas pasan a desplazarse y cuánto crece el contenido. */
+  const letras = {}, nuevos = {}; let fueraN = 0;
+  for (const r of recs) { const b0 = r.med[BASE];
+    for (const [combo, m] of Object.entries(r.med)) {
+      const t = letras[combo] = letras[combo] || {cortados:0, 'cortados nuevos':0, 'dejan de cortarse':0, 'filas que se desplazan (nuevas)':0, 'recortes a lo alto (nuevos)':0, 'fuera del teléfono':0, h:0, h0:0};
+      const n = o => Object.values(o).reduce((a, x) => a + x, 0), mas = (o, o0) => Object.keys(o).filter(k => !(k.split(' «')[0] in Object.fromEntries(Object.keys(o0).map(x => [x.split(' «')[0], 1]))));
+      t.cortados += n(m.corta); t['dejan de cortarse'] += mas(b0.corta, m.corta).length; t.h += m.h; t.h0 += b0.h; t['fuera del teléfono'] += m.fuera.length; fueraN += m.fuera.length;
+      for (const [campo, etiqueta] of [['corta', 'cortados nuevos'], ['fila', 'filas que se desplazan (nuevas)'], ['alto', 'recortes a lo alto (nuevos)']]) for (const k of mas(m[campo], b0[campo])) { t[etiqueta]++;
+        const g = nuevos[combo] = nuevos[combo] || {}, id = etiqueta.split(' ')[0] + ' · ' + k; (g[id] = g[id] || {n:0, en:r.kind}).n++; }
+      if (m.fuera.length) { const g = nuevos[combo] = nuevos[combo] || {}; for (const k of m.fuera) (g['fuera · ' + k] = g['fuera · ' + k] || {n:0, en:r.kind}).n++; }
+    } }
+  for (const t of Object.values(letras)) { t['alto del contenido'] = (t.h0 ? ((t.h / t.h0 - 1) * 100).toFixed(1) : '0') + ' %'; delete t.h; delete t.h0; }
   const nreg = Object.values(regress).reduce((n, g) => n + Object.keys(g).length, 0);
-  fs.writeFileSync(path.join(OUT, 'informe.json'), JSON.stringify({pantallas:recs.length, errores:errs, resumen:sum, regresiones:regress, tintes:tints, desbordes:overflow, tipos:[...kinds], lista:recs.map(r => ({tipo:r.kind, sig:r.sig, raiz:r.root.join(' '), pasos:r.steps, captura:r.shot}))}, null, 1));
+  fs.writeFileSync(path.join(OUT, 'informe.json'), JSON.stringify({pantallas:recs.length, errores:errs, resumen:sum, regresiones:regress, tintes:tints, desbordes:overflow, letras, letrasDetalle:nuevos, tipos:[...kinds], lista:recs.map(r => ({tipo:r.kind, sig:r.sig, raiz:r.root.join(' '), pasos:r.steps, captura:r.shot}))}, null, 1));
   console.log(`Pantallas recorridas: ${recs.length} de ${kinds.size} tipos${visited.size >= MAX ? ' (tope alcanzado)' : ''} · errores de JavaScript: ${errs.length} · desbordes: ${overflow.length} · regresiones de contraste: ${nreg}`);
   console.table(sum);
   for (const [c, g] of Object.entries(regress)) { console.log('Regresiones de contraste en ' + c); console.table(Object.entries(g).sort((a, b) => b[1].n - a[1].n).slice(0, 25).map(([k, v]) => ({que:k.slice(0, 80), veces:v.n, cr:v.cr, min:v.min, texto:v.tx}))); }
   for (const [c, g] of Object.entries(tints)) { console.log('Grises con tinte azul que quedan en ' + c); console.table(Object.entries(g).sort((a, b) => b[1].n - a[1].n).slice(0, 25).map(([k, v]) => ({color:k, veces:v.n, en:v.en.slice(0, 60)}))); }
   if (errs.length) console.log('Errores:', errs.slice(0, 10)); if (overflow.length) console.log('Desbordes:', JSON.stringify(overflow.slice(0, 10), null, 1));
+  console.log('Letras (referencia: ' + BASE + ')'); console.table(letras);
+  for (const [c, g] of Object.entries(nuevos)) if (/\+igual$/.test(c)) { console.log('Lo que cambia con ' + c); console.table(Object.entries(g).sort((a, b) => b[1].n - a[1].n).slice(0, 14).map(([k, v]) => ({que:k.slice(0, 92), pantallas:v.n, en:v.en.slice(0, 34)}))); }
   await browser.close();
-  process.exit(errs.length || overflow.length || nreg ? 1 : 0);
+  process.exit(errs.length || overflow.length || nreg || fueraN ? 1 : 0);
 })();

@@ -11,16 +11,21 @@ decide y lo que se verifica, un paso a la vez. Rama de trabajo: `claude/dazzling
 | Paso | Qué | Estado |
 | --- | --- | --- |
 | 0 | Inventario visual y verificación de Liquid Glass | Hecho |
-| 1 | Negro del modo oscuro (y tema claro parejo) | **En el prototipo, por decidir con el dueño** |
-| 2 | Tipografía | Sigue |
-| 3 | Barra inferior y botones: vidrio en iOS, propuesta para Android | Pendiente |
+| 1 | Negro del modo oscuro (y tema claro parejo) | **Decidido: Gris iOS y claro neutro** |
+| 2 | Tipografía | **En el prototipo, por decidir con el dueño** |
+| 3 | Barra inferior y botones: vidrio en iOS, propuesta para Android | Sigue |
 | 4 | Fútbol dentro del prototipo, rediseñado | Pendiente |
 | 5 | Live Activities por deporte | Pendiente |
 | 6 | Plan de construcción (no se toca la app antes de aprobar) | Pendiente |
 
 ## Decisiones del dueño
 
-Ninguna todavía. Se anotan aquí con su fecha en cuanto las tome.
+- **Modo oscuro: «Gris iOS»** (2-dic-2026). El dueño dejó la elección a Claude («te dejo a ti elegir el mejor»): fondo
+  `#000000`, superficie `#141415`, tarjeta `#1c1c1e`, elevado `#2c2c2e`, texto `#ffffff` / `#d6d6db` / `#98989f`, bordes
+  con 10 % y 6 % de blanco.
+- **Tema claro: «Neutro»** (2-dic-2026): fondo `#f7f7f7`, superficie `#f2f2f2`, tarjeta `#ffffff`, texto `#111111` /
+  `#474747` / `#6b6b6b`, bordes con 9 % y 5 % de negro.
+- Los colores de acento (azul, verde, rojo de «en vivo», ámbar, verde de marca) siguen como están; no se han tocado.
 
 ## Cómo está armado el rediseño en el prototipo
 
@@ -95,9 +100,10 @@ prototipo (`docs/prototipos/multideporte/template.html`):
 - **Contraste hoy:** el texto terciario de la app sobre tarjeta da 3.4:1 en oscuro (el mínimo recomendado es 4.5:1) y
   alrededor de 3:1 en claro. Las paletas nuevas lo corrigen.
 
-## Paso 1 · Negro del modo oscuro (por decidir)
+## Paso 1 · Negro del modo oscuro (decidido: Gris iOS y claro neutro)
 
-En el prototipo, la barra «Rediseño v2» cambia entre cuatro negros sobre las mismas pantallas:
+Se compararon cuatro negros sobre las mismas pantallas. Ya son lo predeterminado en el prototipo; las muestras de las
+notas siguen permitiendo comparar con lo anterior:
 
 | Opción | Fondo | Superficie | Tarjeta | Elevado | Texto 2 | Texto 3 | Para qué |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -114,10 +120,41 @@ En el prototipo, la barra «Rediseño v2» cambia entre cuatro negros sobre las 
   que quedan son colores de equipo y de acento, a propósito.
 - **Tema claro:** se propone un «Neutro» (`#f7f7f7` fondo, `#f2f2f2` superficie, texto `#111111` / `#474747` /
   `#6b6b6b`) para que claro y oscuro queden parejos. Se compara en la misma barra al cambiar a Claro.
-- Recomendación de Claude: **Gris iOS**. El fondo negro puro es lo que pidió el dueño y es el que mejor acompaña al
+- Por qué **Gris iOS**: el fondo negro puro es lo que pidió el dueño y es el que mejor acompaña al
   vidrio de iOS; sus tarjetas se distinguen mejor que en «Negro puro», que es lo que más importa en una app de listas y
   tarjetas, y son los grises que el propio sistema usa en hojas y menús, así que lo nativo y lo nuestro no desentonan.
-  La decide el dueño viéndola en su teléfono.
+
+## Paso 2 · Tipografía (por decidir)
+
+En el prototipo, la barra «Rediseño v2» cambia la letra de todo el teléfono y, aparte, las cifras de los marcadores.
+Abre en la recomendada (Geist, cifras normales).
+
+| Opción | Qué es | Pesos | Textos cortados (de 248 pantallas) |
+| --- | --- | --- | --- |
+| Sistema | La de hoy: San Francisco en iPhone, Roboto en Android | todos | 193 (medido con Inter; ver nota) |
+| **Geist** | La más actual; sobria, cifras muy claras, afín a la del iPhone | 100–900 | 190 |
+| Inter | La más probada en pantallas; neutra y muy vista | 100–900 | 189 |
+| Figtree | Geométrica y amable; la más angosta | 300–900 | 97 |
+| Manrope | La de más carácter; cifras muy propias | 200–800 (sin 900) | 178 |
+
+- **Cifras** (opcional, segunda familia): «Condensadas» (Barlow Condensed) o «Finas» (Sofia Sans Condensed), solo en
+  marcadores y cifras de 17 px o más. Tablas, horas, cuentas regresivas y texto corrido no cambian.
+- Todas son SIL OFL 1.1 (uso comercial libre), cubren el español completo y traen cifras tabulares. Están incrustadas en
+  `docs/prototipos/f1/proto/fonts/` (240 KB en total; licencias en `LICENCIAS.md` de esa carpeta).
+- **Descartadas al verlas sobre las pantallas:** Plus Jakarta Sans (junta las palabras en negritas), Schibsted Grotesk
+  (el punto decimal queda muy separado con cifras tabulares), Onest (cifras muy abiertas), Hanken Grotesk (casi igual a
+  Figtree) y, como condensada, Archivo (se distingue poco del texto).
+- **Prueba automática** (2-dic-2026): 248 pantallas con las 15 combinaciones de letra y cifras, más la paleta decidida
+  en claro y oscuro. Sin errores, sin nada fuera del teléfono, y **ninguna letra corta un texto que antes cabía** ni
+  obliga a desplazar una fila que antes cabía. El alto total del contenido cambia menos de 0.5 %.
+- **Nota sobre «Sistema»:** San Francisco es de Apple y no se puede dibujar en el entorno de pruebas; ahí «Sistema» es
+  Inter. Cómo se ve de verdad solo se aprecia en el iPhone del dueño.
+- Recomendación de Claude: **Geist con cifras normales** (una sola familia). Es la más actual, se lee igual de bien que
+  Inter en letra chica, cabe lo mismo y es la que menos desentona junto a la barra y los menús del sistema. Las cifras
+  condensadas dan aire deportivo, pero son una segunda familia que cuidar; se pueden sumar después solo al marcador.
+- **Para la app** (se detalla en el plan de construcción): archivos estáticos por peso con el complemento de `expo-font`
+  (Expo 54 no admite fuentes variables); la app usa pesos 400 a 900. Pedir cifras tabulares en marcadores y tablas (hoy
+  solo dos lugares lo hacen). Respetar el tamaño de letra del sistema.
 
 ## Liquid Glass con Expo 54 y React Navigation (verificado el 2-dic-2026)
 
@@ -196,8 +233,7 @@ En los tres casos la barra **sigue visible** al entrar a un partido o a un perfi
 
 ## Preguntas abiertas para el dueño
 
-- Paso 1: ¿qué negro? ¿El tema claro pasa a neutro?
+- Paso 2: ¿qué tipografía? ¿Cifras normales o condensadas en los marcadores (una familia o dos)?
 - ¿El verde de marca y el azul de acento se quedan como están?
 - Dos o tres apps cuyo aspecto le guste, para afinar tipografía y barra.
-- ¿Una sola familia tipográfica o dos (texto y cifras)?
 - ¿Qué pantallas de fútbol considera más flojas hoy?
