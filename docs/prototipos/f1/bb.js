@@ -198,7 +198,7 @@ const BB = (function () {
         <div class="jmp">${pv ? `<button data-bb="day:${pv}"><span class="ar">‹</span><span><small>Último día con juegos</small><b>${dShort(pv)}</b></span></button>` : '<span></span>'}${nx ? `<button data-bb="day:${nx}" class="r"><span><small>Próximo día con juegos</small><b>${dShort(nx)}</b></span><span class="ar">›</span></button>` : '<span></span>'}</div></div>`;
       if (out && !off) body += offSeason(); }
     body += '</div>';
-    return `<div class="view">${dayHdr(sp)}<div class="dnav"><div class="dnav-s" id="dnav">${nav}</div><button class="cal" data-sheet="bbs:cal" aria-label="Calendario"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button></div>
+    return `<div class="view">${dayHdr(sp).replace(/data-toast="[^"]*" aria-label="Buscar"/, 'data-go="bbq" aria-label="Buscar en béisbol"')}<div class="dnav"><div class="dnav-s" id="dnav">${nav}</div><button class="cal" data-sheet="bbs:cal" aria-label="Calendario"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button></div>
       ${off ? `<div class="dfull">${DFULL[p.w][0].toUpperCase() + DFULL[p.w].slice(1)}, ${p.d} de ${MFULL[p.m]} de ${p.y}</div>` : ''}<div class="scroll">${body}</div>${Math.abs(off) >= 3 ? `<button class="gotoday" data-bb="day:${today}" aria-label="Volver a hoy">↩ Hoy</button>` : ''}${bottomTabs()}${S.menu ? sportMenu() : ''}</div>`;
   }
 
@@ -549,6 +549,21 @@ const BB = (function () {
   }
   const favRow = () => { if (!B) return ''; const l = on(todayK()), ch = champ('mlb'); return l.length ? pl(l.length, 'juego hoy', 'juegos hoy') : inSeason('mlb') || inSeason('lmb') ? 'Sin juegos hoy' : `Fuera de temporada${ch ? ' · campeón ' + T(ch.win).s : ''}`; };
 
+  /* ── Búsqueda: dentro de un deporte busca solo en ese deporte (equipos y ligas; en béisbol no hay jugadores). Lo que sigues sale primero. ── */
+  const hay = it => memo('hy' + it.key, () => { if (it.ty === 'league') { const k = it.key === 'lgmlb' ? 'mlb' : 'lmb'; return norm(`${LGS[k].n} ${LGS[k].full} ${LGS[k].country} ${k === 'mlb' ? 'major league baseball grandes ligas' : 'liga mexicana de beisbol'}`); }
+    const t = T(+it.key.slice(2)); return norm(`${t.n} ${t.s} ${t.a} ${t.city} ${t.ven} ${LGS[t.lg].n} ${CONF[t.conf]} ${t.div}`); });
+  const qSub = it => { if (it.ty !== 'team') return it.sub; const id = +it.key.slice(2), t = T(id), r = rec(id); return `${LGS[t.lg].n} · ${t.lg === 'mlb' ? `${CONF[t.conf].replace('Liga ', '')} ${t.div}` : CONF[t.conf]}${r && r !== '0-0' ? ' · ' + r : ''}`; };
+  function searchBody() {
+    const cat = catalog().filter(it => it.ty !== 'event').map(it => ({...it, sub:qSub(it)})), q = norm((S.bbq || '').trim()), fol = it => S.fo.has(it.key), row = it => sigRow(it, fol(it));
+    const sec = (lab, l) => l.length ? `<div class="sec"><div class="sec-h">${lab}<span class="cnt">${l.length}</span></div>${l.map(row).join('')}</div>` : '';
+    if (!q) return sec('Lo que sigues', cat.filter(fol)) + sec('Populares', cat.filter(it => it.ty === 'team' && !fol(it)).slice(0, 6)) + sec('Ligas', cat.filter(it => it.ty === 'league' && !fol(it)));
+    const words = q.split(/\s+/), res = cat.filter(it => words.every(w => hay(it).includes(w))).sort((a, b) => fol(b) - fol(a) || hay(a).indexOf(words[0]) - hay(b).indexOf(words[0]));
+    if (!res.length) return `<div class="empty fe"><div class="big">🔎</div><b>Sin resultados en béisbol</b>Prueba con el nombre del equipo, su ciudad o sus siglas.</div>`;
+    return sec('Equipos', res.filter(it => it.ty === 'team').slice(0, 8)) + sec('Ligas', res.filter(it => it.ty === 'league'));
+  }
+  const search = () => `<div class="view"><div class="top bbqt">${backBtn}<label class="sq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="bbq" type="search" placeholder="Buscar en béisbol" value="${esc(S.bbq || '')}" autocomplete="off"></label></div>
+    <div class="scroll"><div class="list" id="bbqr" style="padding-top:10px">${searchBody()}</div></div></div>`;
+
   /* ── Hojas y toques ── */
   function sheet(a) {
     if (a === 'cal') { const first = (k, kind) => ALL.find(g => g.lg === k && kindOf(g) === kind && g.k >= 0), lastG = (k, kind) => [...ALL].reverse().find(g => g.lg === k && kindOf(g) === kind && g.k >= 0), nx = ALL.find(g => g.y > B.season);
@@ -572,6 +587,7 @@ const BB = (function () {
   function init() {                  // encabezado compacto al desplazar y lectura del flujo al tocar la gráfica
     const ph = $('#phone'), sc = $('.scroll', ph), top = $('.top', ph), c = cur();
     if (c && /^bb[gtl]$/.test(c.k) && sc && top) { const lim = c.k === 'bbg' && fin(byId(c.id)) ? 118 : 150, f = () => top.classList.toggle('compact', sc.scrollTop > lim); sc.addEventListener('scroll', f, {passive:true}); f(); }
+    const qi = $('#bbq', ph); if (qi) { qi.addEventListener('input', e => { S.bbq = e.target.value; $('#bbqr').innerHTML = searchBody(); }); if (c && !c.fx) { c.fx = 1; qi.focus(); } }
     const pm = $('.bbmon', ph); if (pm) { const b = $('[aria-pressed="true"]', pm); if (b) pm.scrollLeft = b.offsetLeft - pm.offsetLeft - 60; }
     const el = $('#bbw'); if (!el || !FLOW) return; const {g, tl, x, W, L, R, n} = FLOW, tip = $('#bbt'), ch = $('#bbc');
     const move = e => { const r = el.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * W, k = Math.max(0, Math.min(n, Math.round((px - L) / (W - L - R) * n))), ev = k ? tl.ev[k - 1] : null, ph2 = ev ? ev.p : tl.base;
@@ -583,7 +599,7 @@ const BB = (function () {
     el.addEventListener('pointerleave', () => { tip.hidden = true; ch.setAttribute('x1', -9); ch.setAttribute('x2', -9); });
   }
   const menu = () => { if (!B) return ''; const l = on(todayK()); return l.some(g => stt(g) === 'live') ? '● En vivo' : l.length ? pl(l.length, 'juego hoy', 'juegos hoy') : inSeason('mlb') || inSeason('lmb') ? 'Sin juegos hoy' : 'Fuera de temporada'; };
-  return {load, ready:() => !!B, home, game, team, league, sheet, click, init, menu, fav, favCard, favRow, catalog,
-    nav:(k, i, x) => k === 'bbg' || k === 'bbt' ? {k, id:+i, tab:'resumen'} : {k, lg:i || 'mlb', tab:x || 'tabla'},
-    can:(k, i) => !!B && (k === 'bbg' ? !!BY[+i] && (fin(BY[+i]) || open(BY[+i])) : k === 'bbt' ? !!B.T[+i] && !B.T[+i].as : k === 'bbl' ? !i || !!LGS[i] : false)};
+  return {load, ready:() => !!B, home, game, team, league, search, sheet, click, init, menu, fav, favCard, favRow, catalog,
+    nav:(k, i, x) => { if (k === 'bbq') { S.bbq = ''; return {k}; } return k === 'bbg' || k === 'bbt' ? {k, id:+i, tab:'resumen'} : {k, lg:i || 'mlb', tab:x || 'tabla'}; },
+    can:(k, i) => !!B && (k === 'bbg' ? !!BY[+i] && (fin(BY[+i]) || open(BY[+i])) : k === 'bbt' ? !!B.T[+i] && !B.T[+i].as : k === 'bbl' ? !i || !!LGS[i] : k === 'bbq')};
 })();

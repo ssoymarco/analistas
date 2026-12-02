@@ -636,7 +636,8 @@ Código: `docs/prototipos/f1/bb.js`, `bb.css`, `bb_prep.py`. En el prototipo se 
 - [x] Primer avance del prototipo: inicio por día, fuera de temporada, juego terminado, tabla, historial y liga.
 - [x] Paso 3: perfil de equipo y previa completa (Predicciones, hacia dónde se inclina, Modo Estadio del juego).
 - [x] Paso 4: Favoritos, Siguiendo, notificaciones y Modo Estadio desde los ajustes (ver abajo).
-- [ ] Siguiente: En vivo (tras la medición) y búsqueda dentro de béisbol.
+- [x] Búsqueda dentro de béisbol (ver abajo).
+- [ ] Siguiente: En vivo (tras la medición).
 - [ ] Ver la lectura de momios con un juego real de MLB o LMB en cuanto el proveedor los publique (temporada 2027).
 - [ ] Revisar en la pretemporada (19-feb-2027) si los momios de MLB traen mercados de jugador.
 
@@ -658,6 +659,11 @@ Código: `docs/prototipos/f1/bb.js`, `bb.css`, `bb_prep.py`. En el prototipo se 
   - **NFL**: las celdas del selector de semanas se encimaban con nombres largos («Salón de la Fama», «Pretemporada 1»);
     ahora cada celda crece con su texto (`nfl.css`, una línea).
   - Cuenta regresiva corta en la previa cuando faltan más de dos días («en 114 días»): la larga se encimaba con los nombres.
+- **Búsqueda dentro de béisbol** (regla ya decidida: dentro de un deporte se busca solo en ese deporte): la lupa abre
+  un buscador de equipos y ligas por nombre, apodo, ciudad, siglas, estadio, liga o zona («tijuana», «nyy», «zona sur»).
+  Sin texto muestra lo que sigues, populares y ligas; con texto, lo que sigues sale primero. Desde cada fila se sigue o
+  se abre el perfil. Sin jugadores. Es la primera búsqueda que funciona en el prototipo; en los demás deportes sigue
+  siendo un aviso.
 - **Lista de comprobación de béisbol**: cumplida salvo el vivo (índice de presión y pestaña En vivo, pendientes de la
-  medición) y la búsqueda. No aplican alineaciones ni perfil de jugador: el proveedor no entrega jugadores.
+  medición). No aplican alineaciones ni perfil de jugador: el proveedor no entrega jugadores.
 

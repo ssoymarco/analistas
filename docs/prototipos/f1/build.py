@@ -43,6 +43,7 @@ notes = '''<section class="notes">
       <li><b>Favoritos:</b> los juegos de tus equipos de béisbol (de ejemplo, Dodgers y Diablos Rojos) y los que sigues con la campana, con su liga, cómo va la serie y el chip de Modo Estadio. Abajo, la fila de Béisbol.</li>
       <li><b>Siguiendo:</b> chip de Béisbol con equipos de MLB y de LMB, las dos ligas (con pin, sin campana) y «Solo un evento» para los juegos sueltos. Sin jugadores.</li>
       <li><b>Notificaciones:</b> la campana de Béisbol abre sus ajustes: recordatorio, inicio, cada carrera (apagado de inicio), cambio de ventaja, cierre apretado, entradas extra y final, más el Modo Estadio de tus próximos juegos.</li>
+      <li><b>Búsqueda:</b> la lupa de Béisbol busca solo en béisbol, por nombre, apodo, ciudad o siglas («tijuana», «nyy», «diablos»). Lo que sigues sale primero y desde ahí mismo se sigue o se abre el perfil.</li>
       <li><b>Corregido:</b> al votar en Predicciones el carrusel ya no regresa a la primera pregunta (en todos los deportes); las pestañas de equipo y liga quedan parejas; y el selector de semanas de NFL ya no encima «Salón de la Fama» y «Pretemporada».</li>
     </ul>
     <h2>Béisbol · paso 3: previa y perfil de equipo</h2>
