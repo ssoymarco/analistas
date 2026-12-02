@@ -19,14 +19,13 @@
   const BAJAR = [['fija', 'Fija'], ['chica', 'Más pequeña'], ['encoge', 'Solo la actual']];
   const PASOS = [['barra', 'Barra'], ['letra', 'Letra'], ['color', 'Color']];
   /* Lo decidido es lo predeterminado: Gris iOS y claro neutro (paso 1); Geist con cifras condensadas (paso 2); barra de vidrio con la
-     búsqueda dentro en iPhone y Material 3 con la búsqueda arriba en Android (paso 3). Falta decidir qué hace la barra al bajar: abre en
-     «más pequeña», que es lo que pidió ver el dueño. */
-  const st = {tema:'', negro:'ios', claro:'neutro', letra:'geist', cifras:'barlow', plat:'ios', barra:'nueva', buscar:'barra', bajar:'chica', paso:'barra'};          // tema '' = el del sistema
+     búsqueda dentro y fija en iPhone, y Material 3 con la búsqueda arriba en Android (paso 3). */
+  const st = {tema:'', negro:'ios', claro:'neutro', letra:'geist', cifras:'barlow', plat:'ios', barra:'nueva', buscar:'barra', bajar:'fija', paso:'barra'};          // tema '' = el del sistema
   try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
   const LISTAS = {negro:NEGROS, claro:CLAROS, letra:LETRAS, cifras:CIFRAS, plat:PLATS, barra:BARRAS, buscar:BUSCAR, bajar:BAJAR, paso:PASOS};
-  const DEF = {negro:'ios', claro:'neutro', letra:'geist', cifras:'barlow', plat:'ios', barra:'nueva', buscar:'barra', bajar:'chica', paso:'barra'};
+  const DEF = {negro:'ios', claro:'neutro', letra:'geist', cifras:'barlow', plat:'ios', barra:'nueva', buscar:'barra', bajar:'fija', paso:'barra'};
   for (const k in LISTAS) if (!LISTAS[k].some(n => n[0] === st[k])) st[k] = DEF[k];
-  if ((st.v || 0) < 4) { Object.assign(st, DEF); st.v = 4; delete st.v3; }          // lo que se guardó antes de estas decisiones se sustituye por lo decidido
+  if ((st.v || 0) < 5) { Object.assign(st, DEF); st.v = 5; delete st.v3; }          // lo que se guardó antes de estas decisiones se sustituye por lo decidido
   const dark = () => st.tema ? st.tema === 'dark' : mq.matches;
   const sun = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/></svg>';
   const moon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.500A8 8 0 0 1 9.500 4a8 8 0 1 0 10.500 10.500z"/></svg>';
@@ -64,20 +63,17 @@
       <li><b>Un partido terminado:</b> ve a «Ayer» o al sábado 28 y abre Real Madrid–Alavés. Resumen con el partido en una línea, la figura (con la calificación del proveedor), minuto a minuto y «Cómo se jugó» con gráficas; Alineaciones en una sola cancha con la calificación de cada jugador (toca a cualquiera); Estadísticas por grupos; Tabla e Historial.</li>
       <li><b>Una previa:</b> hoy, Real Sociedad–Real Madrid. Predicciones, hacia dónde se inclina (momios sin nombres de casas), cómo llegan, bajas y dudas, y la alineación.</li>
       <li><b>Partidos en juego:</b> elige el momento «Dom 29 nov» (arriba de la página). Marcador, minuto y minuto a minuto; <b>falta la onda del índice de presión</b>, que necesita lecturas en vivo: ya se midió un partido real y entra en el siguiente avance.</li>
-      <li><b>Lo que cambia frente a la app de hoy</b> y hay que confirmar: se quita la pestaña «Noticias» del partido (hoy es un «próximamente») y entra «Historial»; las predicciones ya no muestran porcentajes inventados; las gráficas usan el color de cada equipo.</li>
+      <li><b>Decidido:</b> se quita la pestaña «Noticias» del partido y entra «Historial». <b>Lo demás que cambia</b> frente a la app de hoy: las predicciones ya no muestran porcentajes inventados; las gráficas usan el color de cada equipo.</li>
       <li><b>Falta:</b> el vivo con su índice de presión, perfiles de equipo, jugador y liga, el cuadro de las copas y la búsqueda de fútbol.</li>
     </ul>
-    <h2>Paso 3 · la barra inferior (falta un detalle)</h2>
+    <h2>Paso 3 · decidido: barra, botones y menús</h2>
     <ul>
-      <li><b>Decidido:</b> en iPhone, barra de vidrio con la búsqueda dentro de la barra; en Android, Material 3 con la búsqueda arriba. Ya es lo que abre.</li>
-      <li><b>Falta decidir qué hace la barra al bajar</b> por una lista. En la pestaña <b>Barra</b> hay tres opciones; baja y sube por una lista larga para sentirlas:</li>
-      <li><b>Más pequeña:</b> lo que viste en Instagram. La barra se achica un poco y sigue completa, con sus cuatro pestañas y la búsqueda; vuelve a su tamaño al subir.</li>
-      <li><b>Solo la actual:</b> lo que hace la barra del sistema en iOS 26. Se recoge hasta dejar solo la pestaña en la que estás y la búsqueda; se abre al subir o al tocarla.</li>
-      <li><b>Fija:</b> no cambia.</li>
-      <li><b>Lo que hay que saber para elegir:</b> «Solo la actual» y «Fija» son la barra del sistema, la más nativa: Apple la dibuja y la anima. «Más pequeña» no existe en la barra del sistema; Instagram dibuja la suya. Se puede hacer igual, con el mismo material de vidrio, pero sería una barra nuestra que hay que mantener.</li>
+      <li><b>iPhone:</b> barra de vidrio, <b>fija</b>, con la búsqueda dentro de la barra. <b>Android:</b> Material 3 con la búsqueda arriba. Ya es lo que abre.</li>
+      <li><b>Nuevo · el menú «Cambiar de deporte»</b> (toca la primera pestaña de la barra, o el título de arriba): en iPhone es una hoja de vidrio que flota separada de los bordes; en Android, una hoja de Material 3 con el deporte actual resaltado. Cambia de teléfono en la pestaña <b>Barra</b> para ver los dos.</li>
+      <li><b>Todas las hojas que suben desde abajo</b> (Modo Estadio, jugador, seguir) usan el mismo material: en la app son la misma pieza, y en iOS 26 la hoja del sistema ya es de vidrio.</li>
+      <li>Las otras dos formas de la barra al bajar («Más pequeña», «Solo la actual») siguen en la pestaña <b>Barra</b> solo para comparar.</li>
       <li><b>Lo que ves aquí es una aproximación.</b> En el iPhone el vidrio lo dibuja el sistema: refleja, se deforma al tocarlo y se anima solo.</li>
-      <li><b>Se respeta lo ya decidido:</b> la primera pestaña cambia de nombre e ícono con el deporte y, tocándola en el inicio, abre el cambio de deporte; la barra está en todas las pantallas; «↩ Hoy» flota encima.</li>
-      <li><b>Qué exige en iPhone:</b> iOS 26 o posterior y una compilación nueva (la 2.0 ya la necesita). Con iOS anterior se ve la barra clásica del sistema, sin vidrio.</li>
+      <li><b>Qué exige en iPhone:</b> iOS 26 o posterior y una compilación nueva (la 2.0 ya la necesita). Con iOS anterior se ven la barra y las hojas clásicas del sistema, sin vidrio.</li>
     </ul>
     <h2>Paso 2 · decidido: Geist con cifras condensadas</h2>
     <ul>
@@ -166,5 +162,5 @@
   apply(); alto();
   const ids = l => l.map(n => n[0]);
   window.V2 = {set, state:st, negros:ids(NEGROS), claros:ids(CLAROS), letras:ids(LETRAS), cifras:ids(CIFRAS), decidido:{negro:'ios', claro:'neutro'},
-    barras:[['ios', 'nueva', 'barra', 'chica'], ['ios', 'nueva', 'barra', 'fija'], ['ios', 'nueva', 'barra', 'encoge'], ['ios', 'nueva', 'arriba', 'fija'], ['android', 'nueva', 'arriba', 'fija'], ['ios', 'actual', 'arriba', 'fija']]};
+    barras:[['ios', 'nueva', 'barra', 'fija'], ['ios', 'nueva', 'barra', 'chica'], ['ios', 'nueva', 'barra', 'encoge'], ['ios', 'nueva', 'arriba', 'fija'], ['android', 'nueva', 'arriba', 'fija'], ['ios', 'actual', 'arriba', 'fija']]};
 })();

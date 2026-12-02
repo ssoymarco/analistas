@@ -1645,9 +1645,43 @@ button.tr{width:100%;font-family:inherit;text-align:left}
 :root[data-plat="android"][data-barra="nueva"] .phone .tab.on{color:var(--t1);font-weight:700}
 :root[data-plat="android"][data-barra="nueva"] .phone .tab.on svg{color:var(--m3on)}
 :root[data-plat="android"][data-barra="nueva"] .phone .tab.on::before{background:var(--m3ind)}
-:root[data-plat="android"][data-barra="nueva"] .phone .tabs::after{content:"";position:absolute;left:50%;bottom:9px;width:108px;height:4px;margin-left:-54px;border-radius:2px;background:var(--t1);opacity:.5;pointer-events:none}          /* raya de gestos de Android */
+:root[data-plat="android"][data-barra="nueva"] .phone::after{content:"";position:absolute;left:50%;bottom:9px;width:108px;height:4px;margin-left:-54px;border-radius:2px;background:var(--t1);opacity:.5;z-index:10;pointer-events:none}          /* raya de gestos de Android */
 :root[data-plat="android"][data-barra="nueva"] .phone .gotoday{bottom:116px}
 :root[data-plat="android"][data-barra="nueva"] .phone .toast{bottom:112px}
+/* ── Hojas y menú de «Cambiar de deporte» ──
+   iPhone: vidrio. La hoja flota separada de los bordes, como las hojas de media altura de iOS 26; el menú del título es
+   un panel de vidrio. Android: hoja y menú de Material 3 (contenedor de superficie, esquinas de 28, asa de 32×4, la
+   fila elegida con relleno tonal). Vale para todas las hojas: en la app son la misma pieza. */
+:root[data-plat="ios"][data-barra="nueva"] .phone{--v2sh:rgba(38,38,41,.70);--v2shl:rgba(255,255,255,.14);--v2sht:rgba(255,255,255,.10);--v2shs:0 18px 50px rgba(0,0,0,.5)}
+:root[data-theme="light"][data-plat="ios"][data-barra="nueva"] .phone{--v2sh:rgba(250,250,250,.76);--v2shl:rgba(255,255,255,.9);--v2sht:rgba(0,0,0,.06);--v2shs:0 14px 44px rgba(0,0,0,.2)}
+:root[data-plat="ios"][data-barra="nueva"] .phone .scrim{background:rgba(0,0,0,.3)}
+:root[data-theme="light"][data-plat="ios"][data-barra="nueva"] .phone .scrim{background:rgba(0,0,0,.18)}
+:root[data-plat="ios"][data-barra="nueva"] .phone :is(.sheet,.menu){border:0;background:var(--v2sh);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);box-shadow:inset 0 0 0 1px var(--v2shl),var(--v2shs)}
+:root[data-plat="ios"][data-barra="nueva"] .phone .sheet{left:8px;right:8px;bottom:8px;border-radius:32px;padding:8px 16px 26px;max-height:calc(86% - 8px)}
+:root[data-plat="ios"][data-barra="nueva"] .phone .sheet .grab{width:36px;height:5px;border-radius:3px;background:color-mix(in srgb,var(--t1) 30%,transparent);box-shadow:none;margin:0 auto 8px}
+:root[data-plat="ios"][data-barra="nueva"] .phone .menu{border-radius:26px}
+:root[data-plat="ios"][data-barra="nueva"] .phone :is(.sheet,.menu) .mi{border-bottom-color:var(--v2sht)}
+:root[data-plat="ios"][data-barra="nueva"] .phone :is(.sheet,.menu) .mi .e{background:var(--v2sht)}
+:root[data-plat="ios"][data-barra="nueva"] .phone :is(.sheet,.menu) .mi[aria-current="true"] .e{background:var(--emerald-dim)}
+:root[data-plat="ios"][data-barra="nueva"] .phone :is(.sheet,.menu) > .mi-foot,:root[data-plat="ios"][data-barra="nueva"] .phone .menu .mi:last-of-type{border-bottom:0}
+
+:root[data-plat="android"][data-barra="nueva"] .phone{--m3sh:var(--card);--m3tile:var(--elev)}
+:root[data-theme="light"][data-plat="android"][data-barra="nueva"] .phone{--m3sh:#f4f4f4;--m3tile:#e6e6e6}
+:root[data-plat="android"][data-barra="nueva"] .phone .scrim{background:rgba(0,0,0,.32)}
+:root[data-plat="android"][data-barra="nueva"] .phone .sheet{border:0;border-radius:28px 28px 0 0;background:var(--m3sh);box-shadow:none;padding:0 16px 34px}
+:root[data-plat="android"][data-barra="nueva"] .phone .sheet .grab{width:32px;height:4px;border-radius:2px;background:color-mix(in srgb,var(--t2) 40%,transparent);box-shadow:none;margin:14px auto 12px}
+:root[data-plat="android"][data-barra="nueva"] .phone .sheet .sh-h b{font-size:18px;font-weight:600;letter-spacing:0}
+:root[data-plat="android"][data-barra="nueva"] .phone .menu{border:0;border-radius:16px;background:var(--m3sh);box-shadow:0 2px 6px rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.28);padding:8px}
+:root[data-plat="android"][data-barra="nueva"] .phone :is(.spsh,.menu) .mi{border-bottom:0;border-radius:16px;padding:10px 12px;min-height:56px}
+:root[data-plat="android"][data-barra="nueva"] .phone :is(.spsh,.menu) .mi[aria-current="true"]{background:var(--m3ind)}
+:root[data-plat="android"][data-barra="nueva"] .phone :is(.spsh,.menu) .mi .e{background:var(--m3tile);border-radius:50%;width:40px;height:40px;font-size:19px}
+:root[data-plat="android"][data-barra="nueva"] .phone :is(.spsh,.menu) .mi[aria-current="true"] .e{background:color-mix(in srgb,var(--brand) 30%,var(--m3tile))}
+:root[data-plat="android"][data-barra="nueva"] .phone :is(.spsh,.menu) .mi .tx b{font-size:15.5px;font-weight:600}
+:root[data-plat="android"][data-barra="nueva"] .phone :is(.spsh,.menu) .mi .tx small{font-size:12.5px}
+:root[data-plat="android"][data-barra="nueva"] .phone :is(.spsh,.menu) .mi :is(.rt,.ck){color:var(--t2)}
+:root[data-plat="android"][data-barra="nueva"] .phone :is(.spsh,.menu) .mi[aria-current="true"] .ck{color:var(--m3on)}
+:root[data-plat="android"][data-barra="nueva"] .phone :is(.spsh,.menu) .mi[aria-current="true"] :is(.tx small,.rt){color:var(--t2)}          /* sobre el relleno tonal, el gris terciario no alcanza el contraste mínimo */
+:root[data-plat="android"][data-barra="nueva"] .phone :is(.sheet,.menu) .mi-foot{font-weight:600;letter-spacing:.1px;padding-top:14px}
 /* en Android la letra «del sistema» es Roboto */
 @font-face{font-family:"Roboto";src:url(fonts/roboto.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
 :root[data-plat="android"][data-letra="sistema"] .phone{--font:"Roboto","Segoe UI","Helvetica Neue",Arial,sans-serif;font-family:var(--font)}
@@ -5365,14 +5399,13 @@ return {render, open(k, v) { if (!D) return false;
   const BAJAR = [['fija', 'Fija'], ['chica', 'Más pequeña'], ['encoge', 'Solo la actual']];
   const PASOS = [['barra', 'Barra'], ['letra', 'Letra'], ['color', 'Color']];
   /* Lo decidido es lo predeterminado: Gris iOS y claro neutro (paso 1); Geist con cifras condensadas (paso 2); barra de vidrio con la
-     búsqueda dentro en iPhone y Material 3 con la búsqueda arriba en Android (paso 3). Falta decidir qué hace la barra al bajar: abre en
-     «más pequeña», que es lo que pidió ver el dueño. */
-  const st = {tema:'', negro:'ios', claro:'neutro', letra:'geist', cifras:'barlow', plat:'ios', barra:'nueva', buscar:'barra', bajar:'chica', paso:'barra'};          // tema '' = el del sistema
+     búsqueda dentro y fija en iPhone, y Material 3 con la búsqueda arriba en Android (paso 3). */
+  const st = {tema:'', negro:'ios', claro:'neutro', letra:'geist', cifras:'barlow', plat:'ios', barra:'nueva', buscar:'barra', bajar:'fija', paso:'barra'};          // tema '' = el del sistema
   try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
   const LISTAS = {negro:NEGROS, claro:CLAROS, letra:LETRAS, cifras:CIFRAS, plat:PLATS, barra:BARRAS, buscar:BUSCAR, bajar:BAJAR, paso:PASOS};
-  const DEF = {negro:'ios', claro:'neutro', letra:'geist', cifras:'barlow', plat:'ios', barra:'nueva', buscar:'barra', bajar:'chica', paso:'barra'};
+  const DEF = {negro:'ios', claro:'neutro', letra:'geist', cifras:'barlow', plat:'ios', barra:'nueva', buscar:'barra', bajar:'fija', paso:'barra'};
   for (const k in LISTAS) if (!LISTAS[k].some(n => n[0] === st[k])) st[k] = DEF[k];
-  if ((st.v || 0) < 4) { Object.assign(st, DEF); st.v = 4; delete st.v3; }          // lo que se guardó antes de estas decisiones se sustituye por lo decidido
+  if ((st.v || 0) < 5) { Object.assign(st, DEF); st.v = 5; delete st.v3; }          // lo que se guardó antes de estas decisiones se sustituye por lo decidido
   const dark = () => st.tema ? st.tema === 'dark' : mq.matches;
   const sun = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/></svg>';
   const moon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.500A8 8 0 0 1 9.500 4a8 8 0 1 0 10.500 10.500z"/></svg>';
@@ -5410,20 +5443,17 @@ return {render, open(k, v) { if (!D) return false;
       <li><b>Un partido terminado:</b> ve a «Ayer» o al sábado 28 y abre Real Madrid–Alavés. Resumen con el partido en una línea, la figura (con la calificación del proveedor), minuto a minuto y «Cómo se jugó» con gráficas; Alineaciones en una sola cancha con la calificación de cada jugador (toca a cualquiera); Estadísticas por grupos; Tabla e Historial.</li>
       <li><b>Una previa:</b> hoy, Real Sociedad–Real Madrid. Predicciones, hacia dónde se inclina (momios sin nombres de casas), cómo llegan, bajas y dudas, y la alineación.</li>
       <li><b>Partidos en juego:</b> elige el momento «Dom 29 nov» (arriba de la página). Marcador, minuto y minuto a minuto; <b>falta la onda del índice de presión</b>, que necesita lecturas en vivo: ya se midió un partido real y entra en el siguiente avance.</li>
-      <li><b>Lo que cambia frente a la app de hoy</b> y hay que confirmar: se quita la pestaña «Noticias» del partido (hoy es un «próximamente») y entra «Historial»; las predicciones ya no muestran porcentajes inventados; las gráficas usan el color de cada equipo.</li>
+      <li><b>Decidido:</b> se quita la pestaña «Noticias» del partido y entra «Historial». <b>Lo demás que cambia</b> frente a la app de hoy: las predicciones ya no muestran porcentajes inventados; las gráficas usan el color de cada equipo.</li>
       <li><b>Falta:</b> el vivo con su índice de presión, perfiles de equipo, jugador y liga, el cuadro de las copas y la búsqueda de fútbol.</li>
     </ul>
-    <h2>Paso 3 · la barra inferior (falta un detalle)</h2>
+    <h2>Paso 3 · decidido: barra, botones y menús</h2>
     <ul>
-      <li><b>Decidido:</b> en iPhone, barra de vidrio con la búsqueda dentro de la barra; en Android, Material 3 con la búsqueda arriba. Ya es lo que abre.</li>
-      <li><b>Falta decidir qué hace la barra al bajar</b> por una lista. En la pestaña <b>Barra</b> hay tres opciones; baja y sube por una lista larga para sentirlas:</li>
-      <li><b>Más pequeña:</b> lo que viste en Instagram. La barra se achica un poco y sigue completa, con sus cuatro pestañas y la búsqueda; vuelve a su tamaño al subir.</li>
-      <li><b>Solo la actual:</b> lo que hace la barra del sistema en iOS 26. Se recoge hasta dejar solo la pestaña en la que estás y la búsqueda; se abre al subir o al tocarla.</li>
-      <li><b>Fija:</b> no cambia.</li>
-      <li><b>Lo que hay que saber para elegir:</b> «Solo la actual» y «Fija» son la barra del sistema, la más nativa: Apple la dibuja y la anima. «Más pequeña» no existe en la barra del sistema; Instagram dibuja la suya. Se puede hacer igual, con el mismo material de vidrio, pero sería una barra nuestra que hay que mantener.</li>
+      <li><b>iPhone:</b> barra de vidrio, <b>fija</b>, con la búsqueda dentro de la barra. <b>Android:</b> Material 3 con la búsqueda arriba. Ya es lo que abre.</li>
+      <li><b>Nuevo · el menú «Cambiar de deporte»</b> (toca la primera pestaña de la barra, o el título de arriba): en iPhone es una hoja de vidrio que flota separada de los bordes; en Android, una hoja de Material 3 con el deporte actual resaltado. Cambia de teléfono en la pestaña <b>Barra</b> para ver los dos.</li>
+      <li><b>Todas las hojas que suben desde abajo</b> (Modo Estadio, jugador, seguir) usan el mismo material: en la app son la misma pieza, y en iOS 26 la hoja del sistema ya es de vidrio.</li>
+      <li>Las otras dos formas de la barra al bajar («Más pequeña», «Solo la actual») siguen en la pestaña <b>Barra</b> solo para comparar.</li>
       <li><b>Lo que ves aquí es una aproximación.</b> En el iPhone el vidrio lo dibuja el sistema: refleja, se deforma al tocarlo y se anima solo.</li>
-      <li><b>Se respeta lo ya decidido:</b> la primera pestaña cambia de nombre e ícono con el deporte y, tocándola en el inicio, abre el cambio de deporte; la barra está en todas las pantallas; «↩ Hoy» flota encima.</li>
-      <li><b>Qué exige en iPhone:</b> iOS 26 o posterior y una compilación nueva (la 2.0 ya la necesita). Con iOS anterior se ve la barra clásica del sistema, sin vidrio.</li>
+      <li><b>Qué exige en iPhone:</b> iOS 26 o posterior y una compilación nueva (la 2.0 ya la necesita). Con iOS anterior se ven la barra y las hojas clásicas del sistema, sin vidrio.</li>
     </ul>
     <h2>Paso 2 · decidido: Geist con cifras condensadas</h2>
     <ul>
@@ -5512,6 +5542,6 @@ return {render, open(k, v) { if (!D) return false;
   apply(); alto();
   const ids = l => l.map(n => n[0]);
   window.V2 = {set, state:st, negros:ids(NEGROS), claros:ids(CLAROS), letras:ids(LETRAS), cifras:ids(CIFRAS), decidido:{negro:'ios', claro:'neutro'},
-    barras:[['ios', 'nueva', 'barra', 'chica'], ['ios', 'nueva', 'barra', 'fija'], ['ios', 'nueva', 'barra', 'encoge'], ['ios', 'nueva', 'arriba', 'fija'], ['android', 'nueva', 'arriba', 'fija'], ['ios', 'actual', 'arriba', 'fija']]};
+    barras:[['ios', 'nueva', 'barra', 'fija'], ['ios', 'nueva', 'barra', 'chica'], ['ios', 'nueva', 'barra', 'encoge'], ['ios', 'nueva', 'arriba', 'fija'], ['android', 'nueva', 'arriba', 'fija'], ['ios', 'actual', 'arriba', 'fija']]};
 })();
 </script>

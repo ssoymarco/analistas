@@ -84,6 +84,8 @@ Hecho el 2-dic-2026 leyendo el código (`src/screens/`, `src/components/`, `src/
 ### Noticias
 - ⚠ Es un relleno con tres notas falsas.
 
+**Decisión del dueño (2-dic-2026):** esta pestaña se quita del partido en la versión 2 y en su lugar entra «Historial».
+
 ## Perfiles
 
 - **Equipo:** liga, escudo, ciudad, «Seguir», **Modo Rival** («😈 Te avisaremos cuando le vaya mal»), posición, puntos y

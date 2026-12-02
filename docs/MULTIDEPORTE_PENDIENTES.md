@@ -32,6 +32,10 @@ https://claude.ai/artifact/VxL3pzyfZnXYTCb9bqQ2Pu. Código en `docs/prototipos/m
   Equipos, Jugadores y Ligas, con tope por grupo y filtros por deporte. Lo que sigues sale primero.
 - Sondeo del marcador de NBA cada **15 s**; reloj sin segundos (el proveedor solo da el minuto del cuarto).
 - **Destello en el marcador** (+2, +3, +5 con el color del equipo) al actualizarse, en todos los deportes.
+- **Rediseño v2** (2-dic-2026; detalle en `docs/REDISENO_V2.md`): modo oscuro «Gris iOS» y claro «Neutro»; letra Geist
+  con cifras condensadas; iPhone con barra de vidrio **fija** y la búsqueda en la barra; Android con Material 3 y la
+  búsqueda arriba; el menú «Cambiar de deporte» y las hojas, de vidrio en iPhone y Material 3 en Android.
+- **Fútbol: sin pestaña «Noticias» en el partido; en su lugar, «Historial»** (2-dic-2026).
 
 ## Lo que el proveedor da y no da (básquetbol, verificado)
 
@@ -699,7 +703,7 @@ Detalle en `docs/REDISENO_V2.md`, «Paso 4 · Fútbol», y lo que hace hoy la ap
 
 - Mismo cascarón y mismas piezas que los otros deportes. **Local primero** en la tarjeta y en el partido.
 - Pestañas del partido iguales a las de los demás: Previa · Alineaciones · Tabla · Historial; después, Resumen (o En vivo)
-  · Alineaciones · Estadísticas · Tabla · Historial. **Se propone quitar «Noticias»** (hoy es un «próximamente»).
+  · Alineaciones · Estadísticas · Tabla · Historial. **«Noticias» se quita** (decisión del dueño, 2-dic-2026).
 - Predicciones sin porcentajes inventados; «Hacia dónde se inclina» con el consenso de los momios, sin casas.
 - Figura del partido y calificaciones del proveedor a la vista (la app las recibe y no las usa).
 - Gráficas con el color de cada equipo: posesión, remates (al arco, fuera, bloqueados), goles esperados contra goles y

@@ -13,7 +13,7 @@ decide y lo que se verifica, un paso a la vez. Rama de trabajo: `claude/dazzling
 | 0 | Inventario visual y verificación de Liquid Glass | Hecho |
 | 1 | Negro del modo oscuro (y tema claro parejo) | **Decidido: Gris iOS y claro neutro** |
 | 2 | Tipografía | **Decidido: Geist con cifras condensadas** |
-| 3 | Barra inferior y botones: vidrio en iOS, Material 3 en Android | **Decidido, salvo qué hace la barra de iPhone al bajar** |
+| 3 | Barra inferior, botones, hojas y menú de deportes: vidrio en iOS, Material 3 en Android | **Decidido** |
 | 4 | Fútbol dentro del prototipo, rediseñado | **En curso: listo el paso 1 (inicio y partido); faltan el vivo, perfiles y búsqueda** |
 | 5 | Live Activities por deporte | Pendiente |
 | 6 | Plan de construcción (no se toca la app antes de aprobar) | Pendiente |
@@ -29,10 +29,13 @@ decide y lo que se verifica, un paso a la vez. Rama de trabajo: `claude/dazzling
 - **Cifras condensadas** (2-dic-2026): los marcadores y las cifras grandes (17 px o más, la hora grande del partido y
   el marcador del encabezado compacto) van en Barlow Condensed. Tablas, horas en listas, cuentas regresivas y texto
   corrido se quedan en Geist.
-- **Barra inferior en iPhone: de vidrio, con la búsqueda dentro de la barra** (2-dic-2026), «que se sienta muy nativo».
+- **Barra inferior en iPhone: de vidrio, fija, con la búsqueda dentro de la barra** (2-dic-2026), «que se sienta muy
+  nativo». El dueño vio en el prototipo el efecto de Instagram (la barra se achica al bajar) y la opción del sistema
+  (se recoge a la pestaña actual) y **eligió fija**.
 - **Barra inferior en Android: Material 3, con la búsqueda arriba**, en el encabezado (2-dic-2026).
-- **Por decidir:** qué hace la barra de iPhone al bajar por una lista (ver paso 3). El dueño pidió ver el efecto de
-  Instagram (la barra se achica un poco y sigue completa).
+- **Menú «Cambiar de deporte» y hojas: vidrio en iPhone y Material 3 en Android** (2-dic-2026), «que se vea bien en
+  ambos». Ver paso 3.
+- **Fútbol: se quita la pestaña «Noticias» del partido y entra «Historial»** (2-dic-2026).
 - Los colores de acento (azul, verde, rojo de «en vivo», ámbar, verde de marca) siguen como están; no se han tocado.
 
 ## Cómo está armado el rediseño en el prototipo
@@ -60,6 +63,8 @@ real del artefacto que las fuentes cargan y que no hay errores.
 Paso 3, versión `1796232510-4f4c` (2-dic-2026): `index.html` y `fonts/roboto.woff2`.
 Decisiones de letra y barra, y barra «más pequeña» al bajar: versión `1796234068-c752` (2-dic-2026).
 Fútbol, paso 1: versión `1796236404-e87c` (2-dic-2026): `index.html`, `fb.json` y 245 escudos (`img/fb*.webp`, `img/fbl*.webp`).
+Menú de deportes y hojas (vidrio y Material 3) y barra fija por defecto: versión `1796238000-20cc` (2-dic-2026): `index.html`.
+Probado antes de publicar: 296 pantallas, 0 errores, y el contraste del menú y la hoja en los dos teléfonos y los dos temas (184 textos, ninguno bajo 4.5).
 
 ### Prueba automática
 
@@ -172,11 +177,11 @@ Abre en la recomendada (Geist, cifras normales).
   (Expo 54 no admite fuentes variables); la app usa pesos 400 a 900. Pedir cifras tabulares en marcadores y tablas (hoy
   solo dos lugares lo hacen). Respetar el tamaño de letra del sistema.
 
-## Paso 3 · Barra inferior y botones (decidido, salvo el comportamiento al bajar)
+## Paso 3 · Barra inferior, botones, hojas y menú de deportes (decidido)
 
-Decidido por el dueño (2-dic-2026): **iPhone con barra de vidrio y la búsqueda dentro de la barra; Android con
-Material 3 y la búsqueda arriba.** Queda por decidir qué hace la barra de iPhone al bajar; las tres opciones están en
-el prototipo:
+Decidido por el dueño (2-dic-2026): **iPhone con barra de vidrio, fija, y la búsqueda dentro de la barra; Android con
+Material 3 y la búsqueda arriba.** Sobre qué hace la barra de iPhone al bajar, comparó las tres opciones en el
+prototipo y **eligió «Fija»**; las otras dos siguen ahí solo para comparar:
 
 | Al bajar | Qué hace | Cómo se construye |
 | --- | --- | --- |
@@ -187,8 +192,33 @@ el prototipo:
 El dueño pidió también «que se sienta muy nativo». Las dos cosas tiran en sentidos distintos: la barra del sistema es
 la más nativa (Apple la dibuja y la anima, y cambia sola cuando cambie iOS), pero no se achica como la de Instagram;
 la barra propia sí, a cambio de mantenerla nosotros (animación al cambiar de pestaña, accesibilidad, el botón de
-búsqueda aparte). Recomendación de Claude: barra del sistema con «Solo la actual», que es el gesto nativo equivalente;
-si el dueño prefiere el de Instagram, se hace con barra propia y se prueba en un iPhone antes de comprometerse.
+búsqueda aparte). Con «Fija» se usa la barra del sistema tal cual, que es lo más nativo y lo más simple de construir.
+
+### Menú «Cambiar de deporte» y hojas (2-dic-2026)
+
+El dueño pidió que el menú para cambiar de deporte (se abre desde la primera pestaña de la barra y desde el título)
+sea también de vidrio en iPhone y Material 3 en Android.
+
+| | iPhone | Android |
+| --- | --- | --- |
+| Hoja (desde la barra) | Hoja de vidrio que flota separada 8 px de los bordes, esquinas de 32, asa de 36×5; el contenido de atrás se ve desenfocado. | Hoja de Material 3: contenedor de superficie, esquinas superiores de 28, asa de 32×4, velo del 32 %. |
+| Menú (desde el título) | Panel de vidrio con esquinas de 26. | Menú con forma grande (16), sombra de nivel 2. |
+| Deporte actual | Ícono con fondo verde y palomita. | Fila completa con relleno tonal (el mismo de la píldora de la barra) y palomita. |
+| Íconos | Recuadros translúcidos. | Círculos de 40. |
+
+- **Vale para todas las hojas** que suben desde abajo (Modo Estadio, jugador, seguir): en la app son la misma pieza y
+  conviene que compartan material. Si se quisiera solo en el menú de deportes, es un cambio de una línea.
+- **Cómo se logra en iPhone:** una pantalla presentada como hoja nativa (`presentation: 'formSheet'` del stack nativo,
+  con `sheetAllowedDetents` y `sheetGrabberVisible`) y el fondo del contenido en transparente
+  (`contentStyle: {backgroundColor: 'transparent'}`): en iOS 26 el sistema dibuja el vidrio. La app ya tiene las
+  librerías (`@react-navigation/native-stack` 7 y `react-native-screens` 4.16). Fuente: guía de Expo del 25-nov-2025,
+  https://expo.dev/blog/how-to-create-apple-maps-style-liquid-glass-sheets (el ejemplo usa Expo Router; la guía no
+  dice versión mínima). Alternativa si diera problemas: `@lodev09/react-native-true-sheet`, que trae vidrio por
+  defecto en iOS 26 (https://sheet.lodev09.com/guides/liquid-glass). El menú del título, que no es una hoja, se
+  dibuja con `GlassView` de `expo-glass-effect`. **Por confirmar en la compilación de prueba, en un iPhone real.**
+- **En iPhones con iOS anterior a 26** la hoja nativa se ve opaca, con el estilo clásico. **En Android** la hoja se
+  dibuja con los estilos de Material 3 de la tabla (no hay vidrio).
+- La raya de gestos de Android ahora se dibuja encima de todo, también de las hojas.
 
 Lo que se comparó antes de decidir:
 
@@ -263,6 +293,7 @@ momios y bajas, 9 tablas). El prototipo abre en Fútbol. Lo que la app hace hoy 
 **Cambios frente a la app de hoy que el dueño debe confirmar**
 
 1. **Se quita la pestaña «Noticias»** del partido (hoy es un aviso de «próximamente») y entra **Historial**.
+   **Confirmado por el dueño el 2-dic-2026.**
 2. Predicciones sin porcentajes ni «N votos» mientras no haya servidor que los cuente (hoy son inventados).
 3. Las pestañas pasan a ser las mismas de los otros deportes: Previa · Alineaciones · Tabla · Historial antes del
    partido; Resumen (o En vivo) · Alineaciones · Estadísticas · Tabla · Historial después.
@@ -373,10 +404,7 @@ En los tres casos la barra **sigue visible** al entrar a un partido o a un perfi
 
 ## Preguntas abiertas para el dueño
 
-- Paso 3: al bajar por una lista, ¿la barra de iPhone se hace más pequeña (barra propia, como Instagram), se recoge a la
-  pestaña actual (barra del sistema) o se queda fija?
 - ¿El verde de marca y el azul de acento se quedan como están?
 - Dos o tres apps cuyo aspecto le guste, para afinar tipografía y barra.
-- Fútbol: ¿se quita la pestaña «Noticias» del partido (hoy es un «próximamente») y entra «Historial»?
 - Fútbol: ¿algo de lo que hace hoy la app que no esté en `docs/FUTBOL_INVENTARIO.md`, o alguna pantalla que le parezca
   la más floja, para darle prioridad?
