@@ -1,0 +1,139 @@
+/* ── F1: lo que se añade a los estilos compartidos con NBA (template.html + extra.css de ../multideporte) ── */
+.phone img.ph{filter:none}
+.phone img.trk{filter:none}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .phone img.trk{filter:invert(1) hue-rotate(180deg)} }
+:root[data-theme="dark"] .phone img.trk{filter:invert(1) hue-rotate(180deg)}
+
+/* tira de Grandes Premios: ocupa el lugar de la tira de días */
+.gps{display:flex;border-bottom:1px solid var(--border)}
+.gps-s{flex:1;min-width:0;display:flex;overflow-x:auto;scrollbar-width:none;scroll-behavior:auto}
+.gps-s::-webkit-scrollbar{display:none}
+.gpt{flex:none;width:72px;display:flex;flex-direction:column;align-items:center;padding:7px 2px 6px;border-bottom:2px solid transparent;color:var(--t3);font-family:inherit}
+.gpt .w{font-size:9.5px;font-weight:600;white-space:nowrap}
+.gpt .f{font-size:17px;line-height:1.25;margin-top:1px}
+.gpt .c{font-size:10px;font-weight:700;margin-top:1px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gpt[aria-pressed="true"]{color:var(--t1);border-bottom-color:var(--brand)}
+.gpt.cur .w{color:var(--emerald);font-weight:800}
+.gpt.past .f{opacity:.7}
+button.cal{font-family:inherit}
+
+/* tarjeta del Gran Premio */
+.gpc{display:block;width:calc(100% - 32px);margin:12px 16px 10px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;text-align:left;font-family:inherit}
+.gpc-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10.5px;font-weight:700;letter-spacing:.07em;color:var(--t3)}
+.bdg{font-size:9.5px;font-weight:800;letter-spacing:.07em;padding:3px 8px;border-radius:8px;background:var(--surface);color:var(--t2);white-space:nowrap}
+.bdg.wk{background:var(--emerald-dim);color:var(--emerald)}
+.bdg.lv{background:var(--live-dim);color:var(--live)}
+.gpc-main{display:flex;align-items:center;gap:10px;margin-top:10px}
+.gpc-tx{flex:1;min-width:0}
+.gpc-tx .fl{font-size:26px;line-height:1}
+.gpc-tx h2{font-size:19px;font-weight:800;letter-spacing:-.02em;line-height:1.15;margin:6px 0 3px;text-wrap:balance}
+.gpc-tx p{margin:0;font-size:12px;color:var(--t3);font-weight:600}
+.gpc .trk{width:128px;height:72px;object-fit:contain;flex:none}
+.nxt{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--surface)}
+.nxt small{display:block;font-size:9.5px;font-weight:800;letter-spacing:.08em;color:var(--emerald)}
+.nxt b{display:block;font-size:14px;font-weight:700;margin-top:1px}
+.nxt span{font-size:11.5px;color:var(--t3);font-weight:600}
+.nxt .cd{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--t1)}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border2)}
+.facts div{text-align:center}
+.facts b{display:block;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+.facts span{font-size:9.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--t3)}
+.gpc .go{display:block;margin-top:12px;font-size:12px;font-weight:700;color:var(--accent);text-align:center}
+
+/* piloto: foto recortada al rostro sobre el color del equipo */
+.dv{--s:34px;width:var(--s);height:var(--s);border-radius:50%;overflow:hidden;flex:none;display:grid;place-items:center;position:relative;
+  background:color-mix(in srgb,var(--c,#64748b) 30%,var(--surface));border:1.5px solid color-mix(in srgb,var(--c,#64748b) 70%,transparent);font-size:calc(var(--s)*.3);font-weight:800;color:var(--t2)}
+.dv img{position:absolute;left:-22%;top:0;width:144%;height:144%;object-fit:cover;object-position:top}
+.tk{display:inline-block;width:3px;height:14px;border-radius:2px;background:var(--c,#64748b);flex:none}
+
+/* podio */
+.pod{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:6px;margin-top:14px}
+.pod .p{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;min-width:0}
+.pod .p b{font-size:12.5px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod .p small{font-size:10.5px;color:var(--t3);font-weight:600;font-variant-numeric:tabular-nums}
+.pod .stp{width:100%;border-radius:8px 8px 0 0;background:var(--surface);display:grid;place-items:center;font-size:15px;font-weight:900;color:var(--t3);margin-top:4px}
+.pod .p1 .stp{height:40px;background:color-mix(in srgb,#f59e0b 22%,var(--surface));color:#d97706}
+.pod .p2 .stp{height:28px}.pod .p3 .stp{height:20px}
+.pod .p1 .dv{--s:58px}.pod .p2 .dv,.pod .p3 .dv{--s:46px}
+.flap{margin-top:10px;font-size:11.5px;color:var(--t3);font-weight:600;text-align:center}
+.flap b{color:var(--t2)}
+
+/* sesiones */
+.ss{display:flex;align-items:center;gap:10px;width:100%;padding:11px 14px;border-bottom:1px solid var(--border);text-align:left;font-family:inherit}
+.ss:last-child{border-bottom:0}
+.ss .dd{width:34px;flex:none;display:flex;flex-direction:column;align-items:center;color:var(--t3)}
+.ss .dd span{font-size:9.5px;font-weight:700;letter-spacing:.04em}
+.ss .dd b{font-size:16px;font-weight:800;color:var(--t2);line-height:1.15}
+.ss .dd.rep{opacity:.35}
+.ss .mm{flex:1;min-width:0}
+.ss .mm b{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700}
+.ss .mm small{display:block;font-size:11px;color:var(--t3);font-weight:600;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ss .mm .sig{font-size:8.5px;font-weight:800;letter-spacing:.07em;padding:1px 5px;border-radius:5px;background:var(--emerald-dim);color:var(--emerald)}
+.ss.main .mm b{font-weight:800}
+.t3{display:flex;gap:7px;flex:none}
+.t3 span{display:flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--t2)}
+.t3 span:first-child{color:var(--t1);font-weight:800}
+.t3 .tk{height:12px}
+.ss .tp{flex:none}
+.ss.next .tp{background:var(--emerald-dim);color:var(--emerald)}
+.sec-h small{font-size:10.5px;color:var(--t3);font-weight:600}
+
+/* lo que está en juego */
+.stk{display:grid;gap:12px}
+.stk .it{display:grid;gap:8px}
+.stk .it + .it{padding-top:12px;border-top:1px solid var(--border2)}
+.stk p{margin:0;font-size:13.5px;line-height:1.4;color:var(--t2)}
+.stk p b{color:var(--t1);font-weight:800}
+.stk .k{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--t3)}
+.fr{display:flex;align-items:center;gap:8px;font-size:13px;font-variant-numeric:tabular-nums}
+.fr .ps{width:22px;color:var(--t3);font-weight:700;font-size:12px}
+.fr .nm{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fr .nm small{font-weight:600;color:var(--t3);font-size:11px;margin-left:5px}
+.fr .pts{font-weight:800}
+.fr .df{width:38px;text-align:right;color:var(--t3);font-weight:600;font-size:12px}
+.fr img{width:18px;height:18px;object-fit:contain}
+
+/* campeonato (resumen) */
+.chr{display:flex;align-items:center;gap:10px;width:100%;padding:8px 14px;border-top:1px solid var(--border2);text-align:left;font-family:inherit;font-variant-numeric:tabular-nums}
+.chr .ps{width:16px;text-align:center;font-size:13px;font-weight:800;color:var(--t3)}
+.chr.l1 .ps{color:#f59e0b}
+.chr .tx b{font-size:13.5px}
+.chr .lg{width:30px;height:30px;display:grid;place-items:center;flex:none}.chr .lg img{width:28px;height:28px;object-fit:contain}
+.chr .pts{font-size:15px;font-weight:900;min-width:38px;text-align:right}
+.chr .df{width:40px;text-align:right;font-size:11.5px;color:var(--t3);font-weight:600}
+.chh{display:flex;gap:10px;padding:0 14px 6px;font-size:9.5px;font-weight:700;color:var(--t3);letter-spacing:.05em}
+.chh span:first-child{flex:1}.chh span:nth-child(2){min-width:38px;text-align:right}.chh span:last-child{width:40px;text-align:right}
+.pcp{padding:12px 14px 10px}
+.champ{display:inline-flex;align-items:center;gap:4px;font-size:8.5px;font-weight:800;letter-spacing:.06em;padding:1px 5px;border-radius:5px;background:color-mix(in srgb,#f59e0b 20%,transparent);color:#d97706;margin-left:6px;vertical-align:1px}
+
+/* tus pilotos */
+.my{display:flex;align-items:center;gap:10px;width:100%;padding:10px 14px;border-top:1px solid var(--border2);text-align:left;font-family:inherit}
+.my:first-of-type{border-top:0}
+.my .rs{text-align:right;flex:none}
+.my .rs b{display:block;font-size:17px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.1}
+.my .rs small{font-size:10px;color:var(--t3);font-weight:600}
+.my .lg{width:34px;height:34px;display:grid;place-items:center;flex:none}.my .lg img{width:30px;height:30px;object-fit:contain}
+.eg{font-size:9px;font-weight:700;letter-spacing:.06em;color:var(--t3);border:1px solid var(--border);border-radius:6px;padding:1px 5px;margin-left:6px;text-transform:uppercase}
+
+/* enlace a otro Gran Premio */
+.ogp{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;text-align:left;font-family:inherit}
+.ogp .f{font-size:26px;line-height:1}
+.ogp .rt{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--t2)}
+
+/* calendario */
+.calh{padding:4px 16px 12px;font-size:12px;color:var(--t3);font-weight:600}
+.cr{display:flex;align-items:center;gap:10px;width:100%;padding:10px 14px;border-bottom:1px solid var(--border);text-align:left;font-family:inherit}
+.cr:last-child{border-bottom:0}
+.cr .rn{width:20px;text-align:center;font-size:12px;font-weight:800;color:var(--t3);flex:none}
+.cr .f{font-size:22px;line-height:1;flex:none}
+.cr .tx small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cr .wn{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;flex:none}
+.cr .wn .dv{--s:28px}
+.cr.x{opacity:.5}
+.cr.cur{background:var(--emerald-dim)}
+.spt{font-size:8.5px;font-weight:800;letter-spacing:.06em;padding:1px 5px;border-radius:5px;background:var(--accent-dim);color:var(--accent);margin-left:6px}
+.mlab{margin:14px 18px 6px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--t3)}
+.list .blk,.list .pc{margin:0 16px 10px;width:calc(100% - 32px)}
+.list .slabel{margin:14px 18px 8px}
+.notes .miss li::before{background:var(--amber)}
+.ogp .cd{font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--emerald);white-space:nowrap}

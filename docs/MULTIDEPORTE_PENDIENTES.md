@@ -91,6 +91,30 @@ https://claude.ai/artifact/VxL3pzyfZnXYTCb9bqQ2Pu. Código en `docs/prototipos/m
 - No vimos: posiciones vuelta a vuelta, neumáticos, sectores, clima (viene vacío). Falta medir qué tan
   seguido se actualiza durante una sesión en vivo.
 
+### F1: verificado con la temporada 2026 (plan Pro desde el 1-dic-2026, vence 2-ene-2027)
+Prototipo: https://claude.ai/artifact/5jnMM1mE2fXkbiuDVexmR7 · código en `docs/prototipos/f1/`.
+- **El campeonato se puede calcular**: sumando carreras (25-18-15-12-10-8-6-4-2-1) y sprints (8…1) sale idéntico al
+  de `rankings/drivers` y `rankings/teams`. Sirve para mostrar la tabla a cualquier fecha y la evolución.
+- La clasificación llega como tres sesiones (Q1, Q2, Q3) y la del sprint como tres «Sprint Shootout»; se unen en una.
+- No hay número de ronda ni marca de «fin de semana con sprint»: se deducen del calendario. Los cancelados
+  (Baréin y Arabia Saudita de abril) siguen listados con estado `Cancelled`.
+- El Gran Premio de Baréin se corrió el 4-oct en Sepang (Malasia): el proveedor lo trae bien, con la misma
+  competencia (id 2) y otro circuito (id 62).
+- Vueltas rápidas solo en carrera y sprint; paradas en pits solo en carrera. No hay momios de F1.
+- **Datos malos que se corrigen con tablas propias** (`prep.py`): abreviaturas de novatos (Lindblad «MUL»,
+  Colapinto «EMI», Bortoleto «NNO», Hirakawa «BSA»), su país y fecha de nacimiento, números de auto
+  desactualizados (Verstappen sigue con el 1), Tsunoda sin equipo, puntos vacíos en lugar de 0, tiempo del
+  ganador vacío en algunas carreras de 2025, dos pilotos sin foto.
+- Fotos de pilotos 150×150 con fondo transparente (buenas); trazados 266×150 con etiquetas en inglés.
+- Límite por minuto: ~300 llamadas (se alcanzó al bajar la temporada de corrido).
+- Medición en vivo programada para Abu Dabi (4–6 dic) con `docs/prototipos/f1/medir.py`. **Pendiente anotar aquí el resultado.**
+
+### F1: decisiones de diseño tomadas en el prototipo (por confirmar con el dueño)
+- El inicio de F1 cambia la tira de días por una **tira de Grandes Premios**. Abre en el de la semana; hasta
+  36 h después de la carrera sigue mostrando el resultado y luego pasa al siguiente.
+- «Lo que está en juego» se deduce de la tabla y de los puntos que quedan.
+- En F1 se siguen **pilotos y equipos**; el inicio muestra cómo le fue a cada uno en la última sesión.
+
 ### Después de NBA
 - [ ] F1: fin de semana de Gran Premio (prácticas, clasificación, carrera, campeonatos).
 - [ ] NFL: navegación por semana; cancha con figuras de la ofensiva; línea de anotaciones.
