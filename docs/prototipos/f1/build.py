@@ -11,7 +11,7 @@ head = head.replace('<title>Analistas multideporte</title>', '<title>Analistas �
 i0 = head.index('<header class="intro">'); i1 = head.index('</header>') + len('</header>')
 head = head[:i0] + '''<header class="intro">
     <h1>Analistas · Multideporte</h1>
-    <p class="lede">Cascarón común de todos los deportes: Favoritos, Siguiendo, básquetbol, Motor y, lo nuevo, <b>NFL</b>: la semana completa y el detalle del partido terminado. Abre en NFL; el título de arriba cambia de deporte.</p>
+    <p class="lede">Cascarón común de todos los deportes: Favoritos, Siguiendo, básquetbol, Motor y, lo nuevo, <b>NFL</b>: la semana completa, la previa y el detalle del partido terminado. Abre en NFL; el título de arriba cambia de deporte.</p>
     <div class="seg-label">Momento</div>
     <div class="seg" id="moment" role="group" aria-label="Momento" style="flex-wrap:wrap">
       <button data-moment="hoy" aria-pressed="true">Hoy · mié 2 dic</button>
@@ -36,23 +36,30 @@ head = head[:i0] + '''<header class="intro">
   </header>''' + head[i1:]
 n0 = head.index('<section class="notes">'); n1 = head.index('</section>') + len('</section>')
 notes = '''<section class="notes">
+    <h2>NFL · lo nuevo (paso 2)</h2>
+    <ul>
+      <li><b>Previa:</b> abre cualquier partido de la <b>Semana 13</b> (el jueves, Chiefs en Rams). Predicciones, hacia dónde se inclina (lectura de momios sin casas, con marcador que sugiere, yardas esperadas de cada mariscal y candidatos a anotar), cómo llegan, ataque contra defensa con su lugar en la liga, bajas y dudas, y últimos enfrentamientos.</li>
+      <li><b>Alineaciones como organigrama:</b> cada posición con su <b>Titular, 2.º y 3.º</b>, que es como se lee en la NFL. El orden sale del uso real de los últimos cinco partidos. En la previa es la formación probable, con el <b>reporte de lesiones</b> de la semana (Cuestionable, Descartado, lista de lesionados) y un «?» sobre los que están en duda.</li>
+      <li><b>«Dominio del partido»</b> es el nuevo nombre del índice del Resumen: es un porcentaje del partido completo, no una onda en el tiempo. El <b>índice de presión</b> verdadero (la onda, como en fútbol) se arma con lecturas en vivo; la primera medición es Chiefs en Rams.</li>
+      <li><b>Historial:</b> enfrentamientos anteriores y los últimos cinco de cada equipo.</li>
+      <li>La campana del partido sigue solo ese partido; 🏟️ abre el Modo Estadio.</li>
+    </ul>
     <h2>NFL · paso 1</h2>
     <ul>
       <li>La tira de arriba va <b>por semana</b>, no por día: pretemporada, las 18 semanas y la postemporada cuando se defina. Abre en la semana en curso.</li>
       <li>Toca <b>Semana 12</b> y entra a cualquier partido: los 16 tienen detalle. El de tus capturas es <b>Panthers 38, Buccaneers 20</b> (lunes 30).</li>
-      <li><b>Resumen</b>: el partido en una línea, figura del partido, <b>flujo del partido</b> (ventaja minuto a minuto; toca la gráfica), <b>índice de presión</b>, anotaciones y figuras.</li>
-      <li><b>Alineaciones</b>: ofensiva contra defensiva sobre la cancha (cambia quién ataca), titulares y rotación con lo que hizo cada uno, inactivos y lista de lesionados. Toca a un jugador para ver su ficha.</li>
+      <li><b>Resumen</b>: el partido en una línea, figura del partido, <b>flujo del partido</b> (ventaja minuto a minuto; toca la gráfica), dominio del partido, anotaciones y figuras.</li>
       <li><b>Estadísticas</b>: de dónde vinieron las yardas, oportunidades intento por intento, posesión y cómo terminó cada serie.</li>
       <li><b>Tabla</b>: AFC, NFC y divisiones, con los siete que hoy irían a postemporada.</li>
       <li>Buenos para probar: <b>Ravens en Texans</b> (tiempo extra), <b>Eagles en Cowboys</b> (39–38) y <b>Broncos en Steelers</b> (safety y regresos).</li>
-      <li>Siguiente paso: la previa (partidos de la semana 13), el vivo, perfiles y cómo entra en Favoritos, Siguiendo y notificaciones.</li>
     </ul>
     <h2>NFL · de dónde salen los datos</h2>
     <ul>
-      <li>API-Sports, temporada 2026: calendario y marcador por cuarto, anotaciones con su reloj, estadísticas de equipo y de cada jugador, tabla, planteles, fichas con foto y bajas.</li>
-      <li><b>Lo calculamos nosotros:</b> el flujo del partido y quién mandó en el marcador (con las anotaciones), el índice de presión, la figura del partido, cómo terminó cada serie, el rating de pasador y los titulares por participación.</li>
+      <li>API-Sports, temporada 2026: calendario y marcador por cuarto, anotaciones con su reloj, estadísticas de equipo y de cada jugador de los 179 partidos jugados, tabla, planteles, fichas con foto, reporte de lesiones, momios e historial entre equipos.</li>
+      <li><b>Lo calculamos nosotros:</b> el flujo del partido, el dominio del partido, la figura, cómo terminó cada serie, el rating de pasador, el organigrama por uso, los promedios y el lugar de cada equipo en la liga, y la lectura de los momios.</li>
       <li><b>Tablas propias:</b> abreviaturas, colores, conferencia y división de cada equipo, y el dibujo de la cancha.</li>
-      <li><b>El proveedor no da:</b> jugada por jugada, quién fue titular, la línea ofensiva (los planteles casi no traen tackles ni guardias) ni cuándo se falló un gol de campo.</li>
+      <li><b>El proveedor no da:</b> jugada por jugada, el organigrama oficial ni las jugadas en el campo, la línea ofensiva (los planteles casi no traen tackles ni guardias), cuándo se falló un gol de campo, ni foto de la mitad de los jugadores.</li>
+      <li>Los porcentajes de las Predicciones son de ejemplo.</li>
     </ul>
     <h2>Por dónde empezar</h2>
     <ul>

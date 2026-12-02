@@ -1,7 +1,8 @@
 """Descarga la NFL del proveedor a api_nfl/ (no está en el repositorio como carpeta; va comprimida en nfl_api.tar.gz).
 
-Uso: nfl_fetch.py [semana ...]   ·  sin argumentos baja calendario, tabla, planteles y bajas; con semanas, además el
-detalle de cada partido terminado de esas semanas (anotaciones, estadísticas de equipo y de jugadores).
+Uso: nfl_fetch.py [all | semana ...]   ·  sin argumentos baja calendario, tabla, planteles y bajas; con semanas (o
+«all»), además el detalle de cada partido terminado (anotaciones, estadísticas de equipo y de jugadores). Siempre
+baja los momios y el historial de los partidos de la próxima semana.
 Necesita plan de pago: el gratuito no deja pedir la temporada actual. Respeta ~300 llamadas por minuto.
 """
 import json, os, subprocess, sys, time
@@ -29,7 +30,11 @@ if __name__ == '__main__':
     get(f'standings?league=1&season={SEASON}', f'standings_{SEASON}', force=True)
     teams = sorted({g['teams'][s]['id'] for g in games if g['game']['stage'] == 'Regular Season' for s in ('home', 'away')})
     many([(f'players?team={t}&season={SEASON}', f'players_{t}_{SEASON}') for t in teams] + [(f'injuries?team={t}', f'injuries_{t}') for t in teams])
-    weeks = {f'Week {w}' for w in sys.argv[1:]}
-    ids = [g['game']['id'] for g in games if g['game']['stage'] == 'Regular Season' and g['game']['week'] in weeks and g['game']['status']['short'] in ('FT', 'AOT')]
+    reg = [g for g in games if g['game']['stage'] == 'Regular Season']
+    weeks = {g['game']['week'] for g in reg} if 'all' in sys.argv else {f'Week {w}' for w in sys.argv[1:]}
+    ids = [g['game']['id'] for g in reg if g['game']['week'] in weeks and g['game']['status']['short'] in ('FT', 'AOT')]
     many([j for i in ids for j in ((f'games/events?id={i}', f'events_{i}'), (f'games/statistics/teams?id={i}', f'tstats_{i}'), (f'games/statistics/players?id={i}', f'pstats_{i}'))])
-    print('equipos', len(teams), 'partidos con detalle', len(ids), 'archivos', len(os.listdir(A)))
+    # la semana que viene: momios e historial entre los dos equipos de cada partido
+    pend = [g for g in reg if g['game']['status']['short'] == 'NS']; nxt = [g for g in pend if g['game']['week'] == pend[0]['game']['week']] if pend else []
+    many([j for g in nxt for j in ((f"odds?game={g['game']['id']}", f"odds_{g['game']['id']}"), (f"games?h2h={g['teams']['away']['id']}-{g['teams']['home']['id']}", f"h2h_{g['teams']['away']['id']}-{g['teams']['home']['id']}"))])
+    print('equipos', len(teams), 'partidos con detalle', len(ids), 'próxima semana', len(nxt), 'archivos', len(os.listdir(A)))

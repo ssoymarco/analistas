@@ -106,10 +106,12 @@ def player(pid, name, img, tid):
 # ── Detalle de cada partido con datos ──
 num = lambda v: None if v is None else (int(v) if re.fullmatch(r'-?\d+', str(v)) else float(v) if re.fullmatch(r'-?\d+\.\d+', str(v)) else v)
 X = {}
+LASTR = max(g['r'] for g in G if g['hq'])
 for g in G:
+    if g['r'] != LASTR: continue
     gid = g['id']; ev, ts, ps = load(f'events_{gid}.json'), load(f'tstats_{gid}.json'), load(f'pstats_{gid}.json')
     if not ev or not ts or not ps: continue
-    x = X[gid] = {'ev': [], 'ts': {}, 'ps': {}, 'inj': {}}
+    x = X[gid] = {'ev': [], 'ts': {}, 'ps': {}}
     for t in ts: x['ts'][t['team']['id']] = t['statistics']
     for t in ps:
         grp = x['ps'][t['team']['id']] = {}
@@ -122,11 +124,104 @@ for g in G:
         pid = (e['player'] or {}).get('id')
         if pid: player(pid, e['player']['name'], e['player']['image'], e['team']['id'])
         x['ev'].append([e['quarter'], e['minute'], e['team']['id'], pid, e['type'], e['comment'], e['score']['home'], e['score']['away']])
-    for tid in (g['h'], g['a']):
-        x['inj'][tid] = []
-        for i in load(f'injuries_{tid}.json') or []:
-            player(i['player']['id'], i['player']['name'], i['player']['image'], tid)
-            x['inj'][tid].append([i['player']['id'], i['date'], i['status'], i['description'].replace('&apos;', "'")])
+INJ = {}
+for tid in T:                              # bajas: es el estado de hoy (inactivos del último partido, lesionados, PUP)
+    INJ[tid] = []
+    for i in load(f'injuries_{tid}.json') or []:
+        player(i['player']['id'], i['player']['name'], i['player']['image'], tid)
+        INJ[tid].append([i['player']['id'], i['date'], i['status'], (i['description'] or '').replace('&apos;', "'")])
+
+# ── Temporada: promedios y lugares de cada equipo, totales por jugador y organigrama por uso real ──
+frac = lambda v: [int(x) for x in re.split(r'[-/]', str(v or '0-0'))]
+REG = [g for g in G if R[g['r']]['st'] == 'reg' and g['hq']]
+TS = {t: Counter() for t in T}; SS = {}; USE = {t: {} for t in T}; APP = {t: {} for t in T}
+for g in REG:
+    ts, ps = load(f"tstats_{g['id']}.json"), load(f"pstats_{g['id']}.json")
+    if not ts or not ps: continue
+    st = {t['team']['id']: t['statistics'] for t in ts}
+    for tid, opp, pf, pa in ((g['h'], g['a'], sum(g['hq']), sum(g['aq'])), (g['a'], g['h'], sum(g['aq']), sum(g['hq']))):
+        a, b, c = st.get(tid), st.get(opp), TS[tid]
+        if not a or not b: continue
+        m3, a3 = frac(a['first_downs']['third_down_efficiency']); mr, ar = frac(a['red_zone']['made_att'])
+        c.update(gp=1, pf=pf, pa=pa, yds=a['yards']['total'], ydsA=b['yards']['total'], pas=a['passing']['total'], pasA=b['passing']['total'], rus=a['rushings']['total'], rusA=b['rushings']['total'],
+                 to=a['turnovers']['total'], tk=b['turnovers']['total'], sk=a['sacks']['total'], skA=b['sacks']['total'], m3=m3, a3=a3, mr=mr, ar=ar)
+    for t in ps:
+        tid = t['team']['id']
+        for gr in t['groups']:
+            for p in gr['players']:
+                pid = p['player']['id']; v = {x['name']: num(x['value']) or 0 for x in p['statistics']}; ss = SS.setdefault(pid, Counter()); u = USE[tid].setdefault(pid, []); APP[tid].setdefault(pid, set()).add(g['id'])
+                n = gr['name']
+                if n == 'Passing': c_, a_ = frac(v['comp att']); ss.update(pc=c_, pa=a_, py=v['yards'], ptd=v['passing touch downs'], pin=v['interceptions']); u.append((g['ts'], 'att', a_))
+                elif n == 'Rushing': ss.update(rn=v['total rushes'], ry=v['yards'], rtd=v['rushing touch downs']); u.append((g['ts'], 'car', v['total rushes']))
+                elif n == 'Receiving': ss.update(cr=v['total receptions'], ct=v['targets'], cy=v['yards'], ctd=v['receiving touch downs']); u.append((g['ts'], 'tgt', v['targets']))
+                elif n == 'Defensive': ss.update(tk=v['tackles'], sk=v['sacks'], tfl=v['tfl'], pd=v['passes defended'], qh=v['qb hts'], ff=v['ff']); u.append((g['ts'], 'def', v['tackles'] + 2 * v['sacks'] + v['passes defended']))
+                elif n == 'Interceptions': ss.update(it=v['total interceptions'])
+                elif n == 'Kicking': m_, a_ = frac(v['field goals']); xm, xa = frac(v['extra point']); ss.update(fgm=m_, fga=a_, xpm=xm, xpa=xa); u.append((g['ts'], 'kick', a_ + xa))
+                elif n == 'Punting': ss.update(pn=v['total'], pyd=v['yards']); u.append((g['ts'], 'punt', v['total']))
+for pid, st_ in APP_ALL.items() if (APP_ALL := {p: set().union(*[APP[t].get(p, set()) for t in T]) for p in SS}) else []: SS[pid]['gp'] = len(st_)
+for t, c in TS.items(): TS[t] = dict(c)
+RK = [('pf', 1), ('pa', 0), ('yds', 1), ('ydsA', 0), ('pas', 1), ('pasA', 0), ('rus', 1), ('rusA', 0)]
+for k, desc in RK:
+    order = sorted(TS, key=lambda t: TS[t].get(k, 0) / max(1, TS[t].get('gp', 1)), reverse=bool(desc))
+    for n, t in enumerate(order): TS[t].setdefault('rk', {})[k] = n + 1
+order = sorted(TS, key=lambda t: (TS[t].get('tk', 0) - TS[t].get('to', 0)), reverse=True)
+for n, t in enumerate(order): TS[t]['rk']['tom'] = n + 1
+# Organigrama: el proveedor no da el oficial ni las jugadas en el campo; se ordena cada posición por el uso de los
+# últimos cinco partidos del equipo (pases lanzados, acarreos y veces buscado, tacleadas), solo con el plantel actual.
+ROSTER = {}
+for f in glob.glob(A + 'players_*_2026.json'):
+    tid = int(os.path.basename(f).split('_')[1]); ROSTER[tid] = {p['id']: p for p in json.load(open(f))['response']}
+GRP = {'QB': 'QB', 'RB': 'RB', 'FB': 'RB', 'WR': 'WR', 'TE': 'TE', 'DT': 'DL', 'DE': 'DL', 'NT': 'DL', 'DL': 'DL', 'LB': 'LB', 'OLB': 'LB', 'ILB': 'LB', 'MLB': 'LB', 'CB': 'CB', 'DB': 'CB', 'S': 'S', 'FS': 'S', 'SS': 'S', 'PK': 'K', 'K': 'K', 'P': 'P'}
+FACET = {'QB': ('att',), 'RB': ('car', 'tgt'), 'WR': ('tgt',), 'TE': ('tgt',), 'DL': ('def',), 'LB': ('def',), 'CB': ('def',), 'S': ('def',), 'K': ('kick',), 'P': ('punt',)}
+KEEP = {'QB': 3, 'RB': 4, 'WR': 6, 'TE': 3, 'DL': 7, 'LB': 7, 'CB': 5, 'S': 4, 'K': 1, 'P': 1}
+DC = {}
+for tid in T:
+    last5 = sorted({g['ts'] for g in REG if tid in (g['h'], g['a'])})[-5:]; dc = DC[tid] = {}
+    for pid, rows in USE[tid].items():
+        r = ROSTER.get(tid, {}).get(pid)
+        if not r or GRP.get(r['position']) is None or r['group'] == 'Practice Squad' and not any(ts_ in last5[-2:] for ts_, _, _ in rows): continue
+        grp = GRP[r['position']]; use = sum(v for ts_, f, v in rows if ts_ in last5 and f in FACET[grp]); played = len({ts_ for ts_, _, _ in rows if ts_ in last5})
+        if played: dc.setdefault(grp, []).append((use + played * .01, pid))
+    for grp in dc: dc[grp] = [pid for _, pid in sorted(dc[grp], reverse=True)[:KEEP[grp]]]
+    for grp in dc:
+        for pid in dc[grp]: r = ROSTER[tid][pid]; player(pid, r['name'], r['image'], tid)
+for pid in P:
+    if pid in SS: P[pid]['ss'] = {k: (round(v, 1) if isinstance(v, float) else v) for k, v in SS[pid].items() if v}
+
+# ── Próxima semana: lectura de los momios (sin nombres de casas) e historial entre los dos equipos ──
+def balanced(vals, rx):            # la línea donde los dos lados pagan casi igual
+    d = {}
+    for v in vals:
+        m = re.fullmatch(rx, v['value'])
+        if m: d.setdefault(float(m.group(2)), {})[m.group(1)] = float(v['odd'])
+    ok = [(abs(list(o.values())[0] - list(o.values())[1]), L) for L, o in d.items() if len(o) == 2]
+    return min(ok)[1] if ok else None
+O, H = {}, {}
+PRE = lambda d: d[5:7] == '08' or (d[5:7] == '09' and d[8:10] <= '04')      # temporadas viejas llegan sin etapa: agosto y los primeros días de septiembre eran pretemporada
+for g in G:
+    if g['hq']: continue
+    od = load(f"odds_{g['id']}.json")
+    if od and od[0]['bookmakers']:
+        bk = max(od[0]['bookmakers'], key=lambda b: len(b['bets'])); bets = {}
+        for b in bk['bets']: bets.setdefault(b['name'], b['values'])
+        o = {}
+        ml = {v['value']: float(v['odd']) for v in bets.get('Home/Away', [])}
+        if len(ml) == 2: o['ph'] = round(100 * (1 / ml['Home']) / (1 / ml['Home'] + 1 / ml['Away']))
+        sp = balanced(bets.get('Asian Handicap', []), r'(Home|Away) ([+-]?\d+(?:\.\d+)?)')
+        if sp is not None: o['sp'] = sp                                     # hándicap del local: +2.5 = el visitante es favorito por 2.5
+        tot = balanced(bets.get('Over/Under', []), r'(Over|Under) (\d+(?:\.\d+)?)')
+        if tot is not None: o['tot'] = tot
+        qb = {}
+        for v in bets.get('Player Passing Yards', []):
+            m = re.fullmatch(r'(.+) - (Over|Under) (\d+(?:\.\d+)?)', v['value'])
+            if m: qb.setdefault(m.group(1), {}).setdefault(float(m.group(3)), {})[m.group(2)] = float(v['odd'])
+        o['qb'] = [[n, min((abs(x.get('Over', 9) - x.get('Under', 0)), L) for L, x in d.items())[1]] for n, d in qb.items()]
+        for side, key in (('h', 'Home Anytime Goal Scorer'), ('a', 'Away Anytime Goal Scorer')):
+            o['td' + side] = [[v['value'], min(95, round(92 / float(v['odd'])))] for v in sorted(bets.get(key, []), key=lambda v: float(v['odd']))[:3]]
+        O[g['id']] = o
+    hh = load(f"h2h_{g['a']}-{g['h']}.json") or []
+    past = [x for x in hh if x['scores']['home']['total'] is not None and x['game']['stage'] != 'Pre Season' and not PRE(x['game']['date']['date']) and x['teams']['home']['id'] in T and x['teams']['away']['id'] in T]
+    if past: H[g['id']] = [[x['game']['date']['date'], x['teams']['away']['id'], x['teams']['home']['id'], x['scores']['away']['total'], x['scores']['home']['total']] for x in sorted(past, key=lambda x: x['game']['date']['timestamp'])[-6:]]
 
 # ── Fotos: una hoja por equipo con todos sus jugadores (64 px por celda, 10 columnas) ──
 SP = {}
@@ -141,5 +236,5 @@ for tid, lst in PIC.items():
     sheet.save(IMG + f'afs{tid}.webp', 'WEBP', quality=78, method=6); SP[tid] = rows
 for f in glob.glob(IMG + 'afp*.webp'): os.remove(f)
 if os.path.exists(S + '/../multideporte/proto/logos/lg_nfl.webp'): shutil.copy(S + '/../multideporte/proto/logos/lg_nfl.webp', IMG + 'lg_nfl.webp')
-json.dump({'season': 2026, 'T': T, 'R': R, 'G': G, 'ST': ST, 'P': P, 'SP': SP, 'X': X}, open(S + '/proto/nfl.json', 'w'), ensure_ascii=False, separators=(',', ':'))
-print('equipos', len(T), 'rondas', len(R), 'partidos', len(G), 'con detalle', len(X), 'jugadores', len(P), 'con foto', sum('sp' in p for p in P.values()), 'nfl.json', os.path.getsize(S + '/proto/nfl.json'))
+json.dump({'season': 2026, 'T': T, 'R': R, 'G': G, 'ST': ST, 'TS': TS, 'DC': DC, 'INJ': INJ, 'O': O, 'H': H, 'AVG': round(sum(sum(g['hq']) + sum(g['aq']) for g in REG) / max(1, len(REG)), 1), 'P': P, 'SP': SP, 'X': X}, open(S + '/proto/nfl.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+print('equipos', len(T), 'rondas', len(R), 'partidos', len(G), 'con detalle', len(X), 'momios', len(O), 'historiales', len(H), 'jugadores', len(P), 'con foto', sum('sp' in p for p in P.values()), 'nfl.json', os.path.getsize(S + '/proto/nfl.json'))
