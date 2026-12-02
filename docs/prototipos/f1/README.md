@@ -6,7 +6,7 @@ Reglas comunes y pasos para sumar un deporte: `docs/MULTIDEPORTE_GUIA.md`. Decis
 
 No es código de la app. Es el cascarón de todos los deportes: cambio de deporte, Favoritos, Siguiendo,
 notificaciones, Modo Estadio, básquetbol (por día y con el detalle de la NBA), Motor (Fórmula 1 completa) y NFL
-(la semana, la previa, el partido terminado y los perfiles de equipo, jugador y liga) y béisbol (primer avance: día por día, fuera de temporada, juego terminado y liga). Falta: el vivo de Fórmula 1, de NFL y de béisbol.
+(la semana, la previa, el partido terminado y los perfiles de equipo, jugador y liga) y béisbol (día por día, fuera de temporada, previa, juego terminado y perfiles de equipo y liga). Falta: el vivo de Fórmula 1, de NFL y de béisbol.
 
 Comparte los estilos del prototipo de NBA (`../multideporte/template.html` y `extra.css`) y **su código**: `build.py`
 incrusta `../multideporte/app.js` como módulo para las pantallas de partido, equipo, jugador y liga de la NBA.
@@ -20,7 +20,7 @@ incrusta `../multideporte/app.js` como módulo para las pantallas de partido, eq
 | `nfl_medir.py` | Consulta un partido de NFL en vivo (marcador cada 15 s, estadísticas cada 30-60 s) y guarda cada lectura, para medir al proveedor y armar el índice de presión por tramos. |
 | `nfl_prep.py` | Arma `proto/nfl.json`, los escudos (`img/af*.webp`) y una hoja de fotos por equipo (`img/afs*.webp`). Calcula promedios y lugar de cada equipo, el organigrama por uso y la lectura de los momios. Incluye la tabla propia de equipos (abreviatura, colores, conferencia, división). |
 | `nfl_api.tar.gz` | Las respuestas del proveedor usadas para la NFL (2-dic-2026), para rearmar los datos sin volver a pedirlas. `nfl_prep.py` la descomprime sola. |
-| `bb.js`, `bb.css` | Béisbol (MLB y LMB) como módulo dentro del cascarón: día por día, fuera de temporada, juego terminado y liga. |
+| `bb.js`, `bb.css` | Béisbol (MLB y LMB) como módulo dentro del cascarón: día por día, fuera de temporada, previa, juego terminado, equipo y liga. Todo se calcula a la hora del prototipo. |
 | `bb_prep.py` | Arma `proto/bb.json` y los logos (`img/bb*.webp`): juegos, series, cuadro de postemporada, probabilidad de ganar por entrada e historial. Incluye las tablas propias de equipos. |
 | `bb_fetch.py` | Descarga béisbol (MLB, LMB y, como liga en curso, la LMP) a `api_bb/`: calendario 2026 y 2027, equipos, tablas, estadísticas de equipo, historial y momios. Con `hist`, todas las temporadas desde 2010 (MLB) y 2008 (LMB). |
 | `bb_medir.py` | Consulta todos los juegos de béisbol del día cada 15 s (una llamada) y guarda cada cambio, para medir el vivo. |

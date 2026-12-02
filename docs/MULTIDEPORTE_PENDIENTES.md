@@ -594,6 +594,37 @@ Código: `docs/prototipos/f1/bb.js`, `bb.css`, `bb_prep.py`. En el prototipo se 
 - **Probabilidad de ganar**: tabla por entrada y ventaja con 39,607 juegos de MLB (2010-2026) y 14,909 de LMB
   (2009-2026); en juegos de 7 entradas, la 7.ª pesa como la 9.ª.
 - Números con punto decimal y coma de miles, como se usa en México.
+- **Confirmado por el dueño (2-dic-2026):** la línea de la serie en cada tarjeta y el nombre «Flujo del juego».
+
+### Béisbol: paso 3, previa y perfil de equipo (2-dic-2026; por confirmar con el dueño)
+- **Todo se calcula a la hora del prototipo**: lo que aún no se juega no cuenta ni muestra su resultado (tabla, series,
+  rachas, cuadro). Un juego se da por terminado tres horas después de empezar. Los juegos futuros de postemporada solo
+  aparecen cuando su serie ya se conoce, y solo el siguiente por jugar.
+- **Momento nuevo en el prototipo**: «Sáb 15 ago · béisbol en temporada» (MLB en temporada regular y LMB en el Primer
+  Playoff). Es la única adición a los controles compartidos; los demás deportes siguen funcionando en esa fecha.
+- **Previa** (pestañas Previa · Tabla · Historial): Predicciones (¿quién gana?, ¿más de N carreras?, ¿habrá carrera en
+  la primera entrada?), hacia dónde se inclina, la serie juego por juego, cómo llegan (récord, lugar, últimos 5 y 10,
+  racha, visita/casa, juegos de una carrera con su lugar en la liga, descanso), ataque contra pitcheo, en qué entradas
+  hace daño cada uno (mapa de calor), últimos enfrentamientos, información y «Seguir solo este juego». Campana y 🏟️ en
+  el encabezado. Para un juego de la temporada siguiente, «Cómo terminaron 2026».
+- **«Hacia dónde se inclina» sin momios**: hoy no existe ningún momio de MLB ni de LMB (solo salen el día del juego).
+  Mientras no haya, se muestra un **cálculo propio** y se dice: probabilidad con el récord de cada equipo y la ventaja
+  de local, y carreras esperadas con lo que anota uno y permite el otro. Cuando haya momios, el bloque es su lectura:
+  probabilidad, carreras esperadas contra el promedio de la liga, marcador que sugiere, gana por 2 o más, al frente tras
+  5 entradas, carrera en la 1.ª entrada y entradas extra. `bb_prep.py` ya los lee (probado con la LMP).
+  - Cuidado: en la línea de carreras el proveedor escribe la línea siempre desde el local («Home -1.5» contra
+    «Away -1.5» significa local −1.5 contra visitante +1.5).
+- **Perfil de equipo** — Resumen · Juegos · Números · Tabla (sin Plantilla; se dice).
+  - Resumen: último y próximo juego, su postemporada serie por serie, forma (últimos 10), **la temporada juego a juego**
+    (juegos sobre o bajo .500), su lugar en la tabla con la línea de clasificación, carreras por entrada a favor y en
+    contra, ataque y pitcheo con su lugar en la liga, y «cuando el juego se aprieta» (una carrera, extras, ganando o
+    perdiendo después de la 7.ª, remontadas, ventajas perdidas, dejados en el terreno) e información.
+  - Juegos: por mes, agrupados por serie con su resultado («ganó la serie 2–1»).
+  - Números: récord que sugieren sus carreras (pitagórico), rachas, series ganadas, perdidas, divididas y barridas, mes
+    a mes, dónde y contra quién (casa, visita, división, liga, interligas, cuando anota primero), cuántas carreras
+    anota y contra sus rivales de división.
+- **Liga en temporada**: Postemporada muestra «así quedarían los cruces si terminara hoy» y, si ya empezó, las series en
+  curso. **No hay perfil de jugador en béisbol** (motivo: el proveedor no entrega jugadores).
 
 ### Béisbol: pendientes
 - [x] Inventario del proveedor con datos reales.
@@ -601,6 +632,7 @@ Código: `docs/prototipos/f1/bb.js`, `bb.css`, `bb_prep.py`. En el prototipo se 
 - [ ] Medir el vivo con la LMP (aprobado por el dueño; programado para el 2-dic desde las 20:05 de la Ciudad de México)
       y anotar aquí el resultado; con eso, decidir si existe el índice de presión.
 - [x] Primer avance del prototipo: inicio por día, fuera de temporada, juego terminado, tabla, historial y liga.
-- [ ] Siguiente: perfil de equipo; previa completa (Predicciones y lectura de momios); En vivo; Favoritos, Siguiendo,
-      notificaciones y Modo Estadio; búsqueda.
+- [x] Paso 3: perfil de equipo y previa completa (Predicciones, hacia dónde se inclina, Modo Estadio del juego).
+- [ ] Siguiente: Favoritos, Siguiendo y notificaciones de béisbol (lo común); En vivo (tras la medición); búsqueda.
+- [ ] Ver la lectura de momios con un juego real de MLB o LMB en cuanto el proveedor los publique (temporada 2027).
 - [ ] Revisar en la pretemporada (19-feb-2027) si los momios de MLB traen mercados de jugador.

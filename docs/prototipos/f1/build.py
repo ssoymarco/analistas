@@ -11,13 +11,14 @@ head = head.replace('<title>Analistas multideporte</title>', '<title>Analistas �
 i0 = head.index('<header class="intro">'); i1 = head.index('</header>') + len('</header>')
 head = head[:i0] + '''<header class="intro">
     <h1>Analistas · Multideporte</h1>
-    <p class="lede">Cascarón común de todos los deportes: Favoritos, Siguiendo, básquetbol, Motor y, lo nuevo, <b>NFL</b>: la semana completa, la previa y el detalle del partido terminado. Abre en NFL; el título de arriba cambia de deporte. <b>Béisbol</b> (MLB y LMB) ya está en ese menú: primer avance.</p>
+    <p class="lede">Cascarón común de todos los deportes: Favoritos, Siguiendo, básquetbol, Motor y, lo nuevo, <b>NFL</b>: la semana completa, la previa y el detalle del partido terminado. Abre en NFL; el título de arriba cambia de deporte. <b>Béisbol</b> (MLB y LMB) ya está en ese menú; para verlo en plena temporada, elige abajo el momento «Sáb 15 ago».</p>
     <div class="seg-label">Momento</div>
     <div class="seg" id="moment" role="group" aria-label="Momento" style="flex-wrap:wrap">
       <button data-moment="hoy" aria-pressed="true">Hoy · mié 2 dic</button>
       <button data-moment="sab" aria-pressed="false">Sáb 28 nov · entre sesiones</button>
       <button data-moment="dom" aria-pressed="false">Dom 29 nov · tras la carrera</button>
       <button data-moment="fin" aria-pressed="false">Lun 14 dic · temporada terminada</button>
+      <button data-moment="bb" aria-pressed="false">Sáb 15 ago · béisbol en temporada</button>
     </div>
     <div class="seg-label" style="margin-top:14px">Zona horaria del teléfono</div>
     <div class="seg" id="tz" role="group" aria-label="Zona horaria" style="flex-wrap:wrap">
@@ -36,14 +37,23 @@ head = head[:i0] + '''<header class="intro">
   </header>''' + head[i1:]
 n0 = head.index('<section class="notes">'); n1 = head.index('</section>') + len('</section>')
 notes = '''<section class="notes">
-    <h2>Béisbol · primer avance (MLB y LMB)</h2>
+    <h2>Béisbol · paso 3: previa y perfil de equipo</h2>
     <ul>
-      <li><b>Cómo entrar:</b> toca el título <b>NFL</b> y elige <b>Béisbol</b>. Como las dos ligas ya terminaron, abre en la vista de <b>fuera de temporada</b>: campeón, la serie final juego por juego, la temporada en números y lo que sigue en 2027.</li>
-      <li><b>Días con juegos:</b> usa «Último día con juegos» (Juego 5 de la Serie Mundial) o el ícono de calendario, que tiene las fechas clave. Buen día para probar: <b>15 de agosto</b> (15 juegos de MLB y postemporada de LMB). Cada tarjeta dice cómo va la serie, que es como se lee el béisbol.</li>
+      <li><b>Momento nuevo:</b> arriba, elige <b>«Sáb 15 ago · béisbol en temporada»</b> y entra a Béisbol (título → Béisbol). Todo se calcula a esa fecha: tabla, series en curso, rachas y cruces de postemporada. Con «Hoy · mié 2 dic» ves la vista de fuera de temporada.</li>
+      <li><b>Previa:</b> abre cualquier juego por jugar. Predicciones (¿quién gana?, ¿más de N carreras?, ¿habrá carrera en la primera entrada?), hacia dónde se inclina, cómo va la serie, cómo llegan, ataque contra pitcheo con su lugar en la liga, en qué entradas hace daño cada uno y últimos enfrentamientos. La campana sigue solo ese juego y 🏟️ abre el Modo Estadio.</li>
+      <li><b>«Hacia dónde se inclina»:</b> el proveedor publica los momios el mismo día del juego y los borra a la semana, así que hoy no hay ninguno de MLB ni de LMB. Mientras no existan, se muestra un cálculo propio con el récord y las carreras de cada equipo, y se dice. Cuando haya momios, ese bloque pasa a ser su lectura (sin nombres de casas).</li>
+      <li><b>Perfil de equipo:</b> toca un escudo en un juego, en la tabla o en la liga. Resumen (último y próximo juego, su postemporada, forma, <b>la temporada juego a juego</b>, su lugar en la tabla, carreras por entrada, ataque y pitcheo con su lugar en la liga, y «cuando el juego se aprieta»), Juegos por mes agrupados por serie, Números (récord que sugieren sus carreras, series, mes a mes, dónde y contra quién, cuántas carreras anota) y Tabla.</li>
+      <li><b>Liga en temporada:</b> en Postemporada, «así quedarían los cruces si la temporada terminara hoy»; en LMB (ese día está en el Primer Playoff), las series en curso.</li>
+      <li><b>Sin jugadores:</b> no hay plantilla ni perfil de jugador; se dice en pantalla.</li>
+    </ul>
+    <h2>Béisbol · paso 2: inicio, juego terminado y liga</h2>
+    <ul>
+      <li><b>Cómo entrar:</b> toca el título <b>NFL</b> y elige <b>Béisbol</b>. Con el momento «Hoy», las dos ligas ya terminaron y abre en <b>fuera de temporada</b>: campeón, la serie final juego por juego, la temporada en números y lo que sigue en 2027.</li>
+      <li><b>Días con juegos:</b> usa «Último día con juegos» (Juego 5 de la Serie Mundial) o el ícono de calendario, que tiene las fechas clave. Cada tarjeta dice cómo va la serie, que es como se lee el béisbol.</li>
       <li><b>Juego terminado:</b> pizarra por entradas con carreras, hits y errores; el juego en una línea; <b>flujo del juego</b> (probabilidad de ganar media entrada por media entrada; toca la gráfica), la entrada que lo movió, carreras por entrada, la serie completa, estadísticas contra el promedio de cada equipo y qué tan común fue el marcador.</li>
       <li><b>Liga:</b> toca el título del juego. Clasificación calculada, <b>cuadro de postemporada</b> serie por serie, la temporada en números y los equipos.</li>
       <li><b>Lo que no hay:</b> alineaciones, lanzadores ni estadísticas de jugadores; el proveedor no los entrega para béisbol y se dice en pantalla. Tampoco jonrones, ponches ni jugada por jugada.</li>
-      <li><b>Falta en este avance:</b> perfil de equipo, Predicciones y momios en la previa, el vivo (se mide esta noche con la Liga Mexicana del Pacífico), y su entrada en Favoritos, Siguiendo y notificaciones.</li>
+      <li><b>Falta:</b> el vivo (se mide con la Liga Mexicana del Pacífico), y su entrada en Favoritos, Siguiendo y notificaciones.</li>
     </ul>
     <h2>Lo nuevo en todos los deportes</h2>
     <ul>

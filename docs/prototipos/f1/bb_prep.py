@@ -189,7 +189,46 @@ for lid, y0 in ((1, 2010), (21, 2009)):
 if not hist and os.path.exists(OUT + 'bb.json'):           # sin historial descargado se conserva lo ya calculado
     old = json.load(open(OUT + 'bb.json')); WP, H = old['WP'], old['H']; print('sin historial: se conservan WP y H de proto/bb.json')
 
-out = {'season': SEASON, 'T': T, 'G': G, 'SR': SR, 'N27': N27, 'pre': [pre[0], len(pre)] if pre else None, 'WP': WP, 'H': H}
+# ── Momios: lectura del mercado, sin nombres de casas. El proveedor solo los publica el día del juego y los borra a la semana. ──
+def read_odds(o):
+    """Promedia las casas: probabilidad del local, total de carreras, línea de carreras (±1.5), primeras 5 entradas, 1.ª entrada y entradas extra."""
+    def fair(pairs):                                        # [(momio a, momio b)] → probabilidad de a, sin el margen de la casa
+        ps = [(1 / a) / (1 / a + 1 / b) for a, b in pairs if a > 1 and b > 1]; return sum(ps) / len(ps) if ps else None
+    bets = collections.defaultdict(list)
+    for bk in o['bookmakers']:
+        for bt in bk['bets']: bets[bt['name']].append({v['value']: float(v['odd']) for v in bt['values']})
+    r = {}; ml = fair([(v['Home'], v['Away']) for v in bets['Home/Away'] if 'Home' in v and 'Away' in v])
+    if ml is None: return None
+    r['ph'] = round(ml * 100)
+    lines = collections.Counter()                           # el total donde más y menos pagan casi igual
+    for v in bets['Over/Under']:
+        for k in v:
+            if k.startswith('Over ') and 'Under ' + k[5:] in v and abs(v[k] - v['Under ' + k[5:]]) < .35: lines[float(k[5:])] += 1
+    if lines:
+        t = lines.most_common(1)[0][0]; r['tot'] = t; ex = ml * 2 - 1                      # reparto del total según quién es favorito
+        r['th'] = round(t / 2 + ex * 1.2, 1); r['ta'] = round(t / 2 - ex * 1.2, 1)
+    # Línea de carreras: el proveedor escribe la línea siempre desde el local («Home -1.5» contra «Away -1.5» es local −1.5 contra visitante +1.5).
+    if ml >= .5: rl = fair([(v['Home -1.5'], v['Away -1.5']) for v in bets['Asian Handicap'] if 'Home -1.5' in v and 'Away -1.5' in v]); fav = 'h'
+    else: rl = fair([(v['Away +1.5'], v['Home +1.5']) for v in bets['Asian Handicap'] if 'Home +1.5' in v and 'Away +1.5' in v]); fav = 'a'
+    if rl is not None: r['rl'] = [fav, round(rl * 100)]
+    f5 = [v for v in bets['1x2 (1st 5 Innings)'] if {'Home', 'Away'} <= set(v)]
+    if f5: p = [(1 / v['Home']) / (1 / v['Home'] + 1 / v['Away']) for v in f5]; r['f5'] = round(sum(p) / len(p) * 100)
+    r1 = fair([(v['Over 0.5'], v['Under 0.5']) for v in bets['Over/Under (1st Inning)'] if 'Over 0.5' in v and 'Under 0.5' in v])
+    if r1 is not None: r['r1'] = round(r1 * 100)
+    xi = fair([(v['Yes'], v['No']) for v in bets['Extra Innings'] if 'Yes' in v and 'No' in v])
+    if xi is not None: r['xi'] = round(xi * 100)
+    return r
+O = {}
+for lid in (1, 21):
+    for y in (SEASON, SEASON + 1):
+        if has(f'odds_{lid}_{y}'):
+            for o in L(f'odds_{lid}_{y}'):
+                r = read_odds(o)
+                if r: O[o['game']['id']] = r
+if 'odds' in sys.argv and has(f'odds_22_{SEASON}'):         # comprobación con una liga que sí tiene momios hoy (no entra al prototipo)
+    for o in L(f'odds_22_{SEASON}')[:3]: print(o['game']['teams']['away']['name'], '@', o['game']['teams']['home']['name'], read_odds(o))
+
+out = {'season': SEASON, 'T': T, 'G': G, 'SR': SR, 'N27': N27, 'pre': [pre[0], len(pre)] if pre else None, 'WP': WP, 'H': H, 'O': O}
 json.dump(out, open(OUT + 'bb.json', 'w'), separators=(',', ':'), ensure_ascii=False)
 kinds = collections.Counter(s[0] for s in SR)
 print('equipos', len(T), 'juegos', len(G), 'series', dict(kinds), '2027', len(N27), 'pares con historial', len(H), 'WP', {k: v['n'] for k, v in WP.items()}, 'bb.json', os.path.getsize(OUT + 'bb.json'))
