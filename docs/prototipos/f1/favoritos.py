@@ -30,7 +30,7 @@ print(len(ev), 'partidos', teams)
 
 # Básquetbol: calendario real de la NBA alrededor de la fecha del prototipo, para la pantalla del deporte
 # (cambio de pestaña «Partidos» y estado de «día sin partidos»).
-games = [[g[1], g[2], g[3], g[4], sum(g[6]) if g[5] == 'F' else None, sum(g[7]) if g[5] == 'F' else None] for g in nb['G'] if '2026-11-16' <= g[1] <= '2026-12-18']
+games = [[g[1], g[2], g[3], g[4], sum(g[6]) if g[5] == 'F' else None, sum(g[7]) if g[5] == 'F' else None, g[0]] for g in nb['G'] if '2026-11-16' <= g[1] <= '2026-12-18']
 tm = {}
 for g in games:
     for k in (g[2], g[3]):

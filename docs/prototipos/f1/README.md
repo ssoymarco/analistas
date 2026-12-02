@@ -1,19 +1,21 @@
-# Prototipo de Fórmula 1
+# Prototipo común multideporte (antes «de Fórmula 1»)
 
-Prototipo navegable de F1 con datos reales de API-Sports (`v1.formula-1.api-sports.io`).
-Publicado en https://claude.ai/artifact/5jnMM1mE2fXkbiuDVexmR7. Decisiones y pendientes: `docs/MULTIDEPORTE_PENDIENTES.md`.
+Prototipo navegable con datos reales de API-Sports. Publicado en https://claude.ai/artifact/5jnMM1mE2fXkbiuDVexmR7.
+Reglas comunes y pasos para sumar un deporte: `docs/MULTIDEPORTE_GUIA.md`. Decisiones y pendientes:
+`docs/MULTIDEPORTE_PENDIENTES.md`.
 
-No es código de la app. Comparte los estilos del prototipo de NBA (`../multideporte/template.html` y `extra.css`).
+No es código de la app. Es el cascarón de todos los deportes: cambio de deporte, Favoritos, Siguiendo,
+notificaciones, Modo Estadio, básquetbol (por día y con el detalle de la NBA) y Motor (Fórmula 1 completa).
+Falta: el vivo de Fórmula 1, NFL y béisbol.
 
-Avance: inicio de F1, detalle del Gran Premio (con flujo de la carrera), campeonato completo, perfiles de
-piloto y equipo, trazados propios con zoom, encuestas, avisos por Gran Premio y por sesión, y Favoritos.
-Falta: en vivo.
+Comparte los estilos del prototipo de NBA (`../multideporte/template.html` y `extra.css`) y **su código**: `build.py`
+incrusta `../multideporte/app.js` como módulo para las pantallas de partido, equipo, jugador y liga de la NBA.
 
 | Archivo | Qué es |
 | --- | --- |
-| `proto/` | Lo que se publica: `index.html`, `data.json` (temporada 2026 hasta Qatar) e `img/` (fotos, logos, trazados). |
+| `proto/` | Lo que se publica: `index.html`, `data.json` (F1 2026 hasta Qatar), `tracks.json`, `flow.json`, `fav.json`, `nba.json`, `nbafull.json` (temporada de la NBA con estadísticas) e `img/`. |
 | `app.js`, `f1.css` | Lógica y estilos propios de F1. |
-| `build.py` | Une estilos compartidos + `f1.css` + `app.js` en `proto/index.html`. |
+| `build.py` | Une estilos compartidos + `f1.css` + `app.js` + el módulo de NBA en `proto/index.html`. |
 | `fetch.py` | Descarga la temporada del proveedor a una carpeta `api/` (no está en el repositorio). Respeta ~300 llamadas por minuto. |
 | `prep.py` | Arma `proto/data.json` e `img/` desde `api/`. Incluye las tablas propias (abreviaturas, países, colores, nombres en español). |
 | `hist.py` | Descarga podio y pole de cada carrera 2012-2024 (ganadores anteriores por circuito). |

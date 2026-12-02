@@ -739,7 +739,7 @@ function f1Card(x) {                  // misma retícula que un partido: Gran Pr
 function evCard(x) {
   const e = x.e, fin = x.st === 'final', lw = fin && e.ls > e.rs, rw = fin && e.rs > e.ls, img = k => `<img src="img/${k}.webp" alt="" loading="lazy">`;
   const ctr = fin ? `<span class="sc"><span class="${lw ? '' : 'lo'}">${e.ls}</span><span class="d">—</span><span class="${rw ? '' : 'lo'}">${e.rs}</span></span><span class="stt">Final</span>` : x.st === 'live' ? liveB : `<span class="tp">${hm(e.d)}</span>`;
-  return `<button class="mc" data-toast="${e.sp === 'fb' ? 'El detalle de fútbol ya existe en la app.' : 'El detalle de NBA está en el prototipo multideporte.'}"><div class="mc-meta"><span>${SPE[e.sp]}</span>${esc(e.lg)}${S.estm[e.id] ? `<span class="estc" style="margin-left:auto">🏟️ ${S.estm[e.id]} min</span>` : ''}</div>
+  return `<button class="mc" ${e.sp === 'fb' ? 'data-toast="El detalle de fútbol ya existe en la app."' : `data-nb="game:${e.id}"`}><div class="mc-meta"><span>${SPE[e.sp]}</span>${esc(e.lg)}${S.estm[e.id] ? `<span class="estc" style="margin-left:auto">🏟️ ${S.estm[e.id]} min</span>` : ''}</div>
     <div class="mc-row"><div class="tm ${lw ? 'w' : ''}">${img(e.L)}<span>${esc(FAV.teams[e.L])}</span></div><div class="ctr ${fin && e.sp === 'bk' ? 'wide' : ''}">${ctr}</div><div class="tm r ${rw ? 'w' : ''}"><span>${esc(FAV.teams[e.R])}</span>${img(e.R)}</div></div>
     ${e.venue ? `<div class="vn"><span>🏟️</span>${esc(e.venue)}</div>` : ''}</button>`;
 }
@@ -776,11 +776,11 @@ function bkHome() {
   const now = nowMs(), games = NBA.G.map(g => { const t = Date.parse(`${g[0]}T${g[1]}:00-06:00`); return {t, g, st:now < t ? 'sched' : now < t + DUR.bk ? 'live' : 'final'}; });
   const of = k => games.filter(x => dkey(x.t) === k), word = l => `${l.length} ${l.length === 1 ? 'partido' : 'partidos'}`, dn = dayNav(of, word), list = of(S.fday).sort((a, b) => a.t - b.t);
   const img = k => `<img src="img/${k}.webp" alt="" loading="lazy">`, iso = t => new Date(t).toISOString();
-  const card = x => { const [, , h, a, hs, as] = x.g, fin = x.st === 'final' && hs != null, lw = fin && as > hs, rw = fin && hs > as;       // visitante primero
+  const card = x => { const [, , h, a, hs, as, gid] = x.g, fin = x.st === 'final' && hs != null, lw = fin && as > hs, rw = fin && hs > as;       // visitante primero
     const ctr = fin ? `<span class="sc"><span class="${lw ? '' : 'lo'}">${as}</span><span class="d">—</span><span class="${rw ? '' : 'lo'}">${hs}</span></span><span class="stt">Final</span>` : x.st === 'live' ? liveB : `<span class="tp">${hm(iso(x.t))}</span>`;
-    return `<button class="mc" data-toast="El detalle de NBA está en el prototipo multideporte."><div class="mc-row"><div class="tm ${lw ? 'w' : ''}">${img(a)}<span>${esc(NBA.teams[a])}</span></div><div class="ctr ${fin ? 'wide' : ''}">${ctr}</div><div class="tm r ${rw ? 'w' : ''}"><span>${esc(NBA.teams[h])}</span>${img(h)}</div></div></button>`; };
+    return `<button class="mc" data-nb="game:${gid}"><div class="mc-row"><div class="tm ${lw ? 'w' : ''}">${img(a)}<span>${esc(NBA.teams[a])}</span></div><div class="ctr ${fin ? 'wide' : ''}">${ctr}</div><div class="tm r ${rw ? 'w' : ''}"><span>${esc(NBA.teams[h])}</span>${img(h)}</div></div></button>`; };
   let body = '<div class="list" style="padding-top:12px">';
-  if (list.length) body += `<div class="sec"><div class="sec-h">${img('lg_nba')}NBA · Temporada regular${list.some(x => x.st === 'live') ? liveB : ''}<span class="sp1"></span><span class="chv">›</span></div>${list.map(card).join('')}</div>`;
+  if (list.length) body += `<div class="sec"><button class="sec-h" data-nb="league">${img('lg_nba')}NBA · Temporada regular${list.some(x => x.st === 'live') ? liveB : ''}<span class="sp1"></span><span class="go">Tabla ›</span></button>${list.map(card).join('')}</div>`;
   else { const pv = [...dn.days].reverse().find(d => d.off < dn.sel.off && of(d.k).length), nx = dn.days.find(d => d.off > dn.sel.off && of(d.k).length), lab = d => `${dwl(iso(now + d.off * 86400e3))} ${d.p.d} ${MES[d.p.m]}`;
     body += `<div class="empty es"><div class="big">🏀</div><b>${dn.sel.off ? 'Este día no hay partidos de NBA' : 'Hoy no hay partidos de NBA'}</b>
       <div class="jmp">${pv ? `<button data-fday="${pv.k}"><span class="ar">‹</span><span><small>Último día con partidos</small><b>${lab(pv)}</b></span></button>` : '<span></span>'}${nx ? `<button data-fday="${nx.k}" class="r"><span><small>Próximo día con partidos</small><b>${lab(nx)}</b></span><span class="ar">›</span></button>` : '<span></span>'}</div></div>`; }
@@ -802,8 +802,8 @@ function catalog() {
   C.teams.forEach(([k, n, sub]) => out.push({key:k, kind:'o', sp:'fb', ty:'team', n, sub, ic:`<img src="img/${k}.webp" alt="">`}));
   C.players.forEach(([k, n, sub]) => out.push({key:k, kind:'o', sp:'fb', ty:'player', n, sub, ic:`<span class="av">${esc(ini2(n))}</span>`}));
   C.leagues.forEach(([k, n, sub, fl]) => out.push({key:k, kind:'o', sp:'fb', ty:'league', n, sub, ic:`<span class="em">${fl}</span>`}));
-  Object.entries(NBA.teams).sort((a, b) => a[1].localeCompare(b[1])).forEach(([k, n]) => out.push({key:k, kind:'o', sp:'bk', ty:'team', n, sub:'NBA', ic:`<img src="img/${k}.webp" alt="">`}));
-  out.push({key:'lgnba', kind:'o', sp:'bk', ty:'league', n:'NBA', sub:'Estados Unidos', ic:'<img src="img/lg_nba.webp" alt="">'});
+  Object.entries(NBA.teams).sort((a, b) => a[1].localeCompare(b[1])).forEach(([k, n]) => out.push({key:k, kind:'o', sp:'bk', ty:'team', n, sub:'NBA', ic:`<img src="img/${k}.webp" alt="">`, nb:`team:${k}`}));
+  out.push({key:'lgnba', kind:'o', sp:'bk', ty:'league', n:'NBA', sub:'Estados Unidos', ic:'<img src="img/lg_nba.webp" alt="">', nb:'league'});
   out.push({key:'lglnbp', kind:'o', sp:'bk', ty:'league', n:'LNBP', sub:'México', ic:'<img src="img/lg_lnbp.webp" alt="">'});
   (NBA.lnbp || []).forEach(([k, n, has]) => out.push({key:k, kind:'o', sp:'bk', ty:'team', n, sub:'LNBP', ic:has ? `<img src="img/${k}.webp" alt="">` : `<span class="av">${esc(ini2(n))}</span>`}));
   tb.t.forEach(e => out.push({key:'t' + e.id, kind:'t', id:e.id, sp:'f1', ty:'team', n:TM[e.id].n, sub:`${ord(e.pos)} de constructores`, ic:tlogo(e.id), go:`team:${e.id}`}));
@@ -823,7 +823,7 @@ function sigRow(it, follow) {
   const mute = S.mute.has(it.key), sub = esc(it.sub);
   const bellB = quiet(it) ? `<span class="pin" title="Fijada arriba en su deporte">📌</span>`
     : `<button class="bl ${mute ? '' : 'on'}" data-smute="${it.key}" aria-pressed="${!mute}" aria-label="Avisos de ${esc(it.n)}"><svg viewBox="0 0 24 24" fill="${mute ? 'none' : 'currentColor'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${bellPath}${mute ? '<path d="M4 4l16 16"/>' : ''}</svg></button>`;
-  return `<div class="sgr ${!follow && S.snap && S.snap.has(it.key) ? 'off' : ''}"><button class="sgm" ${it.go ? `data-go="${it.go}"` : `data-toast="Abre el perfil de ${esc(it.n)}."`}><span class="sgi">${it.ic}</span><span class="tx"><b>${esc(it.n)}</b><small>${sub}</small></span></button>
+  return `<div class="sgr ${!follow && S.snap && S.snap.has(it.key) ? 'off' : ''}"><button class="sgm" ${it.go ? `data-go="${it.go}"` : it.nb ? `data-nb="${it.nb}"` : `data-toast="Abre el perfil de ${esc(it.n)}."`}><span class="sgi">${it.ic}</span><span class="tx"><b>${esc(it.n)}</b><small>${sub}</small></span></button>
     ${follow ? bellB : ''}<button class="sgf ${follow ? 'on' : ''}" data-sfol="${it.key}" aria-pressed="${!!follow}">${follow ? '✓ Siguiendo' : '＋ Seguir'}</button></div>`;
 }
 const sigSnap = () => { S.snap = new Set(catalog().filter(isFol).map(it => it.key)); };       // foto de lo seguido al entrar o cambiar de filtro
@@ -929,6 +929,7 @@ function seasonEnd() {
 let toastTimer;
 const cur = () => S.nav[S.nav.length - 1];
 function render(keep) {
+  if (cur() && cur().k === 'nba') return NB.render(keep);          // pantallas de la NBA: las dibuja su módulo
   const ph = $('#phone'), sc = keep && $('.scroll', ph) ? $('.scroll', ph).scrollTop : 0, gx = keep && $('#gps') ? $('#gps').scrollLeft : null, shs = keep && $('.sheet', ph) ? $('.sheet', ph).scrollTop : 0, c = cur();
   const hs = keep ? [...ph.querySelectorAll('.sgs,.schs')].map(el => el.scrollLeft) : [];
   const px = keep && $('.pills.sp', ph) ? $('.pills.sp', ph).scrollLeft : 0, qx = keep && $('#pq', ph) ? $('#pq', ph).scrollLeft : 0, mxs = keep && $('.mx', ph) ? $('.mx', ph).scrollLeft : 0;
@@ -948,7 +949,8 @@ function render(keep) {
 }
 function toast(msg) { S.toast = msg; render(true); clearTimeout(toastTimer); toastTimer = setTimeout(() => { S.toast = ''; render(true); }, 3000); }
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-estm],[data-est],[data-np],[data-lead],[data-tab],[data-ssp],[data-sfol],[data-smute],[data-tabsw],[data-fday],[data-f1f],[data-hl],[data-hlp],[data-flow],[data-zoom],[data-vote],[data-fd],[data-ft],[data-pick],[data-sbell],[data-gbell],[data-allgp],[data-sheet],[data-toast],[data-set],[data-go],[data-gp],[data-back],[data-moment],[data-tz],[data-sport],[data-menu],[data-champ]'); if (!b || !D) return;
+  if (cur() && cur().k === 'nba' && e.target.closest('#phone')) return;      // dentro de la NBA, los toques son de su módulo
+  const b = e.target.closest('[data-nb],[data-estm],[data-est],[data-np],[data-lead],[data-tab],[data-ssp],[data-sfol],[data-smute],[data-tabsw],[data-fday],[data-f1f],[data-hl],[data-hlp],[data-flow],[data-zoom],[data-vote],[data-fd],[data-ft],[data-pick],[data-sbell],[data-gbell],[data-allgp],[data-sheet],[data-toast],[data-set],[data-go],[data-gp],[data-back],[data-moment],[data-tz],[data-sport],[data-menu],[data-champ]'); if (!b || !D) return;
   const d = b.dataset;
   if (d.zoom) { if (+d.zoom) zoomBy(+d.zoom, .5, .5); else { S.zv = {k:1, x:0, y:0}; zoomApply(); } return; }
   if (d.vote) { const [i, k, o] = d.vote.split(':'), key = i + ':' + k; if (S.votes[key] == null) S.votes[key] = /^\d+$/.test(o) ? +o : o; return render(true); }
@@ -965,6 +967,7 @@ document.addEventListener('click', e => {
   if (d.moment) { S.fday = ''; S.t0 = Date.now(); S.moment = d.moment; S.nav = []; S.sheet = null; M = {}; S.gp = startGP(); return render(); }
   if (d.tz) { S.tz = d.tz; return render(true); }
   if (d.menu) { if (d.menu === 'edit') { S.menu = false; S.sheet = null; return toast('Aquí eliges qué deportes sigues. Quien solo sigue fútbol no ve los demás.'); } S.menu = d.menu === 'toggle' ? !S.menu : false; return render(true); }
+  if (d.nb) { const [k, v] = d.nb.split(':'); if (!NB.open(k, v)) return toast('Este partido no tiene detalle en los datos de ejemplo.'); S.sheet = null; S.menu = false; S.nav.push({k:'nba'}); return NB.render(); }
   if (d.estm) { const [id, m] = d.estm.split(':').map(Number), on = S.estm[id] !== m; S.estm[id] = on ? m : 0; return toast(on ? `Modo Estadio activado: los avisos de ese partido llegan ${m} minutos después.` : 'Modo Estadio apagado.'); }
   if (d.est) { const [i, m] = d.est.split(':').map(Number), on = S.est[i] !== m; S.est[i] = on ? m : 0; return toast(on ? `Modo Estadio activado en ${G[i].n}: tus avisos llegan ${m} minutos después. El recordatorio de inicio no se retrasa.` : 'Modo Estadio apagado.'); }
   if (d.np) { const [a, k] = d.np.split('.'); if (k) S.np[a][k] = !S.np[a][k]; else S.np[a] = !S.np[a]; return render(true); }

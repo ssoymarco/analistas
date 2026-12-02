@@ -6,8 +6,12 @@ respetar y la lista de pasos.
 
 Prototipo común (base de código y de diseño): `docs/prototipos/f1/`, publicado en
 https://claude.ai/artifact/5jnMM1mE2fXkbiuDVexmR7. A pesar del nombre de la carpeta, ya es el cascarón de todos los
-deportes: Favoritos, Siguiendo, notificaciones, básquetbol por día y Motor. **Un deporte nuevo se agrega ahí**, no
-en un prototipo aparte. El detalle del partido de NBA sigue en `docs/prototipos/multideporte/`.
+deportes: Favoritos, Siguiendo, notificaciones, básquetbol (por día, con el detalle del partido, equipos, jugadores y
+liga de la NBA) y Motor. **Un deporte nuevo se agrega ahí**, no en un prototipo aparte.
+
+Las pantallas de la NBA no se copiaron: `build.py` toma `docs/prototipos/multideporte/app.js` y lo incrusta como
+módulo (`NB`). Para cambiar algo de la NBA se edita ese archivo y se vuelve a armar. Un deporte nuevo puede
+escribirse directo en `docs/prototipos/f1/app.js` o como módulo aparte con el mismo patrón.
 
 ## Lo que es igual en todos los deportes
 

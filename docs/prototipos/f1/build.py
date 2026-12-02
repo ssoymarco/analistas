@@ -4,8 +4,8 @@ S = os.path.dirname(os.path.abspath(__file__)); B = S + '/../multideporte/'
 t = open(B + 'template.html').read()
 head = t[:t.index('<script>')]
 head = head.replace('</style>', open(B + 'extra.css').read() + open(S + '/f1.css').read() + '</style>', 1)
-for a, b in [("--logo-fx:none;", "--logo-fx:none; --hbox:rgba(0,0,0,.05); --hborder:rgba(0,0,0,.2);"),
-             ("--court:#12141f;", "--court:#12141f; --hbox:rgba(255,255,255,.1); --hborder:rgba(255,255,255,.4);")]:
+for a, b in [("--logo-fx:none;", "--logo-fx:none; --hbox:rgba(0,0,0,.05); --hborder:rgba(0,0,0,.2); --ct-a:#c8935a; --ct-b:#d09d66; --ct-line:rgba(255,255,255,.95); --ct-edge:rgba(0,0,0,.1);"),
+             ("--court:#12141f;", "--court:#12141f; --hbox:rgba(255,255,255,.1); --hborder:rgba(255,255,255,.4); --ct-a:#1a1a1a; --ct-b:#242424; --ct-line:rgba(255,255,255,.82); --ct-edge:rgba(255,255,255,.07);")]:
     assert a in head; head = head.replace(a, b)
 head = head.replace('<title>Analistas multideporte</title>', '<title>Analistas · Fórmula 1</title>')
 i0 = head.index('<header class="intro">'); i1 = head.index('</header>') + len('</header>')
@@ -74,5 +74,30 @@ notes = '''<section class="notes">
 head = head[:n0] + notes + head[n1:]
 if not head.lstrip().lower().startswith('<!doctype'):
     head = '<!DOCTYPE html>\n<html lang="es">\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' + head.lstrip()
-open(S + '/proto/index.html', 'w').write(head + '<script>\n' + open(S + '/app.js').read() + '</script>\n')
+# Detalle de partido, equipo, jugador y liga de la NBA: es el código del prototipo de NBA, envuelto como módulo.
+# Solo se adaptan las costuras: de dónde carga datos y logos, la hora en 24 h, y que dibuje y escuche clics
+# únicamente cuando el cascarón le cede la pantalla.
+nb = open(B + 'app.js').read()
+def sw(a, c):
+    global nb
+    assert nb.count(a) == 1, (nb.count(a), a[:60]); nb = nb.replace(a, c)
+sw('<img src="logos/${k}.webp"', '<img src="img/${k}.webp"')
+i0 = nb.index('const t12 = t =>'); i1 = nb.index('\n', i0); nb = nb[:i0] + 'const t12 = t => t;      // 24 h, como el resto del cascarón' + nb[i1:]
+sw("const S = {moment:'live',", "const S = {moment:'morning',")
+sw("morning: {today:'2026-12-01', other:'2026-11-30',", "morning: {today:'2026-12-02', other:'2026-12-01',")
+sw("morning:'2026-12-01T10:00:00-06:00'", "morning:'2026-12-02T10:00:00-06:00'")
+sw("function render(keepScroll) {", "function render(keepScroll) {\n  if (!HOST.active()) return;\n  if (!cur()) return HOST.exit();")
+sw("  document.querySelectorAll('#moment button').forEach(b => b.setAttribute('aria-pressed', b.dataset.moment === S.moment));\n", "")
+sw("document.addEventListener('click', e => {", "document.addEventListener('click', e => {\n  if (!HOST.active() || !e.target.closest('#phone')) return;")
+i0 = nb.index("$('#phone').innerHTML = '<div class=\"empty\"><b>Cargando la temporada")
+nb = nb[:i0] + "fetch('nbafull.json').then(r => r.json()).then(d => { D = d; T = D.teams; S.follow = HOST.fo; build(); render(); }).catch(e => console.error(e));\n"
+nb += """return {render, open(k, v) { if (!D) return false;
+  if (k === 'game') { if (!M.byId[+v]) return false; S.nav = [{k:'game', id:+v, tab:'resumen'}]; }
+  else if (k === 'team') { if (!M.rec[v]) return false; S.nav = [{k:'team', t:v, tab:'resumen'}]; }
+  else S.nav = [{k:'league', tab:'tabla'}];
+  return true; }};
+"""
+module = ("\n/* ── Módulo NBA (generado desde ../multideporte/app.js) ── */\nconst NB = (function (HOST) {\n" + nb
+          + "})({fo:S.fo, active:() => { const c = S.nav[S.nav.length - 1]; return !!c && c.k === 'nba'; }, exit:() => { S.nav.pop(); render(); }});\n")
+open(S + '/proto/index.html', 'w').write(head + '<script>\n' + open(S + '/app.js').read() + module + '</script>\n')
 print('built', os.path.getsize(S + '/proto/index.html'))
