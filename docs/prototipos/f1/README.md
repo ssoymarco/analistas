@@ -44,4 +44,8 @@ artefacto. Regla del dueño (2-dic-2026) para la rama de NFL: **antes de cada pu
 traer y fusionar `claude/cool-bell-nyd6gk` y volver a armar con `build.py`**; después, pruebas, y antes de publicar,
 comparar con la versión viva del artefacto para no pisar el trabajo de la otra conversación.
 
+Desde el 2-dic-2026 hay una tercera: `claude/dazzling-shannon-410m7a` (rediseño de la versión 2: `v2.css`, `v2.js`,
+`v2_pruebas.js` y dos sumas en `build.py`). **Quien publique desde otra rama debe traerla y fusionarla antes**; si no, el
+artefacto pierde la barra «Rediseño v2» hasta la siguiente publicación del rediseño.
+
 Para verlo: `cd docs/prototipos/f1/proto && python3 -m http.server 8766` y abrir http://127.0.0.1:8766.

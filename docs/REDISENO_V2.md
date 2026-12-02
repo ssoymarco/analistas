@@ -37,6 +37,12 @@ en archivos propios para no chocar con las conversaciones de NFL y béisbol:
 Antes de publicar o subir: traer `claude/cool-bell-nyd6gk` y `claude/great-lamport-j0n0sz`, fusionar, rearmar con
 `build.py`, correr `v2_pruebas.js` y leer la versión viva del artefacto (comparar `index.html` y los `.json`).
 
+**Cuidado con las otras conversaciones:** si NFL o béisbol publican desde su rama sin haber fusionado esta, el artefacto
+pierde la barra «Rediseño v2» (su `build.py` no la incluye). No se pierde trabajo: vuelve al publicar desde aquí. Lo
+correcto es que también fusionen `claude/dazzling-shannon-410m7a` antes de publicar (anotado en el README del prototipo).
+
+Publicado: paso 1, versión `1796213060-2842` del artefacto (2-dic-2026), sobre la `1796206869-e67b` que era idéntica al repo.
+
 ### Prueba automática
 
 `node docs/prototipos/f1/v2_pruebas.js [--shots]` con el prototipo servido en el puerto 8766. Parte de cada deporte en
