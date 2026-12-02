@@ -245,3 +245,29 @@ button.cta{width:100%;font-family:inherit}.cta.on{background:var(--emerald-dim);
 .sgo img{width:30px;height:30px;object-fit:contain;flex:none}
 .fol.sm{width:30px;height:30px;margin:0;font-size:15px}
 .cap.sc{margin:6px 18px}
+/* ── live replay, score flash, impulso ── */
+.seg{flex-wrap:wrap}
+.rp{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap;max-width:440px}
+.rp[hidden]{display:none}
+#rp-play{width:36px;height:36px;border-radius:50%;background:var(--card);border:1px solid var(--border);font-size:13px;flex:none;color:var(--t1)}
+#rp-sl{flex:1;min-width:120px;accent-color:var(--brand)}
+#rp-clock{font-weight:800;font-variant-numeric:tabular-nums;font-size:13px;min-width:58px;text-align:right}
+.rp .seg button{padding:6px 10px;font-size:12px}
+.rp-h{flex-basis:100%;font-size:12px;color:var(--t3);margin:0}
+.scn{position:relative;display:inline-block}
+.scn.hit{--fcm:color-mix(in srgb,var(--fc) 80%,var(--t1));animation:schit 2.4s ease-out both}
+@keyframes schit{0%{color:var(--fcm);transform:scale(1.3)}16%{transform:scale(1)}72%{color:var(--fcm)}}
+.fx{position:absolute;left:50%;bottom:calc(100% - 5px);margin-left:-15px;width:30px;text-align:center;font-style:normal;font-size:11px;font-weight:800;line-height:1;padding:3px 0;border-radius:9px;background:var(--fc);color:var(--ft);pointer-events:none;z-index:3;animation:fxup 2.4s ease-out both;box-shadow:0 2px 8px rgba(0,0,0,.28);letter-spacing:0}
+.hero .fx{font-size:13px;width:36px;margin-left:-18px;padding:4px 0;bottom:calc(100% - 4px)}
+@keyframes fxup{0%{opacity:0;transform:translateY(8px) scale(.7)}10%{opacity:1;transform:translateY(0) scale(1.1)}18%{transform:translateY(0) scale(1)}78%{opacity:1;transform:translateY(-3px)}100%{opacity:0;transform:translateY(-10px)}}
+@keyframes fxfade{0%,80%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.scn.hit{animation:none}.fx{animation:fxfade 2.4s linear both}}
+.upd{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--t3);margin:0 0 10px}
+.pane>.upd{margin:0 4px 10px}
+.upd i{width:6px;height:6px;border-radius:50%;background:var(--t3);flex:none}
+.runc{display:inline-flex;margin-left:8px;font-size:10.5px;font-weight:800;letter-spacing:0;text-transform:none;padding:3px 8px;border-radius:9px;background:color-mix(in srgb,var(--live) 16%,transparent);color:var(--live);vertical-align:1px}
+.imp .story{margin-bottom:12px}.imp .prob{margin-bottom:12px}
+.imp .prob .nums{font-size:20px}
+.blk h3.h3b{margin:18px 0 6px}
+.mgl.sm img{width:16px;height:16px}
+.nb{white-space:nowrap}

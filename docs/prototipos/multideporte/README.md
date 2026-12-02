@@ -15,6 +15,9 @@ No es código de la app: es HTML, CSS y JavaScript sueltos para decidir el dise�
 | `template.html`, `extra.css`, `app.js` | Fuentes: maquetado y estilos base, estilos añadidos y toda la lógica. |
 | `build.py` | Une las fuentes en `proto/index.html`. |
 | `prep2.py` | Arma `proto/data.json` a partir de las respuestas del proveedor. |
+| `proto/live.json` | La noche del 1-dic-2026 grabada del proveedor: cada cambio del marcador y cada corte de estadísticas. Alimenta el momento «en vivo real». |
+| `prep_live.py` | Arma `proto/live.json` a partir de la grabación (`live-raw/`). Aquí están las reglas que corrigen los saltos del reloj del proveedor. |
+| `name_fix.json` | Nombres de jugadores que el proveedor manda en un orden que no se puede adivinar. |
 | `base-data.json`, `team_colors.json` | Datos de apoyo para `prep2.py` (fútbol y NFL de ejemplo, colores sacados de los escudos). |
 
 ## Cómo verlo en tu computadora

@@ -201,6 +201,9 @@ for f in glob.glob(A+'/hist/*.json'):
         HIST.setdefault(pid,[]).append([s,tk if tk in teams else None,gp,sec,pts,reb,ast,tpm])
 for v in HIST.values(): v.sort()
 print('history players',len(HIST),'files with errors',hbad)
+if os.path.exists(S+'/name_fix.json'):          # names the provider sends in an order the parser cannot guess
+    for k,v in json.load(open(S+'/name_fix.json')).items():
+        if int(k) in P: P[int(k)][0],P[int(k)][1]=v
 D={'teams':teams,'X':X,'H':HIST,'past':PAST,'conf':conf,'div':div,'order':order,'G':G,'P':P,'B':B,'TB':TB,'h2h':H,'odds':O,'fb':old['fb'],'nfl':old['nfl']}
 os.makedirs(S+'/proto',exist_ok=True)
 json.dump(D,open(S+'/proto/data.json','w'),ensure_ascii=False,separators=(',',':'))

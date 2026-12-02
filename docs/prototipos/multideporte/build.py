@@ -10,17 +10,17 @@ n0=head.index('<section class="notes">'); n1=head.index('</section>')+len('</sec
 notes='''<section class="notes">
     <h2>Por dónde empezar</h2>
     <ul>
-      <li>Toca el título <b>Favoritos</b> para cambiar de deporte.</li>
-      <li>Abre cualquier partido terminado de NBA: todos traen cancha, estadísticas por jugador y por equipo.</li>
-      <li>Toca un <b>equipo</b>, un <b>jugador</b> o el nombre de la <b>liga</b> para abrir su perfil.</li>
-      <li>Cambia a <b>martes</b> y abre un partido de hoy: la previa trae encuesta, cómo llegan y quinteto probable.</li>
-      <li>En <b>Últimos enfrentamientos</b>, toca cualquier partido para abrir su resumen, aunque sea de la temporada pasada.</li>
+      <li><b>Mar 1 · en vivo real</b> repite la noche del martes con lo que envió el proveedor. Abre un partido en vivo: el <b>impulso</b> es lo primero que ves.</li>
+      <li>Mira el <b>destello</b>: cuando cambia el marcador aparece +2 o +3 con el color del equipo, en la lista y dentro del partido.</li>
+      <li>En <b>Jugadores</b> y <b>Equipos</b> las estadísticas avanzan durante el partido y dicen de hace cuánto son.</li>
+      <li>Toca el título <b>Favoritos</b> para cambiar de deporte, y un <b>equipo</b>, <b>jugador</b> o <b>liga</b> para abrir su perfil.</li>
+      <li>La lupa busca en el deporte donde estás; desde Favoritos busca en todos.</li>
     </ul>
     <h2>De dónde salen los datos</h2>
     <ul>
-      <li>NBA: la temporada 2026-27 completa hasta hoy, 303 partidos de API-Sports. Tabla, promedios, líderes y rachas se calculan con esos resultados.</li>
-      <li>Los dos partidos en vivo del lunes muestran el marcador real al cierre del tercer cuarto.</li>
-      <li>De fútbol y NFL solo hay datos del lunes 30 y el martes 1.</li>
+      <li>NBA: la temporada 2026-27 completa hasta el 30 de noviembre, 303 partidos de API-Sports.</li>
+      <li>El en vivo es una grabación real del 1 de diciembre: marcador cada 5 segundos y estadísticas cada minuto.</li>
+      <li>El lunes 30 es simulado: marcador real al cierre del tercer cuarto.</li>
       <li>Los equipos favoritos y los porcentajes de la encuesta son de ejemplo.</li>
     </ul>
   </section>'''

@@ -316,8 +316,16 @@ h1{font-size:26px;line-height:1.15;letter-spacing:-.02em;margin:0 0 8px;font-wei
     <p class="lede">Prototipo que funciona: cambia de deporte, filtra, abre un partido de NBA y recorre sus pestañas. Usa el mismo diseño que hoy tiene fútbol.</p>
     <div class="seg-label">Momento del día</div>
     <div class="seg" id="moment" role="group" aria-label="Momento del día">
-      <button data-moment="live" aria-pressed="true">Lunes 30 nov · 8:45 pm</button>
-      <button data-moment="morning" aria-pressed="false">Martes 1 dic · 10:00 am</button>
+      <button data-moment="real" aria-pressed="true">Mar 1 · en vivo real</button>
+      <button data-moment="live" aria-pressed="false">Lun 30 · 8:45 pm</button>
+      <button data-moment="morning" aria-pressed="false">Mar 1 · 10:00 am</button>
+    </div>
+    <div class="rp" id="replay" hidden>
+      <button id="rp-play" aria-label="Pausar o reanudar">⏸</button>
+      <input type="range" id="rp-sl" min="0" max="100" step="5" value="0" aria-label="Momento de la noche">
+      <span id="rp-clock">6:08 pm</span>
+      <div class="seg" id="rp-speed" role="group" aria-label="Velocidad"><button data-speed="1">Real</button><button data-speed="10">×10</button><button data-speed="40">×40</button></div>
+      <p class="rp-h">Repetición de la noche del martes 1 de diciembre, tal como la envió el proveedor. Mueve la barra para saltar a cualquier momento.</p>
     </div>
   </header>
 

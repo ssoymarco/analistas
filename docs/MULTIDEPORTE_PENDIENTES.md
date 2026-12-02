@@ -1,6 +1,6 @@
 # Multideporte (NBA primero) — decisiones y pendientes
 
-Última actualización: 1 dic 2026. Prototipo navegable con datos reales:
+Última actualización: 1 dic 2026 (noche, con la primera jornada de NBA grabada en vivo). Prototipo navegable con datos reales:
 https://claude.ai/artifact/VxL3pzyfZnXYTCb9bqQ2Pu. Código en `docs/prototipos/multideporte/`.
 
 ## Decisiones del dueño (no re-litigar)
@@ -29,6 +29,7 @@ https://claude.ai/artifact/VxL3pzyfZnXYTCb9bqQ2Pu. Código en `docs/prototipos/m
 - **Búsqueda**: dentro de un deporte busca solo en ese deporte; desde Favoritos busca en todos, agrupada por
   Equipos, Jugadores y Ligas, con tope por grupo y filtros por deporte. Lo que sigues sale primero.
 - Sondeo del marcador de NBA cada **15 s**; reloj sin segundos (el proveedor solo da el minuto del cuarto).
+  Se muestra como en fútbol: cuarto y minuto en curso (`2C · 9′`); en el minuto 12, `últ. min`.
 - **Destello en el marcador** (+2, +3, +5 con el color del equipo) al actualizarse, en todos los deportes.
 
 ## Lo que el proveedor da y no da (básquetbol, verificado)
@@ -36,11 +37,19 @@ https://claude.ai/artifact/VxL3pzyfZnXYTCb9bqQ2Pu. Código en `docs/prototipos/m
 - Da: marcador por cuarto, estado en vivo (`Q1`…`Q4`, `timer` = minuto del cuarto), estadísticas por
   equipo y por jugador de cada partido, titulares, tabla, plantilla con posición, historial entre
   equipos, momios de varios mercados.
-- En vivo (medido el 1-dic-2026 con tres partidos de otras ligas, consultando cada 20 s; falta confirmarlo con NBA):
-  - Estados: `Q1`…`Q4`, `BT` (descanso entre cuartos), `HT` (medio tiempo); `timer` solo trae el minuto del cuarto.
-  - El marcador cambia casi en tiempo real; puede corregirse hacia abajo.
-  - Las estadísticas por equipo y jugador sí se actualizan durante el partido, pero por bloques cada
-    varios minutos y con retraso respecto al marcador. Los titulares vienen marcados desde el inicio.
+- En vivo, **medido con NBA** la noche del 1-dic-2026 (marcador consultado cada 5 s, estadísticas cada 60 s;
+  la grabación alimenta el momento «en vivo real» del prototipo, ver `prep_live.py`):
+  - El proveedor renueva el marcador de **todos los partidos a la vez cada ~35 s** (entre 30 y 40). Consultar
+    cada 15 s da un retraso medio de 7 s sobre el proveedor; consultar más seguido no trae datos más frescos.
+  - Por eso los puntos llegan agrupados: un solo cambio puede traer +4 o +5, o puntos de los dos equipos.
+  - Estados: `Q1`…`Q4`, `OT`, `BT` (descanso entre cuartos), `HT` (medio tiempo). `timer` es el **minuto en
+    curso del cuarto (1 a 12)**, sin segundos.
+  - El reloj falla a ratos: retrocede un minuto o marca un descanso falso a mitad de cuarto. Reglas que
+    aplica el prototipo: un descanso solo vale si el reloj marca 0 o 12; dentro de un cuarto el minuto no retrocede.
+  - Las estadísticas por jugador y equipo se renuevan **cada 4 a 6 minutos**, todos los partidos a la vez
+    (basta pedirlas cada 2 min). Los titulares vienen marcados desde el inicio.
+  - En vivo **no llegan los tiros de campo** (jugadores en 0, equipos en nulo): los anotados se deducen de los
+    puntos y los intentados no se muestran. Triples, tiros libres, rebotes, asistencias, robos, tapones y pérdidas sí llegan.
 - No da: jugada por jugada, cambios, lesiones, ubicación de tiros, fotos, estatura, entrenador,
   árbitro, asistencia, canal de TV.
 - Cuidado con:
@@ -63,7 +72,7 @@ https://claude.ai/artifact/VxL3pzyfZnXYTCb9bqQ2Pu. Código en `docs/prototipos/m
 ### Backend
 - [ ] Colecciones `bk_*` en Firestore con el mismo patrón que `fb_*` (poller en vivo, sync diario, bajo demanda).
 - [ ] Poller de NBA cada **15 s** mientras haya partidos en vivo (una llamada trae toda la jornada; ~1,600
-      llamadas por noche) y estadísticas cada 60 s (`ids=`, dos llamadas). Cabe en el plan Pro (7,500/día).
+      llamadas por noche) y estadísticas cada 2 min (`ids=`, dos llamadas). Cabe en el plan Pro (7,500/día).
       Cloud Scheduler dispara cada minuto y la función repite la consulta 4 veces.
 - [ ] Guardar cada lectura del marcador (base del **impulso** y de la gráfica minuto a minuto).
 - [ ] Guardar los momios varias veces al día (base del **movimiento del mercado**).
@@ -73,7 +82,10 @@ https://claude.ai/artifact/VxL3pzyfZnXYTCb9bqQ2Pu. Código en `docs/prototipos/m
 ### App
 - [ ] Pasar el prototipo a pantallas reales: menú de deportes, Favoritos combinado, partido de NBA
       (Resumen/En vivo, Jugadores con cancha, Equipos, Tabla, Historial), perfiles de equipo, jugador y liga.
-- [ ] **Impulso** (equivalente al índice de presión): primer bloque de la pestaña En vivo.
+- [ ] **Impulso** (equivalente al índice de presión): primer bloque de la pestaña En vivo. Ya diseñado en el
+      prototipo: parcial de los últimos 5 minutos de juego, racha sin respuesta (7 puntos o más) y una barra
+      por minuto. Debajo, la ventaja minuto a minuto con mayor ventaja, cambios de líder y empates.
+- [ ] **Destello del marcador** y estadísticas en vivo con la leyenda «de hace X min» (ya en el prototipo).
 - [ ] Marcador de la serie en playoffs, carrera a playoffs, récords de la temporada, temporadas pasadas.
 - [ ] Encuestas con votos reales (ocultar porcentajes hasta tener un mínimo de votos).
 - [ ] LNBP: misma pantalla; la temporada 2027 arranca en julio.
