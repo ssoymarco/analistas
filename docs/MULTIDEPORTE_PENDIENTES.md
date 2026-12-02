@@ -170,7 +170,8 @@ Aprobado por el dueño (2-dic-2026): el inicio de F1 completo. Por confirmar: lo
   - Día sin nada de lo tuyo (decisión del dueño, 2-dic-2026; sustituye a «Lo que sigue / Lo último» de NBA): solo
     el mensaje «Ninguno de tus favoritos compite hoy · Cambia de día en el calendario o explora otro deporte»,
     sin atajos con fechas. Debajo siguen las filas «Más de cada deporte».
-  - Botón flotante **«Volver a Hoy»** cuando el día elegido no es hoy, igual que en la app.
+  - Botón flotante **«↩ Hoy»**, más pequeño que el «Volver a Hoy» actual, y solo cuando el día elegido está a
+    3 días o más de hoy (decisión del dueño, 2-dic-2026; hoy la app lo muestra en cualquier día que no sea hoy).
 - **Deporte por día sin partidos** (básquetbol, NFL…): ícono, «Hoy no hay partidos de NBA» y dos botones,
   «Último día con partidos» y «Próximo día con partidos», que saltan a ese día.
 - **Cambio de deporte** (decisión del dueño, 2-dic-2026): se conservan las dos entradas y abren la misma lista:
@@ -178,7 +179,7 @@ Aprobado por el dueño (2-dic-2026): el inicio de F1 completo. Por confirmar: lo
 - **Primera pestaña según el deporte**: nombre e ícono cambian con lo que se está viendo — Fútbol «Partidos»
   (cancha), Básquetbol «Partidos» (balón), NFL «Partidos» (balón de americano), F1 «Carreras» (casco),
   Béisbol «Juegos» (pelota), Favoritos «Favoritos» (estrella). Para no repetir la estrella, la pestaña
-  Siguiendo pasa a un corazón (?). Resto de pestañas: Siguiendo, Wallpapers, Perfil.
+  Siguiendo pasa a un corazón (aprobado). Resto de pestañas: Siguiendo, Wallpapers, Perfil.
 - **Campeonato completo**: Tabla (con victorias, podios y cambio de lugar), Por carrera (puntos de cada
   fecha) y Evolución (gráfica de puntos acumulados de los cinco primeros), para pilotos y constructores.
 - **Perfil de piloto**: Resumen (temporada, carrera por carrera, contra su compañero, siguiente GP),
