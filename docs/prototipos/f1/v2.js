@@ -58,7 +58,16 @@
       <div class="k"><span><b class="n">58%</b>Cavaliers</span><span><b class="n">373</b>yardas</span><span><b class="n">1:23.4</b>vuelta</span></div></button>`;
 
   function notes() {
-    return `<h2>Rediseño v2 · paso 5: la bienvenida, para todos los deportes</h2>
+    return `<h2>Fútbol en vivo: el índice de presión con datos reales</h2>
+    <ul>
+      <li><b>Se midió un partido completo, minuto a minuto:</b> Real Sociedad 0–4 Real Madrid, el 2 de diciembre. Con esas lecturas el prototipo vuelve a jugar el partido tal como lo fue dando el proveedor.</li>
+      <li><b>Para verlo en juego:</b> arriba de la página elige el momento <b>«Mié 2 dic · 13:12 · fútbol en vivo»</b> y abre Real Sociedad–Real Madrid. Va en el minuto 53; el reloj sigue corriendo y la pantalla se actualiza sola.</li>
+      <li><b>El índice de presión</b> es el primer bloque de «En vivo»: la onda sube cuando aprieta el local y baja cuando aprieta el visitante, con los goles en su minuto y la línea roja de «ahora».</li>
+      <li><b>Estadísticas en vivo:</b> la pestaña Estadísticas y «Cómo va el juego» enseñan las cifras de ese minuto.</li>
+      <li><b>Al terminar:</b> momento <b>«Mié 2 dic · 13:53»</b>. El mismo partido, con la onda completa en el Resumen. A esa hora hay otros partidos medidos en juego (Manchester City–Leeds, minuto 22).</li>
+      <li>Un partido que no se midió sigue enseñando la barra de dominio y lo dice.</li>
+    </ul>
+    <h2>Paso 5 · la bienvenida, para todos los deportes</h2>
     <ul>
       <li><b>Para verla:</b> en la barra de arriba, pestaña <b>Cuenta</b>, elige <b>Primera vez</b>. Son 10 pantallas y se puede regresar con la flecha.</li>
       <li><b>Lo nuevo es la pantalla 2, «¿Qué deportes sigues?»</b>: de ahí salen los equipos, las figuras y las ligas que se ofrecen después, y la app enseña solo esos deportes.</li>

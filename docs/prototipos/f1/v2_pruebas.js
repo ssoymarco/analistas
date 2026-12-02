@@ -25,7 +25,7 @@ const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ?
 const URL = arg('url', 'http://127.0.0.1:8766/index.html'), OUT = arg('out', path.join(require('os').tmpdir(), 'analistas-v2-pruebas')), SHOTS = !!arg('shots', false), MAX = +arg('max', 2500);
 
 const ROOTS = [
-  ['hoy', 'fb'], ['dom', 'fb'], ['sab', 'fb'],
+  ['hoy', 'fb'], ['dom', 'fb'], ['sab', 'fb'], ['fbv', 'fb'], ['fbf', 'fb'],          // fbv y fbf: durante y al terminar un partido medido en vivo
   ['hoy', 'news'], ['dom', 'news'], ['hoy', 'perfil'], ['hoy', 'perfil:inv'], ['hoy', 'perfil:pro'], ['hoy', 'ob'], ['hoy', 'ob:7'],          // la bienvenida desde el inicio y desde la pantalla de avisos (el recorrido tiene tope de pasos)          // pantallas comunes; tras los dos puntos, quién entra (invitado o Titular)
   ['hoy', 'nfl'], ['hoy', 'bk'], ['hoy', 'f1'], ['hoy', 'mio'], ['hoy', 'bb'], ['hoy', 'sig'],
   ['sab', 'f1'], ['sab', 'mio'], ['dom', 'f1'], ['dom', 'mio'], ['fin', 'f1'], ['fin', 'mio'], ['bb', 'bb'], ['bb', 'mio'],

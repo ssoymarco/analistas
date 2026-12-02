@@ -239,6 +239,31 @@ for k, t in T.items():
     t.pop('k', None); t['i'] = 1 if int(k) in PRINC and os.path.exists(f'{IMG}fb{k}.webp') else 0
     if int(k) in COL: t['c'] = COL[int(k)]
     if not t['i'] and os.path.exists(f'{IMG}fb{k}.webp') and int(k) not in PRINC: os.remove(f'{IMG}fb{k}.webp')          # equipos de copas menores: siglas en lugar de escudo
-out = {'L': L, 'T': T, 'G': G, 'D': D, 'TB': TB, 'P': P, 'H': H, 'SK': SK}
+# ── Partidos medidos en vivo (mediciones/fb_<id>.jsonl, una lectura por minuto) ──
+# De cada lectura se guarda el estado, el minuto, el marcador y las estadísticas, para volver a «jugar» el partido a la
+# hora del prototipo, y el índice de presión: lo que cada equipo sumó en ese minuto (remates al arco ×3, dentro del área
+# ×2, remates ×1, tiros de esquina ×1.2, goles esperados ×6 y pases ×0.04), suavizado, local menos visitante.
+PESO = {'Shots on Goal': 3, 'Shots insidebox': 2, 'Total Shots': 1, 'Corner Kicks': 1.2, 'expected_goals': 6, 'Total passes': .04}
+STC = {'1H': 1, 'HT': 2, '2H': 3, 'ET': 4, 'BT': 5, 'P': 6, 'FT': 7, 'AET': 7, 'PEN': 7}
+M = {}
+for f in sorted(glob.glob(S + '/mediciones/fb_*.jsonl')):
+    gid = int(f.split('fb_')[-1].split('.')[0]); rs = [json.loads(l) for l in open(f) if l.strip()]; rs = [r for r in rs if r['st'] in STC]
+    if not rs or str(gid) not in D and gid not in {g[0] for g in G}: continue
+    w = lambda st: sum(k * (num(st.get(n)) or 0) for n, k in PESO.items())
+    raw = []; prev = None
+    for r in rs:
+        st = r.get('stats') or [{}, {}]; cur = [w(st[0]), w(st[1])] if len(st) == 2 else prev or [0, 0]
+        juego = STC[r['st']] in (1, 3, 4)
+        raw.append([max(0, cur[0] - prev[0]), max(0, cur[1] - prev[1])] if prev and juego else [0, 0]); prev = cur
+    net = []
+    for i in range(len(raw)):          # media de los últimos 6 minutos, con más peso a lo reciente
+        a = b = k = 0
+        for j in range(max(0, i - 5), i + 1): q = 1 + (j - (i - 5)) * .25; a += raw[j][0] * q; b += raw[j][1] * q; k += q
+        net.append((a - b) / k)
+    mx = max(1e-9, max(abs(v) for v in net))
+    M[str(gid)] = [[r['t'], STC[r['st']], r.get('el') or 0, r.get('ex') or 0, (r['g'] or [0, 0])[0] or 0, (r['g'] or [0, 0])[1] or 0, round((1 if net[i] >= 0 else -1) * math.sqrt(abs(net[i]) / mx), 3),          # raíz: que un minuto muy cargado no aplaste el resto de la curva
+                   
+                    [[num((r['stats'][sd] if r.get('stats') and len(r['stats']) == 2 else {}).get(k)) for k in SK] for sd in (0, 1)]] for i, r in enumerate(rs)]
+out = {'L': L, 'T': T, 'G': G, 'D': D, 'TB': TB, 'P': P, 'H': H, 'SK': SK, 'M': M}
 json.dump(out, open(S + '/proto/fb.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 print('fb.json', os.path.getsize(S + '/proto/fb.json') // 1024, 'KB ·', len(G), 'partidos ·', len(D), 'con detalle ·', len(T), 'equipos ·', len(P), 'previas ·', len(TB), 'tablas')

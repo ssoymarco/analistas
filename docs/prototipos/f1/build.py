@@ -11,10 +11,12 @@ head = head.replace('<title>Analistas multideporte</title>', '<title>Analistas �
 i0 = head.index('<header class="intro">'); i1 = head.index('</header>') + len('</header>')
 head = head[:i0] + '''<header class="intro">
     <h1>Analistas · Multideporte</h1>
-    <p class="lede">Cascarón común de todos los deportes: Favoritos, Siguiendo, básquetbol, Motor NFL, béisbol y, lo nuevo, <b>fútbol rediseñado</b>: el inicio por día y el partido (previa, en juego y terminado) con datos reales. Abre en Fútbol; el título de arriba cambia de deporte. Para ver un partido de fútbol en juego, elige el momento «Dom 29 nov». <b>Béisbol</b> en plena temporada: momento «Sáb 15 ago».</p>
+    <p class="lede">Cascarón común de todos los deportes: Favoritos, Siguiendo, básquetbol, Motor NFL, béisbol y, lo nuevo, <b>fútbol rediseñado</b>: el inicio por día y el partido (previa, en juego y terminado) con datos reales. Abre en Fútbol; el título de arriba cambia de deporte. Para ver fútbol en vivo con su índice de presión, elige el momento «Mié 2 dic · 13:12 · fútbol en vivo» y abre Real Sociedad–Real Madrid.<b>Béisbol</b> en plena temporada: momento «Sáb 15 ago».</p>
     <div class="seg-label">Momento</div>
     <div class="seg" id="moment" role="group" aria-label="Momento" style="flex-wrap:wrap">
       <button data-moment="hoy" aria-pressed="true">Hoy · mié 2 dic</button>
+      <button data-moment="fbv" aria-pressed="false">Mié 2 dic · 13:12 · fútbol en vivo</button>
+      <button data-moment="fbf" aria-pressed="false">Mié 2 dic · 13:53 · al terminar</button>
       <button data-moment="sab" aria-pressed="false">Sáb 28 nov · entre sesiones</button>
       <button data-moment="dom" aria-pressed="false">Dom 29 nov · tras la carrera</button>
       <button data-moment="fin" aria-pressed="false">Lun 14 dic · temporada terminada</button>

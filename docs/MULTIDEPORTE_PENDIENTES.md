@@ -718,10 +718,10 @@ Detalle en `docs/REDISENO_V2.md`, «Paso 4 · Fútbol», y lo que hace hoy la ap
 
 ### Fútbol: pendientes
 
-- Índice de presión real y pestaña En vivo, con la medición del 2-dic-2026.
 - Perfil de equipo, de jugador y de liga con la estructura común; cuadro de copas; goleadores.
 - Búsqueda dentro de fútbol.
 - Siguiendo y notificaciones de fútbol revisados contra la lista de comprobación (hoy usan lo que traía el cascarón).
 - Live Activity de fútbol (paso 5 del rediseño).
-- Lista de comprobación de la guía: **cumplida en inicio y partido; faltan el vivo, los perfiles y la búsqueda.**
+- Lista de comprobación de la guía: **cumplida en inicio, partido y vivo (índice de presión con la medición del
+  2-dic-2026); faltan los perfiles y la búsqueda.**
 

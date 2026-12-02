@@ -2,6 +2,7 @@
 
 Uso: fb_fetch.py            días alrededor de la fecha del prototipo y, de los partidos elegidos, su detalle
      fb_fetch.py dias       solo los partidos de cada día (3 llamadas), para elegir
+     fb_fetch.py hoy <fecha>  vuelve a pedir un día y el detalle de lo que ya empezó (para el momento «en vivo»)
 
 OJO: la app en producción usa esta misma cuenta (7,500 llamadas al día). Este guion gasta unas 80; no repetirlo sin
 necesidad. Lo ya descargado no se vuelve a pedir.
@@ -40,6 +41,12 @@ if __name__ == '__main__':
                 print('   ', f['fixture']['id'], f['fixture']['date'][11:16], f['fixture']['status']['short'].ljust(4), str(f['league']['id']).rjust(4), f['league']['name'][:22].ljust(22), f['league']['round'][:26].ljust(26),
                       f"{f['teams']['home']['name']} {f['goals']['home']}-{f['goals']['away']} {f['teams']['away']['name']}")
         print('llamadas nuevas:', N[0]); sys.exit()
+    if 'hoy' in sys.argv:          # fb_fetch.py hoy <fecha>: vuelve a pedir ese día y el detalle de todo lo que ya empezó (2 a 4 llamadas)
+        dia = sys.argv[sys.argv.index('hoy') + 1]; fx = get(f'fixtures?date={dia}&timezone={TZ}', f'dia_{dia}', force=True) or []
+        ids = [f['fixture']['id'] for f in fx if f['league']['id'] in LIGAS and f['league']['id'] not in (66, 45) and f['fixture']['status']['short'] not in ('NS', 'TBD', 'PST', 'CANC')]
+        for k in range(0, len(ids), 20):
+            lote = ids[k:k + 20]; get('fixtures?ids=' + '-'.join(map(str, lote)) + f'&timezone={TZ}', f'det_hoy_{dia}_{k // 20}', force=True)
+        print(dia, 'empezados con detalle:', len(ids), '· llamadas nuevas:', N[0]); sys.exit()
     FIN = ('FT', 'AET', 'PEN'); SIN_DETALLE = {66, 45}          # copas con decenas de partidos menores: solo en la lista del día
     todos = [f for fx in dias.values() for f in fx if f['league']['id'] in LIGAS]
     # 1) detalle completo (eventos, alineaciones, estadísticas y jugadores) de los terminados, de 20 en 20

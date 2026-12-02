@@ -14,7 +14,7 @@ decide y lo que se verifica, un paso a la vez. Rama de trabajo: `claude/dazzling
 | 1 | Negro del modo oscuro (y tema claro parejo) | **Decidido: Gris iOS y claro neutro** |
 | 2 | Tipografía | **Decidido: Geist con cifras condensadas** |
 | 3 | Barra inferior, botones, hojas y menú de deportes: vidrio en iOS, Material 3 en Android | **Decidido** |
-| 4 | Fútbol dentro del prototipo, rediseñado | **En curso: listo el paso 1 (inicio y partido); faltan el vivo, perfiles y búsqueda** |
+| 4 | Fútbol dentro del prototipo, rediseñado | **En curso: listos el inicio, el partido y el vivo con su índice de presión; faltan perfiles y búsqueda** |
 | 5 | Pantallas comunes: Noticias, Perfil, Racha, Hazte Titular, búsqueda global | **En el prototipo, por confirmar (incluida la bienvenida); falta el ícono de la app** |
 | 6 | Live Activities por deporte | Pendiente |
 | 7 | Plan de construcción (no se toca la app antes de aprobar) | Pendiente |
@@ -71,6 +71,7 @@ Menú de deportes y hojas (vidrio y Material 3) y barra fija por defecto: versi�
 Probado antes de publicar: 296 pantallas, 0 errores, y el contraste del menú y la hoja en los dos teléfonos y los dos temas (184 textos, ninguno bajo 4.5).
 Paso 5 (Noticias, Perfil, Racha, Hazte Titular, búsqueda global): versión `1796239910-024e` (2-dic-2026): `index.html`, `ap.json` y las tres imágenes de la nota real (`img/ap_r1*.webp`).
 Paso 5, bienvenida de 10 pantallas: versión `1796241175-b771` (2-dic-2026): `index.html`.
+Fútbol en vivo (índice de presión con lecturas reales): versión `1796242016-114c` (2-dic-2026): `index.html` y `fb.json`.
 
 ### Prueba automática
 
@@ -306,12 +307,34 @@ momios y bajas, 9 tablas). El prototipo abre en Fútbol. Lo que la app hace hoy 
 4. El índice de presión de un partido que no se siguió en vivo se muestra como **una barra de dominio** con una nota
    honesta; la onda minuto a minuto solo existe con lecturas en vivo (ver abajo).
 
+**Fútbol en vivo e índice de presión (paso 2, 2-dic-2026)**
+
+- **La medición:** una lectura por minuto durante dos horas de diez partidos (`mediciones/fb_*.jsonl`). Real
+  Sociedad 0–4 Real Madrid quedó completo (del saque inicial al final); dos partidos de la Copa de Alemania desde el
+  descanso; y tres de la Premier en sus primeros 22 minutos. Costo: una llamada por minuto para todos.
+- **El prototipo vuelve a jugar el partido** con esas lecturas: estado, minuto, marcador y estadísticas son los que
+  dio el proveedor a esa hora. Dos momentos nuevos en la página: **«Mié 2 dic · 13:12 · fútbol en vivo»** (minuto 53,
+  0–1) y **«Mié 2 dic · 13:53 · al terminar»**. En vivo, la pantalla se vuelve a dibujar sola cada 15 segundos.
+- **Índice de presión:** de cada lectura se toma lo que cada equipo sumó en ese minuto (remates al arco ×3, dentro del
+  área ×2, remates ×1, tiros de esquina ×1.2, goles esperados ×6, pases ×0.04: los mismos pesos del «dominio»), se
+  promedia con los cinco minutos anteriores dando más peso a lo reciente, y se resta local menos visitante. Se dibuja
+  como una onda alrededor de la línea central (local arriba, visitante abajo) con los goles y las rojas en su minuto,
+  la marca del medio tiempo y, en vivo, la línea roja de «ahora». Usa los colores de cada equipo (la app usa rojo y
+  verde). Para que un minuto muy cargado no aplaste el resto, la altura es la raíz del valor.
+- **En vivo** es la primera pestaña mientras se juega y abre con el índice de presión, como pide la lista de
+  comprobación. Después: el partido ahora, minuto a minuto, «Cómo va el juego» y la información.
+- **Estadísticas en vivo:** las de ese minuto, con la etiqueta «En vivo». Las cifras por jugador y las
+  calificaciones aparecen al terminar (el proveedor las da completas solo al final).
+- **Si el partido se empezó a medir tarde**, la onda arranca donde hay lecturas y lo dice («Sin lecturas del primer
+  tiempo»). **Si no se midió**, se queda la barra de dominio con su nota.
+- **Alineación confirmada:** ahora solo se muestra desde 75 minutos antes del partido; antes, la última alineación de
+  cada equipo.
+- **Lo que pide a la app:** el servidor ya guarda una lectura por minuto de los partidos seguidos en vivo; el cálculo
+  es el de arriba. Para que todo partido importante tenga onda, hay que medir todos los de las ligas principales (un
+  solo pedido trae hasta 20 partidos, así que el costo es de 1 a 3 llamadas por minuto en horas de partido).
+
 **Lo que falta de fútbol (siguientes pasos)**
 
-- **En vivo e índice de presión de verdad.** La onda necesita una lectura del proveedor por minuto. Se midió en vivo el
-  2-dic-2026 (Real Sociedad–Real Madrid y otros nueve partidos, `mediciones/fb_*.jsonl`); con eso se dibuja la curva
-  real y la pestaña En vivo. En el prototipo, el momento «Dom 29 nov» ya enseña partidos en juego reconstruidos con sus
-  eventos (marcador, minuto, descanso), sin la onda.
 - Perfiles de equipo, jugador y liga con la estructura común; cuadro de las copas; goleadores.
 - Búsqueda dentro de fútbol.
 - Revisar Siguiendo y Notificaciones de fútbol contra la lista de comprobación de la guía (hoy usan lo que ya traía el
@@ -321,6 +344,9 @@ momios y bajas, 9 tablas). El prototipo abre en Fútbol. Lo que la app hace hoy 
 **Cuidado con la cuenta del proveedor:** fútbol usa la misma cuenta que la app en producción (7,500 llamadas al día).
 Armar los datos del prototipo gastó unas 70 llamadas y la medición en vivo, una por minuto durante dos horas (un solo pedido trae hasta
 20 partidos). No se repite sin necesidad: las respuestas quedan guardadas en `fb_api.tar.gz`.
+
+**Con el vivo (2-dic-2026):** 407 pantallas de 254 tipos, 0 errores, 0 desbordes y 0 regresiones de contraste, en claro
+y oscuro, incluidos los dos momentos nuevos (durante y al terminar el partido medido).
 
 **Prueba automática (2-dic-2026, con fútbol):** 296 pantallas de 208 tipos (29 tipos son de fútbol: inicio, filtros,
 previa, partido en juego y terminado con todas sus pestañas, hoja del jugador, liga, notificaciones y Siguiendo), en
