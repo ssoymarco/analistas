@@ -581,6 +581,7 @@ button.cta{width:100%;font-family:inherit}.cta.on{background:var(--emerald-dim);
 .blk h3.h3b{margin:18px 0 6px}
 .mgl.sm img{width:16px;height:16px}
 .nb{white-space:nowrap}
+.strip.s4{gap:8px;justify-content:space-around}.strip.s4 span{white-space:nowrap}
 </style>
 
 <div class="page">
@@ -1052,7 +1053,7 @@ function leadChart(i, tl) {
     <line class="zr" x1="${x0}" x2="${x1}" y1="${mid}" y2="${mid}"/><polyline points="${line}" fill="none" stroke="var(--away)" stroke-width="2.200" stroke-linejoin="round" clip-path="url(#${id}a)"/><polyline points="${line}" fill="none" stroke="var(--home)" stroke-width="2.200" stroke-linejoin="round" clip-path="url(#${id}b)"/>
     <circle cx="${x(end.x)}" cy="${y(end.d)}" r="5" fill="${col}" stroke="var(--card)" stroke-width="2.500"/><rect x="${cx - w / 2}" y="${cy}" width="${w}" height="17" rx="8.500" fill="${col}"/><text class="chip" x="${cx}" y="${cy + 12.300}" text-anchor="middle">${txt}</text></svg>
     <span class="mgl sm" style="top:6px">${logo(i.L)}</span><span class="mgl sm" style="bottom:32px">${logo(i.R)}</span></div>
-    ${strip([[maxL ? '+' + maxL : '—', 'Máx. ' + T[i.L].a], [maxR ? '+' + maxR : '—', 'Máx. ' + T[i.R].a], [chg, chg === 1 ? 'Cambio de líder' : 'Cambios de líder'], [ties, ties === 1 ? 'Empate' : 'Empates']])}`;
+    ${strip([[maxL ? '+' + maxL : '—', 'Máx. ' + T[i.L].a], [maxR ? '+' + maxR : '—', 'Máx. ' + T[i.R].a], [chg, chg === 1 ? 'Cambio de líder' : 'Cambios de líder'], [ties, ties === 1 ? 'Empate' : 'Empates']]).replace('class="strip"', 'class="strip s4"')}`;
 }
 function paneVivo(i) {
   const tl = timeline(i), lv = i.status === 'live', has = [i.L, i.R].every(k => boxOf(i, k).length);

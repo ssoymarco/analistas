@@ -271,3 +271,4 @@ button.cta{width:100%;font-family:inherit}.cta.on{background:var(--emerald-dim);
 .blk h3.h3b{margin:18px 0 6px}
 .mgl.sm img{width:16px;height:16px}
 .nb{white-space:nowrap}
+.strip.s4{gap:8px;justify-content:space-around}.strip.s4 span{white-space:nowrap}
