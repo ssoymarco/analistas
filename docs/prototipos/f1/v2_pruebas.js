@@ -26,7 +26,7 @@ const URL = arg('url', 'http://127.0.0.1:8766/index.html'), OUT = arg('out', pat
 
 const ROOTS = [
   ['hoy', 'fb'], ['dom', 'fb'], ['sab', 'fb'],
-  ['hoy', 'news'], ['dom', 'news'], ['hoy', 'perfil'], ['hoy', 'perfil:inv'], ['hoy', 'perfil:pro'],          // pantallas comunes; tras los dos puntos, quién entra (invitado o Titular)
+  ['hoy', 'news'], ['dom', 'news'], ['hoy', 'perfil'], ['hoy', 'perfil:inv'], ['hoy', 'perfil:pro'], ['hoy', 'ob'], ['hoy', 'ob:7'],          // la bienvenida desde el inicio y desde la pantalla de avisos (el recorrido tiene tope de pasos)          // pantallas comunes; tras los dos puntos, quién entra (invitado o Titular)
   ['hoy', 'nfl'], ['hoy', 'bk'], ['hoy', 'f1'], ['hoy', 'mio'], ['hoy', 'bb'], ['hoy', 'sig'],
   ['sab', 'f1'], ['sab', 'mio'], ['dom', 'f1'], ['dom', 'mio'], ['fin', 'f1'], ['fin', 'mio'], ['bb', 'bb'], ['bb', 'mio'],
 ];
@@ -38,7 +38,7 @@ const DATEY = ['nf', 'bb', 'fb', 'fday', 'gp'];          // cambian de semana, d
 const inPage = () => {
   const vis = el => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
   const norm = (a, v) => ['set', 'tab', 'ssp', 'champ', 'pick', 'menu', 'filter', 'sort', 'apx'].includes(a) || (a === 'fbx' && v.startsWith('f:')) ? v.replace(/\d{3,}/g, '#') : v.split(/[:=]/)[0];
-  const FBX = /^(f|more):/, APX = /^(f:|q$|qx$|gsp:|plan:)/;          // de las pantallas comunes: filtros de Noticias, su búsqueda, filtros de la búsqueda global y planes          // de fútbol, además de los días: los filtros del día y «Ver más partidos»
+  const FBX = /^(f|more):/, APX = /^(f:|q$|qx$|gsp:|plan:|ob:(next|skip|sys|perm:1|via:google|tsp:|more|fin))/;          // de las pantallas comunes: filtros de Noticias, su búsqueda, filtros de la búsqueda global y planes          // de fútbol, además de los días: los filtros del día y «Ver más partidos»
   window.__t = {
     sig() {
       const c = S.nav[S.nav.length - 1], ph = document.getElementById('phone'), txt = e => e.textContent.trim().replace(/\d+/g, '#').slice(0, 16);
@@ -51,7 +51,7 @@ const inPage = () => {
       const cu = window.V2 && V2.state.cuenta !== 'cta' ? ' ' + V2.state.cuenta : '';
       const home = S.tab === 'sig' ? 'sig:' + S.ssp : S.tab !== 'main' ? S.tab + (S.tab === 'perfil' ? cu : S.ap && S.ap.q != null ? ' buscar' : '') : S.sport, when = S.tab !== 'main' ? '' : String({nfl:S.nwk, bk:S.fday, mio:S.fday, bb:S.bbd, f1:S.gp, fb:(S.fbd || '') + (S.fbf && S.fbf !== 'all' ? ' ' + S.fbf : '') + (S.fbx && S.fbx.size ? ' +' : '')}[S.sport] || '');          // solo la fecha del deporte que se ve
       const tabs = [...ph.querySelectorAll('.gtabs > *')].map(e => e.textContent.trim().slice(0, 5)).join(',');          // una previa y un partido terminado ofrecen pestañas distintas
-      const base = c ? c.k + (c.k === 'notif' ? ' ' + c.sp : c.k === 'apt' ? cu : '') + (tabs ? ' [' + tabs + ']' : '') : 'inicio ' + home;          // los avisos tienen una pantalla por deporte
+      const base = c ? c.k + (c.k === 'notif' ? ' ' + c.sp : c.k === 'apt' ? cu : c.k === 'apo' ? ' ' + (c.i + 1) + (S.ob && S.ob.sys ? ' permiso' : '') + (S.ob && c.i === 3 ? ' ' + (S.ob.tsp || '') + (S.ob.more ? '+' : '') : '') : '') + (tabs ? ' [' + tabs + ']' : '') : 'inicio ' + home;          // los avisos tienen una pantalla por deporte
       const kind = base + (sel ? ' {' + sel + '}' : '') + (shk ? ' · hoja ' + shk : '') + (S.menu ? ' · menú' : '');
       const sig = shk ? ['hoja', shk, base].join(' / ') : S.menu ? ['menú', home].join(' / ')
         : (c ? [base, sel, c.k === 'nba' ? h3 : ''] : [S.moment, home, when, sel, h3]).join(' / ');          // la NBA guarda su estado en su módulo: se distingue por sus bloques
@@ -86,9 +86,11 @@ const inPage = () => {
     reset(moment, sport) {
       document.querySelector(`#moment [data-moment="${moment}"]`).click();
       S.sheet = null; S.menu = false; S.nav = []; S.fday = ''; S.nwk = null; S.bbd = null; S.fbd = null; S.fbf = 'all'; S.fbx = new Set(); S.sq = ''; S.ssp = 'all'; S.snap = null; S.toast = '';
-      const [sp, quien] = sport.split(':'); if (window.V2 && V2.state.cuenta !== (quien || 'cta')) V2.set('cuenta', quien || 'cta');
+      const [sp, q0] = sport.split(':'), quien = sp === 'ob' ? 'inv' : q0; if (window.V2 && V2.state.cuenta !== (quien || 'cta')) V2.set('cuenta', quien || 'cta');
       if (S.ap) Object.assign(S.ap, {f:'all', q:null, gq:'', gsp:'all', plan:'y'});
-      if (['sig', 'news', 'perfil'].includes(sp)) S.tab = sp; else { S.tab = 'main'; S.sport = sp; }
+      if (!window.__fo0) window.__fo0 = {fo:[...S.fo], ft:[...S.ft], fd:[...S.fd], all:S.all};          // la bienvenida sigue de verdad lo elegido: se restaura
+      S.fo = new Set(__fo0.fo); S.ft = new Set(__fo0.ft); S.fd = new Set(__fo0.fd); S.all = __fo0.all; S.ob = null;
+      if (['sig', 'news', 'perfil'].includes(sp)) S.tab = sp; else if (sp === 'ob') { S.tab = 'main'; S.sport = 'fb'; S.nav = [AP.nav('apo', 'fb,bk,f1')]; ['fb2278', 'fb541', 'bk145'].forEach(k => S.ob.teams.add(k)); S.nav[0].i = +q0 || 0; S.ob.name = 'Diego'; } else { S.tab = 'main'; S.sport = sp; }
       render();
     },
     /* Revisión de una pantalla con la paleta que esté puesta. */
@@ -162,6 +164,7 @@ const inPage = () => {
        se pueda ver completo por encima de ella (cuando flota) y que «↩ Hoy» y los avisos no la pisen. */
     barra() {
       const ph = document.getElementById('phone'), tabs = ph.querySelector('.tabs'), out = {falta:0, tapado:0, choque:0, cortada:0, fuera:0, det:[]};
+      if (ph.querySelector('.view.nobar')) { if (tabs) { out.choque = 1; out.det.push('la bienvenida no lleva barra'); } return out; }          // la bienvenida va sin barra, a propósito
       if (!tabs || !vis(tabs)) { out.falta = 1; out.det.push('sin barra'); return out; }
       const tr = tabs.getBoundingClientRect(), pr = ph.getBoundingClientRect(), flota = getComputedStyle(tabs).position === 'absolute', hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
       if (tr.left < pr.left - 1 || tr.right > pr.right + 1 || tr.bottom > pr.bottom + 1) { out.fuera = 1; out.det.push('barra fuera del teléfono'); }

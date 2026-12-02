@@ -15,7 +15,7 @@ decide y lo que se verifica, un paso a la vez. Rama de trabajo: `claude/dazzling
 | 2 | Tipografía | **Decidido: Geist con cifras condensadas** |
 | 3 | Barra inferior, botones, hojas y menú de deportes: vidrio en iOS, Material 3 en Android | **Decidido** |
 | 4 | Fútbol dentro del prototipo, rediseñado | **En curso: listo el paso 1 (inicio y partido); faltan el vivo, perfiles y búsqueda** |
-| 5 | Pantallas comunes: Noticias, Perfil, Racha, Hazte Titular, búsqueda global | **En curso: listas en el prototipo, por confirmar; faltan la bienvenida y el ícono de la app** |
+| 5 | Pantallas comunes: Noticias, Perfil, Racha, Hazte Titular, búsqueda global | **En el prototipo, por confirmar (incluida la bienvenida); falta el ícono de la app** |
 | 6 | Live Activities por deporte | Pendiente |
 | 7 | Plan de construcción (no se toca la app antes de aprobar) | Pendiente |
 
@@ -70,6 +70,7 @@ Fútbol, paso 1: versión `1796236404-e87c` (2-dic-2026): `index.html`, `fb.json
 Menú de deportes y hojas (vidrio y Material 3) y barra fija por defecto: versión `1796238000-20cc` (2-dic-2026): `index.html`.
 Probado antes de publicar: 296 pantallas, 0 errores, y el contraste del menú y la hoja en los dos teléfonos y los dos temas (184 textos, ninguno bajo 4.5).
 Paso 5 (Noticias, Perfil, Racha, Hazte Titular, búsqueda global): versión `1796239910-024e` (2-dic-2026): `index.html`, `ap.json` y las tres imágenes de la nota real (`img/ap_r1*.webp`).
+Paso 5, bienvenida de 10 pantallas: versión `1796241175-b771` (2-dic-2026): `index.html`.
 
 ### Prueba automática
 
@@ -398,15 +399,49 @@ sin texto: recientes, lo que sigues y sugeridos (se quitan las «tendencias» in
 Jugadores y pilotos, Ligas y **Noticias** (hoy las promete y no las busca), con lo que sigues primero y botón de
 seguir en cada fila. Respeta la regla ya decidida: dentro de un deporte se busca solo en ese deporte.
 
+### Bienvenida (10 pantallas, para todos los deportes)
+
+Pedido del dueño (2-dic-2026): «la bienvenida de 10 pantallas, adaptada a los deportes que ya tenemos». Se ve
+eligiendo **Cuenta → Primera vez** en la barra «Rediseño v2». Va sin barra inferior.
+
+| # | Pantalla | Qué cambia frente a hoy |
+| --- | --- | --- |
+| 1 | Hola: «LOS MEJORES piden todo a su medida», «Personalicemos tu app en 40 segundos» | Los cinco deportes alrededor del logotipo. Se agrega «Ya tengo cuenta». |
+| 2 | **¿Qué deportes sigues?** | **Nueva.** Uno o varios; de aquí sale todo lo demás y la app enseña solo esos deportes. |
+| 3 | ¿Qué tan aficionado eres? (Espectador, Casual, Fan, Analista) | Mismos niveles, textos sin «fútbol». Dice qué avisos trae cada nivel. |
+| 4 | Elige tus colores (equipos) | Una pestaña por deporte elegido, con buscador y «Mostrar más». En motor son escuderías. |
+| 5 | Sigue a tus figuras (jugadores y pilotos) | «De tu equipo» primero. Avisa en qué deportes aún no hay jugadores. |
+| 6 | Competencias (ligas) | Las de los deportes elegidos, con «Sugerida» ya marcadas. |
+| 7 | Así se ve tu Analistas (vista previa) | Los partidos reales de lo elegido, con las tarjetas de la app (Próximo, En vivo, Último). |
+| 8 | ¿De qué te avisamos? | Avisos comunes a todos los deportes, puestos según el nivel; «Anotaciones» nombra las de tus deportes. Modo Estadio. El permiso del teléfono se pide después de explicar. |
+| 9 | ¿Cómo te llamas? y cuenta | La camiseta con tu nombre; Apple (solo iPhone), Google, correo o «Continuar sin cuenta». |
+| 10 | Todo listo | Resumen de lo que quedó y lo primero que verás. |
+
+- **Siguen siendo 10:** entra la pantalla de deportes y se quita «Personalizando», que era un porcentaje simulado de
+  tres segundos; la pantalla final enseña lo que quedó armado.
+- **Lo elegido se aplica:** al terminar se sigue a esos equipos, figuras y ligas, y se abre en Favoritos, o en el
+  deporte elegido si fue uno solo (regla ya decidida para la pantalla inicial). Si se quita un deporte, se quita lo
+  elegido de ese deporte.
+- **Se arregla o se quita:** «Hub del fútbol» pasa a «Analistas»; los avisos «Fichajes» (no existía) y el que no se
+  guardaba; el error de Google que mostraba «debug»; el «Pronto» fijo de la pantalla final (ahora es el partido real).
+- **Se puede omitir:** nivel, equipos, figuras, ligas y avisos. Deportes pide al menos uno.
+- **Lo que pide a la app:** guardar los deportes elegidos (la app ya tiene previsto «Elegir qué deportes aparecen
+  aquí»); avisos de «Noticias de tus equipos» y «Cierre apretado» en todos los deportes; y el catálogo de equipos,
+  jugadores y ligas de los cinco deportes para las pantallas 4 a 6.
+
 ### Falta de este paso
 
-La bienvenida (10 pantallas, hoy habla solo de fútbol) y la elección del ícono de la app.
+La elección del ícono de la app.
 
 **Prueba automática (2-dic-2026, con las pantallas comunes):** 348 pantallas de 235 tipos, en claro y oscuro: 0 errores,
 0 desbordes, 0 regresiones de contraste, ningún texto nuevo cortado con Geist y cifras condensadas, y la barra bien en
 las seis variantes. De esas, 28 tipos son de este paso: Noticias con cada filtro y con la búsqueda, la nota, Perfil
 como invitado, con cuenta y como Titular, sus hojas, Racha, Hazte Titular con cada plan y la búsqueda global con cada
 filtro. La prueba (`v2_pruebas.js`) ya recorre las tres cuentas.
+
+**Con la bienvenida (2-dic-2026):** 367 pantallas de 254 tipos, 0 errores, 0 desbordes y 0 regresiones de contraste, en
+claro y oscuro. La prueba recorre las diez pantallas, el permiso de avisos, «Mostrar más», cada deporte en la pantalla
+de equipos y el final (y comprueba que la bienvenida va sin barra inferior).
 
 ## Liquid Glass con Expo 54 y React Navigation (verificado el 2-dic-2026)
 

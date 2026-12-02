@@ -412,6 +412,8 @@ const FB = (function () {
     can:(k, i) => !!F && (k === 'fbg' ? !!BY[+i] && open(BY[+i]) : !!F.L[i]),
     /* Para Noticias: la tarjeta común de un partido y los resúmenes automáticos (el partido en una línea) de lo más llamativo de las últimas horas. */
     mini:id => F && BY[+id] && open(BY[+id]) ? card(BY[+id], '') : '',
+    /* Para la bienvenida: equipos populares que no están en el catálogo de ejemplo, con su liga. */
+    pop:ids => !F ? [] : ids.filter(i => F.T[i] && F.T[i].i).map(i => { const g = ALL.find(x => (x.h === i || x.a === i) && !LGA(x.lg).cup); return {key:'fb' + i, kind:'o', sp:'fb', ty:'team', n:T(i).n, sub:g ? LGA(g.lg).n : 'Fútbol', ic:lg(i)}; }),
     briefs:(n = 6) => { if (!F) return []; const now = nowMs() / 1000;
       const pts = g => { const [a, b] = score(g), E = evs(g); return (teamFol(g) ? 6 : 0) + (S.fo.has('lg' + g.lg) ? 2 : 0) + (g.pen ? 3 : 0) + (Math.abs(a - b) >= 3 ? 2 : 0) + (a + b >= 5 ? 2 : 0) + (E.some(e => e[3] === 'r' || e[3] === 'yr') ? 1 : 0) + ([140, 39, 262, 135, 13].includes(g.lg) ? 2 : 0); };
       return ALL.filter(g => fin(g) && D(g) && now - g.ts < 44 * 3600).map(g => ({g, p:pts(g)})).sort((x, y) => y.p - x.p || y.g.ts - x.g.ts).slice(0, n)

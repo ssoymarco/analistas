@@ -18,7 +18,7 @@
   const BUSCAR = [['arriba', lupa + 'arriba'], ['barra', lupa + 'en la barra']];
   const BAJAR = [['fija', 'Fija'], ['chica', 'Más pequeña'], ['encoge', 'Solo la actual']];
   const PASOS = [['barra', 'Barra'], ['letra', 'Letra'], ['color', 'Color'], ['cuenta', 'Cuenta']];
-  const CUENTAS = [['inv', 'Invitado'], ['cta', 'Con cuenta'], ['pro', 'Titular']];          // cómo se ven Perfil, Noticias y Hazte Titular según quién entra
+  const CUENTAS = [['new', 'Primera vez'], ['inv', 'Invitado'], ['cta', 'Con cuenta'], ['pro', 'Titular']];          // «Primera vez» abre la bienvenida          // cómo se ven Perfil, Noticias y Hazte Titular según quién entra
   /* Lo decidido es lo predeterminado: Gris iOS y claro neutro (paso 1); Geist con cifras condensadas (paso 2); barra de vidrio con la
      búsqueda dentro y fija en iPhone, y Material 3 con la búsqueda arriba en Android (paso 3). */
   const st = {tema:'', negro:'ios', claro:'neutro', letra:'geist', cifras:'barlow', plat:'ios', barra:'nueva', buscar:'barra', bajar:'fija', paso:'barra'};          // tema '' = el del sistema
@@ -58,7 +58,16 @@
       <div class="k"><span><b class="n">58%</b>Cavaliers</span><span><b class="n">373</b>yardas</span><span><b class="n">1:23.4</b>vuelta</span></div></button>`;
 
   function notes() {
-    return `<h2>Rediseño v2 · paso 5: Noticias, Perfil, Racha, Hazte Titular y búsqueda</h2>
+    return `<h2>Rediseño v2 · paso 5: la bienvenida, para todos los deportes</h2>
+    <ul>
+      <li><b>Para verla:</b> en la barra de arriba, pestaña <b>Cuenta</b>, elige <b>Primera vez</b>. Son 10 pantallas y se puede regresar con la flecha.</li>
+      <li><b>Lo nuevo es la pantalla 2, «¿Qué deportes sigues?»</b>: de ahí salen los equipos, las figuras y las ligas que se ofrecen después, y la app enseña solo esos deportes.</li>
+      <li><b>Lo que eliges se aplica de verdad:</b> al terminar sigues a esos equipos y ligas, y abres en Favoritos (o en tu único deporte, si elegiste uno).</li>
+      <li><b>La vista previa</b> (pantalla 7) usa los partidos reales de lo que elegiste, con las mismas tarjetas de la app.</li>
+      <li><b>Avisos</b> (pantalla 8): vienen puestos según tu nivel de afición, y antes de pedir el permiso del teléfono se explica qué llega. Se quitó «Fichajes», que no existía.</li>
+      <li>El «personalizando» con porcentaje simulado se quitó: la pantalla final enseña lo que quedó armado.</li>
+    </ul>
+    <h2>Paso 5 · Noticias, Perfil, Racha, Hazte Titular y búsqueda</h2>
     <ul>
       <li><b>La barra de abajo</b> queda en Partidos · Siguiendo · <b>Noticias</b> · Perfil. Noticias toma el lugar de Wallpapers.</li>
       <li><b>Noticias:</b> filtros que sí filtran (Todo, Para ti y por deporte), nota destacada, «Resultados en una línea» (automático, con los datos de cada partido) y lo último. El marcador de arriba enseña las guardadas y la lupa busca notas.</li>
@@ -68,7 +77,7 @@
       <li><b>Racha:</b> toca la racha (en Perfil o el «12 🔥» de cualquier encabezado). Ahora enseña tu mejor racha, las recuperaciones que te quedan y las últimas cinco semanas.</li>
       <li><b>Hazte Titular:</b> desde Perfil. Solo anuncia lo que existe hoy: sin anuncios y el ícono de la app. Trae el texto de renovación que pide Apple.</li>
       <li><b>Búsqueda global:</b> desde Favoritos o Perfil, con el botón de búsqueda. Busca equipos, jugadores, ligas y también noticias.</li>
-      <li><b>Falta de este paso:</b> la bienvenida y la elección del ícono de la app.</li>
+      <li><b>Falta de este paso:</b> la elección del ícono de la app.</li>
     </ul>
     <h2>Paso 4 · fútbol, primer avance</h2>
     <ul>
@@ -158,7 +167,8 @@
     if (k === 'cuenta') st.paso = 'cuenta';
     try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
     apply();
-    if ((k === 'cuenta' || k === 'tema') && typeof render === 'function' && typeof S === 'object' && S.gp != null) render(true);          // Perfil, Noticias y Hazte Titular cambian con la cuenta
+    if (k === 'cuenta' && v === 'new' && window.AP && typeof S === 'object' && S.gp != null) AP.click('obgo');
+    else if ((k === 'cuenta' || k === 'tema') && typeof render === 'function' && typeof S === 'object' && S.gp != null) { if (k === 'cuenta' && S.nav.length && S.nav[S.nav.length - 1].k === 'apo') S.nav = []; render(true); }          // Perfil, Noticias y Hazte Titular cambian con la cuenta
   }
 
   const bar = document.createElement('div'); bar.id = 'v2bar'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Rediseño v2: opciones para comparar');
