@@ -454,7 +454,7 @@ const NF = (function () {
     const lastOf = tid => teamGames(tid).filter(x => x.hq && x.ts <= g.ts && x.id !== g.id).slice(-5).reverse().map(x => { const home = x.h === tid, opp = home ? x.a : x.h, r = resOf(x, tid), dp = lp(iso(x)), det = !!N.X[x.id];
       return `<${det ? `button data-go="nflg:${x.id}"` : 'div'} class="grow"><span class="dd">${dp.d} ${MES[dp.m]}</span><span class="mm"><span class="ln me">${lg(opp)}${home ? 'vs' : 'en'} ${esc(T(opp).s)}</span></span><span class="scs"><b>${tot(home ? x.hq : x.aq)}–${tot(home ? x.aq : x.hq)}</b></span><span class="res ${r}">${r.toUpperCase()}</span>${det ? '<span class="chv">›</span>' : ''}</${det ? 'button' : 'div'}>`; }).join('');
     let h = hh.length ? `<div class="blk"><h3>Entre ellos · últimos ${hh.length}</h3><div class="series"><div class="s">${lg(g.a)}${esc(T(g.a).s)}</div><span class="n">${wins(g.a)} – ${wins(g.h)}</span><div class="s">${lg(g.h)}${esc(T(g.h).s)}</div></div></div><div class="blk"><h3>Enfrentamientos</h3>${hh.map(h2row).join('')}</div>`
-      : `<div class="note"><b>Sin enfrentamientos recientes.</b> ${isFin(g) ? 'El prototipo cargó el historial solo para los partidos de la semana próxima.' : 'El proveedor no tiene partidos anteriores entre estos equipos.'}</div>`;
+      : `<div class="note"><b>Sin enfrentamientos recientes.</b> El proveedor no tiene partidos anteriores entre estos equipos.</div>`;
     for (const t of [g.a, g.h]) h += `<div class="pc"><div class="pch up"><b>${lg(t)} Últimos 5 de ${esc(T(t).s)}</b><span>${rec(t)}</span></div>${lastOf(t)}</div>`;
     return h + `<div class="cap">Solo temporada regular y postemporada; la pretemporada no cuenta.</div>`;
   }
@@ -472,7 +472,7 @@ const NF = (function () {
       return `<div class="view" style="${pair(g)}"><div class="top">${backBtn}<div class="tt">${ttl}<div class="mini">${lg(g.a)}<span class="ms"><b>${hm(i)}</b><small>${today ? 'Hoy' : `${DOWL[p.w]} ${p.d} ${MES[p.m]}`}</small></span>${lg(g.h)}</div></div>
           <button class="ib sm ${gfOn(g) ? 'on' : ''}" data-nf="gf:${g.id}" aria-label="Seguir este partido">${bellIc}</button><button class="ib sm ${est ? 'on' : ''}" data-sheet="nfe:${g.id}" aria-label="Modo Estadio">🏟️</button><button class="ib sm" data-toast="Se comparte el partido como imagen.">${shareIc}</button></div>
         <div class="scroll">${est ? `<div class="estp">Modo Estadio · avisos ${est} min después</div>` : ''}<div class="whenp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${when}</div>
-          <div class="hero pre">${fol(g.a, '')}${side(g.a, 'Visitante')}<div class="mid"><div class="vsx">VS</div><div class="cd" data-cd="${g.ts * 1000}">${cdText(g.ts * 1000 - nowMs())}</div></div>${side(g.h, 'Local')}${fol(g.h, '')}</div>${gt}</div></div>`;
+          <div class="hero pre nfh">${fol(g.a, '')}${side(g.a, 'Visitante')}<div class="mid"><div class="vsx">VS</div><div class="cd" data-cd="${g.ts * 1000}">${cdText(g.ts * 1000 - nowMs())}</div></div>${side(g.h, 'Local')}${fol(g.h, '')}</div>${gt}</div></div>`;
     }
     const as = tot(g.aq), hs = tot(g.hq), lw = as > hs, rw = hs > as, cols4 = Math.max(4, g.hq.length);
     const row = (tid, q, oq, win) => `<tr class="${win ? '' : 'lose'}"><td class="tn">${lg(tid)}${T(tid).a}</td>${Array.from({length:cols4}, (_, k) => `<td class="${q[k] > oq[k] ? 'hi' : ''}">${q[k]}</td>`).join('')}<td class="tot">${tot(q)}</td></tr>`;

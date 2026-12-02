@@ -19,6 +19,8 @@ escribirse directo en `docs/prototipos/f1/app.js` o como módulo aparte con el m
 | --- | --- |
 | Cambio de deporte | Dos entradas a la misma lista: el título de arriba (desplegable) y la primera pestaña de abajo. |
 | Primera pestaña | Nombre e ícono según el deporte: Fútbol «Partidos» (cancha), Básquetbol «Partidos» (balón), NFL «Partidos» (balón de americano), Motor «Carreras» (casco), Béisbol «Juegos» (pelota), Favoritos (estrella). Después: Siguiendo (corazón), Wallpapers, Perfil. |
+| Barra inferior | **Siempre visible, en todas las pantallas** (partido, Gran Premio, perfiles, notificaciones). Dentro de una de ellas, la primera pestaña regresa al inicio del deporte; en el inicio, abre el cambio de deporte. |
+| Título del detalle | El título de arriba de un partido o evento («NFL · Semana 13», «NBA · Temporada regular», «🏎️ Fórmula 1 · Ronda 23 de 23») **abre la liga o torneo** en todos los deportes. |
 | Calendario | El `DateNavigator` de la app: celdas de 100 px, «Ayer / Hoy / Mañana / 3 dic», conteo debajo, fecha completa si no es hoy. La unidad cambia con el deporte: día (fútbol, básquetbol), semana (NFL) o Gran Premio (Motor). |
 | Botón «↩ Hoy» | **En todos los deportes**, flotante sobre las pestañas, mismo texto y mismo lugar. Por día aparece a 3 días o más de hoy; por semana o por Gran Premio, en cuanto sales de la semana o del Gran Premio en curso. |
 | Tarjeta de partido | La `MatchCard` de la app: nombre a cada lado, hora o marcador al centro, hora en 12/24 h según el ajuste. Estadio solo cuando la sede varía. En NBA y NFL el visitante va primero. |
@@ -48,7 +50,8 @@ revisa esta lista completa; lo que el deporte no pueda tener se anota con su mot
 - [ ] Qué se ve cuando no hay partidos (mensaje y saltos al último y al próximo) y fuera de temporada.
 
 **Partido**
-- [ ] Encabezado: título que abre la liga, campana (seguir solo ese partido), 🏟️ Modo Estadio, compartir, seguir a cada equipo desde su escudo y encabezado compacto al desplazar.
+- [ ] **La barra inferior sigue visible** en el partido, los perfiles, las notificaciones y cualquier otra pantalla del deporte.
+- [ ] Encabezado: **título que abre la liga o torneo**, campana (seguir solo ese partido), 🏟️ Modo Estadio, compartir, seguir a cada equipo desde su escudo y encabezado compacto al desplazar.
 - [ ] Previa: Predicciones, hacia dónde se inclina (momios sin casas), cómo llegan, alineación o formación probable con sus bajas, últimos enfrentamientos, información y «Seguir solo este partido».
 - [ ] En vivo: el índice de presión (la onda en el tiempo) como primer bloque y el destello en el marcador.
 - [ ] Terminado: el partido en una línea, figura, la gráfica del partido, eventos o anotaciones, estadísticas con gráficas y alineaciones con «Compartir».

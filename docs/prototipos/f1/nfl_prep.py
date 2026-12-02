@@ -248,8 +248,8 @@ def balanced(vals, rx):            # la línea donde los dos lados pagan casi ig
 O, H = {}, {}
 PRE = lambda d: d[5:7] == '08' or (d[5:7] == '09' and d[8:10] <= '04')      # temporadas viejas llegan sin etapa: agosto y los primeros días de septiembre eran pretemporada
 for g in G:
-    if g['hq']: continue
-    od = load(f"odds_{g['id']}.json")
+    if g['hq'] and g['r'] != LASTR: continue
+    od = None if g['hq'] else load(f"odds_{g['id']}.json")
     if od and od[0]['bookmakers']:
         bk = max(od[0]['bookmakers'], key=lambda b: len(b['bets'])); bets = {}
         for b in bk['bets']: bets.setdefault(b['name'], b['values'])

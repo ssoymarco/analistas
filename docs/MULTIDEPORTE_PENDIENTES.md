@@ -444,6 +444,9 @@ Prototipo: https://claude.ai/artifact/5jnMM1mE2fXkbiuDVexmR7 (abre en NFL) · c�
 - **Botón «↩ Hoy» en todos los deportes** (pedido del dueño, 2-dic-2026): en NFL vuelve a la semana en curso y en Motor
   al Gran Premio de la semana; aparece en cuanto sales de ellos. Queda como regla en `MULTIDEPORTE_GUIA.md`, junto con
   la **lista de comprobación** que todo deporte debe cumplir.
+- **Barra inferior siempre visible y título que abre la liga** (pedido del dueño, 2-dic-2026; todos los deportes): la
+  barra de pestañas se queda en partidos, Grandes Premios, perfiles y notificaciones, y la primera pestaña regresa al
+  inicio del deporte. El título del detalle abre la liga: en Motor, «🏎️ Fórmula 1 · Ronda 23 de 23» lleva al campeonato.
 - **Lo común, ya con NFL**: sus partidos entran en Favoritos (los de tus equipos y los que sigues con la campana, con
   «NFL · Semana 13» y el chip de Modo Estadio); en Siguiendo tiene su chip, los 32 equipos, jugadores, la liga (con
   pin) y los partidos sueltos; y tiene sus notificaciones: recordatorio, inactivos confirmados, inicio, anotaciones,

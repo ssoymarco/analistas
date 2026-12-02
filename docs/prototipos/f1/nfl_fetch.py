@@ -39,4 +39,6 @@ if __name__ == '__main__':
     # la semana que viene: momios e historial entre los dos equipos de cada partido
     pend = [g for g in reg if g['game']['status']['short'] == 'NS']; nxt = [g for g in pend if g['game']['week'] == pend[0]['game']['week']] if pend else []
     many([j for g in nxt for j in ((f"odds?game={g['game']['id']}", f"odds_{g['game']['id']}"), (f"games?h2h={g['teams']['away']['id']}-{g['teams']['home']['id']}", f"h2h_{g['teams']['away']['id']}-{g['teams']['home']['id']}"))])
+    done = [g for g in reg if g['game']['status']['short'] in ('FT', 'AOT')]; lastw = [g for g in done if g['game']['week'] == done[-1]['game']['week']] if done else []          # y el historial de la última semana jugada
+    many([(f"games?h2h={g['teams']['away']['id']}-{g['teams']['home']['id']}", f"h2h_{g['teams']['away']['id']}-{g['teams']['home']['id']}") for g in lastw])
     print('equipos', len(teams), 'partidos con detalle', len(ids), 'próxima semana', len(nxt), 'archivos', len(os.listdir(A)))

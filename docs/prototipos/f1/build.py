@@ -36,7 +36,12 @@ head = head[:i0] + '''<header class="intro">
   </header>''' + head[i1:]
 n0 = head.index('<section class="notes">'); n1 = head.index('</section>') + len('</section>')
 notes = '''<section class="notes">
-    <h2>NFL · lo nuevo (paso 4: igual que los demás deportes)</h2>
+    <h2>Lo nuevo en todos los deportes</h2>
+    <ul>
+      <li><b>La barra de abajo está siempre:</b> en partidos, Grandes Premios, perfiles y notificaciones. Dentro de una de esas pantallas, la primera pestaña te regresa al inicio del deporte.</li>
+      <li><b>El título del detalle abre la liga:</b> «🏎️ Fórmula 1 · Ronda 23 de 23» lleva al campeonato, igual que «NFL · Semana 13» y «NBA · Temporada regular» llevan a su liga.</li>
+    </ul>
+    <h2>NFL · paso 4: igual que los demás deportes</h2>
     <ul>
       <li><b>«↩ Hoy»:</b> cambia de semana y aparece el botón flotante para volver a la semana en curso. También quedó en Motor, al salir del Gran Premio de la semana.</li>
       <li><b>Favoritos:</b> los partidos de tus equipos de NFL (de ejemplo, Chiefs y Buccaneers) y los que sigues con la campana. Ve a «Mañana» para ver Chiefs en Rams.</li>
@@ -127,7 +132,7 @@ sw("morning: {today:'2026-12-01', other:'2026-11-30',", "morning: {today:'2026-1
 sw("morning:'2026-12-01T10:00:00-06:00'", "morning:'2026-12-02T10:00:00-06:00'")
 sw("function render(keepScroll) {", "function render(keepScroll) {\n  if (!HOST.active()) return;\n  if (!cur()) return HOST.exit();")
 sw("  document.querySelectorAll('#moment button').forEach(b => b.setAttribute('aria-pressed', b.dataset.moment === S.moment));\n", "")
-sw("document.addEventListener('click', e => {", "document.addEventListener('click', e => {\n  if (!HOST.active() || !e.target.closest('#phone') || e.target.closest('.sheet,[data-sheet]')) return;\n  const hs = e.target.closest('[data-hsheet]'); if (hs) return HOST.sheet(hs.dataset.hsheet);")
+sw("document.addEventListener('click', e => {", "document.addEventListener('click', e => {\n  if (!HOST.active() || !e.target.closest('#phone') || e.target.closest('.sheet,[data-sheet],.tabs')) return;\n  const hs = e.target.closest('[data-hsheet]'); if (hs) return HOST.sheet(hs.dataset.hsheet);")
 # el partido usa las hojas y el Modo Estadio del cascarón (3 o 5 minutos), no un interruptor propio
 sw(""": '');\n  if (keepScroll && $('.scroll', ph)) $('.scroll', ph).scrollTop = sc;""", """: '') + HOST.overlay();\n  if (keepScroll && $('.scroll', ph)) $('.scroll', ph).scrollTop = sc;""")
 sw("""<button class="ib sm ${c.estadio ? 'on' : ''}" data-set="estadio=${c.estadio ? '' : '1'}" aria-label="Modo Estadio">""", """<button class="ib sm ${HOST.estm(i.id) ? 'on' : ''}" data-hsheet="estg:${i.id}" aria-label="Modo Estadio">""")
@@ -143,6 +148,6 @@ nb += """return {render, open(k, v) { if (!D) return false;
 module = ("\n/* ── Módulo NBA (generado desde ../multideporte/app.js) ── */\nconst NB = (function (HOST) {\n" + nb
           + "})({fo:S.fo, active:() => { const c = S.nav[S.nav.length - 1]; return !!c && c.k === 'nba'; }, exit:() => { S.nav.pop(); render(); },\n"
           + "  estm:id => S.estm[id] || 0, sheet:v => { S.sheet = v; NB.render(true); },\n"
-          + "  overlay:() => (S.sheet ? sheet() : '') + (S.toast ? `<div class=\"toast\" role=\"status\">${esc(S.toast)}</div>` : '')});\n")
+          + "  overlay:() => bottomTabs() + (S.sheet ? sheet() : '') + (S.toast ? `<div class=\"toast\" role=\"status\">${esc(S.toast)}</div>` : '')});\n")
 open(S + '/proto/index.html', 'w').write(head + '<script>\n' + open(S + '/app.js').read() + open(S + '/nfl.js').read() + module + '</script>\n')
 print('built', os.path.getsize(S + '/proto/index.html'))
