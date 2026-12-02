@@ -192,7 +192,8 @@ export function formatFullDate(dateStr: string): string {
   const dayNum  = d.getDate();
   const month   = monthsFull[d.getMonth()];
   const year    = d.getFullYear();
-  return `${dayName}, ${dayNum} ${of} ${month} ${of} ${year}`;
+  // Los idiomas sin preposición (en, it, fr, de, tr) dejan `of` vacío: se omite para no dejar dobles espacios.
+  return `${dayName}, ${[dayNum, of, month, of, year].filter(p => p !== '').join(' ')}`;
 }
 
 /** Check if a date string is "today" */
