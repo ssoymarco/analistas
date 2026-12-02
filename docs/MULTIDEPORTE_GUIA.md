@@ -99,4 +99,12 @@ los pendientes están en `MULTIDEPORTE_PENDIENTES.md`, sección NFL. Código: `d
 
 ## Béisbol
 
-Decisión: MLB y Liga Mexicana de Béisbol. Primera pestaña «Juegos». El proveedor tiene 77 ligas. Falta el inventario.
+Decisión: MLB y Liga Mexicana de Béisbol. Primera pestaña «Juegos» con ícono de pelota. Plan de pago activo desde el
+2-dic-2026 (vence el 2-ene-2027). Inventario, propuesta y pendientes en `MULTIDEPORTE_PENDIENTES.md`, sección Béisbol.
+Código: `docs/prototipos/f1/bb_fetch.py`, `bb_medir.py` y `bb_api.tar.gz`; el módulo irá en `bb.js`, `bb.css` y `bb_prep.py`.
+
+- **Hecho:** inventario del proveedor (2-dic-2026).
+- **Lo esencial:** el proveedor solo da el juego (carreras por entrada, hits y errores), la tabla, el historial y los
+  momios. **No da nada de jugadores** (ni alineación, ni abridores, ni estadísticas), ni jugada por jugada, ni estadio.
+  La tabla de 2026 llega en ceros y la de LMB no existe: se calculan con los juegos.
+- **Sigue:** decisión del dueño sobre alineaciones, medir el vivo con la Liga Mexicana del Pacífico y armar el prototipo.

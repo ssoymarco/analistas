@@ -20,6 +20,9 @@ incrusta `../multideporte/app.js` como módulo para las pantallas de partido, eq
 | `nfl_medir.py` | Consulta un partido de NFL en vivo (marcador cada 15 s, estadísticas cada 30-60 s) y guarda cada lectura, para medir al proveedor y armar el índice de presión por tramos. |
 | `nfl_prep.py` | Arma `proto/nfl.json`, los escudos (`img/af*.webp`) y una hoja de fotos por equipo (`img/afs*.webp`). Calcula promedios y lugar de cada equipo, el organigrama por uso y la lectura de los momios. Incluye la tabla propia de equipos (abreviatura, colores, conferencia, división). |
 | `nfl_api.tar.gz` | Las respuestas del proveedor usadas para la NFL (2-dic-2026), para rearmar los datos sin volver a pedirlas. `nfl_prep.py` la descomprime sola. |
+| `bb_fetch.py` | Descarga béisbol (MLB, LMB y, como liga en curso, la LMP) a `api_bb/`: calendario 2026 y 2027, equipos, tablas, estadísticas de equipo, historial y momios. Con `hist`, todas las temporadas desde 2010 (MLB) y 2008 (LMB). |
+| `bb_medir.py` | Consulta todos los juegos de béisbol del día cada 15 s (una llamada) y guarda cada cambio, para medir el vivo. |
+| `bb_api.tar.gz` | Las respuestas del proveedor usadas para béisbol (2-dic-2026), sin las temporadas anteriores (se bajan con `bb_fetch.py hist`, 36 llamadas). |
 | `build.py` | Une estilos compartidos + `f1.css` + `nfl.css` + `app.js` + `nfl.js` + el módulo de NBA en `proto/index.html`. |
 | `fetch.py` | Descarga la temporada del proveedor a una carpeta `api/` (no está en el repositorio). Respeta ~300 llamadas por minuto. |
 | `prep.py` | Arma `proto/data.json` e `img/` desde `api/`. Incluye las tablas propias (abreviaturas, países, colores, nombres en español). |

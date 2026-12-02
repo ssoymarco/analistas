@@ -473,4 +473,93 @@ Prototipo: https://claude.ai/artifact/5jnMM1mE2fXkbiuDVexmR7 (abre en NFL) · c�
 ### Después de NBA
 - [ ] F1: fin de semana de Gran Premio (prácticas, clasificación, carrera, campeonatos).
 - [x] NFL: navegación por semana; cancha con figuras de la ofensiva; línea de anotaciones (en el prototipo; ver «NFL»).
-- [ ] Béisbol: revisar qué entrega el proveedor antes de diseñar.
+- [x] Béisbol: inventario del proveedor hecho (ver «Béisbol» abajo). Falta medir el vivo y decidir las alineaciones.
+
+### Béisbol: lo que entrega el proveedor (verificado el 2-dic-2026, plan Pro)
+Código: `docs/prototipos/f1/bb_fetch.py` (descarga), `bb_medir.py` (medidor del vivo) y `bb_api.tar.gz` (respuestas
+guardadas). Revisados 62 mil juegos: MLB 2010-2027 y LMB 2008-2026.
+- **Plan**: Pro activo hasta el 2-ene-2027. Son **7,500 llamadas al día** (no por hora) y 300 por minuto. El inventario
+  completo con historial costó ~250 llamadas.
+- **El proveedor de béisbol solo tiene siete consultas**: `leagues`, `teams`, `teams/statistics`, `standings`, `games`,
+  `games/h2h` y `odds`. Todo lo demás responde «This endpoint do not exist»: jugadores, planteles, alineaciones,
+  estadísticas por juego, jugadas, lesiones, estadios.
+- **Ligas**: MLB = 1, LMB = 21, pretemporada de MLB = 71 (liga aparte desde 2025; antes venía mezclada con la temporada).
+  La Liga Mexicana del Pacífico (22) está en curso y sirve para medir el vivo. En total, 77 ligas.
+- **Juego** (`games?league=&season=`, una llamada trae la temporada: 2,471 de MLB, 1,003 de LMB; `games?date=` trae
+  todas las ligas del día): fecha y hora, estado, equipos con logo, **carreras por entrada (1 a 9)**, **hits**,
+  **errores** y total de cada equipo. Nada más. El juego de la captura de la competencia (Diamondbacks 5, Rockies 3,
+  23-sep) coincide entrada por entrada, hits y errores.
+- **Estados vistos**: `NS`, `FT`, `POST` (pospuesto), `CANC`, `ABD` (suspendido). En vivo, según la documentación,
+  `IN1`…`IN9`: **falta medirlo** (ver abajo).
+- **Tabla** (`standings`): ganados, perdidos, porcentaje, carreras a favor y en contra, últimos 5 y grupo (liga y
+  división). **MLB 2026 llega hoy con todo en ceros** (la reiniciaron al cargar 2027) y **LMB no tiene tabla desde 2024**.
+  Se calcula con los juegos: sale idéntica a la de la competencia (Rays 98-64, Yankees 93-68, Red Sox 87-75…).
+- **Estadísticas de equipo** (`teams/statistics`): juegos, ganados y perdidos y carreras a favor y en contra, en casa,
+  de visita y total; con `date=` da el corte a esa fecha. Mezcla temporada regular y postemporada. Nada de bateo ni pitcheo.
+- **Historial entre dos equipos** (`games/h2h`): desde 2010, incluye los juegos por jugar de 2027.
+- **Momios**: ganador, línea de carreras (±1.5), total de carreras, primeras 5 entradas, 1.ª entrada, entradas extra y
+  total por equipo, de 5 a 9 casas. **Solo aparecen el día del juego y se borran a la semana**; no todos los juegos
+  traen. La lista de mercados incluye los de jugador (ponches del abridor, hits, jonrones), pero ninguna liga en curso
+  los trae: hay que verlo con MLB en la pretemporada (19-feb-2027).
+- **Calendario 2027 de MLB ya cargado**: pretemporada del 19-feb al 18-mar (408 juegos) y temporada desde el 25-mar
+  (2,108 juegos, hasta el 2-sep; falta septiembre). LMB 2027 aún no está.
+- **No da** (y la competencia sí lo muestra, con otro proveedor): alineación y orden al bat, abridores, relevistas,
+  pitcher ganador, perdedor y salvamento, cualquier estadística de jugador, fotos, jonrones, dobles, triples, carreras
+  impulsadas, bases por bolas, ponches, dejados en base, jugada por jugada, outs, corredores en base, conteo, estadio,
+  asistencia, ampáyers, clima y canal de TV.
+- **Cuidado con**:
+  - **Las entradas extra vienen sumadas en una sola casilla** (`extra`): se sabe cuántas carreras, no en qué entrada ni
+    cuántas entradas se jugaron (211 juegos de MLB 2026).
+  - **Postemporada mal etiquetada**: en MLB la ronda de comodines y la Serie Mundial llegan las dos como «Final», las
+    series divisionales como «Quarter-finals» y las de campeonato como «Semi-finals»; el Juego de Estrellas también es
+    «Final» (equipos «American League» y «National League»). En LMB las dos primeras rondas son «Quarter-finals». No hay
+    serie ni número de juego: se deducen de fechas y cruces.
+  - **Juegos fantasma**: terminados (`FT`) sin marcador. Uno en MLB (Marlins en Braves, 14-abr, en realidad no se jugó)
+    y cuatro en la postemporada de LMB (Puebla–Diablos y Oaxaca–Tabasco, 20 y 21-ago): la serie Puebla–Diablos queda 2-2
+    y falta el resultado que la definió.
+  - **Hits y errores vacíos** en 38 juegos de MLB 2026 (casi todos de la semana inaugural) y 38 de LMB (primera ronda de
+    postemporada). De 2013 a 2025 están completos; 2010-2012 traen muchos huecos.
+  - **Hora 00:00** en 21 juegos de MLB (casi toda la postemporada) y 120 de LMB: hora redonda o provisional.
+  - Fechas en UTC: un juego de noche cae en el día siguiente. Se pide con `timezone=` o se convierte.
+  - Juegos de 7 entradas en LMB (97, dobles carteleras) y juegos recortados por lluvia: las entradas no jugadas llegan vacías.
+    El local que no batea en la 9.ª baja también llega vacío (se dibuja «X»).
+  - **Nombres de LMB**: llegan por ciudad («Mexico», «Jalisco», «Laguna», «Dos Laredos»); Diablos Rojos es «Mexico» en la
+    lista de equipos y «Diablos Rojos» en los juegos (mismo id 287), y su logo es un JPG sin transparencia. Hace falta
+    tabla propia de nombres (Diablos Rojos del México, Charros de Jalisco…), zona (Norte/Sur), estadio y colores.
+  - En MLB, «Athletics» sin ciudad y «St.Louis Cardinals» sin espacio. Sin estadio ni división en el equipo: tabla propia.
+  - `games?team=` sin liga mezcla temporada, pretemporada y amistosos.
+
+### Béisbol: qué se puede hacer de verdad (propuesta, por confirmar con el dueño)
+- **No hay nada de jugadores.** Con la regla de «solo API-Sports y dibujos propios» **no se puede** mostrar orden al bat,
+  abridores ni relevistas, ni perfiles de jugador. Caminos: (a) dejarlo fuera y decirlo; (b) ver en la pretemporada si
+  los momios de jugador de MLB traen al abridor probable; (c) contratar un segundo proveedor con licencia comercial.
+  La fuente pública de MLB no permite uso comercial (mismo caso que OpenF1). **Decisión pendiente del dueño.**
+- **Lo que sí sale de los juegos (cálculo propio, datos del proveedor)**: tabla a cualquier fecha con juegos de
+  diferencia, comodines y número mágico; series (ganada, perdida, barrida), que es como se lee el béisbol; cuadro de
+  postemporada con el marcador de cada serie; pizarra por entradas; flujo del juego por media entrada; remontadas,
+  entradas grandes, blanqueadas, juegos de una carrera, dejados en el terreno y entradas extra; en qué entradas anota y
+  recibe cada equipo; récord cuando anota primero y cuando llega ganando o perdiendo a la 7.ª (lectura indirecta del
+  bullpen); hits y errores por juego con su lugar en la liga; carreras por hit; evolución de la temporada (juegos sobre
+  .500), por mes, casa y visita, contra cada rival y rachas.
+- **Probabilidad de ganar entrada por entrada**: con 37,508 juegos de MLB 2013-2026 del propio proveedor se calcula
+  cuánto gana un equipo según la entrada y la ventaja (local arriba por 1 tras la 7.ª: 79 %; tras la 8.ª: 87 %). Sirve
+  para cualquier juego terminado. Es una onda en el tiempo, pero mide el marcador, no la presión: se llamaría «Flujo del
+  juego» o «Probabilidad de ganar».
+- **Índice de presión (la onda)**: solo sería posible en vivo, guardando cada lectura: en cada media entrada, hits,
+  carreras, errores del rival y cuánto duró. Depende de tres cosas que hay que medir: si los hits suben durante la
+  entrada o al cerrarla, si se distingue la parte alta de la baja y con cuánto retraso llega. **No se le pone ese nombre
+  hasta medir.** Para juegos pasados no hay forma: el proveedor no da hits por entrada.
+- **Medir el vivo**: `bb_medir.py` consulta todos los juegos del día cada 15 s con una sola llamada (~240 por hora).
+  MLB y LMB vuelven en 2027 (pretemporada 19-feb, temporada 25-mar; LMB en abril). Antes se puede medir con la Liga
+  Mexicana del Pacífico (mismo proveedor y mismo formato): hay juegos casi todas las noches desde las 20:05 de la
+  Ciudad de México, y con las ligas de Dominicana, Venezuela y Puerto Rico desde las 17:00.
+- **Fuera de temporada** (hoy): MLB terminó el 28-oct (Brewers campeones, 4-1 sobre Rays) y LMB el 15-sep (Toros de
+  Tijuana, 4-2 sobre Tabasco). La vista abre en el resumen de la temporada y «Lo que sigue» con las fechas de 2027.
+
+### Béisbol: pendientes
+- [x] Inventario del proveedor con datos reales.
+- [ ] Decisión del dueño sobre alineaciones y jugadores (ver arriba).
+- [ ] Medir el vivo con la LMP y anotar aquí el resultado; con eso, decidir si existe el índice de presión.
+- [ ] Prototipo dentro del cascarón común (`bb.js`, `bb.css`, `bb_prep.py`): inicio por día, juego terminado, previa,
+      tabla, historial, perfiles de equipo y liga, fuera de temporada, Favoritos, Siguiendo, notificaciones y Modo Estadio.
+- [ ] Revisar en la pretemporada (19-feb-2027) si los momios de MLB traen mercados de jugador.
