@@ -12,3 +12,4 @@ se incrustan los archivos estáticos de cada familia con el complemento de `expo
 | `manrope.woff2` | Manrope (variable, 200–800) | Copyright 2019 The Manrope Project Authors (https://github.com/sharanda/manrope) |
 | `barlowc-600/700/800.woff2` | Barlow Condensed (estáticos) | Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) |
 | `sofiac.woff2` | Sofia Sans Condensed (variable, 1–1000) | Copyright 2019 The Sofia Sans Project Authors (https://github.com/lettersoup/Sofia-Sans) |
+| `roboto.woff2` | Roboto (variable, 100–900): la letra del sistema en Android, para la vista de Android | Copyright 2011 The Roboto Project Authors (https://github.com/googlefonts/roboto-classic) |

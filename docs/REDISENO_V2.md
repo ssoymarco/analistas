@@ -12,9 +12,9 @@ decide y lo que se verifica, un paso a la vez. Rama de trabajo: `claude/dazzling
 | --- | --- | --- |
 | 0 | Inventario visual y verificación de Liquid Glass | Hecho |
 | 1 | Negro del modo oscuro (y tema claro parejo) | **Decidido: Gris iOS y claro neutro** |
-| 2 | Tipografía | **En el prototipo, por decidir con el dueño** |
-| 3 | Barra inferior y botones: vidrio en iOS, propuesta para Android | Sigue |
-| 4 | Fútbol dentro del prototipo, rediseñado | Pendiente |
+| 2 | Tipografía | **Propuesta: Geist con cifras normales; falta que el dueño confirme** |
+| 3 | Barra inferior y botones: vidrio en iOS, propuesta para Android | **En el prototipo, por decidir con el dueño** |
+| 4 | Fútbol dentro del prototipo, rediseñado | Sigue |
 | 5 | Live Activities por deporte | Pendiente |
 | 6 | Plan de construcción (no se toca la app antes de aprobar) | Pendiente |
 
@@ -126,7 +126,11 @@ notas siguen permitiendo comparar con lo anterior:
   vidrio de iOS; sus tarjetas se distinguen mejor que en «Negro puro», que es lo que más importa en una app de listas y
   tarjetas, y son los grises que el propio sistema usa en hojas y menús, así que lo nativo y lo nuestro no desentonan.
 
-## Paso 2 · Tipografía (por decidir)
+## Paso 2 · Tipografía (propuesta, falta confirmar)
+
+El dueño pidió la recomendación (2-dic-2026) y se le dio: **Geist con cifras normales**. No la ha confirmado; el
+paso 3 se armó sobre esa base y el interruptor sigue en el prototipo. La única duda real es Geist contra «Sistema»,
+que solo se puede comparar en su iPhone.
 
 En el prototipo, la barra «Rediseño v2» cambia la letra de todo el teléfono y, aparte, las cifras de los marcadores.
 Abre en la recomendada (Geist, cifras normales).
@@ -157,6 +161,41 @@ Abre en la recomendada (Geist, cifras normales).
 - **Para la app** (se detalla en el plan de construcción): archivos estáticos por peso con el complemento de `expo-font`
   (Expo 54 no admite fuentes variables); la app usa pesos 400 a 900. Pedir cifras tabulares en marcadores y tablas (hoy
   solo dos lugares lo hacen). Respetar el tamaño de letra del sistema.
+
+## Paso 3 · Barra inferior y botones (por decidir)
+
+En el prototipo, la barra «Rediseño v2» tiene ahora tres pestañas (Barra, Letra, Color). En «Barra» se elige el teléfono
+y se compara la barra nueva con la actual sobre las mismas pantallas.
+
+| Opción | Qué se ve | En la app |
+| --- | --- | --- |
+| iPhone · **Vidrio** | La barra flota como una cápsula de vidrio; el contenido pasa por debajo. Botones redondos (campana, búsqueda, atrás, compartir, Modo Estadio) y «↩ Hoy» también de vidrio. Raya de inicio del iPhone. | Barra nativa (`react-native-bottom-tabs`) y `expo-glass-effect` para los botones. Solo iOS 26 o posterior. |
+| iPhone · búsqueda **arriba** / **en la barra** | La búsqueda en el encabezado, o como botón redondo aparte dentro de la barra (la pestaña de búsqueda de iOS 26). | En la barra sería una quinta pestaña con función de búsqueda. |
+| iPhone · **fija** / **se encoge** | Al bajar, la barra queda solo con la pestaña actual; vuelve al subir o al tocarla. | Una opción de la barra nativa (`minimizeBehavior`), solo iOS 26. |
+| Android · **Material 3** | Barra de lado a lado con píldora verde tras la pestaña activa, etiquetas más grandes y raya de gestos. Botones como están. «Sistema» se ve en Roboto. | La misma librería, tema `material3`. Sin vidrio. |
+| Actual | La barra de hoy, opaca, en su renglón. | — |
+
+- **Es una aproximación**: en la página el vidrio es un desenfoque. En el iPhone lo dibuja el sistema (refleja, se
+  deforma al tocar, se anima solo); aquí se decide forma, lugar y comportamiento.
+- **Se respetan las reglas ya decididas**: primera pestaña con nombre e ícono del deporte; tocándola en el inicio abre el
+  cambio de deporte y dentro de un partido regresa al inicio; barra en todas las pantallas; «↩ Hoy» flota encima.
+- **Prueba automática** (2-dic-2026): 248 pantallas con cinco variantes (vidrio; vidrio con búsqueda en la barra; lo
+  mismo encogiéndose; Android; actual). La barra está en todas, el final del contenido siempre se puede ver por encima
+  de ella, «↩ Hoy» y los avisos no la pisan y ninguna etiqueta se corta. Las reglas se comprobaron con las cinco:
+  cambio de deporte, regreso al inicio, búsqueda de béisbol desde la barra, encogerse al bajar y abrirse al tocar o subir.
+- Recomendación de Claude:
+  - **iPhone: Vidrio, con la búsqueda arriba y la barra fija.** La búsqueda en la barra obliga a una quinta pestaña
+    que en iPhones con iOS anterior y en Android se vería como una pestaña más (o habría que tratar distinto cada
+    sistema), y deja menos ancho a las cuatro pestañas. Que se encoja gana poco, porque el contenido ya se ve a través
+    del vidrio, y le agrega un toque al cambio de deporte, que vive en la primera pestaña.
+  - **Android: Material 3.** Es lo que un usuario de Android espera y sale de la misma librería. No Material 3
+    Expressive por ahora: en esa librería depende de una versión preliminar de los componentes de Google.
+- **Por confirmar en una compilación de prueba, en un iPhone real** (no se puede desde aquí): que la primera pestaña
+  cambie de título e ícono en caliente; que su toque estando activa se pueda interceptar (la documentación pide
+  marcarla con `preventsDefault` en iOS 26); que la barra nativa conviva con Firebase (`useFrameworks: static`); y la
+  letra propia en las etiquetas. Íconos: el sistema trae cancha, balones y pelota; el casco de Motor iría como imagen
+  propia. Si algo falla, el plan B es la barra actual con material de vidrio.
+- **En iPhones con iOS anterior a 26** se ve la barra clásica del sistema y los botones caen al estilo actual.
 
 ## Liquid Glass con Expo 54 y React Navigation (verificado el 2-dic-2026)
 
@@ -235,7 +274,8 @@ En los tres casos la barra **sigue visible** al entrar a un partido o a un perfi
 
 ## Preguntas abiertas para el dueño
 
-- Paso 2: ¿qué tipografía? ¿Cifras normales o condensadas en los marcadores (una familia o dos)?
+- Paso 2: confirmar Geist con cifras normales (o elegir otra) después de compararla con «Sistema» en su iPhone.
+- Paso 3: ¿barra de vidrio en iPhone? ¿Búsqueda arriba o en la barra? ¿Fija o que se encoja al bajar? ¿Material 3 en Android?
 - ¿El verde de marca y el azul de acento se quedan como están?
 - Dos o tres apps cuyo aspecto le guste, para afinar tipografía y barra.
 - ¿Qué pantallas de fútbol considera más flojas hoy?

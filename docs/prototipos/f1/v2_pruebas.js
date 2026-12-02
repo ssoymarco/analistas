@@ -12,6 +12,9 @@
        · desbordes: elementos que se salen del ancho del teléfono.
    - Con cada tipografía y cada opción de cifras mide qué textos se cortan, qué filas pasan a necesitar desplazamiento y qué se
      sale del teléfono, comparado con la letra del sistema.
+   - Con cada variante de la barra inferior (iPhone de vidrio, con la búsqueda en la barra, que se encoge; Android; la actual)
+     comprueba que esté en todas las pantallas, que el final del contenido se pueda ver, que nada la pise y que se cumplan las
+     reglas: la primera pestaña abre el cambio de deporte en el inicio y regresa al inicio desde un partido.
    - Registra cualquier error de JavaScript.
    - Con --shots guarda una tira por pantalla clave con todas las combinaciones lado a lado.
    Escribe <out>/informe.json y un resumen en la consola. Termina con código 1 si hay errores de JavaScript,
@@ -145,6 +148,23 @@ const inPage = () => {
       const sc = ph.querySelector('.scroll');
       return {corta, fila, alto, fuera:[...new Set(fuera)].slice(0, 8), h:sc ? sc.scrollHeight : 0};
     },
+    /* Revisión de la barra inferior con la variante que esté puesta: que exista, que sus etiquetas quepan, que el final del contenido
+       se pueda ver completo por encima de ella (cuando flota) y que «↩ Hoy» y los avisos no la pisen. */
+    barra() {
+      const ph = document.getElementById('phone'), tabs = ph.querySelector('.tabs'), out = {falta:0, tapado:0, choque:0, cortada:0, fuera:0, det:[]};
+      if (!tabs || !vis(tabs)) { out.falta = 1; out.det.push('sin barra'); return out; }
+      const tr = tabs.getBoundingClientRect(), pr = ph.getBoundingClientRect(), flota = getComputedStyle(tabs).position === 'absolute', hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+      if (tr.left < pr.left - 1 || tr.right > pr.right + 1 || tr.bottom > pr.bottom + 1) { out.fuera = 1; out.det.push('barra fuera del teléfono'); }
+      const btn = ph.querySelector('.v2srch'), br = btn && btn.getBoundingClientRect();
+      if (br && (hit(br, tr) || br.right > pr.right + 1)) { out.choque++; out.det.push('la búsqueda pisa la barra'); }
+      if (!tabs.classList.contains('v2min')) tabs.querySelectorAll('.tab').forEach(t => { if (t.scrollWidth > t.clientWidth + 1) { out.cortada++; out.det.push('etiqueta cortada: ' + t.textContent.trim().slice(0, 14)); } });
+      for (const sel of ['.gotoday', '.toast']) { const el = ph.querySelector(sel); if (el && vis(el)) { const r = el.getBoundingClientRect(); if (hit(r, tr) || (br && hit(r, br))) { out.choque++; out.det.push(sel + ' pisa la barra'); } } }
+      const sc = ph.querySelector('.scroll'), sheet = ph.querySelector('.sheet');
+      if (sc && !sheet) { const top0 = sc.scrollTop; sc.scrollTop = sc.scrollHeight; const kids = [...sc.children].filter(vis), last = kids[kids.length - 1];
+        if (last) { const lb = last.getBoundingClientRect().bottom, lim = flota ? tr.top : Math.min(tr.top, sc.getBoundingClientRect().bottom); if (lb > lim + 1.5) { out.tapado = 1; out.det.push('el final queda bajo la barra por ' + Math.round(lb - lim) + ' px'); } }
+        sc.scrollTop = top0; }
+      return out;
+    },
   };
 };
 
@@ -156,11 +176,35 @@ const inPage = () => {
   await page.goto(URL); await page.waitForSelector('#phone .tabs', {timeout:20000});
   await page.waitForFunction(() => typeof V2 === 'object' && typeof NB === 'object');
   await page.evaluate(inPage); await page.waitForTimeout(600);          // el módulo de la NBA carga su temporada aparte
+  await page.addStyleTag({content:'*,*::before,*::after{transition:none !important;animation:none !important}'});          // se mide el estado final, no a media animación
   await page.evaluate(() => Promise.all([...document.fonts].map(f => f.load().catch(() => null))));          // todas las fuentes cargadas antes de medir
   /* Colores: la paleta anterior (referencia) y la decidida, en oscuro y en claro; con --todas, las que se compararon en el paso 1.
      Letras: cada tipografía con cada opción de cifras; la referencia es la del sistema con cifras normales. */
   const COMBOS = await page.evaluate(todas => todas ? [...V2.negros.map(p => ['negro', p]), ...V2.claros.map(p => ['claro', p])] : [['negro', 'actual'], ['negro', V2.decidido.negro], ['claro', 'actual'], ['claro', V2.decidido.claro]], !!arg('todas', false));
   const LETRAS = await page.evaluate(() => V2.letras.flatMap(l => V2.cifras.map(c => [l, c]))), DEF = await page.evaluate(() => [V2.state.letra, V2.state.cifras]), BASE = LETRAS[0].join('+');
+  const BARRAS = await page.evaluate(() => V2.barras), BDEF = await page.evaluate(() => [V2.state.plat, V2.state.barra, V2.state.buscar, V2.state.bajar]);
+  const ponBarra = c => page.evaluate(([plat, barra, buscar, bajar]) => { V2.set('plat', plat); V2.set('barra', barra); V2.set('buscar', buscar); V2.set('bajar', bajar); }, c);
+  /* Comportamiento de la barra: las reglas ya decididas se cumplen con cada variante. */
+  const reglas = [];
+  for (const c of BARRAS) { const nombre = c.join(' '), mal = m => reglas.push(nombre + ': ' + m);
+    await ponBarra(c); await page.evaluate(() => __t.reset('hoy', 'nfl')); await page.waitForTimeout(60);
+    await page.click('#phone .tabs [data-tabsw]'); if (await page.evaluate(() => S.sheet) !== 'sports') mal('tocar la primera pestaña en el inicio no abrió el cambio de deporte');
+    await page.evaluate(() => { S.sheet = null; render(); document.querySelector('#phone [data-go^="nflg"]').click(); }); await page.waitForTimeout(60);
+    if (!(await page.evaluate(() => !!document.querySelector('#phone .tabs') && S.nav.length === 1))) mal('dentro de un partido no está la barra');
+    await page.click('#phone .tabs [data-tabsw]'); if (await page.evaluate(() => S.nav.length || S.sheet)) mal('dentro de un partido, la primera pestaña no regresó al inicio');
+    if (c[2] === 'barra') { await page.evaluate(() => __t.reset('bb', 'bb')); await page.waitForTimeout(60);
+      if (await page.evaluate(() => { const h = document.querySelector('#phone .hdr .rbtn[aria-label^="Buscar"]'); return !document.querySelector('#phone .v2srch') || (h && h.getClientRects().length > 0); })) mal('la búsqueda no pasó del encabezado a la barra');
+      else { await page.click('#phone .v2srch'); if (await page.evaluate(() => (S.nav[S.nav.length - 1] || {}).k) !== 'bbq') mal('la búsqueda de la barra no abrió el buscador de béisbol'); } }
+    if (c[3] === 'encoge') { await page.evaluate(() => __t.reset('hoy', 'nfl')); await page.waitForTimeout(60);
+      const box = await page.locator('#phone .scroll').first().boundingBox(); await page.mouse.move(box.x + 150, box.y + 200);
+      for (let i = 0; i < 5; i++) { await page.mouse.wheel(0, 60); await page.waitForTimeout(50); } await page.waitForTimeout(120);
+      if (!(await page.evaluate(() => document.querySelector('#phone .tabs').classList.contains('v2min')))) mal('al bajar no se encogió');
+      await page.locator('#phone .tabs').click({position:{x:20, y:20}}); await page.waitForTimeout(80);
+      if (await page.evaluate(() => document.querySelector('#phone .tabs').classList.contains('v2min') || S.sheet)) mal('tocar la barra encogida no la abrió (o abrió otra cosa)');
+      for (let i = 0; i < 3; i++) { await page.mouse.wheel(0, 80); await page.waitForTimeout(50); } for (let i = 0; i < 2; i++) { await page.mouse.wheel(0, -40); await page.waitForTimeout(50); } await page.waitForTimeout(120);
+      if (await page.evaluate(() => document.querySelector('#phone .tabs').classList.contains('v2min'))) mal('al subir no volvió a abrirse'); }
+  }
+  await ponBarra(BDEF);
   const visited = new Map(), queue = [];
   const goto = async (root, steps) => { await page.evaluate(([m, s]) => __t.reset(m, s), root); for (const st of steps) { const ok = await page.evaluate(a => __t.act(a), st); if (!ok) return false; } return true; };
   const kinds = new Set(), tried = new Set();
@@ -169,6 +213,8 @@ const inPage = () => {
     where = sig; const rec = {sig, kind, root, steps:steps.map(s => s.attr + ':' + s.key), res:{}, med:{}}; visited.set(sig, rec);
     for (const [l, c] of LETRAS) { await page.evaluate(([l, c]) => { V2.set('letra', l); V2.set('cifras', c); }, [l, c]); rec.med[l + '+' + c] = await page.evaluate(() => __t.medida()); }
     await page.evaluate(([l, c]) => { V2.set('letra', l); V2.set('cifras', c); }, DEF);
+    rec.bar = {}; for (const c of BARRAS) { await ponBarra(c); rec.bar[c.join(' ')] = await page.evaluate(() => __t.barra()); }
+    await ponBarra(BDEF);
     for (const [k, p] of COMBOS) { await page.evaluate(([k, p]) => V2.set(k, p), [k, p]); rec.res[k + ':' + p] = await page.evaluate(m => __t.audit(m), p === 'ios' ? 9 : 5); }          // los grises de iOS llevan una pizca de azul a propósito
     if (SHOTS && !kinds.has(kind)) {          // una captura por tipo de pantalla, con todas las combinaciones
       const n = String(visited.size).padStart(3, '0'), dir = path.join(OUT, 'pantallas'); fs.mkdirSync(dir, {recursive:true});
@@ -213,7 +259,15 @@ const inPage = () => {
     } }
   for (const t of Object.values(letras)) { t['alto del contenido'] = (t.h0 ? ((t.h / t.h0 - 1) * 100).toFixed(1) : '0') + ' %'; delete t.h; delete t.h0; }
   const nreg = Object.values(regress).reduce((n, g) => n + Object.keys(g).length, 0);
-  fs.writeFileSync(path.join(OUT, 'informe.json'), JSON.stringify({pantallas:recs.length, errores:errs, resumen:sum, regresiones:regress, tintes:tints, desbordes:overflow, letras, letrasDetalle:nuevos, tipos:[...kinds], lista:recs.map(r => ({tipo:r.kind, sig:r.sig, raiz:r.root.join(' '), pasos:r.steps, captura:r.shot}))}, null, 1));
+  /* Barra inferior: con cada variante, en cuántas pantallas falta, tapa el final, choca con «↩ Hoy» o un aviso, o corta una etiqueta. */
+  const barras = {}, barrasDet = {}; let barraMal = 0;
+  for (const r of recs) for (const [combo, a] of Object.entries(r.bar || {})) {
+    const t = barras[combo] = barras[combo] || {pantallas:0, 'sin barra':0, 'final tapado':0, choques:0, 'etiquetas cortadas':0, 'fuera del teléfono':0};
+    t.pantallas++; t['sin barra'] += a.falta; t['final tapado'] += a.tapado; t.choques += a.choque; t['etiquetas cortadas'] += a.cortada; t['fuera del teléfono'] += a.fuera;
+    barraMal += a.falta + a.tapado + a.choque + a.cortada + a.fuera;
+    for (const d of a.det) { const g = barrasDet[combo] = barrasDet[combo] || {}; (g[d] = g[d] || {n:0, en:r.kind}).n++; }
+  }
+  fs.writeFileSync(path.join(OUT, 'informe.json'), JSON.stringify({pantallas:recs.length, errores:errs, resumen:sum, regresiones:regress, tintes:tints, desbordes:overflow, letras, letrasDetalle:nuevos, barras, barrasDetalle:barrasDet, reglas, tipos:[...kinds], lista:recs.map(r => ({tipo:r.kind, sig:r.sig, raiz:r.root.join(' '), pasos:r.steps, captura:r.shot}))}, null, 1));
   console.log(`Pantallas recorridas: ${recs.length} de ${kinds.size} tipos${visited.size >= MAX ? ' (tope alcanzado)' : ''} · errores de JavaScript: ${errs.length} · desbordes: ${overflow.length} · regresiones de contraste: ${nreg}`);
   console.table(sum);
   for (const [c, g] of Object.entries(regress)) { console.log('Regresiones de contraste en ' + c); console.table(Object.entries(g).sort((a, b) => b[1].n - a[1].n).slice(0, 25).map(([k, v]) => ({que:k.slice(0, 80), veces:v.n, cr:v.cr, min:v.min, texto:v.tx}))); }
@@ -221,6 +275,9 @@ const inPage = () => {
   if (errs.length) console.log('Errores:', errs.slice(0, 10)); if (overflow.length) console.log('Desbordes:', JSON.stringify(overflow.slice(0, 10), null, 1));
   console.log('Letras (referencia: ' + BASE + ')'); console.table(letras);
   for (const [c, g] of Object.entries(nuevos)) if (/\+igual$/.test(c)) { console.log('Lo que cambia con ' + c); console.table(Object.entries(g).sort((a, b) => b[1].n - a[1].n).slice(0, 14).map(([k, v]) => ({que:k.slice(0, 92), pantallas:v.n, en:v.en.slice(0, 34)}))); }
+  console.log('Barra inferior (teléfono, barra, búsqueda, al bajar)'); console.table(barras);
+  for (const [c, g] of Object.entries(barrasDet)) { console.log('Detalle de ' + c); console.table(Object.entries(g).sort((a, b) => b[1].n - a[1].n).slice(0, 12).map(([k, v]) => ({que:k.slice(0, 70), pantallas:v.n, en:v.en.slice(0, 40)}))); }
+  console.log('Reglas de la barra: ' + (reglas.length ? reglas.length + ' sin cumplir' : 'todas se cumplen con las ' + BARRAS.length + ' variantes')); if (reglas.length) console.log(reglas.join('\n'));
   await browser.close();
-  process.exit(errs.length || overflow.length || nreg || fueraN ? 1 : 0);
+  process.exit(errs.length || overflow.length || nreg || fueraN || barraMal || reglas.length ? 1 : 0);
 })();

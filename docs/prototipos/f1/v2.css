@@ -64,6 +64,54 @@
 :root[data-cifras="barlow"] .phone :is(.sc,.hero .big,.series .n,.msc,.prob .nums,.ldr .v,.nfd .v,.tile b,.pv em,.star .sv b,.nfy .hd b,.strip b,.nfr .v,.my .rs b,.bbsr .tr b),.v2tp[data-c="barlow"] .n{font-family:"V2 Cifras A",var(--font)}
 :root[data-cifras="sofia"] .phone :is(.sc,.hero .big,.series .n,.msc,.prob .nums,.ldr .v,.nfd .v,.tile b,.pv em,.star .sv b,.nfy .hd b,.strip b,.nfr .v,.my .rs b,.bbsr .tr b),.v2tp[data-c="sofia"] .n{font-family:"V2 Cifras B",var(--font)}
 
+/* ── Paso 3 · Barra inferior y botones ──
+   iPhone («Vidrio»): aproximación de Liquid Glass con desenfoque. La barra deja de ocupar un renglón y flota sobre el contenido
+   como una cápsula; en la app la dibuja el sistema (UITabBar de iOS 26). Android («Material 3»): barra de navegación de lado a
+   lado con píldora en la pestaña activa. Con «Actual» no se aplica nada de esto. */
+:root[data-plat="ios"][data-barra="nueva"] .phone{--v2g:rgba(52,52,56,.50);--v2gl:rgba(255,255,255,.15);--v2gh:rgba(255,255,255,.30);--v2gs:0 10px 30px rgba(0,0,0,.55);--v2go:rgba(255,255,255,.13)}
+:root[data-theme="light"][data-plat="ios"][data-barra="nueva"] .phone{--v2g:rgba(255,255,255,.60);--v2gl:rgba(255,255,255,.85);--v2gh:#fff;--v2gs:0 8px 26px rgba(0,0,0,.16);--v2go:rgba(0,0,0,.075)}
+:root[data-plat="ios"][data-barra="nueva"] .phone .tabs{position:absolute;left:14px;bottom:16px;width:calc(100% - 28px);height:60px;z-index:5;padding:4px;border:0;border-radius:30px;align-items:stretch;overflow:hidden;
+  background:var(--v2g);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);box-shadow:var(--v2gs),inset 0 0 0 1px var(--v2gl),inset 0 1px 0 var(--v2gh);transition:width .32s cubic-bezier(.3,.7,.2,1)}
+:root[data-plat="ios"][data-barra="nueva"] .phone .tab{border-radius:26px;justify-content:center;gap:2px;min-width:0;overflow:hidden;transition:flex .32s cubic-bezier(.3,.7,.2,1),opacity .2s}
+:root[data-plat="ios"][data-barra="nueva"] .phone .tab.on{background:var(--v2go)}
+:root[data-plat="ios"][data-barra="nueva"] .phone .scroll::after{content:"";display:block;height:90px}          /* el contenido pasa por debajo de la barra y aun así se puede ver completo */
+:root[data-plat="ios"][data-barra="nueva"] .phone .toast{bottom:92px}
+:root[data-plat="ios"][data-barra="nueva"] .phone .gotoday{bottom:90px;background:color-mix(in srgb,var(--emerald) 74%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);box-shadow:0 6px 18px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.22),inset 0 1px 0 rgba(255,255,255,.42)}
+:root[data-theme="light"][data-plat="ios"][data-barra="nueva"] .phone .gotoday{color:#fff;background:color-mix(in srgb,var(--emerald) 86%,transparent)}
+/* botones redondos de vidrio: campana, búsqueda, atrás, compartir, Modo Estadio */
+:root[data-plat="ios"][data-barra="nueva"] .phone :is(.rbtn,button.ib){background:var(--v2g);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);box-shadow:inset 0 0 0 1px var(--v2gl),inset 0 1px 0 var(--v2gh),0 2px 10px rgba(0,0,0,.22);color:var(--t1)}
+:root[data-plat="ios"][data-barra="nueva"] .phone button.ib.sm.on{background:color-mix(in srgb,var(--emerald) 26%,var(--v2g));color:var(--emerald)}
+/* la búsqueda dentro de la barra: botón redondo aparte, como la pestaña de búsqueda de iOS 26 */
+:root[data-plat="ios"][data-barra="nueva"][data-buscar="barra"] .phone .tabs{width:calc(100% - 96px)}
+:root[data-plat="ios"][data-barra="nueva"] .phone .v2srch{position:absolute;right:14px;bottom:16px;width:60px;height:60px;border-radius:50%;z-index:5;display:grid;place-items:center;color:var(--t1);
+  background:var(--v2g);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);box-shadow:var(--v2gs),inset 0 0 0 1px var(--v2gl),inset 0 1px 0 var(--v2gh)}
+:root[data-plat="ios"][data-barra="nueva"] .phone .v2srch svg{width:23px;height:23px}
+/* al bajar se encoge: queda solo la pestaña en la que estás */
+:root[data-plat="ios"][data-barra="nueva"] .phone .tabs.v2min{width:60px !important}
+:root[data-plat="ios"][data-barra="nueva"] .phone .tabs.v2min .tab{font-size:0;gap:0}
+:root[data-plat="ios"][data-barra="nueva"] .phone .tabs.v2min .tab span{display:none}
+:root[data-plat="ios"][data-barra="nueva"] .phone .tabs.v2min .tab:not(.on){flex:0 0 0;opacity:0;padding:0}
+/* la raya de inicio del iPhone */
+:root[data-plat="ios"][data-barra="nueva"] .phone::after{content:"";position:absolute;left:50%;bottom:6px;width:124px;height:4px;margin-left:-62px;border-radius:2px;background:var(--t1);opacity:.32;z-index:10;pointer-events:none}
+@media (prefers-reduced-motion:reduce){:root[data-plat="ios"][data-barra="nueva"] .phone .tabs,:root[data-plat="ios"][data-barra="nueva"] .phone .tab{transition:none}}
+
+:root[data-plat="android"][data-barra="nueva"] .phone{--m3bar:var(--card);--m3ind:color-mix(in srgb,var(--brand) 26%,var(--card));--m3on:var(--t1)}
+:root[data-theme="light"][data-plat="android"][data-barra="nueva"] .phone{--m3bar:#ececec;--m3ind:color-mix(in srgb,var(--brand) 42%,#ffffff);--m3on:#0d0d0d}
+:root[data-plat="android"][data-barra="nueva"] .phone .tabs{border-top:0;background:var(--m3bar);padding:12px 0 30px;position:relative}
+:root[data-plat="android"][data-barra="nueva"] .phone .tab{position:relative;gap:6px;padding-top:4px;font-size:12px;font-weight:600;letter-spacing:.1px;color:var(--t2)}
+:root[data-plat="android"][data-barra="nueva"] .phone .tab svg{width:24px;height:24px;position:relative;z-index:1}
+:root[data-plat="android"][data-barra="nueva"] .phone .tab span{position:relative;z-index:1}
+:root[data-plat="android"][data-barra="nueva"] .phone .tab::before{content:"";position:absolute;top:0;left:50%;width:64px;height:32px;margin-left:-32px;border-radius:16px;background:transparent;transition:background .18s}
+:root[data-plat="android"][data-barra="nueva"] .phone .tab.on{color:var(--t1);font-weight:700}
+:root[data-plat="android"][data-barra="nueva"] .phone .tab.on svg{color:var(--m3on)}
+:root[data-plat="android"][data-barra="nueva"] .phone .tab.on::before{background:var(--m3ind)}
+:root[data-plat="android"][data-barra="nueva"] .phone .tabs::after{content:"";position:absolute;left:50%;bottom:9px;width:108px;height:4px;margin-left:-54px;border-radius:2px;background:var(--t1);opacity:.5;pointer-events:none}          /* raya de gestos de Android */
+:root[data-plat="android"][data-barra="nueva"] .phone .gotoday{bottom:116px}
+:root[data-plat="android"][data-barra="nueva"] .phone .toast{bottom:112px}
+/* en Android la letra «del sistema» es Roboto */
+@font-face{font-family:"Roboto";src:url(fonts/roboto.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+:root[data-plat="android"][data-letra="sistema"] .phone{--font:"Roboto","Segoe UI","Helvetica Neue",Arial,sans-serif;font-family:var(--font)}
+
 /* ── Barra de control del rediseño (fija arriba de la página; no es parte de la app) ── */
 #v2bar{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--page) 86%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--border)}
 #v2bar .v2in{max-width:1060px;margin:0 auto;padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
@@ -76,22 +124,24 @@
 .v2seg button{padding:7px 11px;border-radius:8px;font-size:13px;font-weight:650;color:var(--t2);white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:6px;min-height:32px}
 .v2seg button[aria-pressed="true"]{background:var(--card);color:var(--t1);box-shadow:0 1px 3px rgba(0,0,0,.18),0 0 0 1px var(--border)}
 .v2seg svg{width:15px;height:15px;flex:none}
-/* En pantallas angostas la barra ocupa dos renglones (tema con íconos + cifras; letra) y el teléfono se ajusta al alto que
-   queda, para ver la pantalla completa y la barra al mismo tiempo. */
+#v2bar .v2br{flex-basis:100%;height:0}
+.v2seg button svg{width:13px;height:13px}
+.v2hide{display:none !important}
+/* En pantallas angostas la barra se acomoda en renglones (tema con íconos + qué comparar; después las opciones de ese paso) y el
+   teléfono se ajusta al alto que queda (--v2h lo pone v2.js), para ver la pantalla completa y la barra al mismo tiempo. */
 @media (max-width:860px){
   #v2bar .v2in{padding-top:6px;padding-bottom:6px;gap:6px 8px}
-  #v2bar .v2k,#v2bar .v2sp,#v2bar .v2g.pal .v2l{display:none}
-  #v2bar .v2g.tem{order:1}
+  #v2bar .v2k,#v2bar .v2l{display:none}
   #v2bar .v2g.tem .v2seg button{padding:7px 9px}
   #v2bar .v2g.tem .v2seg button span{display:none}
-  #v2bar .v2g.cif{order:2;flex:1}
-  #v2bar .v2g.let{order:3;flex:1 0 100%}
-  #v2bar .v2g.pal .v2seg{flex:1;overflow-x:auto;scrollbar-width:none}
-  #v2bar .v2g.pal .v2seg::-webkit-scrollbar{display:none}
-  #v2bar .v2g.pal .v2seg button{flex:1 0 auto;padding:7px 5px;font-size:12.5px}
+  #v2bar .v2g.pas{flex:1}
+  #v2bar .v2g.pal{flex:1 1 auto}
+  #v2bar .v2g .v2seg{flex:1;overflow-x:auto;scrollbar-width:none}
+  #v2bar .v2g .v2seg::-webkit-scrollbar{display:none}
+  #v2bar .v2g.pas .v2seg button,#v2bar .v2g.pal .v2seg button{flex:1 0 auto;padding:7px 6px;font-size:12.5px;gap:4px}
   .v2seg button{min-height:34px}
   .page{padding-top:12px}
-  .phone{height:min(820px,calc(100vh - 116px));height:min(820px,calc(100dvh - 116px));min-height:440px;scroll-margin-top:102px}
+  .phone{height:min(820px,calc(100vh - var(--v2h,150px) - 12px));height:min(820px,calc(100dvh - var(--v2h,150px) - 12px));min-height:420px;scroll-margin-top:calc(var(--v2h,150px) + 2px)}
 }
 
 /* ── Notas del paso y comparación lado a lado (columna de notas) ── */
