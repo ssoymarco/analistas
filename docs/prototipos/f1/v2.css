@@ -117,6 +117,8 @@
 :root[data-plat="android"][data-barra="nueva"] .phone::after{content:"";position:absolute;left:50%;bottom:9px;width:108px;height:4px;margin-left:-54px;border-radius:2px;background:var(--t1);opacity:.5;z-index:10;pointer-events:none}          /* raya de gestos de Android */
 :root[data-plat="android"][data-barra="nueva"] .phone .gotoday{bottom:116px}
 :root[data-plat="android"][data-barra="nueva"] .phone .toast{bottom:112px}
+/* Los campos cambian con el tema, como la cancha de fútbol de la app: verdes en claro, franjas gris oscuro en oscuro (americano incluido). */
+:root[data-theme="dark"]:is([data-negro="puro"],[data-negro="ios"],[data-negro="carbon"]) .phone .gf{--gf-a:#1a1a1a;--gf-b:#2d2d2d}
 /* ── Hojas y menú de «Cambiar de deporte» ──
    iPhone: vidrio. La hoja flota separada de los bordes, como las hojas de media altura de iOS 26; el menú del título es
    un panel de vidrio. Android: hoja y menú de Material 3 (contenedor de superficie, esquinas de 28, asa de 32×4, la

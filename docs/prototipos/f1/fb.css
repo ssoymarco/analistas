@@ -60,10 +60,10 @@
 .fbsd img{width:16px;height:16px;object-fit:contain;align-self:center}
 .fbsd b{font-size:17px;font-weight:800;color:var(--t1);font-variant-numeric:tabular-nums}
 .fbsd em{font-style:normal;margin-left:auto;font-weight:700;color:var(--t2)}
-.fbsh .bar{display:flex;gap:2px;height:22px;border-radius:6px;overflow:hidden;font-size:10.5px;font-weight:800;font-variant-numeric:tabular-nums}
-.fbsh .bar i{display:grid;place-items:center;font-style:normal;min-width:0;color:#fff}
+.fbsh .bar{display:flex;gap:2px;height:24px;border-radius:7px;overflow:hidden;font-size:10.5px;font-weight:800;font-variant-numeric:tabular-nums}
+.fbsh .bar i{display:grid;place-items:center;font-style:normal;min-width:24px;border-radius:0;color:#fff}
 .fbsh .bar i.of,.fblo{background:color-mix(in srgb,var(--t3) 55%,var(--card))}
-.fbsh .bar i.bl,.fblb{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--t3) 38%,var(--card)) 0 4px,color-mix(in srgb,var(--t3) 20%,var(--card)) 4px 8px)}
+.fbsh .bar i.fbk,.fblb{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--t3) 38%,var(--card)) 0 4px,color-mix(in srgb,var(--t3) 20%,var(--card)) 4px 8px)}
 .fbsh + .lg{margin-top:8px}
 .fbxg{margin-top:14px;padding-top:12px;border-top:1px solid var(--border2);display:grid;gap:8px}
 .fbxh{font-size:11px;font-weight:700;color:var(--t3);letter-spacing:.04em;text-transform:uppercase}
@@ -76,12 +76,13 @@
 .fbxr small{font-size:10.5px;color:var(--t3);font-weight:600;text-align:right;white-space:nowrap}
 /* cancha */
 .fbpb{padding-left:10px;padding-right:10px}.fbpb h3{padding-left:4px}
-.fbpitch{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:100/180;background:repeating-linear-gradient(180deg,var(--gf-a,#2f7d48) 0 8.333%,var(--gf-b,#2a7341) 8.333% 16.666%)}
-:root[data-theme="dark"] .fbpitch{--gf-a:#1f5632;--gf-b:#1b4e2d}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .fbpitch{--gf-a:#1f5632;--gf-b:#1b4e2d}}
+/* la cancha cambia con el tema, como hoy en la app: césped verde en claro, franjas gris oscuro en oscuro */
+.fbpitch{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:100/180;--gf-a:#2d5f3e;--gf-b:#3a7a4f;--gf-l:rgba(255,255,255,.9);background:repeating-linear-gradient(180deg,var(--gf-a) 0 8.333%,var(--gf-b) 8.333% 16.666%)}
+:root[data-theme="dark"] .fbpitch{--gf-a:#1a1a1a;--gf-b:#2d2d2d;--gf-l:rgba(255,255,255,.82);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .fbpitch{--gf-a:#1a1a1a;--gf-b:#2d2d2d;--gf-l:rgba(255,255,255,.82);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}}
 .fbpitch svg{position:absolute;inset:0;width:100%;height:100%}
-.fbpitch svg *{fill:none;stroke:rgba(255,255,255,.5);stroke-width:.5;vector-effect:non-scaling-stroke}
-.fbpitch svg .f{fill:rgba(255,255,255,.5)}
+.fbpitch svg *{fill:none;stroke:var(--gf-l);stroke-width:1.600;vector-effect:non-scaling-stroke}
+.fbpitch svg .f{fill:var(--gf-l);stroke:none}
 .fbpitch .tg{position:absolute;left:8px;display:flex;align-items:center;gap:5px;background:rgba(0,0,0,.5);color:#fff;border-radius:9px;padding:3px 8px 3px 4px;font-size:10px;font-weight:800;z-index:1}
 .fbpitch .tg.t{top:8px}.fbpitch .tg.b{bottom:8px}
 .fbpitch .tg img{width:16px;height:16px;object-fit:contain;filter:none}
@@ -172,3 +173,23 @@
 .fbwv .axl span:first-child{transform:none}
 .fbwv .axl .mt{color:var(--t2)}
 .fblv{margin-left:8px;font-size:9.500px;font-weight:800;letter-spacing:.06em;color:var(--live);background:var(--live-dim);padding:2px 6px;border-radius:6px;vertical-align:1px}
+
+/* tabla en vivo */
+.fbst td u{display:block;text-decoration:none;font-size:8.500px;line-height:1;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums}
+.fbst td u.fbmu{color:var(--emerald)}.fbst td u.fbmd{color:var(--live)}
+.fbst td u.fbtp{display:inline-block;margin:0 5px 0 0;padding:2px 4px;border-radius:5px;background:var(--live-dim);color:var(--live);font-size:9.500px;vertical-align:1px}
+.fbst.lvt col.cl:last-child{width:62px}
+.fbst tr.lv td{padding-top:5px;padding-bottom:5px}
+.fbdot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--live);margin-left:6px;flex:none}
+.fblt{font-size:12px;line-height:1.45;color:var(--t2);background:var(--surface);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.fblt .fblv{margin:0 8px 0 0}
+.fbsl span{white-space:nowrap}
+/* entrenadores bajo la cancha */
+.fbdts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 10px}
+.fbdts button{font-family:inherit;display:flex;align-items:center;gap:9px;min-width:0;padding:8px 8px 8px 9px;border-radius:12px;background:var(--surface);text-align:left}
+.fbdts span:nth-child(2){flex:1;min-width:0;display:grid}
+.fbdts small{font-size:10px;font-weight:700;color:var(--t3);letter-spacing:.02em}
+.fbdts b{font-size:12.500px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fbdp{display:block;border-radius:50%;background-image:url(img/fbco.webp);background-repeat:no-repeat;background-color:var(--elev);flex:none}
+.fbdp.no{display:grid;place-items:center;background-image:none;font-style:normal;font-size:11px;font-weight:800;color:var(--t3)}
+.fbcar .l{font-size:10.500px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--t3);margin-bottom:6px}

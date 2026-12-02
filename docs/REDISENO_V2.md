@@ -37,6 +37,11 @@ decide y lo que se verifica, un paso a la vez. Rama de trabajo: `claude/dazzling
 - **Menú «Cambiar de deporte» y hojas: vidrio en iPhone y Material 3 en Android** (2-dic-2026), «que se vea bien en
   ambos». Ver paso 3.
 - **Fútbol: se quita la pestaña «Noticias» del partido y entra «Historial»** (2-dic-2026).
+- **Fútbol, correcciones del dueño (2-dic-2026):** los rótulos del minuto a minuto («Primer tiempo», «Medio tiempo»,
+  «Final») con el mismo estilo; **tabla en vivo** en la pestaña En vivo (3 puntos al que va ganando, 1 a cada uno si
+  empatan, con un indicador de que se mueve con el partido); leyenda de remates más clara; **la cancha de todos los
+  deportes cambia con el tema, como hoy en la app**; medialuna y líneas más visibles; **entrenadores debajo de la
+  cancha**, con foto y su ficha al tocarlos.
 - **La tercera pestaña de la barra es Noticias; por ahora no hay Wallpapers** (2-dic-2026). El dueño pidió una
   pantalla de noticias profesional, inspirada en la de hoy y mejorada, y dio libertad para agregar o quitar elementos
   en las pantallas comunes.
@@ -72,6 +77,7 @@ Probado antes de publicar: 296 pantallas, 0 errores, y el contraste del menú y 
 Paso 5 (Noticias, Perfil, Racha, Hazte Titular, búsqueda global): versión `1796239910-024e` (2-dic-2026): `index.html`, `ap.json` y las tres imágenes de la nota real (`img/ap_r1*.webp`).
 Paso 5, bienvenida de 10 pantallas: versión `1796241175-b771` (2-dic-2026): `index.html`.
 Fútbol en vivo (índice de presión con lecturas reales): versión `1796242016-114c` (2-dic-2026): `index.html` y `fb.json`.
+Correcciones de fútbol (tabla en vivo, cancha por tema, entrenadores): versión `1796253707-16a3` (2-dic-2026): `index.html`, `fb.json` e `img/fbco.webp`.
 
 ### Prueba automática
 
@@ -333,6 +339,26 @@ momios y bajas, 9 tablas). El prototipo abre en Fútbol. Lo que la app hace hoy 
   es el de arriba. Para que todo partido importante tenga onda, hay que medir todos los de las ligas principales (un
   solo pedido trae hasta 20 partidos, así que el costo es de 1 a 3 llamadas por minuto en horas de partido).
 
+**Correcciones pedidas por el dueño (2-dic-2026)**
+
+- **Minuto a minuto:** los rótulos de cada tiempo usan la misma pastilla que «Medio tiempo» y «Final del partido».
+- **Tabla en vivo:** bloque nuevo en la pestaña En vivo, debajo del índice de presión: los dos equipos y sus vecinos
+  con el marcador de ahora, «+3», «+1» o «+0» junto a los puntos, flecha si cambian de lugar y una frase («Real Madrid
+  suma 3 y sube al 2.º»). La pestaña Tabla enseña la tabla completa con el mismo cálculo y un aviso de que cambia con
+  cada gol. Desempata por puntos, diferencia de goles y goles a favor. En el prototipo la tabla suma todo lo jugado
+  después de descargarla; en la app basta sumar los partidos en juego a la tabla del proveedor.
+- **Remates:** la figura rara era un choque de estilos con el botón de campana (misma clase). La leyenda pasa a «Al
+  arco», «Desviados» y «Tapados por un defensa»; los tramos en cero no se dibujan.
+- **Cancha:** colores de la app (`AlineacionTab.tsx`): césped `#2D5F3E` / `#3A7A4F` en claro y franjas `#1a1a1a` /
+  `#2d2d2d` en oscuro, líneas blancas. Se dibujó a escala (área grande, área chica, punto penal, **medialuna**,
+  círculo central y esquinas) y las líneas pasaron de casi invisibles a marcadas. **Regla para todos los deportes:** el
+  campo cambia con el tema; el de NFL ya la sigue (verde en claro, gris oscuro en oscuro) y la duela de básquetbol ya
+  cambiaba.
+- **Entrenadores:** debajo de la cancha, con foto del proveedor (si solo trae su imagen de relleno, van las siglas
+  «DT»). Al tocarlos se abre su ficha: edad, país, desde cuándo dirige al equipo y trayectoria. El proveedor la da en
+  `coachs?id=`; en el prototipo se cargó la de los 16 de LaLiga (una llamada cada uno) y las 137 fotos van en una sola
+  imagen (`img/fbco.webp`).
+
 **Lo que falta de fútbol (siguientes pasos)**
 
 - Perfiles de equipo, jugador y liga con la estructura común; cuadro de las copas; goleadores.
@@ -344,6 +370,10 @@ momios y bajas, 9 tablas). El prototipo abre en Fútbol. Lo que la app hace hoy 
 **Cuidado con la cuenta del proveedor:** fútbol usa la misma cuenta que la app en producción (7,500 llamadas al día).
 Armar los datos del prototipo gastó unas 70 llamadas y la medición en vivo, una por minuto durante dos horas (un solo pedido trae hasta
 20 partidos). No se repite sin necesidad: las respuestas quedan guardadas en `fb_api.tar.gz`.
+
+**Con las correcciones del dueño (2-dic-2026):** 407 pantallas de 254 tipos, 0 errores, 0 desbordes y 0 regresiones de
+contraste, en claro y oscuro. Dos de los fallos corregidos (la figura en la barra de remates y el «+3» de la tabla) eran
+choques de nombres de estilo con el cascarón: las clases propias de fútbol llevan ahora siempre el prefijo `fb`.
 
 **Con el vivo (2-dic-2026):** 407 pantallas de 254 tipos, 0 errores, 0 desbordes y 0 regresiones de contraste, en claro
 y oscuro, incluidos los dos momentos nuevos (durante y al terminar el partido medido).

@@ -47,6 +47,11 @@ if __name__ == '__main__':
         for k in range(0, len(ids), 20):
             lote = ids[k:k + 20]; get('fixtures?ids=' + '-'.join(map(str, lote)) + f'&timezone={TZ}', f'det_hoy_{dia}_{k // 20}', force=True)
         print(dia, 'empezados con detalle:', len(ids), '· llamadas nuevas:', N[0]); sys.exit()
+    if 'dt' in sys.argv:          # fb_fetch.py dt: ficha de los entrenadores de LaLiga que aparecen en las alineaciones guardadas (una llamada cada uno)
+        import glob
+        ids = sorted({(l.get('coach') or {}).get('id') for f in glob.glob(A + 'det_*.json') + glob.glob(A + 'fx_*.json') for x in json.load(open(f))['response'] if x['league']['id'] == 140 for l in x.get('lineups') or []} - {None, 0})
+        for i in ids: get(f'coachs?id={i}', f'dt_{i}')
+        print('entrenadores:', len(ids), '· llamadas nuevas:', N[0]); sys.exit()
     FIN = ('FT', 'AET', 'PEN'); SIN_DETALLE = {66, 45}          # copas con decenas de partidos menores: solo en la lista del día
     todos = [f for fx in dias.values() for f in fx if f['league']['id'] in LIGAS]
     # 1) detalle completo (eventos, alineaciones, estadísticas y jugadores) de los terminados, de 20 en 20

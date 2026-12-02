@@ -99,6 +99,10 @@ for lid, (n, c, fl, cup) in LG.items():
     x = next((f for f in todos.values() if f['league']['id'] == lid), None)
     if x: logo('leagues', lid, x['league']['logo'], 64); L[str(lid)] = {'n': n, 'c': c, 'fl': fl, 'cup': cup, 'o': ORDEN.index(lid)}
 
+DT = {}
+def dt(c, tid):          # anota al entrenador (para su foto y su ficha) y devuelve su id
+    if not c or not c.get('id'): return None
+    DT[c['id']] = {'name': c.get('name'), 'photo': c.get('photo'), 'team': tid}; return c['id']
 ST = {'NS': 0, 'TBD': 0, 'FT': 1, 'AET': 2, 'PEN': 3, 'PST': 5, 'CANC': 6, 'ABD': 6, 'SUSP': 6, 'AWD': 1, 'WO': 1}
 G = []
 for i, x in sorted(todos.items(), key=lambda kv: kv[1]['fixture']['timestamp']):
@@ -137,7 +141,7 @@ for i, x in det.items():
         def pl(q, bench):
             p = q['player']; s = pst.get(p['id'], {}); nm[p['id']] = p['name']; gr = (p.get('grid') or '').split(':')
             return [p['id'], p['name'], p.get('number'), p.get('pos'), int(gr[0]) if len(gr) == 2 else 0, int(gr[1]) if len(gr) == 2 else 0, s.get('rt'), s.get('m', 0), s.get('g', 0), s.get('as', 0), s.get('cap', 0)]
-        if l.get('startXI'): lu.append({'f': l.get('formation'), 'co': (l.get('coach') or {}).get('name'), 'xi': [pl(q, 0) for q in l['startXI']], 'bn': [pl(q, 1) for q in l.get('substitutes') or []]})
+        if l.get('startXI'): lu.append({'f': l.get('formation'), 'co': (l.get('coach') or {}).get('name'), 'ci': dt(l.get('coach'), x['teams']['home' if l['team']['id'] == hid else 'away']['id']), 'xi': [pl(q, 0) for q in l['startXI']], 'bn': [pl(q, 1) for q in l.get('substitutes') or []]})
     for pid, s in pst.items(): nm.setdefault(pid, s['n'])
     ev = []
     for e in x.get('events') or []:
@@ -239,6 +243,31 @@ for k, t in T.items():
     t.pop('k', None); t['i'] = 1 if int(k) in PRINC and os.path.exists(f'{IMG}fb{k}.webp') else 0
     if int(k) in COL: t['c'] = COL[int(k)]
     if not t['i'] and os.path.exists(f'{IMG}fb{k}.webp') and int(k) not in PRINC: os.remove(f'{IMG}fb{k}.webp')          # equipos de copas menores: siglas en lugar de escudo
+# ── Entrenadores: una sola hoja con todas las fotos (img/fbco.webp) y, de los que se bajó su ficha (dt_<id>.json), edad, país y trayectoria ──
+PAIS = {'Spain': 'España', 'Germany': 'Alemania', 'Italy': 'Italia', 'France': 'Francia', 'England': 'Inglaterra', 'Mexico': 'México', 'Brazil': 'Brasil', 'Netherlands': 'Países Bajos', 'Belgium': 'Bélgica', 'Croatia': 'Croacia',
+        'Switzerland': 'Suiza', 'Denmark': 'Dinamarca', 'Scotland': 'Escocia', 'USA': 'Estados Unidos', 'Türkiye': 'Turquía', 'Turkey': 'Turquía', 'Serbia': 'Serbia', 'Austria': 'Austria', 'Sweden': 'Suecia', 'Norway': 'Noruega'}
+import hashlib
+def huella(i):
+    try: return hashlib.md5(open(f'{A}logos/coach_{i}.png', 'rb').read()).hexdigest()
+    except Exception: return None
+CELDA, COLS = 72, 14; ids = sorted(DT); CO = {}; hoja = Image.new('RGB', (COLS * CELDA, max(1, math.ceil(len(ids) / COLS)) * CELDA), (60, 60, 62))
+from collections import Counter
+RELLENO = {h for h, k in Counter(huella(i) for i in ids).items() if h and k >= 3}          # la misma imagen repetida es el relleno del proveedor
+for n, i in enumerate(ids):
+    c = DT[i]; raw = f'{A}logos/coach_{i}.png'; ok = 0
+    if not os.path.exists(raw) or os.path.getsize(raw) < 200: subprocess.run(['curl', '-s', '-m', '20', '-o', raw, c['photo'] or f'https://media.api-sports.io/football/coachs/{i}.png'])
+    try:
+        if huella(i) in RELLENO: raise ValueError('sin foto')          # la imagen de «sin foto» del proveedor no se usa
+        im = Image.open(raw).convert('RGB').resize((CELDA, CELDA)); hoja.paste(im, ((n % COLS) * CELDA, (n // COLS) * CELDA)); ok = 1
+    except Exception: pass
+    e = {'n': c['name'], 't': c['team'], 'x': n if ok else None}; f = J(f'dt_{i}')
+    if f:
+        f = f[0]; b = f.get('birth') or {}
+        e.update({'full': ' '.join(x for x in (f.get('firstname'), f.get('lastname')) if x), 'age': f.get('age'), 'nat': PAIS.get(f.get('nationality'), f.get('nationality')), 'bp': b.get('place'),
+                  'car': [[ES.get(k['team']['name'], k['team']['name']), (k.get('start') or '')[:4], (k.get('end') or '')[:4]] for k in (f.get('career') or [])[:7] if k.get('team')]})
+    CO[str(i)] = e
+hoja.save(IMG + 'fbco.webp', 'WEBP', quality=78)
+
 # ── Partidos medidos en vivo (mediciones/fb_<id>.jsonl, una lectura por minuto) ──
 # De cada lectura se guarda el estado, el minuto, el marcador y las estadísticas, para volver a «jugar» el partido a la
 # hora del prototipo, y el índice de presión: lo que cada equipo sumó en ese minuto (remates al arco ×3, dentro del área
@@ -264,6 +293,7 @@ for f in sorted(glob.glob(S + '/mediciones/fb_*.jsonl')):
     M[str(gid)] = [[r['t'], STC[r['st']], r.get('el') or 0, r.get('ex') or 0, (r['g'] or [0, 0])[0] or 0, (r['g'] or [0, 0])[1] or 0, round((1 if net[i] >= 0 else -1) * math.sqrt(abs(net[i]) / mx), 3),          # raíz: que un minuto muy cargado no aplaste el resto de la curva
                    
                     [[num((r['stats'][sd] if r.get('stats') and len(r['stats']) == 2 else {}).get(k)) for k in SK] for sd in (0, 1)]] for i, r in enumerate(rs)]
-out = {'L': L, 'T': T, 'G': G, 'D': D, 'TB': TB, 'P': P, 'H': H, 'SK': SK, 'M': M}
+TBt = int(max([os.path.getmtime(f) for f in glob.glob(A + 'tabla_*.json')] or [0]))          # cuándo se bajaron las tablas: lo jugado después se les suma en el prototipo
+out = {'L': L, 'T': T, 'G': G, 'D': D, 'TB': TB, 'P': P, 'H': H, 'SK': SK, 'M': M, 'CO': CO, 'COc': [COLS, CELDA], 'TBt': TBt}
 json.dump(out, open(S + '/proto/fb.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 print('fb.json', os.path.getsize(S + '/proto/fb.json') // 1024, 'KB ·', len(G), 'partidos ·', len(D), 'con detalle ·', len(T), 'equipos ·', len(P), 'previas ·', len(TB), 'tablas')

@@ -1439,10 +1439,10 @@ button.tr{width:100%;font-family:inherit;text-align:left}
 .fbsd img{width:16px;height:16px;object-fit:contain;align-self:center}
 .fbsd b{font-size:17px;font-weight:800;color:var(--t1);font-variant-numeric:tabular-nums}
 .fbsd em{font-style:normal;margin-left:auto;font-weight:700;color:var(--t2)}
-.fbsh .bar{display:flex;gap:2px;height:22px;border-radius:6px;overflow:hidden;font-size:10.5px;font-weight:800;font-variant-numeric:tabular-nums}
-.fbsh .bar i{display:grid;place-items:center;font-style:normal;min-width:0;color:#fff}
+.fbsh .bar{display:flex;gap:2px;height:24px;border-radius:7px;overflow:hidden;font-size:10.5px;font-weight:800;font-variant-numeric:tabular-nums}
+.fbsh .bar i{display:grid;place-items:center;font-style:normal;min-width:24px;border-radius:0;color:#fff}
 .fbsh .bar i.of,.fblo{background:color-mix(in srgb,var(--t3) 55%,var(--card))}
-.fbsh .bar i.bl,.fblb{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--t3) 38%,var(--card)) 0 4px,color-mix(in srgb,var(--t3) 20%,var(--card)) 4px 8px)}
+.fbsh .bar i.fbk,.fblb{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--t3) 38%,var(--card)) 0 4px,color-mix(in srgb,var(--t3) 20%,var(--card)) 4px 8px)}
 .fbsh + .lg{margin-top:8px}
 .fbxg{margin-top:14px;padding-top:12px;border-top:1px solid var(--border2);display:grid;gap:8px}
 .fbxh{font-size:11px;font-weight:700;color:var(--t3);letter-spacing:.04em;text-transform:uppercase}
@@ -1455,12 +1455,13 @@ button.tr{width:100%;font-family:inherit;text-align:left}
 .fbxr small{font-size:10.5px;color:var(--t3);font-weight:600;text-align:right;white-space:nowrap}
 /* cancha */
 .fbpb{padding-left:10px;padding-right:10px}.fbpb h3{padding-left:4px}
-.fbpitch{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:100/180;background:repeating-linear-gradient(180deg,var(--gf-a,#2f7d48) 0 8.333%,var(--gf-b,#2a7341) 8.333% 16.666%)}
-:root[data-theme="dark"] .fbpitch{--gf-a:#1f5632;--gf-b:#1b4e2d}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .fbpitch{--gf-a:#1f5632;--gf-b:#1b4e2d}}
+/* la cancha cambia con el tema, como hoy en la app: césped verde en claro, franjas gris oscuro en oscuro */
+.fbpitch{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:100/180;--gf-a:#2d5f3e;--gf-b:#3a7a4f;--gf-l:rgba(255,255,255,.9);background:repeating-linear-gradient(180deg,var(--gf-a) 0 8.333%,var(--gf-b) 8.333% 16.666%)}
+:root[data-theme="dark"] .fbpitch{--gf-a:#1a1a1a;--gf-b:#2d2d2d;--gf-l:rgba(255,255,255,.82);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .fbpitch{--gf-a:#1a1a1a;--gf-b:#2d2d2d;--gf-l:rgba(255,255,255,.82);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}}
 .fbpitch svg{position:absolute;inset:0;width:100%;height:100%}
-.fbpitch svg *{fill:none;stroke:rgba(255,255,255,.5);stroke-width:.5;vector-effect:non-scaling-stroke}
-.fbpitch svg .f{fill:rgba(255,255,255,.5)}
+.fbpitch svg *{fill:none;stroke:var(--gf-l);stroke-width:1.600;vector-effect:non-scaling-stroke}
+.fbpitch svg .f{fill:var(--gf-l);stroke:none}
 .fbpitch .tg{position:absolute;left:8px;display:flex;align-items:center;gap:5px;background:rgba(0,0,0,.5);color:#fff;border-radius:9px;padding:3px 8px 3px 4px;font-size:10px;font-weight:800;z-index:1}
 .fbpitch .tg.t{top:8px}.fbpitch .tg.b{bottom:8px}
 .fbpitch .tg img{width:16px;height:16px;object-fit:contain;filter:none}
@@ -1551,6 +1552,26 @@ button.tr{width:100%;font-family:inherit;text-align:left}
 .fbwv .axl span:first-child{transform:none}
 .fbwv .axl .mt{color:var(--t2)}
 .fblv{margin-left:8px;font-size:9.500px;font-weight:800;letter-spacing:.06em;color:var(--live);background:var(--live-dim);padding:2px 6px;border-radius:6px;vertical-align:1px}
+
+/* tabla en vivo */
+.fbst td u{display:block;text-decoration:none;font-size:8.500px;line-height:1;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums}
+.fbst td u.fbmu{color:var(--emerald)}.fbst td u.fbmd{color:var(--live)}
+.fbst td u.fbtp{display:inline-block;margin:0 5px 0 0;padding:2px 4px;border-radius:5px;background:var(--live-dim);color:var(--live);font-size:9.500px;vertical-align:1px}
+.fbst.lvt col.cl:last-child{width:62px}
+.fbst tr.lv td{padding-top:5px;padding-bottom:5px}
+.fbdot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--live);margin-left:6px;flex:none}
+.fblt{font-size:12px;line-height:1.45;color:var(--t2);background:var(--surface);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.fblt .fblv{margin:0 8px 0 0}
+.fbsl span{white-space:nowrap}
+/* entrenadores bajo la cancha */
+.fbdts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 10px}
+.fbdts button{font-family:inherit;display:flex;align-items:center;gap:9px;min-width:0;padding:8px 8px 8px 9px;border-radius:12px;background:var(--surface);text-align:left}
+.fbdts span:nth-child(2){flex:1;min-width:0;display:grid}
+.fbdts small{font-size:10px;font-weight:700;color:var(--t3);letter-spacing:.02em}
+.fbdts b{font-size:12.500px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fbdp{display:block;border-radius:50%;background-image:url(img/fbco.webp);background-repeat:no-repeat;background-color:var(--elev);flex:none}
+.fbdp.no{display:grid;place-items:center;background-image:none;font-style:normal;font-size:11px;font-weight:800;color:var(--t3)}
+.fbcar .l{font-size:10.500px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--t3);margin-bottom:6px}
 /* Pantallas comunes (Noticias, nota, Perfil, Racha, Hazte Titular, búsqueda global). Clases propias: ap… */
 .chip-ic.apic svg{width:17px;height:17px;color:var(--emerald)}
 .rbtn.on{color:var(--emerald)}
@@ -1918,6 +1939,8 @@ button.tr{width:100%;font-family:inherit;text-align:left}
 :root[data-plat="android"][data-barra="nueva"] .phone::after{content:"";position:absolute;left:50%;bottom:9px;width:108px;height:4px;margin-left:-54px;border-radius:2px;background:var(--t1);opacity:.5;z-index:10;pointer-events:none}          /* raya de gestos de Android */
 :root[data-plat="android"][data-barra="nueva"] .phone .gotoday{bottom:116px}
 :root[data-plat="android"][data-barra="nueva"] .phone .toast{bottom:112px}
+/* Los campos cambian con el tema, como la cancha de fútbol de la app: verdes en claro, franjas gris oscuro en oscuro (americano incluido). */
+:root[data-theme="dark"]:is([data-negro="puro"],[data-negro="ios"],[data-negro="carbon"]) .phone .gf{--gf-a:#1a1a1a;--gf-b:#2d2d2d}
 /* ── Hojas y menú de «Cambiar de deporte» ──
    iPhone: vidrio. La hoja flota separada de los bordes, como las hojas de media altura de iOS 26; el menú del título es
    un panel de vidrio. Android: hoja y menú de Material 3 (contenedor de superficie, esquinas de 28, asa de 32×4, la
@@ -4636,7 +4659,17 @@ const FB = (function () {
   const lum = h => { const [r, g, b] = rgb(h); return (0.299 * r + 0.587 * g + 0.114 * b) / 255; };
 
   /* ── Tabla de la liga ── */
-  const table = k => F.TB[k] || null, rowOf = (k, t) => { for (const gp of table(k) || []) { const r = gp.r.find(r => r[1] === t); if (r) return r; } return null; };
+  /* La tabla a la hora del prototipo: a la que dio el proveedor se le suman los partidos jugados después de bajarla, terminados o
+     en juego con el marcador de ahora (3 puntos al que va ganando, 1 a cada uno si empatan). Cada fila gana tres datos al final:
+     [14] puntos que suma en vivo (null si no juega ahora), [15] su lugar antes de sumar, [16] el partido en juego. */
+  const table = k => { const base = F.TB[k]; if (!base) return null;
+    return memo('tb' + k + Math.floor(now() / 20), () => { const gs = ALL.filter(g => g.lg === k && g.ts > (F.TBt || 0) && (live(g) || fin(g)) && g.det); if (!gs.length) return base;
+      return base.map(gp => { const zone = gp.r.map(r => [r[10], r[11]]), rows = gp.r.map(r => [...r, null, r[0], null]), by = id => rows.find(r => r[1] === id); let touched = false;
+        for (const g of gs) { const [a, b] = score(g), lv = live(g), H = by(g.h), A2 = by(g.a); if (!H || !A2) continue; touched = true;
+          for (const [r, f, c] of [[H, a, b], [A2, b, a]]) { const p = f > c ? 3 : f === c ? 1 : 0; r[2] += p; r[3]++; r[f > c ? 4 : f === c ? 5 : 6]++; r[7] += f; r[8] += c; if (lv) { r[14] = p; r[16] = g.id; } } }
+        if (!touched) return gp;
+        rows.sort((x, y) => y[2] - x[2] || (y[7] - y[8]) - (x[7] - x[8]) || y[7] - x[7] || x[15] - y[15]); rows.forEach((r, i) => { r[0] = i + 1; r[10] = zone[i][0]; r[11] = zone[i][1]; });
+        return {...gp, r:rows, live:rows.some(r => r[14] != null)}; }); }); }, rowOf = (k, t) => { for (const gp of table(k) || []) { const r = gp.r.find(r => r[1] === t); if (r) return r; } return null; };
   const rec = r => r ? `${r[4]}-${r[5]}-${r[6]}` : '', place = (k, t) => { const r = rowOf(k, t); return r ? `${ord(r[0])} · ${r[2]} pts` : ''; };
   const dots = f => `<span class="fb">${[...(f || '')].slice(-5).map(r => `<i class="${{W:'g', D:'e', L:'p'}[r]}">${{W:'G', D:'E', L:'P'}[r]}</i>`).join('')}</span>`;
   const lgAvg = k => memo('avg' + k, () => { const t = table(k); if (!t) return null; let g = 0, n = 0; for (const gp of t) for (const r of gp.r) { g += r[7]; n += r[3]; } return n ? g / (n / 2) / 1 : null; });
@@ -4771,9 +4804,9 @@ const FB = (function () {
     const mark = (l, strong) => `<div class="fbtm ${strong ? 'st' : ''}"><span>${l}</span></div>`;
     let period = 0;
     for (const e of E) { const tanda = e[3] === 'ps' || e[3] === 'pm', pe = tanda ? 4 : e[0] <= 45 ? 1 : e[0] <= 90 ? 2 : 3;
-      if (pe !== period) { if (period === 1) rows.push(mark(`Medio tiempo · ${sc[0]}–${sc[1]}`)); if (period === 2) rows.push(mark(`Final del tiempo reglamentario · ${sc[0]}–${sc[1]}`)); if (period === 3 && pe === 4) rows.push(mark(`Final de la prórroga · ${sc[0]}–${sc[1]}`)); rows.push(`<div class="fbth">${['', 'Primer tiempo', 'Segundo tiempo', 'Prórroga', 'Tanda de penales'][pe]}</div>`); period = pe; }
+      if (pe !== period) { if (period === 1) rows.push(mark(`Medio tiempo · ${sc[0]}–${sc[1]}`)); if (period === 2) rows.push(mark(`Final del tiempo reglamentario · ${sc[0]}–${sc[1]}`)); if (period === 3 && pe === 4) rows.push(mark(`Final de la prórroga · ${sc[0]}–${sc[1]}`)); rows.push(mark(['', 'Primer tiempo', 'Segundo tiempo', 'Prórroga', 'Tanda de penales'][pe])); period = pe; }
       const t = txt(e); if (key(e)) rows.push(`<div class="fbev ${e[2] ? 'r' : ''} ${isGoal(e) || e[3] === 'ps' ? 'gl' : ''}"><div class="tx">${e[2] ? '' : t}</div><div class="md"><span class="ic">${EV_IC[e[3]]}</span><em>${tanda ? (e[1] || '') + '.º' : mm(e)}</em></div><div class="tx">${e[2] ? t : ''}</div></div>`); }
-    if (!E.length) rows.push(`<div class="fbth">Primer tiempo</div>`);
+    if (!E.length) rows.push(mark('Primer tiempo'));
     if (period === 1 && (half === 0 || half >= 2)) rows.push(mark(`Medio tiempo · ${sc[0]}–${sc[1]}`));
     if (fin(g)) rows.push(mark(`Final del partido · ${sc[0]}–${sc[1]}${g.pen ? (penN(g) ? ` · penales ${g.pen[0]}–${g.pen[1]}` : ' · se definió en penales') : ''}`, 1));
     const shown = rows.some(r => r.includes('fbev'));
@@ -4787,8 +4820,8 @@ const FB = (function () {
   const sidesH = g => `<div class="sides"><span><i style="background:var(--home)"></i>${lg(g.h)}${esc(T(g.h).n)}</span><span>${esc(T(g.a).n)}${lg(g.a)}<i style="background:var(--away)"></i></span></div>`;
   function shots(g) {          // de cada remate: al arco, fuera o bloqueado; y cuántos fueron gol
     const row = side => { const tot = sv(g, side, 'Total Shots'), onT = sv(g, side, 'Shots on Goal') || 0, off = sv(g, side, 'Shots off Goal') || 0, bl = sv(g, side, 'Blocked Shots') || 0, gl = score(g)[side]; if (!tot) return '';
-      return `<div class="fbsh"><div class="fbsd">${lg(side ? g.a : g.h)}<b>${tot}</b><span>${tot === 1 ? 'remate' : 'remates'}</span><em>${gl} ${gl === 1 ? 'gol' : 'goles'}</em></div><div class="bar"><i class="on" style="flex:${onT};background:var(--${side ? 'away' : 'home'})">${onT || ''}</i><i class="of" style="flex:${off}">${off || ''}</i><i class="bl" style="flex:${bl}">${bl || ''}</i></div></div>`; };
-    const h = row(0) + row(1); return h ? h + `<div class="lg"><span><i style="background:var(--t1)"></i>Al arco</span><span><i class="fblo"></i>Fuera</span><span><i class="fblb"></i>Bloqueados</span></div>` : '';
+      return `<div class="fbsh"><div class="fbsd">${lg(side ? g.a : g.h)}<b>${tot}</b><span>${tot === 1 ? 'remate' : 'remates'}</span><em>${gl} ${gl === 1 ? 'gol' : 'goles'}</em></div><div class="bar">${onT ? `<i class="on" style="flex:${onT};background:var(--${side ? 'away' : 'home'})">${onT}</i>` : ''}${off ? `<i class="of" style="flex:${off}">${off}</i>` : ''}${bl ? `<i class="fbk" style="flex:${bl}">${bl}</i>` : ''}</div></div>`; };
+    const h = row(0) + row(1); return h ? h + `<div class="lg fbsl"><span><i style="background:var(--t1)"></i>Al arco</span><span><i class="fblo"></i>Desviados</span><span><i class="fblb"></i>Tapados por un defensa</span></div>` : '';
   }
   function played(g) {
     const d = D(g), lvm = rlive(g); if (!lvm && (!d || !d.s || !fin(g))) return '';
@@ -4802,8 +4835,8 @@ const FB = (function () {
 
   function paneResumen(g, c) {
     if (live(g)) { const ahora = `<div class="blk"><h3>El partido ahora</h3><div class="story">${story(g).replace('ganó', 'gana').replace('remontó y gana', 'remontó y gana').replace('goleó', 'golea')}</div></div>`;
-      return rlive(g) ? `${pressure(g)}${ahora}${timeline(g, c)}${played(g)}${info(g)}`          // medido en vivo: el índice de presión va primero
-        : `${ahora}${timeline(g, c)}<div class="note"><b>Este partido no se midió minuto a minuto.</b> El índice de presión en vivo se ve en un partido medido: elige el momento «Mié 2 dic · 13:12» y abre Real Sociedad–Real Madrid.</div>${info(g)}`; }
+      return rlive(g) ? `${pressure(g)}${ahora}${liveTable(g)}${timeline(g, c)}${played(g)}${info(g)}`          // medido en vivo: el índice de presión va primero
+        : `${ahora}${liveTable(g)}${timeline(g, c)}<div class="note"><b>Este partido no se midió minuto a minuto.</b> El índice de presión en vivo se ve en un partido medido: elige el momento «Mié 2 dic · 13:12» y abre Real Sociedad–Real Madrid.</div>${info(g)}`; }
     return `<div class="blk"><h3>El partido en una línea</h3><div class="story">${story(g)}</div></div>${mvp(g)}${pressure(g)}${timeline(g, c)}${played(g)}${info(g)}`;
   }
 
@@ -4812,13 +4845,17 @@ const FB = (function () {
   const pshort = n => { n = n.replace(/^[A-ZÁÉÍÓÚ]\. ?/, ''); const w = n.split(' '); if (w.length < 2 || n.length <= 9) return n;
     if (/^(j[úu]nior|jr\.?|neto|filho)$/i.test(w[w.length - 1])) return w[0];
     const k = w.length - 1; return (k > 0 && /^(de|del|da|dos|di|van|von|der|den|ten|el|al|la|le|mac|mc|st\.?)$/i.test(w[k - 1]) ? w[k - 1] + ' ' : '') + w[k]; };
+  /* Foto del entrenador: todas van en una sola imagen (img/fbco.webp); si no hay, sus iniciales. */
+  const coPic = (id, sz) => { const c = id != null && F.CO ? F.CO[id] : null, [cols] = F.COc || [14, 72];
+    return c && c.x != null ? `<i class="fbdp" style="width:${sz}px;height:${sz}px;background-size:${cols * sz}px auto;background-position:-${(c.x % cols) * sz}px -${Math.floor(c.x / cols) * sz}px"></i>` : `<i class="fbdp no" style="width:${sz}px;height:${sz}px">DT</i>`; };
   function pitch(g, lus, opt = {}) {
     const E = opt.plain ? [] : evs(g), by = {}; for (const e of E) { const id = e[7]; if (id == null) continue; const o = by[id] = by[id] || {g:0, y:0, r:0}; if (e[3] === 'g' || e[3] === 'p') o.g++; if (e[3] === 'y') o.y++; if (e[3] === 'r' || e[3] === 'yr') o.r++; }
     const out = {}; for (const e of E) if (e[3] === 's' && e[5]) out[e[5]] = e[0];
     const dotsOf = (l, side) => { const rows = {}; for (const q of l.xi) (rows[q[4]] = rows[q[4]] || []).push(q); const nR = Math.max(...Object.keys(rows).map(Number), 1), col = T(side ? g.a : g.h).c[0];
       return Object.entries(rows).map(([r, qs]) => qs.sort((a, b) => a[5] - b[5]).map((q, i) => { const y0 = 5 + (r - 1) * ((nR > 5 ? 41.5 : 40) / Math.max(nR - 1, 1)), y = side ? 100 - y0 : y0, x = (qs.length - i) * 100 / (qs.length + 1), xx = side ? 100 - x : x, ev = by[q[0]] || {}, off = out[q[1]];
         return `<button class="fbpl" style="left:${xx}%;top:${y}%;--tc:${col};--tt:${lum(col) > .62 ? '#111' : '#fff'}" data-sheet="fbs:pl-${g.id}-${q[0]}"><span class="dot ${q[10] ? 'cap' : ''}">${q[2] != null ? q[2] : ''}${!opt.plain && !opt.noRt && q[6] ? `<i class="fbrt ${rtCls(q[6])}">${f1(q[6])}</i>` : ''}${ev.g ? `<i class="gl">⚽${ev.g > 1 ? ev.g : ''}</i>` : ''}${ev.r ? '<i class="fbcd r"></i>' : ev.y ? '<i class="fbcd y"></i>' : ''}</span><b>${esc(pshort(q[1]))}</b>${off ? `<small>▼ ${off}'</small>` : ''}</button>`; }).join('')).join(''); };
-    return `<div class="fbpitch"><svg viewBox="0 0 100 180" preserveAspectRatio="none" aria-hidden="true"><rect x="1" y="1" width="98" height="178" rx="1.500"/><path d="M1 90h98M30 1v20h40V1M40 1v8h20V1M30 179v-20h40v20M40 179v-8h20v8"/><circle cx="50" cy="90" r="11"/><circle cx="50" cy="90" r=".8" class="f"/></svg>
+    const mitad = `<path d="M20.950 1v27.970h58.100V1M36.800 1v9.320h26.400V1"/><path d="M39.490 28.970A13.190 15.500 0 0 0 60.510 28.970"/><circle cx="50" cy="19.640" r=".700" class="f"/><path d="M1 3.500A2.200 2.500 0 0 0 3.200 1M96.800 1A2.200 2.500 0 0 0 99 3.500"/>`;
+    return `<div class="fbpitch"><svg viewBox="0 0 100 180" preserveAspectRatio="none" aria-hidden="true"><rect x="1" y="1" width="98" height="178"/><path d="M1 90h98"/><ellipse cx="50" cy="90" rx="13.190" ry="15.500"/><circle cx="50" cy="90" r=".900" class="f"/>${mitad}<g transform="translate(0,180) scale(1,-1)">${mitad}</g></svg>
       <span class="tg t">${lg(g.h)}${esc(T(g.h).a)} · ${esc(lus[0].f || '')}</span><span class="tg b">${lg(g.a)}${esc(T(g.a).a)} · ${esc(lus[1].f || '')}</span>${dotsOf(lus[0], 0)}${dotsOf(lus[1], 1)}</div>`;
   }
   const lastXI = (tid, g) => { const pv = ALL.filter(x => (x.h === tid || x.a === tid) && x.ts < g.ts && fin(x) && D(x) && D(x).l.length === 2).pop(); return pv ? {g:pv, l:D(pv).l[pv.h === tid ? 0 : 1]} : null; };
@@ -4833,7 +4870,7 @@ const FB = (function () {
        l = d.l[side], E = evs(g), inAt = {}; for (const e of E) if (e[3] === 's' && e[4]) inAt[e[4]] = e[0];
       const bench = l.bn.map(q => `<button class="fbbn ${inAt[q[1]] != null ? 'in' : ''}" data-sheet="fbs:pl-${g.id}-${q[0]}"><span class="nu">${q[2] != null ? q[2] : ''}</span><b>${esc(q[1])}</b>${inAt[q[1]] != null ? `<small class="in">▲ ${inAt[q[1]]}'</small>` : ''}${ft && q[6] ? rtChip(q[6]) : ''}</button>`).join('');
       const seg = `<div class="tseg"><button data-set="bn=0" aria-pressed="${!side}">${lg(g.h)}${esc(T(g.h).n)}</button><button data-set="bn=1" aria-pressed="${!!side}">${lg(g.a)}${esc(T(g.a).n)}</button></div>`;
-      const coach = `<div class="blk fbco"><h3>Entrenadores</h3>${d.l.map((x, s) => kv(lg(s ? g.a : g.h) + esc(T(s ? g.a : g.h).n), esc(x.co || '—'))).join('')}</div>`;
+      const dts = `<div class="fbdts">${d.l.map((x, s) => `<button data-sheet="fbs:co-${g.id}-${s}">${coPic(x.ci, 40)}<span><small>Entrenador · ${esc(T(s ? g.a : g.h).a)}</small><b>${esc(x.co || 'Sin dato')}</b></span><span class="chv">›</span></button>`).join('')}</div>`, coach = `<div class="blk"><h3>Entrenadores</h3>${dts}</div>`;
       const noGrid = d.l.some(x => !x.f || x.xi.some(q => !q[4]));       // sin formación no hay dónde poner a cada uno: van en lista
       if (noGrid) { const out = {}; for (const e of E) if (e[3] === 's' && e[5]) out[e[5]] = e[0];
         const grp = [['G', 'Portero'], ['D', 'Defensas'], ['M', 'Medios'], ['F', 'Delanteros']].map(([k, t]) => { const qs = l.xi.filter(q => q[3] === k); return qs.length ? `<div class="fbth l">${t}</div>` + qs.map(q => `<button class="fbbn in" data-sheet="fbs:pl-${g.id}-${q[0]}"><span class="nu">${q[2] != null ? q[2] : ''}</span><b>${esc(q[1])}</b>${out[q[1]] != null ? `<small class="out">▼ ${out[q[1]]}'</small>` : ''}${ft && q[6] ? rtChip(q[6]) : ''}</button>`).join('') : ''; }).join('');
@@ -4841,8 +4878,8 @@ const FB = (function () {
           <div class="blk"><h3>Banca · ${esc(T(side ? g.a : g.h).n)}</h3><div class="fbbns">${bench || '<div class="fbbj none">Sin suplentes registrados</div>'}</div></div>${coach}${f ? '' : absences(g)}`; }
       return `${f ? '' : `<div class="note"><b>Alineaciones confirmadas.</b> Las publicó el proveedor antes del partido.</div>`}<div class="blk fbpb"><h3>${ft ? 'Así jugaron' : f ? 'Así juegan' : 'Así salen'}</h3>${pitch(g, d.l, {plain:!f, noRt:!ft})}
           ${ft ? `<div class="lg fbrl"><span><i class="fbrt a">8+</i>Destacado</span><span><i class="fbrt b">7</i>Bien</span><span><i class="fbrt c">6</i>Regular</span><span><i class="fbrt d">5</i>Flojo</span></div>` : ''}
-          <button class="cta ghost" data-toast="Se comparte la alineación como imagen, como hoy en la app.">${shareIc} Compartir alineación</button></div>
-        <div class="blk"><h3>Banca</h3>${seg}<div class="fbbns">${bench || '<div class="fbbj none">Sin suplentes registrados</div>'}</div></div>${coach}${f ? '' : absences(g)}`; }
+          ${dts}<button class="cta ghost" data-toast="Se comparte la alineación como imagen, como hoy en la app.">${shareIc} Compartir alineación</button></div>
+        <div class="blk"><h3>Banca</h3>${seg}<div class="fbbns">${bench || '<div class="fbbj none">Sin suplentes registrados</div>'}</div></div>${f ? '' : absences(g)}`; }
     if (f) return `<div class="note"><b>Sin alineaciones.</b> El proveedor no las entregó para este partido.</div>`;
     const a = lastXI(g.h, g), b = lastXI(g.a, g);
     return `<div class="note"><b>Alineaciones sin confirmar.</b> El proveedor las publica cerca de una hora antes del partido.</div>${a && b ? `<div class="blk fbpb"><h3>Su última alineación</h3>${pitch(g, [a.l, b.l], {plain:true})}<div class="cap">La que usó cada uno en su partido anterior (${esc(T(g.h).a)}: ${dShort(dk(a.g))}; ${esc(T(g.a).a)}: ${dShort(dk(b.g))}). No es un pronóstico: revisa las bajas.</div></div>` : ''}${absences(g)}`;
@@ -4870,14 +4907,25 @@ const FB = (function () {
   /* ── Tabla ── */
   const ZN = {1:['var(--emerald)', 'Clasifica'], 2:['var(--accent)', 'Segunda plaza'], 3:['#f59e0b', 'Tercera plaza'], r:['var(--live)', 'Descenso']};
   function zoneName(k, z) { const t = table(k); for (const gp of t) for (const r of gp.r) if (r[10] === z) { const d = (r[11] || ''); return /Champions/i.test(d) ? 'Champions League' : /Europa League/i.test(d) ? 'Europa League' : /Conference/i.test(d) ? 'Conference League' : /Relegation/i.test(d) ? 'Descenso' : /Libertadores/i.test(d) ? 'Copa Libertadores' : /Sudamericana/i.test(d) ? 'Copa Sudamericana' : /Play.?in|Reclasif/i.test(d) ? 'Repechaje' : /Quarter|Play Offs|1\/8|Knockout|Semi/i.test(d) ? 'Fase final' : ZN[z][1]; } return ZN[z][1]; }
-  function standRows(k, rows, hi) {
-    return `<div class="st-t fbst"><table><colgroup><col class="c1"><col class="c2"><col class="cn"><col class="cn"><col class="cn"><col class="cn"><col class="cl"><col class="cl"></colgroup><tr><th>#</th><th>Equipo</th><th>J</th><th>G</th><th>E</th><th>P</th><th>DG</th><th>Pts</th></tr>${rows.map(r => { const dg = r[7] - r[8];
-      return `<tr data-fb="tm:${r[1]}" class="${hi.includes(r[1]) ? 'me' : ''}"><td style="${r[10] ? `box-shadow:inset 3px 0 ${ZN[r[10]][0]}` : ''}">${r[0]}</td><td class="tn"><span>${lg(r[1])}<i>${esc(sn(r[1]))}</i></span></td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td><td>${r[6]}</td><td class="${dg >= 0 ? 'up' : 'dn'}">${dg > 0 ? '+' : ''}${dg}</td><td class="pts">${r[2]}</td></tr>`; }).join('')}</table></div>`;
+  function standRows(k, rows, hi, mini) {          // mini: sin ganados, empatados y perdidos, para que quepan los nombres
+    return `<div class="st-t fbst ${rows.some(r => r[14] != null) ? 'lvt' : ''}"><table><colgroup><col class="c1"><col class="c2"><col class="cn">${mini ? '' : '<col class="cn"><col class="cn"><col class="cn">'}<col class="cl"><col class="cl"></colgroup><tr><th>#</th><th>Equipo</th><th>J</th>${mini ? '' : '<th>G</th><th>E</th><th>P</th>'}<th>DG</th><th>Pts</th></tr>${rows.map(r => { const dg = r[7] - r[8];
+      const mv = r[15] != null && r[14] != null ? r[15] - r[0] : 0;
+      return `<tr data-fb="tm:${r[1]}" class="${hi.includes(r[1]) ? 'me' : ''} ${r[14] != null ? 'lv' : ''}"><td style="${r[10] ? `box-shadow:inset 3px 0 ${ZN[r[10]][0]}` : ''}">${r[0]}${mv ? `<u class="${mv > 0 ? 'fbmu' : 'fbmd'}">${mv > 0 ? '▲' : '▼'}${Math.abs(mv)}</u>` : ''}</td><td class="tn"><span>${lg(r[1])}<i>${esc(sn(r[1]))}</i></span></td><td>${r[3]}</td>${mini ? '' : `<td>${r[4]}</td><td>${r[5]}</td><td>${r[6]}</td>`}<td class="${dg >= 0 ? 'up' : 'dn'}">${dg > 0 ? '+' : ''}${dg}</td><td class="pts">${r[14] != null ? `<u class="fbtp">+${r[14]}</u>` : ''}${r[2]}</td></tr>`; }).join('')}</table></div>`;
+  }
+  const LVNOTE = `<div class="fblt"><span class="fblv">En vivo</span>La tabla ya cuenta los partidos en juego con su marcador de ahora: 3 puntos al que va ganando, 1 a cada uno si empatan. Cambia con cada gol y queda firme al terminar.</div>`;
+  /* En la pestaña En vivo: cómo quedan los dos equipos en la tabla con el marcador de ahora, con sus vecinos. */
+  function liveTable(g) {
+    const t = table(g.lg); if (!t) return ''; const gp = t.find(x => x.live && x.r.some(r => r[16] === g.id)); if (!gp) return '';
+    const H = gp.r.find(r => r[1] === g.h), A2 = gp.r.find(r => r[1] === g.a), keep = new Set(); for (const r of [H, A2]) for (const d of [-1, 0, 1]) keep.add(r[0] + d);
+    const rows = gp.r.filter(r => keep.has(r[0])), [a, b] = score(g), say = r => { const mv = r[15] - r[0]; return `${esc(sn(r[1]))} ${mv > 0 ? `sube al ${r[0]}.º` : mv < 0 ? `baja al ${r[0]}.º` : `sigue ${r[0]}.º`}`; };
+    return `<div class="blk"><h3>Tabla en vivo<span class="fblv">En vivo</span></h3>${standRows(g.lg, rows, [g.h, g.a], true)}
+      <div class="story sm">${a === b ? `Con el empate, cada uno suma 1: ${say(H)} y ${say(A2)}.` : `Con este marcador, <em>${esc(sn(a > b ? g.h : g.a))}</em> suma 3 y ${say(a > b ? H : A2).replace(esc(sn(a > b ? g.h : g.a)) + ' ', '')}; ${say(a > b ? A2 : H)}.`}</div>
+      <div class="cap">Se mueve con cada gol y queda firme cuando termina el partido.</div><button class="more" data-set="tab=tabla" style="display:block;width:100%;text-align:center;margin-top:10px;padding-bottom:0">Tabla completa ›</button></div>`;
   }
   function paneTabla(k, hi) {
     const t = table(k); if (!t) return `<div class="note"><b>${LGA(k).cup ? 'Es eliminatoria: no hay tabla.' : 'Sin tabla.'}</b> ${LGA(k).cup ? 'El cuadro de la competencia llega en el siguiente paso.' : 'El proveedor no la entrega para esta liga.'}</div>`;
     const zs = [...new Set(t.flatMap(gp => gp.r.map(r => r[10])).filter(Boolean))];
-    return t.map(gp => (t.length > 1 ? `<div class="subh">${esc((gp.n || '').replace(/^.*?: ?/, '').replace('Eastern Conference', 'Conferencia Este').replace('Western Conference', 'Conferencia Oeste').replace('Group', 'Grupo'))}</div>` : '') + standRows(k, gp.r, hi)).join('')
+    return (t.some(gp => gp.live) ? LVNOTE : '') + t.map(gp => (t.length > 1 ? `<div class="subh">${esc((gp.n || '').replace(/^.*?: ?/, '').replace('Eastern Conference', 'Conferencia Este').replace('Western Conference', 'Conferencia Oeste').replace('Group', 'Grupo'))}</div>` : '') + standRows(k, gp.r, hi)).join('')
       + (zs.length ? `<div class="lg">${zs.map(z => `<span><i style="background:${ZN[z][0]}"></i>${zoneName(k, z)}</span>`).join('')}</div>` : '') + `<div class="cap">J: jugados · G-E-P: ganados, empatados y perdidos · DG: diferencia de goles.</div>`;
   }
 
@@ -4966,6 +5014,13 @@ const FB = (function () {
       <div class="estw">${[[3, 'Cable o antena', '3 minutos'], [5, 'Streaming', '5 minutos']].map(([m, l, d]) => `<button class="esto" data-estm="${g.id}:${m}" aria-pressed="${S.estm[g.id] === m}"><b>${l}</b><span>${d}</span></button>`).join('')}</div></div>`; };
   function sheet(a) {
     if (a.startsWith('est-')) return {title:'🏟️ Modo Estadio', body:estBlock(byId(+a.slice(4))) + `<div class="cap">Retrasa los avisos de este partido para que no te cuenten un gol antes de verlo. Se apaga solo al terminar.</div>`};
+    if (a.startsWith('co-')) { const [, gid, sd] = a.split('-'), g = byId(+gid), l = D(g).l[+sd], tid = +sd ? g.a : g.h, c = (F.CO && F.CO[l.ci]) || null, t = (v, lb) => `<div class="tile"><b>${v}</b><span>${lb}</span></div>`;
+      const desde = c && c.car && c.car[0] && !c.car[0][2] ? c.car[0][1] : null;
+      return {title:'Entrenador', body:`<div class="fbps">${coPic(l.ci, 56)}<span class="tx"><b>${esc(l.co || 'Sin dato')}</b><small>${lg(tid)}${esc(T(tid).n)}</small></span></div>
+        ${c && c.age ? `<div class="tiles c3">${t(c.age, 'años')}${t(esc(c.nat || '—'), 'país')}${t(desde || '—', 'llegó al equipo')}</div>
+        ${c.car && c.car.length ? `<div class="kvs fbcar"><div class="l">Trayectoria</div>${c.car.map(([n, s0, e0]) => kv(esc(n), `${s0 || '?'} – ${e0 || 'hoy'}`)).join('')}</div>` : ''}
+        <div class="cap">Datos del proveedor. ${c.bp ? `Nació en ${esc(c.bp)}. ` : ''}El perfil completo del entrenador puede llegar con los perfiles de fútbol.</div>`
+        : `<div class="note"><b>Sin su ficha en el prototipo.</b> El proveedor sí la tiene (edad, país y trayectoria); aquí se cargó solo la de los entrenadores de LaLiga para no gastar llamadas.</div>`}`}; }
     if (a.startsWith('pl-')) { const [, gid, pid] = a.split('-'), g = byId(+gid), d = D(g), r = d.p.find(x => x[0] === +pid), q = d.l.flatMap((l, s) => [...l.xi, ...l.bn].map(x => [x, s])).find(([x]) => x[0] === +pid);
       const side = q ? q[1] : r ? r[2] : 0, tid = side ? g.a : g.h, name = q ? q[0][1] : r[1], num = q ? q[0][2] : null, pos = posOf(g, +pid);
       if (!r || !fin(g)) return {title:'Jugador', body:`<div class="fbps"><span class="fbav" style="--tc:${T(tid).c[0]}">${num != null ? num : esc(ini(name))}</span><span class="tx"><b>${esc(name)}</b><small>${lg(tid)}${esc(T(tid).n)}${pos ? ' · ' + pos : ''}</small></span></div><div class="note">${fin(g) ? 'No jugó en este partido.' : 'Sus cifras del partido aparecen cuando se juega.'}</div><div class="cap">El perfil completo del jugador llega en el siguiente paso de fútbol.</div>`};
@@ -6107,7 +6162,15 @@ return {render, open(k, v) { if (!D) return false;
       <div class="k"><span><b class="n">58%</b>Cavaliers</span><span><b class="n">373</b>yardas</span><span><b class="n">1:23.4</b>vuelta</span></div></button>`;
 
   function notes() {
-    return `<h2>Fútbol en vivo: el índice de presión con datos reales</h2>
+    return `<h2>Fútbol: correcciones pedidas</h2>
+    <ul>
+      <li><b>Minuto a minuto:</b> «Primer tiempo», «Medio tiempo» y «Final del partido» ya se ven igual.</li>
+      <li><b>Tabla en vivo</b> (momento «Mié 2 dic · 13:12», Real Sociedad–Real Madrid, pestaña En vivo): cómo quedan los dos equipos con el marcador de ahora, con «+3» o «+1» y la flecha si cambian de lugar. La pestaña Tabla enseña la tabla completa igual, con su aviso.</li>
+      <li><b>Remates:</b> se fue la figura rara (era un choque de estilos) y la leyenda ahora dice «Al arco», «Desviados» y «Tapados por un defensa».</li>
+      <li><b>Cancha:</b> cambia con el tema como en la app (césped verde en claro, franjas gris oscuro en oscuro), con medidas reales, medialuna y líneas más marcadas. El campo de NFL sigue la misma regla.</li>
+      <li><b>Entrenadores:</b> van debajo de la cancha, con foto cuando el proveedor la tiene. Tócalos para ver edad, país y trayectoria (cargada para los de LaLiga).</li>
+    </ul>
+    <h2>Fútbol en vivo: el índice de presión con datos reales</h2>
     <ul>
       <li><b>Se midió un partido completo, minuto a minuto:</b> Real Sociedad 0–4 Real Madrid, el 2 de diciembre. Con esas lecturas el prototipo vuelve a jugar el partido tal como lo fue dando el proveedor.</li>
       <li><b>Para verlo en juego:</b> arriba de la página elige el momento <b>«Mié 2 dic · 13:12 · fútbol en vivo»</b> y abre Real Sociedad–Real Madrid. Va en el minuto 53; el reloj sigue corriendo y la pantalla se actualiza sola.</li>

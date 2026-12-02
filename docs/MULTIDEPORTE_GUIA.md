@@ -57,6 +57,9 @@ revisa esta lista completa; lo que el deporte no pueda tener se anota con su mot
 - [ ] Terminado: el partido en una línea, figura, la gráfica del partido, eventos o anotaciones, estadísticas con gráficas y alineaciones con «Compartir».
 - [ ] Tabla e Historial dentro del partido.
 - [ ] Lo que el proveedor no da se dice o se oculta; nunca se muestran ceros ni datos inventados.
+- [ ] **El campo o la cancha cambia con el tema** (claro y oscuro), como la cancha de fútbol de la app (decisión del dueño,
+      2-dic-2026).
+- [ ] En vivo, si la liga tiene tabla: **tabla en vivo** con el marcador de ahora (decisión del dueño, 2-dic-2026).
 
 **Perfiles**
 - [ ] Equipo, jugador y liga con la misma estructura: encabezado, seguir (sin aviso emergente), cifras y pestañas.

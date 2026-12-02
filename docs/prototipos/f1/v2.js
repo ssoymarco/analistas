@@ -58,7 +58,15 @@
       <div class="k"><span><b class="n">58%</b>Cavaliers</span><span><b class="n">373</b>yardas</span><span><b class="n">1:23.4</b>vuelta</span></div></button>`;
 
   function notes() {
-    return `<h2>Fútbol en vivo: el índice de presión con datos reales</h2>
+    return `<h2>Fútbol: correcciones pedidas</h2>
+    <ul>
+      <li><b>Minuto a minuto:</b> «Primer tiempo», «Medio tiempo» y «Final del partido» ya se ven igual.</li>
+      <li><b>Tabla en vivo</b> (momento «Mié 2 dic · 13:12», Real Sociedad–Real Madrid, pestaña En vivo): cómo quedan los dos equipos con el marcador de ahora, con «+3» o «+1» y la flecha si cambian de lugar. La pestaña Tabla enseña la tabla completa igual, con su aviso.</li>
+      <li><b>Remates:</b> se fue la figura rara (era un choque de estilos) y la leyenda ahora dice «Al arco», «Desviados» y «Tapados por un defensa».</li>
+      <li><b>Cancha:</b> cambia con el tema como en la app (césped verde en claro, franjas gris oscuro en oscuro), con medidas reales, medialuna y líneas más marcadas. El campo de NFL sigue la misma regla.</li>
+      <li><b>Entrenadores:</b> van debajo de la cancha, con foto cuando el proveedor la tiene. Tócalos para ver edad, país y trayectoria (cargada para los de LaLiga).</li>
+    </ul>
+    <h2>Fútbol en vivo: el índice de presión con datos reales</h2>
     <ul>
       <li><b>Se midió un partido completo, minuto a minuto:</b> Real Sociedad 0–4 Real Madrid, el 2 de diciembre. Con esas lecturas el prototipo vuelve a jugar el partido tal como lo fue dando el proveedor.</li>
       <li><b>Para verlo en juego:</b> arriba de la página elige el momento <b>«Mié 2 dic · 13:12 · fútbol en vivo»</b> y abre Real Sociedad–Real Madrid. Va en el minuto 53; el reloj sigue corriendo y la pantalla se actualiza sola.</li>

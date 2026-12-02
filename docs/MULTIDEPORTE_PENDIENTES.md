@@ -36,6 +36,8 @@ https://claude.ai/artifact/VxL3pzyfZnXYTCb9bqQ2Pu. Código en `docs/prototipos/m
   con cifras condensadas; iPhone con barra de vidrio **fija** y la búsqueda en la barra; Android con Material 3 y la
   búsqueda arriba; el menú «Cambiar de deporte» y las hojas, de vidrio en iPhone y Material 3 en Android.
 - **Fútbol: sin pestaña «Noticias» en el partido; en su lugar, «Historial»** (2-dic-2026).
+- **El campo de cada deporte cambia con el tema claro u oscuro**, como la cancha de fútbol de la app; y **tabla en vivo**
+  en los partidos en juego (3 puntos al que va ganando, 1 a cada uno si empatan), con su aviso (2-dic-2026).
 - **Barra inferior: Partidos · Siguiendo · Noticias · Perfil** (2-dic-2026). Por ahora no hay Wallpapers; su lugar lo
   ocupa Noticias.
 
