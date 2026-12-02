@@ -22,7 +22,7 @@ DRV = {4:('Fernando Alonso','Alonso','ALO','ES'),5:('Valtteri Bottas','Bottas','
  123:('Jak Crawford','Crawford','CRA','US'),124:('Nikola Tsolov','Tsolov','TSO','BG'),125:('Gabriele Minì','Minì','MIN','IT'),
  126:('Freddie Slater','Slater','SLA','GB'),127:('Rafael Câmara','Câmara','CAM','BR')}
 # Números de auto de 2026 (tabla propia: el proveedor los trae del año anterior) y fechas de nacimiento que llegan mal.
-NUM = {49:1,25:3,106:12,51:63,20:44,34:16,97:81,100:6,89:30,114:41,36:10,105:43,101:87,28:31,110:5,6:27,24:55,50:23,4:14,31:18,10:11,5:77}
+NUM = {82:22,109:50,127:51,49:1,25:3,106:12,51:63,20:44,34:16,97:81,100:6,89:30,114:41,36:10,105:43,101:87,28:31,110:5,6:27,24:55,50:23,4:14,31:18,10:11,5:77}
 BORN = {105:('2003-05-27','Pilar, Argentina'),110:('2004-10-14','São Paulo, Brasil'),114:('2007-08-08','Londres, Reino Unido')}
 TEAM = {5:('Mercedes','#27F4D2'),3:('Ferrari','#E8002D'),1:('Red Bull','#3671C6'),2:('McLaren','#FF8000'),7:('Racing Bulls','#6692FF'),
  13:('Alpine','#FF87BC'),14:('Haas','#B6BABD'),20:('Audi','#FF4A1C'),12:('Williams','#1868DB'),17:('Aston Martin','#229971'),19:('Cadillac','#C9A227')}

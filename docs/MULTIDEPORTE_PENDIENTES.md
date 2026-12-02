@@ -101,6 +101,9 @@ Prototipo: https://claude.ai/artifact/5jnMM1mE2fXkbiuDVexmR7 · código en `docs
 - El Gran Premio de Baréin se corrió el 4-oct en Sepang (Malasia): el proveedor lo trae bien, con la misma
   competencia (id 2) y otro circuito (id 62).
 - Vueltas rápidas solo en carrera y sprint; paradas en pits solo en carrera. No hay momios de F1.
+- Huecos y formatos distintos entre carreras: España y Estados Unidos 2026 no traen paradas en pits; en algunas
+  carreras el 2.º y el 3.º vienen con su tiempo total en lugar de la diferencia (se calcula restando).
+- Números de auto: la tabla propia de 2026 coincide con la cronometría oficial (verificado con OpenF1).
 - **Datos malos que se corrigen con tablas propias** (`prep.py`): abreviaturas de novatos (Lindblad «MUL»,
   Colapinto «EMI», Bortoleto «NNO», Hirakawa «BSA»), su país y fecha de nacimiento, números de auto
   desactualizados (Verstappen sigue con el 1), Tsunoda sin equipo, puntos vacíos en lugar de 0, tiempo del
@@ -139,6 +142,21 @@ Aprobado por el dueño (2-dic-2026): el inicio de F1 completo. Por confirmar: lo
   la persona dijo que le interesa de alguna de tres formas: sigue la temporada, sigue a un piloto o equipo
   (la tarjeta se centra en él), o siguió ese Gran Premio con su campana (desaparece al terminar).
   Quien no sigue nada de F1 no ve F1 en Favoritos.
+- **Flujo de la carrera** (pedido del dueño, 2-dic-2026): gráfica de posición vuelta por vuelta, con pasos por
+  pits marcados y pilotos a elegir (por omisión, podio y tus pilotos). Vive en Resumen y en Sesiones › Carrera.
+  Es el equivalente del índice de presión: en vivo debe crecer vuelta a vuelta.
+  **API-Sports no entrega posiciones por vuelta.** En el prototipo salen de OpenF1 (`flujo.py`). Para la app
+  hay dos caminos, por decidir tras medir el vivo: (a) guardar cada lectura de `rankings/races` durante la
+  carrera, si API-Sports actualiza posiciones en vivo (solo sirve de aquí en adelante); (b) sumar OpenF1 como
+  segunda fuente (el histórico es libre; hay que confirmar condiciones y costo del tiempo real).
+- **Textos en español con i18n**: lugares y países del proveedor llegan en inglés («Milton Keynes, United
+  Kingdom»); en la app pasan por el sistema de traducciones, como los nombres de selecciones en fútbol. El
+  circuito de Madrid llega como «Circuit De Espana»; se muestra «Madring».
+- **Pantalla de Favoritos con F1**: cada sesión de F1 es una tarjeta más entre los partidos del día (en vivo,
+  hoy más tarde, ya terminó, lo que sigue), con una etiqueta que dice por qué aparece («Sigues a Pérez»,
+  «Sigues este Gran Premio», «Sigues la temporada») y, al terminar, cómo les fue a tus pilotos y equipos.
+  Entran las sesiones con aviso activo; por seguir a un piloto o equipo entran clasificación, sprint y
+  carrera (las prácticas no). Los pilotos y equipos seguidos se suman a la fila de escudos.
 - **Campeonato completo**: Tabla (con victorias, podios y cambio de lugar), Por carrera (puntos de cada
   fecha) y Evolución (gráfica de puntos acumulados de los cinco primeros), para pilotos y constructores.
 - **Perfil de piloto**: Resumen (temporada, carrera por carrera, contra su compañero, siguiente GP),
@@ -155,7 +173,8 @@ Aprobado por el dueño (2-dic-2026): el inicio de F1 completo. Por confirmar: lo
 
 ### F1: pendientes
 - [ ] Medir el vivo en Abu Dabi y diseñar la vista en vivo (y los avisos durante la carrera).
-- [ ] F1 dentro de Favoritos (pantalla) y estado de «temporada terminada».
+- [ ] Estado de «temporada terminada» (inicio de F1 y Favoritos después de Abu Dabi).
+- [ ] Decidir la fuente del flujo de la carrera para la app (ver arriba).
 - [ ] Trazados: confirmar que los datos de curvas de la comunidad se pueden usar en la app (o colocarlos a
       mano, ~400 números); faltan las curvas de Madrid y Sepang.
 - [ ] Backend `f1_*`: calendario, resultados por sesión, tabla calculada, topics por Gran Premio

@@ -11,7 +11,7 @@ head = head.replace('<title>Analistas multideporte</title>', '<title>Analistas �
 i0 = head.index('<header class="intro">'); i1 = head.index('</header>') + len('</header>')
 head = head[:i0] + '''<header class="intro">
     <h1>Analistas · Fórmula 1</h1>
-    <p class="lede">Inicio de F1, detalle del Gran Premio, campeonato y perfiles de piloto y equipo. La unidad es el fin de semana; la tira de arriba cambia de carrera en lugar de cambiar de día. Mismo diseño que fútbol y NBA.</p>
+    <p class="lede">Inicio de F1, detalle del Gran Premio, campeonato, perfiles y Favoritos. La unidad es el fin de semana; la tira de arriba cambia de carrera en lugar de cambiar de día. Mismo diseño que fútbol y NBA.</p>
     <div class="seg-label">Momento</div>
     <div class="seg" id="moment" role="group" aria-label="Momento" style="flex-wrap:wrap">
       <button data-moment="hoy" aria-pressed="true">Hoy · mié 2 dic</button>
@@ -24,11 +24,20 @@ head = head[:i0] + '''<header class="intro">
       <button data-tz="America/Tijuana" aria-pressed="false">Tijuana</button>
       <button data-tz="America/Sao_Paulo" aria-pressed="false">São Paulo</button>
     </div>
+    <div class="seg-label" style="margin-top:14px">Qué sigo de F1 (para probar Favoritos)</div>
+    <div class="seg" id="f1f" role="group" aria-label="Qué sigo de F1" style="flex-wrap:wrap">
+      <button data-f1f="drv" aria-pressed="true">Pérez, Colapinto y Ferrari</button>
+      <button data-f1f="gp" aria-pressed="false">Solo el GP de la semana</button>
+      <button data-f1f="all" aria-pressed="false">Toda la temporada</button>
+      <button data-f1f="none" aria-pressed="false">Nada</button>
+    </div>
   </header>''' + head[i1:]
 n0 = head.index('<section class="notes">'); n1 = head.index('</section>') + len('</section>')
 notes = '''<section class="notes">
     <h2>Por dónde empezar</h2>
     <ul>
+      <li>Toca el título <b>F1</b> y elige <b>Favoritos</b>: tus equipos de fútbol y NBA junto con la F1. Con «Qué sigo de F1» (arriba) cambia lo que aparece.</li>
+      <li>En <b>Qatar › Ver Gran Premio</b> está el <b>Flujo de la carrera</b>: posición vuelta por vuelta. Toca la gráfica o elige pilotos.</li>
       <li>Toca el <b>trazado</b> de la tarjeta: es un dibujo propio con sectores, meta y curvas numeradas. Pellizca o usa ＋ para acercarte.</li>
       <li><b>Predicciones</b>: tres preguntas por Gran Premio, deslizables. Cambia al momento «Dom 29 nov» para ver cómo quedan resueltas.</li>
       <li><b>Ver campeonato completo</b>: Tabla, Por carrera (puntos de cada fecha) y Evolución (gráfica), para pilotos y constructores.</li>
@@ -40,6 +49,8 @@ notes = '''<section class="notes">
     <h2>De dónde salen los datos</h2>
     <ul>
       <li>API-Sports: calendario, resultados de cada sesión, parrilla, vueltas rápidas, paradas, fichas, fotos y logos. Temporada 2026 hasta Qatar e historial desde 2012.</li>
+      <li><b>Flujo de la carrera:</b> API-Sports no entrega posiciones vuelta por vuelta; salen de la telemetría abierta de OpenF1.</li>
+      <li><b>Favoritos:</b> partidos reales de Real Madrid, América y Lakers (API-Sports) como equipos de ejemplo.</li>
       <li><b>Trazados:</b> la forma viene de un catálogo abierto de circuitos; sectores, meta y sentido, de la telemetría abierta de cada carrera; los números de curva, de datos de la comunidad (faltan Madrid y Sepang).</li>
       <li><b>Lo calculamos nosotros:</b> el campeonato a cualquier fecha (coincide con el del proveedor), «Lo que está en juego», el texto de la carrera, victorias, podios, poles, comparación entre compañeros y la estrategia de pits.</li>
       <li><b>Tablas propias:</b> número de auto, abreviaturas, banderas y colores de equipo. El proveedor los trae mal o no los trae.</li>
@@ -47,7 +58,7 @@ notes = '''<section class="notes">
     </ul>
     <h2>Lo que el proveedor no da</h2>
     <ul class="miss">
-      <li>Neumáticos, posiciones vuelta a vuelta, banderas, auto de seguridad y motivo de abandono.</li>
+      <li>Posiciones vuelta a vuelta (por eso el flujo usa otra fuente), neumáticos, banderas, auto de seguridad y motivo de abandono.</li>
       <li>Clima (el campo llega vacío), canal de TV, hora de fin de cada sesión y momios.</li>
       <li>Vueltas rápidas en prácticas y paradas en el sprint.</li>
       <li>Totales de carrera al día: pueden ir una o dos carreras atrasados.</li>
