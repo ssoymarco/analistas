@@ -49,6 +49,7 @@ correcto es que también fusionen `claude/dazzling-shannon-410m7a` antes de publ
 Publicado: paso 1, versión `1796213060-2842` del artefacto (2-dic-2026), sobre la `1796206869-e67b` que era idéntica al repo.
 Paso 2, versión `1796230611-d6d1` (2-dic-2026): `index.html` y las ocho fuentes de `proto/fonts/`. Comprobado en el visor
 real del artefacto que las fuentes cargan y que no hay errores.
+Paso 3, versión `1796232510-4f4c` (2-dic-2026): `index.html` y `fonts/roboto.woff2`.
 
 ### Prueba automática
 
