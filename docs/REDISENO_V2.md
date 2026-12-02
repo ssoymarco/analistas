@@ -1,0 +1,185 @@
+# Rediseño de la versión 2: decisiones y avance
+
+Punto de partida: `docs/V2_REDISENO_BRIEF.md`. Reglas comunes: `docs/MULTIDEPORTE_GUIA.md`. Aquí se anota lo que se
+decide y lo que se verifica, un paso a la vez. Rama de trabajo: `claude/dazzling-shannon-410m7a` (parte de
+`claude/cool-bell-nyd6gk`, que ya contiene `claude/great-lamport-j0n0sz`).
+
+Última actualización: 2-dic-2026.
+
+## Estado
+
+| Paso | Qué | Estado |
+| --- | --- | --- |
+| 0 | Inventario visual y verificación de Liquid Glass | Hecho |
+| 1 | Negro del modo oscuro (y tema claro parejo) | **En el prototipo, por decidir con el dueño** |
+| 2 | Tipografía | Sigue |
+| 3 | Barra inferior y botones: vidrio en iOS, propuesta para Android | Pendiente |
+| 4 | Fútbol dentro del prototipo, rediseñado | Pendiente |
+| 5 | Live Activities por deporte | Pendiente |
+| 6 | Plan de construcción (no se toca la app antes de aprobar) | Pendiente |
+
+## Decisiones del dueño
+
+Ninguna todavía. Se anotan aquí con su fecha en cuanto las tome.
+
+## Cómo está armado el rediseño en el prototipo
+
+Todo vive en el prototipo común (`docs/prototipos/f1/`, artefacto https://claude.ai/artifact/5jnMM1mE2fXkbiuDVexmR7),
+en archivos propios para no chocar con las conversaciones de NFL y béisbol:
+
+| Archivo | Qué es |
+| --- | --- |
+| `docs/prototipos/f1/v2.css` | Paletas y, después, tipografías y barra. Va al final de todos los estilos y solo actúa con los atributos que pone `v2.js` en `<html>` (`data-negro`, `data-claro`). Con «Actual» el prototipo se ve idéntico a antes. |
+| `docs/prototipos/f1/v2.js` | La barra de control fija arriba de la página (tema Claro/Oscuro y opciones a comparar) y las notas del paso, que se insertan solas al inicio de la columna de notas. Recuerda lo elegido en el navegador. No toca el estado del cascarón ni de los deportes. |
+| `docs/prototipos/f1/v2_pruebas.js` | Prueba automática: recorre todas las pantallas y las revisa con cada tema y paleta (ver abajo). |
+| `docs/prototipos/f1/build.py` | Único archivo compartido que se tocó: dos sumas (`v2.css` al final de los estilos, `v2.js` al final del código) y su descripción. |
+
+Antes de publicar o subir: traer `claude/cool-bell-nyd6gk` y `claude/great-lamport-j0n0sz`, fusionar, rearmar con
+`build.py`, correr `v2_pruebas.js` y leer la versión viva del artefacto (comparar `index.html` y los `.json`).
+
+### Prueba automática
+
+`node docs/prototipos/f1/v2_pruebas.js [--shots]` con el prototipo servido en el puerto 8766. Parte de cada deporte en
+cada «momento» y toca un elemento de cada tipo (partido, pestaña, hoja, perfil, día o semana vecinos) hasta no encontrar
+pantallas nuevas. En cada pantalla, con cada combinación (oscuro × 4 negros, claro × 2) mide:
+
+- contraste de cada texto contra su fondo real (mínimo 4.5:1; 3:1 en texto grande), comparado con la paleta actual;
+- restos de azul: fondos, textos y bordes grises que conservan tinte azul en las paletas neutras;
+- desbordes fuera del ancho del teléfono y errores de JavaScript.
+
+Termina con error si hay fallos de JavaScript, desbordes o textos que pasaban con la paleta actual y dejan de pasar.
+
+## Paso 0 · Inventario visual
+
+Lo que hay hoy en la app (`src/theme/colors.ts`, `tokens.ts`, `src/navigation/AppNavigator.tsx`) y en qué difiere el
+prototipo (`docs/prototipos/multideporte/template.html`):
+
+| Pieza | App, oscuro | Prototipo, oscuro | App, claro | Prototipo, claro |
+| --- | --- | --- | --- | --- |
+| Fondo | `#0f1117` | igual | `#f8fafc` | igual |
+| Superficie (encabezados, pastillas) | `#13151f` | igual | `#f1f5f9` | igual |
+| Tarjeta | `#1a1d2e` | igual | `#ffffff` | igual |
+| Elevado (menús, hojas) | `#1e2030` | igual | `#ffffff` | igual |
+| Texto secundario | `#d1d5db` | igual | `#6b7280` | `#4b5563` |
+| Texto terciario | `#6b7280` | `#7b8494` | `#9ca3af` | `#8a93a3` |
+| Acento azul | `#3b82f6` | `#60a5fa` | `#3b82f6` | `#2563eb` |
+| En vivo | `#ef4444` | `#f87171` | `#ef4444` | `#dc2626` |
+| Verde | `#10b981` | `#34d399` | `#10b981` | `#059669` |
+| Verde de marca | `#00E096` (fijo en 38 lugares, no está en el tema) | `#00E096` | igual | igual |
+
+- **Por qué se ve azul:** los cuatro grises oscuros tienen más azul que rojo y verde (`#1a1d2e` = rojo 26, verde 29,
+  azul 46) y los textos grises son de la misma familia fría. El tema claro tiene el mismo tinte (`#f8fafc`, `#f1f5f9`).
+- **Tipografía:** la del sistema. Tamaños más usados 13, 11, 12, 14 y 10 px; pesos 700, 800 y 600 (hay 84 usos de 900).
+  Solo dos lugares piden cifras tabulares: los marcadores pueden «brincar» de ancho.
+- **Barra inferior:** `@react-navigation/bottom-tabs` dibujada en JavaScript, fondo opaco del tema, 80 px en iOS, raya
+  azul de 16×3 px bajo el ícono activo, íconos hechos con `View`.
+- **Radios:** 8, 12, 14, 16, 20, 22 (`tokens.ts`).
+- **Contraste hoy:** el texto terciario de la app sobre tarjeta da 3.4:1 en oscuro (el mínimo recomendado es 4.5:1) y
+  alrededor de 3:1 en claro. Las paletas nuevas lo corrigen.
+
+## Paso 1 · Negro del modo oscuro (por decidir)
+
+En el prototipo, la barra «Rediseño v2» cambia entre cuatro negros sobre las mismas pantallas:
+
+| Opción | Fondo | Superficie | Tarjeta | Elevado | Texto 2 | Texto 3 | Para qué |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Actual | `#0f1117` | `#13151f` | `#1a1d2e` | `#1e2030` | `#d1d5db` | `#7b8494` | Referencia: la app hoy |
+| **Negro puro** | `#000000` | `#0e0e0e` | `#161616` | `#202020` | `#d4d4d4` | `#8c8c8c` | Grises sin tinte; el fondo se apaga en OLED |
+| **Gris iOS** | `#000000` | `#141415` | `#1c1c1e` | `#2c2c2e` | `#d6d6db` | `#98989f` | Fondo negro y tarjetas en los grises del sistema del iPhone; más separación |
+| **Carbón** | `#0b0b0b` | `#121212` | `#1a1a1a` | `#242424` | `#d4d4d4` | `#8e8e8e` | Casi negro, sin apagar la pantalla; el más suave |
+
+- En las tres nuevas los bordes suben un poco (10 % de blanco en lugar de 8 %) para que las líneas no se pierdan sobre
+  negro, y el texto terciario queda en 4.7:1 o más sobre cualquier superficie.
+- Los colores de acento (azul, verde, rojo de «en vivo», ámbar, verde de marca) no se tocaron en este paso: sobre negro
+  todos ganan contraste. Si se quedan como colores de marca es pregunta abierta.
+- Tres grises fijos de gráficas (`#475569`, `#64748b`, `#94a3b8`) pasan a gris neutro en las paletas nuevas. Los tintes
+  que quedan son colores de equipo y de acento, a propósito.
+- **Tema claro:** se propone un «Neutro» (`#f7f7f7` fondo, `#f2f2f2` superficie, texto `#111111` / `#474747` /
+  `#6b6b6b`) para que claro y oscuro queden parejos. Se compara en la misma barra al cambiar a Claro.
+- Recomendación de Claude: **Gris iOS**. El fondo negro puro es lo que pidió el dueño y es el que mejor acompaña al
+  vidrio de iOS; sus tarjetas se distinguen mejor que en «Negro puro», que es lo que más importa en una app de listas y
+  tarjetas, y son los grises que el propio sistema usa en hojas y menús, así que lo nativo y lo nuestro no desentonan.
+  La decide el dueño viéndola en su teléfono.
+
+## Liquid Glass con Expo 54 y React Navigation (verificado el 2-dic-2026)
+
+Fuentes al final de la sección. Lo que no se pudo confirmar en documentación está marcado.
+
+**Qué exige**
+- Liquid Glass aparece solo en **iOS 26 o posterior** y solo si la app se **compila con Xcode 26** (SDK de iOS 26).
+- La app ya cumple lo segundo sin saberlo: EAS, sin imagen fijada, compila Expo 54 con Xcode 26.0, y desde el
+  28-abr-2026 Apple exige Xcode 26 para subir a la tienda. `app.json` no tiene la llave de exclusión
+  (`UIDesignRequiresCompatibility`).
+- Hace falta **compilación nueva** (no alcanza una actualización OTA): se agregan librerías nativas. La 2.0 ya la necesita.
+- En iOS anterior a 26 no hay vidrio: la barra nativa se ve como la barra clásica del sistema y los botones caen a una
+  vista normal, a la que hay que darle fondo propio. Hoy el mínimo de la app es iOS 16.2 por las Live Activities.
+
+**Barra inferior: tres caminos**
+1. **Barra nativa con `react-native-bottom-tabs` (Callstack) + `@bottom-tabs/react-navigation` 1.5.1.** Es la única
+   librería de pestañas nativas alineada hoy con Expo 54 / React Native 0.81. Se integra con React Navigation 7 (no hay
+   que migrar la navegación), toma el vidrio sola en iOS 26 y trae minimizar al desplazar, vista accesoria sobre la
+   barra, pestaña de búsqueda e insignias. Su evento `tabPress` se dispara también al tocar la pestaña ya activa y se
+   puede cancelar: cubre la regla «tocar la primera pestaña estando en ella abre el cambio de deporte». Los íconos pueden
+   ser símbolos del sistema, PNG o SVG. Necesita su complemento de configuración y compilación nueva.
+   **Sin confirmar en documentación** (se prueba en una compilación de desarrollo antes de comprometerse): cambiar título
+   e ícono de la primera pestaña en caliente, y convivencia con Firebase (`useFrameworks: static`).
+2. **Pestañas nativas de React Navigation.** La versión documentada pide `react-native-screens` 4.30 (React Native 0.84
+   o posterior; en la práctica Expo 58). React Navigation 8, donde son lo normal, sigue en alfa y pide Expo 56. **No
+   sirve con Expo 54.**
+3. **Barra propia con `expo-glass-effect`.** Se conserva la barra dibujada en JavaScript y se le pone el material de
+   vidrio (`GlassView`). Mantiene todo el comportamiento actual, pero no es la barra del sistema: sin su animación ni su
+   comportamiento al desplazar. Es el plan B si el camino 1 falla en la prueba.
+
+En los tres casos la barra **sigue visible** al entrar a un partido o a un perfil: es como ya está armada la navegación
+(una pila dentro de cada pestaña).
+
+**Botones de vidrio (búsqueda, campana, atrás, «↩ Hoy»)**
+- `expo-glass-effect` existe desde Expo 54 y funciona ahí (versión 0.1.10): `GlassView`, `GlassContainer` (funde
+  botones cercanos) e `isLiquidGlassAvailable()`. Solo iOS; en iOS anterior a 26 y en Android se vuelve una vista normal.
+- Cuidados: no animar la opacidad del vidrio ni de sus contenedores; en Expo 54 `isInteractive` solo se puede fijar al
+  montar; respetar «Reducir transparencia».
+
+**Subir de Expo 54**
+- Expo 54 salió de su ventana de mantenimiento en octubre de 2026 (la versión vigente es Expo 58, con React Native 0.88,
+  hecha para el SDK de iOS 27). EAS todavía compila Expo 54.
+- No hace falta subir para la 2.0, pero conviene planearlo como proyecto aparte: si Apple exige Xcode 27, solo Expo 57
+  y 58 cumplen su requisito de ciclo de vida por escenas. Subir obliga a la arquitectura nueva de React Native, sube el
+  mínimo a iOS 16.4 (las Live Activities están en 16.2) y hay que revalidar Firebase.
+
+**Android**
+- No hay Liquid Glass en Android y no conviene imitarlo: en Expo 54 el desenfoque en Android es experimental.
+- Sí es viable una barra nativa de **Material 3** con la misma librería del camino 1; su complemento deja elegir
+  Material 3, Material You (colores del sistema) o Material 3 Expressive (barra más baja, 64 dp).
+- **Avisos en vivo de Android 16** («Live Updates»): existen, pero piden Android 16 QPR y hoy no hay librería estable
+  para Expo (la de Software Mansion está en alfa; Notifee quedó archivado en abril de 2026). El aviso fijo actual sigue
+  siendo el camino en Android.
+
+**Tipografías (para el paso 2)**
+- En Expo 54 las fuentes se incrustan al compilar con el complemento de `expo-font`, en archivos estáticos (las fuentes
+  variables solo desde Expo 58). `fontVariant: ['tabular-nums']` funciona si la fuente trae cifras tabulares.
+- Todas las candidatas son de licencia libre (SIL OFL 1.1), cubren el español completo y traen cifras tabulares: Geist,
+  Inter, Manrope, Plus Jakarta Sans, Figtree, Onest, Instrument Sans, Schibsted Grotesk; condensadas para cifras: Sofia
+  Sans Condensed, Barlow Condensed, Archivo. Hanken Grotesk, Host Grotesk y Funnel Sans traen cifras tabulares de fábrica.
+
+**Fuentes consultadas**
+- React Navigation, pestañas nativas: https://reactnavigation.org/docs/native-bottom-tab-navigator/ y
+  https://reactnavigation.org/docs/8.x/upgrading-from-7.x/
+- `react-native-screens`, versiones soportadas: https://github.com/software-mansion/react-native-screens#supported-react-native-version
+- Callstack: https://oss.callstack.com/react-native-bottom-tabs/docs/guides/usage-with-react-navigation y
+  https://oss.callstack.com/react-native-bottom-tabs/docs/guides/android-native-styling
+- Expo: https://docs.expo.dev/versions/latest/sdk/glass-effect/ ,
+  https://github.com/expo/expo/blob/sdk-54/docs/pages/versions/v54.0.0/sdk/glass-effect.mdx ,
+  https://docs.expo.dev/build-reference/infrastructure/ , https://expo.dev/changelog/sdk-54 ,
+  https://expo.dev/changelog/sdk-58 , https://docs.expo.dev/develop/user-interface/fonts/
+- Apple: https://developer.apple.com/support/upcoming-requirements/ y
+  https://developer.apple.com/documentation/BundleResources/Information-Property-List/UIDesignRequiresCompatibility
+- Android: https://developer.android.com/develop/ui/views/notifications/live-update y
+  https://github.com/material-components/material-components-android/blob/master/docs/components/BottomNavigation.md
+
+## Preguntas abiertas para el dueño
+
+- Paso 1: ¿qué negro? ¿El tema claro pasa a neutro?
+- ¿El verde de marca y el azul de acento se quedan como están?
+- Dos o tres apps cuyo aspecto le guste, para afinar tipografía y barra.
+- ¿Una sola familia tipográfica o dos (texto y cifras)?
+- ¿Qué pantallas de fútbol considera más flojas hoy?

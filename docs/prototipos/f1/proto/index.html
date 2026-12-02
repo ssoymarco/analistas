@@ -1377,6 +1377,98 @@ button.tr{width:100%;font-family:inherit;text-align:left}
 /* búsqueda */
 .top.bbqt .sq{flex:1}.top.bbqt{padding-right:16px}
 .sgi .bbi{width:34px;height:34px;font-size:10px}
+
+/* ══ Rediseño v2 ══════════════════════════════════════════════════════════════════════════════════════════════════
+   Capa propia del rediseño de la versión 2 (docs/REDISENO_V2.md). Va al final de todos los estilos y solo actúa
+   cuando v2.js pone sus atributos en <html>: data-negro (paleta del modo oscuro) y data-claro (paleta del tema claro).
+   Con «actual» no cambia nada: el prototipo se ve igual que antes. No toca estilos compartidos. */
+
+/* ── Paso 1 · Negro del modo oscuro: grises sin tinte azul ── */
+/* Negro puro: el fondo se apaga en pantallas OLED; tarjetas apenas más claras. */
+:root[data-theme="dark"][data-negro="puro"], .v2sw[data-p="puro"]{
+  --page:#0a0a0a; --bg:#000000; --surface:#0e0e0e; --card:#161616; --elev:#202020;
+  --border:rgba(255,255,255,.10); --border2:rgba(255,255,255,.06);
+  --t1:#ffffff; --t2:#d4d4d4; --t3:#8c8c8c; --court:#121212;
+}
+/* Gris iOS: fondo negro con las tarjetas en los grises del sistema de iPhone. */
+:root[data-theme="dark"][data-negro="ios"], .v2sw[data-p="ios"]{
+  --page:#0a0a0a; --bg:#000000; --surface:#141415; --card:#1c1c1e; --elev:#2c2c2e;
+  --border:rgba(255,255,255,.10); --border2:rgba(255,255,255,.06);
+  --t1:#ffffff; --t2:#d6d6db; --t3:#98989f; --court:#161617;
+}
+/* Carbón: casi negro, sin apagar la pantalla; el más suave. */
+:root[data-theme="dark"][data-negro="carbon"], .v2sw[data-p="carbon"]{
+  --page:#050505; --bg:#0b0b0b; --surface:#121212; --card:#1a1a1a; --elev:#242424;
+  --border:rgba(255,255,255,.09); --border2:rgba(255,255,255,.055);
+  --t1:#ffffff; --t2:#d4d4d4; --t3:#8e8e8e; --court:#151515;
+}
+/* Grises fijos con tinte azul (barras y leyendas de gráficas): pasan a gris neutro en las paletas nuevas, oscuras y clara. */
+:root:is([data-theme="dark"]:is([data-negro="puro"],[data-negro="ios"],[data-negro="carbon"]),[data-theme="light"][data-claro="neutro"]) .phone :is(.bar .b2,[style*="background:#475569"]){background:#5c5c5c !important}
+:root:is([data-theme="dark"]:is([data-negro="puro"],[data-negro="ios"],[data-negro="carbon"]),[data-theme="light"][data-claro="neutro"]) .phone :is(.bar .b1,.rkm .t i:not(.hi),[style*="background:#94a3b8"]){background:#a3a3a3 !important}
+:root:is([data-theme="dark"]:is([data-negro="puro"],[data-negro="ios"],[data-negro="carbon"]),[data-theme="light"][data-claro="neutro"]) .phone :is(.fc .s,[style*="background:#64748b"]){background:#737373 !important}
+
+/* ── Tema claro neutro: para que claro y oscuro queden parejos ── */
+:root[data-theme="light"][data-claro="neutro"], .v2sw[data-p="neutro"]{
+  --page:#e8e8e8; --bg:#f7f7f7; --surface:#f2f2f2; --card:#ffffff; --elev:#ffffff;
+  --border:rgba(0,0,0,.09); --border2:rgba(0,0,0,.05);
+  --t1:#111111; --t2:#474747; --t3:#6b6b6b; --court:#ebebeb; --court-line:rgba(17,17,17,.22);
+}
+
+/* ── Barra de control del rediseño (fija arriba de la página; no es parte de la app) ── */
+#v2bar{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--page) 86%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--border)}
+#v2bar .v2in{max-width:1060px;margin:0 auto;padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
+#v2bar .v2k{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--t1);white-space:nowrap}
+#v2bar .v2k small{font-size:inherit;font-weight:700;color:var(--t3);letter-spacing:.06em}
+#v2bar .v2g{display:flex;align-items:center;gap:8px;min-width:0}
+#v2bar .v2g[hidden]{display:none}
+#v2bar .v2l{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--t3);white-space:nowrap}
+.v2seg{display:flex;background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:3px;gap:3px;min-width:0}
+.v2seg button{padding:7px 11px;border-radius:8px;font-size:13px;font-weight:650;color:var(--t2);white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:6px;min-height:32px}
+.v2seg button[aria-pressed="true"]{background:var(--card);color:var(--t1);box-shadow:0 1px 3px rgba(0,0,0,.18),0 0 0 1px var(--border)}
+.v2seg svg{width:15px;height:15px;flex:none}
+/* En pantallas angostas la barra cabe en un renglón (tema con íconos + opciones) y el teléfono se ajusta al alto que queda,
+   para ver la pantalla completa y la barra al mismo tiempo. */
+@media (max-width:860px){
+  #v2bar .v2in{padding-top:6px;padding-bottom:6px;gap:8px;flex-wrap:nowrap}
+  #v2bar .v2k,#v2bar .v2sp,#v2bar .v2g.pal .v2l{display:none}
+  #v2bar .v2g:not(.pal) .v2seg button{padding:7px 9px}
+  #v2bar .v2g:not(.pal) .v2seg button span{display:none}
+  #v2bar .v2g.pal{flex:1}
+  #v2bar .v2g.pal .v2seg{flex:1;overflow-x:auto;scrollbar-width:none}
+  #v2bar .v2g.pal .v2seg::-webkit-scrollbar{display:none}
+  #v2bar .v2g.pal .v2seg button{flex:1 0 auto;padding:7px 5px;font-size:12.5px}
+  .v2seg button{min-height:34px}
+  .page{padding-top:12px}
+  .phone{height:min(820px,calc(100vh - 76px));height:min(820px,calc(100dvh - 76px));min-height:460px;scroll-margin-top:62px}
+}
+
+/* ── Notas del paso y comparación lado a lado (columna de notas) ── */
+.v2notes{margin-bottom:26px}
+.v2cmp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 6px;max-width:640px}
+.v2cmp.two{grid-template-columns:repeat(2,minmax(0,1fr));max-width:315px}
+@media (max-width:560px){.v2cmp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Cada muestra fija sus propias variables: se ve igual sin importar el tema ni la paleta elegida. */
+.v2sw{--t1:#ffffff;--accent:#60a5fa;--live:#f87171;--emerald:#34d399;--brand:#00E096;
+  display:block;width:100%;text-align:left;border-radius:14px;overflow:hidden;background:var(--bg);border:1px solid rgba(128,128,128,.35);color:var(--t1);font-family:var(--font);position:relative}
+.v2sw[data-p="actual"]{--bg:#0f1117;--surface:#13151f;--card:#1a1d2e;--elev:#1e2030;--border:rgba(255,255,255,.08);--border2:rgba(255,255,255,.05);--t2:#d1d5db;--t3:#7b8494}
+.v2sw[data-p="claro"],.v2sw[data-p="neutro"]{--accent:#2563eb;--live:#dc2626;--emerald:#059669}
+.v2sw[data-p="claro"]{--bg:#f8fafc;--surface:#f1f5f9;--card:#ffffff;--elev:#ffffff;--border:rgba(0,0,0,.08);--border2:rgba(0,0,0,.045);--t1:#111827;--t2:#4b5563;--t3:#8a93a3}
+.v2sw[aria-pressed="true"]{outline:2px solid var(--brand);outline-offset:2px}
+.v2sw .h{display:flex;align-items:center;justify-content:space-between;padding:9px 10px 7px;font-size:12.5px;font-weight:800;border-bottom:1px solid var(--border)}
+.v2sw .h small{font-size:9.5px;font-weight:700;color:var(--emerald)}
+.v2sw .b{padding:8px 8px 10px;display:grid;gap:6px}
+.v2sw .s{border-radius:9px;overflow:hidden;background:var(--card)}
+.v2sw .sh{background:var(--surface);border-bottom:1px solid var(--border);padding:5px 8px;font-size:9.5px;font-weight:600;color:var(--t2)}
+.v2sw .r{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:6px 8px;font-size:10.5px;font-weight:500;border-bottom:1px solid var(--border)}
+.v2sw .r:last-child{border-bottom:0}
+.v2sw .r span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.v2sw .r b{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.v2sw .r b.lv{color:var(--live)}
+.v2sw .r em{font-style:normal;background:var(--surface);border-radius:6px;padding:2px 5px;font-size:10px;font-weight:600;color:var(--t2);white-space:nowrap}
+.v2sw .m{background:var(--elev);border:1px solid var(--border);border-radius:9px;padding:6px 8px;font-size:10px;color:var(--t3);font-weight:600;display:flex;justify-content:space-between;gap:6px}
+.v2sw .m b{color:var(--accent);font-weight:700}
+.v2sw .x{padding:0 10px 9px;font-size:9.5px;color:var(--t3);font-weight:600;font-variant-numeric:tabular-nums;line-height:1.5}
+.v2sw .x b{display:block;color:var(--t1);font-size:11.5px;font-weight:800}
 </style>
 
 <div class="page">
@@ -4567,4 +4659,84 @@ return {render, open(k, v) { if (!D) return false;
 })({fo:S.fo, active:() => { const c = S.nav[S.nav.length - 1]; return !!c && c.k === 'nba'; }, exit:() => { S.nav.pop(); render(); },
   estm:id => S.estm[id] || 0, sheet:v => { S.sheet = v; NB.render(true); },
   overlay:() => bottomTabs() + (S.sheet ? sheet() : '') + (S.toast ? `<div class="toast" role="status">${esc(S.toast)}</div>` : '')});
+
+/* ══ Rediseño v2 ══════════════════════════════════════════════════════════════════════════════════════════════════
+   Barra de control del rediseño de la versión 2 (docs/REDISENO_V2.md). Se arma sola: agrega una barra fija arriba de
+   la página y sus notas al inicio de la columna de notas. No toca el estado del cascarón ni de los deportes; solo
+   pone atributos en <html> (data-theme, data-negro, data-claro) que leen los estilos de v2.css. */
+(function () {
+  const KEY = 'analistas-v2', root = document.documentElement, mq = window.matchMedia('(prefers-color-scheme: dark)');
+  const NEGROS = [['actual', 'Actual', '#0f1117'], ['puro', 'Negro puro', '#000000'], ['ios', 'Gris iOS', '#1c1c1e'], ['carbon', 'Carbón', '#0b0b0b']];
+  const CLAROS = [['actual', 'Actual', '#f8fafc'], ['neutro', 'Neutro', '#f7f7f7']];
+  const st = {tema:'', negro:'actual', claro:'actual'};          // tema '' = el del sistema
+  try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+  if (!NEGROS.some(n => n[0] === st.negro)) st.negro = 'actual';
+  if (!CLAROS.some(n => n[0] === st.claro)) st.claro = 'actual';
+  const dark = () => st.tema ? st.tema === 'dark' : mq.matches;
+  const sun = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/></svg>';
+  const moon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.500A8 8 0 0 1 9.500 4a8 8 0 1 0 10.500 10.500z"/></svg>';
+  const seg = (k, opts, cur, label) => `<div class="v2seg" role="group" aria-label="${label}">${opts.map(([v, l]) => `<button data-v2="${k}:${v}" aria-pressed="${v === cur}">${l}</button>`).join('')}</div>`;
+
+  /* Muestra en miniatura de una paleta: las mismas piezas (encabezado, sección, tarjeta, pastilla, menú) con sus colores. */
+  const HEX = {actual:['#0F1117', '#1A1D2E'], puro:['#000000', '#161616'], ios:['#000000', '#1C1C1E'], carbon:['#0B0B0B', '#1A1A1A'], claro:['#F8FAFC', '#FFFFFF'], neutro:['#F7F7F7', '#FFFFFF']};
+  const sw = (k, p, v, name, cur) => `<button class="v2sw" data-p="${p}" data-v2="${k}:${v}" aria-pressed="${v === cur}">
+      <div class="h"><span>NFL</span><small>Semana 13</small></div>
+      <div class="b"><div class="s"><div class="sh">Jueves 3 de diciembre</div>
+        <div class="r"><span>Chiefs</span><em>19:15</em><span>Rams</span></div>
+        <div class="r"><span>Lions</span><b class="lv">21 – 17</b><span>Bears</span></div></div>
+        <div class="m"><span>Menú y hojas</span><b>Tabla ›</b></div></div>
+      <div class="x"><b>${name}</b>Fondo ${HEX[p][0]} · tarjeta ${HEX[p][1]}</div></button>`;
+
+  function notes() {
+    return `<h2>Rediseño v2 · paso 1: el negro del modo oscuro</h2>
+    <ul>
+      <li><b>Barra nueva, arriba de la página:</b> cambia entre <b>Claro</b> y <b>Oscuro</b> y, en oscuro, entre cuatro negros. Las pantallas son las mismas: entra a un partido, una tabla o un perfil y cambia de negro sin salir de ahí.</li>
+      <li><b>Actual:</b> el de la app hoy. Fondo, tarjetas y textos grises llevan más azul que rojo y verde; por eso se ve azulado.</li>
+      <li><b>Negro puro:</b> fondo #000000 y grises sin tinte. En el iPhone el fondo se apaga por completo y se funde con el marco; las tarjetas se distinguen apenas.</li>
+      <li><b>Gris iOS:</b> el mismo fondo negro, con las tarjetas en los grises del sistema del iPhone (#1C1C1E y #2C2C2E). Las tarjetas se separan más del fondo.</li>
+      <li><b>Carbón:</b> casi negro (#0B0B0B), sin apagar la pantalla. Es el más suave: menos contraste entre fondo y tarjetas.</li>
+      <li>En los tres nuevos el texto gris también pierde el azul y gana contraste: el más tenue de la app hoy no alcanza el mínimo recomendado para leerse bien (3.4 de 4.5); con cualquiera de los nuevos sí.</li>
+      <li><b>Dónde se nota más:</b> el inicio de un deporte, un partido terminado con sus gráficas, la tabla, y el menú de deportes (toca el título).</li>
+    </ul>
+    <div class="v2cmp" id="v2cn">${NEGROS.map(([v, l]) => sw('negro', v, v, l, st.negro)).join('')}</div>
+    <h2>Tema claro</h2>
+    <ul>
+      <li>El claro actual también tiene grises azulados. Cambia a <b>Claro</b> en la barra y compara <b>Actual</b> con <b>Neutro</b>, para que claro y oscuro queden parejos.</li>
+    </ul>
+    <div class="v2cmp two" id="v2cc">${sw('claro', 'claro', 'actual', 'Actual', st.claro)}${sw('claro', 'neutro', 'neutro', 'Neutro', st.claro)}</div>`;
+  }
+
+  function apply() {
+    const d = dark();
+    root.dataset.theme = d ? 'dark' : 'light';
+    root.dataset.negro = st.negro; root.dataset.claro = st.claro;
+    const bar = document.getElementById('v2bar');
+    if (bar) {
+      bar.querySelectorAll('[data-v2]').forEach(b => { const [k, v] = b.dataset.v2.split(':'); b.setAttribute('aria-pressed', k === 'tema' ? (v === 'dark') === d : st[k] === v); });
+      bar.querySelector('.v2g.neg').hidden = !d; bar.querySelector('.v2g.cla').hidden = d;
+    }
+    document.querySelectorAll('.v2notes [data-v2]').forEach(b => { const [k, v] = b.dataset.v2.split(':'); b.setAttribute('aria-pressed', st[k] === v); });
+  }
+  function set(k, v) {
+    if (!(k in st)) return;
+    st[k] = v;
+    if (k === 'negro') st.tema = 'dark';          // elegir un negro o un claro desde las muestras lleva a ese tema
+    if (k === 'claro') st.tema = 'light';
+    try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
+    apply();
+  }
+
+  const bar = document.createElement('div'); bar.id = 'v2bar'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Rediseño v2: opciones para comparar');
+  bar.innerHTML = `<div class="v2in"><span class="v2k">Rediseño v2 <small>· paso 1</small></span><span class="v2sp"></span>
+    <div class="v2g"><div class="v2seg" role="group" aria-label="Tema"><button data-v2="tema:light" aria-pressed="false" aria-label="Tema claro">${sun}<span>Claro</span></button><button data-v2="tema:dark" aria-pressed="false" aria-label="Tema oscuro">${moon}<span>Oscuro</span></button></div></div>
+    <div class="v2g pal neg"><span class="v2l">Negro</span>${seg('negro', NEGROS, st.negro, 'Negro del modo oscuro')}</div>
+    <div class="v2g pal cla"><span class="v2l">Claro</span>${seg('claro', CLAROS, st.claro, 'Paleta del tema claro')}</div></div>`;
+  document.body.insertBefore(bar, document.body.firstChild);
+  const nt = document.querySelector('.notes');
+  if (nt) { const w = document.createElement('div'); w.className = 'v2notes'; w.innerHTML = notes(); nt.insertBefore(w, nt.firstChild); }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-v2]'); if (!b) return; const [k, v] = b.dataset.v2.split(':'); set(k, v); });
+  mq.addEventListener('change', () => { if (!st.tema) apply(); });
+  apply();
+  window.V2 = {set, state:st, negros:NEGROS.map(n => n[0]), claros:CLAROS.map(n => n[0])};
+})();
 </script>

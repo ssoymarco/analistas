@@ -1,0 +1,181 @@
+/* Prueba automática del rediseño v2: recorre todas las pantallas del prototipo y las revisa con cada tema y paleta.
+
+   Uso (con el prototipo servido: cd proto && python3 -m http.server 8766):
+     node v2_pruebas.js [--url http://127.0.0.1:8766/index.html] [--out carpeta] [--shots] [--max 2500]
+
+   Qué hace
+   - Parte de cada deporte en cada «momento» y toca, pantalla por pantalla, un elemento de cada tipo (partido, pestaña,
+     hoja, perfil, día o semana vecinos…) hasta no encontrar pantallas nuevas.
+   - En cada pantalla y con cada combinación (oscuro × negros, claro × claros) mide:
+       · contraste del texto contra su fondo real (mínimo 4.5:1; 3:1 en texto grande), comparado con la paleta actual;
+       · restos de azul: fondos, textos y bordes grises que conservan tinte azul en las paletas neutras;
+       · desbordes: elementos que se salen del ancho del teléfono.
+   - Registra cualquier error de JavaScript.
+   - Con --shots guarda una tira por pantalla clave con todas las combinaciones lado a lado.
+   Escribe <out>/informe.json y un resumen en la consola. Termina con código 1 si hay errores de JavaScript,
+   desbordes o regresiones de contraste. */
+const { chromium } = require('playwright');
+const fs = require('fs'), path = require('path');
+const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : (process.argv[i + 1] && !process.argv[i + 1].startsWith('--') ? process.argv[i + 1] : true); };
+const URL = arg('url', 'http://127.0.0.1:8766/index.html'), OUT = arg('out', path.join(require('os').tmpdir(), 'analistas-v2-pruebas')), SHOTS = !!arg('shots', false), MAX = +arg('max', 2500);
+
+const ROOTS = [
+  ['hoy', 'nfl'], ['hoy', 'bk'], ['hoy', 'f1'], ['hoy', 'mio'], ['hoy', 'bb'], ['hoy', 'sig'],
+  ['sab', 'f1'], ['sab', 'mio'], ['dom', 'f1'], ['dom', 'mio'], ['fin', 'f1'], ['fin', 'mio'], ['bb', 'bb'], ['bb', 'mio'],
+];
+/* Acciones que llevan a otra pantalla o a otro estado visible. El resto (votar, seguir, avisos, zoom) no se recorre. */
+const NAV = ['go', 'nb', 'open', 'set', 'sheet', 'tab', 'ssp', 'champ', 'pick', 'menu', 'tabsw', 'filter', 'flow', 'sort'];
+const DATEY = ['nf', 'bb', 'fday', 'gp'];          // cambian de semana, de día o de Gran Premio: solo los vecinos del elegido y los saltos
+
+/* ── Código que corre dentro de la página ── */
+const inPage = () => {
+  const vis = el => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+  const norm = (a, v) => ['set', 'tab', 'ssp', 'champ', 'pick', 'menu', 'filter', 'sort'].includes(a) ? v.replace(/\d{3,}/g, '#') : v.split(/[:=]/)[0];
+  window.__t = {
+    sig() {
+      const c = S.nav[S.nav.length - 1], ph = document.getElementById('phone');
+      const top = c ? Object.entries(c).filter(([k, v]) => k !== 'k' && typeof v === 'string' && !/^\d+$/.test(v) && v.length < 14).map(([k, v]) => k + '=' + v).join(',') : '';
+      const sel = [...ph.querySelectorAll('[aria-selected="true"], .tseg [aria-pressed="true"], .gtabs [aria-pressed="true"], .seg2 [aria-pressed="true"]')].map(e => e.textContent.trim().replace(/\d+/g, '#').slice(0, 16)).join('|');
+      const h3 = [...ph.querySelectorAll('.blk h3, .subh')].slice(0, 7).map(e => e.textContent.trim().replace(/\d+/g, '#').slice(0, 14)).join('|');
+      const sh = ph.querySelector('.sheet'), shk = S.sheet ? String(S.sheet).split(':')[0] : sh ? 'hoja' : '';
+      const home = S.tab === 'sig' ? 'sig:' + S.ssp : S.sport, when = [S.nwk, S.fday, S.bbd, S.sport === 'f1' ? S.gp : ''].join(',');
+      const tabs = [...ph.querySelectorAll('.gtabs > *')].map(e => e.textContent.trim().slice(0, 5)).join(',');          // qué pestañas ofrece: una previa y un partido terminado no son el mismo tipo
+      const kind = (c ? c.k + (top ? ' ' + top : '') + (tabs ? ' [' + tabs + ']' : '') : 'inicio ' + home) + (shk ? ' · hoja ' + shk : '') + (S.menu ? ' · menú' : '');
+      const sig = (c ? [c.k, top, tabs] : [S.moment, home, when]).concat([shk, S.menu ? 'menú' : '', sel, h3]).join(' / ');
+      return {sig, kind, from:c ? kind : kind + ' @' + S.moment + ' ' + when, leaf:!!(shk || S.menu)};
+    },
+    actions() {
+      const ph = document.getElementById('phone'), out = [], seen = new Set();
+      const add = (attr, key, label) => { const id = attr + '~' + key; if (!seen.has(id)) { seen.add(id); out.push({attr, key, label}); } };
+      for (const a of ['go', 'nb', 'open', 'set', 'sheet', 'tab', 'ssp', 'champ', 'pick', 'menu', 'tabsw', 'filter', 'flow', 'sort'])
+        ph.querySelectorAll(`[data-${a}]`).forEach(el => { if (vis(el) && !el.disabled && el.dataset[a] !== 'close') add(a, norm(a, el.dataset[a]), (el.getAttribute('aria-label') || el.textContent).trim().slice(0, 30)); });
+      if (!S.nav.length && !S.sheet) for (const a of ['nf', 'bb', 'fday', 'gp']) {
+        const els = [...ph.querySelectorAll(`[data-${a}]`)].filter(el => vis(el) && (a === 'gp' || a === 'fday' || /^(wk|day):/.test(el.dataset[a])));
+        const i = els.findIndex(el => el.getAttribute('aria-pressed') === 'true');
+        if (i > 0) add(a, '@prev', 'anterior'); if (i >= 0 && i < els.length - 1) add(a, '@next', 'siguiente');
+        els.forEach((el, n) => { if (el.closest('.jmp')) add(a, '@jmp' + [...el.parentNode.children].indexOf(el), 'salto'); });
+      }
+      return out;
+    },
+    act({attr, key}) {
+      const ph = document.getElementById('phone'); let el;
+      if (key[0] === '@') {
+        const els = [...ph.querySelectorAll(`[data-${attr}]`)].filter(e => vis(e) && (attr === 'gp' || attr === 'fday' || /^(wk|day):/.test(e.dataset[attr])));
+        const i = els.findIndex(e => e.getAttribute('aria-pressed') === 'true');
+        el = key === '@prev' ? els[i - 1] : key === '@next' ? els[i + 1] : els.find(e => e.closest('.jmp') && '@jmp' + [...e.parentNode.children].indexOf(e) === key);
+      } else el = [...ph.querySelectorAll(`[data-${attr}]`)].find(e => vis(e) && !e.disabled && e.dataset[attr] !== 'close' && norm(attr, e.dataset[attr]) === key);
+      if (!el) return false; el.click(); return true;
+    },
+    reset(moment, sport) {
+      document.querySelector(`#moment [data-moment="${moment}"]`).click();
+      S.sheet = null; S.menu = false; S.nav = []; S.fday = ''; S.nwk = null; S.bbd = null; S.sq = ''; S.ssp = 'all'; S.snap = null; S.toast = '';
+      if (sport === 'sig') S.tab = 'sig'; else { S.tab = 'main'; S.sport = sport; }
+      render();
+    },
+    /* Revisión de una pantalla con la paleta que esté puesta. */
+    audit(coolMin = 5) {          // coolMin: cuánto más azul que rojo debe tener un gris para contarlo como «azulado»
+      const ph = document.getElementById('phone'), pr = ph.getBoundingClientRect();
+      const parse = s => { let m = s.match(/^rgba?\(([^)]+)\)/); if (m) { const p = m[1].split(/[\s,\/]+/).filter(Boolean).map(parseFloat); return [p[0], p[1], p[2], p[3] == null ? 1 : p[3]]; }
+        m = s.match(/^color\(srgb ([\d.e-]+) ([\d.e-]+) ([\d.e-]+)(?: \/ ([\d.e-]+))?\)/); if (m) return [m[1] * 255, m[2] * 255, m[3] * 255, m[4] == null ? 1 : +m[4]]; return null; };
+      const over = (f, b) => [0, 1, 2].map(i => f[i] * f[3] + b[i] * (1 - f[3])).concat(1);
+      const lin = c => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+      const L = c => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
+      const hex = c => '#' + [0, 1, 2].map(i => Math.round(c[i]).toString(16).padStart(2, '0')).join('');
+      const bgc = new WeakMap(), opc = new WeakMap();
+      const bgOf = el => {          // fondo real: se componen las capas con transparencia hasta llegar a una opaca
+        if (bgc.has(el)) return bgc.get(el);
+        let r;
+        if (!el || el === document.documentElement) r = {c:parse(getComputedStyle(document.body).backgroundColor) || [255, 255, 255, 1], g:false};
+        else { const cs = getComputedStyle(el), c = parse(cs.backgroundColor) || [0, 0, 0, 0], img = cs.backgroundImage !== 'none';
+          if (c[3] >= 1 && !img) r = {c, g:false}; else { const p = bgOf(el.parentElement); r = {c:c[3] > 0 ? over(c, p.c) : p.c, g:p.g || img}; } }
+        bgc.set(el, r); return r;
+      };
+      const opOf = el => { if (!el || el === document.documentElement) return 1; if (opc.has(el)) return opc.get(el); const o = parseFloat(getComputedStyle(el).opacity) * opOf(el.parentElement); opc.set(el, o); return o; };
+      const cls = el => (el.tagName.toLowerCase() + (el.className && el.className.baseVal == null && el.className ? '.' + String(el.className).trim().split(/\s+/).slice(0, 2).join('.') : '')), where = el => { const p = el.parentElement; return (p && p !== ph ? cls(p) + ' > ' : '') + cls(el); };
+      const low = {}, tint = {}, grad = {n:0};
+      const cool = c => { const mx = Math.max(c[0], c[1], c[2]), mn = Math.min(c[0], c[1], c[2]); return mx - mn <= 46 && mx < 236 && c[2] - c[0] >= coolMin && c[2] >= c[1] + 1; };          // gris con tinte azul
+      const note = (kind, c, el) => { if (!cool(c)) return; const k = kind + ' ' + hex(c); (tint[k] = tint[k] || {n:0, en:where(el)}).n++; };
+      const tw = document.createTreeWalker(ph, NodeFilter.SHOW_TEXT); let n, texts = 0; const done = new Set();
+      while ((n = tw.nextNode())) {
+        if (!n.nodeValue.trim()) continue; const el = n.parentElement; if (!el || done.has(el) || !vis(el)) continue; done.add(el);
+        if (el.closest('svg')) continue;          // textos dentro de gráficas: se revisan a la vista
+        const cs = getComputedStyle(el), fc = parse(cs.color); if (!fc) continue; const b = bgOf(el), op = opOf(el);
+        if (op < 0.05) continue; texts++;
+        if (b.g) { grad.n++; continue; }
+        const fg = over([fc[0], fc[1], fc[2], fc[3] * op], b.c), l1 = L(fg), l2 = L(b.c), cr = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+        const fs = parseFloat(cs.fontSize), big = fs >= 24 || (fs >= 18.66 && +cs.fontWeight >= 700), min = big ? 3 : 4.5;
+        note('texto', fg, el);
+        if (cr < min) { const k = where(el) + ' ' + hex(fg) + ' sobre ' + hex(b.c); (low[k] = low[k] || {n:0, cr:+cr.toFixed(2), min, fs, tx:n.nodeValue.trim().slice(0, 28)}).n++; }
+      }
+      const overflow = [];
+      ph.querySelectorAll('*').forEach(el => {
+        if (!vis(el)) return; const cs = getComputedStyle(el), c = parse(cs.backgroundColor);
+        if (c && c[3] > 0 && !el.closest('svg')) note('fondo', c[3] >= 1 ? c : over(c, bgOf(el.parentElement).c), el);
+        if (parseFloat(cs.borderTopWidth) > 0 || parseFloat(cs.borderBottomWidth) > 0) { const bc = parse(parseFloat(cs.borderTopWidth) > 0 ? cs.borderTopColor : cs.borderBottomColor); if (bc && bc[3] > 0) note('borde', over(bc, bgOf(el).c), el); }
+        const r = el.getBoundingClientRect();
+        if (r.width > 0 && (r.right > pr.right + 1.5 || r.left < pr.left - 1.5)) {          // fuera del teléfono y sin un contenedor que desplace o recorte
+          let p = el.parentElement, clip = false; while (p && p !== ph) { const o = getComputedStyle(p).overflowX; if (o !== 'visible') { clip = true; break; } p = p.parentElement; }
+          if (!clip && cs.position !== 'fixed') overflow.push(where(el));
+        }
+      });
+      return {texts, low, tint, grad:grad.n, overflow:[...new Set(overflow)].slice(0, 8), docw:document.documentElement.scrollWidth - window.innerWidth};
+    },
+  };
+};
+
+(async () => {
+  fs.mkdirSync(OUT, {recursive:true});
+  const browser = await chromium.launch(), page = await browser.newPage({viewport:{width:1100, height:940}, deviceScaleFactor:1, colorScheme:'dark'});
+  const errs = []; let where = 'carga';
+  page.on('pageerror', e => errs.push({where, e:String(e)})); page.on('console', m => { if (m.type() === 'error') errs.push({where, e:m.text()}); });
+  await page.goto(URL); await page.waitForSelector('#phone .tabs', {timeout:20000});
+  await page.waitForFunction(() => typeof V2 === 'object' && typeof NB === 'object');
+  await page.evaluate(inPage); await page.waitForTimeout(600);          // el módulo de la NBA carga su temporada aparte
+  const COMBOS = await page.evaluate(() => [...V2.negros.map(p => ['negro', p]), ...V2.claros.map(p => ['claro', p])]);
+  const visited = new Map(), queue = [];
+  const goto = async (root, steps) => { await page.evaluate(([m, s]) => __t.reset(m, s), root); for (const st of steps) { const ok = await page.evaluate(a => __t.act(a), st); if (!ok) return false; } return true; };
+  const kinds = new Set(), tried = new Set();
+  const visit = async (root, steps) => {
+    const {sig, kind, from, leaf} = await page.evaluate(() => __t.sig()); if (visited.has(sig) || visited.size >= MAX) return;
+    where = sig; const rec = {sig, kind, root, steps:steps.map(s => s.attr + ':' + s.key), res:{}}; visited.set(sig, rec);
+    for (const [k, p] of COMBOS) { await page.evaluate(([k, p]) => V2.set(k, p), [k, p]); rec.res[k + ':' + p] = await page.evaluate(m => __t.audit(m), p === 'ios' ? 9 : 5); }          // los grises de iOS llevan una pizca de azul a propósito
+    if (SHOTS && !kinds.has(kind)) {          // una captura por tipo de pantalla, con todas las combinaciones
+      const n = String(visited.size).padStart(3, '0'), dir = path.join(OUT, 'pantallas'); fs.mkdirSync(dir, {recursive:true});
+      await page.waitForLoadState('networkidle').catch(() => {});
+      for (const [k, p] of COMBOS) { await page.evaluate(([k, p]) => V2.set(k, p), [k, p]); await page.locator('#phone').screenshot({path:path.join(dir, `${n}-${k}-${p}.png`)}); }
+      rec.shot = n;
+    }
+    kinds.add(kind);
+    if (leaf) return;          // con una hoja o el menú abiertos se revisa la pantalla, pero no se sigue navegando desde ahí
+    const acts = await page.evaluate(() => __t.actions());
+    const dated = steps.filter(s => DATEY.includes(s.attr)).length;
+    for (const a of acts) {          // cada tipo de acción se prueba una vez por tipo de pantalla: tocar otro partido igual no enseña nada nuevo
+      const id = from + ' | ' + a.attr + '~' + a.key; if (tried.has(id) || (DATEY.includes(a.attr) && dated >= 1) || steps.length >= 7) continue;
+      tried.add(id); queue.push({root, steps:[...steps, a]}); }
+    if (visited.size % 50 === 0) console.error(`… ${visited.size} pantallas, ${queue.length} por probar`);
+  };
+  for (const root of ROOTS) { await goto(root, []); await visit(root, []); }
+  while (queue.length && visited.size < MAX) { const {root, steps} = queue.shift(); if (!(await goto(root, steps))) continue; await visit(root, steps); }
+
+  /* ── Informe ── */
+  const recs = [...visited.values()], sum = {}, regress = {}, tints = {}, overflow = [], base = {negro:'negro:actual', claro:'claro:actual'};
+  for (const r of recs) for (const [combo, a] of Object.entries(r.res)) {
+    const s = sum[combo] = sum[combo] || {pantallas:0, textos:0, bajos:0, tiposBajos:new Set(), sobreDegradado:0}; s.pantallas++; s.textos += a.texts; s.sobreDegradado += a.grad;
+    const b = r.res[base[combo.split(':')[0]]];
+    for (const [k, v] of Object.entries(a.low)) { s.bajos += v.n; s.tiposBajos.add(k.split(' #')[0]);
+      const sel = k.split(' #')[0], was = Object.keys(b.low).some(x => x.split(' #')[0] === sel);
+      if (!was && b !== a) { const g = regress[combo] = regress[combo] || {}; (g[k] = g[k] || {n:0, cr:v.cr, min:v.min, tx:v.tx, en:r.sig}).n += v.n; } }
+    if (!/actual$/.test(combo)) for (const [k, v] of Object.entries(a.tint)) { const g = tints[combo] = tints[combo] || {}; (g[k] = g[k] || {n:0, en:v.en, pantalla:r.sig}).n += v.n; }
+    if (a.overflow.length || a.docw > 0) overflow.push({combo, sig:r.sig, els:a.overflow, docw:a.docw});
+  }
+  for (const s of Object.values(sum)) s.tiposBajos = s.tiposBajos.size;
+  const nreg = Object.values(regress).reduce((n, g) => n + Object.keys(g).length, 0);
+  fs.writeFileSync(path.join(OUT, 'informe.json'), JSON.stringify({pantallas:recs.length, errores:errs, resumen:sum, regresiones:regress, tintes:tints, desbordes:overflow, tipos:[...kinds], lista:recs.map(r => ({tipo:r.kind, sig:r.sig, raiz:r.root.join(' '), pasos:r.steps, captura:r.shot}))}, null, 1));
+  console.log(`Pantallas recorridas: ${recs.length} de ${kinds.size} tipos${visited.size >= MAX ? ' (tope alcanzado)' : ''} · errores de JavaScript: ${errs.length} · desbordes: ${overflow.length} · regresiones de contraste: ${nreg}`);
+  console.table(sum);
+  for (const [c, g] of Object.entries(regress)) { console.log('Regresiones de contraste en ' + c); console.table(Object.entries(g).sort((a, b) => b[1].n - a[1].n).slice(0, 25).map(([k, v]) => ({que:k.slice(0, 80), veces:v.n, cr:v.cr, min:v.min, texto:v.tx}))); }
+  for (const [c, g] of Object.entries(tints)) { console.log('Grises con tinte azul que quedan en ' + c); console.table(Object.entries(g).sort((a, b) => b[1].n - a[1].n).slice(0, 25).map(([k, v]) => ({color:k, veces:v.n, en:v.en.slice(0, 60)}))); }
+  if (errs.length) console.log('Errores:', errs.slice(0, 10)); if (overflow.length) console.log('Desbordes:', JSON.stringify(overflow.slice(0, 10), null, 1));
+  await browser.close();
+  process.exit(errs.length || overflow.length || nreg ? 1 : 0);
+})();
