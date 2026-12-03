@@ -817,10 +817,18 @@ datos pedidos al momento con `fbOnDemand`); al prototipo le falta.
 - **Campeón**: en las ligas, el líder de la tabla final; en copas y Liga MX, el ganador de la final (global, luego
   penales). Revisados uno por uno los 74 de 2010 a mediados de 2025; los 7 de la temporada 2025/26 salen de la misma
   regla. El Clausura 2020 (cancelado) dice «Sin campeón».
-- **Límites conocidos**: los goleadores de la Liga MX son de la temporada entera (Apertura y Clausura juntos) y la
-  pantalla lo dice; por torneo habría que sumarlos con los goles de cada partido (unas 340 consultas por temporada).
-  Los equipos que ya no juegan ninguna liga actual no tienen perfil (aviso al tocarlos). Los equipos de rondas
-  previas de las copas van con siglas en lugar de escudo.
+- **Líderes de la Liga MX por torneo** (decisión del dueño, 3-dic-2026: «Apertura y Clausura tienen goleadores
+  individuales»): el proveedor los da de la temporada entera, así que se suman aquí con los goles, asistencias y
+  tarjetas de cada partido (`fbh_fetch.py goles`: 20 partidos por consulta, 170 consultas para los 20 torneos, una
+  sola vez; `lideres_torneo` en `fbh_prep.py`). Los goles de cada partido cuadran con su marcador en los 20 torneos.
+  No cuentan los penales de las tandas ni se le anotan al jugador sus autogoles. La cuenta incluye la Liguilla (y
+  Play-In o Reclasificación), como en la temporada en curso, y la pantalla lo dice; el título oficial de goleo solo
+  cuenta la fase regular. En el Clausura 2018 el proveedor no trae alineaciones ni tarjetas: ese torneo solo muestra
+  goles y asistencias, sin el número de partidos. La app necesitará la misma suma (un trabajo del servidor al cerrar
+  cada torneo) y también durante cada Clausura en curso, porque ahí el proveedor ya trae sumados los goles del
+  Apertura.
+- **Límites conocidos**: los equipos que ya no juegan ninguna liga actual no tienen perfil (aviso al tocarlos). Los
+  equipos de rondas previas de las copas van con siglas en lugar de escudo.
 - **Pruebas**: `v2_pruebas.js` abre cuatro temporadas anteriores (torneo de Liga MX, liga, copa con grupos y copa sin
   tabla) y recorre sus pestañas y la hoja.
 - **Sigue**: el mismo selector en los demás deportes (NBA y LNBP, NFL, MLB y LMB, Fórmula 1) con la pieza común.

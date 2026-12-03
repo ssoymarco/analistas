@@ -74,8 +74,9 @@ https://claude.ai/artifact/VxL3pzyfZnXYTCb9bqQ2Pu. Código en `docs/prototipos/m
     y LaLiga (desde 2010/11), Champions (desde 2011/12), Libertadores (desde 2019) y Copa del Rey (desde 2018/19).
   - **Falta:** el mismo selector (pieza común `SEAS`) en NBA y LNBP, NFL, MLB y LMB, y Fórmula 1. Béisbol ya tiene
     bajadas sus temporadas anteriores (`bb_fetch.py hist`) y F1 las suyas (`hist.py`).
-  - **Por decidir con el dueño:** en la Liga MX el proveedor da los goleadores de la temporada entera (Apertura y
-    Clausura juntos). Para tenerlos por torneo hay que sumarlos nosotros con los goles de cada partido.
+  - **Decidido por el dueño (3-dic-2026): en la Liga MX los líderes van por torneo** («Apertura y Clausura tienen
+    goleadores individuales»). El proveedor los da de la temporada entera; se suman con los goles de cada partido
+    (hecho en el prototipo para los 20 torneos desde 2016; detalle en `REDISENO_V2.md`).
 
 ## Lo que el proveedor da y no da (básquetbol, verificado)
 
