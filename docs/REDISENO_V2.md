@@ -34,6 +34,13 @@ decide y lo que se verifica, un paso a la vez. Rama de trabajo: `claude/dazzling
   - **Seguir y Modo Rival se excluyen** (como en `FavoritesContext.tsx` de la app): la hoja lo avisa si ya lo sigues.
   - **Remates:** la barra ya no lleva números sueltos; debajo va «4 al arco · 8 desviados · 3 tapados por un defensa».
   - **Minuto a minuto:** los datos secundarios del local quedaban a la izquierda por una regla ajena (`.tx small`).
+- **Destello de gol en fútbol** (3-dic-2026, tercera tanda). El destello del marcador estaba decidido para todos los
+  deportes pero el prototipo no lo dibujaba en ninguno (tampoco la app). En fútbol: al subir el marcador de un partido
+  en vivo, el número de quien anotó salta; en las tarjetas lleva 8 s una pastilla con el color del equipo y en el partido
+  un globo «GOL». Se ve con el momento nuevo «Mié 2 dic · 13:24 · a segundos de un gol». En la app sale de comparar el
+  marcador anterior con el nuevo en cada lectura; con movimiento reducido no hay salto, solo el color.
+- **Parpadeo de la barra encogida** (3-dic-2026): al redibujar la pantalla (tocar una gráfica o un filtro) la barra nacía
+  abierta y se volvía a encoger. Ahora nace encogida, sin transición; la prueba automática lo vigila.
 - **Modo oscuro: «Gris iOS»** (2-dic-2026). El dueño dejó la elección a Claude («te dejo a ti elegir el mejor»): fondo
   `#000000`, superficie `#141415`, tarjeta `#1c1c1e`, elevado `#2c2c2e`, texto `#ffffff` / `#d6d6db` / `#98989f`, bordes
   con 10 % y 6 % de blanco.
@@ -128,6 +135,8 @@ Perfil de equipo (figuras con unidad, camino en la tabla con jornadas que se toc
 Modo Rival en todos los deportes, ícono de la app y tarjeta de F1 solo con el ganador: versión `1796261615-6536` (3-dic-2026): `index.html`, `ap.json` e `img/ap_ico.webp`. Probado antes: 425 pantallas de 295 tipos, 0 errores, y el Modo Rival con toques reales en los seis casos (fútbol, NFL, béisbol, básquetbol, piloto y escudería). Desde esta versión el artefacto está compartido como público (lo cambió el dueño): cada publicación la ve cualquiera con el enlace.
 
 Correcciones del dueño (sin frase automática, sin nombrar al proveedor, alineación probable, Seguir o Rival, remates y minuto a minuto): versión `1796262750-590b` (3-dic-2026): `index.html` y `fb.json`. Probado antes: 425 pantallas de 295 tipos, sin errores; la exclusión de Seguir y Rival, con toques reales en un equipo y un piloto.
+
+Barra encogida sin parpadeo y destello de gol en fútbol: versión `1796263869-877b` (3-dic-2026): `index.html`. Probado antes: 425 pantallas de 295 tipos, sin errores; el parpadeo, midiendo el ancho de la barra cuadro a cuadro, y el destello, esperando el gol en el momento nuevo, en claro y oscuro.
 
 ### Prueba automática
 

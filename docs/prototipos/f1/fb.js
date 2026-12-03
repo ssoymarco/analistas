@@ -117,13 +117,25 @@ const FB = (function () {
   const dots = f => `<span class="fb">${[...(f || '')].slice(-5).map(r => `<i class="${{W:'g', D:'e', L:'p'}[r]}">${{W:'G', D:'E', L:'P'}[r]}</i>`).join('')}</span>`;
   const lgAvg = k => memo('avg' + k, () => { const t = table(k); if (!t) return null; let g = 0, n = 0; for (const gp of t) for (const r of gp.r) { g += r[7]; n += r[3]; } return n ? g / (n / 2) / 1 : null; });
 
+  /* ── Destello de gol: si el marcador de un partido en vivo sube entre dos dibujos, el número de quien anotó salta y lleva
+     unos segundos el color de su equipo («GOL» sobre el marcador grande). Es la pieza común del destello del marcador:
+     `scfx` (el número), `scfp` (pastilla en tarjetas) y `scfb` (globo); en otros deportes el globo dice +2, +3… ── */
+  const GOLMS = 8000; let golT = null, golSeen = {}, golOn = {};
+  function gol(g, hs, as) {          // null, o [lado, segundos transcurridos] mientras dura el destello
+    if (window.__t) return null; if (golT !== S.t0) { golT = S.t0; golSeen = {}; golOn = {}; }          // al cambiar de momento no hay «gol»: el marcador saltó porque saltó el reloj
+    const p = golSeen[g.id], t = Date.now(); golSeen[g.id] = [hs, as];
+    if (p && hs >= p[0] && as >= p[1] && hs + as > p[0] + p[1]) golOn[g.id] = [hs > p[0] ? 0 : 1, t];
+    const f = golOn[g.id]; return f && t - f[1] < GOLMS ? [f[0], (t - f[1]) / 1000] : null; }
+  const golNum = (g, fx, side, n, big) => { if (!fx || fx[0] !== side) return `<span>${n}</span>`; const c = T(side ? g.a : g.h).c[0];
+    return `<span class="scfx ${big ? '' : 'scfp'}" style="--fxc:${c};--fxt:${lum(c) > .62 ? '#111' : '#fff'};--fxd:-${fx[1].toFixed(2)}s">${n}${big ? '<i class="scfb">GOL</i>' : ''}</span>`; };
+
   /* ── Tarjeta de partido: la MatchCard de la app, local a la izquierda ── */
   const ST_TXT = {post:'Aplazado', canc:'Cancelado', nodata:'Sin datos'};
   function card(g, meta) {
     const st = stt(g), f = st === 'final', lv = st === 'live', [hs, as] = f || lv ? score(g) : [null, null], w = f ? won(g) : -1;
     const rc = side => { const n = f || lv ? reds(g, side) : 0; return n ? `<i class="fbrc" aria-label="${pl(n, 'tarjeta roja', 'tarjetas rojas')}">${n > 1 ? n : ''}</i>` : ''; };
     const ctr = f ? `<span class="sc"><span class="${w === 1 ? 'lo' : ''}">${hs}</span><span class="d">–</span><span class="${w === 0 ? 'lo' : ''}">${as}</span></span><span class="stt">Final${g.pen ? (penN(g) ? ` · ${g.pen[0]}-${g.pen[1]} pen` : ' · penales') : g.st0 === 2 ? ' · prórroga' : ''}</span>`
-      : lv ? `<span class="sc"><span>${hs}</span><span class="d">–</span><span>${as}</span></span><span class="stt lv">${clock(g)[1]}</span>`
+      : lv ? (fx => `<span class="sc">${golNum(g, fx, 0, hs)}<span class="d">–</span>${golNum(g, fx, 1, as)}</span><span class="stt lv">${clock(g)[1]}</span>`)(gol(g, hs, as))
       : st === 'sched' ? `<span class="tp">${hm(iso(g))}</span>` : `<span class="tp">${hm(iso(g))}</span><span class="stt fbnd">${ST_TXT[st]}</span>`;
     const act = open(g) ? `data-go="fbg:${g.id}"` : `data-toast="${st === 'nodata' ? 'Sin datos de este partido.' : st === 'post' ? 'Partido aplazado.' : 'Este partido no se jugó.'}"`;
     const cup = LGA(g.lg).cup && g.venue;
@@ -419,11 +431,11 @@ const FB = (function () {
       return `<div class="view" style="${pair(g)}"><div class="top">${backBtn}<div class="tt">${ttl}<div class="mini">${lg(g.h)}<span class="ms"><b>${hm(i)}</b><small>${today ? 'Hoy' : `${DOWL[p.w]} ${p.d} ${MES[p.m]}`}</small></span>${lg(g.a)}</div></div>${btns}</div>
         <div class="scroll">${estp}<div class="whenp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${hm(i)} · ${DOWL[p.w]} ${p.d} ${MES[p.m]}</div>
           <div class="hero pre nfh">${fol(g.h, '')}${side(g.h, 'Local')}<div class="mid"><div class="vsx">VS</div>${g.ts - now() > 2 * 86400 ? `<div class="cd">en ${Math.ceil((g.ts - now()) / 86400)} días</div>` : `<div class="cd" data-cd="${g.ts * 1000}">${cdText(g.ts * 1000 - nowMs())}</div>`}</div>${side(g.a, 'Visitante')}${fol(g.a, '')}</div>${gt}</div></div>`; }
-    const [hs, as] = score(g), w = f ? won(g) : -1, ck = lv ? clock(g) : null;
+    const [hs, as] = score(g), w = f ? won(g) : -1, ck = lv ? clock(g) : null, fx = lv ? gol(g, hs, as) : null;
     const sidew = (k, l) => `<div class="sidew"><button class="side" data-fb="tm:${k}">${lg(k)}<b>${esc(T(k).n)}</b><small>${l}${lugar(k) ? ' · ' + lugar(k) : ''}</small></button>${fol(k, 'bdg')}</div>`;
     const stl = f ? `Final${g.pen ? (penN(g) ? ` · penales ${g.pen[0]}–${g.pen[1]}` : ' · penales') : g.st0 === 2 ? ' · tras prórroga' : ''} · ${p.d} ${MES[p.m]}` : `EN VIVO · ${ck[1]}`;
     return `<div class="view" style="${pair(g)}"><div class="top">${backBtn}<div class="tt">${ttl}<div class="mini">${lg(g.h)}<span class="ms"><b>${hs} – ${as}</b><small class="${lv ? 'lv' : ''}">${f ? 'Final' : ck[1]}</small></span>${lg(g.a)}</div></div>${lv ? btns : `<button class="ib sm" data-toast="Se comparte el resultado, como hoy en la app.">${shareIc}</button>`}</div>
-      <div class="scroll">${estp}<div class="hero">${sidew(g.h, 'Local')}<div class="mid"><div class="big"><span class="${w === 1 ? 'lo' : ''}">${hs}</span><span class="d">–</span><span class="${w === 0 ? 'lo' : ''}">${as}</span></div><div class="st ${lv ? 'lv' : ''}">${stl}</div></div>${sidew(g.a, 'Visitante')}</div>${scorers(g)}${gt}</div></div>`;
+      <div class="scroll">${estp}<div class="hero">${sidew(g.h, 'Local')}<div class="mid"><div class="big">${fx ? golNum(g, fx, 0, hs, 1) : `<span class="${w === 1 ? 'lo' : ''}">${hs}</span>`}<span class="d">–</span>${fx ? golNum(g, fx, 1, as, 1) : `<span class="${w === 0 ? 'lo' : ''}">${as}</span>`}</div><div class="st ${lv ? 'lv' : ''}">${stl}</div></div>${sidew(g.a, 'Visitante')}</div>${scorers(g)}${gt}</div></div>`;
   }
 
   /* ── Liga: por ahora la tabla y los partidos de estos días (el perfil completo es el siguiente paso) ── */
@@ -473,7 +485,7 @@ const FB = (function () {
   let tick = 0;
   function init() {                  // encabezado compacto al desplazar
     if (!tick) tick = setInterval(() => { if (window.__t || document.hidden || !F || S.sheet || S.menu || S.toast) return; const c = cur();          // en vivo, la pantalla se vuelve a dibujar sola
-      if ((c && c.k === 'fbg' && live(byId(c.id))) || (!c && S.tab === 'main' && S.sport === 'fb' && ALL.some(live))) render(true); }, 15000);
+      if ((c && c.k === 'fbg' && live(byId(c.id))) || (!c && S.tab === 'main' && S.sport === 'fb' && ALL.some(live))) render(true); }, 5000);
     const ph = $('#phone'), sc = $('.scroll', ph), top = $('.top', ph), c = cur();
     if (c && c.k === 'fbg' && sc && top) { const f = () => top.classList.toggle('compact', sc.scrollTop > 118); sc.addEventListener('scroll', f, {passive:true}); f(); }
   }

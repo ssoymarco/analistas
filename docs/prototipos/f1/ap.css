@@ -270,3 +270,13 @@
 .rvh,.rvr{display:flex;align-items:center;gap:12px}.rvh{padding:2px 0 8px}.rvr{padding:10px 14px;border-top:1px solid var(--border2)}
 .rvi{width:40px;height:40px;flex:none;display:grid;place-items:center}.rvi img{width:36px;height:36px;object-fit:contain}.rvi .spi{width:24px;height:24px}
 .rvh .tx,.rvr .tx{flex:1;min-width:0;display:grid}.rvh .tx b{font-size:16px;font-weight:800}.rvr .tx b{font-size:14px;font-weight:700}.rvh .tx small,.rvr .tx small{font-size:11.5px;color:var(--t3)}
+
+/* Destello del marcador (común a todos los deportes): el número de quien anota salta y lleva el color de su equipo */
+.scfx{position:relative;display:inline-block;animation:scfx 1.2s cubic-bezier(.2,1.5,.4,1) var(--fxd,0s) both}
+@keyframes scfx{0%{transform:scale(1)}22%{transform:scale(1.5)}100%{transform:scale(1)}}
+.scfx.scfp{border-radius:6px;padding:0 4px;margin:0 -4px;animation:scfx 1.2s cubic-bezier(.2,1.5,.4,1) var(--fxd,0s) both,scfp 8s linear var(--fxd,0s) both}
+@keyframes scfp{0%,80%{background:var(--fxc);color:var(--fxt)}100%{background:transparent;color:inherit}}
+.scfb{position:absolute;left:50%;bottom:calc(100% - 2px);padding:3px 9px;border-radius:10px;background:var(--fxc);color:var(--fxt);font-style:normal;font-size:11px;line-height:1.2;font-weight:800;letter-spacing:.06em;white-space:nowrap;pointer-events:none;
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--t1) 14%,transparent);animation:scfb 8s ease var(--fxd,0s) both}
+@keyframes scfb{0%{opacity:0;transform:translate(-50%,8px) scale(.5)}4%{opacity:1;transform:translate(-50%,0) scale(1.15)}8%,84%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-6px) scale(1)}}
+@media (prefers-reduced-motion:reduce){.scfx{animation:none}.scfx.scfp{animation:scfp 8s linear var(--fxd,0s) both}.scfb{animation-timing-function:steps(1)}}

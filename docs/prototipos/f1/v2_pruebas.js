@@ -224,6 +224,9 @@ const inPage = () => {
       const box = await page.locator('#phone .scroll').first().boundingBox(); await page.mouse.move(box.x + 150, box.y + 200);
       await irA(120); await irA(260);
       if (!(await page.evaluate(() => document.querySelector('#phone .tabs').classList.contains('v2min')))) mal('al bajar no se encogió');
+      const anchos = await page.evaluate(() => new Promise(ok => { render(true); const w = []; let n = 0; const f = () => { w.push(document.querySelector('#phone .tabs').getBoundingClientRect().width); if (++n < 14) requestAnimationFrame(f); else ok(w); }; requestAnimationFrame(f); }));
+      if (Math.max(...anchos) > 80) mal('al redibujar la pantalla, la barra encogida se abre y se vuelve a cerrar (parpadeo)');
+      await page.mouse.move(box.x + 150, box.y + 200); await page.waitForTimeout(40);
       await page.locator('#phone .tabs').click({position:{x:20, y:20}}); await page.waitForTimeout(80);
       if (await page.evaluate(() => document.querySelector('#phone .tabs').classList.contains('v2min') || S.sheet)) mal('tocar la barra encogida no la abrió (o abrió otra cosa)');
       await irA(340); await irA(240);

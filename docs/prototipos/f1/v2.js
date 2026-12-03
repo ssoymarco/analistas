@@ -60,6 +60,8 @@
   function notes() {
     return `<h2>Lo nuevo del 3 de diciembre</h2>
     <ul>
+      <li><b>Destello de gol:</b> elige el momento «Mié 2 dic · 13:24 · a segundos de un gol» y espera unos 25 segundos en Fútbol o dentro de Real Sociedad–Real Madrid: el número de quien anota salta y lleva el color de su equipo.</li>
+      <li><b>Barra de iPhone:</b> ya no parpadea al tocar una gráfica o un filtro con la barra encogida.</li>
       <li><b>Sin «El partido en una línea»:</b> se quitó la frase automática del Resumen en fútbol, básquetbol, NFL y béisbol (también su versión en vivo).</li>
       <li><b>Alineación probable:</b> antes de que se confirme, la pestaña Alineaciones muestra la última que usó cada equipo, marcada «Sin confirmar». Prueba con Flamengo–Chapecoense (miércoles 2).</li>
       <li><b>Nunca se nombra de dónde vienen los datos:</b> se revisaron todos los textos de pantalla de todos los deportes.</li>
@@ -166,8 +168,11 @@
     else if (!quiere && b) b.remove();
     const sc = ph.querySelector('.scroll'); if (!sc || sc.scrollTop < 30) chico = false; lastTop = sc ? sc.scrollTop : 0;
     const modo = vidrio() ? st.bajar : 'fija';
+    const els = [tabs, ph.querySelector('.v2srch')].filter(Boolean);
+    if (chico) els.forEach(el => el.classList.add('v2nt'));          // la barra recién dibujada nace ya encogida: sin esto se veía abrirse y cerrarse en cada toque
     tabs.classList.toggle('v2min', chico && modo === 'encoge');
-    for (const el of [tabs, ph.querySelector('.v2srch')]) if (el) el.classList.toggle('v2ch', chico && modo === 'chica');
+    for (const el of els) el.classList.toggle('v2ch', chico && modo === 'chica');
+    if (chico) { void tabs.offsetWidth; requestAnimationFrame(() => els.forEach(el => el.classList.remove('v2nt'))); }
   }
   if (ph) {
     new MutationObserver(acomoda).observe(ph, {childList:true});

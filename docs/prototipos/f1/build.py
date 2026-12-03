@@ -16,6 +16,7 @@ head = head[:i0] + '''<header class="intro">
     <div class="seg" id="moment" role="group" aria-label="Momento" style="flex-wrap:wrap">
       <button data-moment="hoy" aria-pressed="true">Hoy · mié 2 dic</button>
       <button data-moment="fbv" aria-pressed="false">Mié 2 dic · 13:12 · fútbol en vivo</button>
+      <button data-moment="fbg" aria-pressed="false">Mié 2 dic · 13:24 · a segundos de un gol</button>
       <button data-moment="fbf" aria-pressed="false">Mié 2 dic · 13:53 · al terminar</button>
       <button data-moment="sab" aria-pressed="false">Sáb 28 nov · entre sesiones</button>
       <button data-moment="dom" aria-pressed="false">Dom 29 nov · tras la carrera</button>
