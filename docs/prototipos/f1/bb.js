@@ -12,7 +12,7 @@ const BB = (function () {
   const BEST = {wc:3, ds:5, cs:7, ws:7, p1:7, p2:7, p3:7, p4:7}, CONF = {LA:'Liga Americana', LN:'Liga Nacional', Norte:'Zona Norte', Sur:'Zona Sur'};
   const pic = k => `<img src="img/${k}.webp" alt="" loading="lazy">`;
   // Cinco equipos de LMB llegan sin logo útil (imagen de relleno, la de la selección o nada): se dibujan sus siglas con su color.
-  const lg = id => T(id).nl ? `<span class="bbi" style="--tc:${T(id).c}">${T(id).a}</span>` : pic('bb' + id), lgi = k => pic(LGS[k].img);
+  const lg = id => T(id).nl ? `<span class="bbi" style="--tc:${T(id).c}">${T(id).a}</span>` : pic('bb' + (T(id).im || id)), lgi = k => pic(LGS[k].img);
   const iso = g => new Date(g.ts * 1000).toISOString(), sum = a => a.reduce((s, v) => s + (v || 0), 0);
   const pl = (n, one, many) => `${n} ${n === 1 ? one : many}`, pct3 = (w, l) => w + l ? (w / (w + l)).toFixed(3).replace(/^0/, '') : '—';
   const f1 = x => (Math.round(x * 10) / 10).toFixed(1), f2 = x => (Math.round(x * 100) / 100).toFixed(2);
@@ -49,6 +49,7 @@ const BB = (function () {
         ['close', '🔥', 'Cierre apretado', 'Empate o una carrera de diferencia a partir de la 8.ª entrada.'], ['extra', '➕', 'Entradas extra', ''], ['end', '🏁', 'Final del juego', 'Con la pizarra y cómo queda la serie.']]]],
       foot:'Solo llegan de los equipos que sigues y de los juegos que sigues con su campana. En béisbol no hay avisos de jugadores.'};
     if (location.hash === '#bb') S.sport = 'bb';
+    fetch('bb_live.json').then(r => r.ok ? r.json() : null).then(x => { if (x) { loadLive(x); render(true); } }).catch(() => {});      // la muestra del vivo es opcional
   }
   const byId = id => BY[id], kindOf = g => g.k >= 0 ? B.SR[g.k][0] : 'r', has = (g, t) => g.a === t || g.h === t;
   /* Postemporada: un juego futuro solo se muestra si su serie ya se conoce (los dos equipos terminaron lo anterior) y es el siguiente por jugar. */
@@ -127,18 +128,20 @@ const BB = (function () {
   /* ── Lo que se deduce de la pizarra: marcador media entrada por media entrada y probabilidad de ganar ── */
   const TLC = {};
   function timeline(g) {
-    if (TLC[g.id]) return TLC[g.id];
-    const wp = (B.WP[g.lg] || B.WP.mlb).t, n = g.ai.length, shift = Math.max(0, 9 - n), base = .53;                 // antes del primer lanzamiento: lo que gana el local
+    if (!g.smp && TLC[g.id]) return TLC[g.id];
+    const wp = (B.WP[g.wp || g.lg] || B.WP.mlb).t, n = g.ai.length, shift = g.live ? 0 : Math.max(0, 9 - n), base = .53;                 // antes del primer lanzamiento: lo que gana el local
     const ev = []; let as = 0, hs = 0; const P = (i, half) => { const row = wp[`${Math.min(9, i + shift)}${half}`]; return row[Math.max(-8, Math.min(8, hs - as)) + 8]; };
     for (let i = 1; i <= n; i++) { const a = g.ai[i - 1]; if (a != null) { as += a; ev.push({i, half:0, r:a, as, hs, p:P(i, 0)}); }
       const h = g.hi[i - 1]; if (h != null) { hs += h; ev.push({i, half:1, r:h, as, hs, p:P(i, 1)}); } }
-    if (extra(g)) { as += g.ax || 0; hs += g.hx || 0; ev.push({i:'x', half:2, r:(g.ax || 0) + (g.hx || 0), as, hs, p:hs > as ? 1 : 0}); }
-    if (ev.length) ev[ev.length - 1].p = hs > as ? 1 : hs < as ? 0 : .5;
+    if (extra(g)) { as += g.ax || 0; hs += g.hx || 0; ev.push({i:'x', half:2, r:(g.ax || 0) + (g.hx || 0), as, hs, p:g.live ? P(9, 1) : hs > as ? 1 : 0}); }
+    // en vivo, la media entrada en curso no ha terminado: vale la fila de la anterior con el marcador de ahora
+    if (g.live) { const e = ev[ev.length - 1]; if (e && e.half < 2) e.p = e.half ? P(e.i, 0) : e.i > 1 ? P(e.i - 1, 1) : P(1, 0); }
+    else if (ev.length) ev[ev.length - 1].p = hs > as ? 1 : hs < as ? 0 : .5;
     let pv = base, lead = 0, chg = 0, up = 0, dn = 0, tie = 0, mx = 0, mn = 0, key = null;
     for (const e of ev) { e.p0 = pv; e.sw = e.p - pv; pv = e.p; const d = e.as - e.hs; e.lead = d;
       if (e.half < 2 && e.r && (!key || Math.abs(e.sw) > Math.abs(key.sw))) key = e;
       const l = Math.sign(d); if (l && l !== lead) { if (lead) chg++; lead = l; } if (d > 0) up++; else if (d < 0) dn++; else tie++; mx = Math.max(mx, d); mn = Math.min(mn, d); }
-    return TLC[g.id] = {ev, base, chg, up, dn, tie, mx, mn, key, n};
+    const tl = {ev, base, chg, up, dn, tie, mx, mn, key, n}; if (!g.smp) TLC[g.id] = tl; return tl;
   }
   const halfTxt = e => e.i === 'x' ? 'Entradas extra' : `${e.half ? 'Baja' : 'Alta'} de la ${e.i}.ª`;
   const walkoff = g => g.hs > g.as && (g.hx != null || (g.hi.length === g.ai.length && g.hs - g.hi[g.hi.length - 1] <= g.as));     // el local ganó en su último turno
@@ -189,8 +192,10 @@ const BB = (function () {
     const nav = days.map(k => { const o = Math.round((keyTs(k) - keyTs(today)) / 86400e3), p = kParts(k), n = on(k).length, rel = o === 0 ? 'Hoy' : o === -1 ? 'Ayer' : o === 1 ? 'Mañana' : '';
       return `<button class="dnv ${o === 0 ? 'today' : ''}" data-bb="day:${k}" aria-pressed="${k === sel}">${rel ? '' : `<span class="w">${DOW[p.w][0] + DOW[p.w].slice(1).toLowerCase()}</span>`}<span class="n">${rel || p.d + ' ' + MES[p.m]}</span>${n ? `<span class="c">${pl(n, 'juego', 'juegos')}</span>` : ''}</button>`; }).join('');
     const p = kParts(sel), list = on(sel), ix = dayIx().keys, pv = [...ix].reverse().find(k => keyTs(k) < keyTs(sel)), nx = ix.find(k => keyTs(k) > keyTs(sel));
-    let body = '<div class="list" style="padding-top:12px">';
-    if (list.length) { const secs = []; for (const g of list) { const key = g.lg + '|' + stageOf(g); let s = secs.find(x => x.key === key); if (!s) secs.push(s = {key, lgk:g.lg, st:stageOf(g), gs:[]}); s.gs.push(g); }
+    const smp = LV && S.moment === 'bbv' ? smpSec(sel) : '';
+    let body = '<div class="list" style="padding-top:12px">' + smp;
+    if (smp && !list.length) body += '';
+    else if (list.length) { const secs = []; for (const g of list) { const key = g.lg + '|' + stageOf(g); let s = secs.find(x => x.key === key); if (!s) secs.push(s = {key, lgk:g.lg, st:stageOf(g), gs:[]}); s.gs.push(g); }
       const pin = k => S.fo.has(LGS[k].fo) ? 0 : 1; secs.sort((a, b) => pin(a.lgk) - pin(b.lgk) || (a.lgk === b.lgk ? 0 : a.lgk === 'mlb' ? -1 : 1));        // la liga que sigues va primero
       body += secs.map(s => `<div class="sec"><button class="sec-h" data-go="bbl:${s.lgk}">${lgi(s.lgk)}${LGS[s.lgk].n} · ${s.st}${s.gs.some(g => stt(g) === 'live') ? liveB : ''}<span class="sp1"></span><small>${pl(s.gs.length, 'juego', 'juegos')}</small><span class="go">Tabla ›</span></button>${s.gs.map(g => card(g)).join('')}</div>`).join(''); }
     else { const out = !inSeason('mlb', keyTs(sel) / 1000) && !inSeason('lmb', keyTs(sel) / 1000);
@@ -205,28 +210,29 @@ const BB = (function () {
   /* ── Resumen del juego ── */
   const sidesH = g => `<div class="sides"><span><i style="background:var(--away)"></i>${lg(g.a)}${esc(T(g.a).s)}</span><span>${esc(T(g.h).s)}${lg(g.h)}<i style="background:var(--home)"></i></span></div>`;
   function flowChart(g) {            // probabilidad de ganar media entrada por media entrada: visitante arriba, local abajo
-    const tl = timeline(g), ev = tl.ev, W = 340, H = 190, L = 30, R = 50, Tp = 14, Bt = 24, n = ev.length, mid = Tp + (H - Tp - Bt) / 2, amp = (H - Tp - Bt) / 2, A = T(g.a), Hm = T(g.h);
+    const tl = timeline(g), ev = tl.ev, W = 340, H = 190, L = 30, R = 50, Tp = 14, Bt = 24, m = ev.length, n = g.live ? Math.max(18, m) : m, wk = g.wp || g.lg, mid = Tp + (H - Tp - Bt) / 2, amp = (H - Tp - Bt) / 2, A = T(g.a), Hm = T(g.h);
     const x = k => L + (W - L - R) * k / n, y = p => mid + (p - .5) * 2 * amp;                 // p = probabilidad del local; 0 arriba (gana el visitante)
-    const pts = [[x(0), y(tl.base)], ...ev.map((e, k) => [x(k + 1), y(e.p)])], line = pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' '), area = `${x(0)},${mid} ${line} ${x(n)},${mid}`, id = 'bb' + g.id;
+    const pts = [[x(0), y(tl.base)], ...ev.map((e, k) => [x(k + 1), y(e.p)])], line = pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' '), area = `${x(0)},${mid} ${line} ${x(m)},${mid}`, id = 'bb' + g.id;
     let grid = ''; for (const [p, lab] of [[0, '100%'], [.25, '75%'], [.75, '75%'], [1, '100%']]) grid += `<line class="gl" x1="${L}" x2="${W - R}" y1="${y(p)}" y2="${y(p)}"/><text class="ax" x="${L - 5}" y="${y(p) + 3}" text-anchor="end">${lab}</text>`;
     let k0 = 0; const inns = [...new Set(ev.map(e => e.i))]; for (const i of inns) { const cnt = ev.filter(e => e.i === i).length; if (k0) grid += `<line class="gl" x1="${x(k0)}" x2="${x(k0)}" y1="${Tp - 4}" y2="${H - Bt + 4}"/>`; grid += `<text class="ax" x="${(x(k0) + x(k0 + cnt)) / 2}" y="${H - 7}" text-anchor="middle">${i === 'x' ? 'EE' : i}</text>`; k0 += cnt; }
     const marks = ev.map((e, k) => { if (!e.r) return ''; const cx = x(k + 1), cy = y(e.p);
       return `<circle cx="${cx}" cy="${cy}" r="${e.r >= 3 ? 7.5 : 6}" fill="var(${e.half === 2 ? (e.hs > e.as ? '--home' : '--away') : e.half ? '--home' : '--away'})" class="en"/><text class="bbr" x="${cx}" y="${cy + 3}">${e.r}</text>`; }).join('');
-    const hw = g.hs > g.as; FLOW = {g, tl, x, W, L, R, n};
+    const hw = g.hs > g.as, pn = m ? ev[m - 1].p : tl.base, pa = Math.round((1 - pn) * 100); FLOW = {g, tl, x, W, L, R, n, m};
     const seg = [[tl.up, 'var(--away)', `${A.s} al frente`], [tl.tie, 'var(--t3)', 'Empatados'], [tl.dn, 'var(--home)', `${Hm.s} al frente`]], halves = v => v % 2 ? `${Math.floor(v / 2) || ''}½` : String(v / 2);
     const big = tl.mx >= -tl.mn ? [tl.mx, A] : [-tl.mn, Hm], key = tl.key, kt = key ? T(key.half ? g.h : g.a) : null;
-    return `<div class="blk viz"><h3>Flujo del juego · probabilidad de ganar</h3>
+    return `<div class="blk viz"><h3>${g.live ? 'Probabilidad de ganar · ahora' : 'Flujo del juego · probabilidad de ganar'}</h3>
+      ${g.live ? `<div class="bbpb"><b>${esc(A.a)} ${pa}%</b><div class="t"><i style="width:${pa}%;background:var(--away)"></i><i style="background:var(--home)"></i></div><b>${100 - pa}% ${esc(Hm.a)}</b></div>` : ''}
       <div class="evw nfw" id="bbw"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Probabilidad de ganar de cada equipo, entrada por entrada"><defs><clipPath id="${id}a"><rect x="0" y="0" width="${W}" height="${mid}"/></clipPath><clipPath id="${id}b"><rect x="0" y="${mid}" width="${W}" height="${H - mid}"/></clipPath></defs>
         ${grid}<polygon points="${area}" fill="var(--away)" opacity=".16" clip-path="url(#${id}a)"/><polygon points="${area}" fill="var(--home)" opacity=".16" clip-path="url(#${id}b)"/>
         <line class="zr" x1="${L}" x2="${W - R}" y1="${mid}" y2="${mid}"/><text class="ax" x="${L - 5}" y="${mid + 3}" text-anchor="end">50%</text><polyline class="ln" points="${line}" stroke="var(--away)" clip-path="url(#${id}a)"/><polyline class="ln" points="${line}" stroke="var(--home)" clip-path="url(#${id}b)"/>
-        <line class="ch" id="bbc" y1="${Tp - 4}" y2="${H - Bt + 4}" x1="-9" x2="-9"/>${marks}<text class="ax el" x="${W - R + 10}" y="${y(hw ? 1 : 0) + (hw ? 0 : 7)}">Gana ${(hw ? Hm : A).a}</text></svg>
+        <line class="ch" id="bbc" y1="${Tp - 4}" y2="${H - Bt + 4}" x1="-9" x2="-9"/>${marks}${g.live ? `<circle class="bbcur" cx="${x(m)}" cy="${y(pn)}" r="4" fill="var(--live)"/>` : `<text class="ax el" x="${W - R + 10}" y="${y(hw ? 1 : 0) + (hw ? 0 : 7)}">Gana ${(hw ? Hm : A).a}</text>`}</svg>
         <span class="mgl" style="top:${Tp + 4}px">${lg(g.a)}</span><span class="mgl" style="bottom:${Bt + 8}px">${lg(g.h)}</span><div class="tip" id="bbt" hidden></div></div>
       <div class="lg nflg"><span><i class="dot" style="background:var(--away)"></i>${esc(A.s)} arriba</span><span><i class="dot" style="background:var(--home)"></i>${esc(Hm.s)} abajo</span><span><i class="dot" style="background:var(--t3)"></i>Carreras en esa media entrada</span></div>
-      ${key ? `<div class="bbkey"><b>La entrada que lo movió</b>${halfTxt(key)}: ${esc(kt.s)} anotó ${key.r} y su probabilidad de ganar pasó de ${Math.round((key.half ? key.p0 : 1 - key.p0) * 100)}% a ${Math.round((key.half ? key.p : 1 - key.p) * 100)}%.</div>` : ''}
-      <div class="nfctl"><h4>Quién mandó en el marcador</h4><div class="nfseg">${seg.filter(c => c[0] > 0).map(c => `<i style="flex:${c[0]};background:${c[1]}"></i>`).join('')}</div>
+      ${key ? `<div class="bbkey"><b>${g.live ? 'La entrada que más lo ha movido' : 'La entrada que lo movió'}</b>${halfTxt(key)}: ${esc(kt.s)} anotó ${key.r} y su probabilidad de ganar pasó de ${Math.round((key.half ? key.p0 : 1 - key.p0) * 100)}% a ${Math.round((key.half ? key.p : 1 - key.p) * 100)}%.</div>` : ''}
+      <div class="nfctl"><h4>${g.live ? 'Quién ha mandado en el marcador' : 'Quién mandó en el marcador'}</h4><div class="nfseg">${seg.filter(c => c[0] > 0).map(c => `<i style="flex:${c[0]};background:${c[1]}"></i>`).join('')}</div>
         <div class="nfk">${seg.map(c => `<div><i style="background:${c[1]}"></i><span>${esc(c[2])}</span><b>${halves(c[0])} ${c[0] === 1 || c[0] === 2 ? 'entrada' : 'entradas'}</b></div>`).join('')}</div></div>
       <div class="tiles c2" style="margin-top:10px"><div class="tile"><b>+${big[0]}</b><span>Mayor ventaja${big[0] ? ' · ' + esc(big[1].s) : ''}</span></div><div class="tile"><b>${tl.chg}</b><span>${tl.chg === 1 ? 'Cambio de líder' : 'Cambios de líder'}</span></div></div>
-      <div class="cap">Toca la gráfica para ver el marcador en cada media entrada. La probabilidad sale de ${B.WP[g.lg].n.toLocaleString('es-MX')} juegos de ${LGS[g.lg].n} desde ${B.WP[g.lg].y0}: cuántas veces ganó el equipo que iba así en esa entrada.</div></div>`;
+      <div class="cap">Toca la gráfica para ver el marcador en cada media entrada. La probabilidad sale de ${B.WP[wk].n.toLocaleString('es-MX')} juegos de ${LGS[wk].n} desde ${B.WP[wk].y0}: cuántas veces ganó el equipo que iba así en esa entrada.${g.live ? ' No sabe de outs ni de corredores en base: se mueve con cada carrera y al cerrar cada media entrada.' : ''}${g.smp ? ` La muestra es de la ${LV.lga} y usa la tabla de la LMB; en la app, cada liga usa la suya.` : ''}</div></div>`;
   }
   function inningBars(g) {           // carreras por entrada, visitante hacia arriba y local hacia abajo
     const ext = extra(g), n = g.ai.length, colsN = n + (ext ? 1 : 0), a = [...g.ai, ...(ext ? [g.ax || 0] : [])], h = [...g.hi, ...Array(Math.max(0, n - g.hi.length)).fill(null), ...(ext ? [g.hx || 0] : [])];
@@ -385,7 +391,126 @@ const BB = (function () {
   }
 
   /* ── Pantalla del juego ── */
+  /* ── En vivo ──
+     El proveedor da en vivo lo mismo que al final (carreras por entrada, hits y errores), nada más. Lo que aquí se ve de más sale de
+     guardar cada lectura: en qué media entrada cayó cada hit, cada error y cada carrera, y cuánto duró cada una.
+     La parte alta y la baja se distinguen por las casillas: al empezar la entrada N se llena la casilla N del visitante; la del local
+     se llena cuando empieza la baja. MLB y LMB vuelven en 2027: la muestra son juegos reales de la Liga Mexicana del Pacífico
+     leídos el 2-dic-2026 (bb_medir.py → bb_live_prep.py → bb_live.json). */
+  let LV = null, LSIG = '', LVW = null; const SMP = {}, FL = {}, SID = 900000;
+  function loadLive(d) {
+    LV = d; for (const [id, t] of Object.entries(d.T)) B.T[SID + +id] = {...t, c2:'#64748b', lg:'lmp', smp:1, im:+id};
+    for (const g of d.G) SMP[g.id] = {id:g.id, ts:g.ts, a:SID + g.a, h:SID + g.h, lg:'lmp', wp:'lmb', smp:1, k:-1, R:g.R};
+  }
+  const dec = s => [...s].map(ch => ch === '.' ? null : ch <= '9' ? +ch : ch.charCodeAt(0) - 87), cnt = a => a.filter(q => q != null).length;
+  function lvAt(g) {                 // el juego a la hora del prototipo, reconstruido lectura por lectura
+    const t = now(), R = g.R.filter(r => r[0] <= t); if (g._n === R.length) return g._v;
+    const v = {st:'sched', segs:[], feed:[]}, ix = {}; let pv = null, cur = null;
+    const get = (i, half, tt) => ix[i + '|' + half] || (v.segs.push(ix[i + '|' + half] = {i, half, t0:tt, t1:null, H:[0, 0], C:[0, 0], E:[0, 0]}), ix[i + '|' + half]);
+    const lastBat = k => [...v.segs].reverse().find(s => s.half === k || s.half === 2);
+    for (const r of R) {
+      let late = null;               // el cierre de la media entrada se anota después de lo que llegó en esa misma lectura
+      const x = {t:r[0], inn:r[1], c:[dec(r[2]), dec(r[3])], H:[r[4], r[6]], E:[r[5], r[7]], X:[r[8] || 0, r[9] || 0], hasX:r.length > 8}; x.tot = [0, 1].map(k => sum(x.c[k]) + x.X[k]);
+      if (x.inn === 0) { pv = x; continue; }
+      if (!pv && (x.inn > 1 || x.tot[0] + x.tot[1] + x.H[0] + x.H[1] + x.E[0] + x.E[1] > 0)) { v.part = 1; for (const k of [0, 1]) x.c[k].forEach((q, j) => { if (q != null) get(j + 1, k, null).C[k] = q; }); for (const s of v.segs) s.old = 1; }      // la lectura empezó con el juego en curso
+      else if (!pv) { pv = {inn:0, c:[[], []], H:[0, 0], E:[0, 0], X:[0, 0], tot:[0, 0]}; }
+      if (x.inn !== 99) { const i = x.inn > 9 ? 'x' : x.inn, half = x.inn > 9 ? 2 : cnt(x.c[1]) < cnt(x.c[0]) ? 0 : 1;
+        if (!cur || cur.i !== i || cur.half !== half) { if (cur) { cur.t1 = x.t; late = {t:x.t, k:'half', seg:cur}; } else if (pv) v.feed.push({t:x.t, k:'start'}); cur = get(i, half, x.t); cur.old = 0; if (cur.t0 == null) cur.t0 = x.t; } }
+      if (pv) for (const k of [0, 1]) { const dH = x.H[k] - pv.H[k], dE = x.E[k] - pv.E[k]; let dC = 0;
+        for (let j = 0; j < 9; j++) { const d = (x.c[k][j] || 0) - (pv.c[k][j] || 0); if (d > 0) { get(j + 1, k, x.t).C[k] += d; dC += d; } }
+        if (x.X[k] > pv.X[k]) { get('x', 2, x.t).C[k] += x.X[k] - pv.X[k]; dC += x.X[k] - pv.X[k]; }
+        // un hit del equipo que no batea llegó tarde: es de su turno anterior. Un error es del que está a la defensiva.
+        if (dH > 0) { const s = cur && (cur.half === k || cur.half === 2) ? cur : lastBat(k) || cur; if (s) s.H[k] += dH; v.feed.push({t:x.t, k:'hit', side:k, n:dH}); }
+        if (dE > 0) { const s = cur && (cur.half === 1 - k || cur.half === 2) ? cur : lastBat(1 - k) || cur; if (s) s.E[k] += dE; v.feed.push({t:x.t, k:'err', side:k, n:dE}); }
+        if (dC > 0) { v.feed.push({t:x.t, k:'run', side:k, n:dC, as:x.tot[0], hs:x.tot[1]}); v.runT = x.t; v.runS = k; } }
+      if (late) v.feed.push(late);
+      if (x.inn === 99 && (!pv || pv.inn !== 99)) { if (cur) { cur.t1 = x.t; v.feed.push({t:x.t, k:'half', seg:cur}); } v.feed.push({t:x.t, k:'end', as:x.tot[0], hs:x.tot[1]}); cur = null; }
+      pv = x; }
+    if (pv && pv.inn !== 0) Object.assign(v, {st:pv.inn === 99 ? 'final' : 'live', inn:pv.inn, cur, c:pv.c, X:pv.X, hasX:pv.hasX, H:pv.H, E:pv.E, tot:pv.tot, upd:pv.t});
+    v.segs.sort((a, b) => (a.i === 'x' ? 99 : a.i) - (b.i === 'x' ? 99 : b.i) || a.half - b.half); g._n = R.length; return g._v = v;
+  }
+  // el mismo juego con la forma de uno terminado, para reutilizar la pizarra, el flujo y la comparación de hits y errores
+  const lvG = (g, v) => ({...g, R:null, live:v.st === 'live', ai:v.c[0].slice(0, cnt(v.c[0])), hi:v.c[1].slice(0, cnt(v.c[1])), ax:v.hasX ? v.X[0] : null, hx:v.hasX ? v.X[1] : null, as:v.tot[0], hs:v.tot[1], aH:v.H[0], aE:v.E[0], hH:v.H[1], hE:v.E[1]});
+  const segTxt = s => s.half === 2 ? 'Entradas extra' : `${s.half ? 'Baja' : 'Alta'} de la ${s.i}.ª`, segShort = s => s.half === 2 ? 'Extra' : `${s.half ? 'Baja' : 'Alta'} ${s.i}.ª`;
+  const flashOf = (g, v) => { const was = FL[g.id], f = v.runT && was !== undefined && was !== v.runT && now() - v.runT < 120 ? v.runS : -1; FL[g.id] = v.runT || 0; return f; };
+  const smpList = () => Object.values(SMP).sort((a, b) => a.ts - b.ts || a.id - b.id), smpLive = () => !!LV && S.moment === 'bbv' && smpList().some(g => lvAt(g).st === 'live');
+  function lvCard(g) {
+    const v = lvAt(g), f = v.st === 'final', G = v.st === 'sched' ? null : lvG(g, v), c = v.cur, fl = flashOf(g, v), lw = f && G.as > G.hs, rw = f && G.hs > G.as;
+    const ctr = !G ? `<span class="tp">${hm(iso(g))}</span>` : `<span class="sc"><span class="${f && !lw ? 'lo' : ''} ${fl === 0 ? 'bbfl' : ''}">${G.as}</span><span class="d">—</span><span class="${f && !rw ? 'lo' : ''} ${fl === 1 ? 'bbfl' : ''}">${G.hs}</span></span><span class="stt ${f ? '' : 'lv'}">${f ? 'Final' + (extra(G) ? ' · EE' : '') : segShort(c)}</span>`;
+    const k = c && c.half < 2 ? c.half : -1, sub = k >= 0 && c.C[k] ? `${pl(c.C[k], 'carrera', 'carreras')} de ${T(k ? g.h : g.a).s} en esta entrada` : '';
+    return `<button class="mc" data-go="bbg:${g.id}"><div class="mc-row"><div class="tm ${lw ? 'w' : ''}">${lg(g.a)}<span>${esc(T(g.a).s)}</span></div><div class="ctr">${ctr}</div><div class="tm r ${rw ? 'w' : ''}"><span>${esc(T(g.h).s)}</span>${lg(g.h)}</div></div>${sub ? `<div class="vn bbsx">${esc(sub)}</div>` : ''}</button>`;
+  }
+  function smpSec(sel) {             // la sección de muestra en el inicio de béisbol
+    const l = smpList().filter(g => dk(g) === sel); if (!l.length) return '';
+    const ord = {live:0, sched:1, final:2}; l.sort((a, b) => ord[lvAt(a).st] - ord[lvAt(b).st] || a.ts - b.ts);
+    return `<div class="sec"><div class="sec-h"><span class="fl">⚾</span>${esc(LV.lg)}<span class="sp1"></span>${l.some(g => lvAt(g).st === 'live') ? liveB : ''}</div>${l.map(lvCard).join('')}</div>
+      <div class="note" style="margin:12px 14px 0"><b>Muestra del vivo: juegos reales del 2-dic-2026.</b> Sirven para enseñar cómo se ve un juego en curso: la MLB y la LMB están fuera de temporada hasta 2027 y la ${LV.lga} no está en la app.</div>`;
+  }
+  /* La onda: en cada media entrada, lo que hizo el equipo al bat. Cada hit suma 1, cada error del rival 1 y cada carrera 2. */
+  const pval = (s, k) => s.old ? 2 * s.C[k] : s.H[k] + s.E[1 - k] + 2 * s.C[k];
+  function wave(g, v) {
+    const live = v.st === 'live', N = 9, hasX = v.segs.some(s => s.i === 'x'), slots = N * 2 + (hasX ? 2 : 0), W = 340, H = 172, L = 10, R = 10, mid = 80, amp = 56, sw = (W - L - R) / slots, A = T(g.a), Hm = T(g.h);
+    const bats = s => s.half === 2 ? [0, 1] : [s.half], mx = Math.max(5, ...v.segs.flatMap(s => bats(s).map(k => pval(s, k))));
+    let s = ''; for (let i = 0; i < N + (hasX ? 1 : 0); i++) { const x0 = L + sw * 2 * i; if (i) s += `<line class="gl" x1="${x0.toFixed(1)}" x2="${x0.toFixed(1)}" y1="${mid - amp - 10}" y2="${mid + amp + 10}"/>`; s += `<text class="ax" x="${(x0 + sw).toFixed(1)}" y="${H - 5}" text-anchor="middle">${i < N ? i + 1 : 'EE'}</text>`; }
+    let humps = '', marks = '', tot = [0, 0], top = null;
+    for (const sg of v.segs) for (const k of bats(sg)) { const val = pval(sg, k), slot = sg.i === 'x' ? N * 2 + k : (sg.i - 1) * 2 + k, xc = L + sw * (slot + .5), w = sw * 1.9, x0 = xc - w / 2, x1 = xc + w / 2, dir = k ? 1 : -1, isCur = live && sg === v.cur, col = k ? 'var(--home)' : 'var(--away)';
+      tot[k] += val; if (val && (!top || val > top.val)) top = {sg, k, val};
+      if (!val) { humps += `<circle cx="${xc.toFixed(1)}" cy="${mid + dir * 9}" r="${isCur ? 3 : 1.8}" fill="${isCur ? col : 'var(--border)'}" class="${isCur ? 'bbcur' : ''}"/>`; continue; }
+      const pk = mid + dir * Math.max(9, val / mx * amp), f = n => n.toFixed(1);
+      humps += `<path d="M${f(x0)},${mid} C${f(x0 + w * .36)},${mid} ${f(xc - w * .24)},${f(pk)} ${f(xc)},${f(pk)} C${f(xc + w * .24)},${f(pk)} ${f(x1 - w * .36)},${mid} ${f(x1)},${mid} Z" fill="${col}" opacity="${sg.old ? .45 : .92}" class="${isCur ? 'bbcur' : ''}"/>`;
+      if (sg.C[k]) { const cy = mid + dir * Math.max(15, val / mx * amp + 2); marks += `<circle cx="${f(xc)}" cy="${f(cy)}" r="6.5" fill="${col}" class="en"/><text class="bbr" x="${f(xc)}" y="${f(cy + 3)}">${sg.C[k]}</text>`; } }
+    LVW = {g, v, L, sw, W, N};
+    const tx = top ? `<div class="bbkey"><b>${live ? 'La entrada más pesada hasta ahora' : 'La entrada más pesada'}</b>${segTxt(top.sg)}: ${esc(T(top.k ? g.h : g.a).s)} ${top.sg.old ? `anotó ${top.sg.C[top.k]}` : `conectó ${pl(top.sg.H[top.k], 'hit', 'hits')} y anotó ${pl(top.sg.C[top.k], 'carrera', 'carreras')}`}${top.sg.t1 && top.sg.t0 ? ` en ${Math.round((top.sg.t1 - top.sg.t0) / 60)} minutos` : ''}.</div>` : '';
+    return `<div class="blk viz"><h3>Ofensiva por entrada</h3>${sidesH(g)}
+      <div class="evw" id="bbpw"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Lo que produjo cada equipo al bat en cada media entrada">${s}<line class="zr" x1="${L}" x2="${W - R}" y1="${mid}" y2="${mid}"/>${humps}${marks}</svg><div class="tip" id="bbpt" hidden></div></div>
+      <div class="lg nflg"><span><i class="dot" style="background:var(--away)"></i>${esc(A.s)} arriba</span><span><i class="dot" style="background:var(--home)"></i>${esc(Hm.s)} abajo</span><span><i class="dot" style="background:var(--t3)"></i>Carreras de esa media entrada</span></div>${tx}
+      ${tot[0] + tot[1] ? `<div class="nfctl"><h4>${live ? 'Quién ha apretado más' : 'Quién apretó más'}</h4><div class="nfseg">${[0, 1].filter(k => tot[k]).map(k => `<i style="flex:${tot[k]};background:var(--${k ? 'home' : 'away'})"></i>`).join('')}</div>
+        <div class="nfk">${[0, 1].map(k => `<div><i style="background:var(--${k ? 'home' : 'away'})"></i><span>${esc((k ? Hm : A).s)}</span><b>${tot[k]}</b></div>`).join('')}</div></div>` : ''}
+      <div class="cap">Cada hit suma 1, cada error del rival 1 y cada carrera 2, en la media entrada en que ocurrieron. Toca la gráfica para ver el detalle. Solo existe en los juegos seguidos en vivo: los hits por entrada no quedan guardados después.${v.part ? ' La lectura empezó con el juego en curso: de las entradas anteriores solo se conocen las carreras.' : ''}</div></div>`;
+  }
+  function nowStrip(g, v) {
+    const c = v.cur; if (!c) return ''; const k = c.half === 2 ? -1 : c.half, mins = c.t0 && now() - v.upd < 1800 ? Math.max(0, Math.round((now() - c.t0) / 60)) : null;      // sin lecturas nuevas en media hora, no se presume el tiempo
+    return `<div class="bbnow"><div><b><i class="${c.half === 1 ? 'dn' : 'up'}"></i>${segTxt(c)}</b><span>${k < 0 ? 'Entradas extra, sin detalle por entrada' : 'Batea ' + esc(T(k ? g.h : g.a).s)}</span></div>
+      <div class="r"><b>${k < 0 ? '' : `${pl(c.H[k], 'hit', 'hits')} · ${pl(c.C[k], 'carrera', 'carreras')}`}</b><span>en esta entrada${mins == null ? '' : ` · ${mins} min`}</span></div></div>`;
+  }
+  function lvLine(g, v) {            // la pizarra, con la media entrada en curso marcada
+    const f = v.st === 'final', c = v.cur, lw = v.tot[0] > v.tot[1], rw = v.tot[1] > v.tot[0];
+    const cell = (k, j) => { const q = v.c[k][j], on = c && c.half === k && c.i === j + 1; return `<td class="${q > 0 ? 'hi' : ''} ${on ? 'now' : ''} ${q == null && f && k && j === cnt(v.c[0]) - 1 ? 'x' : ''}">${q == null ? (f && k && j === cnt(v.c[0]) - 1 ? 'X' : '') : q}</td>`; };
+    const row = (tid, k, win) => `<tr class="${f && !win ? 'lose' : ''}"><td class="tn">${lg(tid)}${T(tid).a}</td>${Array.from({length:9}, (_, j) => cell(k, j)).join('')}${v.hasX ? `<td class="${v.X[k] > 0 ? 'hi' : ''} ${c && c.half === 2 ? 'now' : ''}">${v.X[k]}</td>` : ''}<td class="tot">${v.tot[k]}</td><td class="he">${v.H[k]}</td><td class="he">${v.E[k]}</td></tr>`;
+    return `<div class="ls bbls"><table><tr><th class="tn"></th>${Array.from({length:9}, (_, j) => `<th>${j + 1}</th>`).join('')}${v.hasX ? '<th>EE</th>' : ''}<th class="tot">C</th><th>H</th><th>E</th></tr>${row(g.a, 0, lw)}${row(g.h, 1, rw)}</table></div>`;
+  }
+  function feedBlk(g, v, c) {        // minuto a minuto: cada cambio entre dos lecturas del proveedor
+    const A = [T(g.a), T(g.h)], all = [...v.feed].reverse(), show = c.all ? all : all.slice(0, 10), col = k => `var(--${k ? 'home' : 'away'})`;
+    const row = e => { let ic, tx, cls = '';
+      if (e.k === 'run') { ic = `<span class="bbfb" style="background:${col(e.side)}">${e.n}</span>`; tx = `<b>${e.n === 1 ? 'Carrera' : e.n + ' carreras'} de ${esc(A[e.side].s)}</b><small>${A[0].a} ${e.as} – ${e.hs} ${A[1].a}</small>`; }
+      else if (e.k === 'hit') { ic = `<span class="bbfb h" style="border-color:${col(e.side)}">H</span>`; tx = `${e.n === 1 ? 'Hit' : e.n + ' hits'} de ${esc(A[e.side].s)}`; }
+      else if (e.k === 'err') { ic = `<span class="bbfb e">E</span>`; tx = `${e.n === 1 ? 'Error' : e.n + ' errores'} de ${esc(A[e.side].s)}`; }
+      else if (e.k === 'half') { const s = e.seg, k = s.half; cls = 'hf'; ic = `<span class="bbfb s">—</span>`; tx = `Termina ${k === 2 ? 'la entrada extra' : `la ${k ? 'baja' : 'alta'} de la ${s.i}.ª`}${k < 2 && !s.old ? `<small>${esc(A[k].s)}: ${pl(s.H[k], 'hit', 'hits')}, ${pl(s.C[k], 'carrera', 'carreras')}${s.t0 ? ` · ${Math.round((s.t1 - s.t0) / 60)} min` : ''}</small>` : ''}`; }
+      else if (e.k === 'start') { ic = `<span class="bbfb s">⚾</span>`; tx = '<b>Primer lanzamiento</b>'; }
+      else { ic = `<span class="bbfb s">🏁</span>`; tx = `<b>Final</b><small>${esc(A[0].s)} ${e.as}, ${esc(A[1].s)} ${e.hs}</small>`; }
+      return `<div class="r ${cls}"><time>${hm(new Date(e.t * 1000).toISOString())}</time>${ic}<div class="tx">${tx}</div></div>`; };
+    return `<div class="blk"><h3>Minuto a minuto</h3><div class="bbfd">${show.map(row).join('')}</div>${all.length > show.length ? `<button class="bbmore" data-set="all=1">Ver todo el juego (${all.length})</button>` : ''}
+      <div class="cap">Se arma solo, comparando cada lectura del marcador con la anterior. La hora es la de la lectura.</div></div>`;
+  }
+  function liveGame(c) {
+    const g = SMP[c.id], v = lvAt(g), i = iso(g), p = lp(i), ttl = `<span class="ttl"><span>${LV.lga} · Temporada regular</span></span>`, recT = k => T(k).r ? T(k).r.join('-') : '';
+    const smp = `<div class="note"><b>Muestra del vivo.</b> Juego real de la ${esc(LV.lg)} del 2-dic-2026. En un juego de MLB o de LMB esta pestaña va junto a Estadísticas, Tabla e Historial, y arriba están la campana y el Modo Estadio.</div>`;
+    if (v.st === 'sched') { const side = (k, l) => `<div class="side">${lg(k)}<b>${esc(T(k).s)}</b><small>${l}<br>${recT(k)}</small></div>`;
+      return `<div class="view" style="${pair(g)}"><div class="top">${backBtn}<div class="tt">${ttl}<div class="mini">${lg(g.a)}<span class="ms"><b>${hm(i)}</b><small>Hoy</small></span>${lg(g.h)}</div></div><span class="ib"></span></div>
+        <div class="scroll"><div class="whenp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${hm(i)} · ${DOWL[p.w]} ${p.d} ${MES[p.m]}</div>
+          <div class="hero pre nfh">${side(g.a, 'Visitante')}<div class="mid"><div class="vsx">VS</div><div class="cd" data-cd="${g.ts * 1000}">${cdText(g.ts * 1000 - nowMs())}</div></div>${side(g.h, 'Local')}</div><div class="pane"><div class="note"><b>Aún no empieza.</b> En cuanto el proveedor marque la primera entrada, aquí aparece el vivo.</div>${smp}</div></div></div>`; }
+    const G = lvG(g, v), f = v.st === 'final', lw = f && G.as > G.hs, rw = f && G.hs > G.as, fl = flashOf(g, v), cr = v.cur;
+    const side = (k, l) => `<div class="sidew"><div class="side">${lg(k)}<b>${esc(T(k).n)}</b><small>${l}${recT(k) ? ' · ' + recT(k) : ''}</small></div></div>`;
+    const stx = f ? `Final${extra(G) ? ' · entradas extra' : ''} · ${p.d} ${MES[p.m]}` : `<i></i>${segTxt(cr)}`;
+    const nohay = `<div class="note"><b>Lo que todavía no mostramos en vivo:</b> outs, corredores en base, cuenta de bolas y strikes, ni quién lanza y quién batea. Lo que ves llega con uno o dos minutos de diferencia.</div>`;
+    return `<div class="view" style="${pair(g)}"><div class="top">${backBtn}<div class="tt">${ttl}<div class="mini">${lg(g.a)}<span class="ms"><b>${G.as} – ${G.hs}</b><small class="${f ? '' : 'bblv'}">${f ? 'Final' : segShort(cr)}</small></span>${lg(g.h)}</div></div><button class="ib sm" data-toast="Se comparte el marcador como imagen.">${shareIc}</button></div>
+      <div class="scroll"><div class="hero">${side(g.a, 'Visitante')}<div class="mid"><div class="big"><span class="${f && !lw ? 'lo' : ''} ${fl === 0 ? 'bbfl' : ''}">${G.as}</span><span class="d">–</span><span class="${f && !rw ? 'lo' : ''} ${fl === 1 ? 'bbfl' : ''}">${G.hs}</span></div><div class="st ${f ? '' : 'lv bbst'}">${stx}</div></div>${side(g.h, 'Local')}</div>
+        ${f ? '' : nowStrip(g, v)}${lvLine(g, v)}<div class="gtabs" role="tablist"><button class="gt" role="tab" aria-selected="true">${f ? 'Resumen' : 'En vivo'}</button></div>
+        <div class="pane">${wave(g, v)}${flowChart(G)}${rheBlock(G)}${feedBlk(g, v, c)}${f ? '' : nohay}${smp}</div></div></div>`;
+  }
+
   function game(c) {
+    if (SMP[c.id]) return liveGame(c);
     const g = byId(c.id), f = fin(g), tabs = f ? [['resumen', 'Resumen'], ['stats', 'Estadísticas'], ['tabla', 'Tabla'], ['h2h', 'Historial']] : [['resumen', 'Previa'], ['tabla', 'Tabla'], ['h2h', 'Historial']];
     if (!tabs.some(t => t[0] === c.tab)) c.tab = 'resumen';
     const i = iso(g), p = lp(i), s = serie(g), fol = (k, cls) => T(k).as ? '' : `<button class="fol ${cls} ${S.fo.has('bb' + k) ? 'on' : ''}" data-bb="fol:${k}" aria-label="Seguir a ${esc(T(k).s)}">${S.fo.has('bb' + k) ? '✓' : '+'}</button>`;
@@ -577,6 +702,7 @@ const BB = (function () {
   }
   function click(v) {
     const [k, a] = v.split(':');
+    if (k === 'clk') { if (S.moment !== 'bbv') return toast('Elige antes el momento «béisbol en vivo».'); S.t0 -= +a * 1000; return render(true); }
     if (k === 'day') { S.bbd = a; S.sheet = null; S.nav = []; render(); const sc = $('.scroll'); if (sc) sc.scrollTop = 0; return; }
     if (k === 'fol') { const key = 'bb' + a, onF = !S.fo.has(key); S.fo[onF ? 'add' : 'delete'](key); return toast(onF ? `Siguiendo a ${T(a).s}. Te avisaremos de sus juegos.` : `Dejaste de seguir a ${T(a).s}.`); }
     if (k === 'fo') { S.fo[S.fo.has(a) ? 'delete' : 'add'](a); return render(true); }        // sin aviso: el botón ya muestra el cambio
@@ -584,13 +710,24 @@ const BB = (function () {
       if (gfOn(g)) { if (teamF) S.bgm.add(g.id); S.fo.delete('bbg' + g.id); return toast(teamF ? 'Silenciaste este juego. Sigues a tu equipo en los demás.' : 'Dejaste de seguir este juego.'); }
       S.bgm.delete(g.id); if (!teamF) S.fo.add('bbg' + g.id); return toast(teamF ? 'Avisos de este juego activados.' : 'Sigues solo este juego: inicio, carreras y final. Aparecerá en Favoritos hasta que termine.'); }
   }
+  function waveTip() {               // detalle de cada media entrada al tocar la onda
+    const el = $('#bbpw'), tip = $('#bbpt'); if (!el || !LVW) return; const {g, v, L, sw, W, N} = LVW;
+    const move = e => { const r = el.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * W, slot = Math.floor((px - L) / sw), isX = slot >= N * 2, k = isX ? slot - N * 2 : slot % 2, sg = v.segs.find(s => isX ? s.i === 'x' : s.i === Math.floor(slot / 2) + 1 && s.half === k);
+      if (!sg || k < 0 || k > 1) { tip.hidden = true; return; } const col = `var(--${k ? 'home' : 'away'})`, dur = sg.t0 ? Math.round(((sg.t1 || now()) - sg.t0) / 60) : null;
+      tip.hidden = false; tip.innerHTML = `<b>${segTxt(sg)} · ${esc(T(k ? g.h : g.a).s)}</b>${sg.old ? '' : `<span><i style="background:${col}"></i>Hits<em>${sg.H[k]}</em></span>`}<span><i style="background:${col}"></i>Carreras<em>${sg.C[k]}</em></span>${sg.old ? '' : `<span><i style="background:var(--t3)"></i>Errores del rival<em>${sg.E[1 - k]}</em></span>`}${dur == null || isX ? '' : `<span class="pl2">${sg.t1 ? 'Duró' : 'Lleva'} ${dur} min</span>`}`;
+      const cx = (L + sw * (slot + .5)) / W * r.width; tip.style.left = Math.max(0, Math.min(r.width - 170, cx + (cx > r.width / 2 ? -178 : 10))) + 'px'; };
+    el.addEventListener('pointermove', move); el.addEventListener('pointerdown', move); el.addEventListener('pointerleave', () => { tip.hidden = true; });
+  }
   function init() {                  // encabezado compacto al desplazar y lectura del flujo al tocar la gráfica
-    const ph = $('#phone'), sc = $('.scroll', ph), top = $('.top', ph), c = cur();
-    if (c && /^bb[gtl]$/.test(c.k) && sc && top) { const lim = c.k === 'bbg' && fin(byId(c.id)) ? 118 : 150, f = () => top.classList.toggle('compact', sc.scrollTop > lim); sc.addEventListener('scroll', f, {passive:true}); f(); }
+    const ph = $('#phone'), sc = $('.scroll', ph), top = $('.top', ph), c = cur(), ck = $('#bbclk');
+    if (S.moment !== 'bbv') S.bbv = 0; else if (!S.bbv && LV) { S.bbv = 1; if (S.sport !== 'bb' || S.tab !== 'main') { S.sport = 'bb'; S.tab = 'main'; S.nav = []; return render(); } }      // el momento «en vivo» abre en béisbol
+    if (ck) ck.textContent = S.moment === 'bbv' ? `Reloj de la muestra: ${hm(new Date(nowMs()).toISOString())}` : 'Elige antes el momento «béisbol en vivo»';
+    waveTip();
+    if (c && /^bb[gtl]$/.test(c.k) && sc && top) { const lim = c.k === 'bbg' && (SMP[c.id] ? lvAt(SMP[c.id]).st !== 'sched' : fin(byId(c.id))) ? 118 : 150, f = () => top.classList.toggle('compact', sc.scrollTop > lim); sc.addEventListener('scroll', f, {passive:true}); f(); }
     const qi = $('#bbq', ph); if (qi) { qi.addEventListener('input', e => { S.bbq = e.target.value; $('#bbqr').innerHTML = searchBody(); }); if (c && !c.fx) { c.fx = 1; qi.focus(); } }
     const pm = $('.bbmon', ph); if (pm) { const b = $('[aria-pressed="true"]', pm); if (b) pm.scrollLeft = b.offsetLeft - pm.offsetLeft - 60; }
     const el = $('#bbw'); if (!el || !FLOW) return; const {g, tl, x, W, L, R, n} = FLOW, tip = $('#bbt'), ch = $('#bbc');
-    const move = e => { const r = el.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * W, k = Math.max(0, Math.min(n, Math.round((px - L) / (W - L - R) * n))), ev = k ? tl.ev[k - 1] : null, ph2 = ev ? ev.p : tl.base;
+    const move = e => { const r = el.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * W, k = Math.max(0, Math.min(FLOW.m, Math.round((px - L) / (W - L - R) * n))), ev = k ? tl.ev[k - 1] : null, ph2 = ev ? ev.p : tl.base;
       ch.setAttribute('x1', x(k)); ch.setAttribute('x2', x(k)); tip.hidden = false;
       tip.innerHTML = `<b>${ev ? halfTxt(ev) : 'Antes del primer lanzamiento'}</b><span><i style="background:var(--away)"></i>${esc(T(g.a).s)}<em>${ev ? ev.as : 0}</em></span><span><i style="background:var(--home)"></i>${esc(T(g.h).s)}<em>${ev ? ev.hs : 0}</em></span>
         <span class="pl2">${ev && ev.r ? `${ev.half === 2 ? 'Se anotaron' : esc(T(ev.half ? g.h : g.a).s) + ' anotó'} ${ev.r}. ` : ''}Probabilidad de ganar: ${esc(T(g.a).a)} ${Math.round((1 - ph2) * 100)}% · ${esc(T(g.h).a)} ${Math.round(ph2 * 100)}%</span>`;
@@ -598,8 +735,10 @@ const BB = (function () {
     el.addEventListener('pointermove', move); el.addEventListener('pointerdown', move);
     el.addEventListener('pointerleave', () => { tip.hidden = true; ch.setAttribute('x1', -9); ch.setAttribute('x2', -9); });
   }
-  const menu = () => { if (!B) return ''; const l = on(todayK()); return l.some(g => stt(g) === 'live') ? '● En vivo' : l.length ? pl(l.length, 'juego hoy', 'juegos hoy') : inSeason('mlb') || inSeason('lmb') ? 'Sin juegos hoy' : 'Fuera de temporada'; };
+  setInterval(() => { if (!LV || S.moment !== 'bbv' || S.sheet || S.menu) return; const t = now(), sig = smpList().map(g => g.R.filter(r => r[0] <= t).length).join() + '|' + Math.floor(t / 60); if (sig === LSIG) return; LSIG = sig;
+    const c = cur(); if (c ? c.k === 'bbg' && SMP[c.id] : S.sport === 'bb' && S.tab === 'main') render(true); }, 4000);
+  const menu = () => { if (!B) return ''; if (smpLive()) return '● En vivo'; const l = on(todayK()); return l.some(g => stt(g) === 'live') ? '● En vivo' : l.length ? pl(l.length, 'juego hoy', 'juegos hoy') : inSeason('mlb') || inSeason('lmb') ? 'Sin juegos hoy' : 'Fuera de temporada'; };
   return {load, ready:() => !!B, home, game, team, league, search, sheet, click, init, menu, fav, favCard, favRow, catalog,
     nav:(k, i, x) => { if (k === 'bbq') { S.bbq = ''; return {k}; } return k === 'bbg' || k === 'bbt' ? {k, id:+i, tab:'resumen'} : {k, lg:i || 'mlb', tab:x || 'tabla'}; },
-    can:(k, i) => !!B && (k === 'bbg' ? !!BY[+i] && (fin(BY[+i]) || open(BY[+i])) : k === 'bbt' ? !!B.T[+i] && !B.T[+i].as : k === 'bbl' ? !i || !!LGS[i] : k === 'bbq')};
+    can:(k, i) => !!B && (k === 'bbg' ? !!SMP[+i] || !!BY[+i] && (fin(BY[+i]) || open(BY[+i])) : k === 'bbt' ? !!B.T[+i] && !B.T[+i].as : k === 'bbl' ? !i || !!LGS[i] : k === 'bbq')};
 })();
