@@ -903,3 +903,37 @@ datos pedidos al momento con `fbOnDemand`); al prototipo le falta.
   de hoy (los Raiders de 2015 salen como Las Vegas).
 - **Pruebas**: `v2_pruebas.js` abre dos temporadas (2015, de 17 semanas y 6 clasificados por conferencia, y 2022, de
   18 y 7) y recorre sus pestañas, vistas de la tabla y semanas.
+
+### Hecho en el prototipo: Fórmula 1 (3-dic-2026, por revisar con el dueño)
+
+- **Cómo se usa**: en «Campeonato» (Fórmula 1 → «Ver campeonato completo») la temporada es la misma pastilla
+  «Temporada 2026 ⌄», que abre la hoja «Temporadas» (14 anteriores, de 2025 a 2012, cada una con su campeón de
+  pilotos). Al elegir una: **Tabla** (pilotos o constructores, con victorias y podios), **Carreras** (cada Gran
+  Premio con su ganador; al tocarlo se abre la clasificación completa, quién largó primero y la vuelta rápida) y
+  **Escuderías** (cada equipo con los pilotos que corrieron con él). «↩ Actual» regresa a 2026.
+- **Pestañas distintas a las de la temporada en curso**: en 2026 son Tabla, Por carrera y Evolución; en las
+  anteriores, Tabla, Carreras y Escuderías. «Por carrera» y «Evolución» necesitan los puntos de cada carrera, que
+  el proveedor no da (cambiaron las reglas de puntos, los sprints y los medios puntos); se pueden calcular después.
+- **Costo real**: 621 consultas de la cuenta de Fórmula 1 (aparte de la de fútbol), una sola vez (`f1h_fetch.py`):
+  3 por temporada más 2 por carrera.
+- **Peso**: índice de 1 KB al abrir; cada temporada pesa de 12 a 17 KB.
+- **Comprobación**: las victorias de cada piloto, contadas carrera por carrera, coinciden con las de la tabla del
+  proveedor en las 14 temporadas (291 carreras).
+- **Lo que hubo que poner o corregir** (`f1h_prep.py`; la app necesitará las mismas tablas):
+  1. **Nombre del equipo por época**: el proveedor da el de hoy para cada número (Toro Rosso de 2015 sale como
+     «Racing Bulls», Renault de 2018 como «Alpine», Alfa Romeo como «Kick Sauber», Racing Point como «Aston
+     Martin»). Tabla propia con nombre y color por época. El logo solo se usa cuando el equipo se llamaba como hoy;
+     si no, van sus iniciales en su color.
+  2. **Dos números para el mismo equipo** en 2015 (Manor) y 2024 (Sauber): se unen.
+  3. **Gran Premio de Europa**: el proveedor usa el número del de Azerbaiyán para Valencia 2012 y Bakú 2016.
+  4. **Medios puntos de 2021** (Bélgica): los de pilotos llegan como texto y la tabla de constructores llega sin
+     ellos (613 en vez de 613.5); se toma la suma de sus pilotos.
+  5. **Motivos de abandono** en inglés y con muchas variantes: diccionario al español.
+  6. **Carreras canceladas o pospuestas** (2020 a 2023): se descartan. Tres resultados de 2020 llegan sin piloto
+     (suplentes en Sakhir y Abu Dabi) y no se muestran.
+- **Límites conocidos**: «Largó primero» sale de la parrilla de salida (con sanciones), no de la clasificación, así
+  que no siempre es quien hizo la pole. Los sprints no se muestran. Las fechas van en la zona del teléfono, como en
+  el resto de la app (Australia 2015 sale el 14 de marzo en México). Solo abren perfil los pilotos y escuderías que
+  siguen en la parrilla de 2026; los demás muestran un aviso.
+- **Pruebas**: `v2_pruebas.js` abre dos temporadas (2015, con equipos que ya no existen, y 2021, con carreras
+  canceladas y medios puntos) y recorre sus pestañas y las hojas de cada Gran Premio.

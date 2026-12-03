@@ -641,12 +641,13 @@ function evoInit() {
   el.addEventListener('pointerleave', () => { tip.hidden = true; ch.setAttribute('x1', -9); ch.setAttribute('x2', -9); });
 }
 function champ(c) {
+  if (c.ss) return F1H.league(c);          // una temporada anterior (f1h.js)
   const isD = S.champ === 'd', tabs = [['tabla','Tabla'],['carrera','Por carrera'],['evo','Evolución']];
   const seg = `<div class="tseg"><button data-champ="d" aria-pressed="${isD}">Pilotos</button><button data-champ="t" aria-pressed="${!isD}">Constructores</button></div>`;
   const pane = c.tab === 'tabla' ? champTable(isD) + (isD ? leadersBlock() : '') : c.tab === 'carrera' ? matrix(isD) : evo(isD);
   const tb = table();
   return `<div class="view"><div class="top">${backBtn}<div class="ttl">${SPI.f1} Campeonato ${D.season}</div><span class="ib"></span></div>
-    <div class="scroll"><div class="calh">${doneRounds().length} de ${rounds().length} Grandes Premios · ${tb.races ? (tb.races === 1 ? 'queda 1 carrera' : `quedan ${tb.races} carreras`) : 'temporada terminada'}</div>
+    <div class="scroll"><div class="calh sea">${F1H.pill(c)}<span>${doneRounds().length} de ${rounds().length} Grandes Premios · ${tb.races ? (tb.races === 1 ? 'queda 1 carrera' : `quedan ${tb.races} carreras`) : 'temporada terminada'}</span></div>
       ${ptabs(tabs, c)}<div class="pane p2">${seg}${pane}</div></div></div>`;
 }
 const ptabs = (tabs, c) => `<div class="ptabs" role="tablist">${tabs.map(([k, l]) => `<button class="pt" role="tab" data-set="tab=${k}" aria-selected="${c.tab === k}">${l}</button>`).join('')}</div>`;

@@ -76,12 +76,17 @@ https://claude.ai/artifact/VxL3pzyfZnXYTCb9bqQ2Pu. Código en `docs/prototipos/m
     Playoffs, Partidos y Equipos. Sin Líderes: el proveedor no los da por temporada.
   - **Hecho en la NFL (3-dic-2026, por revisar con el dueño):** 16 temporadas (2010 a 2025) con Clasificación,
     Playoffs, Partidos y Equipos. Sin Líderes.
-  - **Falta:** el mismo selector (pieza común `SEAS`) en MLB y LMB, y Fórmula 1; y en la LNBP cuando tenga perfil
-    de liga. Béisbol ya tiene bajadas sus temporadas anteriores (`bb_fetch.py hist`) y F1 las suyas (`hist.py`).
+  - **Hecho en Fórmula 1 (3-dic-2026, por revisar con el dueño):** 14 temporadas (2012 a 2025) en «Campeonato», con
+    Tabla (pilotos y constructores), Carreras (con la clasificación de cada Gran Premio) y Escuderías. Los equipos
+    llevan el nombre y el color de cada época.
+  - **Falta:** el mismo selector (pieza común `SEAS`) en MLB y LMB; y en la LNBP cuando tenga perfil de liga.
+    Las temporadas anteriores de béisbol se bajan con `bb_fetch.py hist` (36 consultas).
   - **Por decidir con el dueño:** (1) líderes de las temporadas anteriores de la NBA (hay que sumarlos partido por
     partido: unas 1,300 consultas por temporada) y de la NFL (el proveedor los tiene desde 2022: 32 consultas por
     temporada); (2) las correcciones a mano de partidos que el proveedor no tiene o tiene mal (9 de la NBA 2018/19,
-    16 de la NFL): en la app harán falta como una lista corta que se mantiene a mano.
+    16 de la NFL): en la app harán falta como una lista corta que se mantiene a mano; (3) en Fórmula 1, si las
+    temporadas anteriores deben llevar también «Por carrera» y «Evolución» (hay que calcular los puntos de cada
+    carrera con las reglas de cada año).
   - **Decidido por el dueño (3-dic-2026): en la Liga MX los líderes van por torneo** («Apertura y Clausura tienen
     goleadores individuales»). El proveedor los da de la temporada entera; se suman con los goles de cada partido
     (hecho en el prototipo para los 20 torneos desde 2016; detalle en `REDISENO_V2.md`).

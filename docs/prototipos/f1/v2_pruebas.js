@@ -31,6 +31,7 @@ const ROOTS = [
   ['hoy', 'fbl:262@26220251'], ['hoy', 'fbl:39@3920240'], ['hoy', 'fbl:2@220230'], ['hoy', 'fbl:143@14320240'],          // temporadas anteriores (liga@clave): torneo de Liga MX, liga, copa con grupos y copa sin tabla
            // perfiles de fútbol: equipo completo y básico, jugador y portero, ligas y copas, búsqueda          // la bienvenida desde el inicio y desde la pantalla de avisos (el recorrido tiene tope de pasos)          // pantallas comunes; tras los dos puntos, quién entra (invitado o Titular)
   ['hoy', 'nfll:2015'], ['hoy', 'nfll:2022'],          // temporadas anteriores de la NFL: una de 17 semanas y 6 clasificados por conferencia, otra de 18 y 7
+  ['hoy', 'f1c:2015'], ['hoy', 'f1c:2021'],          // temporadas anteriores de Fórmula 1: una con equipos que ya no existen y otra con carreras canceladas y medios puntos
   ['hoy', 'nbal:2015'], ['hoy', 'nbal:2024'],          // temporadas anteriores de la NBA: una con tabla calculada y sin Play-In, otra con Play-In y NBA Cup
   ['hoy', 'nfl'], ['hoy', 'bk'], ['hoy', 'f1'], ['hoy', 'mio'], ['hoy', 'bb'], ['hoy', 'sig'],
   ['sab', 'f1'], ['sab', 'mio'], ['dom', 'f1'], ['dom', 'mio'], ['fin', 'f1'], ['fin', 'mio'], ['bb', 'bb'], ['bb', 'mio'],
@@ -56,7 +57,7 @@ const inPage = () => {
       const cu = window.V2 && V2.state.cuenta !== 'cta' ? ' ' + V2.state.cuenta : '';
       const home = S.tab === 'sig' ? 'sig:' + S.ssp : S.tab !== 'main' ? S.tab + (S.tab === 'perfil' ? cu : S.ap && S.ap.q != null ? ' buscar' : '') : S.sport, when = S.tab !== 'main' ? '' : String({nfl:S.nwk, bk:S.fday, mio:S.fday, bb:S.bbd, f1:S.gp, fb:(S.fbd || '') + (S.fbf && S.fbf !== 'all' ? ' ' + S.fbf : '') + (S.fbx && S.fbx.size ? ' +' : '')}[S.sport] || '');          // solo la fecha del deporte que se ve
       const tabs = [...ph.querySelectorAll('.gtabs > *')].map(e => e.textContent.trim().slice(0, 5)).join(',');          // una previa y un partido terminado ofrecen pestañas distintas
-      const base = c ? c.k + ((c.k === 'fbl' || c.k === 'nfll') && c.ss ? ' ' + c.ss : '') + (c.k === 'nba' && NB.cur() && NB.cur().season ? ' ' + NB.cur().season : '') + (c.k === 'notif' ? ' ' + c.sp : c.k === 'apt' ? cu : c.k === 'apo' ? ' ' + (c.i + 1) + (S.ob && S.ob.sys ? ' permiso' : '') + (S.ob && c.i === 3 ? ' ' + (S.ob.tsp || '') + (S.ob.more ? '+' : '') : '') : '') + (tabs ? ' [' + tabs + ']' : '') : 'inicio ' + home;          // los avisos tienen una pantalla por deporte
+      const base = c ? c.k + ((c.k === 'fbl' || c.k === 'nfll' || c.k === 'champ') && c.ss ? ' ' + c.ss : '') + (c.k === 'nba' && NB.cur() && NB.cur().season ? ' ' + NB.cur().season : '') + (c.k === 'notif' ? ' ' + c.sp : c.k === 'apt' ? cu : c.k === 'apo' ? ' ' + (c.i + 1) + (S.ob && S.ob.sys ? ' permiso' : '') + (S.ob && c.i === 3 ? ' ' + (S.ob.tsp || '') + (S.ob.more ? '+' : '') : '') : '') + (tabs ? ' [' + tabs + ']' : '') : 'inicio ' + home;          // los avisos tienen una pantalla por deporte
       const kind = base + (sel ? ' {' + sel + '}' : '') + (shk ? ' · hoja ' + shk : '') + (S.menu ? ' · menú' : '');
       const sig = shk ? ['hoja', shk, base].join(' / ') : S.menu ? ['menú', home].join(' / ')
         : (c ? [base, sel, c.k === 'nba' ? h3 : ''] : [S.moment, home, when, sel, h3]).join(' / ');          // la NBA guarda su estado en su módulo: se distingue por sus bloques
@@ -95,7 +96,7 @@ const inPage = () => {
       if (S.ap) Object.assign(S.ap, {f:'all', q:null, gq:'', gsp:'all', plan:'y'});
       if (!window.__fo0) window.__fo0 = {fo:[...S.fo], ft:[...S.ft], fd:[...S.fd], all:S.all};          // la bienvenida sigue de verdad lo elegido: se restaura
       S.fo = new Set(__fo0.fo); S.ft = new Set(__fo0.ft); S.fd = new Set(__fo0.fd); S.all = __fo0.all; S.ob = null; S.fqe = null; S.rv = new Set();
-      if (['sig', 'news', 'perfil'].includes(sp)) S.tab = sp; else if (sp === 'ob') { S.tab = 'main'; S.sport = 'fb'; S.nav = [AP.nav('apo', 'fb,bk,f1')]; ['fb2278', 'fb541', 'bk145'].forEach(k => S.ob.teams.add(k)); S.nav[0].i = +q0 || 0; S.ob.name = 'Diego'; } else if (sp === 'nfll') { S.tab = 'main'; S.sport = 'nfl'; S.nav = [{k:'nfll', id:1, tab:'tabla', ss:q0}]; } else if (sp === 'nbal') { S.tab = 'main'; S.sport = 'bk'; NB.open('league', q0); S.nav = [{k:'nba'}]; } else if (/^fb[tplq]$/.test(sp)) { S.tab = 'main'; S.sport = 'fb'; S.nav = [FB.nav(sp, q0)]; } else { S.tab = 'main'; S.sport = sp; }
+      if (['sig', 'news', 'perfil'].includes(sp)) S.tab = sp; else if (sp === 'ob') { S.tab = 'main'; S.sport = 'fb'; S.nav = [AP.nav('apo', 'fb,bk,f1')]; ['fb2278', 'fb541', 'bk145'].forEach(k => S.ob.teams.add(k)); S.nav[0].i = +q0 || 0; S.ob.name = 'Diego'; } else if (sp === 'f1c') { S.tab = 'main'; S.sport = 'f1'; S.nav = [{k:'champ', tab:'tabla', ss:q0}]; } else if (sp === 'nfll') { S.tab = 'main'; S.sport = 'nfl'; S.nav = [{k:'nfll', id:1, tab:'tabla', ss:q0}]; } else if (sp === 'nbal') { S.tab = 'main'; S.sport = 'bk'; NB.open('league', q0); S.nav = [{k:'nba'}]; } else if (/^fb[tplq]$/.test(sp)) { S.tab = 'main'; S.sport = 'fb'; S.nav = [FB.nav(sp, q0)]; } else { S.tab = 'main'; S.sport = sp; }
       render();
     },
     /* Revisión de una pantalla con la paleta que esté puesta. */
@@ -196,6 +197,7 @@ const inPage = () => {
   await page.waitForFunction(() => typeof V2 === 'object' && typeof NB === 'object');
   await page.evaluate(() => typeof FBH === 'object' && FB.ready() ? Promise.all(['262', '39', '2', '143'].map(FBH.need)) : null);
   await page.evaluate(() => typeof BKH === 'object' ? Promise.all(['2015', '2024'].map(BKH.need)) : null);
+  await page.evaluate(() => typeof F1H === 'object' ? Promise.all(['2015', '2021'].map(F1H.need)) : null);
   await page.evaluate(() => typeof NFH === 'object' ? Promise.all(['2015', '2022'].map(NFH.need)) : null);          // las temporadas anteriores se piden al elegirlas: aquí se traen antes de empezar
   await page.evaluate(inPage); await page.waitForTimeout(600);          // el módulo de la NBA carga su temporada aparte
   await page.addStyleTag({content:'*,*::before,*::after{transition:none !important;animation:none !important}'});          // se mide el estado final, no a media animación
