@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CLIENT_ID</key>
+	<string>562270448336-lq3gahhigmgg8u5kk9rahpj554qqkglr.apps.googleusercontent.com</string>
+	<key>REVERSED_CLIENT_ID</key>
+	<string>com.googleusercontent.apps.562270448336-lq3gahhigmgg8u5kk9rahpj554qqkglr</string>
+	<key>ANDROID_CLIENT_ID</key>
+	<string>562270448336-l6465c4ietcle0b6kgevabe0hglsjbv6.apps.googleusercontent.com</string>
+	<key>API_KEY</key>
+	<string>AIzaSyB04FKLWWJsHmEldeBAFzIIWH3ksB_ne4M</string>
+	<key>GCM_SENDER_ID</key>
+	<string>562270448336</string>
+	<key>PLIST_VERSION</key>
+	<string>1</string>
+	<key>BUNDLE_ID</key>
+	<string>app.analistas.beta</string>
+	<key>PROJECT_ID</key>
+	<string>analistas-8ba26</string>
+	<key>STORAGE_BUCKET</key>
+	<string>analistas-8ba26.firebasestorage.app</string>
+	<key>IS_ADS_ENABLED</key>
+	<false></false>
+	<key>IS_ANALYTICS_ENABLED</key>
+	<false></false>
+	<key>IS_APPINVITE_ENABLED</key>
+	<true></true>
+	<key>IS_GCM_ENABLED</key>
+	<true></true>
+	<key>IS_SIGNIN_ENABLED</key>
+	<true></true>
+	<key>GOOGLE_APP_ID</key>
+	<string>1:562270448336:ios:c3d1f79e84b6abf8ef8cd5</string>
+</dict>
+</plist>
