@@ -30,6 +30,7 @@ import { StreakScreen } from '../screens/StreakScreen';
 import type { ColorPalette } from '../theme/colors';
 import { fonts } from '../theme/fonts';
 import { SEARCH_IN_TAB_BAR, androidTabBarColors } from './tabBar';
+import { withTabBarFade } from './TabBarFade';
 import type { Match, NewsArticle } from '../data/types';
 
 // ── Param lists ───────────────────────────────────────────────────────────────
@@ -310,6 +311,13 @@ function tabIcon(name: keyof typeof TAB_ICONS) {
   return () => (Platform.OS === 'ios' ? { sfSymbol: icon.sfSymbol } : icon.image);
 }
 
+// Cada pestaña con la sombra al pie que hace legible la barra de vidrio.
+const PartidosTab = withTabBarFade(PartidosNavigator);
+const FavoritosTab = withTabBarFade(FavoritosNavigator);
+const NoticiasTab = withTabBarFade(NoticiasNavigator);
+const PerfilTab = withTabBarFade(PerfilNavigator);
+const BuscarTab = withTabBarFade(BuscarNavigator);
+
 function MainTabs() {
   const c = useThemeColors();
   const { isDark } = useDarkMode();
@@ -349,28 +357,28 @@ function MainTabs() {
           partido, los perfiles y las demás pantallas. */}
       <Tab.Screen
         name="Partidos"
-        component={PartidosNavigator}
+        component={PartidosTab}
         options={{ tabBarLabel: t('nav.matches'), tabBarIcon: tabIcon('Partidos') }}
       />
       <Tab.Screen
         name="Favoritos"
-        component={FavoritosNavigator}
+        component={FavoritosTab}
         options={{ tabBarLabel: t('nav.following'), tabBarIcon: tabIcon('Favoritos') }}
       />
       <Tab.Screen
         name="Noticias"
-        component={NoticiasNavigator}
+        component={NoticiasTab}
         options={{ tabBarLabel: t('nav.news'), tabBarIcon: tabIcon('Noticias') }}
       />
       <Tab.Screen
         name="Perfil"
-        component={PerfilNavigator}
+        component={PerfilTab}
         options={{ tabBarLabel: t('nav.profile'), tabBarIcon: tabIcon('Perfil') }}
       />
       {SEARCH_IN_TAB_BAR && (
         <Tab.Screen
           name="Buscar"
-          component={BuscarNavigator}
+          component={BuscarTab}
           options={{ tabBarLabel: t('common.search'), tabBarIcon: tabIcon('Buscar'), role: 'search' }}
         />
       )}

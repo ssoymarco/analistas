@@ -9,7 +9,7 @@ Rama de trabajo: `claude/kind-bell-sp4xrr`. La app de la tienda (1.5.0) sale de 
 
 | Fase | Qué | Estado |
 | --- | --- | --- |
-| 0 | Base: colores, Geist, barra inferior nativa y app de pruebas | Código listo (3-dic-2026). Falta la primera compilación y verla en el iPhone del dueño |
+| 0 | Base: colores, Geist, barra inferior nativa y app de pruebas | Beta instalada en el iPhone del dueño (3-dic-2026). En ajuste: legibilidad de la barra de vidrio |
 | 1 | Cascarón común | Sin empezar |
 | 2 | Fútbol rediseñado | Sin empezar |
 | 3 | Pantallas comunes | Sin empezar |
@@ -140,6 +140,21 @@ material de vidrio (`expo-glass-effect`, ya instalado).
 **Android** compila, pero no se ha visto en pantalla: hace falta un teléfono o un tester. **La compilación nativa
 de iPhone** (la que hace Expo en sus servidores con Xcode) tampoco se puede hacer en la máquina de desarrollo; la
 primera será la de verdad.
+
+## Primera instalación en iPhone (3-dic-2026)
+
+La primera compilación de iPhone (perfil `beta`, Xcode 26) salió bien al primer intento y el dueño la instaló junto
+a la app de la tienda. Confirmado con sus capturas (iPhone 17 Pro, iOS 26):
+- Abre y convive con la app de la tienda. Fondo negro puro, Geist en el texto y marcadores condensados.
+- La barra es la nativa de vidrio, con la búsqueda separada a la derecha, y **se encoge al bajar** («Solo la actual»).
+- Los anuncios son de prueba y el anuncio fijo queda encima de la barra, no debajo.
+
+Observación del dueño: la barra «se ve rara». Causa: el vidrio casi no difumina y el contenido de la lista se encima
+con los íconos (el sistema pone un degradado al pie en apps nativas, pero no reconoce las listas de React Native).
+Arreglo: `src/navigation/TabBarFade.tsx` dibuja ese degradado al pie de cada pestaña, del alto exacto de la barra.
+Pendiente de que el dueño lo vea (primera actualización por aire de la Beta).
+
+Sigue por confirmar en el iPhone: que se pueda llegar al final de cada lista sin que la barra tape el último renglón.
 
 ## Cuidados
 

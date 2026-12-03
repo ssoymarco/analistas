@@ -53,5 +53,7 @@ echo "→ Publicando para Analistas Beta $VERSION (canal beta, plataforma: $PLAT
 if [[ "${DRY_RUN:-}" == "1" ]]; then
   echo "DRY_RUN: eas update --branch beta --platform $PLATFORM --message \"$MESSAGE\""
 else
-  eas update --branch beta --platform "$PLATFORM" --message "$MESSAGE"
+  # Usa `eas` si está instalado; si no, la versión que baja npx.
+  if command -v eas >/dev/null 2>&1; then EAS=(eas); else EAS=(npx --yes eas-cli@latest); fi
+  "${EAS[@]}" update --branch beta --platform "$PLATFORM" --message "$MESSAGE"
 fi
