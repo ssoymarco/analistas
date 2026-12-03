@@ -63,6 +63,11 @@ revisa esta lista completa; lo que el deporte no pueda tener se anota con su mot
 
 **Perfiles**
 - [ ] Equipo, jugador y liga con la misma estructura: encabezado, seguir (sin aviso emergente), cifras y pestañas.
+- [ ] **Selector de temporada en el perfil de liga** (pedido del dueño, 3-dic-2026): la temporada del encabezado es una
+      pastilla con flecha que abre la hoja «Temporadas» (la actual primero, marcada «En curso»; cada anterior con su
+      campeón). Al elegir una, todo el perfil (tabla, fase final, partidos, líderes, equipos) pasa a ser de esa
+      temporada y aparece «↩ Actual» al lado. Pieza común `SEAS` en `fbh.js` (clases `sea`): cada deporte da su lista
+      y sus datos. Si la liga solo tiene una temporada no hay pastilla, solo el texto. Hecho en fútbol; falta en los demás.
 
 **Lo común**
 - [ ] Favoritos: sus partidos entran en la lista del día con su línea de competencia, y el deporte tiene su fila en «Más de cada deporte».

@@ -14,7 +14,7 @@ decide y lo que se verifica, un paso a la vez. Rama de trabajo: `claude/dazzling
 | 1 | Negro del modo oscuro (y tema claro parejo) | **Decidido: Gris iOS y claro neutro** |
 | 2 | Tipografía | **Decidido: Geist con cifras condensadas** |
 | 3 | Barra inferior, botones, hojas y menú de deportes: vidrio en iOS, Material 3 en Android | **Decidido** |
-| 4 | Fútbol dentro del prototipo, rediseñado | **En el prototipo, por confirmar: inicio, partido, vivo con índice de presión, perfiles (equipo, jugador, liga, cuadros) y búsqueda** |
+| 4 | Fútbol dentro del prototipo, rediseñado | **En el prototipo, por confirmar: inicio, partido, vivo con índice de presión, perfiles (equipo, jugador, liga, cuadros), búsqueda y selector de temporadas anteriores (3-dic-2026; falta en los demás deportes)** |
 | 5 | Pantallas comunes: Noticias, Perfil, Racha, Hazte Titular, búsqueda global, bienvenida e ícono de la app | **En el prototipo, completo; por confirmar** |
 | 6 | Live Activities por deporte | Pendiente |
 | 7 | Notificaciones: tabla de reglas y prueba con partidos grabados (ver «Notificaciones: cómo funcionan hoy y cuándo se prueban») | **Tabla de reglas aprobada con cambios (`docs/NOTIFICACIONES_REGLAS.md`, 3-dic-2026). Prueba de fútbol hecha (16 partidos, 18 teléfonos de mentira): 827 de 1,073 avisos tal cual; lo demás cayó en 13 pendientes anotados, siete de ellos nuevos (H14 a H20).** El dueño aprobó arreglar seis en el servidor: H14 a H17 y H20 quedaron arreglados en la rama y H18 a medias, **sin publicar en producción**. El resto va en el plan de construcción |
@@ -764,8 +764,8 @@ El dueño pide que la versión 2 conserve lo que la app ya hace: en una liga, el
 equipos, liguilla y todo lo de esa temporada. La app actual ya lo tiene (`SeasonSelector`, `useAvailableSeasons`,
 datos pedidos al momento con `fbOnDemand`); al prototipo le falta.
 
-- **Sigue en el prototipo**: selector de temporada en el perfil de liga, igual en todos los deportes (tocar «Temporada
-  2026/27» abre la lista). Al construirlo se agrega a la lista de comprobación de `MULTIDEPORTE_GUIA.md`.
+- **En el prototipo**: selector de temporada en el perfil de liga, igual en todos los deportes. Fútbol ya lo tiene
+  (ver «Hecho en el prototipo: fútbol» abajo) y quedó en la lista de comprobación de `MULTIDEPORTE_GUIA.md`.
 - **Qué hay** (consultado el 3-dic-2026, 3 llamadas): Premier League 2010–2026, Liga MX 2016–2026, Champions League
   2011–2026. En todas: tabla, resultados, goles, alineaciones, goleadores y plantillas. Estadísticas por partido y
   por jugador: Premier desde 2014, Champions desde 2015, Liga MX todas.
@@ -780,3 +780,47 @@ datos pedidos al momento con `fbOnDemand`); al prototipo le falta.
   dueño el 3-dic-2026.** Sin comprobar: si ese archivo tiene temporadas más antiguas que el proveedor nuevo en alguna liga.
 - Los cinco deportes están hoy en plan de 7,500 consultas al día (comprobado el 3-dic-2026), así que la descarga
   histórica de los demás deportes se puede hacer igual.
+
+### Hecho en el prototipo: fútbol (3-dic-2026, por revisar con el dueño)
+
+- **Cómo se usa**: en el perfil de liga, la temporada del encabezado es una pastilla con flecha («Apertura 2026 ⌄»,
+  «Temporada 2026/27 ⌄»). Abre la hoja «Temporadas»: la actual primero con «En curso» y cada anterior con su campeón.
+  Al elegir una, todo el perfil pasa a esa temporada (Clasificación, Liguilla o Cuadro, Grupos, Partidos, Líderes y
+  Equipos) y junto a la pastilla aparece «↩ Actual». En las ligas, la tabla lleva arriba el campeón y abajo «La
+  carrera por el primer lugar» de ese año. Las ligas que no tienen temporadas bajadas muestran solo el texto.
+- **Qué trae** (82 temporadas y torneos, 20,954 partidos): Liga MX, 20 torneos (Apertura 2016 a Clausura 2026);
+  Premier League y LaLiga, 16 temporadas (2010/11 a 2025/26); Champions League, 15 (2011/12 a 2025/26); Copa
+  Libertadores, 7 (2019 a 2025); Copa del Rey, 8 (2018/19 a 2025/26).
+- **La Liga MX se parte en torneos**: el proveedor guarda Apertura y Clausura en una sola «temporada»; aquí cada uno
+  es una entrada de la lista, con su tabla, su Liguilla (y Play-In o Reclasificación) y su campeón.
+- **Costo real**: 426 consultas, una sola vez (`fbh_fetch.py`). Ese día la cuenta de fútbol quedó en unas 2,000 de
+  7,500. El detalle de cada partido viejo no se bajó: en el prototipo, al tocar uno sale un aviso; en la app se pedirá
+  la primera vez que alguien lo abra.
+- **Peso**: el índice pesa 3 KB y viaja al abrir; lo de cada liga (200 a 550 KB) se pide hasta que alguien elige una
+  temporada. En la app será una temporada por petición, como hoy.
+- **Errores del proveedor en datos viejos** (todos corregidos en `fbh_prep.py`; la app necesitará las mismas reglas):
+  1. **Líderes con filas imposibles**: jugadores con más partidos de los que jugó su equipo (ej.: 72 partidos y 40
+     goles en la Liga MX 2024/25; 66 partidos en la Premier 2024/25), a veces con un equipo en el que no jugaban ese
+     año. Se descarta toda fila cuyo jugador tenga más partidos que su equipo en esa competencia y temporada.
+  2. **Marcador duplicado en partidos con penales**: en 17 partidos la prórroga quedó anotada dos veces (la vuelta de
+     la final del Apertura 2019 aparecía 4-2 en vez de 2-1). Regla: si hubo penales, la prórroga anotada es igual a
+     los 90 minutos y el total es el doble, vale el marcador de los 90.
+  3. **Tanda de penales marcada como partido normal** (final de la Champions 2011/12): si trae marcador de penales
+     distinto de 0-0, se trata como partido con penales.
+  4. **Una final al revés** (Copa del Rey 2019/20: la ganó la Real Sociedad 1-0 y el proveedor tiene 0-1): corrección
+     a mano por número de partido. Hará falta una lista corta de correcciones manuales.
+  5. **Tabla incompleta** (Clausura 2018 de la Liga MX: solo 7 jornadas): si la tabla no cuadra con los resultados
+     en más de un tercio de sus filas, se usa la calculada con los resultados. También se calcula cuando no existe
+     (Apertura 2025). La calculada no trae colores de zona y lo dice al pie.
+  6. **Nombres de rondas que cambian de un año a otro** («8th Finals» y «Round of 16»; «Reclasificación», «Play-offs»
+     y «Play-In»; el repechaje de la Champions llamado «Round of 32» un año): se unifican en `fbh_prep.py`.
+- **Campeón**: en las ligas, el líder de la tabla final; en copas y Liga MX, el ganador de la final (global, luego
+  penales). Revisados uno por uno los 74 de 2010 a mediados de 2025; los 7 de la temporada 2025/26 salen de la misma
+  regla. El Clausura 2020 (cancelado) dice «Sin campeón».
+- **Límites conocidos**: los goleadores de la Liga MX son de la temporada entera (Apertura y Clausura juntos) y la
+  pantalla lo dice; por torneo habría que sumarlos con los goles de cada partido (unas 340 consultas por temporada).
+  Los equipos que ya no juegan ninguna liga actual no tienen perfil (aviso al tocarlos). Los equipos de rondas
+  previas de las copas van con siglas en lugar de escudo.
+- **Pruebas**: `v2_pruebas.js` abre cuatro temporadas anteriores (torneo de Liga MX, liga, copa con grupos y copa sin
+  tabla) y recorre sus pestañas y la hoja.
+- **Sigue**: el mismo selector en los demás deportes (NBA y LNBP, NFL, MLB y LMB, Fórmula 1) con la pieza común.

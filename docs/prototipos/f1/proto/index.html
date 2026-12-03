@@ -1758,6 +1758,21 @@ button.tr{width:100%;font-family:inherit;text-align:left}
 .fqp.off{opacity:.5}
 .pane .blk .kv small{margin-left:7px;font-size:11px;font-weight:600;color:var(--t3)}
 .fqnx .mc{background:none;border-radius:0;padding-left:0;padding-right:0}.fqnx .it + .it{border-top:1px solid var(--border2);padding-top:8px}
+/* ── Selector de temporada (pieza común: clases «sea») ── */
+.phero .psub .seap{font-family:inherit;display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 6px 0 10px;border-radius:13px;background:var(--card);box-shadow:inset 0 0 0 1px var(--border);font-size:12.500px;font-weight:700;color:var(--t1);white-space:nowrap}
+.phero .psub .seap svg{width:14px;height:14px;color:var(--t2);flex:none}
+.phero .psub .seab{font-family:inherit;display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:13px;background:color-mix(in srgb,var(--accent) 16%,transparent);font-size:12px;font-weight:700;color:var(--accent);white-space:nowrap}
+.seal{display:grid;margin:2px -4px 0}
+.sear{font-family:inherit;display:grid;grid-template-columns:minmax(0,1fr) auto 18px;align-items:center;gap:10px;min-height:46px;padding:6px 8px;border-radius:12px;text-align:left;color:var(--t1)}
+.sear+.sear{box-shadow:0 -1px 0 var(--border)}
+.sear.on{background:color-mix(in srgb,var(--accent) 12%,transparent);box-shadow:none}.sear.on+.sear{box-shadow:none}
+.sear .tx{display:flex;align-items:center;gap:8px;min-width:0}.sear .tx b{font-size:14.500px;font-weight:700;white-space:nowrap}
+.seav{font-style:normal;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;font-size:10.500px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--emerald)}
+.seav::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+.sear .ch{display:inline-flex;align-items:center;gap:5px;min-width:0;width:176px;font-size:12.500px;color:var(--t2)}
+.sear .ch .tr{font-size:12px}.sear .ch img{width:18px;height:18px;object-fit:contain;flex:none}
+.sear .ch em{font-style:normal;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:132px}.sear .ch:empty{width:0}.sear .ch em.no{font-weight:500;color:var(--t3)}
+.sear .ck{font-size:14px;font-weight:800;color:var(--accent);text-align:center}
 /* Íconos propios de deporte (SPI en app.js): miden lo que la letra que los rodea y toman su color. */
 .spi{width:1.15em;height:1.15em;flex:none;display:inline-block;vertical-align:-.22em}
 .chip-ic .spi{width:19px;height:19px;color:var(--emerald)}
@@ -5006,12 +5021,13 @@ const BB = (function () {
    Regla de fútbol que se conserva: el local va primero. */
 const FB = (function () {
   let F = null, ALL = [], BY = {}, MEMO = {};
-  const T = id => F.T[id], LGA = id => F.L[id];
+  const HT = {};          // equipos que solo aparecen en temporadas anteriores (fbh.js): no entran a la búsqueda ni tienen perfil
+  const T = id => F.T[id] || HT[id], LGA = id => F.L[id];
   const ini = n => n.replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ ]/g, '').split(' ').filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
   /* Escudos y logotipos: llegan todos en un solo archivo (fbi.json) y aquí se vuelven imágenes locales. Mientras llegan,
      el hueco queda en blanco; si el archivo no llega, se ven las siglas. */
   const ICO = {t:{}, l:{}}, HUECO = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='; let ICOs = 0;          // 0 en camino · 1 listos · -1 no llegaron
-  const lg = id => T(id).i && ICOs >= 0 ? `<img src="${ICO.t[id] || HUECO}" alt="">` : `<span class="bbi" style="--tc:${T(id).c[0]}">${esc(T(id).a)}</span>`;
+  const lg = id => (T(id).i || ICO.t[id]) && ICOs >= 0 ? `<img src="${ICO.t[id] || HUECO}" alt="">` : `<span class="bbi" style="--tc:${T(id).c[0]}">${esc(T(id).a)}</span>`;
   const sn = id => T(id).s || T(id).n;          // nombre corto para tarjetas y tablas
   const lgi = k => (LGA(k) && LGA(k).sl) || ICOs < 0 || (ICOs && !ICO.l[k]) ? '' : `<img src="${ICO.l[k] || HUECO}" alt="">`;          // sl: liga sin logotipo guardado
   const pl = (n, one, many) => `${n} ${n === 1 ? one : many}`, f1 = x => (Math.round(x * 10) / 10).toFixed(1), pct = (a, b) => a + b ? Math.round(100 * a / (a + b)) : 50;
@@ -5137,7 +5153,7 @@ const FB = (function () {
     const ctr = f ? `<span class="sc"><span class="${w === 1 ? 'lo' : ''}">${hs}</span><span class="d">–</span><span class="${w === 0 ? 'lo' : ''}">${as}</span></span><span class="stt">Final${g.pen ? (penN(g) ? ` · ${g.pen[0]}-${g.pen[1]} pen` : ' · penales') : g.st0 === 2 ? ' · prórroga' : ''}</span>`
       : lv ? (fx => `<span class="sc">${golNum(g, fx, 0, hs)}<span class="d">–</span>${golNum(g, fx, 1, as)}</span><span class="stt lv">${clock(g)[1]}</span>`)(gol(g, hs, as))
       : st === 'sched' ? `<span class="tp">${hm(iso(g))}</span>` : `<span class="tp">${hm(iso(g))}</span><span class="stt fbnd">${ST_TXT[st]}</span>`;
-    const act = open(g) ? `data-go="fbg:${g.id}"` : `data-toast="${st === 'nodata' ? 'Sin datos de este partido.' : st === 'post' ? 'Partido aplazado.' : 'Este partido no se jugó.'}"`;
+    const act = g.hist ? 'data-toast="En la app se abre el partido completo. El prototipo no bajó el detalle de las temporadas anteriores."' : open(g) ? `data-go="fbg:${g.id}"` : `data-toast="${st === 'nodata' ? 'Sin datos de este partido.' : st === 'post' ? 'Partido aplazado.' : 'Este partido no se jugó.'}"`;
     const cup = LGA(g.lg).cup && g.venue;
     return `<button class="mc" ${act}>${meta || ''}<div class="mc-row"><div class="tm ${w === 0 ? 'w' : ''}">${lg(g.h)}<span>${esc(sn(g.h))}</span>${rc(0)}</div><div class="ctr">${ctr}</div><div class="tm r ${w === 1 ? 'w' : ''}">${rc(1)}<span>${esc(sn(g.a))}</span>${lg(g.a)}</div></div>
       ${cup && !meta ? `<div class="vn">🏟️ ${esc(g.venue)}${g.city ? ' · ' + esc(g.city) : ''}</div>` : ''}${S.estm[g.id] && !meta ? `<div class="vn"><span class="estc">🏟️ ${S.estm[g.id]} min</span></div>` : ''}</button>`;
@@ -5453,6 +5469,7 @@ const FB = (function () {
     return `<div class="estm"><div class="estt">${lg(g.h)}<b>${esc(T(g.h).n)} – ${esc(T(g.a).n)}</b>${lg(g.a)}</div><small>${esc(LGA(g.lg).n)} · ${today ? 'hoy' : dShort(dk(g))} ${hm(i)}</small>
       <div class="estw">${[[3, 'Cable o antena', '3 minutos'], [5, 'Streaming', '5 minutos']].map(([m, l, d]) => `<button class="esto" data-estm="${g.id}:${m}" aria-pressed="${S.estm[g.id] === m}"><b>${l}</b><span>${d}</span></button>`).join('')}</div></div>`; };
   function sheet(a) {
+    if (a.startsWith('ss-')) return FBH.sheet(a.slice(3));          // selector de temporada
     if (a.startsWith('est-')) return {title:'🏟️ Modo Estadio', body:estBlock(byId(+a.slice(4))) + `<div class="cap">Retrasa los avisos de este partido para que no te cuenten un gol antes de verlo. Se apaga solo al terminar.</div>`};
     if (a.startsWith('co-')) { const [, gid, sd] = a.split('-'), g = byId(+gid), l = D(g).l[+sd], tid = +sd ? g.a : g.h, c = (F.CO && F.CO[l.ci]) || null, t = (v, lb) => `<div class="tile"><b>${v}</b><span>${lb}</span></div>`;
       const desde = c && c.car && c.car[0] && !c.car[0][2] ? c.car[0][1] : null;
@@ -5476,7 +5493,8 @@ const FB = (function () {
     if (k === 'day') { S.fbd = a; S.fbf = 'all'; S.sheet = null; S.nav = []; render(); const sc = $('.scroll'); if (sc) sc.scrollTop = 0; return; }
     if (k === 'f') { S.fbf = a; return render(); }
     if (k === 'more') { S.fbx.add(a); return render(true); }
-    if (k === 'tm') { S.sheet = null; S.nav.push({k:'fbt', id:+a, tab:'resumen'}); return render(); }
+    if (k === 'ss') return FBH.pick(a);
+    if (k === 'tm') { if (!F.T[a]) return toast('Este equipo no tiene perfil en el prototipo: no juega ninguna de las ligas de esta temporada.'); S.sheet = null; S.nav.push({k:'fbt', id:+a, tab:'resumen'}); return render(); }
     if (k === 'fol') { const key = 'fb' + a, onF = !S.fo.has(key); S.fo[onF ? 'add' : 'delete'](key); return render(true); }          // sin aviso: el botón ya muestra el cambio
     if (k === 'fo') { S.fo[S.fo.has(a) ? 'delete' : 'add'](a); return render(true); }
     if (k === 'ej') { const j = a.lastIndexOf(':'); S.fqe = [a.slice(0, j), +a.slice(j + 1)]; return render(true); }          // jornada tocada en «Su camino en la tabla»
@@ -5496,10 +5514,10 @@ const FB = (function () {
   const favCard = x => card(x.g, `<div class="mc-meta">${lgi(x.g.lg)}${esc(LGA(x.g.lg).n)} · ${esc(x.g.rd)}${S.estm[x.g.id] ? `<span class="estc">🏟️ ${S.estm[x.g.id]} min</span>` : ''}</div>`);
   const menu = () => { if (!F) return ''; const l = on(todayK()); return l.some(live) ? '● En vivo' : l.length ? pl(l.length, 'partido hoy', 'partidos hoy') : 'Sin partidos hoy'; };
   return {load, ready:() => !!F, home, game, league, sheet, click, init, menu, fav, favCard, favRow:menu,
-    nav:(k, i) => k === 'fbg' ? {k, id:+i, tab:'resumen', tl:'dest'} : k === 'fbt' ? {k, id:+i, tab:'resumen'} : k === 'fbp' ? {k, id:+i, tab:'resumen'} : k === 'fbq' ? (S.fbq = '', {k}) : {k, lg:String(i), tab:''},
-    can:(k, i) => !!F && (k === 'fbg' ? !!BY[+i] && open(BY[+i]) : k === 'fbt' ? !!F.T[i] : k === 'fbp' ? !!(F.PL && F.PL[i]) : k === 'fbq' ? true : !!F.L[i]),
+    nav:(k, i) => k === 'fbg' ? {k, id:+i, tab:'resumen', tl:'dest'} : k === 'fbt' ? {k, id:+i, tab:'resumen'} : k === 'fbp' ? {k, id:+i, tab:'resumen'} : k === 'fbq' ? (S.fbq = '', {k}) : {k, lg:String(i).split('@')[0], ss:+String(i).split('@')[1] || null, tab:''},          // liga@clave: una temporada anterior
+    can:(k, i) => !!F && (k === 'fbg' ? !!BY[+i] && open(BY[+i]) : k === 'fbt' ? !!F.T[i] : k === 'fbp' ? !!(F.PL && F.PL[i]) : k === 'fbq' ? true : !!F.L[String(i).split('@')[0]]),
     team:c => FBP.team(c), player:c => FBP.player(c), search:c => FBP.search(c),
-    x:{get F() { return F; }, get ico() { return ICOs; }, get ALL() { return ALL; }, BY, T, LGA, lg, lgi, sn, byId, D, card, stt, fin, live, open, score, won, evs, isGoal, sideOf, table, rowOf, paneTabla, standRows, dk, dShort, kParts, keyTs, now, pl, f1, iso, rtChip, rtCls, coPic, memo, pshort, ZN, ini},
+    x:{get F() { return F; }, get ico() { return ICOs; }, get ALL() { return ALL; }, BY, HT, addIco:t => { if (ICOs >= 0 && t) icons({t, l:{}}); }, hasIco:id => !!ICO.t[id], T, LGA, lg, lgi, sn, byId, D, card, stt, fin, live, open, score, won, evs, isGoal, sideOf, table, rowOf, paneTabla, standRows, dk, dShort, kParts, keyTs, now, pl, f1, iso, rtChip, rtCls, coPic, memo, pshort, ZN, ini},
     /* Para Noticias: la tarjeta común de un partido y los resultados destacados de las últimas horas. */
     mini:id => F && BY[+id] && open(BY[+id]) ? card(BY[+id], '') : '',
     /* Para la bienvenida: equipos populares que no están en el catálogo de ejemplo, con su liga. */
@@ -5517,7 +5535,7 @@ const FB = (function () {
    Clases propias con prefijo «fq». */
 const FBP = (function () {
   const X = FB.x, {T, LGA, lg, lgi, sn, byId, D, card, stt, fin, live, open, score, won, table, rowOf, paneTabla, dk, dShort, kParts, keyTs, now, pl, f1, iso, rtChip, rtCls, coPic, memo, pshort, ini, ZN} = X;
-  const TM = id => (X.F.TM || {})[id], PL = id => { const p = (X.F.PL || {})[id]; if (p && p.id == null) p.id = +id; return p; }, LX = k => (X.F.LX || {})[k];
+  const TM = id => (X.F.TM || {})[id], PL = id => { const p = (X.F.PL || {})[id]; if (p && p.id == null) p.id = +id; return p; }, LX = k => FBH.lx(k) || (X.F.LX || {})[k];
   const POSN = {G:'Portero', D:'Defensa', M:'Mediocampista', F:'Delantero'}, POSG = {G:'Porteros', D:'Defensas', M:'Mediocampistas', F:'Delanteros'};
   const MF = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
   const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s, sum = (a, f) => a.reduce((t, x) => t + (f(x) || 0), 0), pc = (a, b) => b ? Math.round(100 * a / b) : null;
@@ -5532,7 +5550,7 @@ const FBP = (function () {
   /* ── Partidos de un equipo: toda su temporada si tiene perfil completo; si no, los que hay descargados ── */
   const allFx = () => memo('fqall', () => Object.values(X.BY));
   const teamFx = id => memo('fqt' + id, () => allFx().filter(g => (g.h === id || g.a === id) && g.st0 < 5).sort((a, b) => a.ts - b.ts));
-  const lgFx = k => memo('fql' + k, () => allFx().filter(g => g.lg === +k && g.st0 < 5).sort((a, b) => a.ts - b.ts));
+  const lgFx = k => memo('fql' + k, () => (FBH.fx(k) || allFx().filter(g => g.lg === +k && g.st0 < 5)).slice().sort((a, b) => a.ts - b.ts));          // FBH.fx: los de una temporada anterior
   const res = (g, id) => { const [a, b] = score(g), w = won(g); return w < 0 ? 'E' : (w === 0) === (g.h === id) ? 'G' : 'P'; };
   const RC = {G:'g', E:'e', P:'p'};
   /* Fila compacta de un partido visto desde un equipo: fecha, competencia, rival, marcador y resultado. */
@@ -5734,40 +5752,53 @@ const FBP = (function () {
     for (let i = 0; i < cols.length - 1; i++) { const nxt = new Set(cols[i + 1].flatMap(t => [t.a, t.b])); for (const t of cols[i]) if (t.w == null && t.done) t.w = nxt.has(t.a) ? 0 : nxt.has(t.b) ? 1 : null; }          // si el global queda igual, avanzó el que aparece en la ronda siguiente
     for (let i = cols.length - 2; i >= 0; i--) { const ord = cols[i + 1].flatMap(t => [t.a, t.b]); cols[i].sort((x, y) => { const px = Math.min(...[x.a, x.b].map(z => ord.indexOf(z)).filter(z => z >= 0), 99), py = Math.min(...[y.a, y.b].map(z => ord.indexOf(z)).filter(z => z >= 0), 99); return px - py; }); }
     const side = (t, i) => { const id = i ? t.b : t.a, w = t.w === i, l = t.w != null && !w; return `<button class="${w ? 'w' : l ? 'l' : ''}" data-fb="tm:${id}">${lg(id)}<span>${esc(sn(id))}</span><b>${t.gs.some(g => fin(g) || live(g)) ? t.tot[i] : ''}</b></button>`; };
-    const tie = t => `<div class="tie">${side(t, 0)}${side(t, 1)}<div class="legs">${t.gs.map((g, j) => { const [x, y] = fin(g) || live(g) ? score(g) : [null, null], p = kParts(dk(g)); return `<button ${open(g) ? `data-go="fbg:${g.id}"` : ''}>${t.gs.length > 1 ? (j ? 'Vuelta' : 'Ida') : 'Único'} · ${x != null ? `${esc(T(g.h).a)} ${x}–${y} ${esc(T(g.a).a)}${g.pen && g.pen[0] != null ? ` (${g.pen[0]}-${g.pen[1]} pen)` : g.pen ? ' (pen)' : ''}` : `${p.d} ${MES[p.m]}`}</button>`; }).join('')}</div></div>`;
+    const tie = t => `<div class="tie">${side(t, 0)}${side(t, 1)}<div class="legs">${t.gs.map((g, j) => { const [x, y] = fin(g) || live(g) ? score(g) : [null, null], p = kParts(dk(g)); return `<button ${open(g) && !g.hist ? `data-go="fbg:${g.id}"` : ''}>${t.gs.length > 1 ? (j ? 'Vuelta' : 'Ida') : 'Único'} · ${x != null ? `${esc(T(g.h).a)} ${x}–${y} ${esc(T(g.a).a)}${g.pen && g.pen[0] != null ? ` (${g.pen[0]}-${g.pen[1]} pen)` : g.pen ? ' (pen)' : ''}` : `${p.d} ${MES[p.m]}`}</button>`; }).join('')}</div></div>`;
     const miss = KO.slice(KO.indexOf(rds[rds.length - 1]) + 1);
     const champ = cols[cols.length - 1].length === 1 && rds[rds.length - 1] === 'Final' && cols[cols.length - 1][0].w != null ? cols[cols.length - 1][0] : null;
     return `${champ ? `<div class="fqcham">🏆<span><small>Campeón</small><b>${esc(T(champ.w ? champ.b : champ.a).n)}</b></span>${lg(champ.w ? champ.b : champ.a)}</div>` : ''}
       <div class="fqbr">${cols.map((ts, i) => `<div class="col"><h4>${rds[i]}</h4><div class="ts">${ts.map(tie).join('')}</div></div>`).join('')}${miss.map(r => `<div class="col"><h4>${r}</h4><div class="ts"><div class="tie tbd"><span>Por definir</span><span>Por definir</span></div></div></div>`).join('')}</div>
       <div class="cap" style="padding:0 4px">Desliza hacia los lados. El número es el global de la eliminatoria; toca un equipo para ver su perfil o un partido para abrirlo.</div>`;
   }
+  /* c.lg es la liga; c.ss, la temporada anterior elegida (null = la actual). kb es la liga de siempre (nombre, logotipo,
+     seguir y casos especiales); k es de dónde salen los datos: la liga, o la clave de la temporada anterior. */
   function league(c) {
-    const k = String(c.lg), L = LGA(k), x = LX(k), tb = table(k), fx = lgFx(k), hasKO = KO.some(r => fx.some(g => g.rd === r)), fol = S.fo.has('lg' + k);
-    const list = [].concat(tb && k !== '13' ? [['tabla', 'Clasificación']] : []).concat(hasKO ? [['cuadro', k === '262' ? 'Liguilla' : 'Cuadro']] : []).concat(tb && k === '13' ? [['tabla', 'Grupos']] : [])
-      .concat([['partidos', 'Partidos']]).concat(x && x.g ? [['lideres', 'Líderes']] : []).concat([['equipos', 'Equipos']]);
+    const kb = String(c.lg), st = FBH.state(c), past = st !== 'now', k = st === 'ok' ? FBH.key(c) : kb, L = LGA(kb), fol = S.fo.has('lg' + kb);
+    const ss = FBH.seasons(kb), lbl = ss ? SEAS.word((past && FBH.label(c)) || ss[0][1]) : `Temporada 2026${L.cup && kb !== '2' ? '' : '/27'}`;
+    const page = inner => `<div class="view">${top(`${lgi(kb)}<span>${esc(L.n)}</span>`, 'Se comparte la liga con su enlace.')}<div class="scroll"><div class="phero fqh"><div class="pav">${lgi(kb) || '🏆'}</div><h2>${esc(L.n)}</h2>
+        <div class="psub">${L.fl} ${esc(L.c)} · ${ss ? SEAS.pill(lbl, `fbs:ss-${kb}`, past ? `data-fb="ss:${kb}:0"` : '') : lbl}</div><div class="fqfb">${folBtn('lg' + kb, fol, '＋ Seguir liga')}</div></div>${inner}</div></div>`;
+    if (st === 'wait') return page(`<div class="pane"><div class="note">Cargando ${esc(lbl)}…</div></div>`);
+    if (st === 'fail') return page(`<div class="pane"><div class="note"><b>No se pudo cargar esa temporada.</b> Revisa tu conexión y vuelve a elegirla.</div></div>`);
+    const x = LX(k), tb = table(k), fx = lgFx(k), hasKO = KO.some(r => fx.some(g => g.rd === r)), info = past ? FBH.info(k) : null, LDK = ['g', 'a', 'y', 'r'];
+    const groups = tb && L.cup && (kb === '13' || tb.length > 1);          // copa con fase de grupos: la pestaña se llama Grupos y va después del cuadro
+    const list = [].concat(tb && !groups ? [['tabla', 'Clasificación']] : []).concat(hasKO ? [['cuadro', kb === '262' ? 'Liguilla' : 'Cuadro']] : []).concat(groups ? [['tabla', 'Grupos']] : [])
+      .concat([['partidos', 'Partidos']]).concat(x && LDK.some(v => x[v]) ? [['lideres', 'Líderes']] : []).concat([['equipos', 'Equipos']]);
     if (!list.some(z => z[0] === c.tab)) c.tab = list[0][0];
     const teams = [...new Set(tb ? tb.flatMap(gp => gp.r.map(r => r[1])) : fx.flatMap(g => [g.h, g.a]))];
     let body = '';
-    if (c.tab === 'tabla') { const e = !L.cup || k === '2' ? evo(k) : null, top5 = tb[0].r.slice(0, 5).map(r => r[1]), hi = c.hl && top5.includes(+c.hl) ? +c.hl : top5[0];
-      body += `${paneTabla(k, [])}${e && e.rounds.length >= 3 && tb.length === 1 ? `<div class="blk" style="margin-top:12px"><h3>La carrera por el primer lugar</h3><div class="fqhl">${top5.map(id => `<button data-set="hl=${id}" aria-pressed="${id === hi}" style="--tc:${T(id).c[0]}"><i></i>${esc(sn(id))}</button>`).join('')}</div>${evoChart(k, top5, hi)}</div>` : ''}
-        ${k === '2' ? `<div class="note"><b>Fase de liga.</b> Los ocho primeros pasan directo a octavos; del 9 al 24 juegan un repechaje. El cuadro aparece cuando se sortean las eliminatorias.</div>` : ''}`; }
+    if (c.tab === 'tabla') { const e = !L.cup || kb === '2' ? evo(k) : null, top5 = tb[0].r.slice(0, 5).map(r => r[1]), hi = c.hl && top5.includes(+c.hl) ? +c.hl : top5[0], ch = info && !L.cup && kb !== '262' ? info.ch : null;
+      body += `${ch ? `<div class="fqcham" style="margin-bottom:12px">🏆<span><small>Campeón</small><b>${esc(T(ch).n)}</b></span>${lg(ch)}</div>` : ''}${paneTabla(k, [])}
+        ${info && info.calc ? `<div class="cap" style="padding:0 4px">Tabla calculada con los resultados de la fase regular.</div>` : ''}
+        ${info && kb === '262' && !info.ch ? `<div class="cap" style="padding:0 4px">Este torneo no tuvo campeón: no se jugó la final.</div>` : ''}
+        ${e && e.rounds.length >= 3 && tb.length === 1 ? `<div class="blk" style="margin-top:12px"><h3>La carrera por el primer lugar</h3><div class="fqhl">${top5.map(id => `<button data-set="hl=${id}" aria-pressed="${id === hi}" style="--tc:${T(id).c[0]}"><i></i>${esc(sn(id))}</button>`).join('')}</div>${evoChart(k, top5, hi)}</div>` : ''}
+        ${kb === '2' && !past ? `<div class="note"><b>Fase de liga.</b> Los ocho primeros pasan directo a octavos; del 9 al 24 juegan un repechaje. El cuadro aparece cuando se sortean las eliminatorias.</div>` : ''}`; }
     if (c.tab === 'cuadro') body += bracket(k);
     if (c.tab === 'partidos') {
       const med = {}; for (const g of fx) (med[g.rd] = med[g.rd] || []).push(g.ts);          // las rondas van por la fecha en que se juega la mayoría de sus partidos (hay partidos adelantados)
       const rds = Object.keys(med).sort((a, b) => med[a].sort((u, v) => u - v)[med[a].length >> 1] - med[b][med[b].sort((u, v) => u - v).length >> 1]), t = now(); let cur = rds.length - 1;
       for (let i = 0; i < rds.length; i++) if (med[rds[i]][med[rds[i]].length >> 1] > t - 2 * 86400) { cur = i; break; }
       const ri = c.rd != null && rds[+c.rd] ? +c.rd : cur, gs = fx.filter(g => g.rd === rds[ri]), by = {}; for (const g of gs) (by[dk(g)] = by[dk(g)] || []).push(g);
-      body += rds.length ? `<div class="fqrd"><button ${ri > 0 ? `data-set="rd=${ri - 1}"` : 'disabled'} aria-label="Ronda anterior">‹</button><div><b>${esc(rds[ri])}</b><small>${gs.length ? `${dShort(dk(gs[0]))}${dk(gs[0]) !== dk(gs[gs.length - 1]) ? ' a ' + dShort(dk(gs[gs.length - 1])) : ''}` : ''}${ri === cur ? ' · en curso' : ''}</small></div><button ${ri < rds.length - 1 ? `data-set="rd=${ri + 1}"` : 'disabled'} aria-label="Ronda siguiente">›</button></div>
-        ${Object.keys(by).sort((a, b) => keyTs(a) - keyTs(b)).map(d => `<div class="subh">${cap(dShort(d))}</div><div class="sec" style="margin:0">${by[d].map(g => card(g, '')).join('')}</div>`).join('')}
-        ${k === '143' ? `<div class="cap" style="padding:0 4px">La Copa del Rey se sortea ronda por ronda: no hay cuadro fijo hasta las semifinales.</div>` : ''}` : `<div class="note">Sin partidos descargados de esta liga.</div>`;
+      const yr = d => past ? ' ' + kParts(d).y : '';          // en una temporada anterior la fecha lleva el año
+      body += rds.length ? `<div class="fqrd"><button ${ri > 0 ? `data-set="rd=${ri - 1}"` : 'disabled'} aria-label="Ronda anterior">‹</button><div><b>${esc(rds[ri])}</b><small>${gs.length ? `${dShort(dk(gs[0]))}${dk(gs[0]) !== dk(gs[gs.length - 1]) ? ' a ' + dShort(dk(gs[gs.length - 1])) : ''}${yr(dk(gs[gs.length - 1]))}` : ''}${ri === cur && !past ? ' · en curso' : ''}</small></div><button ${ri < rds.length - 1 ? `data-set="rd=${ri + 1}"` : 'disabled'} aria-label="Ronda siguiente">›</button></div>
+        ${Object.keys(by).sort((a, b) => keyTs(a) - keyTs(b)).map(d => `<div class="subh">${cap(dShort(d))}${yr(d)}</div><div class="sec" style="margin:0">${by[d].map(g => card(g, '')).join('')}</div>`).join('')}
+        ${kb === '143' ? `<div class="cap" style="padding:0 4px">La Copa del Rey se sortea ronda por ronda: no hay cuadro fijo hasta las semifinales.</div>` : ''}` : `<div class="note">Sin partidos descargados de esta liga.</div>`;
     }
-    if (c.tab === 'lideres' && x) { const kd = c.ld && x[c.ld] ? c.ld : 'g', rows = x[kd] || [], mx = Math.max(1, ...rows.map(r => r[3])), UN = {g:'goles', a:'asistencias', y:'amarillas', r:'rojas'};
+    if (c.tab === 'lideres' && x) { const kd = c.ld && x[c.ld] ? c.ld : LDK.find(v => x[v]), rows = x[kd] || [], mx = Math.max(1, ...rows.map(r => r[3])), UN = {g:'goles', a:'asistencias', y:'amarillas', r:'rojas'};
+      const cuando = !past ? 'esta temporada' : info.lxs ? `suma de toda la temporada ${esc(info.lxs)} (Apertura y Clausura juntos)` : esc(lbl[0].toLowerCase() + lbl.slice(1));
       body += `${seg('ld', [['g', 'Goles'], ['a', 'Asistencias'], ['y', 'Amarillas'], ['r', 'Rojas']].filter(([v]) => x[v]), kd, 'sm4')}
         <div class="sec fqld">${rows.slice(0, 15).map((r, i) => `<button ${PL(r[0]) ? `data-go="fbp:${r[0]}"` : `data-fb="tm:${r[2]}"`}><span class="rk">${i + 1}</span>${PL(r[0]) ? foto(r[0], 36) : `<span class="lgw">${lg(r[2])}</span>`}<span class="tx"><b>${esc(r[1])}</b><small>${esc(sn(r[2]))} · ${pl(r[4], 'partido', 'partidos')}${kd === 'g' && r[6] ? ` · ${r[6]} de penal` : ''}</small><div class="fqb"><i style="width:${100 * r[3] / mx}%;background:${T(r[2]).c[0]}"></i></div></span><em>${r[3]}</em></button>`).join('')}</div>
-        <div class="cap" style="padding:0 4px">${cap(UN[kd])} en ${esc(L.n)}, esta temporada. Los jugadores con foto tienen perfil en el prototipo.</div>`; }
+        <div class="cap" style="padding:0 4px">${cap(UN[kd])} en ${esc(L.n)}, ${cuando}. Los jugadores con foto tienen perfil en el prototipo.</div>`; }
     if (c.tab === 'equipos') body += `<div class="fqtg">${teams.sort((a, b) => T(a).n.localeCompare(T(b).n)).map(id => `<button data-fb="tm:${id}" class="${S.fo.has('fb' + id) ? 'on' : ''}">${lg(id)}<b>${esc(sn(id))}</b>${S.fo.has('fb' + id) ? '<i>✓</i>' : ''}</button>`).join('')}</div>`;
-    return `<div class="view">${top(`${lgi(k)}<span>${esc(L.n)}</span>`, 'Se comparte la liga con su enlace.')}<div class="scroll"><div class="phero fqh"><div class="pav">${lgi(k) || '🏆'}</div><h2>${esc(L.n)}</h2><div class="psub">${L.fl} ${esc(L.c)} · Temporada 2026${L.cup && k !== '2' ? '' : '/27'}</div>
-        <div class="fqfb">${folBtn('lg' + k, fol, '＋ Seguir liga')}</div></div>${tabs(list, c)}<div class="pane">${body}</div></div></div>`;
+    return page(`${tabs(list, c)}<div class="pane">${body}</div>`);
   }
 
   /* ════ Búsqueda de fútbol: equipos, jugadores y ligas ════ */
@@ -5796,6 +5827,64 @@ const FBP = (function () {
   document.addEventListener('input', e => { if (e.target.id === 'fbqi') { S.fbq = e.target.value; const r = $('#fbqr'); if (r) r.innerHTML = searchBody(); } });
   new MutationObserver(() => { const c = S.nav[S.nav.length - 1], q = $('#fbqi'); if (q && c && c.k === 'fbq' && !c.fx) { c.fx = 1; q.focus(); } }).observe($('#phone'), {childList:true});
   return {team, player, league, search};
+})();
+/* ── Selector de temporada ──
+   Pieza común a todos los deportes (SEAS) y, debajo, las temporadas anteriores de fútbol (FBH).
+
+   SEAS: una pastilla con la temporada que se está viendo, en el encabezado del perfil de liga, que abre una hoja con la
+   lista: la actual primero, marcada «En curso», y cada temporada anterior con su campeón. Al ver una temporada anterior
+   aparece al lado «↩ Actual» (la misma idea que «↩ Hoy» en las fechas). Si una liga solo tiene una temporada no hay
+   pastilla: se lee el texto y nada más, igual que en la app de hoy. Clases con prefijo «sea». */
+const SEAS = {
+  chev:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`,
+  /* «2024/25» → «Temporada 2024/25»; un torneo con nombre («Apertura 2025») se queda como está. */
+  word:l => /^\d/.test(l) ? 'Temporada ' + l : l,
+  /* lbl: lo que se ve · sheet: la hoja que abre · back: atributo del botón «↩ Actual» ('' si ya es la actual) */
+  pill:(lbl, sheet, back) => `<button class="seap" data-sheet="${sheet}" aria-haspopup="dialog" aria-label="${esc(lbl)}. Cambiar de temporada">${esc(lbl)}${SEAS.chev}</button>${back ? `<button class="seab" ${back} aria-label="Volver a la temporada actual">↩ Actual</button>` : ''}`,
+  /* rows: [{lbl, live, on, sub (HTML: el campeón), attr}] */
+  list:rows => `<div class="seal" role="listbox">${rows.map(r => `<button class="sear ${r.on ? 'on' : ''}" role="option" aria-selected="${!!r.on}" ${r.attr}><span class="tx"><b>${esc(r.lbl)}</b>${r.live ? '<i class="seav">En curso</i>' : ''}</span><span class="ch">${r.sub || ''}</span><span class="ck" aria-hidden="true">${r.on ? '✓' : ''}</span></button>`).join('')}</div>`,
+};
+
+/* FBH: temporadas anteriores de fútbol (fbh_prep.py).
+   fbh.json es el índice (qué temporadas hay de cada liga y quién ganó cada una) y llega al abrir. Lo demás de una liga
+   (fbh_<liga>.json: tablas, partidos, líderes, equipos y escudos de todas sus temporadas anteriores) se pide hasta que
+   alguien elige una. Cada temporada anterior tiene una clave numérica propia y se da de alta como una liga más, así el
+   perfil de liga la dibuja con el mismo código que la actual. Sus partidos van aparte: no entran al inicio, a la
+   búsqueda ni a los perfiles de equipo. */
+const FBH = (function () {
+  const X = FB.x; let IDX = null; const LOAD = {}, WAIT = {}, HS = {}, HG = {};          // LOAD[liga]: 1 en camino · 2 lista · -1 no llegó
+  const here = lg => { const c = cur(); return c && c.k === 'fbl' && (lg == null || String(c.lg) === String(lg)) ? c : null; };
+  fetch('fbh.json').then(r => r.ok ? r.json() : null).catch(() => null).then(d => { IDX = d || {}; if (here() && X.F) render(true); });
+  const seasons = lg => (IDX && IDX[lg] && IDX[lg].length > 1 && IDX[lg]) || null;
+  const entry = (lg, key) => (seasons(lg) || []).find(e => (e[0] || 0) === (+key || 0)) || null;
+  function reg(lg, p) {
+    const F = X.F; Object.assign(X.HT, p.T); X.addIco(p.I);
+    for (const key in p.S) { const s = p.S[key], e = entry(lg, key);
+      F.L[key] = {...F.L[lg], o:99, b:String(lg), lbl:e ? e[1] : ''}; if (s.TB) F.TB[key] = s.TB; HS[key] = s;
+      HG[key] = s.G.filter(a => a[3] < 5).map(a => ({id:a[0], lg:+key, rd:a[1], ts:a[2], st0:a[3], h:a[4], a:a[5], hs0:a[6], as0:a[7], ht:null, pen:a[8], det:0, hist:1})); }
+  }
+  /* Pide las temporadas anteriores de una liga (una sola vez). Devuelve una promesa, para las pruebas. */
+  function need(lg) {
+    if (!WAIT[lg]) { LOAD[lg] = 1;
+      WAIT[lg] = fetch(`fbh_${lg}.json`).then(r => r.ok ? r.json() : Promise.reject()).then(p => { reg(lg, p); LOAD[lg] = 2; }).catch(() => { LOAD[lg] = -1; }).then(() => { if (here(lg)) render(true); }); }
+    return WAIT[lg];
+  }
+  /* De una pantalla de liga: la clave de la temporada elegida si sus datos ya están; null si es la actual o aún no llegan. */
+  const key = c => c.ss && LOAD[c.lg] === 2 && HS[c.ss] ? String(c.ss) : null;
+  const state = c => !c.ss ? 'now' : key(c) ? 'ok' : LOAD[c.lg] === -1 || LOAD[c.lg] === 2 ? 'fail' : (need(c.lg), 'wait');
+  const label = c => { const e = entry(c.lg, c.ss); return e ? e[1] : null; };
+  function sheet(lg) {
+    const c = here(lg), sel = c && c.ss ? +c.ss : 0, s = seasons(lg) || []; need(lg);          // al abrir la lista ya se piden los datos: quien la abre va a elegir una
+    const champ = e => e[2] ? `<span class="tr">🏆</span>${X.hasIco(e[2]) ? X.lg(e[2]) : ''}<em>${esc(e[3] || '')}</em>` : e[0] ? '<em class="no">Sin campeón</em>' : '';
+    return {title:`${X.LGA(lg).n} · Temporadas`, body:SEAS.list(s.map(e => ({lbl:e[1], live:!e[0], on:(e[0] || 0) === sel, sub:champ(e), attr:`data-fb="ss:${lg}:${e[0] || 0}"`})))
+      + `<div class="cap">Cada temporada abre su tabla, su fase final, sus partidos, sus líderes y sus equipos tal como terminaron.</div>`};
+  }
+  function pick(a) {
+    const [lg, k] = a.split(':'), c = here(lg), nk = +k || null; S.sheet = null; if (!c) return render();
+    if ((c.ss || null) !== nk) { c.ss = nk; c.tab = ''; delete c.rd; delete c.hl; delete c.ld; }
+    if (nk) need(lg); render(); const sc = $('.scroll'); if (sc) sc.scrollTop = 0;
+  }
+  return {seasons, entry, need, key, state, label, sheet, pick, fx:k => HG[k] || null, lx:k => (HS[k] || {}).LX || null, info:k => HS[k] || null};
 })();
 /* Pantallas comunes de la app, rediseñadas para la versión 2 (docs/REDISENO_V2.md, paso 5): Noticias (lista y nota),
    Perfil, Racha, Hazte Titular y la búsqueda global. Van dentro del cascarón común: usan sus piezas (encabezado, filas,

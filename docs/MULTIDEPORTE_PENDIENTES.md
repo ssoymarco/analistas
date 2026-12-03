@@ -70,6 +70,12 @@ https://claude.ai/artifact/VxL3pzyfZnXYTCb9bqQ2Pu. Código en `docs/prototipos/m
 - **Temporadas anteriores en el perfil de liga, en todos los deportes** (pedido del dueño, 3-dic-2026): poder elegir
   otra temporada y ver su tabla, equipos, postemporada y números. Primero en el prototipo. Datos, costo y qué hacer
   con el archivo del proveedor anterior: `docs/REDISENO_V2.md`, «Temporadas anteriores».
+  - **Hecho en fútbol (3-dic-2026, por revisar con el dueño):** Liga MX (cada Apertura y Clausura desde 2016), Premier
+    y LaLiga (desde 2010/11), Champions (desde 2011/12), Libertadores (desde 2019) y Copa del Rey (desde 2018/19).
+  - **Falta:** el mismo selector (pieza común `SEAS`) en NBA y LNBP, NFL, MLB y LMB, y Fórmula 1. Béisbol ya tiene
+    bajadas sus temporadas anteriores (`bb_fetch.py hist`) y F1 las suyas (`hist.py`).
+  - **Por decidir con el dueño:** en la Liga MX el proveedor da los goleadores de la temporada entera (Apertura y
+    Clausura juntos). Para tenerlos por torneo hay que sumarlos nosotros con los goles de cada partido.
 
 ## Lo que el proveedor da y no da (básquetbol, verificado)
 
