@@ -1,18 +1,18 @@
 # Notificaciones: tabla de reglas
 
-**Estado:** borrador para que lo apruebe el dueño (3-dic-2026). No cambia nada de la app todavía.
+**Estado:** aprobada por el dueño con cambios (3-dic-2026). No cambia nada de la app todavía: lo que hoy no cumple
+está en «Lo que hoy no cumple la regla» y entra en el plan de construcción.
 
-**Para responder:** hay una versión interactiva de esta tabla, privada, en
-https://claude.ai/artifact/EAju4foadkkYQ8s8dqpEtQ. Se arma desde este archivo con
-`python3 docs/prototipos/notificaciones/build.py` (las preguntas van escritas en `plantilla.html`); si esta tabla
-cambia, hay que volver a armarla y publicarla.
+El dueño respondió en una página interactiva y privada (https://claude.ai/artifact/EAju4foadkkYQ8s8dqpEtQ, archivos en
+`docs/prototipos/notificaciones/`). Esa página muestra el borrador tal como lo respondió; la tabla vigente es este
+archivo. Sus respuestas están en la sección 5.
 
 Esta tabla es la definición de «correcto». Cuando esté aprobada, cada fila se convierte en una prueba: se pasan
 partidos grabados por el servidor con usuarios de mentira y se comprueba que a cada quien le llega exactamente lo
 que dice aquí, una sola vez y a tiempo.
 
 - La parte de **fútbol** describe lo que el servidor hace hoy (revisado en el código) y marca lo que hoy no cumple.
-- La parte de **los demás deportes** es propuesta: todavía no tienen servidor de avisos. Sale de los interruptores que
+- La parte de **los demás deportes** está aprobada, pero todavía no tienen servidor de avisos. Sale de los interruptores que
   ya están diseñados en el prototipo.
 
 ---
@@ -28,19 +28,29 @@ que dice aquí, una sola vez y a tiempo.
 | C5 | **Silenciar un partido** apaga todo lo de ese partido, también con la app cerrada. Se hace desde la campana del partido o dejando presionado un aviso. |
 | C6 | **Modo Estadio** es por partido (o por Gran Premio): los avisos de ese partido llegan 3 min después (cable o antena) o 5 min (streaming). «Me spoileó» suma 3 min, hasta 10. Se apaga solo al terminar. **Nunca retrasa** el recordatorio, las alineaciones ni el aviso de inicio. |
 | C7 | **Correcciones:** si un gol o una roja se anula, llega el aviso de la anulación. Con Modo Estadio, si se anuló antes de que te llegara el aviso retrasado, no llega ninguno de los dos. |
-| C8 | **Modo Rival:** solo avisa cuando a tu rival le va mal. Va aparte de «Seguir» (no se puede seguir y tener de rival al mismo equipo) y tiene su propio interruptor por deporte. |
+| C8 | **Modo Rival:** solo avisa cuando a tu rival le va mal. Va aparte de «Seguir» (no se puede seguir y tener de rival al mismo equipo) y tiene su propio interruptor por deporte. **Un solo aviso de resultado por partido, el más fuerte:** eliminado, si no paliza (o goleada), si no «perdió». Nunca dos. |
 | C9 | **Jugador seguido:** si además sigues a su equipo, no se duplica: llega el aviso del equipo, que ya nombra al jugador. |
 | C10 | **Nunca debe pasar:** el mismo aviso dos veces; «empieza el partido» a medio partido; «final» de un partido que no se jugó; un aviso de un partido silenciado; un aviso de algo que dejaste de seguir. |
-| C11 | **Quien sigue a una selección mayor** también recibe los avisos de sus selecciones juveniles (México → México Sub-17). El Modo Rival no se hereda. |
+| C11 | **La selección mayor y sus juveniles son equipos distintos.** Seguir a México no manda avisos de México Sub-17: cada una se sigue por separado. (Cambia la regla del 25-nov-2026, que fue una excepción.) |
 | C12 | **Al tocar el aviso** se abre ese partido (o ese Gran Premio). |
 
-### Tiempo máximo (propuesta)
+### Tiempo máximo (objetivo aprobado)
 
-El retraso tiene tres partes: lo que tarda el proveedor en publicar la jugada, cada cuánto pregunta el servidor y la
-entrega al teléfono. Hoy nadie lo mide; estas cifras son el objetivo y se comprueban en la beta.
+El retraso tiene tres partes: lo que tarda en publicarse la jugada en la fuente de datos (se actualiza cada 15 s,
+más o menos), cada cuánto pregunta el servidor y la entrega al teléfono. Hoy nadie lo mide. El dueño eligió el
+objetivo más exigente y pidió bajar todo lo posible; lo que de verdad se logra se mide en la beta.
 
 | Tipo de aviso | Máximo desde que ocurre |
 | --- | --- |
+| Anotaciones, rojas e inicio, en ligas principales (el servidor pregunta cada 15 s) | **45 segundos** |
+| Lo mismo en las demás ligas (hoy pregunta cada 30 o 60 s; hay que preguntar más seguido para cumplir) | **90 segundos** |
+| Medio tiempo, final y demás cambios de fase | Igual que los goles: 45 segundos en ligas principales, 90 en las demás |
+| Roja anulada (se confirma en dos lecturas para no inventarla) | 3 minutos (fila que el dueño no revisó) |
+| Recordatorio | A la hora elegida, con 30 segundos de margen |
+| Alineaciones confirmadas | 5 minutos desde que se publican |
+| Con Modo Estadio | Lo anterior más los minutos elegidos |
+
+--- | --- |
 | Anotaciones, rojas e inicio, en ligas principales (el servidor pregunta cada 15 s) | **60 segundos** |
 | Lo mismo en las demás ligas (pregunta cada 30 o 60 s) | **2 minutos** |
 | Medio tiempo, final y demás cambios de fase | 2 minutos |
@@ -56,7 +66,9 @@ entrega al teléfono. Hoy nadie lo mide; estas cifras son el objetivo y se compr
 **Quién lo recibe**, en las tablas:
 - **Seguidores** = quien sigue a cualquiera de los dos equipos y tiene encendido ese interruptor.
 - **Rival** = quien tiene a ese equipo en Modo Rival y encendido ese aviso de rival.
-- **Jugador** = quien sigue a ese jugador y **no** sigue a su equipo.
+- **Seguidores del jugador** = quien sigue a ese jugador. Si además sigue a su equipo, no llegan dos avisos: llega el
+  del equipo, que ya nombra al jugador (regla C9). En F3 el aviso del equipo es «Alineaciones confirmadas», que no nombra al
+  jugador: hoy tampoco se duplica; por confirmar con el dueño si ahí debe llegar F3 de todos modos.
 
 ### Antes del partido
 
@@ -64,7 +76,7 @@ entrega al teléfono. Hoy nadie lo mide; estas cifras son el objetivo y se compr
 | --- | --- | --- | --- | --- | --- |
 | F1 | Recordatorio | ⏰ ¡El partido comienza pronto! · América vs Monterrey · Liga MX · en ~15 min | Recordatorio del partido | Seguidores | No lo retrasa |
 | F2 | Alineaciones confirmadas (antes del inicio) | 📋 Alineaciones confirmadas · América vs Monterrey · Liga MX | Alineaciones confirmadas | Seguidores | No lo retrasa |
-| F3 | Tu jugador es titular | 📋 Henry Martín es titular · América vs Monterrey · Liga MX | (seguir al jugador) | Jugador | No lo retrasa |
+| F3 | Tu jugador es titular | 📋 Henry Martín es titular · América vs Monterrey · Liga MX | (seguir al jugador) | Seguidores del jugador | No lo retrasa |
 | F4 | El inicio se retrasa | ⏰ Partido retrasado · América vs Monterrey · Liga MX · +1 h 30 min | Inicio del partido | Seguidores | No lo retrasa |
 | F5 | El partido se aplaza | ⏰ Partido aplazado · América vs Monterrey · Liga MX · se jugará en otra fecha | Inicio del partido | Seguidores | No lo retrasa |
 
@@ -77,10 +89,10 @@ entrega al teléfono. Hoy nadie lo mide; estas cifras son el objetivo y se compr
 | F8 | Gol de penal | ⚽ ¡Gol de penal de Monterrey! · mismo texto | Goles | Seguidores | Sí |
 | F9 | Autogol | ⚽ Autogol de América · mismo texto | Goles | Seguidores | Sí |
 | F10 | Gol anulado | 🚫 El VAR anula gol de Monterrey · 72' América 0-0 Monterrey. Sin revisión del VAR dice «Gol anulado de Monterrey». | Goles | Seguidores | Solo si ya te había llegado el gol |
-| F11 | Gol de tu jugador (nunca un autogol) | ⚽ ¡Gol de L. Orellano! · América 0-1 Monterrey · 70' | (seguir al jugador) | Jugador | Sí |
+| F11 | Gol de tu jugador (nunca un autogol) | ⚽ ¡Gol de L. Orellano! · América 0-1 Monterrey · 70' | (seguir al jugador) | Seguidores del jugador | Sí |
 | F12 | Tarjeta roja | 🟥 TARJETA ROJA · 90' K. Álvarez (América) · América 0-2 Monterrey | Tarjetas | Seguidores | Sí |
 | F13 | Roja anulada | 🟥↩️ Se anula la expulsión de América · 90' América 0-2 Monterrey | Tarjetas | Seguidores | Solo si ya te había llegado la roja |
-| F14 | Expulsan a tu jugador | 🟥 Expulsado: K. Álvarez · América 0-2 Monterrey · 90' | (seguir al jugador) | Jugador | Sí |
+| F14 | Expulsan a tu jugador | 🟥 Expulsado: K. Álvarez · América 0-2 Monterrey · 90' | (seguir al jugador) | Seguidores del jugador | Sí |
 | F15 | Tarjeta amarilla | 🟨 Tarjeta amarilla · 68' E. Cerrillo (América) · América 0-0 Monterrey | Tarjetas | Seguidores | Sí |
 | F16 | Cambio | 🔄 Cambio · América · 64' ↓ A. Cervantes ↑ E. Cerrillo | Desarrollo y final | Seguidores | Sí |
 | F17 | Medio tiempo | ⏱️ Medio tiempo · Marcador: · América 0-0 Monterrey | Desarrollo y final | Seguidores | Sí |
@@ -95,7 +107,7 @@ entrega al teléfono. Hoy nadie lo mide; estas cifras son el objetivo y se compr
 | N.º | Evento | Aviso (título · texto) | Interruptor | Quién lo recibe | Modo Estadio |
 | --- | --- | --- | --- | --- | --- |
 | F23 | Tu rival pierde (también en penales) | 😈 América perdió · América 0-2 Monterrey · a disfrutar 🍿 | Rival: resultado | Rival | Solo si lo activaste en ese partido |
-| F24 | Goleada a tu rival (hoy: por 4 goles o más) | 😈 ¡Goleada al América! · América 0-4 Monterrey · ¡vaya paliza! 🤭 | Rival: resultado | Rival | Igual |
+| F24 | Goleada a tu rival (por 3 goles o más) | 😈 ¡Goleada al América! · América 0-3 Monterrey · ¡vaya paliza! | Rival: resultado | Rival | Igual |
 | F25 | Expulsan a un jugador de tu rival | 🟥😈 Roja al América · 90' K. Álvarez expulsado · se quedan con 10 | Rival: roja | Rival. Si además sigues al otro equipo con tarjetas encendidas, llega solo el aviso normal (F12). | Igual |
 | F26 | Tu rival falla un penal (durante el partido) | 😈 América falló un penal · 55' H. Martín la mandó a volar 🚀 | Rival: penal fallado | Rival | Igual |
 
@@ -109,23 +121,26 @@ Notas de fútbol:
 
 | N.º | Qué pasa hoy | Regla que rompe | Propuesta |
 | --- | --- | --- | --- |
-| H1 | La pantalla deja elegir el recordatorio a 5, 15 o 30 minutos, pero siempre llega unos 15 minutos antes. | Tiempo del recordatorio | Que el servidor respete la opción elegida. |
+| H1 | La pantalla deja elegir el recordatorio a 5, 15 o 30 minutos, pero siempre llega unos 15 minutos antes, y puede adelantarse hasta un minuto. | Tiempo del recordatorio | Que el servidor respete la opción elegida, con 30 segundos de margen. |
 | H2 | Los ajustes de un solo partido («Notificaciones de este partido») solo se respetan con la app abierta. Con la app cerrada manda el ajuste general. | C4 | Que el servidor los conozca, igual que hace con Modo Estadio por partido. |
-| H3 | Seguir un partido suelto con su campana (sin seguir a ningún equipo) no manda avisos. El prototipo lo promete. | C1 | Agregar el aviso por partido. |
+| H3 | Seguir un partido suelto con su campana (sin seguir a ningún equipo) no manda avisos. El prototipo lo promete. | C1 | **Decidido: sí.** Agregar el aviso por partido. |
 | H4 | Si el envío falla, el aviso se pierde: no hay reintento. | C10 al revés: avisos que faltan | Reintento con un tope de tiempo (un gol de hace 5 minutos ya no se manda). |
-| H5 | El aviso de tu jugador (F3, F11, F14) llega aunque hayas silenciado el partido. | C5 | Silenciar gana siempre. Se puede al retirar los temas viejos de Modo Estadio general. |
-| H6 | Dos goles del mismo equipo entre dos lecturas (15 a 60 s) mandan un solo aviso, con el marcador ya correcto. | C3 al revés | Aceptarlo: es rarísimo y el marcador llega bien. Por decidir. |
-| H7 | «Goleada» es por 4 goles o más; el prototipo dice 3 o más. | F24 | Por decidir (recomiendo 3). |
+| H5 | El aviso de tu jugador (F3, F11, F14) llega aunque hayas silenciado el partido. | C5 | **Decidido:** silenciar apaga todo, también al jugador. Se puede al retirar los temas viejos de Modo Estadio general. |
+| H6 | Dos goles del mismo equipo entre dos lecturas (15 a 60 s) mandan un solo aviso, con el marcador ya correcto. | C3 al revés | **Decidido:** se acepta un solo aviso, con el marcador correcto. No se cambia. |
+| H7 | «Goleada» es por 4 goles o más, y el texto termina con «🤭». | F24 | **Decidido:** por 3 goles o más, y sin ese emoji. |
 | H8 | Los avisos solo salen en español; la app está en 7 idiomas. | — | Para la beta, español. Después, un idioma por teléfono. |
 | H9 | Nada mide cuántos avisos salen, cuántos llegan ni cuánto tardan. | Tiempo máximo | Guardar la hora del evento y la del envío en cada aviso. |
 | H10 | Las pruebas del servidor existen pero no corren solas. | — | Que corran en cada cambio. |
 | H11 | Textos por pulir: «Tanda de penaltis» (en México, «penales») y «Medio tiempo · Marcador:». | — | «🥅 ¡Tanda de penales!» y «⏱️ Medio tiempo». |
+| H12 | Quien sigue a una selección mayor recibe los avisos de sus juveniles y ve sus partidos en «Mis equipos» (regla del 25-nov-2026). | C11 | Quitar la herencia: son equipos distintos. |
+| H13 | En ligas que no son principales el servidor pregunta cada 30 o 60 s. | Tiempo máximo (90 s) | Preguntar cada 15 o 30 s cuando haya partido en vivo de un equipo seguido; medir el costo en llamadas. |
 
 ---
 
-## 3. Los demás deportes (propuesta; aún no tienen servidor)
+## 3. Los demás deportes (aprobado; aún no tienen servidor)
 
-Mismas reglas comunes. Los interruptores son los que ya están en el prototipo. Los textos son propuesta.
+Mismas reglas comunes. Los interruptores son los que ya están en el prototipo. Los números (cierre apretado, paliza,
+gran noche) quedaron como se propusieron.
 
 ### Básquetbol (NBA y LNBP)
 
@@ -136,8 +151,8 @@ Mismas reglas comunes. Los interruptores son los que ya están en el prototipo. 
 | B3 | Cierre apretado: una vez por partido, la primera vez que en el último cuarto la diferencia es de 5 puntos o menos con 5 minutos o menos por jugar. También si se va a tiempo extra. | 🔥 Cierre apretado · Lakers 98-96 Celtics · 4.º cuarto | Cierre apretado | Seguidores | Sí |
 | B4 | Final | 🏁 Final · Lakers 110-104 Celtics | Final del partido | Seguidores | Sí |
 | B5 | Gran noche de tu jugador, al terminar el partido: 30 puntos o más, o triple-doble | ⭐ L. Dončić: 41 puntos, 9 rebotes, 8 asistencias | Jugador seguido | Quien sigue al jugador (aunque siga al equipo: es otro aviso) | Sí |
-| B6 | Tu rival pierde | 😈 Celtics perdió · Lakers 110-104 Celtics | Avisos de tus rivales | Rival | Solo si lo activaste |
-| B7 | Paliza a tu rival (20 puntos o más) | 😈 ¡Paliza a Celtics! · Lakers 128-101 Celtics | Avisos de tus rivales | Rival | Igual |
+| B6 | Tu rival pierde (y no es paliza) | 😈 Celtics perdió · Lakers 110-104 Celtics | Avisos de tus rivales | Rival | Solo si lo activaste |
+| B7 | Paliza a tu rival (20 puntos o más). Llega **en lugar de** B6, nunca los dos | 😈 ¡Paliza a Celtics! · Lakers 128-101 Celtics | Avisos de tus rivales | Rival | Igual |
 | B8 | Tu rival queda eliminado en playoffs | 😈 Celtics, eliminado · pierde la serie 4-2 | Avisos de tus rivales | Rival | Igual |
 
 Sin aviso por cada canasta (serían cientos por partido).
@@ -154,7 +169,7 @@ Sin aviso por cada canasta (serían cientos por partido).
 | N6 | Final | 🏁 Final · Chiefs 27-24 Rams | Final del partido | Seguidores | Sí |
 | N7 | Tu jugador anota | ⭐ ¡Touchdown de T. Kelce! · Chiefs 14-7 Rams | Jugador seguido | Jugador (no se duplica si sigues al equipo con anotaciones encendidas) | Sí |
 | N8 | Gran partido de tu jugador, al terminar | ⭐ P. Mahomes: 342 yardas, 3 touchdowns | Jugador seguido | Quien sigue al jugador | Sí |
-| N9 | Tu rival pierde · paliza (17 puntos o más) · eliminado en playoffs | 😈 Rams perdió · Chiefs 27-24 Rams | Avisos de tus rivales | Rival | Solo si lo activaste |
+| N9 | Tu rival pierde · paliza (17 puntos o más) · eliminado en playoffs. Un solo aviso: el más fuerte | 😈 Rams perdió · Chiefs 27-24 Rams | Avisos de tus rivales | Rival | Solo si lo activaste |
 
 ### Béisbol (MLB y LMB)
 
@@ -167,7 +182,7 @@ Sin aviso por cada canasta (serían cientos por partido).
 | E5 | Cierre apretado: una vez, al empezar la 8.ª entrada o después, con empate o una carrera de diferencia | 🔥 Cierre apretado · Yankees 3-3 Dodgers · alta de la 8.ª | Cierre apretado | Seguidores | Sí |
 | E6 | Entradas extra | ➕ ¡Entradas extra! · Yankees 3-3 Dodgers | Entradas extra | Seguidores | Sí |
 | E7 | Final | 🏁 Final · Yankees 3-4 Dodgers · Dodgers lidera la serie 2-1 | Final del juego | Seguidores | Sí |
-| E8 | Tu rival pierde · lo blanquean · eliminado en postemporada | 😈 Yankees perdió · Yankees 3-4 Dodgers | Avisos de tus rivales | Rival | Solo si lo activaste |
+| E8 | Tu rival pierde · lo blanquean · eliminado en postemporada. Un solo aviso: el más fuerte | 😈 Yankees perdió · Yankees 3-4 Dodgers | Avisos de tus rivales | Rival | Solo si lo activaste |
 
 Sin avisos de jugadores en béisbol. Si están encendidos «Cada carrera» y «Cambio de ventaja» y una carrera cambia la
 ventaja, llega un solo aviso (el de cambio de ventaja).
@@ -179,9 +194,9 @@ avisos (prácticas, clasificación, sprint, carrera).
 
 | N.º | Evento | Aviso | Interruptor | Quién lo recibe | Modo Estadio |
 | --- | --- | --- | --- | --- | --- |
-| M1 | Recordatorio de cada sesión elegida | ⏰ La clasificación del GP de México empieza en 15 min | Recordatorio | Quien sigue el campeonato o ese Gran Premio | No |
+| M1 | Recordatorio de cada sesión elegida | ⏰ La clasificación del GP de México empieza en 15 min | Recordatorio | Quien sigue el campeonato, ese Gran Premio, o a un piloto o escudería que corre | No |
 | M2 | Resultado al terminar la sesión: los tres primeros y cómo les fue a tus pilotos y escuderías, en un solo aviso | 🏆 GP de México · 1.º Norris, 2.º Verstappen, 3.º Leclerc · Checo Pérez, 6.º | Resultado al terminar | Quien sigue el campeonato, ese Gran Premio, o a un piloto o escudería que corrió | Sí |
-| M3 | Salida de la carrera | 🚦 ¡Luces fuera en el GP de México! | Momentos de la carrera | Quien sigue el campeonato o ese Gran Premio | Sí |
+| M3 | Salida de la carrera | 🚦 ¡Luces fuera en el GP de México! | Momentos de la carrera | Quien sigue el campeonato, ese Gran Premio, o a un piloto o escudería que corre | Sí |
 | M4 | Abandona uno de tus pilotos | 💥 Checo Pérez abandona · vuelta 23 de 71 | Momentos de la carrera | Quien sigue a ese piloto o a su escudería | Sí |
 | M5 | Bandera a cuadros | 🏁 Norris gana el GP de México | Momentos de la carrera | Quien sigue el campeonato o ese Gran Premio. Si tienes encendido «Resultado al terminar», llega solo M2. | Sí |
 | M6 | Tu piloto rival abandona · termina fuera de los puntos · cae en la Q1 | 😈 Verstappen abandona · vuelta 23 | Avisos de tus rivales | Rival | Solo si lo activaste |
@@ -205,19 +220,39 @@ Con usuarios de mentira sobre partidos grabados minuto a minuto (ya hay 10 de f�
 | H | Sigue al local con Modo Estadio de 3 min | Lo mismo que A, 3 minutos después; un gol anulado antes de 3 min no llega |
 | I | No sigue nada de ese partido | Nada |
 | J | Apagó el interruptor general o el del deporte | Nada |
+| K | No sigue a ningún equipo; encendió la campana de ese partido | Lo mismo que A |
+| L | Sigue a México; juega México Sub-17 | Nada |
+| M | Sigue a un jugador y silenció el partido | Nada |
+| N | Tiene al local de rival y el local pierde por 3 | Solo «Goleada», no «perdió» |
 
 Además, en la beta: cada aviso guarda la hora del evento y la del envío, para ver el retraso real y lo que no llegó.
 
 ---
 
-## 5. Lo que necesito que decida el dueño
+## 5. Lo que decidió el dueño (3-dic-2026)
 
-1. **Goleada del rival:** ¿por 3 goles o por 4? Hoy el servidor usa 4 y el prototipo dice 3. Recomiendo 3.
-2. **Partido silenciado y jugador seguido:** ¿silenciar apaga también los avisos de tu jugador? Recomiendo que sí.
-3. **Seguir un partido suelto con su campana:** ¿debe mandar avisos aunque no sigas a ningún equipo? Recomiendo que sí.
-4. **Dos goles seguidos del mismo equipo en menos de un minuto:** ¿un aviso con el marcador correcto, o dos? Recomiendo
-   aceptar uno.
-5. **Tiempos máximos:** ¿60 segundos en ligas principales y 2 minutos en el resto te parecen bien como objetivo?
-6. **Umbrales de los demás deportes:** cierre apretado (básquetbol 5 puntos con 5 minutos o menos; NFL 8 puntos en el
-   último cuarto; béisbol desde la 8.ª), paliza al rival (20 puntos en básquetbol, 17 en NFL) y «gran noche» del
-   jugador (30 puntos o triple-doble).
+Preguntas:
+
+1. **Goleada del rival:** por 3 goles o más. Y el texto sin «🤭».
+2. **Partido silenciado y jugador seguido:** silenciar apaga todo lo de ese partido, también los avisos de tu jugador.
+3. **Seguir un partido suelto con su campana:** sí manda sus avisos, aunque no sigas a ninguno de los dos equipos.
+4. **Dos goles seguidos del mismo equipo en menos de un minuto:** un solo aviso, con el marcador ya correcto.
+5. **Tiempos máximos:** el objetivo más exigente, 45 segundos en ligas principales y 90 en las demás.
+6. **Números de los demás deportes:** como se propusieron (cierre apretado: básquetbol 5 puntos con 5 minutos o menos,
+   NFL 8 puntos en el último cuarto, béisbol desde la 8.ª; paliza al rival: 20 puntos en básquetbol, 17 en NFL; gran
+   noche del jugador: 30 puntos o triple-doble).
+7. **Destello del gol:** más discreto, sin el globo «GOL», solo el color del equipo. Ya está así en el prototipo.
+8. **Resumen «La carrera» de Fórmula 1:** se quita, como en los demás deportes. Ya está quitado en el prototipo.
+
+Filas que pidió cambiar (ya aplicadas arriba); las demás las marcó «Bien»:
+
+| Fila | Lo que pidió |
+| --- | --- |
+| C11 | Lo de México Sub-17 fue una excepción: selección mayor y juveniles deben ser distintas. |
+| Tiempo de medio tiempo, final y cambios de fase; y del recordatorio | «Hay que mejorar ese tiempo lo máximo posible.» |
+| F3, F11, F14 | En «Quién lo recibe» decir «seguidores de ese jugador», no «Jugador». En F3 escribió «seguidores de ese equipo» con el interruptor «seguir a ese jugador»; se tomó como «de ese jugador» y queda por confirmar. |
+| F24 | Bien, sin el emoji «🤭». |
+| B7 | Si es paliza llega solo ese aviso, no también «Tu rival pierde». Se aplicó igual a NFL y béisbol (regla C8). |
+| M1, M3 | También lo recibe quien sigue a un piloto o a una escudería que corre. |
+
+Quedó sin revisar una fila: el tiempo de la roja anulada (3 minutos).

@@ -1,5 +1,9 @@
 # Tabla de reglas de notificaciones, versión para responder
 
+**Ya se respondió (3-dic-2026).** La página publicada muestra el borrador tal como lo contestó el dueño y se deja así.
+La tabla vigente es `docs/NOTIFICACIONES_REGLAS.md`, que ya cambió con sus respuestas: si se vuelve a correr
+`build.py`, las expresiones de `DYN` ya no encuentran algunos textos y habría que ajustar la plantilla antes de publicar.
+
 Página privada: https://claude.ai/artifact/EAju4foadkkYQ8s8dqpEtQ
 
 - `build.py` lee `docs/NOTIFICACIONES_REGLAS.md` (la única fuente de las filas) y arma `index.html` desde

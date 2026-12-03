@@ -118,8 +118,9 @@ const FB = (function () {
   const lgAvg = k => memo('avg' + k, () => { const t = table(k); if (!t) return null; let g = 0, n = 0; for (const gp of t) for (const r of gp.r) { g += r[7]; n += r[3]; } return n ? g / (n / 2) / 1 : null; });
 
   /* ── Destello de gol: si el marcador de un partido en vivo sube entre dos dibujos, el número de quien anotó salta y lleva
-     unos segundos el color de su equipo («GOL» sobre el marcador grande). Es la pieza común del destello del marcador:
-     `scfx` (el número), `scfp` (pastilla en tarjetas) y `scfb` (globo); en otros deportes el globo dice +2, +3… ── */
+     unos segundos el color de su equipo, en la tarjeta y en el marcador grande. Sin globo «GOL»: el dueño lo pidió más
+     discreto (3-dic-2026). Piezas comunes del destello: `scfx` (el número que salta) y `scfp` (la pastilla de color);
+     `scfb` (globo) queda en `ap.css` por si otro deporte necesita decir +2, +3… ── */
   const GOLMS = 8000; let golT = null, golSeen = {}, golOn = {};
   function gol(g, hs, as) {          // null, o [lado, segundos transcurridos] mientras dura el destello
     if (window.__t) return null; if (golT !== S.t0) { golT = S.t0; golSeen = {}; golOn = {}; }          // al cambiar de momento no hay «gol»: el marcador saltó porque saltó el reloj
@@ -127,7 +128,7 @@ const FB = (function () {
     if (p && hs >= p[0] && as >= p[1] && hs + as > p[0] + p[1]) golOn[g.id] = [hs > p[0] ? 0 : 1, t];
     const f = golOn[g.id]; return f && t - f[1] < GOLMS ? [f[0], (t - f[1]) / 1000] : null; }
   const golNum = (g, fx, side, n, big) => { if (!fx || fx[0] !== side) return `<span>${n}</span>`; const c = T(side ? g.a : g.h).c[0];
-    return `<span class="scfx ${big ? '' : 'scfp'}" style="--fxc:${c};--fxt:${lum(c) > .62 ? '#111' : '#fff'};--fxd:-${fx[1].toFixed(2)}s">${n}${big ? '<i class="scfb">GOL</i>' : ''}</span>`; };
+    return `<span class="scfx scfp ${big ? 'scfg' : ''}" style="--fxc:${c};--fxt:${lum(c) > .62 ? '#111' : '#fff'};--fxd:-${fx[1].toFixed(2)}s">${n}</span>`; };
 
   /* ── Tarjeta de partido: la MatchCard de la app, local a la izquierda ── */
   const ST_TXT = {post:'Aplazado', canc:'Cancelado', nodata:'Sin datos'};

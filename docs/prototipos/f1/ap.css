@@ -273,8 +273,9 @@
 
 /* Destello del marcador (común a todos los deportes): el número de quien anota salta y lleva el color de su equipo */
 .scfx{position:relative;display:inline-block;animation:scfx 1.2s cubic-bezier(.2,1.5,.4,1) var(--fxd,0s) both}
-@keyframes scfx{0%{transform:scale(1)}22%{transform:scale(1.5)}100%{transform:scale(1)}}
+@keyframes scfx{0%{transform:scale(1)}22%{transform:scale(1.25)}100%{transform:scale(1)}}
 .scfx.scfp{border-radius:6px;padding:0 4px;margin:0 -4px;animation:scfx 1.2s cubic-bezier(.2,1.5,.4,1) var(--fxd,0s) both,scfp 8s linear var(--fxd,0s) both}
+.scfx.scfg{border-radius:10px;padding:0 8px;margin:0 -8px}
 @keyframes scfp{0%,80%{background:var(--fxc);color:var(--fxt)}100%{background:transparent;color:inherit}}
 .scfb{position:absolute;left:50%;bottom:calc(100% - 2px);padding:3px 9px;border-radius:10px;background:var(--fxc);color:var(--fxt);font-style:normal;font-size:11px;line-height:1.2;font-weight:800;letter-spacing:.06em;white-space:nowrap;pointer-events:none;
   box-shadow:0 0 0 1px color-mix(in srgb,var(--t1) 14%,transparent);animation:scfb 8s ease var(--fxd,0s) both}

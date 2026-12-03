@@ -60,7 +60,8 @@
   function notes() {
     return `<h2>Lo nuevo del 3 de diciembre</h2>
     <ul>
-      <li><b>Destello de gol:</b> elige el momento «Mié 2 dic · 13:24 · a segundos de un gol» y espera unos 25 segundos en Fútbol o dentro de Real Sociedad–Real Madrid: el número de quien anota salta y lleva el color de su equipo.</li>
+      <li><b>Destello de gol:</b> elige el momento «Mié 2 dic · 13:24 · a segundos de un gol» y espera unos 25 segundos en Fútbol o dentro de Real Sociedad–Real Madrid: el número de quien anota salta y lleva unos segundos el color de su equipo. Quedó más discreto: sin el globo «GOL».</li>
+      <li><b>Fórmula 1:</b> se quitó el resumen automático «La carrera» del Gran Premio, como en los demás deportes.</li>
       <li><b>Barra de iPhone:</b> ya no parpadea al tocar una gráfica o un filtro con la barra encogida.</li>
       <li><b>Sin «El partido en una línea»:</b> se quitó la frase automática del Resumen en fútbol, básquetbol, NFL y béisbol (también su versión en vivo).</li>
       <li><b>Alineación probable:</b> antes de que se confirme, la pestaña Alineaciones muestra la última que usó cada equipo, marcada «Sin confirmar». Prueba con Flamengo–Chapecoense (miércoles 2).</li>

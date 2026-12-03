@@ -32,9 +32,18 @@ https://claude.ai/artifact/VxL3pzyfZnXYTCb9bqQ2Pu. Código en `docs/prototipos/m
   Equipos, Jugadores y Ligas, con tope por grupo y filtros por deporte. Lo que sigues sale primero.
 - Sondeo del marcador de NBA cada **15 s**; reloj sin segundos (el proveedor solo da el minuto del cuarto).
 - **Destello en el marcador** (+2, +3, +5 con el color del equipo) al actualizarse, en todos los deportes. El 3-dic-2026
-  se dibujó por primera vez, en fútbol («GOL»); en los demás deportes falta: entra cuando se arme su vivo en el prototipo.
+  se dibujó por primera vez, en fútbol; en los demás deportes falta: entra cuando se arme su vivo en el prototipo.
+  El dueño lo pidió **más discreto** (3-dic-2026): sin el globo «GOL», solo el número que salta poco y la pastilla con
+  el color del equipo, igual en la tarjeta y en el marcador grande.
 - **Sin «El partido en una línea»** (3-dic-2026): se quita la frase automática del Resumen en todos los deportes
-  (también su versión en vivo). En Motor se dejó «La carrera», que es otro bloque; por confirmar si también se va.
+  (también su versión en vivo). En Motor también se quitó el resumen automático «La carrera» (decisión del 3-dic-2026).
+- **Notificaciones: tabla de reglas aprobada** (3-dic-2026), en `docs/NOTIFICACIONES_REGLAS.md`; es la definición de
+  «correcto» y de ahí salen las pruebas. Lo decidido: goleada del rival por 3 goles o más y sin «🤭»; silenciar un
+  partido apaga también al jugador seguido; la campana de un partido suelto sí manda avisos; dos goles seguidos, un
+  solo aviso; objetivo de tiempo 45 s en ligas principales y 90 s en las demás, y bajar todo lo posible; un solo aviso
+  de resultado del rival por partido (el más fuerte); **selección mayor y juveniles son equipos distintos** (seguir a
+  México ya no trae México Sub-17; cambia la regla del 25-nov-2026); en Motor el recordatorio y la salida también le
+  llegan a quien sigue a un piloto o escudería; los números de básquetbol, NFL y béisbol quedan como se propusieron.
 - **Nunca se nombra al proveedor de datos en pantalla** (3-dic-2026): «ni ahí ni nunca». Cuando falta un dato se dice
   «no está disponible» o no se dice nada.
 - **Alineación probable** (3-dic-2026): mientras no hay alineación confirmada, fútbol muestra la última que usó cada

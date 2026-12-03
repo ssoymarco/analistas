@@ -134,7 +134,7 @@ notes = '''<section class="notes">
       <li><b>Flujo de la carrera:</b> API-Sports no entrega posiciones vuelta por vuelta; salen de la telemetría abierta de OpenF1.</li>
       <li><b>Favoritos y básquetbol:</b> partidos reales de Real Madrid, América y la NBA (API-Sports); los equipos seguidos son de ejemplo.</li>
       <li><b>Trazados:</b> la forma viene de un catálogo abierto de circuitos; sectores, meta y sentido, de la telemetría abierta de cada carrera; los números de curva, de datos de la comunidad (faltan Madrid y Sepang).</li>
-      <li><b>Lo calculamos nosotros:</b> el campeonato a cualquier fecha (coincide con el del proveedor), «Lo que está en juego», el texto de la carrera, victorias, podios, poles, comparación entre compañeros y la estrategia de pits.</li>
+      <li><b>Lo calculamos nosotros:</b> el campeonato a cualquier fecha (coincide con el del proveedor), «Lo que está en juego», victorias, podios, poles, comparación entre compañeros y la estrategia de pits.</li>
       <li><b>Tablas propias:</b> número de auto, abreviaturas, banderas y colores de equipo. El proveedor los trae mal o no los trae.</li>
       <li>Tus pilotos, el Gran Premio seguido (México) y los porcentajes de las encuestas son de ejemplo.</li>
     </ul>

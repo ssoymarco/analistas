@@ -53,7 +53,7 @@ revisa esta lista completa; lo que el deporte no pueda tener se anota con su mot
 - [ ] **La barra inferior sigue visible** en el partido, los perfiles, las notificaciones y cualquier otra pantalla del deporte.
 - [ ] Encabezado: **título que abre la liga o torneo**, campana (seguir solo ese partido), 🏟️ Modo Estadio, compartir, seguir a cada equipo desde su escudo y encabezado compacto al desplazar.
 - [ ] Previa: Predicciones, hacia dónde se inclina (momios sin casas), cómo llegan, alineación o formación probable con sus bajas, últimos enfrentamientos, información y «Seguir solo este partido».
-- [ ] En vivo: el índice de presión (la onda en el tiempo) como primer bloque y el destello en el marcador (pieza común en `ap.css`: `scfx` el número que salta, `scfp` la pastilla con el color del equipo en tarjetas y `scfb` el globo sobre el marcador grande, «GOL» en fútbol y «+2», «+3»… en los demás; hecho en fútbol con `gol()` de `fb.js`).
+- [ ] En vivo: el índice de presión (la onda en el tiempo) como primer bloque y el destello en el marcador (pieza común en `ap.css`: `scfx` el número que salta y `scfp` la pastilla con el color del equipo, en la tarjeta y en el marcador grande con `scfg`; discreto y sin globo «GOL», decisión del 3-dic-2026; `scfb` es un globo que queda disponible solo si otro deporte necesita decir «+2», «+3»…; hecho en fútbol con `gol()` de `fb.js`).
 - [ ] Terminado: el partido en una línea, figura, la gráfica del partido, eventos o anotaciones, estadísticas con gráficas y alineaciones con «Compartir».
 - [ ] Tabla e Historial dentro del partido.
 - [ ] Lo que el proveedor no da se dice o se oculta; nunca se muestran ceros ni datos inventados.

@@ -184,6 +184,9 @@ franja de estadísticas (posesión, tiros a puerta, córners, amarillas) y fondo
 (hasta 100 etiquetas distintas al día; los datos tardan hasta 24 h). La app registra además `push_open`
 (`push_type`, `match_id`) en Analytics al tocar un aviso (`utils/navigationRef.ts`).
 
+> **Cambió el 3-dic-2026** (para la versión 2; la app en producción sigue como se describe aquí): el dueño decidió que
+> la selección mayor y sus juveniles son equipos distintos. Ver `docs/NOTIFICACIONES_REGLAS.md`, regla C11 y fila H12.
+
 **Selecciones menores = selección mayor** (regla del dueño, 25-nov-2026): quien sigue a México recibe
 también los avisos de México Sub-17, Sub-20… y ve esos partidos en "Mis equipos". El proveedor no
 relaciona esos equipos, así que la relación sale del **nombre** (`shared/football/youth.ts`:

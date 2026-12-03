@@ -413,7 +413,7 @@ function form(g) {                      // cómo llegan: últimas cinco carreras
 }
 function gpResumen(g) {
   const st = gpState(g), race = raceOf(g);
-  if (st === 'done' && race.R) return story(g) + flow(g, 1) + raceFacts(g) + mine(g, 1) + polls(g) + `<button class="cta" data-set="tab=ses">Ver resultados completos</button>`;
+  if (st === 'done' && race.R) return flow(g, 1) + raceFacts(g) + mine(g, 1) + polls(g) + `<button class="cta" data-set="tab=ses">Ver resultados completos</button>`;
   return sessions(g) + (g === currentGP() ? stakes() : '') + polls(g) + form(g) + mine(g, 1) + lastYear(g);
 }
 /* Sesiones: una tabla distinta por tipo de sesión */

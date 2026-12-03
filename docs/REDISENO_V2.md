@@ -17,7 +17,7 @@ decide y lo que se verifica, un paso a la vez. Rama de trabajo: `claude/dazzling
 | 4 | Fútbol dentro del prototipo, rediseñado | **En el prototipo, por confirmar: inicio, partido, vivo con índice de presión, perfiles (equipo, jugador, liga, cuadros) y búsqueda** |
 | 5 | Pantallas comunes: Noticias, Perfil, Racha, Hazte Titular, búsqueda global, bienvenida e ícono de la app | **En el prototipo, completo; por confirmar** |
 | 6 | Live Activities por deporte | Pendiente |
-| 7 | Notificaciones: tabla de reglas y prueba con partidos grabados (ver «Notificaciones: cómo funcionan hoy y cuándo se prueban») | **Tabla de reglas en borrador (`docs/NOTIFICACIONES_REGLAS.md`, 3-dic-2026), por aprobar**; después, la prueba con partidos grabados |
+| 7 | Notificaciones: tabla de reglas y prueba con partidos grabados (ver «Notificaciones: cómo funcionan hoy y cuándo se prueban») | **Tabla de reglas aprobada con cambios (`docs/NOTIFICACIONES_REGLAS.md`, 3-dic-2026)**; sigue la prueba con partidos grabados |
 | 8 | Plan de construcción (no se toca la app antes de aprobar) | Pendiente |
 
 ## Decisiones del dueño
@@ -34,6 +34,9 @@ decide y lo que se verifica, un paso a la vez. Rama de trabajo: `claude/dazzling
   - **Seguir y Modo Rival se excluyen** (como en `FavoritesContext.tsx` de la app): la hoja lo avisa si ya lo sigues.
   - **Remates:** la barra ya no lleva números sueltos; debajo va «4 al arco · 8 desviados · 3 tapados por un defensa».
   - **Minuto a minuto:** los datos secundarios del local quedaban a la izquierda por una regla ajena (`.tx small`).
+- **Respuestas a la tabla de notificaciones** (3-dic-2026, cuarta tanda). Además de la tabla: el **destello del gol
+  queda más discreto** (sin globo «GOL»; el número salta menos y lleva 8 s la pastilla con el color del equipo, igual en
+  la tarjeta y en el marcador grande) y se **quita el resumen «La carrera»** del Gran Premio en Fórmula 1.
 - **Destello de gol en fútbol** (3-dic-2026, tercera tanda). El destello del marcador estaba decidido para todos los
   deportes pero el prototipo no lo dibujaba en ninguno (tampoco la app). En fútbol: al subir el marcador de un partido
   en vivo, el número de quien anotó salta; en las tarjetas lleva 8 s una pastilla con el color del equipo y en el partido
@@ -736,14 +739,11 @@ encender y apagar). La lógica vive en el servidor y se construye al llevar cada
 
 ## Preguntas abiertas para el dueño
 
-- Notificaciones: el dueño pidió empezar por la tabla de reglas (3-dic-2026). Está en `docs/NOTIFICACIONES_REGLAS.md`
-  y espera seis decisiones (su sección 5): goleada del rival por 3 o 4 goles; si silenciar un partido apaga también al
-  jugador seguido; si seguir un partido suelto manda avisos; dos goles seguidos en un aviso o en dos; tiempos máximos;
-  y los umbrales de los demás deportes. El dueño pidió una forma fácil de responder (3-dic-2026): hay una página
-  interactiva y privada, https://claude.ai/artifact/EAju4foadkkYQ8s8dqpEtQ (archivos en
-  `docs/prototipos/notificaciones/`), con ocho preguntas de tocar (las seis anteriores, más el destello del gol y el
-  resumen «La carrera» de Fórmula 1) y «Bien / Cambiar» en cada fila. Las respuestas se guardan solas en la página
-  (documento `respuestas/tabla`); al terminar se pasan a `docs/NOTIFICACIONES_REGLAS.md` y aquí.
+- Notificaciones (tabla aprobada el 3-dic-2026; el dueño respondió en la página interactiva
+  https://claude.ai/artifact/EAju4foadkkYQ8s8dqpEtQ y sus respuestas están en la sección 5 de
+  `docs/NOTIFICACIONES_REGLAS.md`). Quedan dos confirmaciones chicas: si «Tu jugador es titular» debe llegar también a
+  quien sigue al equipo (ahí el aviso del equipo no nombra al jugador), y el tiempo de la roja anulada (3 minutos),
+  que no revisó.
 - Noticias: ¿se va a publicar seguido en el sitio, o conviene que las notas automáticas tengan más peso?
 - ¿El verde de marca y el azul de acento se quedan como están?
 - Dos o tres apps cuyo aspecto le guste, para afinar tipografía y barra.
