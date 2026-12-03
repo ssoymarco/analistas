@@ -646,6 +646,7 @@ const NF = (function () {
       ${ptabs(tabs, c)}<div class="pane p2">${pane}</div></div></div>`;
   }
   function league(c) {
+    if (c.ss) return NFH.league(c);          // una temporada anterior: la dibuja nfh.js
     const tabs = [['tabla', 'Clasificación'], ['partidos', 'Partidos'], ['lideres', 'Líderes'], ['equipos', 'Equipos']]; if (!tabs.some(x => x[0] === c.tab)) c.tab = 'tabla';
     const cw = curWeek(), played = N.G.filter(g => g.hq && N.R[g.r].st === 'reg').length, mine = [...S.fo].filter(k => /^af\d+$/.test(k)).map(k => +k.slice(2)); let pane = '';
     if (c.tab === 'tabla') {
@@ -664,7 +665,7 @@ const NF = (function () {
     } else pane = ['AFC', 'NFC'].flatMap(cf => ['Este', 'Norte', 'Sur', 'Oeste'].map(d => { const l = TIDS().filter(t => T(t).conf === cf && T(t).div === d).sort((a, b) => N.ST[a].pos - N.ST[b].pos);
       return `<div class="pc pad"><h4>${cf} ${d}</h4><div class="tiles c4">${l.map(t => `<button class="tile tm3" data-go="nflt:${t}">${lg(t)}<b>${esc(T(t).s)}</b><span>${rec(t)}</span></button>`).join('')}</div></div>`; })).join('');
     return `<div class="view">${topP(LGI, 'NFL')}<div class="scroll">
-      <div class="phero"><div class="lbox xl">${LGI}</div><h2 class="xl">NFL</h2><div class="aff"><span>🇺🇸 Estados Unidos · Temporada ${N.season}</span></div>
+      <div class="phero"><div class="lbox xl">${LGI}</div><h2 class="xl">NFL</h2><div class="aff"><span>🇺🇸 Estados Unidos ·</span>${NFH.pill(c)}</div>
         ${strip([[TIDS().length, 'Equipos'], [played, 'Partidos jugados'], [N.R[cw].lab.replace('Semana ', ''), N.R[cw].st === 'reg' ? 'Semana' : 'Ronda']])}${folBtn('lgnfl', 'Seguir liga')}</div>
       ${ptabs(tabs, c)}<div class="pane p2">${pane}</div></div></div>`;
   }
@@ -713,6 +714,6 @@ const NF = (function () {
     el.addEventListener('pointermove', move); el.addEventListener('pointerdown', move);
     el.addEventListener('pointerleave', () => { tip.hidden = true; ch.setAttribute('x1', -9); ch.setAttribute('x2', -9); });
   }
-  return {load:d => { N = d; }, ready:() => !!N, home, game, team, player, league, sheet, click, init, fav, favCard, catalog, can:(k, id) => !!N && (k === 'nfll' || (k === 'nflt' ? !!N.T[id] : !!N.P[id])), has:id => { const g = N && byId(id); return !!(g && (N.X[id] || !g.hq)); },
+  return {x:{T, lg, LGI, topP, folBtn, season:() => N ? N.season : ''}, load:d => { N = d; }, ready:() => !!N, home, game, team, player, league, sheet, click, init, fav, favCard, catalog, can:(k, id) => !!N && (k === 'nfll' || (k === 'nflt' ? !!N.T[id] : !!N.P[id])), has:id => { const g = N && byId(id); return !!(g && (N.X[id] || !g.hq)); },
     menu:() => { if (!N) return ''; const w = curWeek(); return ofWeek(w).some(g => stOf(g) === 'live') ? '● En vivo' : N.R[w].lab; }};
 })();

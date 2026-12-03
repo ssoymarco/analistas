@@ -74,10 +74,14 @@ https://claude.ai/artifact/VxL3pzyfZnXYTCb9bqQ2Pu. Código en `docs/prototipos/m
     y LaLiga (desde 2010/11), Champions (desde 2011/12), Libertadores (desde 2019) y Copa del Rey (desde 2018/19).
   - **Hecho en la NBA (3-dic-2026, por revisar con el dueño):** 18 temporadas (2008/09 a 2025/26) con Clasificación,
     Playoffs, Partidos y Equipos. Sin Líderes: el proveedor no los da por temporada.
-  - **Falta:** el mismo selector (pieza común `SEAS`) en NFL, MLB y LMB, y Fórmula 1; y en la LNBP cuando tenga perfil
+  - **Hecho en la NFL (3-dic-2026, por revisar con el dueño):** 16 temporadas (2010 a 2025) con Clasificación,
+    Playoffs, Partidos y Equipos. Sin Líderes.
+  - **Falta:** el mismo selector (pieza común `SEAS`) en MLB y LMB, y Fórmula 1; y en la LNBP cuando tenga perfil
     de liga. Béisbol ya tiene bajadas sus temporadas anteriores (`bb_fetch.py hist`) y F1 las suyas (`hist.py`).
-  - **Por decidir con el dueño:** líderes de las temporadas anteriores de la NBA (hay que sumarlos partido por
-    partido: unas 1,300 consultas por temporada).
+  - **Por decidir con el dueño:** (1) líderes de las temporadas anteriores de la NBA (hay que sumarlos partido por
+    partido: unas 1,300 consultas por temporada) y de la NFL (el proveedor los tiene desde 2022: 32 consultas por
+    temporada); (2) las correcciones a mano de partidos que el proveedor no tiene o tiene mal (9 de la NBA 2018/19,
+    16 de la NFL): en la app harán falta como una lista corta que se mantiene a mano.
   - **Decidido por el dueño (3-dic-2026): en la Liga MX los líderes van por torneo** («Apertura y Clausura tienen
     goleadores individuales»). El proveedor los da de la temporada entera; se suman con los goles de cada partido
     (hecho en el prototipo para los 20 torneos desde 2016; detalle en `REDISENO_V2.md`).

@@ -866,3 +866,36 @@ datos pedidos al momento con `fbOnDemand`); al prototipo le falta.
   pantalla (el proveedor tiene sus temporadas desde 2011/12).
 - **Pruebas**: `v2_pruebas.js` abre dos temporadas anteriores de la NBA (2015/16, con tabla calculada y sin Play-In, y
   2024/25, con Play-In y NBA Cup) y recorre sus pestañas, conferencias y meses.
+
+### Hecho en el prototipo: NFL (3-dic-2026, por revisar con el dueño)
+
+- **Cómo se usa**: igual que en fútbol y NBA. En el perfil de la NFL la pastilla «Temporada 2026 ⌄» abre la hoja
+  «Temporadas» (16 anteriores, de 2025 a 2010, cada una con su campeón). Al elegir una: **Clasificación** (AFC, NFC
+  o Divisiones, con los clasificados marcados), **Playoffs** (campeón y Super Bowl arriba, y cada ronda con sus
+  partidos y quién descansó), **Partidos** (por semana, de la más reciente a la primera) y **Equipos**.
+- **Sin Líderes en temporadas anteriores**: el proveedor tiene estadísticas de temporada por jugador solo desde 2022
+  (32 consultas por temporada). No se bajaron; decidir si se agregan para 2022 a 2025.
+- **Costo real**: 33 consultas de la cuenta de NFL (aparte de la de fútbol), una sola vez (`nfh_fetch.py`), más 5 de
+  comprobación.
+- **Peso**: índice de menos de 1 KB al abrir; cada temporada pesa unos 10 KB.
+- **Lo que hubo que deducir o corregir** (`nfh_prep.py`; la app necesitará las mismas reglas). Después de
+  corregir, **los ganados, perdidos y puntos de los 32 equipos coinciden con la tabla del proveedor en las 16
+  temporadas**:
+  1. **Sin semana ni fase hasta 2020**: se deducen por fecha (la temporada empieza la semana del Día del Trabajo de
+     EE. UU.; cada semana va de jueves a miércoles; 17 semanas hasta 2020 y 18 desde 2021). Desde 2021 se usa la
+     semana del proveedor.
+  2. **Partidos de tiempo extra sin estado**: llegan con marcador y estado vacío; cuentan como terminados.
+  3. **La tabla del proveedor nunca trae empates** (San Francisco 2012 sale 11-4-0 en vez de 11-4-1) y su «lugar 1»
+     de la división no respeta desempates (dos casos: AFC Sur 2016 y NFC Oeste 2010). La tabla se calcula con los
+     resultados y el campeón de división es el que descansó o fue local en la ronda de comodines.
+  4. **Partidos que el proveedor no tiene (10, agregados a mano)**: Vikings en Eagles (2010), cinco de lunes por la
+     noche de 2018, Texans en Chiefs (2020) y tres de playoffs de 2021 (Patriots en Bills, Steelers en Chiefs y
+     Bengals en Titans; el proveedor reutilizó sus números para partidos de 2022).
+  5. **Marcadores mal (6, corregidos a mano)**: uno de 2014 con solo la primera mitad, dos de 2016 con un marcador
+     parcial y tres de 2017 cuyo total no coincide con la suma de sus propios cuartos.
+  6. **Un partido cancelado guardado con marcador** (Bills en Bengals, 2022): se descarta.
+- **Límites conocidos**: en la tabla por conferencia, el orden entre equipos empatados puede no ser el oficial (la
+  pantalla lo dice). Al tocar un partido sale un aviso (el detalle no se bajó). Los equipos llevan su nombre y sede
+  de hoy (los Raiders de 2015 salen como Las Vegas).
+- **Pruebas**: `v2_pruebas.js` abre dos temporadas (2015, de 17 semanas y 6 clasificados por conferencia, y 2022, de
+  18 y 7) y recorre sus pestañas, vistas de la tabla y semanas.
