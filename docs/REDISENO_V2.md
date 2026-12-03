@@ -739,7 +739,11 @@ encender y apagar). La lógica vive en el servidor y se construye al llevar cada
 - Notificaciones: el dueño pidió empezar por la tabla de reglas (3-dic-2026). Está en `docs/NOTIFICACIONES_REGLAS.md`
   y espera seis decisiones (su sección 5): goleada del rival por 3 o 4 goles; si silenciar un partido apaga también al
   jugador seguido; si seguir un partido suelto manda avisos; dos goles seguidos en un aviso o en dos; tiempos máximos;
-  y los umbrales de los demás deportes.
+  y los umbrales de los demás deportes. El dueño pidió una forma fácil de responder (3-dic-2026): hay una página
+  interactiva y privada, https://claude.ai/artifact/EAju4foadkkYQ8s8dqpEtQ (archivos en
+  `docs/prototipos/notificaciones/`), con ocho preguntas de tocar (las seis anteriores, más el destello del gol y el
+  resumen «La carrera» de Fórmula 1) y «Bien / Cambiar» en cada fila. Las respuestas se guardan solas en la página
+  (documento `respuestas/tabla`); al terminar se pasan a `docs/NOTIFICACIONES_REGLAS.md` y aquí.
 - Noticias: ¿se va a publicar seguido en el sitio, o conviene que las notas automáticas tengan más peso?
 - ¿El verde de marca y el azul de acento se quedan como están?
 - Dos o tres apps cuyo aspecto le guste, para afinar tipografía y barra.

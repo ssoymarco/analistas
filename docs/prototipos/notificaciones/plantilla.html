@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reglas de notificaciones</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Una columna para leer y tocar con el pulgar: arriba las preguntas, abajo cada fila de la tabla con «Bien / Cambiar». */
+:root{
+  --bg:#f3f4f7; --card:#ffffff; --ink:#0d1117; --ink2:#566070; --line:#dfe3e9;
+  --accent:#2563eb; --accent-bg:#e7eefd; --ok:#04795b; --ok-bg:#dff4ec; --warn:#a4500a; --warn-bg:#fcefd9;
+  --mark:#fff2b8; --notif:#eceef2;
+  --f:"Geist",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --fn:"Barlow Condensed","Geist",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#000000; --card:#111214; --ink:#f2f3f5; --ink2:#9aa3b0; --line:#26282d;
+    --accent:#6ea8fb; --accent-bg:#12223d; --ok:#34d399; --ok-bg:#0c2a20; --warn:#fbbf24; --warn-bg:#33250a;
+    --mark:#4a3c00; --notif:#1b1c20;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#000000; --card:#111214; --ink:#f2f3f5; --ink2:#9aa3b0; --line:#26282d;
+  --accent:#6ea8fb; --accent-bg:#12223d; --ok:#34d399; --ok-bg:#0c2a20; --warn:#fbbf24; --warn-bg:#33250a;
+  --mark:#4a3c00; --notif:#1b1c20;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--f)}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+b{font-weight:600}
+mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px 80px}
+
+/* Barra fija: avance y guardado */
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .in{max-width:720px;margin:0 auto;padding:10px 16px 8px;display:flex;flex-direction:column;gap:8px}
+.av{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+.av span{color:var(--ink2);font-size:13px}
+.av b{font:700 19px/1 var(--fn);color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.av .est{margin-left:auto;font-size:12.5px}
+.av .est.ok{color:var(--ok)} .av .est.mal{color:var(--warn)}
+.bar{height:4px;border-radius:2px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+.nav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+.nav::-webkit-scrollbar{display:none}
+.nav a{flex:none;font-size:13px;font-weight:500;color:var(--ink2);text-decoration:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 11px}
+.nav a.hecho{color:var(--ok);border-color:var(--ok)}
+
+h1{font:700 26px/1.15 var(--f);letter-spacing:-.02em;margin:22px 0 6px;text-wrap:balance}
+.lead{color:var(--ink2);margin:0 0 4px;max-width:62ch}
+h2{font:700 20px/1.2 var(--f);letter-spacing:-.015em;margin:0;text-wrap:balance}
+.sec{margin-top:34px;scroll-margin-top:118px}
+.sech{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.sech .cu{color:var(--ink2);font-size:13px}
+.sech button{margin-left:auto}
+h3{font:600 12.5px/1.3 var(--f);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);margin:20px 0 8px}
+.nota{color:var(--ink2);font-size:13.5px;margin:6px 0;max-width:66ch}
+
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:7px 12px;font-size:13.5px;font-weight:500;min-height:36px}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+:root[data-theme="dark"] .btn.pri{color:#04122b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn.pri{color:#04122b}}
+.lnk{border:0;background:none;padding:4px 0;color:var(--accent);font-size:13.5px;font-weight:500;text-decoration:none}
+
+/* Preguntas */
+.q{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px;scroll-margin-top:118px}
+.q.hecha{border-color:var(--ok)}
+.qh{display:flex;gap:10px;align-items:flex-start}
+.qn{flex:none;width:28px;height:28px;border-radius:50%;background:var(--accent-bg);color:var(--accent);font:700 17px/28px var(--fn);text-align:center}
+.q.hecha .qn{background:var(--ok-bg);color:var(--ok)}
+.qt{font-weight:600;font-size:16px;line-height:1.3;margin:2px 0 0;text-wrap:balance}
+.qc{color:var(--ink2);font-size:13.5px;margin:6px 0 12px;max-width:62ch}
+.ops{display:flex;flex-direction:column;gap:8px}
+.op{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;min-height:48px}
+.op .ra{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--ink2);margin-top:2px;position:relative}
+.op[aria-checked="true"]{border-color:var(--accent);background:var(--accent-bg)}
+.op[aria-checked="true"] .ra{border-color:var(--accent)}
+.op[aria-checked="true"] .ra::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--accent)}
+.op .tx{display:flex;flex-direction:column;gap:1px;min-width:0}
+.op .tx b{font-weight:600}
+.op .tx small{color:var(--ink2);font-size:12.5px}
+.rec{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.03em;color:var(--ok);background:var(--ok-bg);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:1px;white-space:nowrap}
+.demo{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+.demo .et{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2);margin-bottom:6px}
+.demo p{margin:6px 0 0;color:var(--ink2);font-size:13px}
+.qpie{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:10px}
+textarea{display:block;width:100%;min-height:64px;margin-top:8px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 10px;resize:vertical}
+textarea:focus{outline:none;border-color:var(--accent)}
+
+/* Números con más y menos */
+.um{display:flex;flex-direction:column;gap:2px}
+.um .u{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.um .u:last-child{border-bottom:0}
+.um .u span{font-size:14px}
+.um .u small{display:block;color:var(--ink2);font-size:12.5px}
+.stp{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.stp button{border:0;background:var(--card);width:40px;height:38px;font-size:20px;line-height:1}
+.stp button:active{background:var(--accent-bg)}
+.stp output{min-width:40px;text-align:center;font:700 21px/1 var(--fn);font-variant-numeric:tabular-nums}
+.stp.cam{border-color:var(--accent)} .stp.cam output{color:var(--accent)}
+
+/* El aviso, como se ve en el teléfono */
+.ntf{display:flex;gap:10px;align-items:flex-start;background:var(--notif);border-radius:14px;padding:10px 12px;margin-top:8px;max-width:440px}
+.ntf .ic{flex:none;width:22px;height:22px;border-radius:6px;background:#0b1220;display:grid;place-items:center;margin-top:1px}
+.ntf .ic::after{content:"";width:9px;height:9px;border-radius:50%;background:#00e096}
+.ntf .tt{font-weight:600;font-size:14px;line-height:1.3}
+.ntf .bd{font-size:13.5px;line-height:1.35;color:var(--ink2)}
+.ntf + .ntf{margin-top:6px}
+.acl{color:var(--ink2);font-size:12.5px;margin:6px 0 0}
+
+/* Filas de la tabla */
+.rows{display:flex;flex-direction:column;gap:8px}
+.r{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
+.r.ok{border-left:4px solid var(--ok);padding-left:11px}
+.r.x{border-left:4px solid var(--warn);padding-left:11px}
+.r .cod{font:700 16px/1.45 var(--fn);color:var(--ink2);letter-spacing:.02em;min-width:26px}
+.r .ev{font-size:14.5px;line-height:1.4}
+.r .cu{grid-column:2;min-width:0}
+.r dl{margin:8px 0 0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:13px}
+.r dt{color:var(--ink2)} .r dd{margin:0}
+.acc{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.tg{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:500;min-height:34px}
+.tg[aria-pressed="true"].si{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
+.tg[aria-pressed="true"].no{border-color:var(--warn);background:var(--warn-bg);color:var(--warn)}
+.r .dec{font-size:13px;color:var(--ink2)}
+
+/* Resumen */
+.res{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.res pre{margin:10px 0 0;white-space:pre-wrap;word-break:break-word;font:400 13px/1.5 var(--f);color:var(--ink2);max-height:320px;overflow:auto;border-top:1px dashed var(--line);padding-top:10px}
+.res .fin{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.res .msg{font-size:13.5px;color:var(--ok);margin:10px 0 0;min-height:1.5em}
+@media (max-width:420px){ .r{grid-template-columns:1fr} .r .cu{grid-column:1} h1{font-size:23px} }
+@media (prefers-reduced-motion:reduce){ .bar i{transition:none} html{scroll-behavior:auto} }
+</style>
+</head>
+<body>
+<div class="top"><div class="in">
+  <div class="av">
+    <span>Preguntas <b id="avq">0 de 8</b></span>
+    <span>Filas <b id="avr">0 de 0</b></span>
+    <span class="est" id="est" role="status">Conectando para guardar…</span>
+  </div>
+  <div class="bar"><i id="barra"></i></div>
+  <nav class="nav" id="nav" aria-label="Secciones"></nav>
+</div></div>
+
+<main class="wrap">
+  <h1>Reglas de notificaciones</h1>
+  <p class="lead">Dos cosas por hacer. Primero, responde las ocho preguntas tocando una opción; la recomendada va marcada. Después, revisa las filas: toca <b>Bien</b> o <b>Cambiar</b> y escribe qué cambiarías. Todo se guarda solo, y puedes volver cuando quieras.</p>
+
+  <section class="sec" id="s-preg">
+    <div class="sech"><h2>Preguntas</h2><span class="cu" id="cu-preg"></span></div>
+    <div id="preg"></div>
+  </section>
+
+  <div id="tabla"></div>
+
+  <section class="sec" id="s-res">
+    <div class="sech"><h2>Tus respuestas</h2></div>
+    <div class="res">
+      <div class="fin">
+        <button class="btn pri" id="listo" type="button">Ya terminé</button>
+        <button class="btn" id="copiar" type="button">Copiar respuestas</button>
+      </div>
+      <p class="msg" id="msg" role="status"></p>
+      <pre id="resumen"></pre>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+'use strict';
+const REGLAS = /*__REGLAS__*/[];
+const PROTO = 'https://claude.ai/artifact/5jnMM1mE2fXkbiuDVexmR7';
+const $ = (s, el) => (el || document).querySelector(s);
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const ntf = (t, b) => `<div class="ntf"><i class="ic" aria-hidden="true"></i><div><div class="tt">${t}</div>${b ? `<div class="bd">${b}</div>` : ''}</div></div>`;
+
+/* ── Las preguntas ─────────────────────────────────────────────── */
+const TIEMPOS = {'60':['60 segundos', '2 minutos'], '45':['45 segundos', '90 segundos'], '90':['90 segundos', '3 minutos']};
+const UM = [
+  ['bbP', 'Básquetbol · cierre apretado', 'Diferencia de estos puntos o menos', 5, 1, 15],
+  ['bbM', 'Básquetbol · cierre apretado', 'Cuando faltan estos minutos o menos', 5, 1, 12],
+  ['nfP', 'NFL · cierre apretado', 'Diferencia de estos puntos o menos, en el último cuarto', 8, 1, 16],
+  ['beE', 'Béisbol · cierre apretado', 'Desde esta entrada, con empate o una carrera', 8, 6, 9],
+  ['bbR', 'Básquetbol · paliza a tu rival', 'Pierde por estos puntos o más', 20, 10, 40],
+  ['nfR', 'NFL · paliza a tu rival', 'Pierde por estos puntos o más', 17, 7, 35],
+  ['bbJ', 'Básquetbol · gran noche de tu jugador', 'Anota estos puntos o más (o hace triple-doble)', 30, 20, 50],
+];
+const DEC = [
+  {id:'goleada', corto:'Goleada del rival', t:'¿Desde cuántos goles de diferencia es «goleada» de tu rival?',
+   c:'Si tu rival pierde llega «perdió». Si pierde por mucho, llega «¡Goleada!» en su lugar.',
+   ops:[['3', 'Por 3 goles o más', 'Así lo dice el prototipo', 1], ['4', 'Por 4 goles o más', 'Así está hoy en la app']],
+   demo:v => `<div class="et">Tu rival pierde 0-3</div>` + (v === '3' ? ntf('😈 ¡Goleada al América!', 'América 0-3 Monterrey · ¡vaya paliza! 🤭') : ntf('😈 América perdió', 'América 0-3 Monterrey · a disfrutar 🍿'))},
+  {id:'silenciar', corto:'Silenciar y jugador seguido', t:'Silenciaste un partido y anota un jugador que sigues. ¿Te avisa?',
+   c:'Hoy el aviso del jugador llega aunque el partido esté silenciado.',
+   ops:[['apaga', 'No. Silenciar apaga todo lo de ese partido', 'También los avisos de tu jugador', 1], ['llega', 'Sí. El aviso de tu jugador llega de todos modos', 'Así está hoy en la app']],
+   demo:v => `<div class="et">Partido silenciado · gol de tu jugador</div>` + (v === 'apaga' ? `<p>No llega nada.</p>` : ntf('⚽ ¡Gol de L. Orellano!', 'América 0-1 Monterrey · 70\''))},
+  {id:'campana', corto:'Campana de un partido suelto', t:'Tocas la campana de un partido de dos equipos que no sigues. ¿Te llegan sus avisos?',
+   c:'El prototipo promete que sí. Hoy la app no manda nada si no sigues a ninguno de los dos equipos.',
+   ops:[['si', 'Sí. Seguir un partido suelto manda sus avisos', 'Hay que agregarlo en el servidor', 1], ['no', 'No. Solo avisan los equipos y jugadores que sigues', 'Así está hoy; habría que quitar la promesa del prototipo']],
+   demo:v => `<div class="et">No sigues al América ni a Monterrey · campana encendida</div>` + (v === 'si' ? ntf('⚽ ¡GOL de Monterrey!', '70\' L. Orellano · América 0-[1] Monterrey') : `<p>No llega nada.</p>`)},
+  {id:'dosgoles', corto:'Dos goles seguidos', t:'Un equipo mete dos goles en menos de un minuto. ¿Cuántos avisos llegan?',
+   c:'Es muy raro. Hoy llega uno solo, con el marcador ya correcto.',
+   ops:[['uno', 'Uno, con el marcador ya correcto', 'Así está hoy; no requiere trabajo', 1], ['dos', 'Dos, uno por cada gol', 'Requiere trabajo extra en el servidor']],
+   demo:v => `<div class="et">Monterrey anota al 70' y al 71'</div>` + (v === 'uno' ? ntf('⚽ ¡GOL de Monterrey!', '71\' G. Berterame · América 0-[2] Monterrey') : ntf('⚽ ¡GOL de Monterrey!', '70\' L. Orellano · América 0-[1] Monterrey') + ntf('⚽ ¡GOL de Monterrey!', '71\' G. Berterame · América 0-[2] Monterrey'))},
+  {id:'tiempos', corto:'Tiempo máximo', t:'¿Cuánto es lo máximo que puede tardar el aviso de un gol?',
+   c:'Es el objetivo que vamos a medir en la beta. Hoy nadie lo mide.',
+   ops:[['60', '60 segundos en las ligas principales y 2 minutos en las demás', 'En las principales el servidor revisa cada 15 segundos', 1], ['45', 'Más exigente: 45 segundos y 90 segundos', 'Puede no alcanzarse siempre; lo dirá la beta'], ['90', 'Más holgado: 90 segundos y 3 minutos', 'Más fácil de cumplir']],
+   demo:v => `<div class="et">Con esta opción</div><p>Gol en Liga MX: llega antes de <b>${TIEMPOS[v][0]}</b>. Gol en una liga menor: antes de <b>${TIEMPOS[v][1]}</b>. Con Modo Estadio se suman los minutos que elegiste.</p>`},
+  {id:'umbrales', corto:'Números de los demás deportes', t:'¿Están bien estos números para básquetbol, NFL y béisbol?',
+   c:'Muévelos con − y +. Las filas de abajo cambian con ellos.', um:1},
+  {id:'destello', corto:'Destello del gol', t:'El destello del marcador cuando cae un gol, ¿cómo lo quieres?',
+   c:`Está en el <a class="lnk" href="${PROTO}" target="_blank" rel="noopener">prototipo</a>: elige el momento «13:24 · a segundos de un gol» y espera unos 25 segundos.`,
+   ops:[['bien', 'Así está bien'], ['menos', 'Más discreto', 'Sin la burbuja «GOL», solo el color'], ['mas', 'Más llamativo', 'Más grande o más tiempo']]},
+  {id:'carrera', corto:'Resumen «La carrera» de Fórmula 1', t:'Quitamos «El partido en una línea» de todos los deportes. ¿También el resumen «La carrera» de Fórmula 1?',
+   c:'Es el párrafo automático que cuenta la carrera. Lo dejé hasta preguntarte.',
+   ops:[['quitar', 'Quitarlo también', 'Para que todos los deportes queden iguales', 1], ['dejar', 'Dejarlo en Fórmula 1']]},
+];
+const REC = {}; for (const q of DEC) if (q.ops) REC[q.id] = (q.ops.find(o => o[3]) || q.ops[0])[0];
+
+/* Filas que se deciden en una pregunta, y filas cuyo texto cambia con tus respuestas */
+const CORTO = [[/comunes/i, 'Comunes'], [/^Fútbol/, 'Fútbol'], [/demás deportes/, 'Otros deportes'], [/probar/, 'Pruebas'], [/./, 'Más']];
+const LIGA = {H3:'campana', H5:'silenciar', H6:'dosgoles', H7:'goleada', T1:'tiempos', T2:'tiempos'};
+const DYN = {
+  F24:[[/hoy: por 4 goles o más/, e => `por ${e.goleada} goles o más`], [/América 0-4 Monterrey/, e => `América 0-${e.goleada} Monterrey`]],
+  B3:[[/de 5 puntos o menos/, e => `de ${e.bbP} puntos o menos`], [/con 5 minutos o menos/, e => `con ${e.bbM} minutos o menos`]],
+  B5:[[/30 puntos o más/, e => `${e.bbJ} puntos o más`]],
+  B7:[[/20 puntos o más/, e => `${e.bbR} puntos o más`]],
+  N5:[[/de 8 puntos o menos/, e => `de ${e.nfP} puntos o menos`]],
+  N9:[[/17 puntos o más/, e => `${e.nfR} puntos o más`]],
+  E5:[[/la 8\.ª entrada/, e => `la ${e.beE}.ª entrada`], [/alta de la 8\.ª/, e => `alta de la ${e.beE}.ª`]],
+  T1:[[/60 segundos/, e => e.t[0]]],
+  T2:[[/2 minutos/, e => e.t[1]]],
+};
+
+/* ── Estado ────────────────────────────────────────────────────── */
+const CLAVE = 'reglas-notificaciones-v1';
+const S = {d:{}, n:{}, u:{}, r:{}, rn:{}, ts:0, listo:false};
+const toma = o => { if (!o || typeof o !== 'object') return;
+  for (const k of ['d', 'n', 'u', 'r', 'rn']) S[k] = o[k] && typeof o[k] === 'object' ? {...o[k]} : {};
+  S.ts = +o.ts || 0; S.listo = !!o.listo; };
+try { toma(JSON.parse(localStorage.getItem(CLAVE) || 'null')); } catch (e) {}
+const uval = k => { const m = UM.find(x => x[0] === k), v = +S.u[k]; return Number.isFinite(v) && v >= m[4] && v <= m[5] ? v : m[3]; };
+const efec = () => { const e = {goleada:S.d.goleada || REC.goleada, t:TIEMPOS[S.d.tiempos] || TIEMPOS['60']}; for (const m of UM) e[m[0]] = uval(m[0]); return e; };
+const FILAS = []; for (const sec of REGLAS) for (const sub of sec.subs) for (const f of sub.filas) FILAS.push(f);
+const REVISABLES = FILAS.filter(f => !LIGA[f.id]);
+
+/* ── Guardado ──────────────────────────────────────────────────── */
+let db = null, doc = null, tGuardar = 0, escribiendo = false, sucio = false, sinDb = false;
+const est = (txt, cls) => { const e = $('#est'); e.textContent = txt; e.className = 'est' + (cls ? ' ' + cls : ''); };
+const hora = () => new Date().toLocaleTimeString('es-MX', {hour:'2-digit', minute:'2-digit'});
+const cuerpo = () => ({d:S.d, n:S.n, u:S.u, r:S.r, rn:S.rn, ts:S.ts, listo:S.listo});
+async function escribe() {
+  if (!doc) return; if (escribiendo) { sucio = true; return; }
+  escribiendo = true; est('Guardando…');
+  try { await doc.set(cuerpo()); est('Guardado a las ' + hora(), 'ok'); }
+  catch (e) { est('No se pudo guardar. Al terminar usa «Copiar respuestas».', 'mal'); }
+  escribiendo = false; if (sucio) { sucio = false; escribe(); }
+}
+function guarda() {
+  S.ts = Date.now();
+  try { localStorage.setItem(CLAVE, JSON.stringify(cuerpo())); } catch (e) {}
+  if (doc) { clearTimeout(tGuardar); tGuardar = setTimeout(escribe, 700); }
+  else if (sinDb) est('Guardado en este teléfono. Al terminar usa «Copiar respuestas».', 'mal');
+}
+async function conecta() {
+  const usa = window.claude && window.claude.use;
+  const fin = () => { sinDb = true; est('Guardado en este teléfono. Al terminar usa «Copiar respuestas».', 'mal'); };
+  if (!usa) return fin();
+  try { db = await usa('db'); } catch (e) { db = null; }
+  if (!db) return fin();
+  const d = db.doc('respuestas/tabla');
+  let venc = false; const t = setTimeout(() => { venc = true; est('No se alcanza el guardado todavía. Puedes seguir; se intenta de nuevo al responder.', 'mal'); }, 10000);
+  try {
+    const snap = await d.get(); clearTimeout(t);
+    const remoto = snap.exists ? snap.data() : null;
+    doc = d;
+    if (remoto && (+remoto.ts || 0) > S.ts) { toma(remoto); try { localStorage.setItem(CLAVE, JSON.stringify(cuerpo())); } catch (e) {} vuelca(); pinta(); est('Tus respuestas se guardan solas', 'ok'); }
+    else if (S.ts) escribe();
+    else est('Tus respuestas se guardan solas', 'ok');
+  } catch (e) { clearTimeout(t); doc = d; if (!venc) est('No se alcanza el guardado todavía. Puedes seguir.', 'mal'); }
+}
+
+/* ── Dibujo (una sola vez) ─────────────────────────────────────── */
+function dibujaPreguntas() {
+  const cont = $('#preg');
+  DEC.forEach((q, i) => {
+    const c = el('article', 'q'); c.id = 'q-' + q.id;
+    let h = `<div class="qh"><span class="qn" aria-hidden="true">${i + 1}</span><h3 class="qt" style="text-transform:none;letter-spacing:0;color:inherit">${q.t}</h3></div><p class="qc">${q.c}</p>`;
+    if (q.ops) h += `<div class="ops" role="radiogroup" aria-label="${q.corto}">` + q.ops.map(o => `<button type="button" class="op" role="radio" aria-checked="false" data-q="${q.id}" data-v="${o[0]}"><i class="ra" aria-hidden="true"></i><span class="tx"><span><b>${o[1]}</b>${o[3] ? '<span class="rec">Recomendada</span>' : ''}</span>${o[2] ? `<small>${o[2]}</small>` : ''}</span></button>`).join('') + '</div>';
+    if (q.um) h += '<div class="um">' + UM.map(m => `<div class="u"><span>${m[1]}<small>${m[2]}</small></span><div class="stp" data-u="${m[0]}"><button type="button" data-paso="-1" aria-label="Menos: ${m[1]}">−</button><output id="u-${m[0]}">${m[3]}</output><button type="button" data-paso="1" aria-label="Más: ${m[1]}">+</button></div></div>`).join('') + '</div><div class="qpie"><button type="button" class="btn pri" data-umok="1">Estos números están bien</button><button type="button" class="lnk" data-umrec="1">Volver a los propuestos</button></div>';
+    if (q.demo || q.um) h += `<div class="demo" id="demo-${q.id}"></div>`;
+    h += `<div class="qpie"><button type="button" class="lnk" data-nota="${q.id}" aria-expanded="false" aria-controls="dn-${q.id}">Agregar una nota</button></div><textarea id="dn-${q.id}" data-dn="${q.id}" aria-label="Nota sobre: ${q.corto}" placeholder="Escribe aquí lo que quieras aclarar" hidden></textarea>`;
+    c.innerHTML = h; cont.appendChild(c);
+  });
+}
+function dibujaTabla() {
+  const cont = $('#tabla'), nav = $('#nav');
+  nav.appendChild(Object.assign(el('a', '', 'Preguntas'), {href:'#s-preg', id:'nav-preg'}));
+  REGLAS.forEach((sec, i) => {
+    const s = el('section', 'sec'); s.id = 's-' + i;
+    const rev = sec.subs.some(sub => sub.filas.some(f => !LIGA[f.id]));
+    s.innerHTML = `<div class="sech"><h2>${sec.t}</h2><span class="cu" id="cu-${i}"></span>${rev ? `<button type="button" class="btn" data-todo="${i}">Marcar las que faltan como bien</button>` : ''}</div>`;
+    for (const sub of sec.subs) {
+      if (sub.t) s.appendChild(el('h3', '', sub.t));
+      for (const n of sub.notas) s.appendChild(el('p', 'nota', n));
+      if (!sub.filas.length) continue;
+      const rows = el('div', 'rows');
+      for (const f of sub.filas) {
+        const r = el('article', 'r'); r.id = 'r-' + f.id; r.dataset.id = f.id;
+        const q = LIGA[f.id];
+        r.innerHTML = `<span class="cod">${f.id.replace(/^U/, '')}</span><div class="cu"><div class="ev" data-p="ev"></div><div data-p="av"></div><dl data-p="campos"></dl><div class="acc">` +
+          (q ? `<span class="dec" data-p="dec"></span><a class="lnk" href="#q-${q}">Ir a la pregunta ${DEC.findIndex(x => x.id === q) + 1}</a>`
+             : `<button type="button" class="tg si" data-r="ok" aria-pressed="false">Bien</button><button type="button" class="tg no" data-r="x" aria-pressed="false">Cambiar</button>`) +
+          `</div>${q ? '' : `<textarea id="rn-${f.id}" data-rn="${f.id}" aria-label="Qué cambiarías en ${f.id.replace(/^U/, '')}" placeholder="¿Qué cambiarías?" hidden></textarea>`}</div>`;
+        rows.appendChild(r);
+      }
+      s.appendChild(rows);
+    }
+    cont.appendChild(s);
+    nav.appendChild(Object.assign(el('a', '', CORTO.find(c => c[0].test(sec.t))[1]), {href:'#s-' + i, id:'nav-' + i}));
+  });
+  nav.appendChild(Object.assign(el('a', '', 'Tus respuestas'), {href:'#s-res'}));
+}
+
+/* Pasa el estado a los cuadros de texto (al cargar y al recibir lo guardado) */
+function vuelca() {
+  for (const q of DEC) { const t = $('#dn-' + q.id), v = S.n[q.id] || ''; t.value = v; t.hidden = !v; $(`[data-nota="${q.id}"]`).setAttribute('aria-expanded', String(!!v)); }
+  for (const f of REVISABLES) { const t = $('#rn-' + f.id); t.value = S.rn[f.id] || ''; }
+}
+
+/* ── Pintado (cada vez que cambia algo) ────────────────────────── */
+const dyn = (id, s, e) => { let o = s; for (const [re, fn] of DYN[id] || []) o = o.replace(re, m => `<mark>${fn(e)}</mark>`); return o; };
+const hechaQ = q => !!S.d[q.id];
+const textoQ = q => { if (!S.d[q.id]) return 'sin responder';
+  if (q.um) { const dif = UM.filter(m => uval(m[0]) !== m[3]); return dif.length ? 'con cambios: ' + dif.map(m => `${m[1]} (${m[2].toLowerCase()}): ${uval(m[0])}`).join('; ') : 'como se proponen'; }
+  const o = q.ops.find(x => x[0] === S.d[q.id]); return o ? o[1] : 'sin responder'; };
+function pinta() {
+  const e = efec();
+  let nq = 0;
+  for (const q of DEC) {
+    const c = $('#q-' + q.id), h = hechaQ(q); nq += h; c.classList.toggle('hecha', h);
+    if (q.ops) for (const b of c.querySelectorAll('.op')) { const on = S.d[q.id] === b.dataset.v; b.setAttribute('aria-checked', String(on)); b.tabIndex = on || (!S.d[q.id] && b === c.querySelector('.op')) ? 0 : -1; }
+    if (q.demo) $('#demo-' + q.id).innerHTML = q.demo(S.d[q.id] || REC[q.id]) + (S.d[q.id] ? '' : '<p>Así queda con la recomendada. Toca una opción para confirmarla.</p>');
+    if (q.um) {
+      for (const m of UM) { const v = uval(m[0]); $('#u-' + m[0]).textContent = v; $(`.stp[data-u="${m[0]}"]`).classList.toggle('cam', v !== m[3]); }
+      $('#demo-umbrales').innerHTML = `<div class="et">Ejemplos con estos números</div>` +
+        ntf('🔥 Cierre apretado', `Lakers 98-${98 - Math.min(e.bbP, 2)} Celtics · 4.º cuarto · faltan ${Math.min(e.bbM, 4)}:10`) +
+        ntf(`😈 ¡Paliza a Celtics!`, `Lakers 128-${128 - e.bbR - 7} Celtics`) +
+        `<p>La paliza del ejemplo es por ${e.bbR + 7} puntos; con menos de ${e.bbR} llegaría «Celtics perdió».</p>`;
+    }
+  }
+  let nr = 0;
+  REGLAS.forEach((sec, i) => {
+    let tot = 0, hech = 0;
+    for (const sub of sec.subs) for (const f of sub.filas) {
+      const r = $('#r-' + f.id), q = LIGA[f.id];
+      $('[data-p="ev"]', r).innerHTML = dyn(f.id, f.ev, e);
+      $('[data-p="av"]', r).innerHTML = f.av ? ntf(dyn(f.id, f.av[0], e), dyn(f.id, f.av[1], e)) + (f.av[2] ? `<p class="acl">${f.av[2]}</p>` : '') : '';
+      $('[data-p="campos"]', r).innerHTML = f.campos.map(c => `<dt>${c[0]}</dt><dd>${dyn(f.id, c[1], e)}</dd>`).join('');
+      if (q) { const Q = DEC.find(x => x.id === q); $('[data-p="dec"]', r).textContent = S.d[q] ? 'Tu respuesta: ' + textoQ(Q) + '.' : 'Se decide arriba.'; r.className = 'r' + (S.d[q] ? ' ok' : ''); continue; }
+      const v = S.r[f.id]; tot++; if (v) hech++;
+      r.className = 'r' + (v ? ' ' + v : '');
+      for (const b of r.querySelectorAll('.tg')) b.setAttribute('aria-pressed', String(b.dataset.r === v));
+      $('#rn-' + f.id).hidden = v !== 'x';
+    }
+    nr += hech;
+    $('#cu-' + i).textContent = tot ? `${hech} de ${tot} revisadas` : '';
+    $('#nav-' + i).classList.toggle('hecho', tot > 0 && hech === tot);
+    const bt = $(`[data-todo="${i}"]`); if (bt) bt.hidden = hech === tot;
+  });
+  $('#avq').textContent = `${nq} de ${DEC.length}`;
+  $('#avr').textContent = `${nr} de ${REVISABLES.length}`;
+  $('#cu-preg').textContent = `${nq} de ${DEC.length} respondidas`;
+  $('#nav-preg').classList.toggle('hecho', nq === DEC.length);
+  $('#barra').style.width = (100 * (nq + nr) / (DEC.length + REVISABLES.length)).toFixed(1) + '%';
+  $('#resumen').textContent = resumen();
+  $('#listo').textContent = S.listo ? 'Marcado como terminado' : 'Ya terminé';
+}
+function resumen() {
+  const L = ['PREGUNTAS'];
+  DEC.forEach((q, i) => { L.push(`${i + 1}. ${q.corto}: ${textoQ(q)}`); if ((S.n[q.id] || '').trim()) L.push(`   Nota: ${S.n[q.id].trim()}`); });
+  const x = REVISABLES.filter(f => S.r[f.id] === 'x'), ok = REVISABLES.filter(f => S.r[f.id] === 'ok'), falta = REVISABLES.filter(f => !S.r[f.id]);
+  L.push('', `FILAS PARA CAMBIAR (${x.length})`);
+  for (const f of x) L.push(`- ${f.id.replace(/^U/, 'Usuario ')}: ${(S.rn[f.id] || '').trim() || '(sin explicación todavía)'}`);
+  if (!x.length) L.push('- Ninguna');
+  L.push('', `FILAS BIEN: ${ok.length} de ${REVISABLES.length}`);
+  if (falta.length) L.push(`SIN REVISAR: ${falta.length}`);
+  return L.join('\n');
+}
+
+/* ── Toques ────────────────────────────────────────────────────── */
+document.addEventListener('click', ev => {
+  const t = ev.target.closest('button'); if (!t) return;
+  const d = t.dataset;
+  if (d.q) { S.d[d.q] = d.v; }
+  else if (d.paso) { const k = t.parentNode.dataset.u, m = UM.find(x => x[0] === k); S.u[k] = Math.max(m[4], Math.min(m[5], uval(k) + +d.paso)); S.d.umbrales = 'vistos'; }
+  else if (d.umok) { S.d.umbrales = 'vistos'; }
+  else if (d.umrec) { S.u = {}; }
+  else if (d.nota) { const a = $('#dn-' + d.nota); a.hidden = !a.hidden; t.setAttribute('aria-expanded', String(!a.hidden)); if (!a.hidden) a.focus(); return; }
+  else if (d.r) { const id = t.closest('.r').dataset.id; if (S.r[id] === d.r) delete S.r[id]; else S.r[id] = d.r; S.listo = false; guarda(); pinta(); if (S.r[id] === 'x') $('#rn-' + id).focus(); return; }
+  else if (d.todo) { for (const sub of REGLAS[+d.todo].subs) for (const f of sub.filas) if (!LIGA[f.id] && !S.r[f.id]) S.r[f.id] = 'ok'; }
+  else if (t.id === 'listo') { S.listo = true; guarda(); pinta(); $('#msg').textContent = sinDb ? 'Toca «Copiar respuestas» y pégalas en el chat.' : 'Listo. Escribe «listo» en el chat para que las lea.'; return; }
+  else if (t.id === 'copiar') {
+    const txt = resumen(), bien = () => { $('#msg').textContent = 'Copiado. Pégalo en el chat.'; }, mal = () => { $('#msg').textContent = 'No se pudo copiar. Selecciona el texto de abajo y cópialo a mano.'; };
+    try { navigator.clipboard.writeText(txt).then(bien, mal); } catch (e) { mal(); }
+    return;
+  }
+  else return;
+  S.listo = false; guarda(); pinta();
+});
+document.addEventListener('input', ev => {
+  const t = ev.target; if (t.tagName !== 'TEXTAREA') return;
+  if (t.dataset.dn) S.n[t.dataset.dn] = t.value; else if (t.dataset.rn) S.rn[t.dataset.rn] = t.value; else return;
+  S.listo = false; guarda(); $('#resumen').textContent = resumen();
+});
+document.addEventListener('keydown', ev => {          // flechas dentro de un grupo de opciones
+  const b = ev.target.closest && ev.target.closest('.op'); if (!b || !/^Arrow/.test(ev.key)) return;
+  const g = [...b.parentNode.querySelectorAll('.op')], i = g.indexOf(b), j = (i + (/Down|Right/.test(ev.key) ? 1 : -1) + g.length) % g.length;
+  ev.preventDefault(); g[j].focus(); g[j].click();
+});
+
+dibujaPreguntas(); dibujaTabla(); vuelca(); pinta(); conecta();
+})();
+</script>
+</body>
+</html>

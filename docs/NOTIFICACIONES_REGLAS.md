@@ -2,6 +2,11 @@
 
 **Estado:** borrador para que lo apruebe el dueño (3-dic-2026). No cambia nada de la app todavía.
 
+**Para responder:** hay una versión interactiva de esta tabla, privada, en
+https://claude.ai/artifact/EAju4foadkkYQ8s8dqpEtQ. Se arma desde este archivo con
+`python3 docs/prototipos/notificaciones/build.py` (las preguntas van escritas en `plantilla.html`); si esta tabla
+cambia, hay que volver a armarla y publicarla.
+
 Esta tabla es la definición de «correcto». Cuando esté aprobada, cada fila se convierte en una prueba: se pasan
 partidos grabados por el servidor con usuarios de mentira y se comprueba que a cada quien le llega exactamente lo
 que dice aquí, una sola vez y a tiempo.
