@@ -82,7 +82,12 @@ https://claude.ai/artifact/VxL3pzyfZnXYTCb9bqQ2Pu. Código en `docs/prototipos/m
   - **Hecho en MLB (3-dic-2026, por revisar con el dueño):** 10 temporadas completas (2015 a 2018 y 2020 a 2025) con
     las mismas pestañas que la temporada en curso: Clasificación, Postemporada, Números y Equipos. Los lugares de los
     clasificados son los oficiales (salen del cuadro). Cleveland aparece como «Indians» hasta 2021.
-  - **Falta:** el mismo selector (pieza común `SEAS`) en la LMB; y en la LNBP cuando tenga perfil de liga.
+  - **Hecho en la LMB (3-dic-2026, por revisar con el dueño):** 5 temporadas (2021 a 2025), las del formato de hoy
+    (seis clasificados por zona, Primer Playoff, Series de Zona con el mejor perdedor, Series de Campeonato y Serie
+    del Rey), con Clasificación, Postemporada, Números y Equipos. Generales de Durango y Mariachis de Guadalajara
+    aparecen con su nombre de entonces.
+  - **Falta:** LMB de 2019 hacia atrás (el formato cambia casi cada año, ver abajo) y la LNBP cuando tenga perfil
+    de liga.
   - **Béisbol, lo que ya se sabe (3-dic-2026; datos bajados con `bbh_fetch.py`, 68 consultas, en `bbh_api.tar.gz`):**
     - El proveedor no etiqueta la fase: pretemporada, temporada regular y parte de los playoffs llegan igual. En
       MLB la regular se separa con el día inaugural de cada año (tabla propia), un cupo de 162 juegos por equipo
@@ -97,7 +102,13 @@ https://claude.ai/artifact/VxL3pzyfZnXYTCb9bqQ2Pu. Código en `docs/prototipos/m
       ofrece**. **Por decidir con el dueño:** mostrarlas con un aviso o dejarlas fuera.
     - **Corrección a mano en MLB:** al proveedor le faltan el juego 6 de la Serie Mundial 2020 (Dodgers 3, Rays 1) y
       el 7 de la de 2025 (Dodgers 5, Blue Jays 4, en 11 entradas). Se agregaron a mano; sin ellos la serie no cierra.
-    - **LMB:** el proveedor no tiene tabla antes de 2019 y la de 2021 a 2023 no es la final. La primera ronda de
+    - **LMB 2021 a 2025, comprobada:** no trae pretemporada; la temporada regular termina el último día en que
+      juega casi toda la liga. El campeón coincide con una lista propia, el cuadro cierra con 6, 4, 2 y 1 series a
+      cuatro victorias, los seis clasificados de cada zona son los seis mejores porcentajes de la tabla calculada y
+      la tabla de 2023 coincide equipo por equipo con la del proveedor. Los empates entre clasificados los decide
+      el cuadro (1.º contra 6.º, 2.º contra 5.º, 3.º contra 4.º); no sirve «quién abrió en casa» (Tabasco, 2.º del
+      Sur en 2021, abrió de visitante).
+    - **LMB de 2019 hacia atrás (pendiente):** el proveedor no tiene tabla antes de 2019. La primera ronda de
       playoffs de 2021 en adelante llega sin etiqueta, 2018 trae dos torneos en una temporada, 2020 no existe, hay
       equipos que ya no están (Minatitlán, Reynosa, Carmen, Guadalajara) y la zona de cada equipo por año hay que
       deducirla. Es reconstruible, pero con menos con qué comprobar que en los demás deportes.

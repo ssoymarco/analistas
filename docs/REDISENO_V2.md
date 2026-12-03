@@ -910,7 +910,7 @@ datos pedidos al momento con `fbOnDemand`); al prototipo le falta.
   «Temporadas» (10 anteriores, cada una con su campeón). Al elegir una, el perfil tiene **las mismas pestañas que la
   temporada en curso**: **Clasificación** (Liga Americana, Liga Nacional o Divisiones), **Postemporada** (campeón y
   cada serie juego por juego), **Números** (la temporada regular en números y los mejores equipos) y **Equipos**.
-  «↩ Actual» regresa a 2026. En la LMB todavía no hay pastilla, solo el texto «Temporada 2026».
+  «↩ Actual» regresa a 2026.
 - **Qué temporadas**: 2015, 2016, 2017, 2018, 2020, 2021, 2022, 2023, 2024 y 2025. A 2010-2014 y 2019 les faltan entre
   11 y 23 juegos en el proveedor (la tabla quedaría uno o dos juegos corta): los datos están armados pero la pantalla
   no las ofrece hasta que el dueño decida.
@@ -933,6 +933,19 @@ datos pedidos al momento con `fbOnDemand`); al prototipo le falta.
      Athletics son «Oakland Athletics» hasta 2024.
 - **Los juegos no se abren**: al tocar un juego de una serie sale el aviso de que en la app se abre el juego
   completo (igual que en NBA y NFL).
+
+### Hecho en el prototipo: LMB (3-dic-2026, por revisar con el dueño)
+
+- **Qué hay**: en el perfil de la Liga Mexicana de Béisbol, la misma pastilla y la misma hoja, con 5 temporadas
+  (2021 a 2025). Mismas pestañas: **Clasificación** (Zona Norte o Zona Sur), **Postemporada** (Serie del Rey,
+  Series de Campeonato, Series de Zona y Primer Playoff, juego por juego), **Números** y **Equipos**.
+- **Por qué solo desde 2021**: es el formato de hoy y se pudo comprobar (campeón, cuadro completo, los seis
+  clasificados por zona y la tabla de 2023 contra la del proveedor). De 2019 hacia atrás el formato cambia casi cada
+  año (puntos por vuelta en 2019, dos torneos en 2018, juego de comodín, 16 equipos) y 2020 no se jugó.
+- **Costo**: ninguno extra; salió de las mismas 68 consultas de béisbol.
+- **Lo que hubo que poner** (`bbh_prep.py`): Durango y León cambiaron de número en el proveedor; los Generales de
+  Durango (hasta 2023) y los Mariachis de Guadalajara (2021 a 2023) llevan su nombre de entonces y sus siglas en vez
+  de escudo; al tocarlos se abre el equipo de hoy que ocupa su lugar (Caliente de Durango y Charros de Jalisco).
 
 ### Hecho en el prototipo: Fórmula 1 (3-dic-2026, por revisar con el dueño)
 
