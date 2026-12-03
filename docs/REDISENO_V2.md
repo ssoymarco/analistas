@@ -14,7 +14,7 @@ decide y lo que se verifica, un paso a la vez. Rama de trabajo: `claude/dazzling
 | 1 | Negro del modo oscuro (y tema claro parejo) | **Decidido: Gris iOS y claro neutro** |
 | 2 | Tipografía | **Decidido: Geist con cifras condensadas** |
 | 3 | Barra inferior, botones, hojas y menú de deportes: vidrio en iOS, Material 3 en Android | **Decidido** |
-| 4 | Fútbol dentro del prototipo, rediseñado | **En curso: listos el inicio, el partido y el vivo con su índice de presión; faltan perfiles y búsqueda** |
+| 4 | Fútbol dentro del prototipo, rediseñado | **En el prototipo, por confirmar: inicio, partido, vivo con índice de presión, perfiles (equipo, jugador, liga, cuadros) y búsqueda** |
 | 5 | Pantallas comunes: Noticias, Perfil, Racha, Hazte Titular, búsqueda global | **En el prototipo, por confirmar (incluida la bienvenida); falta el ícono de la app** |
 | 6 | Live Activities por deporte | Pendiente |
 | 7 | Plan de construcción (no se toca la app antes de aprobar) | Pendiente |
@@ -78,6 +78,7 @@ Paso 5 (Noticias, Perfil, Racha, Hazte Titular, búsqueda global): versión `179
 Paso 5, bienvenida de 10 pantallas: versión `1796241175-b771` (2-dic-2026): `index.html`.
 Fútbol en vivo (índice de presión con lecturas reales): versión `1796242016-114c` (2-dic-2026): `index.html` y `fb.json`.
 Correcciones de fútbol (tabla en vivo, cancha por tema, entrenadores): versión `1796253707-16a3` (2-dic-2026): `index.html`, `fb.json` e `img/fbco.webp`.
+Fútbol, perfiles de equipo, jugador y liga, cuadros y búsqueda: versión `1796258432-fada` (3-dic-2026): `index.html`, `fb.json`, `fbp.json`, `fbi.json` (todos los escudos en un archivo) y 15 hojas de fotos de plantilla (`img/fbs*.webp`); se quitaron 235 escudos sueltos y el artefacto quedó en 280 archivos.
 
 ### Prueba automática
 
@@ -359,10 +360,56 @@ momios y bajas, 9 tablas). El prototipo abre en Fútbol. Lo que la app hace hoy 
   `coachs?id=`; en el prototipo se cargó la de los 16 de LaLiga (una llamada cada uno) y las 137 fotos van en una sola
   imagen (`img/fbco.webp`).
 
+**Perfiles de equipo, jugador y liga, cuadros y búsqueda (paso 3, 2-dic-2026)**
+
+Pedido del dueño: «aprovecha todos los datos que nos da el proveedor… si hay datos que puedes presentarlos mejor en una
+gráfica o en algo interactivo, mejor aún». Módulo propio: `fbp.js`, `fbp.css` y datos en `proto/fbp.json` (se carga
+después de abrir). Qué da el proveedor para esto: `MULTIDEPORTE_PENDIENTES.md`, «Fútbol: perfiles».
+
+- **Equipo** (Resumen · Partidos · Plantilla · Estadísticas · Tabla): lugar, puntos y últimos 5 arriba; seguir y Modo
+  Rival. Gráficas: **su camino en la tabla** jornada a jornada (calculado con los resultados); ganados, empatados y
+  perdidos con selector «Todo / En casa / De visitante»; **cuándo hace y recibe los goles** por tramos de 15 minutos;
+  **goles esperados a favor y en contra, partido a partido** (cada barra abre su partido); en casa contra de visitante;
+  formaciones usadas; rachas, penales y tarjetas por tramo. Figuras del equipo, entrenador, **altas y bajas de 2026**,
+  estadio y capacidad. Partidos de toda la temporada con filtro por competencia. Plantilla con foto, ordenable por
+  posición, minutos, goles o calificación.
+- **Jugador** (Resumen · Estadísticas · Partidos · Trayectoria): **calificación partido a partido** (barras que se
+  tocan), su temporada por competencia, su papel (titularidades, minutos, goles y asistencias cada 90'), datos
+  personales; estadísticas con selector de competencia y **«Totales / Cada 90 minutos»**, con anillos de porcentaje
+  (remates al arco, regates, pases, duelos); todos sus partidos; trayectoria con **temporadas anteriores, carrera,
+  títulos y lesiones**. Porteros con sus propias cifras.
+- **Liga** (Clasificación · Partidos · Líderes · Equipos): tabla con **la carrera por el primer lugar** (se elige el
+  equipo a resaltar), partidos por jornada con flechas, líderes de goles, asistencias y tarjetas con barra, y la
+  cuadrícula de equipos.
+- **Cuadros:** Copa Libertadores completa (octavos a campeón, ida y vuelta, global y penales) y Liguilla de la Liga MX;
+  cada equipo y cada partido se pueden tocar. Champions en fase de liga (tabla de 36); Copa del Rey por rondas, porque
+  se sortea ronda por ronda.
+- **Búsqueda de fútbol** (la lupa del encabezado): equipos, jugadores y ligas, con lo que sigues primero, populares y
+  destacados si no se ha escrito nada, y botón de seguir en cada fila.
+- **Perfil completo en el prototipo:** 15 equipos (Real Madrid, Barcelona, Atlético, Real Sociedad, Alavés, Athletic;
+  Guadalajara, América, Cruz Azul, Toluca, Monterrey, Tigres, Pumas; Arsenal y Manchester City) y sus 488 jugadores;
+  trayectoria completa de diez jugadores. Los demás equipos muestran un perfil básico (partidos, camino en la tabla y
+  tabla) y lo dicen.
+- **Decisión de datos:** la calificación de temporada de un jugador se calcula con sus calificaciones partido a
+  partido. La que el proveedor da ya promediada por temporada sale más baja que la de los partidos y no se usa.
+- **Costo en llamadas:** unas 220 en total. Por equipo, unas 9 (ficha, estadísticas, plantilla, jugadores, calendario,
+  traspasos y el detalle de sus partidos de 20 en 20); por liga, 1 para todo el calendario y 4 para líderes; por
+  jugador con trayectoria, 6.
+
+- **Escudos en un solo archivo:** al publicar, el artefacto rechazó la versión porque admite 512 archivos y con un
+  archivo por escudo se pasaba (498 que ya había más 63 nuevos). Ahora los 277 escudos y 27 logotipos de fútbol viajan
+  juntos en `proto/fbi.json` y `fb.js` los convierte en imágenes al abrir. Sueltos en `img/` quedan solo los 22 que usa
+  la parte común (Siguiendo y Noticias). El artefacto bajó de 498 a 281 archivos. Regla para lo que venga: fotos y
+  escudos nuevos van en hojas o paquetes, no un archivo por imagen.
+- **Corrección de paso:** la tabla en vivo dejó de sumar los partidos en juego cuando la hora de descarga de la tabla
+  pasó a guardarse por liga; ya lee la de su liga y se volvió a comprobar con el Real Sociedad–Real Madrid en vivo.
+
+**Probado antes de publicar (3-dic-2026):** 449 pantallas de 296 tipos en claro y oscuro, 0 errores de JavaScript,
+0 desbordes, 0 regresiones de contraste y las reglas de la barra se cumplen con las 6 variantes. Aparte se revisó que
+ninguna pantalla (inicio, partido, liga, equipo, búsqueda, Siguiendo, Noticias, bienvenida) tenga imágenes rotas.
+
 **Lo que falta de fútbol (siguientes pasos)**
 
-- Perfiles de equipo, jugador y liga con la estructura común; cuadro de las copas; goleadores.
-- Búsqueda dentro de fútbol.
 - Revisar Siguiendo y Notificaciones de fútbol contra la lista de comprobación de la guía (hoy usan lo que ya traía el
   cascarón).
 - Live Activity de fútbol (paso 5).

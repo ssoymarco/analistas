@@ -959,7 +959,7 @@ function render(keep) {
   const ph = $('#phone'), sc = keep && $('.scroll', ph) ? $('.scroll', ph).scrollTop : 0, gx = keep && $('#gps') ? $('#gps').scrollLeft : null, shs = keep && $('.sheet', ph) ? $('.sheet', ph).scrollTop : 0, c = cur();
   const hs = keep ? [...ph.querySelectorAll('.sgs,.schs,.prc')].map(el => el.scrollLeft) : [];
   const px = keep && $('.pills.sp', ph) ? $('.pills.sp', ph).scrollLeft : 0, qx = keep && $('#pq', ph) ? $('#pq', ph).scrollLeft : 0, mxs = keep && $('.mx', ph) ? $('.mx', ph).scrollLeft : 0;
-  ph.innerHTML = (c ? ({cal:calendar, gp, champ, drv:driver, team, notif, nflg:NF.game, nflt:NF.team, nflp:NF.player, nfll:NF.league, bbg:BB.game, bbt:BB.team, bbl:BB.league, bbq:BB.search, fbg:FB.game, fbl:FB.league, apn:AP.note, aps:AP.streak, apt:AP.titular, apq:AP.search, apo:AP.onboard})[c.k](c) : S.tab === 'sig' ? sigScreen() : S.tab === 'news' && AP.ready() ? AP.news() : S.tab === 'perfil' ? AP.profile() : home()) + (S.sheet ? sheet() : '') + (S.toast ? `<div class="toast" role="status">${esc(S.toast)}</div>` : '');
+  ph.innerHTML = (c ? ({cal:calendar, gp, champ, drv:driver, team, notif, nflg:NF.game, nflt:NF.team, nflp:NF.player, nfll:NF.league, bbg:BB.game, bbt:BB.team, bbl:BB.league, bbq:BB.search, fbg:FB.game, fbl:FB.league, fbt:FB.team, fbp:FB.player, fbq:FB.search, apn:AP.note, aps:AP.streak, apt:AP.titular, apq:AP.search, apo:AP.onboard})[c.k](c) : S.tab === 'sig' ? sigScreen() : S.tab === 'news' && AP.ready() ? AP.news() : S.tab === 'perfil' ? AP.profile() : home()) + (S.sheet ? sheet() : '') + (S.toast ? `<div class="toast" role="status">${esc(S.toast)}</div>` : '');
   if ($('.view', ph) && !$('.tabs', ph) && !$('.view.nobar', ph)) $('.view', ph).insertAdjacentHTML('beforeend', bottomTabs());          // la bienvenida va sin barra
   ph.querySelectorAll('.streak').forEach(e => { e.dataset.go = 'aps'; e.setAttribute('role', 'button'); e.setAttribute('aria-label', 'Tu racha: ' + e.textContent.trim()); });          // la racha del encabezado abre su pantalla
   if (keep && $('.scroll', ph)) $('.scroll', ph).scrollTop = sc;
@@ -1029,7 +1029,7 @@ document.addEventListener('click', e => {
     else if (k === 'nflg') { if (!NF.has(+i)) return; S.nav.push({k, id:+i, tab:'resumen'}); }
     else if (k === 'nflt' || k === 'nflp' || k === 'nfll') { if (!NF.can(k, +i)) return; S.sheet = null; S.nav.push({k, id:+i, tab:k === 'nfll' ? 'tabla' : 'resumen'}); }
     else if (/^bb[gtlq]$/.test(k)) { if (!BB.can(k, i)) return; S.sheet = null; S.nav.push(BB.nav(k, i, ses)); }
-    else if (/^fb[gl]$/.test(k)) { if (!FB.can(k, i)) return; S.sheet = null; S.nav.push(FB.nav(k, i)); }
+    else if (/^fb[gltpq]$/.test(k)) { if (!FB.can(k, i)) return; S.sheet = null; S.nav.push(FB.nav(k, i)); }
     else if (/^ap[nstqo]$/.test(k)) { if (!AP.can(k, i)) return; S.sheet = null; S.menu = false; S.nav.push(AP.nav(k, i)); }
     else S.nav.push({k});
     return render(); }

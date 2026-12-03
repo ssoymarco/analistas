@@ -47,6 +47,27 @@ if __name__ == '__main__':
         for k in range(0, len(ids), 20):
             lote = ids[k:k + 20]; get('fixtures?ids=' + '-'.join(map(str, lote)) + f'&timezone={TZ}', f'det_hoy_{dia}_{k // 20}', force=True)
         print(dia, 'empezados con detalle:', len(ids), '· llamadas nuevas:', N[0]); sys.exit()
+    if 'perfiles' in sys.argv:          # fb_fetch.py perfiles: lo que piden los perfiles de equipo, jugador y liga (unas 200 llamadas la primera vez)
+        import glob
+        raw = lambda name: json.load(open(A + name + '.json')) if os.path.exists(A + name + '.json') else None
+        EQ = {541: 140, 529: 140, 530: 140, 548: 140, 542: 140, 531: 140, 2278: 262, 2287: 262, 2295: 262, 2281: 262, 2282: 262, 2279: 262, 2286: 262, 42: 39, 50: 39}          # equipo: su liga
+        ya = {x['fixture']['id'] for f in glob.glob(A + 'det_*.json') + glob.glob(A + 'fx_*.json') for x in json.load(open(f))['response'] if x.get('events') or x.get('lineups')}
+        for t, lg in EQ.items():
+            get(f'teams?id={t}', f'tm_{t}'); get(f'teams/statistics?league={lg}&season={SEASON}&team={t}', f'tst_{t}'); get(f'players/squads?team={t}', f'sq_{t}'); get(f'transfers?team={t}', f'trt_{t}')
+            get(f'players?team={t}&season={SEASON}', f'pls_{t}_1'); tot = ((raw(f'pls_{t}_1') or {}).get('paging') or {}).get('total', 1)
+            for pg in range(2, min(tot, 5) + 1): get(f'players?team={t}&season={SEASON}&page={pg}', f'pls_{t}_{pg}')
+            fx = get(f'fixtures?team={t}&season={SEASON}&timezone={TZ}', f'fxt_{t}') or []
+            falt = [f['fixture']['id'] for f in fx if f['fixture']['status']['short'] in ('FT', 'AET', 'PEN') and f['fixture']['id'] not in ya]
+            for k in range(0, len(falt), 20):
+                lote = falt[k:k + 20]; r = get('fixtures?ids=' + '-'.join(map(str, lote)) + f'&timezone={TZ}', f'detp_{t}_{k // 20}'); ya.update(lote)
+        for lg in (262, 140, 39, 13, 143, 2): get(f'fixtures?league={lg}&season={SEASON}&timezone={TZ}', f'lgfx_{lg}')
+        for lg in (262, 140, 39, 2):
+            for kind in ('topscorers', 'topassists', 'topyellowcards', 'topredcards'): get(f'players/{kind}?league={lg}&season={SEASON}', f'top_{lg}_{kind}')
+        for lg in (2, 13): get(f'standings?league={lg}&season={SEASON}', f'tabla_{lg}')
+        for pid in [int(x) for x in sys.argv[sys.argv.index('perfiles') + 1:]]:          # jugadores con trayectoria completa
+            get(f'transfers?player={pid}', f'ptr_{pid}'); get(f'trophies?player={pid}', f'ptro_{pid}'); get(f'sidelined?player={pid}', f'psl_{pid}')
+            for sea in (SEASON - 1, SEASON - 2, SEASON - 3): get(f'players?id={pid}&season={sea}', f'psea_{pid}_{sea}')
+        print('perfiles · llamadas nuevas:', N[0]); sys.exit()
     if 'dt' in sys.argv:          # fb_fetch.py dt: ficha de los entrenadores de LaLiga que aparecen en las alineaciones guardadas (una llamada cada uno)
         import glob
         ids = sorted({(l.get('coach') or {}).get('id') for f in glob.glob(A + 'det_*.json') + glob.glob(A + 'fx_*.json') for x in json.load(open(f))['response'] if x['league']['id'] == 140 for l in x.get('lineups') or []} - {None, 0})

@@ -9,9 +9,12 @@ const FB = (function () {
   let F = null, ALL = [], BY = {}, MEMO = {};
   const T = id => F.T[id], LGA = id => F.L[id];
   const ini = n => n.replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ ]/g, '').split(' ').filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
-  const lg = id => T(id).i ? `<img src="img/fb${id}.webp" alt="" loading="lazy">` : `<span class="bbi" style="--tc:${T(id).c[0]}">${esc(T(id).a)}</span>`;
+  /* Escudos y logotipos: llegan todos en un solo archivo (fbi.json) y aquí se vuelven imágenes locales. Mientras llegan,
+     el hueco queda en blanco; si el archivo no llega, se ven las siglas. */
+  const ICO = {t:{}, l:{}}, HUECO = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='; let ICOs = 0;          // 0 en camino · 1 listos · -1 no llegaron
+  const lg = id => T(id).i && ICOs >= 0 ? `<img src="${ICO.t[id] || HUECO}" alt="">` : `<span class="bbi" style="--tc:${T(id).c[0]}">${esc(T(id).a)}</span>`;
   const sn = id => T(id).s || T(id).n;          // nombre corto para tarjetas y tablas
-  const lgi = k => `<img src="img/fbl${k}.webp" alt="" loading="lazy">`;
+  const lgi = k => (LGA(k) && LGA(k).sl) || ICOs < 0 || (ICOs && !ICO.l[k]) ? '' : `<img src="${ICO.l[k] || HUECO}" alt="">`;          // sl: liga sin logotipo guardado
   const pl = (n, one, many) => `${n} ${n === 1 ? one : many}`, f1 = x => (Math.round(x * 10) / 10).toFixed(1), pct = (a, b) => a + b ? Math.round(100 * a / (a + b)) : 50;
   const iso = g => new Date(g.ts * 1000).toISOString(), now = () => nowMs() / 1000;
   const memo = (k, fn) => { const m = S.moment + Math.floor(nowMs() / 60e3); if (MEMO._m !== m) MEMO = {_m:m}; return k in MEMO ? MEMO[k] : (MEMO[k] = fn()); };
@@ -24,6 +27,23 @@ const FB = (function () {
     F = d;
     ALL = d.G.map(a => ({id:a[0], lg:a[1], rd:a[2], ts:a[3], st0:a[4], h:a[5], a:a[6], hs0:a[7], as0:a[8], ht:a[9], pen:a[10], venue:a[11], city:a[12], ref:a[13], det:a[14]}));
     for (const g of ALL) BY[g.id] = g;
+    fetch('fbi.json').then(r => r.ok ? r.json() : null).catch(() => null).then(p => { icons(p); render(true); });
+    fetch('fbp.json').then(r => r.ok ? r.json() : null).then(p => { if (p) { more(p); if (S.tab === 'main' && (S.sport === 'fb' || (cur() && /^fb/.test(cur().k)))) render(true); } }).catch(() => {});          // perfiles: llegan después de abrir
+  }
+  function icons(p) {
+    if (!p) { ICOs = -1; return; }
+    for (const k of ['t', 'l']) for (const i in p[k]) { const b = atob(p[k][i]), u = new Uint8Array(b.length); for (let j = 0; j < b.length; j++) u[j] = b.charCodeAt(j); ICO[k][i] = URL.createObjectURL(new Blob([u], {type:'image/webp'})); }
+    ICOs = 1;
+  }
+  /* El paquete de perfiles (fbp.json): la temporada completa de 15 equipos y 6 competencias. Sus partidos se pueden abrir,
+     pero no entran en la lista del día (ALL), que sigue siendo la de los nueve días descargados con todas las ligas. */
+  let SEA = [];
+  function more(p) {
+    F.TM = p.TM; F.PL = p.PL; F.LX = p.LX; F.cel = p.cel;
+    SEA = p.G.map(a => ({id:a[0], lg:a[1], rd:a[2], ts:a[3], st0:a[4], h:a[5], a:a[6], hs0:a[7], as0:a[8], ht:a[9], pen:a[10], venue:a[11], city:a[12], ref:a[13], det:a[14]}));
+    for (const g of SEA) if (!BY[g.id]) BY[g.id] = g;
+    for (const k in p.D) if (!F.D[k]) F.D[k] = p.D[k];
+    MEMO = {};
   }
   const byId = id => BY[id], D = g => F.D[g.id] || null, P = g => F.P[g.id] || null;
   /* Partidos medidos en vivo: cada lectura es [hora, estado, minuto, añadido, goles local, goles visitante, presión, estadísticas].
@@ -86,7 +106,7 @@ const FB = (function () {
      en juego con el marcador de ahora (3 puntos al que va ganando, 1 a cada uno si empatan). Cada fila gana tres datos al final:
      [14] puntos que suma en vivo (null si no juega ahora), [15] su lugar antes de sumar, [16] el partido en juego. */
   const table = k => { const base = F.TB[k]; if (!base) return null;
-    return memo('tb' + k + Math.floor(now() / 20), () => { const gs = ALL.filter(g => g.lg === k && g.ts > (F.TBt || 0) && (live(g) || fin(g)) && g.det); if (!gs.length) return base;
+    return memo('tb' + k + Math.floor(now() / 20), () => { const gs = ALL.filter(g => g.lg === k && g.ts > ((F.TBt || {})[k] || 0) && (live(g) || fin(g)) && g.det); if (!gs.length) return base;
       return base.map(gp => { const zone = gp.r.map(r => [r[10], r[11]]), rows = gp.r.map(r => [...r, null, r[0], null]), by = id => rows.find(r => r[1] === id); let touched = false;
         for (const g of gs) { const [a, b] = score(g), lv = live(g), H = by(g.h), A2 = by(g.a); if (!H || !A2) continue; touched = true;
           for (const [r, f, c] of [[H, a, b], [A2, b, a]]) { const p = f > c ? 3 : f === c ? 1 : 0; r[2] += p; r[3]++; r[f > c ? 4 : f === c ? 5 : 6]++; r[7] += f; r[8] += c; if (lv) { r[14] = p; r[16] = g.id; } } }
@@ -134,7 +154,7 @@ const FB = (function () {
     else body += `<div class="empty es"><div class="big">⚽</div><b>${off ? 'Este día no hay partidos' : 'Hoy no hay partidos'}</b>De las ligas que cubre el prototipo.
         <div class="jmp">${pv ? `<button data-fb="day:${pv}"><span class="ar">‹</span><span><small>Último día con partidos</small><b>${dShort(pv)}</b></span></button>` : '<span></span>'}${nx ? `<button data-fb="day:${nx}" class="r"><span><small>Próximo día con partidos</small><b>${dShort(nx)}</b></span><span class="ar">›</span></button>` : '<span></span>'}</div></div>`;
     body += '</div>';
-    return `<div class="view">${dayHdr(sp)}<div class="dnav"><div class="dnav-s" id="dnav">${nav}</div><button class="cal" data-toast="Aquí se abre el calendario del mes, como hoy en la app." aria-label="Calendario"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button></div>
+    return `<div class="view">${dayHdr(sp).replace(/data-toast="[^"]*" aria-label="Buscar"/, 'data-go="fbq" aria-label="Buscar en fútbol"')}<div class="dnav"><div class="dnav-s" id="dnav">${nav}</div><button class="cal" data-toast="Aquí se abre el calendario del mes, como hoy en la app." aria-label="Calendario"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button></div>
       ${off ? `<div class="dfull">${DFULL[p.w][0].toUpperCase() + DFULL[p.w].slice(1)}, ${p.d} de ${MFULL[p.m]} de ${p.y}</div>` : ''}<div class="scroll">${body}</div>${Math.abs(off) >= 3 ? `<button class="gotoday" data-fb="day:${today}" aria-label="Volver a hoy">↩ Hoy</button>` : ''}${bottomTabs()}${S.menu ? sportMenu() : ''}</div>`;
   }
 
@@ -423,7 +443,8 @@ const FB = (function () {
   }
 
   /* ── Liga: por ahora la tabla y los partidos de estos días (el perfil completo es el siguiente paso) ── */
-  function league(c) {
+  const league = c => FBP.league(c);
+  function leagueOld(c) {
     const k = c.lg, L = LGA(k), gs = ALL.filter(g => g.lg === +k), near = gs.filter(g => Math.abs(g.ts - now()) < 4 * 86400), by = {}; for (const g of near) (by[dk(g)] = by[dk(g)] || []).push(g);
     const tabs = L.cup ? [['partidos', 'Partidos']] : [['tabla', 'Clasificación'], ['partidos', 'Partidos']]; if (!tabs.some(t => t[0] === c.tab)) c.tab = tabs[0][0];
     const pane = c.tab === 'tabla' ? paneTabla(k, []) : Object.keys(by).sort((a, b) => keyTs(a) - keyTs(b)).map(d => `<div class="subh">${dShort(d)}</div><div class="sec" style="margin:0">${by[d].map(g => card(g, `<div class="mc-meta">${esc(g.rd)}</div>`)).join('')}</div>`).join('') || `<div class="note">Sin partidos estos días.</div>`;
@@ -451,7 +472,7 @@ const FB = (function () {
       return {title:'En este partido', body:`<div class="fbps"><span class="fbav" style="--tc:${T(tid).c[0]}">${num != null ? num : esc(ini(name))}</span><span class="tx"><b>${esc(name)}</b><small>${lg(tid)}${esc(T(tid).n)}${pos ? ' · ' + pos : ''}</small></span>${rtChip(p.rt)}</div>
         <div class="tiles c4">${t(p.m + "'", 'minutos')}${gk ? t(p.sv, 'atajadas') : t(p.g, 'goles')}${gk ? t(p.pa, 'pases') : t(p.as, 'asistencias')}${gk ? t(p.dw, 'duelos gan.') : t(p.sh, 'remates')}</div>
         <div class="kvs">${gk ? '' : kv('Remates al arco', p.so)}${kv('Pases', `${p.pa}<small>${p.kp} clave</small>`)}${kv('Duelos ganados', `${p.dw}<small>de ${p.dt}</small>`)}${kv('Entradas e intercepciones', p.tk + p.in)}${kv('Regates', p.dr)}${kv('Faltas recibidas', p.fd)}</div>
-        <div class="cap">Lo que hizo en este partido, con la calificación del proveedor. El perfil completo del jugador llega en el siguiente paso de fútbol.</div>`}; }
+        ${F.PL && F.PL[pid] ? `<button class="cta ghost" data-go="fbp:${pid}" style="margin-top:10px">Ver su perfil ›</button>` : `<div class="cap">Lo que hizo en este partido, con la calificación del proveedor.</div>`}`}; }
     return {title:'', body:''};
   }
   function click(v) {
@@ -459,7 +480,7 @@ const FB = (function () {
     if (k === 'day') { S.fbd = a; S.fbf = 'all'; S.sheet = null; S.nav = []; render(); const sc = $('.scroll'); if (sc) sc.scrollTop = 0; return; }
     if (k === 'f') { S.fbf = a; return render(); }
     if (k === 'more') { S.fbx.add(a); return render(true); }
-    if (k === 'tm') return toast(`El perfil de ${T(+a).n} llega en el siguiente paso de fútbol.`);
+    if (k === 'tm') { S.sheet = null; S.nav.push({k:'fbt', id:+a, tab:'resumen'}); return render(); }
     if (k === 'fol') { const key = 'fb' + a, onF = !S.fo.has(key); S.fo[onF ? 'add' : 'delete'](key); return render(true); }          // sin aviso: el botón ya muestra el cambio
     if (k === 'fo') { S.fo[S.fo.has(a) ? 'delete' : 'add'](a); return render(true); }
     if (k === 'gf') { const g = byId(+a), onF = !gfOn(g); S.fo[onF ? 'add' : 'delete']('fbg' + g.id); return toast(onF ? 'Sigues solo este partido: inicio, goles y final. Aparecerá en Favoritos hasta que termine.' : 'Dejaste de seguir este partido.'); }
@@ -478,8 +499,10 @@ const FB = (function () {
   const favCard = x => card(x.g, `<div class="mc-meta">${lgi(x.g.lg)}${esc(LGA(x.g.lg).n)} · ${esc(x.g.rd)}${S.estm[x.g.id] ? `<span class="estc">🏟️ ${S.estm[x.g.id]} min</span>` : ''}</div>`);
   const menu = () => { if (!F) return ''; const l = on(todayK()); return l.some(live) ? '● En vivo' : l.length ? pl(l.length, 'partido hoy', 'partidos hoy') : 'Sin partidos hoy'; };
   return {load, ready:() => !!F, home, game, league, sheet, click, init, menu, fav, favCard, favRow:menu,
-    nav:(k, i) => k === 'fbg' ? {k, id:+i, tab:'resumen', tl:'dest'} : {k, lg:String(i), tab:'tabla'},
-    can:(k, i) => !!F && (k === 'fbg' ? !!BY[+i] && open(BY[+i]) : !!F.L[i]),
+    nav:(k, i) => k === 'fbg' ? {k, id:+i, tab:'resumen', tl:'dest'} : k === 'fbt' ? {k, id:+i, tab:'resumen'} : k === 'fbp' ? {k, id:+i, tab:'resumen'} : k === 'fbq' ? (S.fbq = '', {k}) : {k, lg:String(i), tab:''},
+    can:(k, i) => !!F && (k === 'fbg' ? !!BY[+i] && open(BY[+i]) : k === 'fbt' ? !!F.T[i] : k === 'fbp' ? !!(F.PL && F.PL[i]) : k === 'fbq' ? true : !!F.L[i]),
+    team:c => FBP.team(c), player:c => FBP.player(c), search:c => FBP.search(c),
+    x:{get F() { return F; }, get ico() { return ICOs; }, get ALL() { return ALL; }, BY, T, LGA, lg, lgi, sn, byId, D, card, stt, fin, live, open, score, won, evs, isGoal, sideOf, table, rowOf, paneTabla, standRows, dk, dShort, kParts, keyTs, now, pl, f1, iso, rtChip, rtCls, coPic, memo, pshort, ZN, ini},
     /* Para Noticias: la tarjeta común de un partido y los resúmenes automáticos (el partido en una línea) de lo más llamativo de las últimas horas. */
     mini:id => F && BY[+id] && open(BY[+id]) ? card(BY[+id], '') : '',
     /* Para la bienvenida: equipos populares que no están en el catálogo de ejemplo, con su liga. */

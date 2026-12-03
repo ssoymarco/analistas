@@ -26,7 +26,8 @@ const URL = arg('url', 'http://127.0.0.1:8766/index.html'), OUT = arg('out', pat
 
 const ROOTS = [
   ['hoy', 'fb'], ['dom', 'fb'], ['sab', 'fb'], ['fbv', 'fb'], ['fbf', 'fb'],          // fbv y fbf: durante y al terminar un partido medido en vivo
-  ['hoy', 'news'], ['dom', 'news'], ['hoy', 'perfil'], ['hoy', 'perfil:inv'], ['hoy', 'perfil:pro'], ['hoy', 'ob'], ['hoy', 'ob:7'],          // la bienvenida desde el inicio y desde la pantalla de avisos (el recorrido tiene tope de pasos)          // pantallas comunes; tras los dos puntos, quién entra (invitado o Titular)
+  ['hoy', 'news'], ['dom', 'news'], ['hoy', 'perfil'], ['hoy', 'perfil:inv'], ['hoy', 'perfil:pro'], ['hoy', 'ob'], ['hoy', 'ob:7'],
+  ['hoy', 'fbt:541'], ['hoy', 'fbt:536'], ['hoy', 'fbp:278'], ['hoy', 'fbp:730'], ['hoy', 'fbl:140'], ['hoy', 'fbl:262'], ['hoy', 'fbl:13'], ['hoy', 'fbl:2'], ['hoy', 'fbl:143'], ['hoy', 'fbq'],          // perfiles de fútbol: equipo completo y básico, jugador y portero, ligas y copas, búsqueda          // la bienvenida desde el inicio y desde la pantalla de avisos (el recorrido tiene tope de pasos)          // pantallas comunes; tras los dos puntos, quién entra (invitado o Titular)
   ['hoy', 'nfl'], ['hoy', 'bk'], ['hoy', 'f1'], ['hoy', 'mio'], ['hoy', 'bb'], ['hoy', 'sig'],
   ['sab', 'f1'], ['sab', 'mio'], ['dom', 'f1'], ['dom', 'mio'], ['fin', 'f1'], ['fin', 'mio'], ['bb', 'bb'], ['bb', 'mio'],
 ];
@@ -38,7 +39,7 @@ const DATEY = ['nf', 'bb', 'fb', 'fday', 'gp'];          // cambian de semana, d
 const inPage = () => {
   const vis = el => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
   const norm = (a, v) => ['set', 'tab', 'ssp', 'champ', 'pick', 'menu', 'filter', 'sort', 'apx'].includes(a) || (a === 'fbx' && v.startsWith('f:')) ? v.replace(/\d{3,}/g, '#') : v.split(/[:=]/)[0];
-  const FBX = /^(f|more):/, APX = /^(f:|q$|qx$|gsp:|plan:|ob:(next|skip|sys|perm:1|via:google|tsp:|more|fin))/;          // de las pantallas comunes: filtros de Noticias, su búsqueda, filtros de la búsqueda global y planes          // de fútbol, además de los días: los filtros del día y «Ver más partidos»
+  const FBX = /^(f|more|tm):/, APX = /^(f:|q$|qx$|gsp:|plan:|ob:(next|skip|sys|perm:1|via:google|tsp:|more|fin))/;          // de las pantallas comunes: filtros de Noticias, su búsqueda, filtros de la búsqueda global y planes          // de fútbol, además de los días: los filtros del día y «Ver más partidos»
   window.__t = {
     sig() {
       const c = S.nav[S.nav.length - 1], ph = document.getElementById('phone'), txt = e => e.textContent.trim().replace(/\d+/g, '#').slice(0, 16);
@@ -86,11 +87,11 @@ const inPage = () => {
     reset(moment, sport) {
       document.querySelector(`#moment [data-moment="${moment}"]`).click();
       S.sheet = null; S.menu = false; S.nav = []; S.fday = ''; S.nwk = null; S.bbd = null; S.fbd = null; S.fbf = 'all'; S.fbx = new Set(); S.sq = ''; S.ssp = 'all'; S.snap = null; S.toast = '';
-      const [sp, q0] = sport.split(':'), quien = sp === 'ob' ? 'inv' : q0; if (window.V2 && V2.state.cuenta !== (quien || 'cta')) V2.set('cuenta', quien || 'cta');
+      const [sp, q0] = sport.split(':'), quien = sp === 'ob' ? 'inv' : sp === 'perfil' ? q0 : ''; if (window.V2 && V2.state.cuenta !== (quien || 'cta')) V2.set('cuenta', quien || 'cta');
       if (S.ap) Object.assign(S.ap, {f:'all', q:null, gq:'', gsp:'all', plan:'y'});
       if (!window.__fo0) window.__fo0 = {fo:[...S.fo], ft:[...S.ft], fd:[...S.fd], all:S.all};          // la bienvenida sigue de verdad lo elegido: se restaura
       S.fo = new Set(__fo0.fo); S.ft = new Set(__fo0.ft); S.fd = new Set(__fo0.fd); S.all = __fo0.all; S.ob = null;
-      if (['sig', 'news', 'perfil'].includes(sp)) S.tab = sp; else if (sp === 'ob') { S.tab = 'main'; S.sport = 'fb'; S.nav = [AP.nav('apo', 'fb,bk,f1')]; ['fb2278', 'fb541', 'bk145'].forEach(k => S.ob.teams.add(k)); S.nav[0].i = +q0 || 0; S.ob.name = 'Diego'; } else { S.tab = 'main'; S.sport = sp; }
+      if (['sig', 'news', 'perfil'].includes(sp)) S.tab = sp; else if (sp === 'ob') { S.tab = 'main'; S.sport = 'fb'; S.nav = [AP.nav('apo', 'fb,bk,f1')]; ['fb2278', 'fb541', 'bk145'].forEach(k => S.ob.teams.add(k)); S.nav[0].i = +q0 || 0; S.ob.name = 'Diego'; } else if (/^fb[tplq]$/.test(sp)) { S.tab = 'main'; S.sport = 'fb'; S.nav = [FB.nav(sp, q0)]; } else { S.tab = 'main'; S.sport = sp; }
       render();
     },
     /* Revisión de una pantalla con la paleta que esté puesta. */
@@ -187,6 +188,7 @@ const inPage = () => {
   const errs = []; let where = 'carga';
   page.on('pageerror', e => errs.push({where, e:String(e)})); page.on('console', m => { if (m.type() === 'error') errs.push({where, e:m.text()}); });
   await page.goto(URL); await page.waitForSelector('#phone .tabs', {timeout:20000});
+  await page.waitForFunction(() => typeof FB === 'undefined' || !FB.ready() || (!!FB.x.F.TM && FB.x.ico !== 0), null, {timeout:30000}).catch(() => {});          // los perfiles de fútbol llegan en un segundo archivo
   await page.waitForFunction(() => typeof V2 === 'object' && typeof NB === 'object');
   await page.evaluate(inPage); await page.waitForTimeout(600);          // el módulo de la NBA carga su temporada aparte
   await page.addStyleTag({content:'*,*::before,*::after{transition:none !important;animation:none !important}'});          // se mide el estado final, no a media animación

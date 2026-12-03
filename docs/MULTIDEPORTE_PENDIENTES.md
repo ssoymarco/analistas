@@ -718,12 +718,32 @@ Detalle en `docs/REDISENO_V2.md`, «Paso 4 · Fútbol», y lo que hace hoy la ap
   tanda, «Sin detalle del partido» si el proveedor no lo dio.
 - Colores de equipo: se toman de una lista revisada a mano para los equipos conocidos y, para el resto, del escudo.
 
+### Fútbol: perfiles, lo que entrega el proveedor (verificado el 2-dic-2026)
+
+| Pedido | Qué trae | Para qué se usa |
+| --- | --- | --- |
+| `teams?id=` | Año de fundación, estadio, ciudad, capacidad, superficie | Información del equipo |
+| `teams/statistics?league=&season=&team=` | Forma, jugados-ganados-empatados-perdidos en casa y fuera, **goles a favor y en contra por tramo de 15 minutos**, porterías en cero, partidos sin anotar, penales, rachas, mayores victorias, **formaciones usadas**, tarjetas por tramo | Estadísticas del equipo |
+| `players/squads?team=` | Plantilla con dorsal, edad, posición y foto | Plantilla |
+| `players?team=&season=` (de 20 en 20) | De cada jugador y por competencia: partidos, titularidades, minutos, goles, asistencias, remates, pases, precisión, entradas, duelos, regates, faltas, tarjetas, penales, atajadas; además nacimiento, país, estatura y peso | Perfil del jugador |
+| `fixtures?team=&season=` y `fixtures?league=&season=` | El calendario completo, con ronda y resultado | Partidos del equipo, jornadas de la liga, cuadros y el camino en la tabla |
+| `fixtures?ids=` (20 por llamada) | Estadísticas y cifras de cada jugador en cada partido | Calificación partido a partido, goles esperados por partido |
+| `transfers?team=` y `transfers?player=` | Traspasos con fecha, tipo y equipos | Altas y bajas, carrera |
+| `trophies?player=`, `sidelined?player=`, `players?id=&season=` | Títulos, lesiones y temporadas anteriores | Trayectoria |
+| `players/topscorers`, `topassists`, `topyellowcards`, `topredcards` | Los 20 primeros de cada liga | Líderes |
+| `coachs?id=` | Edad, país y trayectoria del entrenador | Ficha del entrenador |
+
+- **No da o conviene no usar:** la calificación promedio de la temporada (viene más baja que la de los partidos: se
+  calcula con el partido a partido); el cuadro como tal (se arma con las rondas del calendario); la tabla jornada a
+  jornada (se calcula con los resultados); mapa de remates o de calor.
+- **Champions 2026/27:** fase de liga de 36 equipos; el proveedor da la tabla única. **Copa del Rey:** sin cuadro fijo.
+
 ### Fútbol: pendientes
 
-- Perfil de equipo, de jugador y de liga con la estructura común; cuadro de copas; goleadores.
-- Búsqueda dentro de fútbol.
+- En la app: decidir de cuántos equipos y ligas se guardan los perfiles en el servidor (cada equipo cuesta unas 9
+  llamadas y conviene refrescarlo una vez al día).
 - Siguiendo y notificaciones de fútbol revisados contra la lista de comprobación (hoy usan lo que traía el cascarón).
 - Live Activity de fútbol (paso 5 del rediseño).
-- Lista de comprobación de la guía: **cumplida en inicio, partido y vivo (índice de presión con la medición del
-  2-dic-2026); faltan los perfiles y la búsqueda.**
+- Lista de comprobación de la guía: **cumplida** (inicio, partido, vivo, perfiles, búsqueda, Favoritos). Falta revisar
+  Siguiendo y notificaciones de fútbol con jugadores y ligas nuevas, y la Live Activity.
 

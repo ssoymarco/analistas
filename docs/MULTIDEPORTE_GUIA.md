@@ -127,11 +127,15 @@ Fútbol ya existe en la app; aquí se rediseña para que se vea como los demás.
   provisional; entra en Favoritos. Medición en vivo hecha.
 - **Regla propia:** en fútbol va primero el **local**.
 - **Cuidado:** usa la cuenta del proveedor de la app en producción (7,500 llamadas al día). No repetir descargas.
-- **Lista de comprobación:** cumplida en inicio, partido y vivo (índice de presión real, 2-dic-2026); faltan los
-  perfiles y la búsqueda.
-- **Sigue:** perfiles; búsqueda; Live Activity.
+- **Lista de comprobación:** cumplida en inicio, partido, vivo, perfiles (equipo, jugador, liga con cuadros) y búsqueda
+  (2-dic-2026).
+- **Sigue:** Live Activity; revisar Siguiendo y notificaciones con lo nuevo.
 
 ## Versión 2: rediseño y pruebas
+
+**Tope del artefacto:** una versión admite 512 archivos. Las imágenes nuevas de cualquier deporte van en hojas (una
+imagen con muchas fotos) o en un paquete (`proto/fbi.json` lleva todos los escudos de fútbol), nunca un archivo por
+imagen. Al 3-dic-2026 el prototipo ocupa 281.
 
 Dos documentos de arranque para conversaciones nuevas (2-dic-2026): `docs/V2_REDISENO_BRIEF.md` (tipografía, negro del
 modo oscuro, barra inferior de vidrio en iOS y su equivalente en Android, Live Activities por deporte y rediseño de

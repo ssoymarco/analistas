@@ -58,7 +58,17 @@
       <div class="k"><span><b class="n">58%</b>Cavaliers</span><span><b class="n">373</b>yardas</span><span><b class="n">1:23.4</b>vuelta</span></div></button>`;
 
   function notes() {
-    return `<h2>Fútbol: correcciones pedidas</h2>
+    return `<h2>Fútbol: perfiles de equipo, jugador y liga, cuadros y búsqueda</h2>
+    <ul>
+      <li><b>Equipo</b> (toca el escudo en un partido, o búscalo con la lupa de Fútbol): Resumen, Partidos de toda la temporada, Plantilla con foto, Estadísticas y Tabla. Prueba con <b>Real Madrid</b> o <b>Guadalajara</b>.</li>
+      <li><b>Gráficas del equipo:</b> su camino en la tabla jornada a jornada, ganados-empatados-perdidos (con «En casa / De visitante»), cuándo hace y recibe los goles, lo que genera contra lo que le generan partido a partido (toca una barra y abre el partido), y cómo se para.</li>
+      <li><b>Jugador</b> (desde la plantilla o la búsqueda; prueba con <b>Mbappé</b>): calificación partido a partido que se puede tocar, su temporada por competencia, estadísticas con «Totales / Cada 90 minutos», todos sus partidos y su trayectoria (temporadas anteriores, carrera, títulos y lesiones).</li>
+      <li><b>Liga</b> (toca el nombre de la liga arriba de un partido): Clasificación con «la carrera por el primer lugar», Partidos por jornada, Líderes (goles, asistencias, tarjetas) y Equipos.</li>
+      <li><b>Cuadros:</b> la <b>Copa Libertadores</b> completa, de octavos al campeón, y la <b>Liguilla</b> de la Liga MX con el global de cada serie. La Champions va en fase de liga (tabla de 36).</li>
+      <li><b>Búsqueda de fútbol</b> (la lupa en Fútbol): equipos, jugadores y ligas, con lo que sigues primero.</li>
+      <li><b>Qué tiene perfil completo:</b> 15 equipos (seis de LaLiga, siete de la Liga MX, Arsenal y Manchester City) con sus 488 jugadores. Los demás equipos muestran sus partidos y su tabla.</li>
+    </ul>
+    <h2>Fútbol: correcciones pedidas</h2>
     <ul>
       <li><b>Minuto a minuto:</b> «Primer tiempo», «Medio tiempo» y «Final del partido» ya se ven igual.</li>
       <li><b>Tabla en vivo</b> (momento «Mié 2 dic · 13:12», Real Sociedad–Real Madrid, pestaña En vivo): cómo quedan los dos equipos con el marcador de ahora, con «+3» o «+1» y la flecha si cambian de lugar. La pestaña Tabla enseña la tabla completa igual, con su aviso.</li>
