@@ -64,7 +64,7 @@ function applyBeta(config) {
     const googleScheme = plistString(BETA_IOS_FIREBASE, 'REVERSED_CLIENT_ID');
     const infoPlist = { ...config.ios.infoPlist };
     if (googleScheme) {
-      infoPlist.CFBundleURLTypes = [{ CFBundleURLSchemes: [googleScheme] }];
+      infoPlist.CFBundleURLTypes = [{ CFBundleURLSchemes: [googleScheme] }, { CFBundleURLSchemes: [config.scheme] }];
       config.plugins = config.plugins.map((p) =>
         pluginName(p) === '@react-native-google-signin/google-signin'
           ? [pluginName(p), { ...(Array.isArray(p) ? p[1] : {}), iosUrlScheme: googleScheme }]
@@ -74,7 +74,7 @@ function applyBeta(config) {
       // Firebase project without an iOS Google client for the Beta: the app
       // still builds; only «Continuar con Google» is unavailable on iPhone.
       console.warn(`[beta] ${BETA_IOS_FIREBASE} no trae REVERSED_CLIENT_ID: Google no funcionará en iPhone.`);
-      delete infoPlist.CFBundleURLTypes;
+      infoPlist.CFBundleURLTypes = [{ CFBundleURLSchemes: [config.scheme] }];
       config.plugins = config.plugins.filter(
         (p) => pluginName(p) !== '@react-native-google-signin/google-signin'
       );
