@@ -114,6 +114,9 @@ Comprobado en la máquina de desarrollo (sin teléfono):
 - La configuración se resuelve bien en las dos variantes (tienda y Beta).
 - El proyecto nativo de Android se genera con tema Material 3, las familias Geist y Barlow Condensed con sus pesos, el
   identificador de la Beta y su nombre.
+- **El Android de la Beta compila completo** (APK de 64 bits, 3-dic-2026) con la barra nativa, las fuentes y el
+  JavaScript dentro. Se hizo con archivos de Firebase provisionales, así que ese APK no se reparte.
+- El paquete de JavaScript de iPhone arma sin errores.
 - El proyecto nativo de iPhone se genera con las nueve fuentes, el identificador de la Beta, el widget
   (`app.analistas.beta.widget`) y la versión 2.0.0 para las actualizaciones.
 
@@ -134,7 +137,9 @@ primera instalación:
 Si la barra nativa diera un problema sin arreglo, el plan B ya previsto es volver a la barra dibujada por la app con
 material de vidrio (`expo-glass-effect`, ya instalado).
 
-**Android** no se puede ver sin un teléfono o un tester; lo que sí se puede es compilarlo.
+**Android** compila, pero no se ha visto en pantalla: hace falta un teléfono o un tester. **La compilación nativa
+de iPhone** (la que hace Expo en sus servidores con Xcode) tampoco se puede hacer en la máquina de desarrollo; la
+primera será la de verdad.
 
 ## Cuidados
 
