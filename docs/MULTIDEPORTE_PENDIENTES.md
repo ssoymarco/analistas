@@ -31,7 +31,56 @@ https://claude.ai/artifact/VxL3pzyfZnXYTCb9bqQ2Pu. Código en `docs/prototipos/m
 - **Búsqueda**: dentro de un deporte busca solo en ese deporte; desde Favoritos busca en todos, agrupada por
   Equipos, Jugadores y Ligas, con tope por grupo y filtros por deporte. Lo que sigues sale primero.
 - Sondeo del marcador de NBA cada **15 s**; reloj sin segundos (el proveedor solo da el minuto del cuarto).
-- **Destello en el marcador** (+2, +3, +5 con el color del equipo) al actualizarse, en todos los deportes.
+- **Destello en el marcador** (+2, +3, +5 con el color del equipo) al actualizarse, en todos los deportes. El 3-dic-2026
+  se dibujó por primera vez, en fútbol; en los demás deportes falta: entra cuando se arme su vivo en el prototipo.
+  El dueño lo pidió **más discreto** (3-dic-2026): sin el globo «GOL», solo el número que salta poco y la pastilla con
+  el color del equipo, igual en la tarjeta y en el marcador grande.
+- **Sin «El partido en una línea»** (3-dic-2026): se quita la frase automática del Resumen en todos los deportes
+  (también su versión en vivo). En Motor también se quitó el resumen automático «La carrera» (decisión del 3-dic-2026).
+- **Notificaciones: tabla de reglas aprobada** (3-dic-2026), en `docs/NOTIFICACIONES_REGLAS.md`; es la definición de
+  «correcto» y de ahí salen las pruebas. Lo decidido: goleada del rival por 3 goles o más y sin «🤭»; silenciar un
+  partido apaga también al jugador seguido; la campana de un partido suelto sí manda avisos; dos goles seguidos, un
+  solo aviso; objetivo de tiempo 45 s en ligas principales y 90 s en las demás, y bajar todo lo posible; un solo aviso
+  de resultado del rival por partido (el más fuerte); **selección mayor y juveniles son equipos distintos** (seguir a
+  México ya no trae México Sub-17; cambia la regla del 25-nov-2026); en Motor el recordatorio y la salida también le
+  llegan a quien sigue a un piloto o escudería; los números de básquetbol, NFL y béisbol quedan como se propusieron.
+- **Nunca se nombra al proveedor de datos en pantalla** (3-dic-2026): «ni ahí ni nunca». Cuando falta un dato se dice
+  «no está disponible» o no se dice nada.
+- **Alineación probable** (3-dic-2026): mientras no hay alineación confirmada, fútbol muestra la última que usó cada
+  equipo con la etiqueta «Sin confirmar» y la fecha de ese partido; si tampoco la hay, «Alineación por confirmar».
+- **Seguir y Modo Rival no conviven** (3-dic-2026), igual que hoy en la app: activar uno apaga el otro.
+- **Modo Rival en todos los deportes** (3-dic-2026): equipos de fútbol, básquetbol, NFL y béisbol; en Motor, pilotos y
+  escuderías; no para jugadores de deportes de equipo. Una sola pieza común (`rvBtn`, hoja `rv:` y `S.rv` en `app.js`):
+  botón en el perfil, hoja que lo explica al activarlo, «Tus rivales» en Siguiendo y su interruptor en los avisos de
+  cada deporte. Un deporte nuevo solo agrega su lista de avisos en `RVA`.
+- **Ícono de la app:** los 13 que ya tiene la app, «Original» por defecto (3-dic-2026).
+- **Íconos de deporte propios, no emoji** (3-dic-2026): donde se nombra un deporte (encabezado, menú, filas, filtros,
+  avisos, bienvenida) va su ícono dibujado (`SPI` en `app.js`), igual que los íconos de Siguiendo, Noticias y Perfil.
+  Un deporte nuevo trae su ícono con el mismo trazo. Los emojis quedan para eventos e ilustraciones de pantallas vacías.
+- **Hazte Titular y Noticias** (3-dic-2026): beneficios = sin anuncios, app más rápida e ícono; niveles «Aficionado» y
+  «Titular»; Noticias generales sin filtros por deporte y carrusel «Resultados destacados» sin frase.
+- **Rediseño v2** (2-dic-2026; detalle en `docs/REDISENO_V2.md`): modo oscuro «Gris iOS» y claro «Neutro»; letra Geist
+  con cifras condensadas; iPhone con barra de vidrio **que se contrae al bajar** («Solo la actual»; el 3-dic-2026 reemplazó a «fija») y la búsqueda en la barra; Android con Material 3 y la
+  búsqueda arriba; el menú «Cambiar de deporte» y las hojas, de vidrio en iPhone y Material 3 en Android.
+- **Fútbol: sin pestaña «Noticias» en el partido; en su lugar, «Historial»** (2-dic-2026).
+- **El campo de cada deporte cambia con el tema claro u oscuro**, como la cancha de fútbol de la app; y **tabla en vivo**
+  en los partidos en juego (3 puntos al que va ganando, 1 a cada uno si empatan), con su aviso (2-dic-2026).
+- **Barra inferior: Partidos · Siguiendo · Noticias · Perfil** (2-dic-2026). Por ahora no hay Wallpapers; su lugar lo
+  ocupa Noticias.
+- **Temporadas anteriores en el perfil de liga, en todos los deportes** (pedido del dueño, 3-dic-2026): poder elegir
+  otra temporada y ver su tabla, equipos, postemporada y números. Primero en el prototipo. Datos, costo y qué hacer
+  con el archivo del proveedor anterior: `docs/REDISENO_V2.md`, «Temporadas anteriores».
+  - **Hecho en fútbol (3-dic-2026, por revisar con el dueño):** Liga MX (cada Apertura y Clausura desde 2016), Premier
+    y LaLiga (desde 2010/11), Champions (desde 2011/12), Libertadores (desde 2019) y Copa del Rey (desde 2018/19).
+  - **Hecho en la NBA (3-dic-2026, por revisar con el dueño):** 18 temporadas (2008/09 a 2025/26) con Clasificación,
+    Playoffs, Partidos y Equipos. Sin Líderes: el proveedor no los da por temporada.
+  - **Falta:** el mismo selector (pieza común `SEAS`) en NFL, MLB y LMB, y Fórmula 1; y en la LNBP cuando tenga perfil
+    de liga. Béisbol ya tiene bajadas sus temporadas anteriores (`bb_fetch.py hist`) y F1 las suyas (`hist.py`).
+  - **Por decidir con el dueño:** líderes de las temporadas anteriores de la NBA (hay que sumarlos partido por
+    partido: unas 1,300 consultas por temporada).
+  - **Decidido por el dueño (3-dic-2026): en la Liga MX los líderes van por torneo** («Apertura y Clausura tienen
+    goleadores individuales»). El proveedor los da de la temporada entera; se suman con los goles de cada partido
+    (hecho en el prototipo para los 20 torneos desde 2016; detalle en `REDISENO_V2.md`).
 
 ## Lo que el proveedor da y no da (básquetbol, verificado)
 
@@ -168,7 +217,8 @@ Aprobado por el dueño (2-dic-2026): el inicio de F1 completo. Por confirmar: lo
   - Cada tarjeta lleva su línea de competencia: «LaLiga · Jornada 23», «NBA · Temporada regular»,
     «F1 · Gran Premio · Ronda 23».
   - Tarjeta de F1 con la misma retícula que un partido: Gran Premio a la izquierda, hora o ganador al centro,
-    sesión a la derecha; debajo el circuito y, al terminar, 2.º y 3.º y cómo les fue a tus pilotos y equipos.
+    sesión a la derecha; debajo, solo el circuito (el 3-dic-2026 el dueño quitó el 2.º y 3.º y la fila de tus pilotos y
+    equipos: «solo vemos al ganador»; el resto se ve al entrar).
     Lleva una etiqueta de por qué aparece («Sigues a Pérez y 2 más», «Sigues este Gran Premio», «Sigues la
     temporada»). Entran las sesiones con aviso activo; por seguir a un piloto o equipo, clasificación, sprint
     y carrera (las prácticas no).
@@ -731,4 +781,76 @@ Código: bloque «En vivo» de `bb.js`, `bb_live_prep.py` (arma `proto/bb_live.j
 - [ ] Momios: leerlos el día del juego hasta el primer lanzamiento; después no cambian.
 - [ ] Repetir la medición con MLB en la pretemporada (19-feb-2027): confirmar que se comporta igual y ver juegos
       suspendidos o pospuestos.
+
+### Fútbol: lo que entrega el proveedor (verificado el 2-dic-2026 con la temporada 2026, plan Pro)
+
+API-Sports, `v3.football`. **Es la misma cuenta que usa la app en producción: 7,500 llamadas al día, compartidas.**
+Guiones: `docs/prototipos/f1/fb_fetch.py` (días, detalle, tablas, previas), `fb_medir.py` (vivo) y `fb_prep.py`
+(arma `proto/fb.json`); respuestas guardadas en `fb_api.tar.gz`.
+
+| Pedido | Qué trae | Notas |
+| --- | --- | --- |
+| `fixtures?date=&timezone=` | Todos los partidos del día: estado, minuto, marcador, descanso, penales, estadio, árbitro, ronda | Una llamada por día. 243 partidos de 15 competencias en nueve días |
+| `fixtures?ids=a-b-…` | Hasta 20 partidos con **eventos, alineaciones, estadísticas de equipo y de cada jugador** | Lo más rendidor: una llamada sirve para medir 20 partidos en vivo |
+| `standings` | Tabla con forma, local y visitante, y la zona de cada lugar | Ligas; las copas no tienen |
+| `predictions?fixture=` | Forma, comparación, últimos cinco y enfrentamientos | Su «consejo» de apuesta no se usa |
+| `odds?fixture=` | Momios de varias casas y mercados | Se muestra solo el consenso (mediana), **sin nombres de casas** |
+| `injuries?fixture=` | Bajas y dudas con motivo | Solo ligas grandes |
+| `fixtures/headtohead` | Historial entre dos equipos | |
+
+- **Sí da:** goles con asistente, tarjetas con motivo, cambios, VAR, penal fallado, tanda de penales (marcada aparte);
+  formación y lugar de cada titular en la cancha; calificación de cada jugador (1 a 10) y sus cifras; goles esperados en
+  las ligas grandes (74 de 91 partidos); alineación confirmada cerca de una hora antes.
+- **No da o da a medias:** una curva de presión o dominio (hay que medir en vivo, una lectura por minuto, y calcularla);
+  mapa de remates; formación en copas menores (16 alineaciones sin ella: se muestran en lista); marcador de la tanda en
+  partidos menores (solo quién avanzó); detalle en las primeras rondas de la Copa de Francia y la FA Cup (se listan sin
+  detalle).
+- **Medición en vivo (2-dic-2026):** diez partidos, una lectura por minuto durante dos horas, entre ellos Real
+  Sociedad–Real Madrid completo (`mediciones/fb_*.jsonl`). Sirve para el índice de presión y la pestaña En vivo.
+
+### Fútbol: decisiones de diseño en el prototipo (paso 1, 2-dic-2026; por confirmar con el dueño)
+
+Detalle en `docs/REDISENO_V2.md`, «Paso 4 · Fútbol», y lo que hace hoy la app en `docs/FUTBOL_INVENTARIO.md`.
+
+- Mismo cascarón y mismas piezas que los otros deportes. **Local primero** en la tarjeta y en el partido.
+- Pestañas del partido iguales a las de los demás: Previa · Alineaciones · Tabla · Historial; después, Resumen (o En vivo)
+  · Alineaciones · Estadísticas · Tabla · Historial. **«Noticias» se quita** (decisión del dueño, 2-dic-2026).
+- Predicciones sin porcentajes inventados; «Hacia dónde se inclina» con el consenso de los momios, sin casas.
+- Figura del partido y calificaciones del proveedor a la vista (la app las recibe y no las usa).
+- Gráficas con el color de cada equipo: posesión, remates (al arco, fuera, bloqueados), goles esperados contra goles y
+  estadísticas por grupos; «Quién hizo más» por jugador.
+- Una sola cancha con los dos equipos; si no hay formación, lista. En previa sin alineación confirmada: la última de
+  cada equipo, dicho así, con sus bajas.
+- Lo que no se sabe se dice: sin curva de presión si el partido no se midió, «Final · penales» si no hay marcador de la
+  tanda, «Sin detalle del partido» si el proveedor no lo dio.
+- Colores de equipo: se toman de una lista revisada a mano para los equipos conocidos y, para el resto, del escudo.
+
+### Fútbol: perfiles, lo que entrega el proveedor (verificado el 2-dic-2026)
+
+| Pedido | Qué trae | Para qué se usa |
+| --- | --- | --- |
+| `teams?id=` | Año de fundación, estadio, ciudad, capacidad, superficie | Información del equipo |
+| `teams/statistics?league=&season=&team=` | Forma, jugados-ganados-empatados-perdidos en casa y fuera, **goles a favor y en contra por tramo de 15 minutos**, porterías en cero, partidos sin anotar, penales, rachas, mayores victorias, **formaciones usadas**, tarjetas por tramo | Estadísticas del equipo |
+| `players/squads?team=` | Plantilla con dorsal, edad, posición y foto | Plantilla |
+| `players?team=&season=` (de 20 en 20) | De cada jugador y por competencia: partidos, titularidades, minutos, goles, asistencias, remates, pases, precisión, entradas, duelos, regates, faltas, tarjetas, penales, atajadas; además nacimiento, país, estatura y peso | Perfil del jugador |
+| `fixtures?team=&season=` y `fixtures?league=&season=` | El calendario completo, con ronda y resultado | Partidos del equipo, jornadas de la liga, cuadros y el camino en la tabla |
+| `fixtures?ids=` (20 por llamada) | Estadísticas y cifras de cada jugador en cada partido | Calificación partido a partido, goles esperados por partido |
+| `transfers?team=` y `transfers?player=` | Traspasos con fecha, tipo y equipos | Altas y bajas, carrera |
+| `trophies?player=`, `sidelined?player=`, `players?id=&season=` | Títulos, lesiones y temporadas anteriores | Trayectoria |
+| `players/topscorers`, `topassists`, `topyellowcards`, `topredcards` | Los 20 primeros de cada liga | Líderes |
+| `coachs?id=` | Edad, país y trayectoria del entrenador | Ficha del entrenador |
+
+- **No da o conviene no usar:** la calificación promedio de la temporada (viene más baja que la de los partidos: se
+  calcula con el partido a partido); el cuadro como tal (se arma con las rondas del calendario); la tabla jornada a
+  jornada (se calcula con los resultados); mapa de remates o de calor.
+- **Champions 2026/27:** fase de liga de 36 equipos; el proveedor da la tabla única. **Copa del Rey:** sin cuadro fijo.
+
+### Fútbol: pendientes
+
+- En la app: decidir de cuántos equipos y ligas se guardan los perfiles en el servidor (cada equipo cuesta unas 9
+  llamadas y conviene refrescarlo una vez al día).
+- Siguiendo y notificaciones de fútbol revisados contra la lista de comprobación (hoy usan lo que traía el cascarón).
+- Live Activity de fútbol (paso 5 del rediseño).
+- Lista de comprobación de la guía: **cumplida** (inicio, partido, vivo, perfiles, búsqueda, Favoritos). Falta revisar
+  Siguiendo y notificaciones de fútbol con jugadores y ligas nuevas, y la Live Activity.
 

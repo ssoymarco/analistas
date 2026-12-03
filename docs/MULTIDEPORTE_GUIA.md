@@ -32,7 +32,7 @@ escribirse directo en `docs/prototipos/f1/app.js` o como módulo aparte con el m
 | Modo Estadio | En todos los deportes, mismo nombre y misma hoja: cable o antena 3 min, streaming 5 min, por partido o por Gran Premio. Se abre desde el ícono 🏟️ del partido, desde su campana y desde los ajustes del deporte. Nunca retrasa el recordatorio. |
 | Encuestas | «Predicciones» con el formato de la app en fútbol: encabezado con contador, carrusel de tarjetas y botones grandes en fila. Solo porcentajes; cierran al empezar el evento y se resuelven solas. |
 | Perfiles | Misma estructura que fútbol: encabezado, seguir, cifras, pestañas Resumen / Resultados / datos. |
-| Textos | Español con i18n. Nunca nombrar casas de apuestas. Sin textos explicativos largos en pantalla. |
+| Textos | Español con i18n. Nunca nombrar casas de apuestas. **Nunca nombrar ni aludir al proveedor de datos en pantalla** («el proveedor no entrega…», «datos del proveedor»): si algo falta, se dice «no está disponible» o no se dice nada. Sin frase automática que resuma el partido («El partido en una línea»). Sin textos explicativos largos en pantalla. |
 | Legalidad | Solo datos del proveedor contratado (API-Sports) y dibujos propios. Lo que no se pueda usar, no se hace. |
 
 ## Lista de comprobación: lo que todo deporte debe tener
@@ -53,13 +53,22 @@ revisa esta lista completa; lo que el deporte no pueda tener se anota con su mot
 - [ ] **La barra inferior sigue visible** en el partido, los perfiles, las notificaciones y cualquier otra pantalla del deporte.
 - [ ] Encabezado: **título que abre la liga o torneo**, campana (seguir solo ese partido), 🏟️ Modo Estadio, compartir, seguir a cada equipo desde su escudo y encabezado compacto al desplazar.
 - [ ] Previa: Predicciones, hacia dónde se inclina (momios sin casas), cómo llegan, alineación o formación probable con sus bajas, últimos enfrentamientos, información y «Seguir solo este partido».
-- [ ] En vivo: el índice de presión (la onda en el tiempo) como primer bloque y el destello en el marcador.
+- [ ] En vivo: el índice de presión (la onda en el tiempo) como primer bloque y el destello en el marcador (pieza común en `ap.css`: `scfx` el número que salta y `scfp` la pastilla con el color del equipo, en la tarjeta y en el marcador grande con `scfg`; discreto y sin globo «GOL», decisión del 3-dic-2026; `scfb` es un globo que queda disponible solo si otro deporte necesita decir «+2», «+3»…; hecho en fútbol con `gol()` de `fb.js`).
 - [ ] Terminado: el partido en una línea, figura, la gráfica del partido, eventos o anotaciones, estadísticas con gráficas y alineaciones con «Compartir».
 - [ ] Tabla e Historial dentro del partido.
 - [ ] Lo que el proveedor no da se dice o se oculta; nunca se muestran ceros ni datos inventados.
+- [ ] **El campo o la cancha cambia con el tema** (claro y oscuro), como la cancha de fútbol de la app (decisión del dueño,
+      2-dic-2026).
+- [ ] En vivo, si la liga tiene tabla: **tabla en vivo** con el marcador de ahora (decisión del dueño, 2-dic-2026).
 
 **Perfiles**
 - [ ] Equipo, jugador y liga con la misma estructura: encabezado, seguir (sin aviso emergente), cifras y pestañas.
+- [ ] **Selector de temporada en el perfil de liga** (pedido del dueño, 3-dic-2026): la temporada del encabezado es una
+      pastilla con flecha que abre la hoja «Temporadas» (la actual primero, marcada «En curso»; cada anterior con su
+      campeón). Al elegir una, todo el perfil (tabla, fase final, partidos, líderes, equipos) pasa a ser de esa
+      temporada y aparece «↩ Actual» al lado. Pieza común `SEAS` en `fbh.js` (clases `sea`): cada deporte da su lista
+      y sus datos (se da de alta en `SEAS.mods`; la hoja es `seas:<deporte>-<liga>`). Si la liga solo tiene una temporada
+      no hay pastilla, solo el texto. Hecho en fútbol y NBA; falta en NFL, béisbol, F1 y LNBP.
 
 **Lo común**
 - [ ] Favoritos: sus partidos entran en la lista del día con su línea de competencia, y el deporte tiene su fila en «Más de cada deporte».
@@ -71,6 +80,10 @@ revisa esta lista completa; lo que el deporte no pueda tener se anota con su mot
 - [ ] Inventario del proveedor anotado, medición en vivo hecha y respuestas guardadas.
 - [ ] Textos en español, sin nombres de casas de apuestas, solo datos del proveedor y dibujos propios (incluido el ícono de la liga si el proveedor no lo da).
 - [ ] Prueba automática de todas las pantallas y revisión en tema claro y oscuro.
+- [ ] Su ícono propio en `SPI` (`app.js`), con el mismo trazo que los demás; el deporte no se nombra con emoji.
+- [ ] Ningún texto de pantalla menciona al proveedor de datos (buscar «proveedor» en su módulo: solo puede quedar en comentarios).
+- [ ] Seguir y Modo Rival se excluyen: al activar uno se apaga el otro (`rvSync` en `app.js`).
+- [ ] **Modo Rival** en el perfil de sus equipos (en deportes individuales, de sus competidores): botón `rvBtn`, su lista de avisos en `RVA` y el interruptor en sus notificaciones (decisión del dueño, 3-dic-2026).
 
 ## Pasos para un deporte nuevo
 
@@ -119,7 +132,26 @@ Código: `docs/prototipos/f1/bb_fetch.py`, `bb_medir.py`, `bb_live_prep.py` y `b
 - **Sigue:** que el dueño decida el nombre de la onda; después, el servidor `bb_*` (lista en los pendientes) y repetir
   la medición con MLB en la pretemporada (19-feb-2027).
 
+## Fútbol (rediseño de la versión 2)
+
+Fútbol ya existe en la app; aquí se rediseña para que se vea como los demás. Va dentro del prototipo común: `fb.js`,
+`fb.css`, `fb_prep.py`, `fb_fetch.py`, `fb_medir.py` y `fb_api.tar.gz`. Lo que hace hoy la app está en
+`docs/FUTBOL_INVENTARIO.md`; decisiones y avance, en `docs/REDISENO_V2.md` (paso 4) y en `MULTIDEPORTE_PENDIENTES.md`.
+
+- **Hecho (2-dic-2026):** inventario de la app y del proveedor; inicio por día con filtros; partido terminado (resumen,
+  alineaciones en cancha, estadísticas con gráficas, tabla, historial); previa completa; hoja del jugador; liga
+  provisional; entra en Favoritos. Medición en vivo hecha.
+- **Regla propia:** en fútbol va primero el **local**.
+- **Cuidado:** usa la cuenta del proveedor de la app en producción (7,500 llamadas al día). No repetir descargas.
+- **Lista de comprobación:** cumplida en inicio, partido, vivo, perfiles (equipo, jugador, liga con cuadros) y búsqueda
+  (2-dic-2026).
+- **Sigue:** Live Activity; revisar Siguiendo y notificaciones con lo nuevo.
+
 ## Versión 2: rediseño y pruebas
+
+**Tope del artefacto:** una versión admite 512 archivos. Las imágenes nuevas de cualquier deporte van en hojas (una
+imagen con muchas fotos) o en un paquete (`proto/fbi.json` lleva todos los escudos de fútbol), nunca un archivo por
+imagen. Al 3-dic-2026 el prototipo ocupa 281.
 
 Dos documentos de arranque para conversaciones nuevas (2-dic-2026): `docs/V2_REDISENO_BRIEF.md` (tipografía, negro del
 modo oscuro, barra inferior de vidrio en iOS y su equivalente en Android, Live Activities por deporte y rediseño de

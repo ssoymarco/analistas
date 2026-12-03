@@ -131,6 +131,12 @@ export interface SessionPush {
  */
 export function sessionPushFor(s: EstadioSession, c: FbChange): SessionPush | null {
   const delayed = s.delayMin * 60;
+  if (c.type === 'playerGoal') {
+    // The scorer of a goal the device may already have been told about: only
+    // for a device that follows the player and doesn't get the match's goals.
+    const p = playerPushFor(c);
+    return p && !s.classes.includes('goals') && s.playerIds.includes(p.playerId) ? { variant: 'player', delaySec: delayed } : null;
+  }
   const cls = CLASS_OF[c.type];
   if (cls) {
     if (s.classes.includes(cls)) {
@@ -239,7 +245,8 @@ export async function dispatchEstadioSessions(
           changeType: c.type, matchId: c.matchId,
           homeScore: c.homeScore, awayScore: c.awayScore,
           matchCollection: 'fb_matches',
-          ...(c.type === 'redCard' ? { homeRedCards: c.homeRedCards, awayRedCards: c.awayRedCards } : {}),
+          // The guard that drops a revoked event covers the rival's red card too.
+          ...(c.type === 'redCard' || c.type === 'rivalRedCard' ? { homeRedCards: c.homeRedCards, awayRedCards: c.awayRedCards } : {}),
         };
         work.push(enqueueDelayed(deps.queue, payload, {
           scheduleDelaySeconds: push.delaySec,

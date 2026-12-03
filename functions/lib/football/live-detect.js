@@ -44,6 +44,12 @@ function latest(events, teamId, pred) {
     }
     return undefined;
 }
+/** The last `n` events of a team that match, oldest first. */
+function lastN(events, teamId, pred, n) {
+    if (!events || n <= 0)
+        return [];
+    return events.filter(e => e.team?.id === teamId && pred(e)).slice(-n);
+}
 function goalKindOf(e) {
     if (!e)
         return 'normal';
@@ -100,6 +106,10 @@ function snapEntryFor(f, prev) {
         ts: f.fixture.timestamp,
         f: { ...(prev?.f ?? {}) },
     };
+    if (has)
+        e.ge = [(0, mapping_1.countBy)(ev, h, mapping_1.isScoredGoalEvent), (0, mapping_1.countBy)(ev, a, mapping_1.isScoredGoalEvent)];
+    else if (prev?.ge)
+        e.ge = [...prev.ge];
     // Carry the optional bookkeeping (only when set — keeps the snapshot small).
     if (prev?.pp !== undefined)
         e.pp = prev.pp;
@@ -175,15 +185,46 @@ function detectChanges(fixtures, prev, nowSec) {
             push({ ...base, type: 'matchStart' });
             cur.f.start = true;
         }
+        // ── Extra time after a "final" ─────────────────────────────────────────
+        // In knockout ties the provider reports FT at the end of the 90 minutes
+        // and, minutes later, ET. The match is on again: the real final whistle
+        // (and the rival's result) must go out when it comes.
+        // Only for extra time or penalties: a flap back to 1H/2H must not re-fire.
+        if ((0, mapping_1.isFinishedShort)(p.st) && (cur.st === 'ET' || cur.st === 'BT' || cur.st === 'P')) {
+            delete cur.f.end;
+            delete cur.f.rival;
+            delete cur.ft;
+            delete cur.se;
+        }
         // ── Goals / disallowed goals ────────────────────────────────────────────
+        // One `goal` per side and poll (owner's rule), named only from a goal event
+        // that is NEW in the feed: the score can arrive one poll before its event,
+        // and the newest event the feed has would be the previous goal's. Scorers
+        // the `goal` change doesn't carry (late data, or the first of two goals in
+        // one poll) go out as `playerGoal` for whoever follows them.
         const prevTotal = p.hs + p.as;
         const curTotal = cur.hs + cur.as;
         for (const side of ['home', 'away']) {
-            const scored = side === 'home' ? cur.hs > p.hs : cur.as > p.as;
-            if (!scored)
-                continue;
+            const i = side === 'home' ? 0 : 1;
             const teamId = side === 'home' ? homeId : awayId;
-            const g = latest(ev, teamId, mapping_1.isScoredGoalEvent);
+            const was = side === 'home' ? p.hs : p.as;
+            const now = side === 'home' ? cur.hs : cur.as;
+            const rise = Math.max(0, now - was);
+            const evNow = cur.ge?.[i] ?? 0;
+            const evWas = p.ge ? p.ge[i] : Math.min(evNow, was); // snapshots from before `ge`: assume the feed was complete
+            const waiting = Math.max(0, was - evWas); // goals on the board still without their event
+            const fresh = lastN(ev, teamId, mapping_1.isScoredGoalEvent, Math.min(Math.max(0, evNow - evWas), rise + waiting));
+            const late = fresh.slice(0, Math.min(waiting, fresh.length)); // the oldest pending goals get their data first
+            const mine = fresh.slice(late.length); // events of the goals of this poll
+            const g = rise > 0 ? mine[mine.length - 1] : undefined;
+            for (const e of [...late, ...(rise > 0 ? mine.slice(0, -1) : mine)]) {
+                const kind = goalKindOf(e);
+                if (kind === 'own' || !e.player?.id)
+                    continue; // own goals never notify the scorer's followers
+                push({ ...base, type: 'playerGoal', side, goalKind: kind, scorerName: e.player.name ?? undefined, playerId: e.player.id, minute: minuteOf(e, row.minute) });
+            }
+            if (!rise)
+                continue;
             const kind = goalKindOf(g);
             push({
                 ...base, type: 'goal', side,
@@ -297,17 +338,23 @@ function detectChanges(fixtures, prev, nowSec) {
             }
             const yel = side === 'home' ? [p.yh, cur.yh] : [p.ya, cur.ya];
             if (yel[1] > yel[0]) {
-                const e = latest(ev, teamId, mapping_1.isYellowCardEvent);
-                push({ ...base, type: 'yellowCard', side, playerName: e?.player?.name ?? undefined, minute: minuteOf(e, row.minute) });
+                // Two bookings of one side in one poll: one push with both names.
+                const es = lastN(ev, teamId, mapping_1.isYellowCardEvent, yel[1] - yel[0]);
+                const e = es[es.length - 1];
+                const names = es.map(x => x.player?.name).filter((n) => !!n);
+                push({ ...base, type: 'yellowCard', side, playerName: names.length ? names.join(' y ') : undefined, minute: minuteOf(e, row.minute) });
             }
             const sub = side === 'home' ? [p.sh, cur.sh] : [p.sa, cur.sa];
             if (sub[1] > sub[0]) {
-                const e = latest(ev, teamId, x => x.type === 'subst');
+                // A double or triple change is ONE push that names every change.
                 // API-Sports: player = OFF, assist = ON.
+                const es = lastN(ev, teamId, x => x.type === 'subst', sub[1] - sub[0]);
+                const e = es[es.length - 1];
                 push({
                     ...base, type: 'substitution', side,
                     playerName: e?.player?.name ?? undefined,
                     relatedPlayerName: e?.assist?.name ?? undefined,
+                    subs: es.map(x => ({ off: x.player?.name ?? undefined, on: x.assist?.name ?? undefined })),
                     minute: minuteOf(e, row.minute),
                 });
             }

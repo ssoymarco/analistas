@@ -123,6 +123,12 @@ export declare function sendFcm(target: {
     condition: string;
 }, copy: Copy, data: Record<string, string>, dedupId: string): Promise<void>;
 export declare function payloadFor(c: FbChange): Record<string, string>;
+/**
+ * Collapse id of a push (and seed of its task ids). It carries the side: two
+ * events of one kind in the same minute, one per team (a red card each, both
+ * teams making changes), are two notifications — with the same id the phone
+ * kept only the second and Modo Estadio never queued it.
+ */
 export declare function dedupFor(c: FbChange): string;
 /**
  * The push about a followed player (goal — never an own goal — or red card),

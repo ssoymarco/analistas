@@ -184,6 +184,9 @@ franja de estadísticas (posesión, tiros a puerta, córners, amarillas) y fondo
 (hasta 100 etiquetas distintas al día; los datos tardan hasta 24 h). La app registra además `push_open`
 (`push_type`, `match_id`) en Analytics al tocar un aviso (`utils/navigationRef.ts`).
 
+> **Cambió el 3-dic-2026** (para la versión 2; la app en producción sigue como se describe aquí): el dueño decidió que
+> la selección mayor y sus juveniles son equipos distintos. Ver `docs/NOTIFICACIONES_REGLAS.md`, regla C11 y fila H12.
+
 **Selecciones menores = selección mayor** (regla del dueño, 25-nov-2026): quien sigue a México recibe
 también los avisos de México Sub-17, Sub-20… y ve esos partidos en "Mis equipos". El proveedor no
 relaciona esos equipos, así que la relación sale del **nombre** (`shared/football/youth.ts`:
@@ -391,6 +394,28 @@ cd ../scripts/fb-tests && npm install && npm test
 Sin emulador (FCM, Cloud Tasks y Firestore simulados en memoria), Modo Estadio:
 - servidor (copias retrasadas, sesiones por partido, callable): `cd functions && npm run build && node ../scripts/fb-tests/estadio-push.check.js`
 - app (qué pide al servidor, qué recuerda, botones de los avisos): `cd scripts/fb-tests && npm install && node estadio-app.check.js`
+
+Sin emulador, **la tabla de reglas de notificaciones completa** (`docs/NOTIFICACIONES_REGLAS.md`): partidos grabados y
+de guion pasan por el detector, el envío y Modo Estadio reales, y teléfonos de mentira (con el código real de la app)
+reciben los avisos; se compara con la tabla escrita en `scripts/fb-tests/reglas/oraculo.js`.
+`cd functions && npm run build && cd ../scripts/fb-tests && npm install && node reglas.check.js` (`-v` lista cada
+aviso de cada teléfono). Necesita el paquete `firebase` de la app: sale del `npm ci` de la raíz o, sin instalar toda
+la app, de `npm install --no-save firebase` en `scripts/fb-tests`. Los partidos están en `reglas/partidos.js`
+(grabados: `docs/prototipos/f1/mediciones/fb_*.jsonl` + `reglas/grabados.json`, que se rehace con
+`reglas/preparar_grabados.py` si hay grabaciones nuevas). Las diferencias ya anotadas viven en `CONOCIDOS`.
+
+**Arreglos del 3-dic-2026 que salieron de esa prueba (en la rama `claude/dazzling-shannon-410m7a`, sin publicar):**
+- `live-detect.ts`: el snapshot guarda `ge` (goles con evento por lado). Un `goal` solo lleva goleador si hay un
+  evento de gol NUEVO; si el marcador llegó antes que el evento, sale sin nombre y, cuando llega el dato, se emite
+  `playerGoal` (tipo nuevo de `FbChange`: solo dispara el aviso del jugador seguido). Igual para el primero de dos
+  goles en una misma lectura.
+- `live-detect.ts`: un cambio doble o triple es un solo `substitution` con `subs[]` («🔄 Cambios · …»); dos amarillas
+  del mismo equipo a la vez, un solo aviso con los dos nombres.
+- `live-detect.ts`: si un partido ya «terminado» pasa a ET, BT o P, se sueltan los candados `f.end` y `f.rival` (y
+  `ft`/`se`): salen «Prórroga», el final verdadero y el resultado del rival.
+- `notify.ts`: `dedupFor` incluye el lado (`_h` / `_a`); antes dos avisos iguales en el mismo minuto, uno por equipo,
+  compartían collapse-id y tarea.
+- `estadio.ts` y `deliver-delayed-push.ts`: la revisión antes de entregar cubre también `rivalRedCard` y `playerGoal`.
 
 **Interfaz sin teléfono**: `scripts/fb-tests/web/README.md` — empaqueta la app para web con los módulos
 nativos sustituidos y la abre en Chromium contra los emuladores (así se encontraron, entre otros, la fila

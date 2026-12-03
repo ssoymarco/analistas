@@ -111,10 +111,11 @@ export function buildCopy(c: FbChange): Copy {
     case 'yellowCard':
       return { title: '🟨 Tarjeta amarilla', body: `${min(c)}${c.playerName ? c.playerName + ' ' : ''}(${sideName(c)}) · ${scoreLine(c)}`.trim() };
     case 'substitution': {
-      // Off first, then on — the way a commentator reads it.
-      const out = c.playerName ? `↓ ${c.playerName}` : '';
-      const inn = c.relatedPlayerName ? ` ↑ ${c.relatedPlayerName}` : '';
-      return { title: `🔄 Cambio · ${sideName(c)}`, body: `${min(c)}${out}${inn}`.trim() || scoreLine(c) };
+      // Off first, then on — the way a commentator reads it. A double or
+      // triple change is one push with every change.
+      const one = (off?: string, on?: string) => `${off ? `↓ ${off}` : ''}${on ? ` ↑ ${on}` : ''}`.trim();
+      const all = (c.subs?.length ? c.subs.map(x => one(x.off, x.on)) : [one(c.playerName, c.relatedPlayerName)]).filter(Boolean);
+      return { title: `🔄 ${all.length > 1 ? 'Cambios' : 'Cambio'} · ${sideName(c)}`, body: `${min(c)}${all.join(' · ')}`.trim() || scoreLine(c) };
     }
     case 'extraTimeStart':
       return { title: '⏱️ ¡Prórroga!', body: `${scoreLine(c)} · ${L(c)}` };
@@ -370,8 +371,15 @@ function legacyPayloadFor(c: FbChange): Record<string, string> {
   return { ...rest, legacy: '1' };
 }
 
+/**
+ * Collapse id of a push (and seed of its task ids). It carries the side: two
+ * events of one kind in the same minute, one per team (a red card each, both
+ * teams making changes), are two notifications — with the same id the phone
+ * kept only the second and Modo Estadio never queued it.
+ */
 export function dedupFor(c: FbChange): string {
-  return `fb${c.matchId}_${c.type}_${c.homeScore}-${c.awayScore}_m${c.minute ?? ''}`.slice(0, 64);
+  const side = c.side ? `_${c.side[0]}` : '';
+  return `fb${c.matchId}_${c.type}_${c.homeScore}-${c.awayScore}_m${c.minute ?? ''}${side}`.slice(0, 64);
 }
 
 // ── Followed players ─────────────────────────────────────────────────────────
@@ -385,7 +393,7 @@ export function playerPushFor(c: FbChange): {
   playerId: string; kind: 'goal' | 'red'; copy: Copy; data: Record<string, string>; dedupId: string;
 } | null {
   if (!c.playerId || !c.side) return null;
-  const isGoal = c.type === 'goal' && c.goalKind !== 'own';
+  const isGoal = (c.type === 'goal' || c.type === 'playerGoal') && c.goalKind !== 'own';
   const isRed = c.type === 'redCard';
   if (!isGoal && !isRed) return null;
   const pid = String(c.playerId);
@@ -492,14 +500,17 @@ export async function dispatchFootballChanges(
     const immediate = [...new Set(r.bucketed
       ? r.bucketed.teams.map(t => r.bucketed!.topic(t, 'd0'))
       : (r.immediate?.teams.map(t => r.immediate!.topic(t)) ?? []))];
-    if (!immediate.length) continue;
+
+    // Followed player (goals, reds). A `playerGoal` is only this push.
+    const pp = playerPush(c);
+    if (pp) sends.push(pp);
+    if (!immediate.length) {
+      if (pp) logger.info(`📣 ${c.type} — ${c.scorerName ?? ''}`, { matchId: c.matchId, playerId: c.playerId });
+      continue;
+    }
 
     // One condition → a user following both teams gets exactly one push.
     sends.push(sendFcm({ condition: immediateCondition(c, immediate) }, copy, data, dedupId));
-
-    // Followed player (goals, reds).
-    const pp = playerPush(c);
-    if (pp) sends.push(pp);
 
     // Modo Estadio delayed buckets. Awaited with the rest of the sends: a task
     // still in flight when the function returns may never reach Cloud Tasks.

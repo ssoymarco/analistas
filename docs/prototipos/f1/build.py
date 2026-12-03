@@ -1,9 +1,9 @@
-"""Une los estilos compartidos con NBA (../multideporte), f1.css, nfl.css, bb.css, app.js, nfl.js, bb.js y el módulo de NBA en proto/index.html."""
+"""Une los estilos compartidos con NBA (../multideporte), f1.css, nfl.css, bb.css, fb.css, ap.css, v2.css, app.js, nfl.js, bb.js, fb.js, ap.js (pantallas comunes), el módulo de NBA, bkh.js (temporadas anteriores de la NBA) y v2.js (rediseño v2) en proto/index.html."""
 import os
 S = os.path.dirname(os.path.abspath(__file__)); B = S + '/../multideporte/'
 t = open(B + 'template.html').read()
 head = t[:t.index('<script>')]
-head = head.replace('</style>', open(B + 'extra.css').read() + open(S + '/f1.css').read() + open(S + '/nfl.css').read() + open(S + '/bb.css').read() + '</style>', 1)
+head = head.replace('</style>', open(B + 'extra.css').read() + open(S + '/f1.css').read() + open(S + '/nfl.css').read() + open(S + '/bb.css').read() + open(S + '/fb.css').read() + open(S + '/fbp.css').read() + open(S + '/fbh.css').read() + open(S + '/ap.css').read() + open(S + '/v2.css').read() + '</style>', 1)
 for a, b in [("--logo-fx:none;", "--logo-fx:none; --hbox:rgba(0,0,0,.05); --hborder:rgba(0,0,0,.2); --ct-a:#c8935a; --ct-b:#d09d66; --ct-line:rgba(255,255,255,.95); --ct-edge:rgba(0,0,0,.1);"),
              ("--court:#12141f;", "--court:#12141f; --hbox:rgba(255,255,255,.1); --hborder:rgba(255,255,255,.4); --ct-a:#1a1a1a; --ct-b:#242424; --ct-line:rgba(255,255,255,.82); --ct-edge:rgba(255,255,255,.07);")]:
     assert a in head; head = head.replace(a, b)
@@ -11,10 +11,13 @@ head = head.replace('<title>Analistas multideporte</title>', '<title>Analistas �
 i0 = head.index('<header class="intro">'); i1 = head.index('</header>') + len('</header>')
 head = head[:i0] + '''<header class="intro">
     <h1>Analistas · Multideporte</h1>
-    <p class="lede">Cascarón común de todos los deportes: Favoritos, Siguiendo, básquetbol, Motor y, lo nuevo, <b>NFL</b>: la semana completa, la previa y el detalle del partido terminado. Abre en NFL; el título de arriba cambia de deporte. <b>Béisbol</b> (MLB y LMB) ya está en ese menú; para verlo en plena temporada, elige abajo el momento «Sáb 15 ago», y para ver un juego <b>en vivo</b>, «Mié 2 dic, 21:10».</p>
+    <p class="lede">Cascarón común de todos los deportes: Favoritos, Siguiendo, básquetbol, Motor NFL, béisbol y, lo nuevo, <b>fútbol rediseñado</b>: el inicio por día y el partido (previa, en juego y terminado) con datos reales. Abre en Fútbol; el título de arriba cambia de deporte. Para ver fútbol en vivo con su índice de presión, elige el momento «Mié 2 dic · 13:12 · fútbol en vivo» y abre Real Sociedad–Real Madrid. <b>Béisbol</b> en plena temporada: momento «Sáb 15 ago»; para ver un juego de béisbol <b>en vivo</b>, «Mié 2 dic, 21:10».</p>
     <div class="seg-label">Momento</div>
     <div class="seg" id="moment" role="group" aria-label="Momento" style="flex-wrap:wrap">
       <button data-moment="hoy" aria-pressed="true">Hoy · mié 2 dic</button>
+      <button data-moment="fbv" aria-pressed="false">Mié 2 dic · 13:12 · fútbol en vivo</button>
+      <button data-moment="fbg" aria-pressed="false">Mié 2 dic · 13:24 · a segundos de un gol</button>
+      <button data-moment="fbf" aria-pressed="false">Mié 2 dic · 13:53 · al terminar</button>
       <button data-moment="sab" aria-pressed="false">Sáb 28 nov · entre sesiones</button>
       <button data-moment="dom" aria-pressed="false">Dom 29 nov · tras la carrera</button>
       <button data-moment="fin" aria-pressed="false">Lun 14 dic · temporada terminada</button>
@@ -54,7 +57,7 @@ notes = '''<section class="notes">
       <li><b>Probabilidad de ganar, ahora:</b> el mismo «Flujo del juego» de los partidos terminados, pero al momento.</li>
       <li><b>Minuto a minuto:</b> cada hit, error, carrera y cambio de entrada, con su hora. Se arma solo, comparando cada lectura del proveedor con la anterior.</li>
       <li><b>Entradas extra:</b> Charros en Cañeros se fue a la décima. Adelanta el reloj a las 23:40 (dos veces «+1 hora», una «+20 min» y dos «+5 min») para verlo empatado 6–6 en «Entradas extra»; terminó 7–9 a las 23:54. El proveedor lo marcó como terminado desde el empate: la app no puede fiarse de ese aviso y aquí ya no lo hace.</li>
-      <li><b>Lo que no hay:</b> outs, corredores en base, cuenta, ni quién lanza y quién batea. El proveedor no los entrega y se dice en pantalla. El marcador se mueve cada pocos minutos, no jugada por jugada.</li>
+      <li><b>Lo que no hay:</b> outs, corredores en base, cuenta, ni quién lanza y quién batea. El proveedor no los entrega; en pantalla se dice que todavía no se muestran, sin nombrar al proveedor. El marcador se mueve cada pocos minutos, no jugada por jugada.</li>
     </ul>
     <h2>Béisbol · paso 4: igual que los demás deportes</h2>
     <ul>
@@ -78,7 +81,7 @@ notes = '''<section class="notes">
     <ul>
       <li><b>Cómo entrar:</b> toca el título <b>NFL</b> y elige <b>Béisbol</b>. Con el momento «Hoy», las dos ligas ya terminaron y abre en <b>fuera de temporada</b>: campeón, la serie final juego por juego, la temporada en números y lo que sigue en 2027.</li>
       <li><b>Días con juegos:</b> usa «Último día con juegos» (Juego 5 de la Serie Mundial) o el ícono de calendario, que tiene las fechas clave. Cada tarjeta dice cómo va la serie, que es como se lee el béisbol.</li>
-      <li><b>Juego terminado:</b> pizarra por entradas con carreras, hits y errores; el juego en una línea; <b>flujo del juego</b> (probabilidad de ganar media entrada por media entrada; toca la gráfica), la entrada que lo movió, carreras por entrada, la serie completa, estadísticas contra el promedio de cada equipo y qué tan común fue el marcador.</li>
+      <li><b>Juego terminado:</b> pizarra por entradas con carreras, hits y errores; <b>flujo del juego</b> (probabilidad de ganar media entrada por media entrada; toca la gráfica), la entrada que lo movió, carreras por entrada, la serie completa, estadísticas contra el promedio de cada equipo y qué tan común fue el marcador.</li>
       <li><b>Liga:</b> toca el título del juego. Clasificación calculada, <b>cuadro de postemporada</b> serie por serie, la temporada en números y los equipos.</li>
       <li><b>Lo que no hay:</b> alineaciones, lanzadores ni estadísticas de jugadores; el proveedor no los entrega para béisbol y se dice en pantalla. Tampoco jonrones, ponches ni jugada por jugada.</li>
       <li><b>Falta:</b> el vivo (se mide con la Liga Mexicana del Pacífico).</li>
@@ -114,7 +117,7 @@ notes = '''<section class="notes">
     <ul>
       <li>La tira de arriba va <b>por semana</b>, no por día: pretemporada, las 18 semanas y la postemporada cuando se defina. Abre en la semana en curso.</li>
       <li>Toca <b>Semana 12</b> y entra a cualquier partido: los 16 tienen detalle. El de tus capturas es <b>Panthers 38, Buccaneers 20</b> (lunes 30).</li>
-      <li><b>Resumen</b>: el partido en una línea, figura del partido, <b>flujo del partido</b> (ventaja minuto a minuto; toca la gráfica), dominio del partido, anotaciones y figuras.</li>
+      <li><b>Resumen</b>: figura del partido, <b>flujo del partido</b> (ventaja minuto a minuto; toca la gráfica), dominio del partido, anotaciones y figuras.</li>
       <li><b>Estadísticas</b>: de dónde vinieron las yardas, oportunidades intento por intento, posesión y cómo terminó cada serie.</li>
       <li><b>Tabla</b>: AFC, NFC y divisiones, con los siete que hoy irían a postemporada.</li>
       <li>Buenos para probar: <b>Ravens en Texans</b> (tiempo extra), <b>Eagles en Cowboys</b> (39–38) y <b>Broncos en Steelers</b> (safety y regresos).</li>
@@ -150,7 +153,7 @@ notes = '''<section class="notes">
       <li><b>Flujo de la carrera:</b> API-Sports no entrega posiciones vuelta por vuelta; salen de la telemetría abierta de OpenF1.</li>
       <li><b>Favoritos y básquetbol:</b> partidos reales de Real Madrid, América y la NBA (API-Sports); los equipos seguidos son de ejemplo.</li>
       <li><b>Trazados:</b> la forma viene de un catálogo abierto de circuitos; sectores, meta y sentido, de la telemetría abierta de cada carrera; los números de curva, de datos de la comunidad (faltan Madrid y Sepang).</li>
-      <li><b>Lo calculamos nosotros:</b> el campeonato a cualquier fecha (coincide con el del proveedor), «Lo que está en juego», el texto de la carrera, victorias, podios, poles, comparación entre compañeros y la estrategia de pits.</li>
+      <li><b>Lo calculamos nosotros:</b> el campeonato a cualquier fecha (coincide con el del proveedor), «Lo que está en juego», victorias, podios, poles, comparación entre compañeros y la estrategia de pits.</li>
       <li><b>Tablas propias:</b> número de auto, abreviaturas, banderas y colores de equipo. El proveedor los trae mal o no los trae.</li>
       <li>Tus pilotos, el Gran Premio seguido (México) y los porcentajes de las encuestas son de ejemplo.</li>
     </ul>
@@ -173,28 +176,34 @@ def sw(a, c):
     global nb
     assert nb.count(a) == 1, (nb.count(a), a[:60]); nb = nb.replace(a, c)
 sw('<img src="logos/${k}.webp"', '<img src="img/${k}.webp"')
+sw("""<button class="follow ${S.follow.has(k) ? 'on' : ''}" data-follow="${k}">${S.follow.has(k) ? '✓ Siguiendo' : '+ Seguir'}</button>""",
+   """<div class="rvrow"><button class="follow ${S.follow.has(k) ? 'on' : ''}" data-follow="${k}">${S.follow.has(k) ? '✓ Siguiendo' : '+ Seguir'}</button>${HOST.rival(k)}</div>""")          # Modo Rival, igual que en los demás deportes
 i0 = nb.index('const t12 = t =>'); i1 = nb.index('\n', i0); nb = nb[:i0] + 'const t12 = t => t;      // 24 h, como el resto del cascarón' + nb[i1:]
 sw("const S = {moment:'live',", "const S = {moment:'morning',")
 sw("morning: {today:'2026-12-01', other:'2026-11-30',", "morning: {today:'2026-12-02', other:'2026-12-01',")
 sw("morning:'2026-12-01T10:00:00-06:00'", "morning:'2026-12-02T10:00:00-06:00'")
 sw("function render(keepScroll) {", "function render(keepScroll) {\n  if (!HOST.active()) return;\n  if (!cur()) return HOST.exit();")
 sw("  document.querySelectorAll('#moment button').forEach(b => b.setAttribute('aria-pressed', b.dataset.moment === S.moment));\n", "")
-sw("document.addEventListener('click', e => {", "document.addEventListener('click', e => {\n  if (!HOST.active() || !e.target.closest('#phone') || e.target.closest('.sheet,[data-sheet],.tabs')) return;\n  const hs = e.target.closest('[data-hsheet]'); if (hs) return HOST.sheet(hs.dataset.hsheet);")
+sw("document.addEventListener('click', e => {", "document.addEventListener('click', e => {\n  if (!HOST.active() || !e.target.closest('#phone') || e.target.closest('.sheet,[data-sheet],[data-rv],.tabs')) return;\n  const hs = e.target.closest('[data-hsheet]'); if (hs) return HOST.sheet(hs.dataset.hsheet);")
 # el partido usa las hojas y el Modo Estadio del cascarón (3 o 5 minutos), no un interruptor propio
 sw(""": '');\n  if (keepScroll && $('.scroll', ph)) $('.scroll', ph).scrollTop = sc;""", """: '') + HOST.overlay();\n  if (keepScroll && $('.scroll', ph)) $('.scroll', ph).scrollTop = sc;""")
 sw("""<button class="ib sm ${c.estadio ? 'on' : ''}" data-set="estadio=${c.estadio ? '' : '1'}" aria-label="Modo Estadio">""", """<button class="ib sm ${HOST.estm(i.id) ? 'on' : ''}" data-hsheet="estg:${i.id}" aria-label="Modo Estadio">""")
 sw("""${c.estadio ? '<div class="estp">Modo Estadio · avisos 3 min después</div>' : ''}""", """${HOST.estm(i.id) ? `<div class="estp">Modo Estadio · avisos ${HOST.estm(i.id)} min después</div>` : ''}""")
+# Selector de temporada (pieza común SEAS): la pastilla del encabezado y, al elegir una temporada anterior, la pantalla de bkh.js
+sw("function league(c) {\n  const past = c.season && D.past[c.season]", "function league(c) {\n  if (c.season) return HOST.hist(c, {logo, T, backBtn, strip, follow, ptabs});\n  const past = c.season && D.past[c.season]")
+sw("""<button class="season" data-set="smenu=1">${c.season || '2026-27'} ▾</button>""", "${HOST.pill(c)}")
 i0 = nb.index("$('#phone').innerHTML = '<div class=\"empty\"><b>Cargando la temporada")
 nb = nb[:i0] + "fetch('nbafull.json').then(r => r.json()).then(d => { D = d; T = D.teams; S.follow = HOST.fo; build(); render(); }).catch(e => console.error(e));\n"
 nb += """return {render, open(k, v) { if (!D) return false;
   if (k === 'game') { if (!M.byId[+v]) return false; S.nav = [{k:'game', id:+v, tab:'resumen'}]; }
   else if (k === 'team') { if (!M.rec[v]) return false; S.nav = [{k:'team', t:v, tab:'resumen'}]; }
-  else S.nav = [{k:'league', tab:'tabla'}];
-  return true; }};
+  else S.nav = [{k:'league', tab:'tabla', season:/^[0-9]{4}$/.test(v || '') ? v : ''}];
+  return true; }, cur:() => cur()};
 """
 module = ("\n/* ── Módulo NBA (generado desde ../multideporte/app.js) ── */\nconst NB = (function (HOST) {\n" + nb
           + "})({fo:S.fo, active:() => { const c = S.nav[S.nav.length - 1]; return !!c && c.k === 'nba'; }, exit:() => { S.nav.pop(); render(); },\n"
-          + "  estm:id => S.estm[id] || 0, sheet:v => { S.sheet = v; NB.render(true); },\n"
+          + "  hist:(c, kit) => BKH.league(c, kit), pill:c => BKH.pill(c),\n"
+          + "  rival:k => rvBtn(k), estm:id => S.estm[id] || 0, sheet:v => { S.sheet = v; NB.render(true); },\n"
           + "  overlay:() => bottomTabs() + (S.sheet ? sheet() : '') + (S.toast ? `<div class=\"toast\" role=\"status\">${esc(S.toast)}</div>` : '')});\n")
-open(S + '/proto/index.html', 'w').write(head + '<script>\n' + open(S + '/app.js').read() + open(S + '/nfl.js').read() + open(S + '/bb.js').read() + module + '</script>\n')
+open(S + '/proto/index.html', 'w').write(head + '<script>\n' + open(S + '/app.js').read() + open(S + '/nfl.js').read() + open(S + '/bb.js').read() + open(S + '/fb.js').read() + open(S + '/fbp.js').read() + open(S + '/fbh.js').read() + open(S + '/ap.js').read() + module + open(S + '/bkh.js').read() + open(S + '/v2.js').read() + '</script>\n')
 print('built', os.path.getsize(S + '/proto/index.html'))
