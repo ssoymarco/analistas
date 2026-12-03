@@ -60,6 +60,11 @@
   function notes() {
     return `<h2>Lo nuevo del 3 de diciembre</h2>
     <ul>
+      <li><b>Sin «El partido en una línea»:</b> se quitó la frase automática del Resumen en fútbol, básquetbol, NFL y béisbol (también su versión en vivo).</li>
+      <li><b>Alineación probable:</b> antes de que se confirme, la pestaña Alineaciones muestra la última que usó cada equipo, marcada «Sin confirmar». Prueba con Flamengo–Chapecoense (miércoles 2).</li>
+      <li><b>Nunca se nombra de dónde vienen los datos:</b> se revisaron todos los textos de pantalla de todos los deportes.</li>
+      <li><b>Seguir y Modo Rival no conviven</b> (igual que hoy en la app): al activar uno se apaga el otro.</li>
+      <li><b>Remates:</b> cada cifra lleva su nombre debajo de la barra (al arco, desviados, tapados). <b>Minuto a minuto:</b> corregida la alineación de los datos del local.</li>
       <li><b>Modo Rival en todos los deportes:</b> abre el perfil de un equipo (fútbol, básquetbol, NFL, béisbol) o de un piloto o escudería y toca «😈 Modo Rival». Sube la hoja que lo explica; al activarlo aparece en <b>Siguiendo › Tus rivales</b> y en los avisos de ese deporte.</li>
       <li><b>Ícono de la app:</b> Perfil › Ícono de la app. Los 13 que ya tiene la app, «Original» por defecto. Cambia la <b>Cuenta</b> a «Titular» (barra de arriba) para elegir; con el plan gratis se ven con candado.</li>
       <li><b>Favoritos:</b> la tarjeta de Fórmula 1 ya solo muestra al ganador.</li>
@@ -117,7 +122,7 @@
     <ul>
       <li><b>Fútbol ya está dentro del prototipo</b>, con el mismo cascarón que los demás deportes y con partidos reales del proveedor (28 de noviembre a 6 de diciembre de 2026). El prototipo abre en Fútbol.</li>
       <li><b>Inicio:</b> días con su conteo, filtros (Todos, En vivo, Finalizados, Próximos), ligas que sigues primero y «Tabla ›» en cada liga. En fútbol va primero el <b>local</b>.</li>
-      <li><b>Un partido terminado:</b> ve a «Ayer» o al sábado 28 y abre Real Madrid–Alavés. Resumen con el partido en una línea, la figura (con la calificación del proveedor), minuto a minuto y «Cómo se jugó» con gráficas; Alineaciones en una sola cancha con la calificación de cada jugador (toca a cualquiera); Estadísticas por grupos; Tabla e Historial.</li>
+      <li><b>Un partido terminado:</b> ve a «Ayer» o al sábado 28 y abre Real Madrid–Alavés. Resumen con la figura (con la calificación del proveedor), minuto a minuto y «Cómo se jugó» con gráficas; Alineaciones en una sola cancha con la calificación de cada jugador (toca a cualquiera); Estadísticas por grupos; Tabla e Historial.</li>
       <li><b>Una previa:</b> hoy, Real Sociedad–Real Madrid. Predicciones, hacia dónde se inclina (momios sin nombres de casas), cómo llegan, bajas y dudas, y la alineación.</li>
       <li><b>Partidos en juego:</b> elige el momento «Dom 29 nov» (arriba de la página). Marcador, minuto y minuto a minuto; <b>falta la onda del índice de presión</b>, que necesita lecturas en vivo: ya se midió un partido real y entra en el siguiente avance.</li>
       <li><b>Decidido:</b> se quita la pestaña «Noticias» del partido y entra «Historial». <b>Lo demás que cambia</b> frente a la app de hoy: las predicciones ya no muestran porcentajes inventados; las gráficas usan el color de cada equipo.</li>

@@ -61,7 +61,7 @@ notes = '''<section class="notes">
     <ul>
       <li><b>Cómo entrar:</b> toca el título <b>NFL</b> y elige <b>Béisbol</b>. Con el momento «Hoy», las dos ligas ya terminaron y abre en <b>fuera de temporada</b>: campeón, la serie final juego por juego, la temporada en números y lo que sigue en 2027.</li>
       <li><b>Días con juegos:</b> usa «Último día con juegos» (Juego 5 de la Serie Mundial) o el ícono de calendario, que tiene las fechas clave. Cada tarjeta dice cómo va la serie, que es como se lee el béisbol.</li>
-      <li><b>Juego terminado:</b> pizarra por entradas con carreras, hits y errores; el juego en una línea; <b>flujo del juego</b> (probabilidad de ganar media entrada por media entrada; toca la gráfica), la entrada que lo movió, carreras por entrada, la serie completa, estadísticas contra el promedio de cada equipo y qué tan común fue el marcador.</li>
+      <li><b>Juego terminado:</b> pizarra por entradas con carreras, hits y errores; <b>flujo del juego</b> (probabilidad de ganar media entrada por media entrada; toca la gráfica), la entrada que lo movió, carreras por entrada, la serie completa, estadísticas contra el promedio de cada equipo y qué tan común fue el marcador.</li>
       <li><b>Liga:</b> toca el título del juego. Clasificación calculada, <b>cuadro de postemporada</b> serie por serie, la temporada en números y los equipos.</li>
       <li><b>Lo que no hay:</b> alineaciones, lanzadores ni estadísticas de jugadores; el proveedor no los entrega para béisbol y se dice en pantalla. Tampoco jonrones, ponches ni jugada por jugada.</li>
       <li><b>Falta:</b> el vivo (se mide con la Liga Mexicana del Pacífico).</li>
@@ -97,7 +97,7 @@ notes = '''<section class="notes">
     <ul>
       <li>La tira de arriba va <b>por semana</b>, no por día: pretemporada, las 18 semanas y la postemporada cuando se defina. Abre en la semana en curso.</li>
       <li>Toca <b>Semana 12</b> y entra a cualquier partido: los 16 tienen detalle. El de tus capturas es <b>Panthers 38, Buccaneers 20</b> (lunes 30).</li>
-      <li><b>Resumen</b>: el partido en una línea, figura del partido, <b>flujo del partido</b> (ventaja minuto a minuto; toca la gráfica), dominio del partido, anotaciones y figuras.</li>
+      <li><b>Resumen</b>: figura del partido, <b>flujo del partido</b> (ventaja minuto a minuto; toca la gráfica), dominio del partido, anotaciones y figuras.</li>
       <li><b>Estadísticas</b>: de dónde vinieron las yardas, oportunidades intento por intento, posesión y cómo terminó cada serie.</li>
       <li><b>Tabla</b>: AFC, NFC y divisiones, con los siete que hoy irían a postemporada.</li>
       <li>Buenos para probar: <b>Ravens en Texans</b> (tiempo extra), <b>Eagles en Cowboys</b> (39–38) y <b>Broncos en Steelers</b> (safety y regresos).</li>

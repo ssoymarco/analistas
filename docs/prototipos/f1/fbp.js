@@ -124,7 +124,7 @@ const FBP = (function () {
       body += `${seg('so', [['pos', 'Por posición'], ['min', 'Minutos'], ['gol', 'Goles'], ['cal', 'Calificación']], so, 'sm4')}
         ${so === 'pos' ? ['G', 'D', 'M', 'F'].map(k2 => { const l = rows.filter(o => o.p.pos === k2).sort((a, b) => b.s.min - a.s.min || (a.p.num || 99) - (b.p.num || 99)); return l.length ? `<div class="subh">${POSG[k2]} · ${l.length}</div><div class="sec fqps">${l.map(prow).join('')}</div>` : ''; }).join('')
           : `<div class="sec fqps">${[...rows].sort((a, b) => val(b) - val(a)).map(prow).join('')}</div>`}
-        <div class="cap" style="padding:0 4px">PJ: partidos jugados en todas las competencias de la temporada. Calificación del proveedor, de 1 a 10.</div>`;
+        <div class="cap" style="padding:0 4px">PJ: partidos jugados en todas las competencias de la temporada. Calificación de 1 a 10.</div>`;
     }
     if (c.tab === 'stats' && m) {
       const s = m.st, mx = Math.max(1, ...s.gm[0], ...s.gm[1]), BK = ["0-15'", "16-30'", "31-45'", "46-60'", "61-75'", "76-90'"];
@@ -190,8 +190,8 @@ const FBP = (function () {
           ${p.tr.length ? `<div class="blk"><h3>Su carrera</h3><div class="fqtl2">${p.tr.map(([d, from, to, ty]) => `<div><i></i><span class="y">${d ? d.slice(0, 4) : ''}</span><span class="tx"><b>${esc(to || '—')}</b><small>Llegó de ${esc(from || '—')}${ty ? ' · ' + esc(ty) : ''}</small></span></div>`).join('')}</div></div>` : ''}`;
         const wins = (p.tro || []).filter(x => x[3] === 'Winner'), byT = {}; for (const w of wins) (byT[TRO[w[0]] || w[0]] = byT[TRO[w[0]] || w[0]] || []).push(w[2]);
         if (wins.length) body += `<div class="blk"><h3>Títulos · ${wins.length}</h3><div class="fqtr">${Object.entries(byT).sort((a, b) => b[1].length - a[1].length).map(([n, ys]) => `<div><b>${ys.length}</b><span class="tx"><b>${esc(n)}</b><small>${ys.filter(Boolean).slice(0, 6).map(esc).join(' · ')}${ys.filter(Boolean).length > 6 ? '…' : ''}</small></span></div>`).join('')}</div></div>`;
-        if (p.sl && p.sl.length) body += `<div class="blk"><h3>Lesiones y ausencias</h3>${p.sl.slice(0, 6).map(([ty, a, b]) => { const dd = a && b ? Math.round((Date.parse(b) - Date.parse(a)) / 864e5) : null; return kv(esc(BAJA[ty] || (/unknown/i.test(ty) ? 'Sin especificar' : / Injury$/.test(ty) ? 'Lesión' : ty)), `${a ? `${+a.slice(8, 10)} ${MES[+a.slice(5, 7) - 1]} ${a.slice(0, 4)}` : ''}${dd != null ? `<small>${pl(dd, 'día', 'días')}</small>` : ''}`); }).join('')}<div class="cap">Como las registra el proveedor.</div></div>`;
-      } else body += `<div class="note"><b>Sin su trayectoria en el prototipo.</b> El proveedor la tiene (equipos anteriores, traspasos, títulos y lesiones); aquí se cargó la de diez jugadores, por ejemplo Mbappé, Bellingham, Lamine Yamal o Henry Martín, para no gastar llamadas.</div>`;
+        if (p.sl && p.sl.length) body += `<div class="blk"><h3>Lesiones y ausencias</h3>${p.sl.slice(0, 6).map(([ty, a, b]) => { const dd = a && b ? Math.round((Date.parse(b) - Date.parse(a)) / 864e5) : null; return kv(esc(BAJA[ty] || (/unknown/i.test(ty) ? 'Sin especificar' : / Injury$/.test(ty) ? 'Lesión' : ty)), `${a ? `${+a.slice(8, 10)} ${MES[+a.slice(5, 7) - 1]} ${a.slice(0, 4)}` : ''}${dd != null ? `<small>${pl(dd, 'día', 'días')}</small>` : ''}`); }).join('')}</div>`;
+      } else body += `<div class="note"><b>Sin su trayectoria en el prototipo.</b> En la app la tendrán todos (equipos anteriores, traspasos, títulos y lesiones); aquí se cargó la de diez jugadores, por ejemplo Mbappé, Bellingham, Lamine Yamal o Henry Martín, para no gastar llamadas.</div>`;
     }
     return `<div class="view" style="--home:${t.c[0]};--away:${t.c[1]}">${top(esc(p.n), 'Se comparte una imagen con sus cifras de la temporada.')}
       <div class="scroll"><div class="phero fqh fqpl"><div class="pav">${foto(pid, 84)}${p.num != null ? `<b class="nb">${p.num}</b>` : ''}</div><h2>${esc(p.n)}</h2>

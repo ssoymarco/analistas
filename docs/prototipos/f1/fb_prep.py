@@ -406,7 +406,16 @@ for f in sorted(glob.glob(S + '/mediciones/fb_*.jsonl')):
                    
                     [[num((r['stats'][sd] if r.get('stats') and len(r['stats']) == 2 else {}).get(k)) for k in SK] for sd in (0, 1)]] for i, r in enumerate(rs)]
 TBt = {k: int(os.path.getmtime(f'{A}tabla_{k}.json')) for k in TB}          # cuándo se bajó cada tabla: lo jugado después se le suma en el prototipo
-out = {'L': L, 'T': T, 'G': G, 'D': D, 'TB': TB, 'P': P, 'H': H, 'SK': SK, 'M': M, 'CO': CO, 'COc': [COLS, CELDA], 'TBt': TBt}
+# ── Alineación probable: la última de cada equipo que no tiene ninguna en los partidos del prototipo (fb_fetch.py probable) ──
+XI = {}
+for f in glob.glob(A + 'detu_*.json'):
+    for x in json.load(open(f))['response']:
+        for l in x.get('lineups') or []:
+            t = str(l['team']['id']); ts = x['fixture']['timestamp']
+            if t in T and l.get('startXI') and l.get('formation') and (t not in XI or XI[t][0] < ts):
+                xi = [[q['player']['id'], q['player']['name'], q['player'].get('number'), q['player'].get('pos')] + [int(v) for v in (q['player'].get('grid') or '0:0').split(':')] for q in l['startXI']]
+                if all(q[4] for q in xi): XI[t] = [ts, {'f': l['formation'], 'xi': xi, 'bn': []}]
+out = {'L': L, 'T': T, 'G': G, 'D': D, 'TB': TB, 'P': P, 'H': H, 'SK': SK, 'M': M, 'CO': CO, 'COc': [COLS, CELDA], 'TBt': TBt, 'XI': XI}
 json.dump(out, open(S + '/proto/fb.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 # ── Escudos y logotipos: todos en un solo archivo (fbi.json). Un archivo por escudo llenaba el artefacto, que admite 512.
 #    Sueltos en proto/img/ solo quedan los que usa la parte común del prototipo (Siguiendo y Noticias). ──
@@ -419,4 +428,4 @@ for f in ('fav.json', 'ap.json'):
 for f in glob.glob(IMG + 'fb[0-9]*.webp') + glob.glob(IMG + 'fbl[0-9]*.webp'): os.remove(f)
 for k in sorted(comun & set(ICO['t'])): shutil.copy(f'{ESC}fb{k}.webp', f'{IMG}fb{k}.webp')
 print('fbi.json', os.path.getsize(S + '/proto/fbi.json') // 1024, 'KB ·', len(ICO['t']), 'escudos ·', len(ICO['l']), 'logotipos ·', len(comun & set(ICO['t'])), 'sueltos para la parte común')
-print('fb.json', os.path.getsize(S + '/proto/fb.json') // 1024, 'KB ·', len(G), 'partidos ·', len(D), 'con detalle ·', len(T), 'equipos ·', len(P), 'previas ·', len(TB), 'tablas')
+print('fb.json', os.path.getsize(S + '/proto/fb.json') // 1024, 'KB ·', len(XI), 'alineaciones probables ·', len(G), 'partidos ·', len(D), 'con detalle ·', len(T), 'equipos ·', len(P), 'previas ·', len(TB), 'tablas')

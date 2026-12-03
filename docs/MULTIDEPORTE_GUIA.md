@@ -32,7 +32,7 @@ escribirse directo en `docs/prototipos/f1/app.js` o como módulo aparte con el m
 | Modo Estadio | En todos los deportes, mismo nombre y misma hoja: cable o antena 3 min, streaming 5 min, por partido o por Gran Premio. Se abre desde el ícono 🏟️ del partido, desde su campana y desde los ajustes del deporte. Nunca retrasa el recordatorio. |
 | Encuestas | «Predicciones» con el formato de la app en fútbol: encabezado con contador, carrusel de tarjetas y botones grandes en fila. Solo porcentajes; cierran al empezar el evento y se resuelven solas. |
 | Perfiles | Misma estructura que fútbol: encabezado, seguir, cifras, pestañas Resumen / Resultados / datos. |
-| Textos | Español con i18n. Nunca nombrar casas de apuestas. Sin textos explicativos largos en pantalla. |
+| Textos | Español con i18n. Nunca nombrar casas de apuestas. **Nunca nombrar ni aludir al proveedor de datos en pantalla** («el proveedor no entrega…», «datos del proveedor»): si algo falta, se dice «no está disponible» o no se dice nada. Sin frase automática que resuma el partido («El partido en una línea»). Sin textos explicativos largos en pantalla. |
 | Legalidad | Solo datos del proveedor contratado (API-Sports) y dibujos propios. Lo que no se pueda usar, no se hace. |
 
 ## Lista de comprobación: lo que todo deporte debe tener
@@ -75,6 +75,8 @@ revisa esta lista completa; lo que el deporte no pueda tener se anota con su mot
 - [ ] Textos en español, sin nombres de casas de apuestas, solo datos del proveedor y dibujos propios (incluido el ícono de la liga si el proveedor no lo da).
 - [ ] Prueba automática de todas las pantallas y revisión en tema claro y oscuro.
 - [ ] Su ícono propio en `SPI` (`app.js`), con el mismo trazo que los demás; el deporte no se nombra con emoji.
+- [ ] Ningún texto de pantalla menciona al proveedor de datos (buscar «proveedor» en su módulo: solo puede quedar en comentarios).
+- [ ] Seguir y Modo Rival se excluyen: al activar uno se apaga el otro (`rvSync` en `app.js`).
 - [ ] **Modo Rival** en el perfil de sus equipos (en deportes individuales, de sus competidores): botón `rvBtn`, su lista de avisos en `RVA` y el interruptor en sus notificaciones (decisión del dueño, 3-dic-2026).
 
 ## Pasos para un deporte nuevo

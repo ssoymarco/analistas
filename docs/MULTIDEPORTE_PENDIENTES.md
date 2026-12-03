@@ -32,6 +32,13 @@ https://claude.ai/artifact/VxL3pzyfZnXYTCb9bqQ2Pu. Código en `docs/prototipos/m
   Equipos, Jugadores y Ligas, con tope por grupo y filtros por deporte. Lo que sigues sale primero.
 - Sondeo del marcador de NBA cada **15 s**; reloj sin segundos (el proveedor solo da el minuto del cuarto).
 - **Destello en el marcador** (+2, +3, +5 con el color del equipo) al actualizarse, en todos los deportes.
+- **Sin «El partido en una línea»** (3-dic-2026): se quita la frase automática del Resumen en todos los deportes
+  (también su versión en vivo). En Motor se dejó «La carrera», que es otro bloque; por confirmar si también se va.
+- **Nunca se nombra al proveedor de datos en pantalla** (3-dic-2026): «ni ahí ni nunca». Cuando falta un dato se dice
+  «no está disponible» o no se dice nada.
+- **Alineación probable** (3-dic-2026): mientras no hay alineación confirmada, fútbol muestra la última que usó cada
+  equipo con la etiqueta «Sin confirmar» y la fecha de ese partido; si tampoco la hay, «Alineación por confirmar».
+- **Seguir y Modo Rival no conviven** (3-dic-2026), igual que hoy en la app: activar uno apaga el otro.
 - **Modo Rival en todos los deportes** (3-dic-2026): equipos de fútbol, básquetbol, NFL y béisbol; en Motor, pilotos y
   escuderías; no para jugadores de deportes de equipo. Una sola pieza común (`rvBtn`, hoja `rv:` y `S.rv` en `app.js`):
   botón en el perfil, hoja que lo explica al activarlo, «Tus rivales» en Siguiendo y su interruptor en los avisos de

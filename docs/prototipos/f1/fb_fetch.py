@@ -3,6 +3,7 @@
 Uso: fb_fetch.py            días alrededor de la fecha del prototipo y, de los partidos elegidos, su detalle
      fb_fetch.py dias       solo los partidos de cada día (3 llamadas), para elegir
      fb_fetch.py hoy <fecha>  vuelve a pedir un día y el detalle de lo que ya empezó (para el momento «en vivo»)
+     fb_fetch.py probable     última alineación de los equipos que no tienen ninguna guardada (para la «alineación probable»)
 
 OJO: la app en producción usa esta misma cuenta (7,500 llamadas al día). Este guion gasta unas 80; no repetirlo sin
 necesidad. Lo ya descargado no se vuelve a pedir.
@@ -68,6 +69,23 @@ if __name__ == '__main__':
             get(f'transfers?player={pid}', f'ptr_{pid}'); get(f'trophies?player={pid}', f'ptro_{pid}'); get(f'sidelined?player={pid}', f'psl_{pid}')
             for sea in (SEASON - 1, SEASON - 2, SEASON - 3): get(f'players?id={pid}&season={sea}', f'psea_{pid}_{sea}')
         print('perfiles · llamadas nuevas:', N[0]); sys.exit()
+    if 'probable' in sys.argv:          # fb_fetch.py probable: la última alineación de los equipos que aún no tienen ninguna guardada antes de su partido (una llamada por equipo y una por cada 20 partidos)
+        import glob
+        det = {x['fixture']['id']: x for f in glob.glob(A + 'det*.json') + glob.glob(A + 'fx_*.json') for x in json.load(open(f))['response'] if len(x.get('lineups') or []) == 2}
+        tiene = lambda t, ts: any(t in (x['teams']['home']['id'], x['teams']['away']['id']) and x['fixture']['timestamp'] < ts for x in det.values())
+        falta = {}
+        for fx in dias.values():
+            for f in fx:
+                if f['league']['id'] in LIGAS and f['league']['id'] != 45 and f['fixture']['date'][:10] >= '2026-12-02':
+                    for t in (f['teams']['home']['id'], f['teams']['away']['id']):
+                        if not tiene(t, f['fixture']['timestamp']): falta[t] = min(falta.get(t, 9e12), f['fixture']['timestamp'])
+        ids = []
+        for t, ts in sorted(falta.items()):
+            prev = sorted((x for x in get(f'fixtures?team={t}&last=3&timezone={TZ}', f'ult_{t}') or [] if x['fixture']['timestamp'] < ts and x['fixture']['status']['short'] in ('FT', 'AET', 'PEN')), key=lambda x: -x['fixture']['timestamp'])
+            if prev and prev[0]['fixture']['id'] not in det: ids.append(prev[0]['fixture']['id'])
+        ids = sorted(set(ids))
+        for k in range(0, len(ids), 20): get('fixtures?ids=' + '-'.join(map(str, ids[k:k + 20])) + f'&timezone={TZ}', f'detu_{k // 20}')
+        print('equipos sin alineación previa:', len(falta), '· partidos pedidos:', len(ids), '· llamadas nuevas:', N[0]); sys.exit()
     if 'dt' in sys.argv:          # fb_fetch.py dt: ficha de los entrenadores de LaLiga que aparecen en las alineaciones guardadas (una llamada cada uno)
         import glob
         ids = sorted({(l.get('coach') or {}).get('id') for f in glob.glob(A + 'det_*.json') + glob.glob(A + 'fx_*.json') for x in json.load(open(f))['response'] if x['league']['id'] == 140 for l in x.get('lineups') or []} - {None, 0})

@@ -303,7 +303,7 @@ function calendar() {
   const cur = currentGP(), rs = rounds(), run = rs.filter(g => gpState(g) === 'done').length, spr = rs.filter(g => g.S.some(s => s.k === 'spr')).length;
   const row = g => { const i = G.indexOf(g), st = gpState(g), race = raceOf(g), w = st === 'done' && race.R ? race.R[0] : null, hasS = g.S.some(s => s.k === 'spr');
     const rt = g.x ? `<span class="tp">Cancelado</span>` : w ? `<span class="wn">${dv(w[0], w[1])}${esc(DR[w[0]].s)}</span>` : st === 'live' ? liveB : `<span class="tp">${dwl(race.d)} ${hm(race.d)}</span>`;
-    return `<div class="cr ${g.x ? 'x' : ''} ${g === cur ? 'cur' : ''}"><button class="crm" ${g.x ? `data-toast="Este Gran Premio se canceló. El proveedor lo sigue listando con estado «Cancelled»."` : `data-gp="${i}"`}><span class="rn">${g.r || '–'}</span><span class="f">${g.fl}</span>
+    return `<div class="cr ${g.x ? 'x' : ''} ${g === cur ? 'cur' : ''}"><button class="crm" ${g.x ? `data-toast="Este Gran Premio se canceló."` : `data-gp="${i}"`}><span class="rn">${g.r || '–'}</span><span class="f">${g.fl}</span>
       <span class="tx"><b>${esc(g.n)}${hasS ? '<span class="spt">SPRINT</span>' : ''}</b><small>${!g.x && st === 'done' && gOn(i) ? '<span class="gfl">🔔 Lo seguiste</span> · ' + range(g) : esc(g.city) + ' · ' + range(g)}</small></span>${rt}</button>${!g.x && st !== 'done' ? bell(gOn(i), `data-sheet="bell:${i}"`, 'Avisos de este Gran Premio') : ''}</div>`; };
   return `<div class="view"><div class="top">${backBtn}<div class="ttl">${SPI.f1} Calendario ${D.season}</div><span class="ib"></span></div>
     <div class="scroll"><div class="calh">${rs.length} Grandes Premios · ${run} corridos · ${spr} con sprint · 2 cancelados</div><div class="list" style="padding-top:0"><div class="sec">${G.map(row).join('')}</div></div></div></div>`;
@@ -323,14 +323,16 @@ const RVA = {
 const rvKind = k => k.startsWith('fb') ? 'fb' : k.startsWith('bk') ? 'bk' : k.startsWith('af') ? 'nfl' : k.startsWith('bb') ? 'bb' : k[0] === 'd' ? 'd' : 't', rvSp = k => ({d:'f1', t:'f1'})[rvKind(k)] || rvKind(k);
 const rvWho = k => ({d:['el piloto', 'este piloto'], t:['la escudería', 'esta escudería']})[rvKind(k)] || ['el equipo', 'este equipo'];
 const rvInfo = k => { const it = catalog().find(x => x.key === k); if (it) return {n:it.n, ic:it.ic}; if (rvKind(k) === 'fb' && FB.ready()) { const t = FB.x.T(+k.slice(2)); if (t) return {n:t.n, ic:FB.x.lg(+k.slice(2))}; } return {n:'', ic:''}; };
-const rvBtn = k => { const on = S.rv.has(k); return `<button class="follow rvb ${on ? 'on' : ''}" ${on ? `data-rv="${k}"` : `data-sheet="rv:${k}"`} aria-pressed="${on}">😈 ${on ? 'Es tu rival' : 'Modo Rival'}</button>`; };
-const rvRows = sp => { const l = [...S.rv].filter(k => sp === 'all' || rvSp(k) === sp); if (!l.length) return '';          // en Siguiendo: tus rivales, para quitarlos sin ir a su perfil
+const rvFol = k => rvKind(k) === 'd' ? S.fd.has(+k.slice(1)) : rvKind(k) === 't' ? S.ft.has(+k.slice(1)) : S.fo.has(k);
+const rvSync = () => { for (const k of [...S.rv]) if (rvFol(k)) S.rv.delete(k); };          // si después lo sigues, deja de ser tu rival
+const rvBtn = k => { rvSync(); const on = S.rv.has(k); return `<button class="follow rvb ${on ? 'on' : ''}" ${on ? `data-rv="${k}"` : `data-sheet="rv:${k}"`} aria-pressed="${on}">😈 ${on ? 'Es tu rival' : 'Modo Rival'}</button>`; };
+const rvRows = sp => { rvSync(); const l = [...S.rv].filter(k => sp === 'all' || rvSp(k) === sp); if (!l.length) return '';          // en Siguiendo: tus rivales, para quitarlos sin ir a su perfil
   return `<div class="sec rvs"><div class="sec-h"><span class="fl">😈</span>Tus rivales<span class="cnt">${l.length}</span><span class="sp1"></span></div>${l.map(k => { const i = rvInfo(k); return `<div class="rvr"><span class="rvi">${i.ic}</span><span class="tx"><b>${esc(i.n)}</b><small>Solo te avisamos cuando le va mal</small></span><button class="fbtn" data-rv="${k}">Quitar</button></div>`; }).join('')}</div>`; };
 function sheet() {
   const [k, a] = S.sheet.split(':'); let title = '', body = '';
   if (k === 'trk') { const g = G[+a]; title = tl(g.circ);
     body = `<div class="tzw"><div class="tz" id="tzm">${trackSvg(g, 'full')}</div>${TR[g.cid] ? `<div class="tzb"><button data-zoom="1.6" aria-label="Acercar">＋</button><button data-zoom="0.625" aria-label="Alejar">－</button><button data-zoom="0" aria-label="Ver completo">⟲</button></div>` : ''}</div>
-      ${TR[g.cid] ? trackLegend(g) : `<div class="note">Este Gran Premio se canceló; se muestra la imagen del proveedor.</div>`}`; }
+      ${TR[g.cid] ? trackLegend(g) : `<div class="note">Este Gran Premio se canceló.</div>`}`; }
   if (k === 'bell') { const i = +a, g = G[i], set = gset(i), on = set.size > 0; title = `Avisos · ${g.full}`;
     body = `<div class="swr big"><span class="tx"><b>Seguir este Gran Premio</b><small>Recibes avisos solo de este fin de semana y aparece en Favoritos mientras dura.</small></span>${sw(on, `data-gbell="${i}"`, 'Seguir este Gran Premio')}</div>
       <div class="k2">Elige de qué sesiones</div>
@@ -359,8 +361,9 @@ function sheet() {
   if (k === 'rv') { const i = rvInfo(a), w = rvWho(a); title = '😈 Modo Rival';          // se explica cada vez que se activa
     body = `<div class="rvh"><span class="rvi">${i.ic}</span><span class="tx"><b>${esc(i.n)}</b><small>Márcalo como tu rival</small></span></div>
       <div class="cap" style="margin:2px 0 10px">Para ${w[0]} que no soportas. No lo sigues: solo te avisamos cuando le va mal.</div>
+      ${rvFol(a) ? `<div class="note" style="margin:0 0 10px"><b>Ahora lo sigues.</b> Seguir y Modo Rival no van juntos: al activarlo dejas de seguirlo.</div>` : ''}
       <div class="sec" style="margin:0">${RVA[rvKind(a)].map(([e, l, d]) => `<div class="mrw nrow st"><span class="e">${e}</span><span class="tx"><b>${l}</b><small>${d}</small></span></div>`).join('')}</div>
-      <div class="cap" style="margin-top:10px">Puedes tener varios rivales. No entran en tus Favoritos y lo quitas cuando quieras desde su perfil o desde Siguiendo.</div>
+      <div class="cap" style="margin-top:10px">Puedes tener varios rivales. No entran en tus Favoritos y lo quitas cuando quieras desde su perfil o desde Siguiendo. Si después lo sigues, deja de ser tu rival.</div>
       <button class="cta" data-rv="${a}" style="margin-top:12px">Activar Modo Rival</button>`; }
   if (k === 'aph') { const r = AP.sheet(a); title = r.title; body = r.body; }
   if (k === 'sports') { title = 'Cambiar de deporte'; body = `<div class="spsh">${sportRows()}</div><button class="mi-foot" data-menu="edit">Elegir qué deportes aparecen aquí</button>`; }
@@ -422,25 +425,25 @@ function tblRace(s) {
       <span class="tm2"><b>${o ? (r[3] === 'DNF' ? 'Abandonó' : r[3] === 'DNS' ? 'No salió' : esc(r[3])) : esc(gapOf(s, r))}</b><small>${o ? 'vuelta ' + r[5] : (r[7] != null ? r[7] + (r[7] === 1 ? ' parada' : ' paradas') : '')}</small></span><span class="pp">${p ? '+' + p : ''}</span></button>`; }).join('')}</div>`;
 }
 function tblGrid(s) {                  // parrilla escalonada, como se forma en la pista
-  if (!s.grid || !s.grid.length) return `<div class="note"><b>Sin parrilla.</b> El proveedor no la publicó para esta sesión.</div>`;
+  if (!s.grid || !s.grid.length) return `<div class="note"><b>Sin parrilla.</b> No está disponible para esta sesión.</div>`;
   return `<div class="blk"><h3>Parrilla de salida</h3><div class="grd">${s.grid.map(x => `<button class="gs ${x[2] % 2 ? '' : 'r'} ${S.fd.has(x[0]) ? 'me' : ''}" data-go="drv:${x[0]}" style="--c:${tcol(x[1])}"><span class="n">${x[2]}</span><span class="b"><b>${esc(DR[x[0]].a)}${DR[x[0]].num != null ? `<i>${DR[x[0]].num}</i>` : ''}</b><small>${esc(x[3] || '—')}</small></span></button>`).join('')}</div>
     <div class="cap">Es la parrilla real, con sanciones aplicadas; por eso puede diferir del orden de la clasificación.</div></div>`;
 }
 function tblFast(s) {
-  if (!s.fast || !s.fast.length) return `<div class="note"><b>Sin vueltas rápidas.</b> El proveedor solo las publica para la carrera.</div>`;
+  if (!s.fast || !s.fast.length) return `<div class="note"><b>Sin vueltas rápidas.</b> Solo están disponibles para la carrera.</div>`;
   const best = s.fast[0];
   return `<div class="pc rt">${s.fast.map(x => { const r = s.R.find(y => y[0] === x[0]) || [x[0], null];
     return `<button class="rr ${meCls(r)}" data-go="drv:${x[0]}"><span class="ps">${x[1]}</span>${dv(x[0], r[1], 30)}${drvCell(r, ` · vuelta ${x[2]}`)}<span class="tm2"><b>${esc(x[3] || '—')}</b><small>${x[4] ? x[4].toFixed(1) + ' km/h' : ''}</small></span></button>`; }).join('')}</div>`;
 }
 function tblPits(g, s) {               // estrategia: en qué vuelta paró cada quien (el proveedor no dice con qué neumático)
-  if (!s.pits || !s.pits.length) return `<div class="note"><b>Sin paradas.</b> El proveedor no publicó las paradas de esta ${s.k === 'race' ? 'carrera' : 'sesión'}.</div>`;
+  if (!s.pits || !s.pits.length) return `<div class="note"><b>Sin paradas.</b> No hay paradas registradas de esta ${s.k === 'race' ? 'carrera' : 'sesión'}.</div>`;
   const laps = s.laps || s.R[0][5], by = {}; s.pits.forEach(p => (by[p[0]] = by[p[0]] || []).push(p));
   const rows = s.R.map(r => { const ps = (by[r[0]] || []).sort((a, b) => a[2] - b[2]), done = r[5] || 0; let prev = 0, segs = '';
     [...ps.map(p => p[2]), done].forEach((l, n) => { if (l > prev) segs += `<i style="left:${prev / laps * 100}%;width:${(l - prev) / laps * 100}%" class="${n % 2 ? 'b' : ''}"><em>${l - prev}</em></i>`; prev = l; });
     return `<div class="stg ${meCls(r)}"><b>${esc(DR[r[0]].a)}</b><span class="bar2" style="--c:${tcol(r[1])}">${segs}${ps.map(p => `<u style="left:${p[2] / laps * 100}%"></u>`).join('')}</span></div>`; }).join('');
   const fast = s.pits.filter(p => /^\d+\.\d+$/.test(p[3] || '')).sort((a, b) => a[3] - b[3]).slice(0, 5);
   return `<div class="blk"><h3>Estrategia · en qué vuelta paró cada uno</h3><div class="stgx"><span>1</span><span>${Math.round(laps / 2)}</span><span>${laps}</span></div>${rows}
-      <div class="cap">Cada tramo es una tanda entre paradas; el número son las vueltas que duró. El proveedor no informa el tipo de neumático.</div></div>
+      <div class="cap">Cada tramo es una tanda entre paradas; el número son las vueltas que duró.</div></div>
     <div class="blk"><h3>Pasos por pits más rápidos</h3>${fast.map((p, n) => { const r = s.R.find(y => y[0] === p[0]) || [p[0], null]; return `<div class="kv"><span>${n + 1}. ${esc(DR[p[0]].n)} <small style="color:var(--t3)">· vuelta ${p[2]}</small></span><b>${p[3]} s</b></div>`; }).join('')}
       <div class="cap">Tiempo total en la calle de pits (entrada, cambio y salida), no solo el cambio de neumáticos.</div></div>`;
 }
@@ -461,7 +464,7 @@ function gpSes(g, c) {
   const pills = `<div class="pills sp">${g.S.map(x => `<button class="pill" data-set="ses=${x.k}" aria-pressed="${x === s}">${SNS[x.k]}${stt(x) === 'live' ? '<span class="b lv">●</span>' : ''}</button>`).join('')}</div>`;
   let body;
   if (st === 'sched' || st === 'live' || !s.R || !s.R.length) {
-    body = `<div class="blk wait"><div class="big">${st === 'live' ? '🔴' : st === 'sched' ? '🕐' : '📭'}</div><b>${st === 'live' ? 'En pista ahora' : st === 'sched' ? `${dwl(s.d)} ${dm(s.d)} · ${hm(s.d)}` : 'Sin resultados del proveedor'}</b>
+    body = `<div class="blk wait"><div class="big">${st === 'live' ? '🔴' : st === 'sched' ? '🕐' : '📭'}</div><b>${st === 'live' ? 'En pista ahora' : st === 'sched' ? `${dwl(s.d)} ${dm(s.d)} · ${hm(s.d)}` : 'Sin resultados'}</b>
       ${st === 'sched' ? `<div class="cd" data-cd="${start(s)}">${cdText(start(s) - nowMs())}</div><p>${s.k === 'race' ? 'Aquí verás el resultado, la parrilla, las vueltas rápidas y la estrategia de pits.' : s.k === 'q' || s.k === 'sq' ? 'Aquí verás los tiempos de cada tramo y quién quedó eliminado.' : 'Aquí verás el mejor tiempo de cada piloto y sus vueltas.'}</p>
         <div class="swr big"><span class="tx"><b>Avisarme de esta sesión</b><small>Recordatorio 15 min antes y resultado al terminar.</small></span>${sw(gset(i).has(s.k), `data-sbell="${i}:${s.k}"`, 'Avisarme')}</div>` : st === 'live' ? '<p>La vista en vivo se diseña en el siguiente paso, con lo que midamos este fin de semana.</p>' : ''}</div>`;
   } else if (s.k === 'race' || s.k === 'spr') {
@@ -479,7 +482,7 @@ function gpCirc(g) {
       ${C.rec ? `<div class="kv"><span>Récord de vuelta</span><b>${C.rec.time} · ${esc(C.rec.driver)} (${C.rec.year})</b></div>` : ''}
       ${C.first ? `<div class="kv"><span>Primer Gran Premio</span><b>${C.first}</b></div>` : ''}${C.cap ? `<div class="kv"><span>Capacidad</span><b>${C.cap.toLocaleString('es-MX')}</b></div>` : ''}</div>
     ${top.length ? `<div class="blk"><h3>Más victorias aquí · desde 2012</h3>${top.map(([id, n]) => `<div class="kv"><span>${esc(DR[id].n)}</span><b>${n}</b></div>`).join('')}</div>` : ''}
-    ${H.length ? `<div class="blk"><h3>Ganadores anteriores</h3><div class="hh"><span>Año</span><span>Ganador</span><span>Pole</span></div>${H.map(h => `<div class="hr"><span>${h[0]}</span><b>${esc(DR[h[1]].n)}</b><span>${h[4] ? esc(DR[h[4]].s) : '—'}</span></div>`).join('')}</div>` : `<div class="note"><b>Sin historial.</b> Es la primera vez que se corre aquí, o el proveedor no tiene ediciones anteriores (su archivo empieza en 2012).</div>`}`;
+    ${H.length ? `<div class="blk"><h3>Ganadores anteriores</h3><div class="hh"><span>Año</span><span>Ganador</span><span>Pole</span></div>${H.map(h => `<div class="hr"><span>${h[0]}</span><b>${esc(DR[h[1]].n)}</b><span>${h[4] ? esc(DR[h[4]].s) : '—'}</span></div>`).join('')}</div>` : `<div class="note"><b>Sin historial.</b> Es la primera vez que se corre aquí, o no hay ediciones anteriores registradas (el historial empieza en 2012).</div>`}`;
 }
 function gpChamp(g) {
   const st = gpState(g), isD = S.champ === 'd', b = beforeGP(g), a = afterGP(g), ran = g.S.some(s => PTS[s.k] && hasRes(s));
@@ -679,8 +682,8 @@ function driver(c) {
         <div class="tiles c3">${tile(pf.gp, 'Grandes Premios')}${tile(pf.wc, pf.wc === 1 ? 'Campeonato' : 'Campeonatos')}${tile(pf.pod, 'Podios')}</div>
         <div class="blk"><h3>En toda su carrera</h3>${kv('Puntos', (+pf.pts).toLocaleString('es-MX'))}${pf.best[0] ? kv('Mejor resultado', `${ord(pf.best[0])}${pf.best[1] ? ` · ${pf.best[1]} ${pf.best[1] === 1 ? 'vez' : 'veces'}` : ''}`) : ''}${pf.grid ? kv('Mejor lugar de salida', ord(pf.grid)) : ''}</div>
         <div class="blk"><h3>Equipos</h3>${groups.map(gr => `<div class="kv"><span>${gr.from === gr.to ? gr.to : gr.from + '–' + gr.to}</span><b>${TM[gr.tid] ? `<button class="lk2" data-go="team:${gr.tid}">${esc(gr.nm)}</button>` : esc(gr.nm)}</b></div>`).join('')}</div>
-        <div class="note"><b>Datos del proveedor.</b> Los totales de carrera pueden ir una o dos carreras atrasados, y el archivo de equipos empieza en 2011.</div>`; }
-    else pane = `<div class="note"><b>Sin ficha.</b> El proveedor no tiene datos de trayectoria de este piloto.</div>`;
+        <div class="note"><b>Sobre estas cifras.</b> Los totales de carrera pueden ir una o dos carreras atrasados, y el historial de equipos empieza en 2011.</div>`; }
+    else pane = `<div class="note"><b>Sin ficha.</b> No hay datos de trayectoria de este piloto.</div>`;
   }
   return `<div class="view"><div class="top">${backBtn}<button class="ttl" data-go="champ" aria-label="Ver la Fórmula 1">${SPI.f1} Fórmula 1 · Piloto</button><button class="ib" data-toast="Compartir abre la hoja del sistema.">${shareIc}</button></div>
     <div class="scroll"><div class="phero">${dv(id, e.t, 88)}<h2 class="big">${esc(p.n)}</h2>
@@ -710,7 +713,7 @@ function team(c) {
       <div class="blk"><h3>Auto ${D.season}</h3>${t.chassis ? kv('Chasis', esc(t.chassis)) : ''}${t.engine ? kv('Motor', esc(t.engine)) : ''}</div>
       <div class="tiles c3">${tile(t.wc || 0, 'Campeonatos')}${tile(t.poles || 0, 'Poles')}${tile(t.fl || 0, 'V. rápidas')}</div>
       <div class="blk"><h3>Historia</h3>${t.first ? kv('Primera temporada', t.first) : ''}${t.best[0] ? kv('Mejor resultado', `${ord(t.best[0])}${t.best[1] ? ` · ${t.best[1]} ${t.best[1] === 1 ? 'vez' : 'veces'}` : ''}`) : ''}</div>
-      <div class="note"><b>Datos del proveedor.</b> Los totales históricos pueden ir una o dos carreras atrasados.</div>`;
+      <div class="note"><b>Sobre estas cifras.</b> Los totales históricos pueden ir una o dos carreras atrasados.</div>`;
   }
   return `<div class="view"><div class="top">${backBtn}<button class="ttl" data-go="champ" aria-label="Ver la Fórmula 1">${SPI.f1} Fórmula 1 · Escudería</button><button class="ib" data-toast="Compartir abre la hoja del sistema.">${shareIc}</button></div>
     <div class="scroll"><div class="phero" style="--c:${t.c}"><div class="lbox xl">${tlogo(id)}</div><h2 class="big">${esc(t.n)}</h2><div class="aff"><span>${esc(tl(t.base))}</span></div>
@@ -988,6 +991,7 @@ function seasonEnd() {
 let toastTimer;
 const cur = () => S.nav[S.nav.length - 1];
 function render(keep) {
+  rvSync();
   if (cur() && cur().k === 'nba') return NB.render(keep);          // pantallas de la NBA: las dibuja su módulo
   const ph = $('#phone'), sc = keep && $('.scroll', ph) ? $('.scroll', ph).scrollTop : 0, gx = keep && $('#gps') ? $('#gps').scrollLeft : null, shs = keep && $('.sheet', ph) ? $('.sheet', ph).scrollTop : 0, c = cur();
   const hs = keep ? [...ph.querySelectorAll('.sgs,.schs,.prc')].map(el => el.scrollLeft) : [];
@@ -1035,8 +1039,9 @@ document.addEventListener('click', e => {
   if (d.nb) { const [k, v] = d.nb.split(':'); if (!NB.open(k, v)) return toast('Este partido no tiene detalle en los datos de ejemplo.'); S.sheet = null; S.menu = false; S.nav.push({k:'nba'}); return NB.render(); }
   if (d.estm) { const [id, m] = d.estm.split(':').map(Number), on = S.estm[id] !== m; S.estm[id] = on ? m : 0; return toast(on ? `Modo Estadio activado: los avisos de ese partido llegan ${m} minutos después.` : 'Modo Estadio apagado.'); }
   if (d.est) { const [i, m] = d.est.split(':').map(Number), on = S.est[i] !== m; S.est[i] = on ? m : 0; return toast(on ? `Modo Estadio activado en ${G[i].n}: tus avisos llegan ${m} minutos después. El recordatorio de inicio no se retrasa.` : 'Modo Estadio apagado.'); }
-  if (d.rv) { const k = d.rv, on = !S.rv.has(k), n = rvInfo(k).n; S.rv[on ? 'add' : 'delete'](k); if (on && S.np[rvSp(k)]) S.np[rvSp(k)].rival = true; S.sheet = null; render(true);
-    return toast(on ? `😈 ${n} es tu rival. Te avisaremos cuando le vaya mal.` : `${n} ya no es tu rival.`); }
+  if (d.rv) { const k = d.rv, on = !S.rv.has(k), n = rvInfo(k).n, seg = on && rvFol(k); if (seg) { if (rvKind(k) === 'd') S.fd.delete(+k.slice(1)); else if (rvKind(k) === 't') S.ft.delete(+k.slice(1)); else S.fo.delete(k); M = {}; }
+    S.rv[on ? 'add' : 'delete'](k); if (on && S.np[rvSp(k)]) S.np[rvSp(k)].rival = true; S.sheet = null; render(true);
+    return toast(on ? `😈 ${n} es tu rival${seg ? ' y dejaste de seguirlo' : ''}. Te avisaremos cuando le vaya mal.` : `${n} ya no es tu rival.`); }
   if (d.np) { const [a, k] = d.np.split('.'); if (k) S.np[a][k] = !S.np[a][k]; else S.np[a] = !S.np[a]; return render(true); }
   if (d.lead) { const [a, m] = d.lead.split(':'); S.np[a].lead = +m; return render(true); }
   if (d.tab) { S.tab = d.tab; S.menu = false; S.sheet = null; S.nav = []; S.snap = null; return render(); }

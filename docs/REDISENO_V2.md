@@ -22,6 +22,18 @@ decide y lo que se verifica, un paso a la vez. Rama de trabajo: `claude/dazzling
 
 ## Decisiones del dueño
 
+- **Correcciones del 3-dic-2026 (segunda tanda):**
+  - Fuera «El partido en una línea» en todos los deportes (fútbol, básquetbol, NFL, béisbol; también la versión en vivo
+    «El partido ahora» / «Ahora mismo»). En Motor quedó «La carrera»; por confirmar.
+  - **Nunca se nombra al proveedor de datos en pantalla.** Se reescribieron unos 50 textos de todos los deportes
+    (notas, pies de gráfica y avisos); la regla quedó en la guía y en su lista de comprobación.
+  - **Alineación probable:** sin alineación confirmada se muestra la última de cada equipo, marcada «Sin confirmar»,
+    con su fecha. La app ya tenía los textos (`lineup.probable`, `lineup.availableSoon`) pero hoy solo usa el segundo.
+    En la app sale de una llamada por equipo (`fixtures?team=…&last=1` y su alineación). En el prototipo se bajó para
+    34 equipos (`fb_fetch.py probable`, 36 llamadas) y va en `fb.json` como `XI`; las copas menores siguen sin ella.
+  - **Seguir y Modo Rival se excluyen** (como en `FavoritesContext.tsx` de la app): la hoja lo avisa si ya lo sigues.
+  - **Remates:** la barra ya no lleva números sueltos; debajo va «4 al arco · 8 desviados · 3 tapados por un defensa».
+  - **Minuto a minuto:** los datos secundarios del local quedaban a la izquierda por una regla ajena (`.tx small`).
 - **Modo oscuro: «Gris iOS»** (2-dic-2026). El dueño dejó la elección a Claude («te dejo a ti elegir el mejor»): fondo
   `#000000`, superficie `#141415`, tarjeta `#1c1c1e`, elevado `#2c2c2e`, texto `#ffffff` / `#d6d6db` / `#98989f`, bordes
   con 10 % y 6 % de blanco.
@@ -114,6 +126,8 @@ Fútbol, perfiles de equipo, jugador y liga, cuadros y búsqueda: versión `1796
 Respuestas del dueño (Hazte Titular con «App más rápida», Noticias generales con «Resultados destacados», íconos de deporte propios en lugar de emoji): versión `1796259638-6a01` (3-dic-2026): `index.html`. Probado antes: 420 pantallas de 290 tipos, 0 errores, 0 desbordes, 0 regresiones de contraste.
 Perfil de equipo (figuras con unidad, camino en la tabla con jornadas que se tocan, hoja de Modo Rival) y barra de iPhone que se contrae como elegida: versión `1796260436-8792` (3-dic-2026): `index.html`. Probado antes: 420 pantallas de 290 tipos, 0 errores, y la hoja de Modo Rival con toques reales en los dos teléfonos y los dos temas.
 Modo Rival en todos los deportes, ícono de la app y tarjeta de F1 solo con el ganador: versión `1796261615-6536` (3-dic-2026): `index.html`, `ap.json` e `img/ap_ico.webp`. Probado antes: 425 pantallas de 295 tipos, 0 errores, y el Modo Rival con toques reales en los seis casos (fútbol, NFL, béisbol, básquetbol, piloto y escudería). Desde esta versión el artefacto está compartido como público (lo cambió el dueño): cada publicación la ve cualquiera con el enlace.
+
+Correcciones del dueño (sin frase automática, sin nombrar al proveedor, alineación probable, Seguir o Rival, remates y minuto a minuto): versión `1796262750-590b` (3-dic-2026): `index.html` y `fb.json`. Probado antes: 425 pantallas de 295 tipos, sin errores; la exclusión de Seguir y Rival, con toques reales en un equipo y un piloto.
 
 ### Prueba automática
 

@@ -219,7 +219,7 @@ const NF = (function () {
   const info = g => { const i = iso(g), p = lp(i); return `<div class="blk"><h3>Información</h3>${kv('Estadio', esc(g.venue))}${kv('Ciudad', esc(g.city))}${kv('Inicio', `${DOWL[p.w]} ${p.d} ${MES[p.m]} ${p.y} · ${hm(i)}`)}${kv('Competencia', `NFL · ${N.R[g.r].lab}`)}</div>`; };
   function paneResumen(g) {
     const tl = timeline(g);
-    return `<div class="blk"><h3>El partido en una línea</h3><div class="story">${story(g, tl)}</div></div>${mvp(g)}${flowChart(g, tl)}${pressureBlock(g)}${scoring(g, tl)}${figures(g)}${info(g)}`;
+    return `${mvp(g)}${flowChart(g, tl)}${pressureBlock(g)}${scoring(g, tl)}${figures(g)}${info(g)}`;
   }
 
   /* ── Alineaciones. El estándar de la NFL es el organigrama (depth chart): cada posición con su Titular, 2.º y 3.º,
@@ -304,7 +304,7 @@ const NF = (function () {
       <div class="tseg sm" style="margin:0 4px 10px">${[['L', g.a], ['R', g.h]].map(([s, t]) => `<button data-set="att=${s}" aria-pressed="${(c.att || 'L') === s}">${lg(t)}Ataca ${esc(T(t).s)}</button>`).join('')}</div>
       <div class="court2 gf"><svg viewBox="0 0 533 800" preserveAspectRatio="none" aria-hidden="true">${stripes}<g class="ln">${lines}</g><g class="yn">${nums}</g><line class="los" x1="0" x2="533" y1="400" y2="400"/></svg>
         <div class="ctag" style="top:10px">${lg(dfn)}${T(dfn).a}</div><div class="ctag" style="bottom:10px">${lg(att)}${T(att).a}</div><span class="nfoll" style="top:60.8%">Línea ofensiva</span>${h}</div>
-      <div class="cap">${fin ? 'Titulares según el organigrama: el primero de cada posición por su uso en los últimos cinco partidos, sin los inactivos. La etiqueta es yardas (ofensiva) o tacleadas (defensiva) en este partido.' : 'El primero de cada posición por su uso en los últimos cinco partidos, sin lesionados ni descartados. La etiqueta es su promedio por partido: yardas (ofensiva) o tacleadas (defensiva). El signo ? marca a los cuestionables.'} El proveedor no informa la línea ofensiva.</div>
+      <div class="cap">${fin ? 'Titulares según el organigrama: el primero de cada posición por su uso en los últimos cinco partidos, sin los inactivos. La etiqueta es yardas (ofensiva) o tacleadas (defensiva) en este partido.' : 'El primero de cada posición por su uso en los últimos cinco partidos, sin lesionados ni descartados. La etiqueta es su promedio por partido: yardas (ofensiva) o tacleadas (defensiva). El signo ? marca a los cuestionables.'} No se incluye la línea ofensiva.</div>
       <button class="sharebtn" data-toast="La alineación se comparte como imagen, igual que en fútbol.">${shareIc}Compartir</button></div>`;
   }
   function rosterCards(g, tid) {
@@ -325,7 +325,7 @@ const NF = (function () {
       ${sec('Ofensiva', fin ? 'yardas en el partido' : 'yardas por partido', unit(OFFG))}${sec('Defensiva', fin ? 'tacleadas en el partido' : 'tacleadas por partido', unit(['DL', 'LB', 'CB', 'S']))}
       ${sec('Equipos especiales', '', unit(['K', 'P']) + (ret.length ? `<div class="nfgh">Regresadores</div>${ret.map(stRow).join('')}` : '') + (other.length ? `<div class="nfgh">También jugaron</div>${other.map(stRow).join('')}` : ''))}
       ${fin ? sec('No jugaron', pl(inj.inact.length, 'inactivo', 'inactivos'), inj.inact.map(outRow).join('')) : sec(`Reporte de lesiones · semana ${inj.wk}`, rep.length ? `${rep.length} en el reporte` : '', rep.map(outRow).join('') || '<div class="nfe0" style="padding:10px 14px">Sin jugadores descartados ni en duda.</div>')}${sec('Lista de lesionados', pl(inj.il.length, 'jugador', 'jugadores'), inj.il.map(outRow).join(''))}</div>
-      <div class="cap">Organigrama armado con el uso real de los últimos cinco partidos (pases, acarreos, veces buscado y tacleadas): el proveedor no entrega el oficial ni las jugadas en el campo.${fin ? (inj.inact.length ? '' : ' El proveedor solo conserva el reporte de lesiones más reciente, por eso aquí ya no aparecen los inactivos de este partido.') : ' Los inactivos del partido se publican 90 minutos antes del inicio.'}</div>`;
+      <div class="cap">Organigrama armado con el uso real de los últimos cinco partidos (pases, acarreos, veces buscado y tacleadas); no es el organigrama oficial.${fin ? (inj.inact.length ? '' : ' El reporte de lesiones es el más reciente, por eso aquí ya no aparecen los inactivos de este partido.') : ' Los inactivos del partido se publican 90 minutos antes del inicio.'}</div>`;
   }
 
   const paneAlin = (g, c) => `${field(g, c)}<div class="tseg">${[['L', g.a], ['R', g.h]].map(([s, t]) => `<button data-set="lt=${s}" aria-pressed="${(c.lt || 'L') === s}">${lg(t)}${esc(T(t).s)}</button>`).join('')}</div>${rosterCards(g, c.lt === 'R' ? g.h : g.a)}`;
@@ -339,7 +339,7 @@ const NF = (function () {
     return {n, parts:parts.filter(p => p[1] > 0)};
   }
   function paneStats(g) {
-    const x = N.X[g.id], a = x.ts[g.a], b = x.ts[g.h]; if (!a || !b) return `<div class="note"><b>Sin estadísticas.</b> El proveedor no tiene las estadísticas de este partido.</div>`;
+    const x = N.X[g.id], a = x.ts[g.a], b = x.ts[g.h]; if (!a || !b) return `<div class="note"><b>Sin estadísticas.</b> No están disponibles para este partido.</div>`;
     const A = T(g.a), H = T(g.h), tl = timeline(g), dsum = (tid, f) => rowsOf(g, tid, 'Defensive').reduce((s, r) => s + (r[1][f] || 0), 0);
     const head = `<div class="sides"><span><i style="background:var(--away)"></i>${lg(g.a)}${esc(A.s)}</span><span>${esc(H.s)}${lg(g.h)}<i style="background:var(--home)"></i></span></div>`;
     const ymx = Math.max(a.yards.total, b.yards.total), [c1, c2] = cols(g), yrow = (t, s, v, cc) => `<div class="nfy"><div class="hd"><span>${lg(t)}${esc(T(t).s)}</span><b>${s.yards.total}<small>yardas</small></b></div><div class="nfb" style="width:${s.yards.total / ymx * 100}%;--c:var(${v})"><i style="flex:${Math.max(1, s.passing.total)};color:${lum(cc) > .6 ? '#111827' : '#fff'}">Pase ${s.passing.total}</i><i class="lt" style="flex:${Math.max(1, s.rushings.total)}">Carrera ${s.rushings.total}</i></div></div>`;
@@ -454,7 +454,7 @@ const NF = (function () {
     const lastOf = tid => teamGames(tid).filter(x => x.hq && x.ts <= g.ts && x.id !== g.id).slice(-5).reverse().map(x => { const home = x.h === tid, opp = home ? x.a : x.h, r = resOf(x, tid), dp = lp(iso(x)), det = !!N.X[x.id];
       return `<${det ? `button data-go="nflg:${x.id}"` : 'div'} class="grow"><span class="dd">${dp.d} ${MES[dp.m]}</span><span class="mm"><span class="ln me">${lg(opp)}${home ? 'vs' : 'en'} ${esc(T(opp).s)}</span></span><span class="scs"><b>${tot(home ? x.hq : x.aq)}–${tot(home ? x.aq : x.hq)}</b></span><span class="res ${r}">${r.toUpperCase()}</span>${det ? '<span class="chv">›</span>' : ''}</${det ? 'button' : 'div'}>`; }).join('');
     let h = hh.length ? `<div class="blk"><h3>Entre ellos · últimos ${hh.length}</h3><div class="series"><div class="s">${lg(g.a)}${esc(T(g.a).s)}</div><span class="n">${wins(g.a)} – ${wins(g.h)}</span><div class="s">${lg(g.h)}${esc(T(g.h).s)}</div></div></div><div class="blk"><h3>Enfrentamientos</h3>${hh.map(h2row).join('')}</div>`
-      : `<div class="note"><b>Sin enfrentamientos recientes.</b> El proveedor no tiene partidos anteriores entre estos equipos.</div>`;
+      : `<div class="note"><b>Sin enfrentamientos recientes.</b> No hay partidos anteriores registrados entre estos equipos.</div>`;
     for (const t of [g.a, g.h]) h += `<div class="pc"><div class="pch up"><b>${lg(t)} Últimos 5 de ${esc(T(t).s)}</b><span>${rec(t)}</span></div>${lastOf(t)}</div>`;
     return h + `<div class="cap">Solo temporada regular y postemporada; la pretemporada no cuenta.</div>`;
   }
@@ -566,7 +566,7 @@ const NF = (function () {
       const GN = [['Offense', 'Ofensiva'], ['Defense', 'Defensiva'], ['Special Teams', 'Equipos especiales'], ['Injured Reserve Or O', 'Lista de lesionados'], ['Practice Squad', 'Equipo de práctica']];
       const full = GN.map(([k, lab]) => { const l = all.filter(id => P(id).g === k).sort((a, b) => (P(a).pos || '').localeCompare(P(b).pos || '') || (P(a).num || 99) - (P(b).num || 99));
         return l.length ? `<div class="pc"><div class="pch pos"><i></i><b>${lab}</b><span>${l.length}</span><span class="hc">EDAD</span><span class="hc">EXP</span><span class="hc">#</span></div>${l.map(id => { const p = P(id); return `<button class="prow" data-go="nflp:${id}">${face(id)}<span class="tx"><b>${esc(p.n)}</b><small>${esc(POS[p.pos] || p.pos || '')}</small></span><span class="c">${p.age || '—'}</span><span class="c">${p.exp === null ? 'N' : p.exp == null ? '—' : p.exp}</span><span class="c s">${p.num == null ? '—' : p.num}</span></button>`; }).join('')}</div>` : ''; }).join('');
-      pane = `<div class="tseg">${[['org', 'Organigrama'], ['all', 'Plantel completo']].map(([k, l]) => `<button data-set="pl=${k}" aria-pressed="${mode === k}">${l}</button>`).join('')}</div>` + (mode === 'org' ? (g ? rosterCards(g, tid) : '') : `<div class="sline">${all.length} jugadores · EXP: años en la liga (N = novato)</div>${full}<div class="cap">El plantel del proveedor casi no incluye a la línea ofensiva.</div>`);
+      pane = `<div class="tseg">${[['org', 'Organigrama'], ['all', 'Plantel completo']].map(([k, l]) => `<button data-set="pl=${k}" aria-pressed="${mode === k}">${l}</button>`).join('')}</div>` + (mode === 'org' ? (g ? rosterCards(g, tid) : '') : `<div class="sline">${all.length} jugadores · EXP: años en la liga (N = novato)</div>${full}<div class="cap">El plantel casi no incluye a la línea ofensiva.</div>`);
     } else pane = paneTabla([tid], c, t.conf);
     return `<div class="view" style="--away:${t.c};--home:${t.c}">${topP(lg(tid), t.n)}<div class="scroll">
       <div class="phero"><div class="lg">NFL · ${t.conf} ${t.div}</div><div class="lbox">${lg(tid)}</div><h2>${esc(t.n)}</h2><div class="rvrow">${folBtn('af' + tid)}${rvBtn('af' + tid)}</div>
@@ -638,7 +638,7 @@ const NF = (function () {
     } else if (c.tab === 'partidos') pane = `<div class="pc pad"><h4>Partido a partido</h4><div class="sub">${pl(log.length, 'partido', 'partidos')} con estadísticas esta temporada</div>${logTable(log.slice().reverse())}</div>`;
     else { const H = p.hist || [], row = (y, k, vals) => `<tr><td class="se"><b>${y}</b>${k ? `<span>${lg(k)}${esc(T(k).s)}</span>` : ''}</td>${vals.map((v, n) => `<td class="${n === 1 ? 's' : ''}">${v == null ? '—' : v}</td>`).join('')}</tr>`;
       pane = `<div class="pc pad"><h4>Temporadas recientes</h4><table class="qt hs"><tr><th>Temporada</th>${K.hc.map(x => `<th>${x}</th>`).join('')}</tr>${ss.gp ? row(N.season, tid, K.hr(K.cur(ss, sx))) : ''}${H.map(h => row(h[0], h[1], K.hr(h.slice(2)))).join('')}</table>
-        <div class="cap">Totales de temporada regular.${H.length ? '' : ' El proveedor no tiene temporadas anteriores de este jugador.'}</div></div>`; }
+        <div class="cap">Totales de temporada regular.${H.length ? '' : ' No hay temporadas anteriores de este jugador.'}</div></div>`; }
     return `<div class="view">${topP(tid ? lg(tid) : '', p.n)}<div class="scroll">
       <div class="phero"><div class="ava nfava">${ph(pid)}</div><h2 class="big">${esc(p.n)}</h2>
         <div class="aff">${t ? `<button data-go="nflt:${tid}">${lg(tid)}${esc(t.n)}</button>` : ''}${p.num != null ? `<span>· #${p.num}</span>` : ''}</div><div class="lg">${POS[p.pos] ? POS[p.pos] + ' · ' : ''}NFL</div>${folBtn('afp' + pid)}
