@@ -832,3 +832,37 @@ datos pedidos al momento con `fbOnDemand`); al prototipo le falta.
 - **Pruebas**: `v2_pruebas.js` abre cuatro temporadas anteriores (torneo de Liga MX, liga, copa con grupos y copa sin
   tabla) y recorre sus pestañas y la hoja.
 - **Sigue**: el mismo selector en los demás deportes (NBA y LNBP, NFL, MLB y LMB, Fórmula 1) con la pieza común.
+
+### Hecho en el prototipo: NBA (3-dic-2026, por revisar con el dueño)
+
+- **Cómo se usa**: igual que en fútbol. En el perfil de la NBA la pastilla «Temporada 2026/27 ⌄» abre la hoja
+  «Temporadas» (18 anteriores, de 2025/26 a 2008/09, cada una con su campeón). Al elegir una, el perfil pasa a esa
+  temporada con cuatro pestañas: **Clasificación** (Oeste y Este, con casa, visita y puntos por partido),
+  **Playoffs** (campeón arriba y cada ronda con sus series y el marcador de cada juego; Play-In desde 2020/21),
+  **Partidos** (por mes, del más reciente al más antiguo) y **Equipos**. «↩ Actual» regresa a la temporada en curso.
+- **Sin Líderes en temporadas anteriores**: el proveedor no da líderes por temporada, solo las estadísticas de
+  jugadores partido por partido (unas 1,300 consultas por temporada). No se bajaron; decidir si vale la pena.
+- **Costo real**: 39 consultas de la cuenta de básquetbol (aparte de la de fútbol), una sola vez: partidos y tabla de
+  cada temporada (`bkh_fetch.py`) y las eliminatorias de la NBA Cup de tres años.
+- **Peso**: índice de 1 KB al abrir; cada temporada (unos 50 KB, 1,300 partidos) se pide hasta que alguien la elige.
+- **Lo que hubo que deducir o corregir** (`bkh_prep.py`; la app necesitará las mismas reglas):
+  1. **Los partidos llegan sin fase**: pretemporada, fase regular, Play-In y primera ronda vienen sin etiqueta. La
+     fase regular se delimita con el día inaugural y el último día de cada temporada (tabla propia; comprobado que
+     cada equipo suma sus 82, 66 o 72 partidos). En 2019/20 se descartan los ensayos de la burbuja.
+  2. **Rondas de playoffs mal etiquetadas** (la primera ronda llega sin etiqueta o como «Quarter-finals»; el Play-In
+     como «Semi-finals» y «Final»): la ronda se saca del camino de cada equipo, no de la etiqueta. Un cruce de un
+     solo partido después de la fase regular es Play-In.
+  3. **No hay tabla antes de 2019/20**: se calcula con los resultados. En los empates el orden puede no coincidir
+     con el oficial (los criterios de la NBA usan campeones de división) y la pantalla lo dice. Desde 2019/20 se usa
+     la del proveedor, y sus ganados y perdidos coinciden con los calculados en los 30 equipos de cada temporada.
+  4. **La NBA Cup va en otra liga del proveedor** (404 en 2023, 422 después): sus cuartos y semifinales cuentan para
+     la tabla, así que se agregan; la final no cuenta.
+  5. **Faltan partidos en 2018/19**: el proveedor no tiene los juegos 4 a 6 de la final del Este ni las Finales
+     (Toronto 4–2 a Golden State). Se agregaron **a mano** los 9 marcadores (lista `MANUAL`); sin ellos esa temporada
+     no tendría campeón. Es la única corrección a mano de la NBA.
+- **Límites conocidos**: al tocar un partido anterior sale un aviso (el detalle no se bajó; en la app se pide al
+  abrirlo). Los equipos llevan su nombre de hoy (los Nets de 2010 salen como Brooklyn). Al tocar un equipo se abre
+  su perfil de hoy. La LNBP todavía no tiene perfil de liga en el prototipo: su selector se hace junto con esa
+  pantalla (el proveedor tiene sus temporadas desde 2011/12).
+- **Pruebas**: `v2_pruebas.js` abre dos temporadas anteriores de la NBA (2015/16, con tabla calculada y sin Play-In, y
+  2024/25, con Play-In y NBA Cup) y recorre sus pestañas, conferencias y meses.

@@ -1,11 +1,16 @@
 /* ── Selector de temporada ──
-   Pieza común a todos los deportes (SEAS) y, debajo, las temporadas anteriores de fútbol (FBH).
+   Pieza común a todos los deportes (SEAS) y, debajo, las temporadas anteriores de fútbol (FBH). Las de la NBA: bkh.js.
 
    SEAS: una pastilla con la temporada que se está viendo, en el encabezado del perfil de liga, que abre una hoja con la
    lista: la actual primero, marcada «En curso», y cada temporada anterior con su campeón. Al ver una temporada anterior
    aparece al lado «↩ Actual» (la misma idea que «↩ Hoy» en las fechas). Si una liga solo tiene una temporada no hay
    pastilla: se lee el texto y nada más, igual que en la app de hoy. Clases con prefijo «sea». */
 const SEAS = {
+  /* Cada deporte se da de alta aquí (SEAS.mods.bk = BKH) con su hoja y su elección; fútbol usa las suyas (FBH).
+     La hoja se abre con data-sheet="seas:<deporte>-<liga>" y cada fila elige con data-seas="<deporte>:<liga>:<temporada>". */
+  mods:{},
+  sheet:a => { const i = a.indexOf('-'), m = SEAS.mods[a.slice(0, i)]; return m ? m.sheet(a.slice(i + 1)) : {title:'Temporadas', body:''}; },
+  pick:a => { const i = a.indexOf(':'), m = SEAS.mods[a.slice(0, i)]; if (m) m.pick(a.slice(i + 1)); },
   chev:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`,
   /* «2024/25» → «Temporada 2024/25»; un torneo con nombre («Apertura 2025») se queda como está. */
   word:l => /^\d/.test(l) ? 'Temporada ' + l : l,

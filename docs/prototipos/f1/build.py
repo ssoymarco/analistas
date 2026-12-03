@@ -1,4 +1,4 @@
-"""Une los estilos compartidos con NBA (../multideporte), f1.css, nfl.css, bb.css, fb.css, ap.css, v2.css, app.js, nfl.js, bb.js, fb.js, ap.js (pantallas comunes), el módulo de NBA y v2.js (rediseño v2) en proto/index.html."""
+"""Une los estilos compartidos con NBA (../multideporte), f1.css, nfl.css, bb.css, fb.css, ap.css, v2.css, app.js, nfl.js, bb.js, fb.js, ap.js (pantallas comunes), el módulo de NBA, bkh.js (temporadas anteriores de la NBA) y v2.js (rediseño v2) en proto/index.html."""
 import os
 S = os.path.dirname(os.path.abspath(__file__)); B = S + '/../multideporte/'
 t = open(B + 'template.html').read()
@@ -188,17 +188,21 @@ sw("document.addEventListener('click', e => {", "document.addEventListener('clic
 sw(""": '');\n  if (keepScroll && $('.scroll', ph)) $('.scroll', ph).scrollTop = sc;""", """: '') + HOST.overlay();\n  if (keepScroll && $('.scroll', ph)) $('.scroll', ph).scrollTop = sc;""")
 sw("""<button class="ib sm ${c.estadio ? 'on' : ''}" data-set="estadio=${c.estadio ? '' : '1'}" aria-label="Modo Estadio">""", """<button class="ib sm ${HOST.estm(i.id) ? 'on' : ''}" data-hsheet="estg:${i.id}" aria-label="Modo Estadio">""")
 sw("""${c.estadio ? '<div class="estp">Modo Estadio · avisos 3 min después</div>' : ''}""", """${HOST.estm(i.id) ? `<div class="estp">Modo Estadio · avisos ${HOST.estm(i.id)} min después</div>` : ''}""")
+# Selector de temporada (pieza común SEAS): la pastilla del encabezado y, al elegir una temporada anterior, la pantalla de bkh.js
+sw("function league(c) {\n  const past = c.season && D.past[c.season]", "function league(c) {\n  if (c.season) return HOST.hist(c, {logo, T, backBtn, strip, follow, ptabs});\n  const past = c.season && D.past[c.season]")
+sw("""<button class="season" data-set="smenu=1">${c.season || '2026-27'} ▾</button>""", "${HOST.pill(c)}")
 i0 = nb.index("$('#phone').innerHTML = '<div class=\"empty\"><b>Cargando la temporada")
 nb = nb[:i0] + "fetch('nbafull.json').then(r => r.json()).then(d => { D = d; T = D.teams; S.follow = HOST.fo; build(); render(); }).catch(e => console.error(e));\n"
 nb += """return {render, open(k, v) { if (!D) return false;
   if (k === 'game') { if (!M.byId[+v]) return false; S.nav = [{k:'game', id:+v, tab:'resumen'}]; }
   else if (k === 'team') { if (!M.rec[v]) return false; S.nav = [{k:'team', t:v, tab:'resumen'}]; }
-  else S.nav = [{k:'league', tab:'tabla'}];
-  return true; }};
+  else S.nav = [{k:'league', tab:'tabla', season:/^[0-9]{4}$/.test(v || '') ? v : ''}];
+  return true; }, cur:() => cur()};
 """
 module = ("\n/* ── Módulo NBA (generado desde ../multideporte/app.js) ── */\nconst NB = (function (HOST) {\n" + nb
           + "})({fo:S.fo, active:() => { const c = S.nav[S.nav.length - 1]; return !!c && c.k === 'nba'; }, exit:() => { S.nav.pop(); render(); },\n"
+          + "  hist:(c, kit) => BKH.league(c, kit), pill:c => BKH.pill(c),\n"
           + "  rival:k => rvBtn(k), estm:id => S.estm[id] || 0, sheet:v => { S.sheet = v; NB.render(true); },\n"
           + "  overlay:() => bottomTabs() + (S.sheet ? sheet() : '') + (S.toast ? `<div class=\"toast\" role=\"status\">${esc(S.toast)}</div>` : '')});\n")
-open(S + '/proto/index.html', 'w').write(head + '<script>\n' + open(S + '/app.js').read() + open(S + '/nfl.js').read() + open(S + '/bb.js').read() + open(S + '/fb.js').read() + open(S + '/fbp.js').read() + open(S + '/fbh.js').read() + open(S + '/ap.js').read() + module + open(S + '/v2.js').read() + '</script>\n')
+open(S + '/proto/index.html', 'w').write(head + '<script>\n' + open(S + '/app.js').read() + open(S + '/nfl.js').read() + open(S + '/bb.js').read() + open(S + '/fb.js').read() + open(S + '/fbp.js').read() + open(S + '/fbh.js').read() + open(S + '/ap.js').read() + module + open(S + '/bkh.js').read() + open(S + '/v2.js').read() + '</script>\n')
 print('built', os.path.getsize(S + '/proto/index.html'))

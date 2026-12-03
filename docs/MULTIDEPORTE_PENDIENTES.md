@@ -72,8 +72,12 @@ https://claude.ai/artifact/VxL3pzyfZnXYTCb9bqQ2Pu. Código en `docs/prototipos/m
   con el archivo del proveedor anterior: `docs/REDISENO_V2.md`, «Temporadas anteriores».
   - **Hecho en fútbol (3-dic-2026, por revisar con el dueño):** Liga MX (cada Apertura y Clausura desde 2016), Premier
     y LaLiga (desde 2010/11), Champions (desde 2011/12), Libertadores (desde 2019) y Copa del Rey (desde 2018/19).
-  - **Falta:** el mismo selector (pieza común `SEAS`) en NBA y LNBP, NFL, MLB y LMB, y Fórmula 1. Béisbol ya tiene
-    bajadas sus temporadas anteriores (`bb_fetch.py hist`) y F1 las suyas (`hist.py`).
+  - **Hecho en la NBA (3-dic-2026, por revisar con el dueño):** 18 temporadas (2008/09 a 2025/26) con Clasificación,
+    Playoffs, Partidos y Equipos. Sin Líderes: el proveedor no los da por temporada.
+  - **Falta:** el mismo selector (pieza común `SEAS`) en NFL, MLB y LMB, y Fórmula 1; y en la LNBP cuando tenga perfil
+    de liga. Béisbol ya tiene bajadas sus temporadas anteriores (`bb_fetch.py hist`) y F1 las suyas (`hist.py`).
+  - **Por decidir con el dueño:** líderes de las temporadas anteriores de la NBA (hay que sumarlos partido por
+    partido: unas 1,300 consultas por temporada).
   - **Decidido por el dueño (3-dic-2026): en la Liga MX los líderes van por torneo** («Apertura y Clausura tienen
     goleadores individuales»). El proveedor los da de la temporada entera; se suman con los goles de cada partido
     (hecho en el prototipo para los 20 torneos desde 2016; detalle en `REDISENO_V2.md`).

@@ -358,6 +358,7 @@ function sheet() {
   if (k === 'nfp' || k === 'nfe') { const r = NF.sheet(k, a); title = r.title; body = r.body; }
   if (k === 'bbs') { const r = BB.sheet(a); title = r.title; body = r.body; }
   if (k === 'fbs') { const r = FB.sheet(a); title = r.title; body = r.body; }
+  if (k === 'seas') { const r = SEAS.sheet(a); title = r.title; body = r.body; }          // selector de temporada, común a todos los deportes
   if (k === 'rv') { const i = rvInfo(a), w = rvWho(a); title = '😈 Modo Rival';          // se explica cada vez que se activa
     body = `<div class="rvh"><span class="rvi">${i.ic}</span><span class="tx"><b>${esc(i.n)}</b><small>Márcalo como tu rival</small></span></div>
       <div class="cap" style="margin:2px 0 10px">Para ${w[0]} que no soportas. No lo sigues: solo te avisamos cuando le va mal.</div>
@@ -1015,11 +1016,12 @@ function render(keep) {
 function toast(msg) { S.toast = msg; render(true); clearTimeout(toastTimer); toastTimer = setTimeout(() => { S.toast = ''; render(true); }, 3000); }
 document.addEventListener('click', e => {
   if (cur() && cur().k === 'nba' && e.target.closest('#phone') && !e.target.closest('.sheet,[data-sheet],[data-rv],.tabs')) return;      // dentro de la NBA, los toques son de su módulo (salvo las hojas del cascarón)
-  const b = e.target.closest('[data-rv],[data-nf],[data-bb],[data-fb],[data-ap],[data-nb],[data-estm],[data-est],[data-np],[data-lead],[data-tab],[data-ssp],[data-sfol],[data-smute],[data-tabsw],[data-fday],[data-f1f],[data-hl],[data-hlp],[data-flow],[data-zoom],[data-vote],[data-fd],[data-ft],[data-pick],[data-sbell],[data-gbell],[data-allgp],[data-sheet],[data-toast],[data-set],[data-go],[data-gp],[data-back],[data-moment],[data-tz],[data-sport],[data-menu],[data-champ]'); if (!b || !D) return;
+  const b = e.target.closest('[data-rv],[data-nf],[data-bb],[data-fb],[data-seas],[data-ap],[data-nb],[data-estm],[data-est],[data-np],[data-lead],[data-tab],[data-ssp],[data-sfol],[data-smute],[data-tabsw],[data-fday],[data-f1f],[data-hl],[data-hlp],[data-flow],[data-zoom],[data-vote],[data-fd],[data-ft],[data-pick],[data-sbell],[data-gbell],[data-allgp],[data-sheet],[data-toast],[data-set],[data-go],[data-gp],[data-back],[data-moment],[data-tz],[data-sport],[data-menu],[data-champ]'); if (!b || !D) return;
   const d = b.dataset;
   if (d.nf) return NF.click(d.nf);
   if (d.bb) return BB.click(d.bb);
   if (d.fb) return FB.click(d.fb);
+  if (d.seas) return SEAS.pick(d.seas);
   if (d.ap) return AP.click(d.ap);
   if (d.zoom) { if (+d.zoom) zoomBy(+d.zoom, .5, .5); else { S.zv = {k:1, x:0, y:0}; zoomApply(); } return; }
   if (d.vote) { const [i, k, o] = d.vote.split(':'), key = i + ':' + k; if (S.votes[key] == null) S.votes[key] = /^\d+$/.test(o) ? +o : o; return render(true); }

@@ -67,7 +67,8 @@ revisa esta lista completa; lo que el deporte no pueda tener se anota con su mot
       pastilla con flecha que abre la hoja «Temporadas» (la actual primero, marcada «En curso»; cada anterior con su
       campeón). Al elegir una, todo el perfil (tabla, fase final, partidos, líderes, equipos) pasa a ser de esa
       temporada y aparece «↩ Actual» al lado. Pieza común `SEAS` en `fbh.js` (clases `sea`): cada deporte da su lista
-      y sus datos. Si la liga solo tiene una temporada no hay pastilla, solo el texto. Hecho en fútbol; falta en los demás.
+      y sus datos (se da de alta en `SEAS.mods`; la hoja es `seas:<deporte>-<liga>`). Si la liga solo tiene una temporada
+      no hay pastilla, solo el texto. Hecho en fútbol y NBA; falta en NFL, béisbol, F1 y LNBP.
 
 **Lo común**
 - [ ] Favoritos: sus partidos entran en la lista del día con su línea de competencia, y el deporte tiene su fila en «Más de cada deporte».
