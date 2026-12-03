@@ -11,7 +11,7 @@ head = head.replace('<title>Analistas multideporte</title>', '<title>Analistas �
 i0 = head.index('<header class="intro">'); i1 = head.index('</header>') + len('</header>')
 head = head[:i0] + '''<header class="intro">
     <h1>Analistas · Multideporte</h1>
-    <p class="lede">Cascarón común de todos los deportes: Favoritos, Siguiendo, básquetbol, Motor y, lo nuevo, <b>NFL</b>: la semana completa, la previa y el detalle del partido terminado. Abre en NFL; el título de arriba cambia de deporte. <b>Béisbol</b> (MLB y LMB) ya está en ese menú; para verlo en plena temporada, elige abajo el momento «Sáb 15 ago».</p>
+    <p class="lede">Cascarón común de todos los deportes: Favoritos, Siguiendo, básquetbol, Motor y, lo nuevo, <b>NFL</b>: la semana completa, la previa y el detalle del partido terminado. Abre en NFL; el título de arriba cambia de deporte. <b>Béisbol</b> (MLB y LMB) ya está en ese menú; para verlo en plena temporada, elige abajo el momento «Sáb 15 ago», y para ver un juego <b>en vivo</b>, «Mié 2 dic, 21:10».</p>
     <div class="seg-label">Momento</div>
     <div class="seg" id="moment" role="group" aria-label="Momento" style="flex-wrap:wrap">
       <button data-moment="hoy" aria-pressed="true">Hoy · mié 2 dic</button>
@@ -19,6 +19,14 @@ head = head[:i0] + '''<header class="intro">
       <button data-moment="dom" aria-pressed="false">Dom 29 nov · tras la carrera</button>
       <button data-moment="fin" aria-pressed="false">Lun 14 dic · temporada terminada</button>
       <button data-moment="bb" aria-pressed="false">Sáb 15 ago · béisbol en temporada</button>
+      <button data-moment="bbv" aria-pressed="false">Mié 2 dic, 21:10 · béisbol en vivo (muestra)</button>
+    </div>
+    <div class="seg-label" style="margin-top:14px">Béisbol en vivo: adelantar el reloj · <span id="bbclk"></span></div>
+    <div class="seg" role="group" aria-label="Adelantar el reloj de la muestra" style="flex-wrap:wrap">
+      <button data-bb="clk:300">+5 min</button>
+      <button data-bb="clk:1200">+20 min</button>
+      <button data-bb="clk:3600">+1 hora</button>
+      <button data-bb="clk:-1200">−20 min</button>
     </div>
     <div class="seg-label" style="margin-top:14px">Zona horaria del teléfono</div>
     <div class="seg" id="tz" role="group" aria-label="Zona horaria" style="flex-wrap:wrap">
@@ -37,6 +45,16 @@ head = head[:i0] + '''<header class="intro">
   </header>''' + head[i1:]
 n0 = head.index('<section class="notes">'); n1 = head.index('</section>') + len('</section>')
 notes = '''<section class="notes">
+    <h2>Béisbol · paso 5: en vivo (muestra con juegos reales)</h2>
+    <ul>
+      <li><b>Cómo verlo:</b> arriba, elige el momento <b>«Mié 2 dic, 21:10 · béisbol en vivo (muestra)»</b>. Abre en Béisbol con cinco juegos reales de la Liga Mexicana del Pacífico, leídos del proveedor esa noche. Con <b>«+5 min», «+20 min» y «+1 hora»</b> adelantas el reloj para ver cómo avanza cada juego hasta el final; si lo dejas abierto, también avanza solo.</li>
+      <li><b>Por qué la LMP:</b> la MLB y la LMB están fuera de temporada hasta 2027. La LMP no está en la app: solo presta sus juegos para enseñar el vivo con datos reales.</li>
+      <li><b>En la tarjeta y arriba del juego:</b> marcador, «Alta 4.ª» o «Baja 4.ª», quién batea, y los hits y carreras de la entrada en curso. Cuando cae una carrera, el marcador destella.</li>
+      <li><b>Ofensiva por entrada (la onda):</b> en cada media entrada, lo que produjo el equipo al bat: hits, errores del rival y carreras. Visitante arriba, local abajo. Toca la gráfica para ver el detalle y cuánto duró cada media entrada. Es lo que en los otros deportes se llama índice de presión; el nombre está por decidir.</li>
+      <li><b>Probabilidad de ganar, ahora:</b> el mismo «Flujo del juego» de los partidos terminados, pero al momento.</li>
+      <li><b>Minuto a minuto:</b> cada hit, error, carrera y cambio de entrada, con su hora. Se arma solo, comparando cada lectura del proveedor con la anterior.</li>
+      <li><b>Lo que no hay:</b> outs, corredores en base, cuenta, ni quién lanza y quién batea. El proveedor no los entrega y se dice en pantalla.</li>
+    </ul>
     <h2>Béisbol · paso 4: igual que los demás deportes</h2>
     <ul>
       <li>Usa el momento <b>«Sáb 15 ago · béisbol en temporada»</b> para verlo con juegos.</li>
