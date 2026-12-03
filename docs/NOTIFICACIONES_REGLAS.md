@@ -134,6 +134,13 @@ Notas de fútbol:
 | H11 | Textos por pulir: «Tanda de penaltis» (en México, «penales») y «Medio tiempo · Marcador:». | — | «🥅 ¡Tanda de penales!» y «⏱️ Medio tiempo». |
 | H12 | Quien sigue a una selección mayor recibe los avisos de sus juveniles y ve sus partidos en «Mis equipos» (regla del 25-nov-2026). | C11 | Quitar la herencia: son equipos distintos. |
 | H13 | En ligas que no son principales el servidor pregunta cada 30 o 60 s. | Tiempo máximo (90 s) | Preguntar cada 15 o 30 s cuando haya partido en vivo de un equipo seguido; medir el costo en llamadas. |
+| H14 | A veces el marcador sube una lectura antes de que llegue el dato de quién anotó. El servidor toma el último gol que conoce: el aviso nombra al goleador del gol anterior («65' Rüdiger» en el 0-3 de Real Sociedad–Real Madrid, que fue de Güler al 71'), quien sigue a ese jugador recibe un «¡Gol de…!» que no fue, y quien sigue al goleador verdadero no recibe nada. El dato llegó tarde en 3 de los 13 goles grabados: en 2 el aviso nombró a otro goleador; en el tercero salió sin nombre (bien) pero el aviso del jugador no salió. | F7, F11 | Si el marcador subió y no hay un gol nuevo en los datos, avisar el gol sin nombre; el aviso del jugador sale cuando llega el dato (una lectura después). |
+| H15 | Dos goles del mismo equipo entre dos lecturas: sale un solo aviso del partido (así se decidió), pero quien sigue al primer goleador no recibe el suyo. | F11 | Un aviso de jugador por cada gol nuevo. |
+| H16 | Cambio doble o triple: solo se avisa del último. En Real Sociedad–Real Madrid hubo 10 cambios y se avisaron 4. | F16 | Un solo aviso con todos los cambios de ese momento («🔄 Cambios · Real Madrid · 83' ↓ Mbappé ↑ Espí · ↓ Cucurella ↑ Carreras»). Lo mismo con dos amarillas juntas. |
+| H17 | Dos avisos del mismo tipo en la misma lectura, con el mismo minuto y marcador pero de equipos distintos (una roja por lado al 120+1 en Leverkusen–Leipzig; cambios de los dos equipos al 80') llevan el mismo identificador: en el teléfono el segundo reemplaza al primero y con Modo Estadio el segundo ni se manda. | C3 | Que el identificador lleve el equipo (y el jugador cuando lo haya). |
+| H18 | En eliminatorias el proveedor marca «terminado» al acabar los 90 minutos y unos minutos después pasa a tiempos extra. El servidor manda «Final del partido · 3-3» a los 90; el final verdadero (4-5 en tiempos extra) ya no llega y Modo Rival no avisa que el rival perdió. Visto en Leverkusen–Leipzig (Copa de Alemania). | F22, F23, F24 | Si después de un «Final» el partido sigue, mandar el final verdadero y el resultado del rival. Mejor aún: en eliminación directa con empate a los 90, esperar a ver si hay tiempos extra antes de mandar «Final». Se define en el plan de construcción. |
+| H19 | Quien sigue a un jugador y al equipo contrario recibe dos avisos por el mismo gol: el del partido (que ya nombra al jugador) y «¡Gol de tu jugador!». El servidor solo revisa si sigues al equipo del jugador. Igual con «es titular». | C9 | Revisar los dos equipos del partido. Se puede al retirar los temas viejos de Modo Estadio general (como H5). |
+| H20 | Con Modo Estadio, «Roja al rival» llega aunque la roja se haya anulado durante la espera. La revisión antes de entregar cubre el gol y la roja normales, no la del rival. | C7 | Cubrir también la roja del rival. |
 
 ---
 
@@ -226,6 +233,36 @@ Con usuarios de mentira sobre partidos grabados minuto a minuto (ya hay 10 de f�
 | N | Tiene al local de rival y el local pierde por 3 | Solo «Goleada», no «perdió» |
 
 Además, en la beta: cada aviso guarda la hora del evento y la del envío, para ver el retraso real y lo que no llegó.
+
+### Primera corrida de fútbol (3-dic-2026)
+
+La prueba es `scripts/fb-tests/reglas.check.js` (cómo correrla: `docs/MIGRACION_API_SPORTS.md`, «Pruebas»). Pasa cada
+partido, lectura por lectura, por el código real del servidor (el que detecta los cambios, el que decide a quién se
+manda y el de Modo Estadio), y entrega cada aviso a teléfonos de mentira cuyos temas salen del código real de la app.
+Después compara, teléfono por teléfono, con esta tabla escrita en código aparte (`reglas/oraculo.js`): qué aviso, una
+sola vez, a qué hora y con qué texto. No sale ningún aviso de verdad ni se gasta una sola consulta.
+
+- **16 partidos**: los 10 grabados (4 con goles, uno con tiempos extra y dos rojas) y 6 de guion para lo que no pasó
+  en los grabados (gol anulado, roja anulada, penal fallado, autogol, tanda de penales, goleada por 3, retraso y
+  aplazamiento, suspensión, partido visto por primera vez al minuto 60 y un juvenil de selección).
+- **18 teléfonos por partido** (los de la tabla de arriba y además: rival del visitante, jugador más solo el equipo
+  contrario, Modo Estadio con rival y jugadores, interruptores de fábrica, «Goles» apagado solo en ese partido, y
+  rival de un equipo siguiendo al otro).
+- **Las 26 filas de fútbol quedaron probadas.** Solo con guion: F2 a F5, F8 a F10, F13, F14, F20, F21 y F26.
+- **Resultado: 1,073 avisos esperados, 827 llegaron tal cual.** Todo lo demás cae en los pendientes de la lista de
+  arriba: los que ya estaban (H2, H3, H5, H7, H11, H12) y **siete nuevos que encontró la prueba (H14 a H20)**.
+- **Lo que sí cumple**: nadie recibe dos veces el mismo aviso por seguir a los dos equipos; quien solo tiene «Goles»
+  recibe solo goles; quien no sigue nada, apagó el interruptor general o silenció el partido no recibe nada del
+  partido; Modo Estadio llega exactamente 3 minutos después y un gol o una roja anulados en ese lapso no llegan; el
+  gol anulado, la roja anulada (tras dos lecturas), el autogol (sin aviso al jugador), la tanda de penales (sin avisos
+  de gol, y «perdió» para el que cae en penales), la suspensión y el partido visto tarde (sin avisos atrasados)
+  salen como dice la tabla. Modo Rival llega solo a quien tiene a ese equipo de rival.
+- **Lo que esta prueba no mide**: los segundos reales entre el gol en la cancha y el aviso (eso es la medición de la
+  beta) ni la entrega de Apple y Google. Las alineaciones y los retrasos los arma otra parte del servidor; aquí solo
+  se probó a quién se le mandan.
+
+La prueba termina con error si aparece una diferencia que no esté en la lista, o si un pendiente de la lista deja de
+fallar sin que se haya quitado de ella. Al arreglar un pendiente se borra de `CONOCIDOS` en la prueba y de la tabla.
 
 ---
 

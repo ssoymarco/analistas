@@ -395,6 +395,15 @@ Sin emulador (FCM, Cloud Tasks y Firestore simulados en memoria), Modo Estadio:
 - servidor (copias retrasadas, sesiones por partido, callable): `cd functions && npm run build && node ../scripts/fb-tests/estadio-push.check.js`
 - app (qué pide al servidor, qué recuerda, botones de los avisos): `cd scripts/fb-tests && npm install && node estadio-app.check.js`
 
+Sin emulador, **la tabla de reglas de notificaciones completa** (`docs/NOTIFICACIONES_REGLAS.md`): partidos grabados y
+de guion pasan por el detector, el envío y Modo Estadio reales, y teléfonos de mentira (con el código real de la app)
+reciben los avisos; se compara con la tabla escrita en `scripts/fb-tests/reglas/oraculo.js`.
+`cd functions && npm run build && cd ../scripts/fb-tests && npm install && node reglas.check.js` (`-v` lista cada
+aviso de cada teléfono). Necesita el paquete `firebase` de la app: sale del `npm ci` de la raíz o, sin instalar toda
+la app, de `npm install --no-save firebase` en `scripts/fb-tests`. Los partidos están en `reglas/partidos.js`
+(grabados: `docs/prototipos/f1/mediciones/fb_*.jsonl` + `reglas/grabados.json`, que se rehace con
+`reglas/preparar_grabados.py` si hay grabaciones nuevas). Las diferencias ya anotadas viven en `CONOCIDOS`.
+
 **Interfaz sin teléfono**: `scripts/fb-tests/web/README.md` — empaqueta la app para web con los módulos
 nativos sustituidos y la abre en Chromium contra los emuladores (así se encontraron, entre otros, la fila
 de León sin id y los nombres de clubes del proveedor). No toca la configuración real de la app.

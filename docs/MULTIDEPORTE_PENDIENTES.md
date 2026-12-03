@@ -67,6 +67,9 @@ https://claude.ai/artifact/VxL3pzyfZnXYTCb9bqQ2Pu. Código en `docs/prototipos/m
   en los partidos en juego (3 puntos al que va ganando, 1 a cada uno si empatan), con su aviso (2-dic-2026).
 - **Barra inferior: Partidos · Siguiendo · Noticias · Perfil** (2-dic-2026). Por ahora no hay Wallpapers; su lugar lo
   ocupa Noticias.
+- **Temporadas anteriores en el perfil de liga, en todos los deportes** (pedido del dueño, 3-dic-2026): poder elegir
+  otra temporada y ver su tabla, equipos, postemporada y números. Primero en el prototipo. Datos, costo y qué hacer
+  con el archivo del proveedor anterior: `docs/REDISENO_V2.md`, «Temporadas anteriores».
 
 ## Lo que el proveedor da y no da (básquetbol, verificado)
 
