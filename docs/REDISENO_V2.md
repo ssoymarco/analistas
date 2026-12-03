@@ -139,6 +139,12 @@ Modo Rival en todos los deportes, ícono de la app y tarjeta de F1 solo con el g
 
 Correcciones del dueño (sin frase automática, sin nombrar al proveedor, alineación probable, Seguir o Rival, remates y minuto a minuto): versión `1796262750-590b` (3-dic-2026): `index.html` y `fb.json`. Probado antes: 425 pantallas de 295 tipos, sin errores; la exclusión de Seguir y Rival, con toques reales en un equipo y un piloto.
 
+Destello más discreto, Fórmula 1 sin «La carrera» y béisbol en vivo (fusionado de `claude/cool-bell-nyd6gk`, con sus
+textos reescritos para no nombrar al proveedor): versión `1796273190-ce69` (3-dic-2026): `index.html`, `bb_live.json` y
+diez escudos `img/bb*.webp`. Probado antes: 425 pantallas de 295 tipos, sin errores, desbordes ni regresiones de
+contraste, y las reglas de la barra con las 6 variantes; el destello, esperando el gol en claro y oscuro; el béisbol en
+vivo, abierto en claro y oscuro.
+
 Barra encogida sin parpadeo y destello de gol en fútbol: versión `1796263869-877b` (3-dic-2026): `index.html`. Probado antes: 425 pantallas de 295 tipos, sin errores; el parpadeo, midiendo el ancho de la barra cuadro a cuadro, y el destello, esperando el gol en el momento nuevo, en claro y oscuro.
 
 ### Prueba automática
