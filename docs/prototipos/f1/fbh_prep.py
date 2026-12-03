@@ -118,6 +118,38 @@ def campeon(final, crudos):          # ganador de la final: global, luego penale
     w = crudos[u[0]]['teams']
     return a if w['home'].get('winner') else b if w['away'].get('winner') else None
 
+def lideres_torneo(ms, ev):
+    """Líderes de un torneo sumando lo de cada partido (fbh_fetch.py goles): el proveedor solo los da de la temporada entera.
+    Devuelve (líderes, partidos con detalle, partidos cuyo marcador no cuadra con sus goles)."""
+    P = {}; con = 0; mal = 0          # jugador → nombre, {equipo: [partidos, minutos]}, goles, de penal, asistencias, amarillas, rojas
+    def j(pid, n): return P.setdefault(pid if pid else 'n:' + (n or '?'), {'id': pid, 'n': n, 't': {}, 'g': 0, 'pk': 0, 'a': 0, 'y': 0, 'r': 0})
+    for m in ms:
+        d = ev.get(str(m[0]))
+        if not d or m[3] not in (1, 2, 3): continue
+        con += 1
+        for pid, n, tid, mins in d['p']:
+            if mins: q = j(pid, n); q['n'] = n; o = q['t'].setdefault(tid, [0, 0]); o[0] += 1; o[1] += mins
+        goles = 0
+        for el, tid, typ, det, pid, pn, aid, an, com in d['e']:
+            if com == 'Penalty Shootout' or (el or 0) > 120: continue          # la tanda no cuenta
+            if typ == 'Goal' and det in ('Normal Goal', 'Penalty', 'Own Goal'):
+                goles += 1
+                if det == 'Own Goal': continue
+                q = j(pid, pn); q['g'] += 1; q['pk'] += det == 'Penalty'; q['t'].setdefault(tid, [0, 0])
+                if aid or an: j(aid, an)['a'] += 1; j(aid, an)['t'].setdefault(tid, [0, 0])
+            elif typ == 'Card':
+                q = j(pid, pn); q['t'].setdefault(tid, [0, 0]); q['y' if det == 'Yellow Card' else 'r'] += 1
+        if goles != (m[6] or 0) + (m[7] or 0): mal += 1
+    out = {}
+    for key in 'gayr':
+        rows = []
+        for q in P.values():
+            if not q[key] or not q['t'] or not q['id']: continue
+            tid = max(q['t'], key=lambda t: q['t'][t][0]); ap = sum(o[0] for o in q['t'].values()); mins = sum(o[1] for o in q['t'].values())
+            rows.append([q['id'], q['n'], tid, q[key], ap, mins, q['pk'] if key == 'g' else q['g']])
+        if rows: out[key] = sorted(rows, key=lambda r: (-r[3], r[5]))[:20]
+    return out, con, mal
+
 INDICE = {}; avisos = []; arreglados = [0]
 for lg in LIGAS:
     info = J(f'liga_{lg}')[0]; temporadas = {s['year']: s for s in info['seasons']}
@@ -157,6 +189,7 @@ for lg in LIGAS:
                 TN.setdefault(tid, z['team']['name'])
                 rows.append([e['player']['id'], e['player']['name'], tid, v, ap, z['games']['minutes'] or 0, (z['penalty']['scored'] or 0) if key == 'g' else z['goals']['total'] or 0])
             if rows: LX0[key] = sorted(rows, key=lambda r: -r[3])
+        EV = json.load(open(f'{A}ev_{lg}_{y}.json')) if os.path.exists(f'{A}ev_{lg}_{y}.json') else None          # goles de cada partido (solo Liga MX)
         for t, ms in filas.items():
             if not ms: continue
             key = lg * 100000 + y * 10 + t; lbl = etiqueta(lg, temporadas[y]) if not t else ('Apertura ' + temporadas[y]['start'][:4] if t == 1 else 'Clausura ' + temporadas[y]['end'][:4])
@@ -179,18 +212,26 @@ for lg in LIGAS:
             if lg == 262 and not final: ch = None
             rd = {}
             for m in ms: rd[m[1]] = min(rd.get(m[1], 9e12), m[2])
-            lx = dict(LX0, rd=sorted(rd, key=rd.get))
+            lx = dict(LX0, rd=sorted(rd, key=rd.get)); propios = False
+            if EV:          # líderes del torneo, sumados partido por partido
+                lt, con, mal = lideres_torneo(ms, EV); jug = sum(1 for m in ms if m[3] in (1, 2, 3))
+                if con >= .97 * jug and lt.get('g'):
+                    lx = dict(lt, rd=lx['rd']); propios = True
+                    for k in 'gayr':
+                        for r in lt.get(k, []): TN.setdefault(r[2], str(r[2]))
+                    if mal: avisos.append(f'{LG[lg][0]} {lbl}: en {mal} de {con} partidos los goles anotados no suman el marcador (los líderes pueden quedar un gol abajo)')
+                else: avisos.append(f'{LG[lg][0]} {lbl}: solo {con} de {jug} partidos con detalle; se dejan los líderes de la temporada entera')
             s = {'G': ms, 'LX': lx}
             if TB: s['TB'] = TB
             if calc: s['calc'] = 1
             if ch: s['ch'] = ch
-            if lg == 262: s['lxs'] = etiqueta(lg, temporadas[y])          # los líderes del proveedor son de la temporada entera (Apertura y Clausura juntos)
+            if lg == 262 and not propios: s['lxs'] = etiqueta(lg, temporadas[y])          # los líderes del proveedor son de la temporada entera (Apertura y Clausura juntos)
             SS[str(key)] = s
             lista.append([key, lbl, ch, None])
             # escudo: los de la tabla, los de la fase final y los líderes; el resto de la copa va con siglas
             quiere_escudo |= {r[1] for g in TB for r in g['r']} | {tid for m in ms if m[1] in ('Octavos de final', 'Cuartos de final', 'Semifinales', 'Final', 'Play-In', 'Reclasificación', 'Repechaje a octavos') for tid in (m[4], m[5])}
-            quiere_escudo |= {r[2] for k in 'gayr' for r in LX0.get(k, [])}
-            usados |= {tid for m in ms for tid in (m[4], m[5])} | {r[2] for k in 'gayr' for r in LX0.get(k, [])}
+            quiere_escudo |= {r[2] for k in 'gayr' for r in lx.get(k, [])}
+            usados |= {tid for m in ms for tid in (m[4], m[5])} | {r[2] for k in 'gayr' for r in lx.get(k, [])}
     lista[1:] = sorted(lista[1:], key=lambda e: -(e[0] % 100000 // 10 * 10 + (2 if e[0] % 10 == 1 else 5 if e[0] % 10 == 2 else 0)))          # la más reciente primero: el Clausura de un año va después de su Apertura
     for tid in sorted(usados):
         k = str(tid); quiere = tid in quiere_escudo
