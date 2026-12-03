@@ -22,12 +22,12 @@ import { StatusBar } from 'expo-status-bar';
 import { SkeletonMatchDetail } from '../components/Skeleton';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import AdMobBanner from '../components/AdMobBanner';
-import { ADMOB_ENABLED } from '../config/features';
+import { ADMOB_ENABLED, FIXED_BOTTOM_AD_ENABLED } from '../config/features';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useThemeColors } from '../theme/useTheme';
 import { scoreFont } from '../theme/fonts';
-import { useTabBarSpace, useTabBarScrollProps } from '../navigation/tabBar';
+import { useTabBarSpace, useTabBarScrollProps, reportTabBarScroll } from '../navigation/tabBar';
 import { useUserStats } from '../contexts/UserStatsContext';
 import { logEvent, ANALYTICS_EVENTS } from '../services/analytics';
 import { useDarkMode } from '../contexts/DarkModeContext';
@@ -508,6 +508,7 @@ export const MatchDetailScreen: React.FC<Props> = ({ route }) => {
   // ── "Volver arriba" FAB ────────────────────────────────────────────────────
   const [showScrollTop, setShowScrollTop] = useState(false);
   const handleScroll = useCallback((e: any) => {
+    reportTabBarScroll(e);
     const y = e.nativeEvent.contentOffset.y;
     setShowScrollTop(y > SCROLL_TOP_THRESHOLD);
   }, []);
@@ -1109,7 +1110,7 @@ export const MatchDetailScreen: React.FC<Props> = ({ route }) => {
       <Animated.View
         pointerEvents="none"
         style={{
-          position: 'absolute', bottom: 24 + tabBarSpace, left: 20, right: 20,
+          position: 'absolute', bottom: Math.max(tabBarSpace, 24), left: 20, right: 20,
           opacity: toastOpacity,
           backgroundColor: isDark ? 'rgba(20,20,20,0.96)' : 'rgba(30,30,30,0.94)',
           borderRadius: 16,
@@ -1132,7 +1133,7 @@ export const MatchDetailScreen: React.FC<Props> = ({ route }) => {
       <Animated.View
         pointerEvents="none"
         style={{
-          position: 'absolute', bottom: 88 + tabBarSpace, left: 32, right: 32,
+          position: 'absolute', bottom: 64 + Math.max(tabBarSpace, 24), left: 32, right: 32,
           opacity: followToastOpacity,
           backgroundColor: isDark ? 'rgba(18,18,18,0.97)' : 'rgba(22,22,22,0.93)',
           borderRadius: 14,
@@ -1152,7 +1153,7 @@ export const MatchDetailScreen: React.FC<Props> = ({ route }) => {
       {/* ── "Volver arriba" FAB ── */}
       {showScrollTop && (
         <TouchableOpacity
-          style={[scr.scrollTopBtn, { backgroundColor: c.accent, bottom: 24 + tabBarSpace }]}
+          style={[scr.scrollTopBtn, { backgroundColor: c.accent, bottom: Math.max(tabBarSpace, 24) }]}
           onPress={scrollToTop}
           activeOpacity={0.85}
         >
@@ -1178,7 +1179,7 @@ export const MatchDetailScreen: React.FC<Props> = ({ route }) => {
         finished={isFinished}
         onChanged={handleEstadioChanged}
       />
-      {ADMOB_ENABLED && <AdMobBanner pinned key={`${bannerKey}_${activeTab}`} />}
+      {FIXED_BOTTOM_AD_ENABLED && <AdMobBanner pinned key={`${bannerKey}_${activeTab}`} />}
     </SafeAreaView>
   );
 };

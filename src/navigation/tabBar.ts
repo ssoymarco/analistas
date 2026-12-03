@@ -1,11 +1,11 @@
 // Barra inferior de la versión 2: lo que cambia según el teléfono.
 // Decisiones del dueño en docs/REDISENO_V2.md, paso 3.
 //
-// iPhone: la barra la dibuja la app (GlassTabBar.tsx) con el vidrio real de
-// iOS 26, para que la cápsula se vea igual que en el prototipo. La barra del
-// sistema se probó primero y sobre fondo negro quedaba casi invisible.
+// iPhone: la barra la dibuja la app (GlassTabBar.tsx), igual que la del
+// prototipo: cápsula translúcida con desenfoque. La barra del sistema se probó
+// primero y sobre fondo negro quedaba casi invisible.
 // Android: barra nativa de Material 3 (react-native-bottom-tabs).
-import { createContext, useContext, useMemo, useRef, useSyncExternalStore } from 'react';
+import { createContext, useContext, useMemo, useSyncExternalStore } from 'react';
 import { LayoutAnimation, Platform } from 'react-native';
 import type { NativeScrollEvent, NativeSyntheticEvent, ScrollViewProps } from 'react-native';
 import { isLiquidGlassAvailable } from 'expo-glass-effect';
@@ -37,19 +37,23 @@ export function androidTabBarColors(isDark: boolean) {
     : { bar: '#ececec', indicator: '#94f2d3', ripple: 'rgba(0,0,0,0.08)' };
 }
 
-// ── Medidas de la barra de iPhone ─────────────────────────────────────────────
+// ── Medidas de la barra de iPhone (las del prototipo, docs/prototipos/f1/v2.css) ──
 
 /** Alto de la cápsula y diámetro de los botones redondos. */
-export const TAB_BAR_HEIGHT = 62;
+export const TAB_BAR_HEIGHT = 60;
+/** Margen a los lados de la pantalla. */
+export const TAB_BAR_SIDE = 14;
+/** Hueco entre la cápsula y el botón de búsqueda. */
+export const TAB_BAR_GAP = 8;
 
 /** Separación entre la barra y el borde inferior de la pantalla. */
 export function tabBarBottomOffset(safeAreaBottom: number): number {
-  return Math.max(safeAreaBottom - 12, 12);
+  return safeAreaBottom > 0 ? 16 : 12;
 }
 
-/** Alto total que la barra ocupa al pie, con un respiro encima. */
+/** Alto que la barra ocupa al pie, con un respiro encima (90 en el prototipo). */
 export function tabBarSpaceFor(safeAreaBottom: number): number {
-  return TAB_BAR_HEIGHT + tabBarBottomOffset(safeAreaBottom) + 8;
+  return TAB_BAR_HEIGHT + tabBarBottomOffset(safeAreaBottom) + 14;
 }
 
 /** La pone MainTabs en iPhone. Fuera de las pestañas vale 0. */
@@ -59,9 +63,9 @@ export const TabBarSpaceContext = createContext(0);
  * Cuánto del fondo de la pantalla queda debajo de la barra inferior.
  *
  * En iPhone el contenido pasa por detrás de la barra (así se ve a través del
- * vidrio), de modo que lo que va fijo al fondo (un anuncio, «Volver a hoy»,
- * un aviso) tiene que subirse este alto. En Android la barra ocupa su propio
- * renglón y el valor es 0. Fuera de las pestañas (bienvenida) también es 0.
+ * vidrio), de modo que lo que va fijo al fondo (un botón flotante, un aviso)
+ * tiene que subirse este alto. En Android la barra ocupa su propio renglón y
+ * el valor es 0. Fuera de las pestañas (bienvenida) también es 0.
  *
  * Las listas usan `useTabBarScrollProps()` en lugar de esto.
  */
@@ -70,8 +74,12 @@ export function useTabBarSpace(): number {
 }
 
 // ── Barra encogida («Solo la actual») ─────────────────────────────────────────
-// Al bajar en una lista la barra se reduce a un botón con la pestaña actual (y
-// el de búsqueda); al subir, o al tocar ese botón, vuelve completa.
+// Al bajar en una lista la cápsula se recoge hasta quedar solo la pestaña
+// actual; al subir, o al tocarla, vuelve completa. Mismas reglas y mismos
+// tiempos que el prototipo (v2.js y v2.css).
+
+/** Duración del recogido, en milisegundos (.32s en el prototipo). */
+export const TAB_BAR_ANIM_MS = 320;
 
 let minimized = false;
 const listeners = new Set<() => void>();
@@ -79,7 +87,12 @@ const listeners = new Set<() => void>();
 export function setTabBarMinimized(next: boolean): void {
   if (next === minimized) return;
   minimized = next;
-  LayoutAnimation.configureNext(LayoutAnimation.create(220, 'easeInEaseOut', 'opacity'));
+  // El cambio de ancho lo anima el sistema, fuera del hilo de JavaScript: no
+  // se traba aunque la lista esté ocupada dibujando renglones.
+  LayoutAnimation.configureNext({
+    duration: TAB_BAR_ANIM_MS,
+    update: { type: LayoutAnimation.Types.easeOut },
+  });
   listeners.forEach(l => l());
 }
 
@@ -94,37 +107,58 @@ export function useTabBarMinimized(): boolean {
   return useSyncExternalStore(subscribe, () => minimized);
 }
 
-/** Cuánto hay que arrastrar para que la barra se encoja o regrese. */
-const MINIMIZE_DISTANCE = 28;
-
 type ScrollEvent = NativeSyntheticEvent<NativeScrollEvent>;
+
+let lastTarget: unknown = null;
+let lastTop = 0;
+
+/**
+ * Le cuenta a la barra cuánto se desplazó la lista. Las listas que ya tienen
+ * su propio `onScroll` la llaman desde ahí; las demás la reciben con
+ * `useTabBarScrollProps()`.
+ *
+ * Regla del prototipo: se ignoran movimientos de menos de 6 puntos; bajando y
+ * con más de 60 puntos recorridos, se recoge; subiendo, vuelve.
+ */
+export function reportTabBarScroll(e: ScrollEvent): void {
+  if (Platform.OS !== 'ios') return;
+  const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
+  if (!contentOffset) return;
+  const top = contentOffset.y;
+  const target = (e as { target?: unknown }).target ?? null;
+  if (target !== lastTarget) {
+    // Otra lista: se toma su posición como punto de partida.
+    lastTarget = target;
+    lastTop = top;
+    return;
+  }
+  // El rebote al final de la lista no cuenta como «subir».
+  if (contentSize && layoutMeasurement && top + layoutMeasurement.height > contentSize.height + 1) return;
+  const moved = top - lastTop;
+  if (Math.abs(moved) < 6) return;
+  lastTop = top;
+  setTabBarMinimized(moved > 0 && top > 60);
+}
 
 /**
  * Props para la lista principal de una pantalla que vive dentro de las
  * pestañas: `<ScrollView {...tabBarScroll} …>`.
  *
  * En iPhone le dan a la lista el margen inferior de la barra (así el último
- * renglón no queda tapado) y avisan cuando se baja o se sube, para encoger o
- * regresar la barra. En Android no hacen nada: la barra no tapa el contenido.
+ * renglón no queda tapado) y avisan del desplazamiento para recoger la barra.
+ * Si la lista ya tiene su propio `onScroll`, ese debe llamar a
+ * `reportTabBarScroll(e)`. En Android no hacen nada: la barra no tapa nada.
  */
 export function useTabBarScrollProps(): Partial<ScrollViewProps> {
   const space = useTabBarSpace();
-  const dragStart = useRef(0);
   return useMemo(() => {
     if (Platform.OS !== 'ios' || space <= 0) return {};
     return {
       contentInsetAdjustmentBehavior: 'never',
       contentInset: { bottom: space },
       scrollIndicatorInsets: { bottom: space },
-      onScrollBeginDrag: (e: ScrollEvent) => {
-        dragStart.current = e.nativeEvent.contentOffset.y;
-      },
-      onScrollEndDrag: (e: ScrollEvent) => {
-        const y = e.nativeEvent.contentOffset.y;
-        const moved = y - dragStart.current;
-        if (y <= 0 || moved < -MINIMIZE_DISTANCE) setTabBarMinimized(false);
-        else if (moved > MINIMIZE_DISTANCE) setTabBarMinimized(true);
-      },
+      scrollEventThrottle: 16,
+      onScroll: reportTabBarScroll,
     };
   }, [space]);
 }

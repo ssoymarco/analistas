@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useEffect } from 'react';
-import { useTabBarScrollProps } from '../navigation/tabBar';
+import { useTabBarScrollProps, reportTabBarScroll } from '../navigation/tabBar';
 import {
   View,
   ScrollView,
@@ -316,7 +316,7 @@ export const PerfilScreen: React.FC = () => {
   const initials = getInitials(displayName);
   const currentLang = LANGUAGES.find(l => l.id === selectedLang);
 
-  const handleScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => { setShowNameInHeader(e.nativeEvent.contentOffset.y > 90); }, []);
+  const handleScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => { reportTabBarScroll(e); setShowNameInHeader(e.nativeEvent.contentOffset.y > 90); }, []);
 
   // ── Dev-only: triple-tap streak card → fire test notification ───────────────
   const devTapCount = React.useRef(0);

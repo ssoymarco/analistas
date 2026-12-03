@@ -3,7 +3,7 @@
 // Tabs: Resumen → Partidos → Plantilla → Tabla
 // Dark/Light mode. All strings via i18n. Real SportMonks data.
 import React, { useState, useRef, useCallback, useMemo, useEffect } from 'react';
-import { useTabBarScrollProps } from '../navigation/tabBar';
+import { useTabBarScrollProps, reportTabBarScroll } from '../navigation/tabBar';
 import {
   View,
   StyleSheet,
@@ -1669,6 +1669,7 @@ export const TeamDetailScreen: React.FC<Props> = ({ route }) => {
         contentContainerStyle={{ paddingBottom: 40 }}
         showsVerticalScrollIndicator={false}
         onScroll={(e: any) => {
+          reportTabBarScroll(e);
           const y = e.nativeEvent.contentOffset.y;
           scrollY.setValue(y);
           const threshold = heroHeight.current > 0 ? heroHeight.current - 48 : 200;

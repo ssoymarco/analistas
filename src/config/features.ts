@@ -91,6 +91,16 @@ export const REDEEM_CODE_ENABLED = false;
 export const ADMOB_ENABLED = true;
 
 /**
+ * Anuncio fijo al pie de Partidos, del partido y de Noticias.
+ *
+ * Apagado en la versión 2 (dueño, 3-dic-2026): el anuncio quedaba pegado
+ * encima de la barra de vidrio y detrás de ella solo se veía negro. Los
+ * anuncios que van dentro de las listas siguen igual. Dónde van los anuncios
+ * de la 2.0 se define al rediseñar cada pantalla.
+ */
+export const FIXED_BOTTOM_AD_ENABLED = false;
+
+/**
  * Master switch for Modo Rival (the 😈 "rival bad-news" feature).
  *
  * Kept FALSE until the full feature is complete: Cloud Functions detectors

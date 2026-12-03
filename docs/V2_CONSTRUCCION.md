@@ -9,7 +9,7 @@ Rama de trabajo: `claude/kind-bell-sp4xrr`. La app de la tienda (1.5.0) sale de 
 
 | Fase | Qué | Estado |
 | --- | --- | --- |
-| 0 | Base: colores, Geist, barra inferior nativa y app de pruebas | Beta instalada en el iPhone del dueño (3-dic-2026). En ajuste: legibilidad de la barra de vidrio |
+| 0 | Base: colores, Geist, barra inferior y app de pruebas | Beta instalada en el iPhone del dueño (3-dic-2026). En ajuste: la barra de iPhone, para que quede igual a la del prototipo |
 | 1 | Cascarón común | Sin empezar |
 | 2 | Fútbol rediseñado | Sin empezar |
 | 3 | Pantallas comunes | Sin empezar |
@@ -36,19 +36,32 @@ Los acentos (azul, verde, rojo de «en vivo») no cambiaron. La pantalla de arra
 **Barra inferior** (`src/navigation/AppNavigator.tsx`, `GlassTabBar.tsx`, `tabBar.ts`).
 - Pestañas: **Partidos · Siguiendo · Noticias · Perfil**. Wallpapers salió de la barra, como se decidió («por ahora
   no hay Wallpapers»): su pantalla sigue en el código, sin entrada desde la app.
-- **iPhone: la barra la dibuja la app** (`GlassTabBar.tsx`) con la forma del prototipo: una cápsula de vidrio con las
-  pestañas y, aparte, el botón redondo de búsqueda. Al bajar en una lista se encoge a dos botones redondos (la
-  pestaña actual y la búsqueda) y regresa al subir o al tocarla. En iOS 26 el material es Liquid Glass de verdad
-  (`expo-glass-effect`); en iOS anterior, una superficie casi opaca con la misma forma y la búsqueda arriba.
-  - Primero se probó la barra del sistema (`react-native-bottom-tabs`). Funcionaba, pero sobre fondo negro la
-    cápsula quedaba casi invisible y el sistema no deja ajustarla; el dueño pidió que se viera como el prototipo
-    (3-dic-2026).
+- **iPhone: la barra la dibuja la app** (`GlassTabBar.tsx`) y es **la del prototipo, medida por medida**
+  (`docs/prototipos/f1/v2.css`, «Paso 3»): cápsula de 60 de alto a 14 de los lados y 16 del borde inferior, con las
+  pestañas dentro (ícono de 22, texto de 10 en peso 600, la activa con fondo blanco al 13 %), y aparte, a 8 de
+  distancia, el botón redondo de búsqueda de 60. Los colores son las variables del prototipo: relleno
+  `rgba(52,52,56,.50)` en oscuro y `rgba(255,255,255,.60)` en claro, filo de luz y sombra iguales.
+  - **El vidrio es un desenfoque real** de lo que pasa por detrás (`expo-blur`) con el relleno translúcido encima.
+    Es una pieza nativa: pide compilar la Beta, no llega por actualización por aire.
+  - **Se recoge con animación**, como en el prototipo («solo la actual»): al bajar en una lista (más de 60 puntos
+    desde arriba, ignorando movimientos menores de 6) la cápsula se encoge en 0.32 s hasta quedar el círculo de la
+    pestaña actual y las demás se desvanecen; la búsqueda se queda. Al subir vuelve completa. Tocarla recogida solo
+    la abre. La regla está en `reportTabBarScroll` (`tabBar.ts`).
+  - Historia (3-dic-2026): primero la barra del sistema (`react-native-bottom-tabs`): sobre negro la cápsula casi
+    no se veía y el sistema no deja ajustarla. Luego una barra propia con Liquid Glass (`expo-glass-effect`): en
+    el teléfono del dueño no desenfocaba el contenido y el cambio era de golpe. El dueño pidió igualarla 1:1 con
+    el prototipo, y de ahí salió la actual.
 - **Android: barra nativa de Material 3** (`react-native-bottom-tabs`) con píldora verde en la pestaña activa; la
   búsqueda sigue arriba.
 - Tocar la pestaña en la que ya estás regresa a su inicio. El menú «Cambiar de deporte» es de la fase 1.
-- En iPhone el contenido pasa por detrás de la barra. Lo que va fijo o flotando abajo (anuncio, «Volver a hoy»,
-  avisos) usa `useTabBarSpace()` para no quedar tapado. **La lista principal de cada pantalla lleva
-  `{...useTabBarScrollProps()}`**: le da el margen inferior y avisa del desplazamiento para encoger la barra.
+- En iPhone el contenido pasa por detrás de la barra. Lo que va flotando abajo («Volver a hoy», avisos) usa
+  `useTabBarSpace()` (90 puntos, como en el prototipo) para no quedar tapado. **La lista principal de cada pantalla
+  lleva `{...useTabBarScrollProps()}`**: le da el margen inferior y avisa del desplazamiento para recoger la barra.
+  Si la lista ya tiene su propio `onScroll`, ahí mismo se llama a `reportTabBarScroll`.
+- **Sin anuncio fijo abajo** (decisión del dueño, 3-dic-2026): tapaba la barra de vidrio. Se apagó con el
+  interruptor `FIXED_BOTTOM_AD_ENABLED` de `src/config/features.ts` en Partidos, Noticias y el detalle del partido.
+  Los anuncios que van dentro de las listas siguen. Dónde van los anuncios en la 2.0 se define al rediseñar cada
+  pantalla.
 - Los íconos (`assets/tabs/`) se generan con `node scripts/v2/tab-icons.js` a partir de los trazos del prototipo; ya
   están también los de los deportes nuevos.
 
@@ -130,10 +143,11 @@ primera instalación:
 
 1. La app abre, y se ve negra de verdad (no azulada) en oscuro y gris muy claro en claro.
 2. Todo el texto sale en Geist, incluidas las etiquetas de la barra; los marcadores salen condensados.
-3. La barra es una cápsula de vidrio visible, se encoge al bajar en una lista y regresa al subir o al tocarla.
+3. La barra es una cápsula de vidrio visible que desenfoca lo que pasa por detrás; se recoge **con animación** al
+   bajar en una lista y regresa al subir o al tocarla.
 4. La búsqueda aparece dentro de la barra, separada a la derecha, y abre el buscador.
 5. Tocar «Partidos» estando dentro de un partido regresa a la lista.
-6. Nada queda tapado por la barra: el final de las listas, el anuncio de abajo, «Volver a hoy», los avisos flotantes.
+6. Nada queda tapado por la barra: el final de las listas, «Volver a hoy», los avisos flotantes.
 7. Cambiar de tema en Perfil cambia también la barra.
 8. Entrar con Apple y con Google.
 9. La Beta y la app de la tienda conviven sin pisarse (sesión, favoritos, ícono).
@@ -152,8 +166,13 @@ a la app de la tienda. Confirmado con sus capturas (iPhone 17 Pro, iOS 26):
 
 Observación del dueño: la barra «se ve rara»; debe verse como en el prototipo (y como la de FotMob o Instagram):
 cápsula de vidrio visible. Con la barra del sistema la cápsula casi no se distinguía sobre negro y un degradado al
-pie no lo resolvió. Arreglo: la barra de iPhone pasó a dibujarla la app con vidrio real (ver «Barra inferior»). Es
-solo JavaScript, así que llega por actualización por aire. Pendiente de que el dueño la vea.
+pie no lo resolvió. Segundo intento: barra dibujada por la app con Liquid Glass; el dueño la vio y tampoco lo
+convenció (sin desenfoque visible, y se encogía de golpe). Tercer intento, el actual: la barra del prototipo 1:1
+con desenfoque real y animación (ver «Barra inferior»), y sin el anuncio fijo de abajo.
+
+**Esta vez hay que compilar** (segunda compilación de iPhone): se agregaron dos piezas nativas, `expo-blur` (el
+desenfoque) y `react-native-svg` (dibujos vectoriales; todavía no se usa, entra de una vez para no compilar de nuevo
+cuando lleguen las pantallas rediseñadas). Pendiente de que el dueño la instale y la vea.
 
 Sigue por confirmar en el iPhone: que se pueda llegar al final de cada lista sin que la barra tape el último renglón.
 

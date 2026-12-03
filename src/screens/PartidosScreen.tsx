@@ -5,7 +5,7 @@ import * as Haptics from 'expo-haptics';
 import { useFocusEffect } from '@react-navigation/native';
 import AdMobBanner from '../components/AdMobBanner';
 import MediumRectangleBannerAd from '../components/MediumRectangleBannerAd';
-import { ADMOB_ENABLED } from '../config/features';
+import { ADMOB_ENABLED, FIXED_BOTTOM_AD_ENABLED } from '../config/features';
 import { useUserStats } from '../contexts/UserStatsContext';
 import { SkeletonPartidos } from '../components/Skeleton';
 import { ScreenHeader } from '../components/ScreenHeader';
@@ -667,11 +667,11 @@ export const PartidosScreen: React.FC = () => {
 
       <CalendarPicker visible={showCalendar} selectedDate={selectedDate} onSelectDate={handleCalendarSelect} onClose={() => setShowCalendar(false)} onGoToday={() => { handleGoToday(); setShowCalendar(false); }} />
 
-      {ADMOB_ENABLED && <AdMobBanner pinned key={`${bannerKey}_${selectedDate}`} />}
+      {FIXED_BOTTOM_AD_ENABLED && <AdMobBanner pinned key={`${bannerKey}_${selectedDate}`} />}
 
       {!isToday(selectedDate) && (
         <TouchableOpacity style={{
-          position: 'absolute', bottom: (ADMOB_ENABLED ? 76 : 24) + tabBarSpace, alignSelf: 'center',
+          position: 'absolute', bottom: (FIXED_BOTTOM_AD_ENABLED ? 76 : 0) + Math.max(tabBarSpace, 24), alignSelf: 'center',
           backgroundColor: c.emerald, paddingHorizontal: 20, paddingVertical: 10, borderRadius: 24,
           shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 8, elevation: 6,
         }} activeOpacity={0.85} onPress={handleGoToday}>

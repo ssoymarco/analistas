@@ -2,7 +2,7 @@
 // Full player profile: collapsible header, 3 tabs (Resumen, Estadísticas, Historial).
 // Dark/Light mode responsive. Uses SportMonks data with mock fallback.
 import React, { useState, useRef, useMemo } from 'react';
-import { useTabBarScrollProps } from '../navigation/tabBar';
+import { useTabBarScrollProps, reportTabBarScroll } from '../navigation/tabBar';
 import {
   View,
   StyleSheet,
@@ -673,7 +673,7 @@ export const PlayerDetailScreen: React.FC<Props> = ({ route }) => {
         stickyHeaderIndices={[1]}
         onScroll={Animated.event(
           [{ nativeEvent: { contentOffset: { y: scrollY } } }],
-          { useNativeDriver: false },
+          { useNativeDriver: false, listener: reportTabBarScroll },
         )}
         scrollEventThrottle={16}
       >

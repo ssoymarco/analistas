@@ -29,7 +29,7 @@ import type { NoticiasStackParamList } from '../navigation/AppNavigator';
 import { normalize } from '../utils/normalize';
 import { useTranslation } from 'react-i18next';
 import AdMobBanner from '../components/AdMobBanner';
-import { ADMOB_ENABLED } from '../config/features';
+import { ADMOB_ENABLED, FIXED_BOTTOM_AD_ENABLED } from '../config/features';
 
 // ── League color map ──────────────────────────────────────────────────────────
 const LEAGUE_COLORS: Record<string, string> = {
@@ -351,7 +351,7 @@ export const NoticiasScreen: React.FC = () => {
         )}
         <View style={{ height: 24 }} />
       </ScrollView>
-      {ADMOB_ENABLED && <AdMobBanner pinned key={bannerKey} />}
+      {FIXED_BOTTOM_AD_ENABLED && <AdMobBanner pinned key={bannerKey} />}
     </SafeAreaView>
   );
 };

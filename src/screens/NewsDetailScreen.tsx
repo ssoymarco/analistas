@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
-import { useTabBarScrollProps } from '../navigation/tabBar';
+import { useTabBarScrollProps, reportTabBarScroll } from '../navigation/tabBar';
 import {
   View,
   ScrollView,
@@ -288,7 +288,7 @@ export const NewsDetailScreen: React.FC = () => {
         showsVerticalScrollIndicator={false}
         onScroll={Animated.event(
           [{ nativeEvent: { contentOffset: { y: scrollY } } }],
-          { useNativeDriver: true },
+          { useNativeDriver: true, listener: reportTabBarScroll },
         )}
         scrollEventThrottle={16}
       >

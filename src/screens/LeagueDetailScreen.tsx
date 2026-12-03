@@ -26,7 +26,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { useThemeColors } from '../theme/useTheme';
-import { useTabBarSpace, useTabBarScrollProps } from '../navigation/tabBar';
+import { useTabBarSpace, useTabBarScrollProps, reportTabBarScroll } from '../navigation/tabBar';
 import { SkeletonLeagueDetail } from '../components/Skeleton';
 import { useDarkMode } from '../contexts/DarkModeContext';
 import { useFavorites } from '../contexts/FavoritesContext';
@@ -1623,6 +1623,7 @@ export const LeagueDetailScreen: React.FC<Props> = ({ route }) => {
         ref={scrollHostRef}
         showsVerticalScrollIndicator={false}
         onScroll={(e: any) => {
+          reportTabBarScroll(e);
           const y = e.nativeEvent.contentOffset.y;
           scrollY.setValue(y);
           lastScrollYRef.current = y;
@@ -1782,7 +1783,7 @@ export const LeagueDetailScreen: React.FC<Props> = ({ route }) => {
       {showGoToday && activeTab === 'partidos' && (
         <TouchableOpacity
           style={{
-            position: 'absolute', bottom: 24 + tabBarSpace, alignSelf: 'center',
+            position: 'absolute', bottom: Math.max(tabBarSpace, 24), alignSelf: 'center',
             backgroundColor: c.emerald, paddingHorizontal: 20, paddingVertical: 10, borderRadius: 24,
             shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 8, elevation: 6,
           }}
