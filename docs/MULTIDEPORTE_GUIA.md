@@ -101,17 +101,23 @@ los pendientes están en `MULTIDEPORTE_PENDIENTES.md`, sección NFL. Código: `d
 
 Decisión: MLB y Liga Mexicana de Béisbol. Primera pestaña «Juegos» con ícono de pelota. Plan de pago activo desde el
 2-dic-2026 (vence el 2-ene-2027). Inventario, propuesta y pendientes en `MULTIDEPORTE_PENDIENTES.md`, sección Béisbol.
-Código: `docs/prototipos/f1/bb_fetch.py`, `bb_medir.py` y `bb_api.tar.gz`; el módulo irá en `bb.js`, `bb.css` y `bb_prep.py`.
+Código: `docs/prototipos/f1/bb_fetch.py`, `bb_medir.py`, `bb_live_prep.py` y `bb_api.tar.gz`; el módulo está en `bb.js`,
+`bb.css` y `bb_prep.py`.
 
 - **Hecho:** inventario del proveedor (2-dic-2026); inicio por día, fuera de temporada, juego terminado (pizarra, flujo
   del juego, estadísticas, tabla, historial), previa completa, perfil de equipo y liga con cuadro de postemporada.
-- **Lista de comprobación:** cumplida salvo el vivo. No aplican el perfil de jugador ni las alineaciones
+- **Lista de comprobación:** cumplida, con el vivo (3-dic-2026). No aplican el perfil de jugador ni las alineaciones
   (el proveedor no entrega jugadores). Ya entra en Favoritos, Siguiendo, notificaciones y Modo Estadio.
+- **En vivo:** la onda existe por media entrada (hits, errores del rival y carreras), no por turno al bat; en el
+  prototipo se llama «Ofensiva por entrada» y el nombre final lo decide el dueño. El proveedor da la entrada y las
+  casillas (de ahí sale parte alta o baja), cambia cada 2 a 6 minutos, a veces sirve copias viejas que hay que filtrar y
+  en entradas extra marca «terminado» con el juego en curso.
 - **Decisión del dueño:** sin alineaciones ni jugadores (el proveedor no los da); se dice en pantalla.
 - **Lo esencial:** el proveedor solo da el juego (carreras por entrada, hits y errores), la tabla, el historial y los
   momios. **No da nada de jugadores** (ni alineación, ni abridores, ni estadísticas), ni jugada por jugada, ni estadio.
   La tabla de 2026 llega en ceros y la de LMB no existe: se calculan con los juegos.
-- **Sigue:** medir el vivo con la Liga Mexicana del Pacífico (programado el 2-dic) y, con eso, la pestaña En vivo.
+- **Sigue:** que el dueño decida el nombre de la onda; después, el servidor `bb_*` (lista en los pendientes) y repetir
+  la medición con MLB en la pretemporada (19-feb-2027).
 
 ## Versión 2: rediseño y pruebas
 
