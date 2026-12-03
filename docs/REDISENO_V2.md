@@ -17,7 +17,7 @@ decide y lo que se verifica, un paso a la vez. Rama de trabajo: `claude/dazzling
 | 4 | Fútbol dentro del prototipo, rediseñado | **En el prototipo, por confirmar: inicio, partido, vivo con índice de presión, perfiles (equipo, jugador, liga, cuadros) y búsqueda** |
 | 5 | Pantallas comunes: Noticias, Perfil, Racha, Hazte Titular, búsqueda global, bienvenida e ícono de la app | **En el prototipo, completo; por confirmar** |
 | 6 | Live Activities por deporte | Pendiente |
-| 7 | Notificaciones: tabla de reglas y prueba con partidos grabados (ver «Notificaciones: cómo funcionan hoy y cuándo se prueban») | Pendiente; propuesto el 3-dic-2026 |
+| 7 | Notificaciones: tabla de reglas y prueba con partidos grabados (ver «Notificaciones: cómo funcionan hoy y cuándo se prueban») | **Tabla de reglas en borrador (`docs/NOTIFICACIONES_REGLAS.md`, 3-dic-2026), por aprobar**; después, la prueba con partidos grabados |
 | 8 | Plan de construcción (no se toca la app antes de aprobar) | Pendiente |
 
 ## Decisiones del dueño
@@ -710,6 +710,18 @@ encender y apagar). La lógica vive en el servidor y se construye al llevar cada
 - Por confirmar: los ajustes por partido parecen aplicarse solo con la app abierta; dos goles muy seguidos podrían
   mandar un solo aviso.
 
+**Correcciones a este inventario, al revisar el código línea por línea para la tabla de reglas:**
+- El recordatorio siempre sale unos 15 minutos antes (`detectReminders`); la opción de 5, 15 o 30 de la pantalla no
+  llega al servidor.
+- Los ajustes por partido se aplican solo con la app en primer plano (`fcmInit.ts`); confirmado.
+- Dos goles del mismo equipo entre dos lecturas dan un solo aviso (`detectChanges` compara marcadores); confirmado.
+- La goleada del Modo Rival es por 4 goles o más (`margin >= 4`); el prototipo decía 3.
+- El aviso de jugador seguido no mira el silencio del partido (límite de cinco temas por condición de FCM).
+- Seguir un partido suelto no manda avisos: solo hay temas por equipo y por jugador.
+- Modo Estadio por partido (3 o 5 min, «me spoileó» +3 hasta 10) entrega por dispositivo y no retrasa inicio,
+  alineaciones ni recordatorio (`estadio.ts`). Los temas con retraso de 2, 5 y 10 min son del modo general anterior.
+- Los textos de los avisos están solo en español (`buildCopy`).
+
 **Propuesta: un paso propio antes de la beta (paso 7 de la tabla de estado).**
 1. **Tabla de reglas**, deporte por deporte: qué evento, qué texto, a quién le llega (sigue al equipo, al jugador, es su
    rival, silenció el partido, tiene Modo Estadio) y con qué retraso máximo. La aprueba el dueño; es la definición de
@@ -724,7 +736,10 @@ encender y apagar). La lógica vive en el servidor y se construye al llevar cada
 
 ## Preguntas abiertas para el dueño
 
-- Notificaciones: ¿el siguiente paso es la tabla de reglas (qué aviso, a quién y cuándo, deporte por deporte)?
+- Notificaciones: el dueño pidió empezar por la tabla de reglas (3-dic-2026). Está en `docs/NOTIFICACIONES_REGLAS.md`
+  y espera seis decisiones (su sección 5): goleada del rival por 3 o 4 goles; si silenciar un partido apaga también al
+  jugador seguido; si seguir un partido suelto manda avisos; dos goles seguidos en un aviso o en dos; tiempos máximos;
+  y los umbrales de los demás deportes.
 - Noticias: ¿se va a publicar seguido en el sitio, o conviene que las notas automáticas tengan más peso?
 - ¿El verde de marca y el azul de acento se quedan como están?
 - Dos o tres apps cuyo aspecto le guste, para afinar tipografía y barra.
