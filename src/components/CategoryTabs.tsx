@@ -25,7 +25,8 @@
 // ────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, StyleSheet } from 'react-native';
+import { View, TouchableOpacity, ScrollView, StyleSheet } from 'react-native';
+import { Text } from '../ui/Text';
 import { useThemeColors } from '../theme/useTheme';
 import { haptics } from '../utils/haptics';
 import { radius, ui } from '../theme/tokens';

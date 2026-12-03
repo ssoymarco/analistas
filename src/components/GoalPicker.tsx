@@ -5,9 +5,16 @@
 
 import React, { useRef, useState, useCallback, useEffect } from 'react';
 import {
-  View, Text, ScrollView, TouchableOpacity, StyleSheet,
-  Animated, Easing, type NativeSyntheticEvent, type NativeScrollEvent,
+  View,
+  ScrollView,
+  TouchableOpacity,
+  StyleSheet,
+  Animated,
+  Easing,
+  type NativeSyntheticEvent,
+  type NativeScrollEvent,
 } from 'react-native';
+import { Text } from '../ui/Text';
 import { useThemeColors } from '../theme/useTheme';
 import { haptics } from '../utils/haptics';
 

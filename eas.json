@@ -29,6 +29,23 @@
       },
       "channel": "preview"
     },
+    "beta": {
+      "distribution": "internal",
+      "autoIncrement": true,
+      "ios": {
+        "buildConfiguration": "Release",
+        "image": "macos-sequoia-15.6-xcode-26.0"
+      },
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "APP_VARIANT": "beta",
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true",
+        "SENTRY_ALLOW_FAILURE": "true"
+      },
+      "channel": "beta"
+    },
     "production": {
       "autoIncrement": true,
       "ios": {

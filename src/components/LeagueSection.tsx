@@ -1,7 +1,8 @@
 import { ChevronRight as SharedChevron } from './ChevronRight';
 import React, { useRef, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View, Text, TouchableOpacity, StyleSheet, Animated, Easing } from 'react-native';
+import { View, TouchableOpacity, StyleSheet, Animated, Easing } from 'react-native';
+import { Text } from '../ui/Text';
 import { Image } from 'expo-image';
 import { useThemeColors } from '../theme/useTheme';
 import type { Match } from '../data/types';

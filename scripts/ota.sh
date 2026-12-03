@@ -24,6 +24,14 @@ if ! git diff --quiet -- app.json; then
   exit 1
 fi
 
+# The v2 code needs native pieces that 1.x installs do not have: publishing it
+# to a 1.x version would break the app for everyone in the store.
+BRANCH_MAJOR=$(node -p 'require("./app.json").expo.version.split(".")[0]')
+if [[ "${VERSION%%.*}" != "$BRANCH_MAJOR" ]]; then
+  echo "Esta rama es la versión $BRANCH_MAJOR.x de la app; desde aquí no se publica para $VERSION. No se publicó nada." >&2
+  exit 1
+fi
+
 restore() { git checkout -q -- app.json; }
 trap restore EXIT
 

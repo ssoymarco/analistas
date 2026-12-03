@@ -4,7 +4,8 @@
 //   • Cup (knockout only)   → bracket view with ties/legs/aggregate
 //   • Cup (group + knockout) → toggle between "Grupos" and "Bracket" views
 import React, { useRef, useEffect, useState, useMemo } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
+import { Text } from '../../ui/Text';
 import { Image } from 'expo-image';
 import { useTranslation } from 'react-i18next';
 import { useNavigation } from '@react-navigation/native';

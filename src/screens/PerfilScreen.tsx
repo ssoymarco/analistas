@@ -1,9 +1,20 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import {
-  View, Text, ScrollView, TouchableOpacity, Pressable, Modal, TextInput, Switch,
-  NativeSyntheticEvent, NativeScrollEvent, Share, Linking, Platform, Alert,
+  View,
+  ScrollView,
+  TouchableOpacity,
+  Pressable,
+  Modal,
+  Switch,
+  NativeSyntheticEvent,
+  NativeScrollEvent,
+  Share,
+  Linking,
+  Platform,
+  Alert,
   StyleSheet,
 } from 'react-native';
+import { Text, TextInput } from '../ui/Text';
 import { haptics } from '../utils/haptics';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
@@ -535,11 +546,11 @@ export const PerfilScreen: React.FC = () => {
       />
 
       {loading ? (
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 16, paddingTop: 8 }} showsVerticalScrollIndicator={false}>
+        <ScrollView contentInsetAdjustmentBehavior="automatic" style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 16, paddingTop: 8 }} showsVerticalScrollIndicator={false}>
           <SkeletonPerfil />
         </ScrollView>
       ) : (
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 16 }} showsVerticalScrollIndicator={false} onScroll={handleScroll} scrollEventThrottle={16}>
+      <ScrollView contentInsetAdjustmentBehavior="automatic" style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 16 }} showsVerticalScrollIndicator={false} onScroll={handleScroll} scrollEventThrottle={16}>
         {/* User Card */}
         <View style={{ backgroundColor: userCardBg, paddingHorizontal: 16, paddingTop: 20, paddingBottom: 16, borderBottomWidth: 1, borderBottomColor: c.border }}>
           <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 14 }}>

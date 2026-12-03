@@ -4,7 +4,7 @@ Punto de partida: `docs/V2_REDISENO_BRIEF.md`. Reglas comunes: `docs/MULTIDEPORT
 decide y lo que se verifica, un paso a la vez. Rama de trabajo: `claude/dazzling-shannon-410m7a` (parte de
 `claude/cool-bell-nyd6gk`, que ya contiene `claude/great-lamport-j0n0sz`).
 
-Última actualización: 2-dic-2026.
+Última actualización: 3-dic-2026.
 
 ## Estado
 
@@ -18,7 +18,43 @@ decide y lo que se verifica, un paso a la vez. Rama de trabajo: `claude/dazzling
 | 5 | Pantallas comunes: Noticias, Perfil, Racha, Hazte Titular, búsqueda global, bienvenida e ícono de la app | **En el prototipo, completo; por confirmar** |
 | 6 | Live Activities por deporte | Pendiente |
 | 7 | Notificaciones: tabla de reglas y prueba con partidos grabados (ver «Notificaciones: cómo funcionan hoy y cuándo se prueban») | **Tabla de reglas aprobada con cambios (`docs/NOTIFICACIONES_REGLAS.md`, 3-dic-2026). Prueba de fútbol hecha (16 partidos, 18 teléfonos de mentira): 827 de 1,073 avisos tal cual; lo demás cayó en 13 pendientes anotados, siete de ellos nuevos (H14 a H20).** El dueño aprobó arreglar seis en el servidor: H14 a H17 y H20 quedaron arreglados en la rama y H18 a medias, **sin publicar en producción**. El resto va en el plan de construcción |
-| 8 | Plan de construcción (no se toca la app antes de aprobar) | Pendiente |
+| 8 | Plan de construcción | **Aprobado por el dueño (3-dic-2026)**; ver «Plan de construcción». Fase 0 en curso en `claude/kind-bell-sp4xrr` |
+
+## Plan de construcción (aprobado por el dueño, 3-dic-2026)
+
+Rama de la versión 2: `claude/kind-bell-sp4xrr` (nace de `claude/dazzling-shannon-410m7a`). Avance de la fase 0 y
+cómo se compila la app de pruebas: `docs/V2_CONSTRUCCION.md`.
+
+**Cómo se construye**
+- Misma app y mismo repositorio. Se conserva lo que funciona por dentro (cuenta, favoritos, avisos, compras, datos de
+  fútbol) y se construye de nuevo lo que se ve, portando del prototipo los cálculos ya probados.
+- **App de pruebas aparte, «Analistas Beta»**: identificador e ícono propios (se instala junto a la de la tienda) y
+  canal de actualizaciones propio (`beta`), que no llega a los usuarios de producción.
+- Un interruptor remoto por deporte. Se queda Expo 54 para la 2.0.
+
+| Fase | Qué |
+| --- | --- |
+| 0 | Base: colores «Gris iOS» y claro «Neutro», Geist con cifras condensadas, barra inferior nativa (vidrio en iPhone, Material 3 en Android) y la app de pruebas |
+| 1 | Cascarón común: menú «Cambiar de deporte», hojas, encabezado, calendario, tarjeta de partido, «↩ Hoy», Favoritos, Siguiendo, búsqueda |
+| 2 | Fútbol rediseñado: inicio, partido, perfiles, temporadas anteriores (va primero: es el único con servidor) |
+| 3 | Pantallas comunes: Noticias, Perfil, Racha, Hazte Titular, bienvenida, ícono |
+| 4 | Deportes nuevos, servidor y pantallas de cada uno: NBA, NFL, Motor, béisbol; cada uno con su interruptor |
+| 5 | Avisos: pendientes de fútbol (H1 a H5, H7, H11, H12, H18, H19), avisos de cada deporte, Modo Estadio y Modo Rival |
+| 6 | Live Activities por deporte (primero sus maquetas en el prototipo) |
+| 7 | Pruebas con personas (TestFlight y Google Play interna) y publicación |
+
+**Decidido por el dueño (3-dic-2026)**
+- **Datos de la Beta: el mismo proyecto de Firebase que producción.** Los datos de deportes se comparten solo para
+  leer; lo nuevo de la cuenta se guarda en campos nuevos para no afectar a la 1.5.
+- **Qué entra en la 2.0:** fases 0 a 3 más NBA y NFL. Motor y béisbol se encienden con su interruptor al volver su
+  temporada (febrero y marzo de 2027).
+
+**Cuidados**
+- Nada se publica en producción ni se despliega al servidor sin permiso del dueño. Los arreglos de avisos H14 a H20
+  siguen en la rama sin publicar.
+- La cuenta de fútbol del proveedor es la de producción (7,500 consultas al día). La Beta lee lo que el servidor ya
+  guarda; no se descarga nada del proveedor sin avisar.
+- Los planes de los deportes nuevos vencen el 2-ene-2027 y la fase 4 los necesita vigentes.
 
 ## Decisiones del dueño
 

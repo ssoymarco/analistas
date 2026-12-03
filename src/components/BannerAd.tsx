@@ -1,5 +1,6 @@
 import React from 'react';
-import { TouchableOpacity, Text, View, Linking } from 'react-native';
+import { TouchableOpacity, View, Linking } from 'react-native';
+import { Text } from '../ui/Text';
 import { Image } from 'expo-image';
 
 interface BannerAdProps {

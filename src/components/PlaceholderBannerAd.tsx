@@ -17,7 +17,8 @@
  */
 
 import React from 'react';
-import { View, Text, TouchableOpacity, Dimensions, Linking } from 'react-native';
+import { View, TouchableOpacity, Dimensions, Linking } from 'react-native';
+import { Text } from '../ui/Text';
 
 const SW = Dimensions.get('window').width;
 const BANNER_W = SW - 32;

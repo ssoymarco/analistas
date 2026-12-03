@@ -7,7 +7,8 @@
 // Iconos = primitivas RN (convención del app: sin librerías de iconos).
 
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Alert } from 'react-native';
+import { View, TouchableOpacity, StyleSheet, Alert } from 'react-native';
+import { Text } from '../ui/Text';
 import { useTranslation } from 'react-i18next';
 import { useThemeColors } from '../theme/useTheme';
 import { useLiveActivity, canFollowMatch } from '../hooks/useLiveActivity';

@@ -14,10 +14,23 @@ import React, {
   useState, useRef, useCallback, useEffect, useMemo,
 } from 'react';
 import {
-  View, Text, StyleSheet, Animated, TouchableOpacity, FlatList, ScrollView,
-  TextInput, Image, ImageBackground, Dimensions, Platform, ActivityIndicator,
-  Easing, KeyboardAvoidingView, Alert, PanResponder,
+  View,
+  StyleSheet,
+  Animated,
+  TouchableOpacity,
+  FlatList,
+  ScrollView,
+  Image,
+  ImageBackground,
+  Dimensions,
+  Platform,
+  ActivityIndicator,
+  Easing,
+  KeyboardAvoidingView,
+  Alert,
+  PanResponder,
 } from 'react-native';
+import { Text, TextInput } from '../../ui/Text';
 import { getCurrentSeasonId } from '../../services/football/catalog';
 import { getStandings, getTopScorers } from '../../services/football/leagueData';
 import { getTeamsFixturesBetween } from '../../services/football/matches';

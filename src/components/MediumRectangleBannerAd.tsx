@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { BannerAd, BannerAdSize, TestIds } from 'react-native-google-mobile-ads';
+import { IS_BETA } from '../config/variant';
 import { isAdsReady, onAdsReady } from '../services/adMobService';
 import { Sentry } from '../services/sentry';
 import { useSubscription } from '../contexts/SubscriptionContext';
@@ -8,7 +9,8 @@ import { useSubscription } from '../contexts/SubscriptionContext';
 const IOS_UNIT_ID     = 'ca-app-pub-8947149240597843/4685450078';
 const ANDROID_UNIT_ID = 'ca-app-pub-8947149240597843/3343045871';
 
-const adUnitId = __DEV__
+// En desarrollo y en la app de pruebas (Beta) solo se piden anuncios de prueba.
+const adUnitId = __DEV__ || IS_BETA
   ? TestIds.BANNER
   : Platform.select({ ios: IOS_UNIT_ID, android: ANDROID_UNIT_ID }) ?? IOS_UNIT_ID;
 

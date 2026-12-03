@@ -1,8 +1,12 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import {
-  View, Text, StyleSheet, ScrollView, TouchableOpacity,
-  TextInput, RefreshControl,
+  View,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  RefreshControl,
 } from 'react-native';
+import { Text, TextInput } from '../ui/Text';
 import { Image } from 'expo-image';
 import { haptics } from '../utils/haptics';
 import { AnimatedPressable } from '../components/AnimatedPressable';
@@ -285,7 +289,7 @@ export const NoticiasScreen: React.FC = () => {
         </View>
       </View>
 
-      <ScrollView
+      <ScrollView contentInsetAdjustmentBehavior="automatic"
         style={styles.scroll}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
@@ -345,7 +349,7 @@ export const NoticiasScreen: React.FC = () => {
         )}
         <View style={{ height: 24 }} />
       </ScrollView>
-      {ADMOB_ENABLED && <AdMobBanner key={bannerKey} />}
+      {ADMOB_ENABLED && <AdMobBanner pinned key={bannerKey} />}
     </SafeAreaView>
   );
 };

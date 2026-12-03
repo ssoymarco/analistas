@@ -5,10 +5,15 @@
 
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import {
-  View, Text, StyleSheet, ScrollView, TouchableOpacity,
-  TextInput, FlatList, SectionList,
+  View,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  FlatList,
+  SectionList,
   PanResponder,
 } from 'react-native';
+import { Text, TextInput } from '../ui/Text';
 import { Image } from 'expo-image';
 import { haptics } from '../utils/haptics';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -1049,7 +1054,7 @@ export const FavoritosScreen: React.FC = () => {
           <SkeletonFavoritos />
         </View>
       ) : (
-        <ScrollView
+        <ScrollView contentInsetAdjustmentBehavior="automatic"
           style={{ flex: 1 }}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"

@@ -5,7 +5,6 @@
 import React, { useState, useRef, useCallback, useMemo, useEffect } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   ScrollView,
   Animated,
@@ -16,6 +15,7 @@ import {
   Pressable,
   PanResponder,
 } from 'react-native';
+import { Text } from '../ui/Text';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Image } from 'expo-image';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -1661,7 +1661,7 @@ export const TeamDetailScreen: React.FC<Props> = ({ route }) => {
         {showFixedTabs && <TabBar />}
       </View>
 
-      <ScrollView
+      <ScrollView contentInsetAdjustmentBehavior="automatic"
         ref={scrollHostRef}
         style={{ flex: 1 }}
         contentContainerStyle={{ paddingBottom: 40 }}

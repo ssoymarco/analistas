@@ -5,8 +5,13 @@
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import {
-  View, Text, ScrollView, TouchableOpacity, Animated, Platform,
+  View,
+  ScrollView,
+  TouchableOpacity,
+  Animated,
+  Platform,
 } from 'react-native';
+import { Text } from '../ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import * as Haptics from 'expo-haptics';
@@ -282,7 +287,7 @@ export const HazteTitularScreen: React.FC = () => {
         <View style={{ width: 36 }} />
       </View>
 
-      <ScrollView
+      <ScrollView contentInsetAdjustmentBehavior="automatic"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
           paddingHorizontal: 20,

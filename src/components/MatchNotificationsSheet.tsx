@@ -9,8 +9,14 @@
 
 import React from 'react';
 import {
-  Modal, View, Text, TouchableOpacity, ScrollView, Switch, Pressable,
+  Modal,
+  View,
+  TouchableOpacity,
+  ScrollView,
+  Switch,
+  Pressable,
 } from 'react-native';
+import { Text } from '../ui/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useThemeColors } from '../theme/useTheme';

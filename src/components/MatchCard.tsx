@@ -1,12 +1,13 @@
 import React from 'react';
 import {
   View,
-  Text,
   StyleSheet,
 } from 'react-native';
+import { Text } from '../ui/Text';
 import { Image } from 'expo-image';
 import { useTranslation } from 'react-i18next';
 import { useThemeColors } from '../theme/useTheme';
+import { scoreFont } from '../theme/fonts';
 import { AnimatedPressable } from './AnimatedPressable';
 import { MatchBell } from './MatchBell';
 import { useLiveTick, computeLiveMinuteSeconds, formatLiveMinute } from '../hooks/useLiveTick';
@@ -283,9 +284,9 @@ const s = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
   },
+  // Marcador en cifras condensadas (versión 2).
   scoreNum: {
-    fontSize: 19,
-    fontWeight: '800',
+    ...scoreFont(19, '800'),
   },
   scoreDash: {
     fontSize: 13,

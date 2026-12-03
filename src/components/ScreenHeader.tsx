@@ -16,7 +16,8 @@
 // ────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
+import { Text } from '../ui/Text';
 import { useThemeColors } from '../theme/useTheme';
 
 /** Minimum height of the header inner row. Matches the 38px round buttons

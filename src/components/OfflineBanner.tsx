@@ -4,7 +4,8 @@
 // then slides back up automatically.
 
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Text, View, StyleSheet } from 'react-native';
+import { Animated, View, StyleSheet } from 'react-native';
+import { Text } from '../ui/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useNetwork } from '../contexts/NetworkContext';

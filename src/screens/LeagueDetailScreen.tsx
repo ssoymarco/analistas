@@ -4,7 +4,6 @@
 import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   ScrollView,
   Animated,
@@ -14,6 +13,7 @@ import {
   PanResponder,
   Share,
 } from 'react-native';
+import { Text } from '../ui/Text';
 import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -26,6 +26,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { useThemeColors } from '../theme/useTheme';
+import { useTabBarSpace } from '../navigation/tabBar';
 import { SkeletonLeagueDetail } from '../components/Skeleton';
 import { useDarkMode } from '../contexts/DarkModeContext';
 import { useFavorites } from '../contexts/FavoritesContext';
@@ -1390,6 +1391,7 @@ const ca = StyleSheet.create({
 export const LeagueDetailScreen: React.FC<Props> = ({ route }) => {
   const { leagueId, leagueName, leagueLogo, seasonId } = route.params;
   const c = useThemeColors();
+  const tabBarSpace = useTabBarSpace();
   const { t } = useTranslation();
   const { isDark } = useDarkMode();
   const navigation = useNavigation<NativeStackNavigationProp<PartidosStackParamList>>();
@@ -1616,7 +1618,7 @@ export const LeagueDetailScreen: React.FC<Props> = ({ route }) => {
         </TouchableOpacity>
       </View>
 
-      <Animated.ScrollView
+      <Animated.ScrollView contentInsetAdjustmentBehavior="automatic"
         ref={scrollHostRef}
         showsVerticalScrollIndicator={false}
         onScroll={(e: any) => {
@@ -1779,7 +1781,7 @@ export const LeagueDetailScreen: React.FC<Props> = ({ route }) => {
       {showGoToday && activeTab === 'partidos' && (
         <TouchableOpacity
           style={{
-            position: 'absolute', bottom: 24, alignSelf: 'center',
+            position: 'absolute', bottom: 24 + tabBarSpace, alignSelf: 'center',
             backgroundColor: c.emerald, paddingHorizontal: 20, paddingVertical: 10, borderRadius: 24,
             shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 8, elevation: 6,
           }}

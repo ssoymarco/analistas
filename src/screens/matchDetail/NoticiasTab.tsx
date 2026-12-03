@@ -1,6 +1,7 @@
 // ── Noticias Tab — placeholder for match-related news ────────────────────────
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
+import { Text } from '../../ui/Text';
 import { Image } from 'expo-image';
 import { useTranslation } from 'react-i18next';
 import { useThemeColors } from '../../theme/useTheme';
@@ -114,7 +115,7 @@ const s = StyleSheet.create({
   cardImage: {
     width: '100%',
     height: 140,
-    backgroundColor: '#1a1d2e',
+    backgroundColor: '#1c1c1e',
   },
   cardBody: {
     padding: 14,

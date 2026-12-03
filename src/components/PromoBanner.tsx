@@ -12,7 +12,8 @@
 // El descarte guarda el id en AsyncStorage; mismo id no vuelve a aparecer.
 
 import React, { useEffect, useState, useCallback } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, TouchableOpacity, StyleSheet } from 'react-native';
+import { Text } from '../ui/Text';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { doc, getDoc } from 'firebase/firestore';
 import { useTranslation } from 'react-i18next';

@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, RefreshControl, Animated, Platform, PanResponder } from 'react-native';
+import { View, ScrollView, TouchableOpacity, RefreshControl, Animated, Platform, PanResponder } from 'react-native';
+import { Text } from '../ui/Text';
 import * as Haptics from 'expo-haptics';
 import { useFocusEffect } from '@react-navigation/native';
 import AdMobBanner from '../components/AdMobBanner';
@@ -9,6 +10,7 @@ import { useUserStats } from '../contexts/UserStatsContext';
 import { SkeletonPartidos } from '../components/Skeleton';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { BellIcon, SearchIcon } from '../components/NavIcons';
+import { SEARCH_IN_TAB_BAR, useTabBarSpace } from '../navigation/tabBar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { useTranslation } from 'react-i18next';
@@ -60,6 +62,7 @@ const WORLD_CUP_LEAGUE_ID = String(WORLD_CUP_ID);
 export const PartidosScreen: React.FC = () => {
   const { t } = useTranslation();
   const c = useThemeColors();
+  const tabBarSpace = useTabBarSpace();
   const { isDark } = useDarkMode();
   const navigation = useNavigation<NativeStackNavigationProp<PartidosStackParamList>>();
   const { streakDays } = useUserStats();
@@ -435,12 +438,15 @@ export const PartidosScreen: React.FC = () => {
             >
               <BellIcon color={c.textSecondary} />
             </TouchableOpacity>
-            <TouchableOpacity style={{
-              width: 38, height: 38, borderRadius: 19,
-              backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center',
-            }} activeOpacity={0.7} onPress={() => navigation.navigate('GlobalSearch')}>
-              <SearchIcon color={c.textSecondary} />
-            </TouchableOpacity>
+            {/* En iPhone con iOS 26 la búsqueda vive en la barra inferior. */}
+            {!SEARCH_IN_TAB_BAR && (
+              <TouchableOpacity style={{
+                width: 38, height: 38, borderRadius: 19,
+                backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center',
+              }} activeOpacity={0.7} onPress={() => navigation.navigate('GlobalSearch')}>
+                <SearchIcon color={c.textSecondary} />
+              </TouchableOpacity>
+            )}
           </>
         }
       />
@@ -477,7 +483,7 @@ export const PartidosScreen: React.FC = () => {
       {/* Live auto-refresh indicator removed */}
 
       <View style={{ flex: 1 }} {...daySwipe.panHandlers}>
-      <ScrollView
+      <ScrollView contentInsetAdjustmentBehavior="automatic"
         style={{ flex: 1, backgroundColor: c.bg }}
         contentContainerStyle={{ paddingTop: 8 }}
         showsVerticalScrollIndicator={false}
@@ -660,11 +666,11 @@ export const PartidosScreen: React.FC = () => {
 
       <CalendarPicker visible={showCalendar} selectedDate={selectedDate} onSelectDate={handleCalendarSelect} onClose={() => setShowCalendar(false)} onGoToday={() => { handleGoToday(); setShowCalendar(false); }} />
 
-      {ADMOB_ENABLED && <AdMobBanner key={`${bannerKey}_${selectedDate}`} />}
+      {ADMOB_ENABLED && <AdMobBanner pinned key={`${bannerKey}_${selectedDate}`} />}
 
       {!isToday(selectedDate) && (
         <TouchableOpacity style={{
-          position: 'absolute', bottom: ADMOB_ENABLED ? 76 : 24, alignSelf: 'center',
+          position: 'absolute', bottom: (ADMOB_ENABLED ? 76 : 24) + tabBarSpace, alignSelf: 'center',
           backgroundColor: c.emerald, paddingHorizontal: 20, paddingVertical: 10, borderRadius: 24,
           shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 8, elevation: 6,
         }} activeOpacity={0.85} onPress={handleGoToday}>

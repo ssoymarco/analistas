@@ -89,6 +89,7 @@ const tr: TranslationKeys = {
   nav: {
     matches: 'Maçlar',
     favorites: 'Favoriler',
+    following: 'Takip',
     news: 'Haberler',
     wallpapers: 'Duvar Kağıtları',
     profile: 'Profil',

@@ -16,9 +16,18 @@
 
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import {
-  View, Text, StyleSheet, FlatList, TouchableOpacity, Modal,
-  ActivityIndicator, Alert, Linking, Dimensions, Platform,
+  View,
+  StyleSheet,
+  FlatList,
+  TouchableOpacity,
+  Modal,
+  ActivityIndicator,
+  Alert,
+  Linking,
+  Dimensions,
+  Platform,
 } from 'react-native';
+import { Text } from '../ui/Text';
 import { Image } from 'expo-image';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';

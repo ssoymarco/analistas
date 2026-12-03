@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { AppState, Platform } from 'react-native';
 import { useAppOpenAd, TestIds } from 'react-native-google-mobile-ads';
+import { IS_BETA } from '../config/variant';
 
 // ⚠️  Replace these with real App Open unit IDs from AdMob before enabling.
 //     AdMob → tu app → Bloques de anuncios → Añadir bloque → App Open.
@@ -8,7 +9,8 @@ import { useAppOpenAd, TestIds } from 'react-native-google-mobile-ads';
 const IOS_UNIT_ID = 'ca-app-pub-8947149240597843/8618605047';
 const ANDROID_UNIT_ID = 'ca-app-pub-8947149240597843/7984180229';
 
-const adUnitId = __DEV__
+// En desarrollo y en la app de pruebas (Beta) solo se piden anuncios de prueba.
+const adUnitId = __DEV__ || IS_BETA
   ? TestIds.APP_OPEN
   : Platform.select({ ios: IOS_UNIT_ID, android: ANDROID_UNIT_ID }) ?? IOS_UNIT_ID;
 

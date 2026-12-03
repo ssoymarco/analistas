@@ -1,5 +1,6 @@
 import React, { useRef, useCallback, useEffect, useMemo } from 'react';
-import { View, Text, TouchableOpacity, FlatList, StyleSheet, Dimensions } from 'react-native';
+import { View, TouchableOpacity, FlatList, StyleSheet, Dimensions } from 'react-native';
+import { Text } from '../ui/Text';
 import { useTranslation } from 'react-i18next';
 import i18n from '../i18n';
 import { useThemeColors } from '../theme/useTheme';

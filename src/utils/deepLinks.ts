@@ -22,7 +22,8 @@ function matchFromUrl(url: string): Match | null {
   // Parsing MANUAL a propósito: `new URL()`/searchParams no tienen precedente
   // en este cliente y el polyfill varía por runtime — un deep link no puede
   // depender de eso. Formato: analistas://match/{id}[?k=v&...]
-  const m = /^analistas:\/\/match\/([^/?#]+)(?:\?([^#]*))?/i.exec(url);
+  // La app de pruebas (Beta) usa el esquema analistasbeta://.
+  const m = /^analistas(?:beta)?:\/\/match\/([^/?#]+)(?:\?([^#]*))?/i.exec(url);
   if (!m) return null;
   const matchId = decodeURIComponent(m[1]);
   if (!matchId) return null;

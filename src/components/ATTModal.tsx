@@ -4,9 +4,14 @@
 
 import React, { useRef } from 'react';
 import {
-  View, Text, StyleSheet, Modal, TouchableOpacity,
-  Animated, Platform,
+  View,
+  StyleSheet,
+  Modal,
+  TouchableOpacity,
+  Animated,
+  Platform,
 } from 'react-native';
+import { Text } from '../ui/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useDarkMode } from '../contexts/DarkModeContext';

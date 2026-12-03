@@ -4,7 +4,6 @@
 import React, { useState, useRef, useCallback, useEffect, useMemo } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   TouchableOpacity,
   Animated,
@@ -13,6 +12,7 @@ import {
   PanResponder,
   Share,
 } from 'react-native';
+import { Text } from '../ui/Text';
 import { Image } from 'expo-image';
 import { useTranslation } from 'react-i18next';
 import { haptics } from '../utils/haptics';
@@ -26,6 +26,8 @@ import { ADMOB_ENABLED } from '../config/features';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useThemeColors } from '../theme/useTheme';
+import { scoreFont } from '../theme/fonts';
+import { useTabBarSpace } from '../navigation/tabBar';
 import { useUserStats } from '../contexts/UserStatsContext';
 import { logEvent, ANALYTICS_EVENTS } from '../services/analytics';
 import { useDarkMode } from '../contexts/DarkModeContext';
@@ -226,6 +228,7 @@ export const MatchDetailScreen: React.FC<Props> = ({ route }) => {
   const { t } = useTranslation();
   const { match } = route.params;
   const c         = useThemeColors();
+  const tabBarSpace = useTabBarSpace();
   const { isDark } = useDarkMode();
   const { timeFormat } = useTimeFormat();
   const { isFollowingTeam, toggleFollowTeam } = useFavorites();
@@ -1068,7 +1071,7 @@ export const MatchDetailScreen: React.FC<Props> = ({ route }) => {
           SCROLLABLE CONTENT
       ══════════════════════════════════════════════════════════════════ */}
       <View style={{ flex: 1 }} {...tabSwipe.panHandlers}>
-      <Animated.ScrollView
+      <Animated.ScrollView contentInsetAdjustmentBehavior="automatic"
         ref={scrollRef}
         style={{ flex: 1, backgroundColor: c.bg }}
         contentContainerStyle={{ paddingTop: 12, paddingBottom: 40, minHeight: screenHeight }}
@@ -1105,7 +1108,7 @@ export const MatchDetailScreen: React.FC<Props> = ({ route }) => {
       <Animated.View
         pointerEvents="none"
         style={{
-          position: 'absolute', bottom: 24, left: 20, right: 20,
+          position: 'absolute', bottom: 24 + tabBarSpace, left: 20, right: 20,
           opacity: toastOpacity,
           backgroundColor: isDark ? 'rgba(20,20,20,0.96)' : 'rgba(30,30,30,0.94)',
           borderRadius: 16,
@@ -1128,7 +1131,7 @@ export const MatchDetailScreen: React.FC<Props> = ({ route }) => {
       <Animated.View
         pointerEvents="none"
         style={{
-          position: 'absolute', bottom: 88, left: 32, right: 32,
+          position: 'absolute', bottom: 88 + tabBarSpace, left: 32, right: 32,
           opacity: followToastOpacity,
           backgroundColor: isDark ? 'rgba(18,18,18,0.97)' : 'rgba(22,22,22,0.93)',
           borderRadius: 14,
@@ -1148,7 +1151,7 @@ export const MatchDetailScreen: React.FC<Props> = ({ route }) => {
       {/* ── "Volver arriba" FAB ── */}
       {showScrollTop && (
         <TouchableOpacity
-          style={[scr.scrollTopBtn, { backgroundColor: c.accent }]}
+          style={[scr.scrollTopBtn, { backgroundColor: c.accent, bottom: 24 + tabBarSpace }]}
           onPress={scrollToTop}
           activeOpacity={0.85}
         >
@@ -1174,7 +1177,7 @@ export const MatchDetailScreen: React.FC<Props> = ({ route }) => {
         finished={isFinished}
         onChanged={handleEstadioChanged}
       />
-      {ADMOB_ENABLED && <AdMobBanner key={`${bannerKey}_${activeTab}`} />}
+      {ADMOB_ENABLED && <AdMobBanner pinned key={`${bannerKey}_${activeTab}`} />}
     </SafeAreaView>
   );
 };
@@ -1295,8 +1298,9 @@ const scr = StyleSheet.create({
   countdownImminent: { fontSize: 11, fontWeight: '700', letterSpacing: 0.3 },
   countdownDays: { fontSize: 12, fontWeight: '600', opacity: 0.7 },
   scoreRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  score: { fontSize: 36, fontWeight: '900', color: '#fff', lineHeight: 42 },
-  scoreDash: { fontSize: 22, fontWeight: '300', color: 'rgba(255,255,255,0.4)', lineHeight: 42 },
+  // Marcador en cifras condensadas (versión 2).
+  score: { ...scoreFont(36, '800'), color: '#fff', lineHeight: 46 },
+  scoreDash: { fontSize: 22, fontWeight: '300', color: 'rgba(255,255,255,0.4)', lineHeight: 46 },
   aggregateLabel: { fontSize: 11, fontWeight: '600', color: 'rgba(255,255,255,0.6)', marginTop: 2, letterSpacing: 0.3 },
 
   // ── Compact hero ──
@@ -1321,7 +1325,7 @@ const scr = StyleSheet.create({
     width: 6, height: 6, borderRadius: 3, backgroundColor: '#ef4444',
   },
   compactScore: {
-    fontSize: 28, fontWeight: '900', color: '#fff', letterSpacing: -0.5,
+    ...scoreFont(28, '800'), color: '#fff',
   },
   // Penalty shootout suffix in the sticky compact header — much smaller than
   // the main score so "(3-0 pen)" reads as a secondary annotation instead of

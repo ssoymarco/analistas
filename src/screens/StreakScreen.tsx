@@ -12,8 +12,14 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  View, Text, ScrollView, TouchableOpacity, Switch, Platform, StyleSheet,
+  View,
+  ScrollView,
+  TouchableOpacity,
+  Switch,
+  Platform,
+  StyleSheet,
 } from 'react-native';
+import { Text } from '../ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -138,7 +144,7 @@ export const StreakScreen: React.FC = () => {
         <View style={s.headerSpacer} />
       </View>
 
-      <ScrollView
+      <ScrollView contentInsetAdjustmentBehavior="automatic"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingTop: 14, paddingBottom: Platform.OS === 'ios' ? 32 : 24 }}
       >

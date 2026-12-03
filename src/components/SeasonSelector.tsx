@@ -15,13 +15,13 @@
 import React, { useState } from 'react';
 import {
   View,
-  Text,
   TouchableOpacity,
   Modal,
   Pressable,
   ScrollView,
   StyleSheet,
 } from 'react-native';
+import { Text } from '../ui/Text';
 import { useTranslation } from 'react-i18next';
 import { useThemeColors } from '../theme/useTheme';
 import type { AvailableSeason } from '../services/football/leagueData';

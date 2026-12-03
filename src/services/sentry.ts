@@ -12,6 +12,7 @@
  */
 
 import * as Sentry from '@sentry/react-native';
+import { IS_BETA } from '../config/variant';
 
 // In-memory rate-limit counter — resets on each app launch.
 const _sentryEventCounts = new Map<string, number>();
@@ -38,7 +39,8 @@ export function initSentry(): void {
     enabled: !__DEV__,
 
     // Tag every event with environment so you can filter in the dashboard.
-    environment: __DEV__ ? 'development' : 'production',
+    // La app de pruebas (Beta) va aparte para no mezclar sus fallos con los de la tienda.
+    environment: __DEV__ ? 'development' : IS_BETA ? 'beta' : 'production',
 
     // Attach native stack frames to JS errors (very useful for RN crashes).
     attachStacktrace: true,

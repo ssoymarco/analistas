@@ -92,6 +92,7 @@ const fr: TranslationKeys = {
   nav: {
     matches: 'Matchs',
     favorites: 'Favoris',
+    following: 'Suivis',
     news: 'Actualités',
     wallpapers: 'Fonds d’écran',
     profile: 'Profil',

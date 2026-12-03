@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Modal } from 'react-native';
+import { View, TouchableOpacity, StyleSheet, Modal } from 'react-native';
+import { Text } from '../ui/Text';
 import { useThemeColors } from '../theme/useTheme';
 interface CalendarPickerProps {
   visible: boolean;

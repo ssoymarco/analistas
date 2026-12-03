@@ -5,7 +5,8 @@
 // from the Perfil "App Icon" row, which gates entry to Pro users (non-Pro go
 // to the paywall instead).
 import React, { useState, useCallback } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Platform } from 'react-native';
+import { View, ScrollView, TouchableOpacity, StyleSheet, Platform } from 'react-native';
+import { Text } from '../ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
 import { useNavigation } from '@react-navigation/native';
@@ -110,7 +111,7 @@ export const AppIconScreen: React.FC = () => {
         <View style={{ width: 40 }} />
       </View>
 
-      <ScrollView contentContainerStyle={s.grid} showsVerticalScrollIndicator={false}>
+      <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={s.grid} showsVerticalScrollIndicator={false}>
         <Text style={[s.subtitle, { color: c.textSecondary }]}>{t('appIcon.subtitle')}</Text>
         <View style={s.gridInner}>
           {ICONS.map(icon => {

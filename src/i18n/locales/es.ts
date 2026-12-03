@@ -94,6 +94,7 @@ const es = {
   nav: {
     matches: 'Partidos',
     favorites: 'Favoritos',
+    following: 'Siguiendo',
     news: 'Noticias',
     wallpapers: 'Wallpapers',
     profile: 'Perfil',

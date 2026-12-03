@@ -4,7 +4,6 @@
 import React, { useState, useRef, useMemo } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   ScrollView,
   Animated,
@@ -13,6 +12,7 @@ import {
   Dimensions,
   PanResponder,
 } from 'react-native';
+import { Text } from '../ui/Text';
 import { Image } from 'expo-image';
 
 const SCREEN_WIDTH = Dimensions.get('window').width;
@@ -664,7 +664,7 @@ export const PlayerDetailScreen: React.FC<Props> = ({ route }) => {
         </View>
       </View>
 
-      <ScrollView
+      <ScrollView contentInsetAdjustmentBehavior="automatic"
         style={{ flex: 1 }}
         contentContainerStyle={{ paddingBottom: 40 }}
         showsVerticalScrollIndicator={false}

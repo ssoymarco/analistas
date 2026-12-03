@@ -4,9 +4,18 @@
 // Live/Finished: Quick stats, Events, Pressure, Odds, H2H, Form, Info.
 import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import {
-  View, Text, StyleSheet, TouchableOpacity,
-  ScrollView, Dimensions, Modal, Pressable, Animated, Easing, PixelRatio,
+  View,
+  StyleSheet,
+  TouchableOpacity,
+  ScrollView,
+  Dimensions,
+  Modal,
+  Pressable,
+  Animated,
+  Easing,
+  PixelRatio,
 } from 'react-native';
+import { Text } from '../../ui/Text';
 import { Image } from 'expo-image';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTranslation } from 'react-i18next';

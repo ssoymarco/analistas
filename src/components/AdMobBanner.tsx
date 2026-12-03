@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { BannerAd, BannerAdSize, TestIds } from 'react-native-google-mobile-ads';
+import { IS_BETA } from '../config/variant';
+import { useTabBarSpace } from '../navigation/tabBar';
 import { isAdsReady, onAdsReady } from '../services/adMobService';
 import { Sentry } from '../services/sentry';
 import { useSubscription } from '../contexts/SubscriptionContext';
@@ -8,12 +10,18 @@ import { useSubscription } from '../contexts/SubscriptionContext';
 const IOS_UNIT_ID = 'ca-app-pub-8947149240597843/6829998779';
 const ANDROID_UNIT_ID = 'ca-app-pub-8947149240597843/5516917107';
 
-const adUnitId = __DEV__
+// En desarrollo y en la app de pruebas (Beta) solo se piden anuncios de prueba.
+const adUnitId = __DEV__ || IS_BETA
   ? TestIds.BANNER
   : Platform.select({ ios: IOS_UNIT_ID, android: ANDROID_UNIT_ID }) ?? IOS_UNIT_ID;
 
-export default function AdMobBanner() {
+/**
+ * `pinned`: el anuncio va fijo al fondo de la pantalla. En iPhone el contenido
+ * pasa por debajo de la barra inferior, así que el anuncio se sube su alto.
+ */
+export default function AdMobBanner({ pinned = false }: { pinned?: boolean }) {
   const { isProUser } = useSubscription();
+  const tabBarSpace = useTabBarSpace();
   const [ready, setReady] = useState(isAdsReady());
   // Collapse to 0 height until an ad actually fills — avoids a blank strip on
   // no-fill. The BannerAd stays mounted (clipped) so it can still request.
@@ -27,7 +35,7 @@ export default function AdMobBanner() {
   if (isProUser || !ready) return null;
 
   return (
-    <View style={{ alignItems: 'center', height: loaded ? undefined : 0, overflow: 'hidden' }}>
+    <View style={{ alignItems: 'center', height: loaded ? undefined : 0, overflow: 'hidden', paddingBottom: pinned && loaded ? tabBarSpace : 0 }}>
       <BannerAd
         unitId={adUnitId}
         size={BannerAdSize.ANCHORED_ADAPTIVE_BANNER}

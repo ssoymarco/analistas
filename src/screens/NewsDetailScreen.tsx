@@ -1,8 +1,15 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import {
-  View, Text, ScrollView, TouchableOpacity, StyleSheet,
-  Animated, Dimensions, Share, Platform,
+  View,
+  ScrollView,
+  TouchableOpacity,
+  StyleSheet,
+  Animated,
+  Dimensions,
+  Share,
+  Platform,
 } from 'react-native';
+import { Text, AnimatedText } from '../ui/Text';
 import { Image } from 'expo-image';
 import { PlaceholderBannerAd } from '../components/PlaceholderBannerAd';
 import { BETTING_CONTENT_ENABLED } from '../config/features';
@@ -273,7 +280,7 @@ export const NewsDetailScreen: React.FC = () => {
       </SafeAreaView>
 
       {/* ── Scrollable content ── */}
-      <Animated.ScrollView
+      <Animated.ScrollView contentInsetAdjustmentBehavior="automatic"
         style={{ flex: 1 }}
         contentContainerStyle={{ paddingBottom: 60 }}
         showsVerticalScrollIndicator={false}
@@ -401,9 +408,9 @@ export const NewsDetailScreen: React.FC = () => {
                       },
                     ]}
                   >
-                    <Animated.Text style={[s.reactionEmoji, { transform: [{ scale }] }]}>
+                    <AnimatedText style={[s.reactionEmoji, { transform: [{ scale }] }]}>
                       {r.emoji}
-                    </Animated.Text>
+                    </AnimatedText>
                     <Text style={[
                       s.reactionLabel,
                       { color: c.textTertiary },

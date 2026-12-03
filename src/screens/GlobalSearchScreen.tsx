@@ -1,8 +1,14 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import {
-  View, Text, TextInput, TouchableOpacity, FlatList,
-  StyleSheet, Keyboard, ActivityIndicator, Platform,
+  View,
+  TouchableOpacity,
+  FlatList,
+  StyleSheet,
+  Keyboard,
+  ActivityIndicator,
+  Platform,
 } from 'react-native';
+import { Text, TextInput } from '../ui/Text';
 import { Image } from 'expo-image';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
@@ -575,7 +581,7 @@ export const GlobalSearchScreen: React.FC = () => {
             </Text>
           </View>
         ) : (
-          <FlatList
+          <FlatList contentInsetAdjustmentBehavior="automatic"
             data={groupedResults}
             keyExtractor={(section) => section.title}
             keyboardShouldPersistTaps="handled"
@@ -630,7 +636,7 @@ export const GlobalSearchScreen: React.FC = () => {
         )
       ) : (
         /* ── Default state: recent + trending ── */
-        <FlatList
+        <FlatList contentInsetAdjustmentBehavior="automatic"
           data={[{ key: 'content' }]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}

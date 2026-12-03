@@ -13,7 +13,8 @@
 // ────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '../ui/Text';
 import { useThemeColors } from '../theme/useTheme';
 
 // ── Small presentational primitives ────────────────────────────────────────

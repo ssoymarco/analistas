@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
-import { useColorScheme } from 'react-native';
+import { Appearance, useColorScheme } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const STORAGE_KEY = 'analistas-dark-mode';
@@ -27,6 +27,13 @@ export function DarkModeProvider({ children }: { children: ReactNode }) {
       }
     });
   }, []);
+
+  // La barra inferior, las hojas y los avisos los dibuja el sistema: hay que
+  // decirle qué tema eligió la persona en la app, o los pintaría con el tema
+  // del teléfono (barra clara sobre app oscura).
+  useEffect(() => {
+    Appearance.setColorScheme(isDark ? 'dark' : 'light');
+  }, [isDark]);
 
   const toggleDark = useCallback(() => {
     setIsDark(prev => {

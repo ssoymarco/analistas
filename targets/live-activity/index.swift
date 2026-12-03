@@ -144,7 +144,10 @@ private func deepLinkURL(
   _ state: MatchActivityAttributes.ContentState
 ) -> URL? {
   var comps = URLComponents()
-  comps.scheme = "analistas"
+  // «Analistas Beta» (identificador terminado en .beta) registra su propio
+  // esquema para que el toque no abra la app de la tienda si las dos conviven.
+  let isBeta = (Bundle.main.bundleIdentifier ?? "").contains(".beta")
+  comps.scheme = isBeta ? "analistasbeta" : "analistas"
   comps.host = "match"
   comps.path = "/\(attrs.matchId)"
   comps.queryItems = [

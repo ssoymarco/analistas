@@ -5,11 +5,10 @@ import { navigationRef, navigateToMatch, buildMatchStubFromPayload, flushPending
 import { requestMatchMuteFromNotification } from '../contexts/NotificationPrefsContext';
 import { handleEstadioNotificationResponse } from '../services/notifications';
 import { logScreenView } from '../services/analytics';
-import { View, Text, StyleSheet, Platform, Animated, Easing } from 'react-native';
-import { NavigationContainer } from '@react-navigation/native';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { View, Platform, Animated, Easing } from 'react-native';
+import { NavigationContainer, StackActions } from '@react-navigation/native';
+import { createNativeBottomTabNavigator } from '@bottom-tabs/react-navigation';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useThemeColors } from '../theme/useTheme';
 import { useDarkMode } from '../contexts/DarkModeContext';
 import { useOnboarding } from '../contexts/OnboardingContext';
@@ -17,8 +16,6 @@ import { OnboardingScreen } from '../screens/onboarding/OnboardingScreen';
 import { PartidosScreen } from '../screens/PartidosScreen';
 import { FavoritosScreen } from '../screens/FavoritosScreen';
 import { NoticiasScreen } from '../screens/NoticiasScreen';
-import { WallpapersScreen } from '../screens/WallpapersScreen';
-import { useWallpapersFeature } from '../hooks/useWallpapersFeature';
 import { NewsDetailScreen } from '../screens/NewsDetailScreen';
 import { PerfilScreen } from '../screens/PerfilScreen';
 import { HazteTitularScreen } from '../screens/HazteTitularScreen';
@@ -31,6 +28,8 @@ import { GlobalSearchScreen } from '../screens/GlobalSearchScreen';
 import { NotificationSettingsScreen } from '../screens/NotificationSettingsScreen';
 import { StreakScreen } from '../screens/StreakScreen';
 import type { ColorPalette } from '../theme/colors';
+import { fonts } from '../theme/fonts';
+import { SEARCH_IN_TAB_BAR, androidTabBarColors } from './tabBar';
 import type { Match, NewsArticle } from '../data/types';
 
 // ── Param lists ───────────────────────────────────────────────────────────────
@@ -107,12 +106,26 @@ export type PerfilStackParamList = {
   NotificationSettings: undefined;
 };
 
+/**
+ * Pila de la pestaña Buscar. Solo existe en iPhone con iOS 26 o posterior,
+ * donde la búsqueda vive en la barra inferior (ver ./tabBar.ts).
+ */
+export type BuscarStackParamList = Pick<
+  PartidosStackParamList,
+  'MatchDetail' | 'TeamDetail' | 'PlayerDetail' | 'LeagueDetail'
+> & {
+  GlobalSearch: undefined;
+};
+
+// Barra inferior de la versión 2: Partidos · Siguiendo · Noticias · Perfil
+// (y Buscar en iPhone con iOS 26). La pestaña «Favoritos» conserva su nombre
+// de ruta para no romper enlaces; en pantalla se llama «Siguiendo».
 export type RootTabParamList = {
   Partidos: undefined;
   Favoritos: undefined;
   Noticias: undefined;
-  Wallpapers: undefined;
   Perfil: undefined;
+  Buscar: undefined;
 };
 
 // Keep for backward compat (MatchDetailScreen imports this)
@@ -122,7 +135,8 @@ const PartidosStack  = createNativeStackNavigator<PartidosStackParamList>();
 const FavoritosStack = createNativeStackNavigator<FavoritosStackParamList>();
 const NoticiasStack  = createNativeStackNavigator<NoticiasStackParamList>();
 const PerfilStack    = createNativeStackNavigator<PerfilStackParamList>();
-const Tab            = createBottomTabNavigator<RootTabParamList>();
+const BuscarStack    = createNativeStackNavigator<BuscarStackParamList>();
+const Tab            = createNativeBottomTabNavigator<RootTabParamList>();
 
 // ── Partidos nested stack ─────────────────────────────────────────────────────
 // Nesting the stack INSIDE the tab means the tab bar stays rendered
@@ -260,137 +274,106 @@ function PerfilNavigator() {
   );
 }
 
-// ── Tab icons ─────────────────────────────────────────────────────────────────
+// ── Buscar nested stack (solo iPhone con iOS 26 o posterior) ────────────────
 
-const PartidosIcon = ({ color }: { color: string }) => (
-  <View style={{ width: 22, height: 24, borderRadius: 2, borderWidth: 1.6, borderColor: color, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-    {/* Center line */}
-    <View style={{ position: 'absolute', width: '100%', height: 1.4, backgroundColor: color, opacity: 0.5 }} />
-    {/* Center circle */}
-    <View style={{ width: 7, height: 7, borderRadius: 4, borderWidth: 1.3, borderColor: color, opacity: 0.5 }} />
-    {/* Top penalty area */}
-    <View style={{ position: 'absolute', top: 0, width: 11, height: 4, borderWidth: 1.2, borderColor: color, borderTopWidth: 0, opacity: 0.35 }} />
-    {/* Bottom penalty area */}
-    <View style={{ position: 'absolute', bottom: 0, width: 11, height: 4, borderWidth: 1.2, borderColor: color, borderBottomWidth: 0, opacity: 0.35 }} />
-  </View>
-);
+function BuscarNavigator() {
+  return (
+    <BuscarStack.Navigator screenOptions={{ headerShown: false }}>
+      <BuscarStack.Screen name="GlobalSearch" component={GlobalSearchScreen} />
+      <BuscarStack.Screen name="MatchDetail"  component={MatchDetailScreen}  options={detailScreenOpts} />
+      <BuscarStack.Screen name="TeamDetail"   component={TeamDetailScreen}   options={detailScreenOpts} />
+      <BuscarStack.Screen name="PlayerDetail" component={PlayerDetailScreen} options={detailScreenOpts} />
+      <BuscarStack.Screen name="LeagueDetail" component={LeagueDetailScreen} options={detailScreenOpts} />
+    </BuscarStack.Navigator>
+  );
+}
 
-const FavoritosIcon = ({ color, focused }: { color: string; focused?: boolean }) => (
-  <View style={iconS.favWrap}>
-    <Text style={[iconS.favStar, { color }]}>{focused ? '★' : '☆'}</Text>
-  </View>
-);
+// ── Barra inferior nativa (versión 2) ────────────────────────────────────────
+// La dibuja el sistema: en iPhone es la barra de pestañas de iOS (de vidrio y
+// contraíble al bajar en iOS 26; la clásica en versiones anteriores) y en
+// Android la barra de navegación de Material 3. Decisiones en
+// docs/REDISENO_V2.md, paso 3.
+//
+// Los íconos son símbolos del sistema en iPhone y dibujos propios en Android
+// (assets/tabs/, los arma scripts/v2/tab-icons.js).
 
-const NoticiasIcon = ({ color }: { color: string }) => (
-  <View style={[iconS.noticiasWrap, { borderColor: color }]}>
-    <View style={[iconS.noticiasTopBar, { backgroundColor: color }]} />
-    <View style={iconS.noticiasLines}>
-      <View style={[iconS.noticiasLine, { backgroundColor: color, width: 12 }]} />
-      <View style={[iconS.noticiasLine, { backgroundColor: color, width: 9 }]} />
-      <View style={[iconS.noticiasLine, { backgroundColor: color, width: 11 }]} />
-    </View>
-  </View>
-);
+const TAB_ICONS = {
+  Partidos:  { sfSymbol: 'sportscourt',     image: require('../../assets/tabs/partidos.png') },
+  Favoritos: { sfSymbol: 'heart',           image: require('../../assets/tabs/siguiendo.png') },
+  Noticias:  { sfSymbol: 'newspaper',       image: require('../../assets/tabs/noticias.png') },
+  Perfil:    { sfSymbol: 'person',          image: require('../../assets/tabs/perfil.png') },
+  Buscar:    { sfSymbol: 'magnifyingglass', image: require('../../assets/tabs/buscar.png') },
+} as const;
 
-const PerfilIcon = ({ color }: { color: string }) => (
-  <View style={iconS.perfilWrap}>
-    <View style={[iconS.perfilHead, { backgroundColor: color }]} />
-    <View style={[iconS.perfilBody, { backgroundColor: color }]} />
-  </View>
-);
-
-const iconS = StyleSheet.create({
-  favWrap:     { width: 24, height: 24, alignItems: 'center', justifyContent: 'center' },
-  favStar:     { fontSize: 22, lineHeight: 24 },
-  noticiasWrap: { width: 20, height: 20, borderRadius: 4, borderWidth: 1.8, overflow: 'hidden' },
-  noticiasTopBar: { height: 4, width: '100%', opacity: 0.3 },
-  noticiasLines: { flex: 1, justifyContent: 'center', gap: 2.5, paddingHorizontal: 2, paddingTop: 1 },
-  noticiasLine:  { height: 1.5, borderRadius: 1, opacity: 0.6 },
-  perfilWrap: { width: 22, height: 24, alignItems: 'center', justifyContent: 'flex-end' },
-  perfilHead: { width: 10, height: 10, borderRadius: 5, marginBottom: 2 },
-  perfilBody: {
-    width: 18, height: 9,
-    borderTopLeftRadius: 9, borderTopRightRadius: 9,
-    borderBottomLeftRadius: 2, borderBottomRightRadius: 2,
-  },
-});
-
-// ── Bottom tab navigator ──────────────────────────────────────────────────────
-
-const TAB_ICONS: Record<string, (color: string, focused: boolean) => React.ReactNode> = {
-  Partidos:  (color)          => <PartidosIcon color={color} />,
-  Favoritos: (color, focused) => <FavoritosIcon color={color} focused={focused} />,
-  Noticias:  (color)          => <NoticiasIcon color={color} />,
-  // Wallpapers ocupa el slot de Noticias cuando el interruptor remoto
-  // _meta/wallpapers.enabled está encendido (Fase 1 concurso de jerseys).
-  Wallpapers: (color)         => <NoticiasIcon color={color} />,
-  Perfil:    (color)          => <PerfilIcon color={color} />,
-};
+function tabIcon(name: keyof typeof TAB_ICONS) {
+  const icon = TAB_ICONS[name];
+  return () => (Platform.OS === 'ios' ? { sfSymbol: icon.sfSymbol } : icon.image);
+}
 
 function MainTabs() {
   const c = useThemeColors();
+  const { isDark } = useDarkMode();
   const { t } = useTranslation();
-  const insets = useSafeAreaInsets();
-  // Interruptor remoto: Wallpapers (concurso de jerseys) reemplaza Noticias
-  // sin OTA; apagarlo restaura Noticias. Espejado en AsyncStorage para que
-  // el tab correcto aparezca desde el primer frame en arranques posteriores.
-  const { enabled: wallpapersEnabled } = useWallpapersFeature();
+  const android = androidTabBarColors(isDark);
   return (
     <Tab.Navigator
-      screenOptions={({ route }) => ({
-        headerShown: false,
-        tabBarStyle: {
-          backgroundColor: c.tabBg,
-          borderTopColor: c.border,
-          borderTopWidth: 1,
-          // iOS keeps its existing manual hardcode (untouched, was already correct).
-          // Android: add the system bottom inset (3-button nav bar or gesture pill)
-          //   so the tab bar doesn't collide with the native bottom system buttons.
-          //   Math.max with a 48dp floor because edge-to-edge on Android 15+ was
-          //   returning insets.bottom = 0 on some devices (3-button nav devices
-          //   in particular), leaving the tab labels glued to the system buttons.
-          //   48dp matches the 3-button nav bar height and is a safe minimum.
-          height: Platform.OS === 'ios' ? 80 : 64 + Math.max(insets.bottom, 48),
-          paddingBottom: Platform.OS === 'ios' ? 24 : 8 + Math.max(insets.bottom, 48),
-          paddingTop: 8,
-          elevation: 0,
-          shadowOpacity: 0,
+      // iOS 26: al bajar queda solo la pestaña actual y vuelve al subir o al
+      // tocarla («Solo la actual»). En iOS anterior y en Android se ignora.
+      minimizeBehavior="onScrollDown"
+      labeled
+      tabBarActiveTintColor={c.textPrimary}
+      tabBarInactiveTintColor={Platform.OS === 'android' ? c.textSecondary : c.tabInactive}
+      // Android: superficie tonal y píldora tras la pestaña activa. En iPhone
+      // no se fija el fondo: el material (vidrio) lo pone el sistema.
+      tabBarStyle={Platform.OS === 'android' ? { backgroundColor: android.bar } : undefined}
+      activeIndicatorColor={android.indicator}
+      rippleColor={android.ripple}
+      tabLabelStyle={{
+        fontFamily: fonts.text,
+        fontSize: Platform.OS === 'android' ? 12 : 10,
+        fontWeight: '600',
+      }}
+      screenListeners={({ navigation, route }) => ({
+        // Tocar la pestaña en la que ya estás regresa al inicio de esa pestaña
+        // (desde un partido o un perfil). La barra nativa no lo hace sola.
+        tabPress: () => {
+          if (!navigation.isFocused()) return;
+          const nested = navigation.getState().routes.find(r => r.key === route.key)?.state;
+          if (nested?.key && (nested.index ?? 0) > 0) {
+            navigation.dispatch({ ...StackActions.popToTop(), target: nested.key });
+          }
         },
-        tabBarActiveTintColor:   c.tabActive,
-        tabBarInactiveTintColor: c.tabInactive,
-        tabBarLabelStyle: {
-          fontSize: 10,
-          fontWeight: '600' as const,
-          letterSpacing: 0.2,
-          marginTop: 2,
-        },
-        tabBarIcon: ({ color, focused }) => (
-          <View style={{ alignItems: 'center' }}>
-            {TAB_ICONS[route.name]?.(color, focused) ?? null}
-            {focused && (
-              <View style={{
-                width: 16, height: 3, borderRadius: 1.5,
-                backgroundColor: c.accent,
-                marginTop: 4,
-              }} />
-            )}
-          </View>
-        ),
       })}
     >
-      {/* Partidos tab uses its own nested stack so MatchDetail keeps the tab bar */}
+      {/* Cada pestaña lleva su propia pila: así la barra sigue visible en el
+          partido, los perfiles y las demás pantallas. */}
       <Tab.Screen
         name="Partidos"
         component={PartidosNavigator}
-        options={{ tabBarLabel: t('nav.matches') }}
+        options={{ tabBarLabel: t('nav.matches'), tabBarIcon: tabIcon('Partidos') }}
       />
-      <Tab.Screen name="Favoritos" component={FavoritosNavigator} options={{ tabBarLabel: t('nav.favorites') }} />
-      {wallpapersEnabled ? (
-        <Tab.Screen name="Wallpapers" component={WallpapersScreen} options={{ tabBarLabel: t('nav.wallpapers') }} />
-      ) : (
-        <Tab.Screen name="Noticias"  component={NoticiasNavigator}  options={{ tabBarLabel: t('nav.news') }} />
+      <Tab.Screen
+        name="Favoritos"
+        component={FavoritosNavigator}
+        options={{ tabBarLabel: t('nav.following'), tabBarIcon: tabIcon('Favoritos') }}
+      />
+      <Tab.Screen
+        name="Noticias"
+        component={NoticiasNavigator}
+        options={{ tabBarLabel: t('nav.news'), tabBarIcon: tabIcon('Noticias') }}
+      />
+      <Tab.Screen
+        name="Perfil"
+        component={PerfilNavigator}
+        options={{ tabBarLabel: t('nav.profile'), tabBarIcon: tabIcon('Perfil') }}
+      />
+      {SEARCH_IN_TAB_BAR && (
+        <Tab.Screen
+          name="Buscar"
+          component={BuscarNavigator}
+          options={{ tabBarLabel: t('common.search'), tabBarIcon: tabIcon('Buscar'), role: 'search' }}
+        />
       )}
-      <Tab.Screen name="Perfil"    component={PerfilNavigator}     options={{ tabBarLabel: t('nav.profile') }} />
     </Tab.Navigator>
   );
 }
@@ -409,10 +392,10 @@ function makeNavTheme(c: ColorPalette, isDark: boolean) {
       notification: c.live,
     },
     fonts: {
-      regular: { fontFamily: 'System', fontWeight: '400' as const },
-      medium:  { fontFamily: 'System', fontWeight: '500' as const },
-      bold:    { fontFamily: 'System', fontWeight: '700' as const },
-      heavy:   { fontFamily: 'System', fontWeight: '800' as const },
+      regular: { fontFamily: fonts.text, fontWeight: '400' as const },
+      medium:  { fontFamily: fonts.text, fontWeight: '500' as const },
+      bold:    { fontFamily: fonts.text, fontWeight: '700' as const },
+      heavy:   { fontFamily: fonts.text, fontWeight: '800' as const },
     },
   };
 }
