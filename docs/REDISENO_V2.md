@@ -17,7 +17,7 @@ decide y lo que se verifica, un paso a la vez. Rama de trabajo: `claude/dazzling
 | 4 | Fútbol dentro del prototipo, rediseñado | **En el prototipo, por confirmar: inicio, partido, vivo con índice de presión, perfiles (equipo, jugador, liga, cuadros) y búsqueda** |
 | 5 | Pantallas comunes: Noticias, Perfil, Racha, Hazte Titular, búsqueda global, bienvenida e ícono de la app | **En el prototipo, completo; por confirmar** |
 | 6 | Live Activities por deporte | Pendiente |
-| 7 | Notificaciones: tabla de reglas y prueba con partidos grabados (ver «Notificaciones: cómo funcionan hoy y cuándo se prueban») | **Tabla de reglas aprobada con cambios (`docs/NOTIFICACIONES_REGLAS.md`, 3-dic-2026). Prueba de fútbol hecha (16 partidos, 18 teléfonos de mentira): 827 de 1,073 avisos tal cual; lo demás cae en 13 pendientes anotados, siete de ellos nuevos (H14 a H20).** Arreglarlos va en el plan de construcción |
+| 7 | Notificaciones: tabla de reglas y prueba con partidos grabados (ver «Notificaciones: cómo funcionan hoy y cuándo se prueban») | **Tabla de reglas aprobada con cambios (`docs/NOTIFICACIONES_REGLAS.md`, 3-dic-2026). Prueba de fútbol hecha (16 partidos, 18 teléfonos de mentira): 827 de 1,073 avisos tal cual; lo demás cayó en 13 pendientes anotados, siete de ellos nuevos (H14 a H20).** El dueño aprobó arreglar seis en el servidor: H14 a H17 y H20 quedaron arreglados en la rama y H18 a medias, **sin publicar en producción**. El resto va en el plan de construcción |
 | 8 | Plan de construcción (no se toca la app antes de aprobar) | Pendiente |
 
 ## Decisiones del dueño
@@ -750,8 +750,8 @@ encender y apagar). La lógica vive en el servidor y se construye al llevar cada
   `docs/NOTIFICACIONES_REGLAS.md`). Quedan dos confirmaciones chicas: si «Tu jugador es titular» debe llegar también a
   quien sigue al equipo (ahí el aviso del equipo no nombra al jugador), y el tiempo de la roja anulada (3 minutos),
   que no revisó.
-- Temporadas anteriores (pedido del dueño, 3-dic-2026): ver «Temporadas anteriores» abajo. Falta su confirmación de
-  la recomendación «reemplazar, no mezclar».
+- Temporadas anteriores (pedido del dueño, 3-dic-2026): ver «Temporadas anteriores» abajo. El dueño confirmó
+  «reemplazar, no mezclar» (3-dic-2026).
 - Noticias: ¿se va a publicar seguido en el sitio, o conviene que las notas automáticas tengan más peso?
 - ¿El verde de marca y el azul de acento se quedan como están?
 - Dos o tres apps cuyo aspecto le guste, para afinar tipografía y barra.
@@ -776,6 +776,7 @@ datos pedidos al momento con `fbOnDemand`); al prototipo le falta.
 - **Archivo del proveedor anterior** (296 mil partidos, equipos, 18.7 mil jugadores en la base): la recomendación es
   **reemplazar, no mezclar**. Los números de equipos, jugadores y ligas son distintos en cada proveedor, y el archivo
   quedó congelado al cancelar la suscripción. No se borra todavía: lo usa la migración de jugadores seguidos de
-  versiones viejas; queda guardado sin mostrarse hasta verificar la descarga nueva liga por liga. **Por confirmar con
-  el dueño.** Sin comprobar: si ese archivo tiene temporadas más antiguas que el proveedor nuevo en alguna liga.
-- Los demás deportes siguen en plan gratuito (100 consultas al día): su descarga histórica espera al plan de pago.
+  versiones viejas; queda guardado sin mostrarse hasta verificar la descarga nueva liga por liga. **Confirmado por el
+  dueño el 3-dic-2026.** Sin comprobar: si ese archivo tiene temporadas más antiguas que el proveedor nuevo en alguna liga.
+- Los cinco deportes están hoy en plan de 7,500 consultas al día (comprobado el 3-dic-2026), así que la descarga
+  histórica de los demás deportes se puede hacer igual.

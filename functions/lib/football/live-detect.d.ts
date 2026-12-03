@@ -27,7 +27,11 @@ import type { AfEvent, AfFixtureCore } from './apisports-types';
  *  is sent. Polls are ≥15 s apart, so 2 polls ≈ 30-120 s — negligible next
  *  to a VAR review, enough to ride out a feed reordering. */
 export declare const RED_CANCEL_CONFIRM_POLLS = 2;
-export type FbChangeType = 'goal' | 'goalCancelled' | 'matchStart' | 'halftime' | 'secondHalfStart' | 'matchEnd' | 'extraTimeStart' | 'penaltiesStart' | 'redCard' | 'redCardCancelled' | 'yellowCard' | 'substitution' | 'matchSuspended' | 'kickoffDelayed' | 'matchReminder' | 'lineups' | 'rivalLoss' | 'rivalBigLoss' | 'rivalRedCard' | 'rivalPenMiss';
+export type FbChangeType = 'goal' | 'goalCancelled' | 'matchStart' | 'halftime' | 'secondHalfStart' | 'matchEnd' | 'extraTimeStart' | 'penaltiesStart' | 'redCard' | 'redCardCancelled' | 'yellowCard' | 'substitution' | 'matchSuspended' | 'kickoffDelayed' | 'matchReminder' | 'lineups'
+/** A goal's scorer, when it isn't the one named in the `goal` change: the
+ *  feed gave it one poll after the score, or two goals fell in one poll.
+ *  Only the followed-player push goes out. */
+ | 'playerGoal' | 'rivalLoss' | 'rivalBigLoss' | 'rivalRedCard' | 'rivalPenMiss';
 export interface FbChange {
     type: FbChangeType;
     matchId: string;
@@ -50,6 +54,12 @@ export interface FbChange {
     playerName?: string;
     /** Substitutions: player coming ON. */
     relatedPlayerName?: string;
+    /** Substitutions: every change of this side in this poll (a double or
+     *  triple change is one push). `playerName`/`relatedPlayerName` are the last. */
+    subs?: Array<{
+        off?: string;
+        on?: string;
+    }>;
     minute?: number | null;
     homePenScore?: number | null;
     awayPenScore?: number | null;
@@ -92,6 +102,9 @@ export interface SnapEntry {
     rd?: [number, number];
     /** Unix seconds when the last goal was announced (see FbChange.eventAt). */
     gt?: number;
+    /** Scored-goal events per side already in the feed. The score can move one
+     *  poll before its event: a goal is only given a scorer from a NEW event. */
+    ge?: [number, number];
     /** Per side: unix seconds when the last red card was announced. */
     rt?: [number, number];
     /** Per side: unix seconds when the red-card count first fell below the watermark. */

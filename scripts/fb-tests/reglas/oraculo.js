@@ -111,8 +111,9 @@ function eventosDe(p) {
         if (bajo[s] === 1) tQuita[s] = r.t;
         if (bajo[s] >= 2) { pon({ tipo: 'redCardCancelled', fila: 'F13', lado: s, tOriginal: tRoja[s], tQuita: tQuita[s] }); rojas[s] = c.roja[s]; bajo[s] = 0; }
       }
-      for (let n = a.c.ama[s]; n < c.ama[s]; n++) pon({ tipo: 'yellowCard', fila: 'F15', lado: s, varios: c.ama[s] - a.c.ama[s] > 1 });
-      for (let n = a.c.cam[s]; n < c.cam[s]; n++) pon({ tipo: 'substitution', fila: 'F16', lado: s, varios: c.cam[s] - a.c.cam[s] > 1 });
+      // Amarillas y cambios: un aviso por equipo y lectura que nombra a todos (dos amarillas juntas, cambio doble o triple).
+      if (c.ama[s] > a.c.ama[s]) pon({ tipo: 'yellowCard', fila: 'F15', lado: s, n: c.ama[s] - a.c.ama[s] });
+      if (c.cam[s] > a.c.cam[s]) pon({ tipo: 'substitution', fila: 'F16', lado: s, n: c.cam[s] - a.c.cam[s] });
       for (let n = a.c.fallo[s]; n < c.fallo[s]; n++) pon({ tipo: 'rivalPenMiss', fila: 'F26', lado: s });
     }
     prev = { ...r, g, c };
@@ -195,7 +196,7 @@ const TITULO = {
   redCard: /^🟥 TARJETA ROJA$/u,
   redCardCancelled: /^🟥↩️ Se anula la expulsión de .+$/u,
   yellowCard: /^🟨 Tarjeta amarilla$/u,
-  substitution: /^🔄 Cambio · .+$/u,
+  substitution: /^🔄 Cambios? · .+$/u,
   extraTimeStart: /^⏱️ ¡Prórroga!$/u,
   penaltiesStart: /^🥅 ¡Tanda de penales!$/u,
   matchSuspended: /^⚠️ Partido suspendido$/u,

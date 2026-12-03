@@ -404,6 +404,19 @@ la app, de `npm install --no-save firebase` en `scripts/fb-tests`. Los partidos 
 (grabados: `docs/prototipos/f1/mediciones/fb_*.jsonl` + `reglas/grabados.json`, que se rehace con
 `reglas/preparar_grabados.py` si hay grabaciones nuevas). Las diferencias ya anotadas viven en `CONOCIDOS`.
 
+**Arreglos del 3-dic-2026 que salieron de esa prueba (en la rama `claude/dazzling-shannon-410m7a`, sin publicar):**
+- `live-detect.ts`: el snapshot guarda `ge` (goles con evento por lado). Un `goal` solo lleva goleador si hay un
+  evento de gol NUEVO; si el marcador llegó antes que el evento, sale sin nombre y, cuando llega el dato, se emite
+  `playerGoal` (tipo nuevo de `FbChange`: solo dispara el aviso del jugador seguido). Igual para el primero de dos
+  goles en una misma lectura.
+- `live-detect.ts`: un cambio doble o triple es un solo `substitution` con `subs[]` («🔄 Cambios · …»); dos amarillas
+  del mismo equipo a la vez, un solo aviso con los dos nombres.
+- `live-detect.ts`: si un partido ya «terminado» pasa a ET, BT o P, se sueltan los candados `f.end` y `f.rival` (y
+  `ft`/`se`): salen «Prórroga», el final verdadero y el resultado del rival.
+- `notify.ts`: `dedupFor` incluye el lado (`_h` / `_a`); antes dos avisos iguales en el mismo minuto, uno por equipo,
+  compartían collapse-id y tarea.
+- `estadio.ts` y `deliver-delayed-push.ts`: la revisión antes de entregar cubre también `rivalRedCard` y `playerGoal`.
+
 **Interfaz sin teléfono**: `scripts/fb-tests/web/README.md` — empaqueta la app para web con los módulos
 nativos sustituidos y la abre en Chromium contra los emuladores (así se encontraron, entre otros, la fila
 de León sin id y los nombres de clubes del proveedor). No toca la configuración real de la app.

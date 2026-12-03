@@ -202,7 +202,6 @@ async function armaTelefonos(app, p) {
 // ── Pendientes conocidos ────────────────────────────────────────────────────
 // Diferencias entre el servidor de hoy y la tabla aprobada que ya están anotadas en docs/NOTIFICACIONES_REGLAS.md
 // («Lo que hoy no cumple la regla»). Cada una dice a qué fila H pertenece. Al arreglar una, se quita de aquí.
-const RESULTADO = new Set(['matchEnd', 'rivalLoss', 'rivalBigLoss']);
 const CONOCIDOS = [
   { h: 'H3', que: 'La campana de un partido suelto no manda avisos', si: d => d.tel.campana && d.clase === 'falta' },
   { h: 'H2', que: 'El ajuste de un solo partido no se respeta con la app cerrada', si: d => d.tel.ajustes && d.clase === 'sobra' && d.tel.ajustes[INTERRUPTOR[d.tipo]] === false },
@@ -212,15 +211,9 @@ const CONOCIDOS = [
   { h: 'H7', que: 'El texto de la goleada lleva «🤭»', si: d => d.clase === 'texto' && d.tipo === 'rivalBigLoss' },
   { h: 'H11', que: 'Textos por pulir: «Medio tiempo · Marcador:» y «Tanda de penaltis»', si: d => d.clase === 'texto' && (d.tipo === 'halftime' || d.tipo === 'penaltiesStart') },
   { h: 'H12', que: 'Quien sigue a la selección mayor recibe los avisos de la juvenil', si: d => d.tel.id === 'L' && d.clase === 'sobra' },
-  // Lo que encontró esta prueba (3-dic-2026):
-  { h: 'H14', que: 'El marcador sube antes de que llegue el dato del gol y el aviso nombra al goleador del gol anterior', si: d => d.clase === 'texto' && d.causa === 'goleador' },
-  { h: 'H14', que: 'El marcador sube antes de que llegue el dato del gol y el aviso nombra al goleador del gol anterior', si: d => d.tipo === 'playerGoal' && ((d.clase === 'sobra' && !d.real) || (d.clase === 'falta' && d.ev.tarde)) },
-  { h: 'H15', que: 'Dos goles del mismo equipo entre dos lecturas: quien sigue al primer goleador no recibe su aviso', si: d => d.tipo === 'playerGoal' && d.clase === 'falta' && d.ev.varios },
-  { h: 'H16', que: 'Cambio doble o triple: solo se avisa de uno', si: d => d.tipo === 'substitution' && d.clase === 'falta' && d.ev.varios },
-  { h: 'H17', que: 'Dos avisos iguales en el mismo minuto, uno por equipo: en el teléfono uno tapa al otro, y con Modo Estadio el segundo no sale', si: d => d.clase === 'tapado' || (d.clase === 'falta' && d.gemelo) },
-  { h: 'H18', que: '«Final del partido» a los 90 cuando hay prórroga: el final verdadero y el resultado del rival ya no llegan', si: d => d.finalFalso && RESULTADO.has(d.tipo) && (d.clase === 'falta' || d.clase === 'sobra') },
+  // Lo que encontró esta prueba (3-dic-2026). H14 a H17 y H20 ya están arreglados; de H18 queda esto:
+  { h: 'H18', que: '«Final del partido» a los 90 cuando hay tiempos extra: sigue saliendo (ya llegan después «Tiempos extra», el final verdadero y el resultado del rival)', si: d => d.finalFalso && d.tipo === 'matchEnd' && d.clase === 'sobra' },
   { h: 'H19', que: 'Sigues a un jugador y al equipo contrario: llegan el aviso del equipo y el del jugador', si: d => d.clase === 'sobra' && !!DEL_JUGADOR[d.tipo] && d.real && d.sigueEquipo },
-  { h: 'H20', que: 'Modo Estadio: «Roja al rival» llega aunque la roja se haya anulado antes', si: d => d.clase === 'sobra' && d.tipo === 'rivalRedCard' && !!d.tel.estadio },
 ];
 
 // ── Comparación ─────────────────────────────────────────────────────────────
@@ -255,6 +248,9 @@ function compara(p, telefonos, entregas, eventos) {
       if (Math.abs(r.t - x.t) > 1) dif({ clase: 'hora', tipo: x.tipo, fila: x.fila, t: r.t, ev: x.ev, det: `llegó a las ${hora(p, r.t)} y debía llegar a las ${hora(p, x.t)}` });
       const mal = textoMal(r.tipo, r.titulo, r.cuerpo);
       if (mal) dif({ clase: 'texto', tipo: r.tipo, fila: x.fila, t: r.t, ev: x.ev, det: mal });
+      // Un cambio doble o triple (o dos amarillas juntas) es un solo aviso que los nombra a todos.
+      if (r.tipo === 'substitution' && (r.cuerpo.match(/↓/g) || []).length !== x.ev.n) dif({ clase: 'texto', causa: 'cambios', tipo: r.tipo, fila: x.fila, t: r.t, ev: x.ev, det: `«${r.cuerpo}» nombra ${(r.cuerpo.match(/↓/g) || []).length} de ${x.ev.n} cambios` });
+      if (r.tipo === 'yellowCard' && x.ev.n > 1 && r.cuerpo.split(' y ').length !== x.ev.n) dif({ clase: 'texto', causa: 'amarillas', tipo: r.tipo, fila: x.fila, t: r.t, ev: x.ev, det: `«${r.cuerpo}» no nombra las ${x.ev.n} amarillas` });
       // El aviso de gol solo puede nombrar a quien anotó ESE gol.
       if (r.tipo === 'goal' && r.data.scorerName && !x.ev.nuevos.includes(r.data.scorerName)) {
         dif({ clase: 'texto', causa: 'goleador', tipo: r.tipo, fila: x.fila, t: r.t, ev: x.ev, det: `«${r.cuerpo}» nombra a ${r.data.scorerName}, que anotó un gol anterior (el dato del gol nuevo todavía no llegaba)` });

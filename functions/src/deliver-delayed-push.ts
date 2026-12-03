@@ -104,7 +104,11 @@ export async function handleDelayedPush(p: DelayedPushPayload): Promise<void> {
   // Cota se revocó, y un usuario en `_d10` la habría recibido diez minutos
   // después, ya revocada, sin nada que lo detuviera. Requiere que mappers.ts
   // escriba homeRedCards/awayRedCards en el doc — antes no existían.
-  if (p.changeType === 'goal' || p.changeType === 'redCard') {
+  // `playerGoal` (el goleador que llegó una lectura después) se revisa como un
+  // gol, y `rivalRedCard` (Modo Rival por sesión de Modo Estadio) como una roja.
+  const goalLike = p.changeType === 'goal' || p.changeType === 'playerGoal';
+  const redLike = p.changeType === 'redCard' || p.changeType === 'rivalRedCard';
+  if (goalLike || redLike) {
     try {
       const snap = await db.doc(`${p.matchCollection ?? 'matches'}/${p.matchId}`).get();
       if (snap.exists) {
@@ -112,7 +116,7 @@ export async function handleDelayedPush(p: DelayedPushPayload): Promise<void> {
           homeScore?: number; awayScore?: number;
           homeRedCards?: number; awayRedCards?: number;
         };
-        const isGoal    = p.changeType === 'goal';
+        const isGoal    = goalLike;
         const currTotal = isGoal
           ? (curr.homeScore ?? 0) + (curr.awayScore ?? 0)
           : (curr.homeRedCards ?? 0) + (curr.awayRedCards ?? 0);
