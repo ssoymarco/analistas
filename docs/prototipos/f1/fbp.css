@@ -40,7 +40,7 @@
 .fqwdl i{display:grid;place-items:center;font-style:normal;color:#fff;min-width:0}.fqwdl .g{background:#12905a}.fqwdl .e{background:#737373}.fqwdl .p{background:#dc2626}
 .fqt4{margin-top:10px}.fqt4 .tile span{font-size:9.500px;line-height:1.2;display:block}
 .fqfg{font-family:inherit;display:flex;align-items:center;gap:12px;width:100%;padding:9px 0;border-top:1px solid var(--border2);text-align:left}.fqfg:first-of-type{border-top:0;padding-top:0}
-.fqfg .tx{flex:1;min-width:0;display:grid}.fqfg small{font-size:10.500px;font-weight:700;color:var(--t3)}.fqfg b{font-size:14.500px;font-weight:700}.fqfg em{font-style:normal;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.fqfg .tx{flex:1;min-width:0;display:grid}.fqfg small{font-size:10.500px;font-weight:700;color:var(--t3)}.fqfg b{font-size:14.500px;font-weight:700}.fqfg em{font-style:normal;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;display:grid;justify-items:end;line-height:1.1;flex:none}.fqfg em small{font-size:10.500px;font-weight:600;color:var(--t3);letter-spacing:0}
 .fqph{display:block;border-radius:50%;background-repeat:no-repeat;background-color:var(--elev);flex:none}
 .fqph.no{display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:800;color:var(--t3)}
 .fbdts.one{grid-template-columns:1fr;margin:0}
@@ -48,14 +48,21 @@
 .fqmv i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:10px;flex:none}.fqmv .in{background:var(--emerald-dim);color:var(--emerald)}.fqmv .out{background:var(--live-dim);color:var(--live)}
 .fqmv .tx{flex:1;min-width:0;display:grid}.fqmv b{font-size:13.500px;font-weight:700}.fqmv small{font-size:11px;color:var(--t3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fqmv em{font-style:normal;font-size:11px;font-weight:700;color:var(--t3);white-space:nowrap}
 /* evolución en la tabla */
-.fqev .ch{position:relative;height:118px;margin:6px 26px 0 4px}
+.fqev .ch{position:relative;height:124px;margin:26px 28px 0 4px}
 .fqev svg{display:block;width:100%;height:100%;overflow:visible}
 .fqev svg *{fill:none;vector-effect:non-scaling-stroke}
 .fqev polyline{stroke-width:1.600;opacity:.32;stroke-linejoin:round;stroke-linecap:round}.fqev polyline.on{stroke-width:3;opacity:1}
 .fqev .gr{stroke:var(--border);stroke-width:1;stroke-dasharray:2 4}
 .fqev .fqd{position:absolute;width:11px;height:11px;margin:-5.500px;border-radius:50%;box-shadow:0 0 0 2.500px var(--card)}
 .fqev .yl{position:absolute;right:-26px;transform:translateY(-50%);font-size:9.500px;font-weight:700;color:var(--t3)}
-.fqev .xl{display:flex;justify-content:space-between;font-size:9.500px;font-weight:700;color:var(--t3);margin:6px 26px 0 4px}
+.fqev .xl{position:relative;height:14px;font-size:9.500px;font-weight:700;color:var(--t3);margin:7px 28px 0 4px}.fqev .xl span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap;font-variant-numeric:tabular-nums}
+.fqev .gv{stroke:var(--border2);stroke-width:1}
+.fqev .fqdt{position:absolute;width:5px;height:5px;margin:-2.500px;border-radius:50%;box-shadow:0 0 0 1.500px var(--card)}
+.fqev .fqgl{position:absolute;top:-4px;bottom:0;width:1px;margin-left:-.5px;background:var(--t3);opacity:.55}
+.fqev .fqtip{position:absolute;top:-25px;transform:translateX(-50%);white-space:nowrap;font-size:10.500px;font-weight:600;color:var(--t2);background:var(--elev);border-radius:7px;padding:3px 7px;font-variant-numeric:tabular-nums}.fqev .fqtip b{color:var(--t1);font-weight:800}
+.fqev .fqtip.r{transform:translateX(-100%);margin-left:14px}.fqev .fqtip.l{transform:none;margin-left:-14px}
+.fqev .fqcol{position:absolute;top:-6px;bottom:-22px;transform:translateX(-50%);padding:0;background:none;border:0;min-width:10px}
+.fbrvl{width:44px;height:44px;flex:none;display:grid;place-items:center}.fbrvl img{width:40px;height:40px;object-fit:contain}
 .fqhl{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
 .fqhl button{font-family:inherit;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--t2);padding:5px 10px;border-radius:14px;background:var(--surface);border:1px solid var(--border)}
 .fqhl i{width:8px;height:8px;border-radius:50%;background:var(--tc)}.fqhl [aria-pressed="true"]{color:var(--t1);border-color:var(--t1)}

@@ -1614,7 +1614,7 @@ button.tr{width:100%;font-family:inherit;text-align:left}
 .fqwdl i{display:grid;place-items:center;font-style:normal;color:#fff;min-width:0}.fqwdl .g{background:#12905a}.fqwdl .e{background:#737373}.fqwdl .p{background:#dc2626}
 .fqt4{margin-top:10px}.fqt4 .tile span{font-size:9.500px;line-height:1.2;display:block}
 .fqfg{font-family:inherit;display:flex;align-items:center;gap:12px;width:100%;padding:9px 0;border-top:1px solid var(--border2);text-align:left}.fqfg:first-of-type{border-top:0;padding-top:0}
-.fqfg .tx{flex:1;min-width:0;display:grid}.fqfg small{font-size:10.500px;font-weight:700;color:var(--t3)}.fqfg b{font-size:14.500px;font-weight:700}.fqfg em{font-style:normal;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.fqfg .tx{flex:1;min-width:0;display:grid}.fqfg small{font-size:10.500px;font-weight:700;color:var(--t3)}.fqfg b{font-size:14.500px;font-weight:700}.fqfg em{font-style:normal;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;display:grid;justify-items:end;line-height:1.1;flex:none}.fqfg em small{font-size:10.500px;font-weight:600;color:var(--t3);letter-spacing:0}
 .fqph{display:block;border-radius:50%;background-repeat:no-repeat;background-color:var(--elev);flex:none}
 .fqph.no{display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:800;color:var(--t3)}
 .fbdts.one{grid-template-columns:1fr;margin:0}
@@ -1622,14 +1622,21 @@ button.tr{width:100%;font-family:inherit;text-align:left}
 .fqmv i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:10px;flex:none}.fqmv .in{background:var(--emerald-dim);color:var(--emerald)}.fqmv .out{background:var(--live-dim);color:var(--live)}
 .fqmv .tx{flex:1;min-width:0;display:grid}.fqmv b{font-size:13.500px;font-weight:700}.fqmv small{font-size:11px;color:var(--t3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fqmv em{font-style:normal;font-size:11px;font-weight:700;color:var(--t3);white-space:nowrap}
 /* evolución en la tabla */
-.fqev .ch{position:relative;height:118px;margin:6px 26px 0 4px}
+.fqev .ch{position:relative;height:124px;margin:26px 28px 0 4px}
 .fqev svg{display:block;width:100%;height:100%;overflow:visible}
 .fqev svg *{fill:none;vector-effect:non-scaling-stroke}
 .fqev polyline{stroke-width:1.600;opacity:.32;stroke-linejoin:round;stroke-linecap:round}.fqev polyline.on{stroke-width:3;opacity:1}
 .fqev .gr{stroke:var(--border);stroke-width:1;stroke-dasharray:2 4}
 .fqev .fqd{position:absolute;width:11px;height:11px;margin:-5.500px;border-radius:50%;box-shadow:0 0 0 2.500px var(--card)}
 .fqev .yl{position:absolute;right:-26px;transform:translateY(-50%);font-size:9.500px;font-weight:700;color:var(--t3)}
-.fqev .xl{display:flex;justify-content:space-between;font-size:9.500px;font-weight:700;color:var(--t3);margin:6px 26px 0 4px}
+.fqev .xl{position:relative;height:14px;font-size:9.500px;font-weight:700;color:var(--t3);margin:7px 28px 0 4px}.fqev .xl span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap;font-variant-numeric:tabular-nums}
+.fqev .gv{stroke:var(--border2);stroke-width:1}
+.fqev .fqdt{position:absolute;width:5px;height:5px;margin:-2.500px;border-radius:50%;box-shadow:0 0 0 1.500px var(--card)}
+.fqev .fqgl{position:absolute;top:-4px;bottom:0;width:1px;margin-left:-.5px;background:var(--t3);opacity:.55}
+.fqev .fqtip{position:absolute;top:-25px;transform:translateX(-50%);white-space:nowrap;font-size:10.500px;font-weight:600;color:var(--t2);background:var(--elev);border-radius:7px;padding:3px 7px;font-variant-numeric:tabular-nums}.fqev .fqtip b{color:var(--t1);font-weight:800}
+.fqev .fqtip.r{transform:translateX(-100%);margin-left:14px}.fqev .fqtip.l{transform:none;margin-left:-14px}
+.fqev .fqcol{position:absolute;top:-6px;bottom:-22px;transform:translateX(-50%);padding:0;background:none;border:0;min-width:10px}
+.fbrvl{width:44px;height:44px;flex:none;display:grid;place-items:center}.fbrvl img{width:40px;height:40px;object-fit:contain}
 .fqhl{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
 .fqhl button{font-family:inherit;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--t2);padding:5px 10px;border-radius:14px;background:var(--surface);border:1px solid var(--border)}
 .fqhl i{width:8px;height:8px;border-radius:50%;background:var(--tc)}.fqhl [aria-pressed="true"]{color:var(--t1);border-color:var(--t1)}
@@ -5197,6 +5204,12 @@ const FB = (function () {
     return `<div class="estm"><div class="estt">${lg(g.h)}<b>${esc(T(g.h).n)} – ${esc(T(g.a).n)}</b>${lg(g.a)}</div><small>${esc(LGA(g.lg).n)} · ${today ? 'hoy' : dShort(dk(g))} ${hm(i)}</small>
       <div class="estw">${[[3, 'Cable o antena', '3 minutos'], [5, 'Streaming', '5 minutos']].map(([m, l, d]) => `<button class="esto" data-estm="${g.id}:${m}" aria-pressed="${S.estm[g.id] === m}"><b>${l}</b><span>${d}</span></button>`).join('')}</div></div>`; };
   function sheet(a) {
+    if (a.startsWith('rv-')) { const id = +a.slice(3), t = T(id), row = (e, l, d) => `<div class="mrw nrow st"><span class="e">${e}</span><span class="tx"><b>${l}</b><small>${d}</small></span></div>`;          // Modo Rival: se explica cada vez que se activa
+      return {title:'😈 Modo Rival', body:`<div class="fbps"><span class="fbrvl">${lg(id)}</span><span class="tx"><b>${esc(t.n)}</b><small>Márcalo como tu rival</small></span></div>
+        <div class="cap" style="margin:2px 0 10px">Para el equipo que no soportas. No lo sigues: solo te avisamos cuando le va mal.</div>
+        <div class="sec" style="margin:0">${row('💔', 'Cuando pierde', 'Con el marcador final.')}${row('🟥', 'Cuando le expulsan a un jugador', 'Tarjeta roja en contra.')}${row('❌', 'Cuando falla un penal', 'También en la tanda de penales.')}</div>
+        <div class="cap" style="margin-top:10px">Puedes tener varios rivales. Sus partidos no entran en tus Favoritos y lo quitas cuando quieras desde su perfil.</div>
+        <button class="cta" data-fb="rv:${id}" style="margin-top:12px">Activar Modo Rival</button>`}; }
     if (a.startsWith('est-')) return {title:'🏟️ Modo Estadio', body:estBlock(byId(+a.slice(4))) + `<div class="cap">Retrasa los avisos de este partido para que no te cuenten un gol antes de verlo. Se apaga solo al terminar.</div>`};
     if (a.startsWith('co-')) { const [, gid, sd] = a.split('-'), g = byId(+gid), l = D(g).l[+sd], tid = +sd ? g.a : g.h, c = (F.CO && F.CO[l.ci]) || null, t = (v, lb) => `<div class="tile"><b>${v}</b><span>${lb}</span></div>`;
       const desde = c && c.car && c.car[0] && !c.car[0][2] ? c.car[0][1] : null;
@@ -5223,6 +5236,8 @@ const FB = (function () {
     if (k === 'tm') { S.sheet = null; S.nav.push({k:'fbt', id:+a, tab:'resumen'}); return render(); }
     if (k === 'fol') { const key = 'fb' + a, onF = !S.fo.has(key); S.fo[onF ? 'add' : 'delete'](key); return render(true); }          // sin aviso: el botón ya muestra el cambio
     if (k === 'fo') { S.fo[S.fo.has(a) ? 'delete' : 'add'](a); return render(true); }
+    if (k === 'ej') { const j = a.lastIndexOf(':'); S.fqe = [a.slice(0, j), +a.slice(j + 1)]; return render(true); }          // jornada tocada en «Su camino en la tabla»
+    if (k === 'rv') { const key = 'rv' + a, onR = !S.fo.has(key); S.fo[onR ? 'add' : 'delete'](key); S.sheet = null; render(true); return toast(onR ? `😈 ${T(+a).n} es tu rival. Te avisaremos cuando le vaya mal.` : `${T(+a).n} ya no es tu rival.`); }
     if (k === 'gf') { const g = byId(+a), onF = !gfOn(g); S.fo[onF ? 'add' : 'delete']('fbg' + g.id); return toast(onF ? 'Sigues solo este partido: inicio, goles y final. Aparecerá en Favoritos hasta que termine.' : 'Dejaste de seguir este partido.'); }
   }
   let tick = 0;
@@ -5297,14 +5312,19 @@ const FBP = (function () {
     }
     return {rounds, pos:out, n:ids.size};
   });
-  function evoChart(k, list, hi) {          // list: equipos a dibujar; hi: el resaltado
+  function evoChart(k, list, hi) {          // list: equipos a dibujar; hi: el resaltado. Cada jornada se puede tocar para leer su lugar.
     const e = evo(k); if (!e.rounds.length || e.rounds.length < 3) return '';
-    const W = 100, H = 50, R = e.rounds.length, x = i => 2 + i * 96 / Math.max(1, R - 1), y = p => 3 + (p - 1) * 44 / Math.max(1, e.n - 1);
+    const W = 100, H = 50, R = e.rounds.length, x = i => 2 + i * 96 / Math.max(1, R - 1), y = p => 3 + (p - 1) * 44 / Math.max(1, e.n - 1), yp = p => y(p) / H * 100;
     const line = id => { const ps = e.pos[id]; if (!ps) return ''; const on = id === hi; return `<polyline points="${ps.map((p, i) => `${x(i).toFixed(2)},${y(p).toFixed(2)}`).join(' ')}" class="${on ? 'on' : ''}" style="stroke:${T(id).c[0]}"/>`; };
-    const cur = e.pos[hi] || [], last = cur[cur.length - 1], best = Math.min(...cur), bi = cur.indexOf(best);
-    return `<div class="fqev"><div class="ch"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${[1, Math.ceil(e.n / 2), e.n].map(p => `<path d="M2 ${y(p)}H98" class="gr"/>`).join('')}${list.filter(id => id !== hi).map(line).join('')}${line(hi)}</svg>
-        ${cur.length ? `<b class="fqd" style="left:${x(cur.length - 1)}%;top:${y(last) / H * 100}%;background:${T(hi).c[0]}"></b>` : ''}<span class="yl" style="top:${y(1) / H * 100}%">1.º</span><span class="yl" style="top:${y(e.n) / H * 100}%">${e.n}.º</span></div>
-      <div class="xl"><span>Jornada ${e.rounds[0]}</span><span>Jornada ${e.rounds[R - 1]}</span></div>${cur.length ? `<div class="cap">Hoy es <b>${last}.º</b>. Su mejor lugar fue el ${best}.º, en la jornada ${e.rounds[bi]}.</div>` : ''}</div>`;
+    const cur = e.pos[hi] || [], key = `${k}-${hi}`, sel = S.fqe && S.fqe[0] === key && S.fqe[1] < cur.length ? S.fqe[1] : cur.length - 1, mid = Math.ceil(e.n / 2);
+    const step = Math.ceil(R / 7), tk = []; for (let i = 0; i < R; i += step) tk.push(i);          // marcas del eje: unas siete, y siempre la última jornada
+    if (tk[tk.length - 1] !== R - 1) { if (R - 1 - tk[tk.length - 1] < step * .6 && tk.length > 1) tk.pop(); tk.push(R - 1); }
+    return `<div class="fqev"><div class="ch"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${[1, mid, e.n].map(p => `<path d="M2 ${y(p)}H98" class="gr"/>`).join('')}${tk.map(i => `<path d="M${x(i)} 2V48" class="gv"/>`).join('')}${list.filter(id => id !== hi).map(line).join('')}${line(hi)}</svg>
+        ${cur.map((p, i) => `<i class="fqdt" style="left:${x(i)}%;top:${yp(p)}%;background:${T(hi).c[0]}"></i>`).join('')}
+        ${cur.length ? `<i class="fqgl" style="left:${x(sel)}%"></i><b class="fqd" style="left:${x(sel)}%;top:${yp(cur[sel])}%;background:${T(hi).c[0]}"></b><span class="fqtip ${x(sel) > 70 ? 'r' : x(sel) < 30 ? 'l' : ''}" style="left:${x(sel)}%">Jornada ${e.rounds[sel]} · <b>${cur[sel]}.º</b></span>` : ''}
+        ${cur.map((p, i) => `<button class="fqcol" data-fb="ej:${key}:${i}" style="left:${x(i)}%;width:${96 / Math.max(1, R - 1)}%" aria-label="Jornada ${e.rounds[i]}: ${p}.º lugar"></button>`).join('')}
+        ${[1, mid, e.n].map(p => `<span class="yl" style="top:${yp(p)}%">${p}.º</span>`).join('')}</div>
+      <div class="xl">${tk.map(i => `<span style="left:${x(i)}%">J${e.rounds[i]}</span>`).join('')}</div></div>`;
   }
 
   /* ── Foto de un jugador: van todas las de un equipo en una sola imagen (img/fbs<equipo>.webp) ── */
@@ -5327,7 +5347,7 @@ const FBP = (function () {
     return `<div class="view" style="--home:${t.c[0]};--away:${t.c[1]}">${top(esc(t.n), 'Se comparte el perfil del equipo con su enlace.')}
       <div class="scroll"><div class="phero fqh"><div class="pav">${lg(id)}</div><h2>${esc(t.n)}</h2>
         <div class="psub">${k ? `<button data-go="fbl:${k}">${lgi(k)}${esc(LGA(k).n)}</button>` : ''}${m && m.ve[1] ? ` · ${esc(m.ve[1])}` : ''}</div>
-        <div class="fqfb">${folBtn('fb' + id, fol)}<button class="follow fqrv ${rv ? 'on' : ''}" data-fb="fo:rv${id}" aria-pressed="${rv}" title="Te avisamos cuando le va mal">😈 ${rv ? 'Rival' : 'Modo Rival'}</button></div>
+        <div class="fqfb">${folBtn('fb' + id, fol)}<button class="follow fqrv ${rv ? 'on' : ''}" ${rv ? `data-fb="rv:${id}"` : `data-sheet="fbs:rv-${id}"`} aria-pressed="${rv}">😈 ${rv ? 'Es tu rival' : 'Modo Rival'}</button></div>
         ${r ? `<div class="fqtl"><div><b>${r[0]}.º</b><span>lugar</span></div><div><b>${r[2]}</b><span>puntos</span></div><div><b>${r[4]}-${r[5]}-${r[6]}</b><span>G-E-P</span></div><div class="fqf5">${[...(r[9] || '')].slice(-5).map(x => `<i class="${{W:'g', D:'e', L:'p'}[x]}">${{W:'G', D:'E', L:'P'}[x]}</i>`).join('')}<span>últimos 5</span></div></div>` : ''}</div>
       ${tabsHtml}<div class="pane">${body}</div></div></div>`;
   }
@@ -5346,8 +5366,8 @@ const FBP = (function () {
           <div class="fqwdl"><i class="g" style="flex:${s.w[i]}">${s.w[i] || ''}</i><i class="e" style="flex:${s.d[i]}">${s.d[i] || ''}</i><i class="p" style="flex:${s.l[i]}">${s.l[i] || ''}</i></div>
           <div class="lg"><span><i style="background:var(--emerald)"></i>Ganados</span><span><i style="background:var(--t3)"></i>Empatados</span><span><i style="background:var(--live)"></i>Perdidos</span></div>
           <div class="tiles c4 fqt4"><div class="tile"><b>${pj}</b><span>jugados</span></div><div class="tile"><b>${s.gf[i]}</b><span>goles a favor</span></div><div class="tile"><b>${s.ga[i]}</b><span>en contra</span></div><div class="tile"><b>${s.cs[i]}</b><span>porterías en cero</span></div></div></div>`;
-        const pls = m.sq.map(pid => ({pid, p:PL(pid), s:tot(PL(pid), m.lg)})).filter(o => o.s.ap), best = (f, lab, fmt) => { const o = [...pls].sort((a, b) => f(b) - f(a))[0]; return o && f(o) > 0 ? `<button class="fqfg" data-go="fbp:${o.pid}">${foto(o.pid, 44)}<span class="tx"><small>${lab}</small><b>${esc(o.p.n)}</b></span><em>${fmt(o)}</em></button>` : ''; };
-        body += `<div class="blk"><h3>Sus figuras</h3>${best(o => o.s.g, 'Goleador', o => o.s.g)}${best(o => o.s.a, 'Asistencias', o => o.s.a)}${best(o => o.s.min >= 400 ? o.s.rt || 0 : 0, 'Mejor calificado', o => f1(o.s.rt))}${best(o => o.s.min, 'Más minutos', o => o.s.min + "'")}</div>`; }
+        const pls = m.sq.map(pid => ({pid, p:PL(pid), s:tot(PL(pid), m.lg)})).filter(o => o.s.ap), best = (f, lab, fmt, un) => { const o = [...pls].sort((a, b) => f(b) - f(a))[0]; return o && f(o) > 0 ? `<button class="fqfg" data-go="fbp:${o.pid}">${foto(o.pid, 44)}<span class="tx"><small>${lab}</small><b>${esc(o.p.n)}</b></span><em>${fmt(o)}<small>${un(o)}</small></em></button>` : ''; };
+        body += `<div class="blk"><h3>Sus figuras</h3>${best(o => o.s.g, 'Goleador', o => o.s.g, o => o.s.g === 1 ? 'gol' : 'goles')}${best(o => o.s.a, 'Más asistencias', o => o.s.a, o => o.s.a === 1 ? 'asistencia' : 'asistencias')}${best(o => o.s.min >= 400 ? o.s.rt || 0 : 0, 'Mejor calificado', o => f1(o.s.rt), () => 'de calificación')}${best(o => o.s.min, 'Más minutos', o => o.s.min.toLocaleString('es-MX'), () => 'minutos')}</div>`; }
       const ld = [...past].reverse().find(g => D(g) && D(g).l.length === 2), ln = ld ? D(ld).l[ld.h === id ? 0 : 1] : null;
       if (ln && ln.co) body += `<div class="blk"><h3>Entrenador</h3><div class="fbdts one"><button data-sheet="fbs:co-${ld.id}-${ld.h === id ? 0 : 1}">${coPic(ln.ci, 40)}<span><small>Desde el banquillo</small><b>${esc(ln.co)}</b></span><span class="chv">›</span></button></div></div>`;
       if (m && m.tr.length) { const all = c.mv === '1', rows = all ? m.tr : m.tr.slice(0, 5);
@@ -6586,17 +6606,17 @@ return {render, open(k, v) { if (!D) return false;
   const BARRAS = [['nueva', 'Vidrio'], ['actual', 'Actual']];          // «nueva» es vidrio en iPhone y Material 3 en Android
   const lupa = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg>';
   const BUSCAR = [['arriba', lupa + 'arriba'], ['barra', lupa + 'en la barra']];
-  const BAJAR = [['fija', 'Fija'], ['chica', 'Más pequeña'], ['encoge', 'Solo la actual']];
+  const BAJAR = [['encoge', 'Solo la actual'], ['fija', 'Fija'], ['chica', 'Más pequeña']];          // elegida por el dueño (3-dic-2026): al bajar se contrae y deja solo la pestaña actual
   const PASOS = [['barra', 'Barra'], ['letra', 'Letra'], ['color', 'Color'], ['cuenta', 'Cuenta']];
   const CUENTAS = [['new', 'Primera vez'], ['inv', 'Invitado'], ['cta', 'Con cuenta'], ['pro', 'Titular']];          // «Primera vez» abre la bienvenida          // cómo se ven Perfil, Noticias y Hazte Titular según quién entra
   /* Lo decidido es lo predeterminado: Gris iOS y claro neutro (paso 1); Geist con cifras condensadas (paso 2); barra de vidrio con la
-     búsqueda dentro y fija en iPhone, y Material 3 con la búsqueda arriba en Android (paso 3). */
-  const st = {tema:'', negro:'ios', claro:'neutro', letra:'geist', cifras:'barlow', plat:'ios', barra:'nueva', buscar:'barra', bajar:'fija', paso:'barra'};          // tema '' = el del sistema
+     búsqueda dentro y que se contrae al bajar en iPhone, y Material 3 con la búsqueda arriba en Android (paso 3). */
+  const st = {tema:'', negro:'ios', claro:'neutro', letra:'geist', cifras:'barlow', plat:'ios', barra:'nueva', buscar:'barra', bajar:'encoge', paso:'barra'};          // tema '' = el del sistema
   try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
   const LISTAS = {negro:NEGROS, claro:CLAROS, letra:LETRAS, cifras:CIFRAS, plat:PLATS, barra:BARRAS, buscar:BUSCAR, bajar:BAJAR, paso:PASOS, cuenta:CUENTAS};
-  const DEF = {negro:'ios', claro:'neutro', letra:'geist', cifras:'barlow', plat:'ios', barra:'nueva', buscar:'barra', bajar:'fija', paso:'barra'};
+  const DEF = {negro:'ios', claro:'neutro', letra:'geist', cifras:'barlow', plat:'ios', barra:'nueva', buscar:'barra', bajar:'encoge', paso:'barra'};
   for (const k in LISTAS) if (!LISTAS[k].some(n => n[0] === st[k])) st[k] = DEF[k];
-  if ((st.v || 0) < 5) { Object.assign(st, DEF); st.v = 5; delete st.v3; }
+  if ((st.v || 0) < 6) { Object.assign(st, DEF); st.v = 6; delete st.v3; }
   if (!st.cuenta) st.cuenta = 'cta';          // lo que se guardó antes de estas decisiones se sustituye por lo decidido
   const dark = () => st.tema ? st.tema === 'dark' : mq.matches;
   const sun = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/></svg>';
@@ -6688,10 +6708,10 @@ return {render, open(k, v) { if (!D) return false;
     </ul>
     <h2>Paso 3 · decidido: barra, botones y menús</h2>
     <ul>
-      <li><b>iPhone:</b> barra de vidrio, <b>fija</b>, con la búsqueda dentro de la barra. <b>Android:</b> Material 3 con la búsqueda arriba. Ya es lo que abre.</li>
+      <li><b>iPhone:</b> barra de vidrio que <b>se contrae al bajar</b> («Solo la actual»), con la búsqueda dentro de la barra. <b>Android:</b> Material 3 con la búsqueda arriba. Ya es lo que abre.</li>
       <li><b>Nuevo · el menú «Cambiar de deporte»</b> (toca la primera pestaña de la barra, o el título de arriba): en iPhone es una hoja de vidrio que flota separada de los bordes; en Android, una hoja de Material 3 con el deporte actual resaltado. Cambia de teléfono en la pestaña <b>Barra</b> para ver los dos.</li>
       <li><b>Todas las hojas que suben desde abajo</b> (Modo Estadio, jugador, seguir) usan el mismo material: en la app son la misma pieza, y en iOS 26 la hoja del sistema ya es de vidrio.</li>
-      <li>Las otras dos formas de la barra al bajar («Más pequeña», «Solo la actual») siguen en la pestaña <b>Barra</b> solo para comparar.</li>
+      <li>Las otras dos formas de la barra al bajar («Fija», «Más pequeña») siguen en la pestaña <b>Barra</b> solo para comparar.</li>
       <li><b>Lo que ves aquí es una aproximación.</b> En el iPhone el vidrio lo dibuja el sistema: refleja, se deforma al tocarlo y se anima solo.</li>
       <li><b>Qué exige en iPhone:</b> iOS 26 o posterior y una compilación nueva (la 2.0 ya la necesita). Con iOS anterior se ven la barra y las hojas clásicas del sistema, sin vidrio.</li>
     </ul>

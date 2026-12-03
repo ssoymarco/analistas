@@ -43,14 +43,19 @@ const FBP = (function () {
     }
     return {rounds, pos:out, n:ids.size};
   });
-  function evoChart(k, list, hi) {          // list: equipos a dibujar; hi: el resaltado
+  function evoChart(k, list, hi) {          // list: equipos a dibujar; hi: el resaltado. Cada jornada se puede tocar para leer su lugar.
     const e = evo(k); if (!e.rounds.length || e.rounds.length < 3) return '';
-    const W = 100, H = 50, R = e.rounds.length, x = i => 2 + i * 96 / Math.max(1, R - 1), y = p => 3 + (p - 1) * 44 / Math.max(1, e.n - 1);
+    const W = 100, H = 50, R = e.rounds.length, x = i => 2 + i * 96 / Math.max(1, R - 1), y = p => 3 + (p - 1) * 44 / Math.max(1, e.n - 1), yp = p => y(p) / H * 100;
     const line = id => { const ps = e.pos[id]; if (!ps) return ''; const on = id === hi; return `<polyline points="${ps.map((p, i) => `${x(i).toFixed(2)},${y(p).toFixed(2)}`).join(' ')}" class="${on ? 'on' : ''}" style="stroke:${T(id).c[0]}"/>`; };
-    const cur = e.pos[hi] || [], last = cur[cur.length - 1], best = Math.min(...cur), bi = cur.indexOf(best);
-    return `<div class="fqev"><div class="ch"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${[1, Math.ceil(e.n / 2), e.n].map(p => `<path d="M2 ${y(p)}H98" class="gr"/>`).join('')}${list.filter(id => id !== hi).map(line).join('')}${line(hi)}</svg>
-        ${cur.length ? `<b class="fqd" style="left:${x(cur.length - 1)}%;top:${y(last) / H * 100}%;background:${T(hi).c[0]}"></b>` : ''}<span class="yl" style="top:${y(1) / H * 100}%">1.º</span><span class="yl" style="top:${y(e.n) / H * 100}%">${e.n}.º</span></div>
-      <div class="xl"><span>Jornada ${e.rounds[0]}</span><span>Jornada ${e.rounds[R - 1]}</span></div>${cur.length ? `<div class="cap">Hoy es <b>${last}.º</b>. Su mejor lugar fue el ${best}.º, en la jornada ${e.rounds[bi]}.</div>` : ''}</div>`;
+    const cur = e.pos[hi] || [], key = `${k}-${hi}`, sel = S.fqe && S.fqe[0] === key && S.fqe[1] < cur.length ? S.fqe[1] : cur.length - 1, mid = Math.ceil(e.n / 2);
+    const step = Math.ceil(R / 7), tk = []; for (let i = 0; i < R; i += step) tk.push(i);          // marcas del eje: unas siete, y siempre la última jornada
+    if (tk[tk.length - 1] !== R - 1) { if (R - 1 - tk[tk.length - 1] < step * .6 && tk.length > 1) tk.pop(); tk.push(R - 1); }
+    return `<div class="fqev"><div class="ch"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${[1, mid, e.n].map(p => `<path d="M2 ${y(p)}H98" class="gr"/>`).join('')}${tk.map(i => `<path d="M${x(i)} 2V48" class="gv"/>`).join('')}${list.filter(id => id !== hi).map(line).join('')}${line(hi)}</svg>
+        ${cur.map((p, i) => `<i class="fqdt" style="left:${x(i)}%;top:${yp(p)}%;background:${T(hi).c[0]}"></i>`).join('')}
+        ${cur.length ? `<i class="fqgl" style="left:${x(sel)}%"></i><b class="fqd" style="left:${x(sel)}%;top:${yp(cur[sel])}%;background:${T(hi).c[0]}"></b><span class="fqtip ${x(sel) > 70 ? 'r' : x(sel) < 30 ? 'l' : ''}" style="left:${x(sel)}%">Jornada ${e.rounds[sel]} · <b>${cur[sel]}.º</b></span>` : ''}
+        ${cur.map((p, i) => `<button class="fqcol" data-fb="ej:${key}:${i}" style="left:${x(i)}%;width:${96 / Math.max(1, R - 1)}%" aria-label="Jornada ${e.rounds[i]}: ${p}.º lugar"></button>`).join('')}
+        ${[1, mid, e.n].map(p => `<span class="yl" style="top:${yp(p)}%">${p}.º</span>`).join('')}</div>
+      <div class="xl">${tk.map(i => `<span style="left:${x(i)}%">J${e.rounds[i]}</span>`).join('')}</div></div>`;
   }
 
   /* ── Foto de un jugador: van todas las de un equipo en una sola imagen (img/fbs<equipo>.webp) ── */
@@ -73,7 +78,7 @@ const FBP = (function () {
     return `<div class="view" style="--home:${t.c[0]};--away:${t.c[1]}">${top(esc(t.n), 'Se comparte el perfil del equipo con su enlace.')}
       <div class="scroll"><div class="phero fqh"><div class="pav">${lg(id)}</div><h2>${esc(t.n)}</h2>
         <div class="psub">${k ? `<button data-go="fbl:${k}">${lgi(k)}${esc(LGA(k).n)}</button>` : ''}${m && m.ve[1] ? ` · ${esc(m.ve[1])}` : ''}</div>
-        <div class="fqfb">${folBtn('fb' + id, fol)}<button class="follow fqrv ${rv ? 'on' : ''}" data-fb="fo:rv${id}" aria-pressed="${rv}" title="Te avisamos cuando le va mal">😈 ${rv ? 'Rival' : 'Modo Rival'}</button></div>
+        <div class="fqfb">${folBtn('fb' + id, fol)}<button class="follow fqrv ${rv ? 'on' : ''}" ${rv ? `data-fb="rv:${id}"` : `data-sheet="fbs:rv-${id}"`} aria-pressed="${rv}">😈 ${rv ? 'Es tu rival' : 'Modo Rival'}</button></div>
         ${r ? `<div class="fqtl"><div><b>${r[0]}.º</b><span>lugar</span></div><div><b>${r[2]}</b><span>puntos</span></div><div><b>${r[4]}-${r[5]}-${r[6]}</b><span>G-E-P</span></div><div class="fqf5">${[...(r[9] || '')].slice(-5).map(x => `<i class="${{W:'g', D:'e', L:'p'}[x]}">${{W:'G', D:'E', L:'P'}[x]}</i>`).join('')}<span>últimos 5</span></div></div>` : ''}</div>
       ${tabsHtml}<div class="pane">${body}</div></div></div>`;
   }
@@ -92,8 +97,8 @@ const FBP = (function () {
           <div class="fqwdl"><i class="g" style="flex:${s.w[i]}">${s.w[i] || ''}</i><i class="e" style="flex:${s.d[i]}">${s.d[i] || ''}</i><i class="p" style="flex:${s.l[i]}">${s.l[i] || ''}</i></div>
           <div class="lg"><span><i style="background:var(--emerald)"></i>Ganados</span><span><i style="background:var(--t3)"></i>Empatados</span><span><i style="background:var(--live)"></i>Perdidos</span></div>
           <div class="tiles c4 fqt4"><div class="tile"><b>${pj}</b><span>jugados</span></div><div class="tile"><b>${s.gf[i]}</b><span>goles a favor</span></div><div class="tile"><b>${s.ga[i]}</b><span>en contra</span></div><div class="tile"><b>${s.cs[i]}</b><span>porterías en cero</span></div></div></div>`;
-        const pls = m.sq.map(pid => ({pid, p:PL(pid), s:tot(PL(pid), m.lg)})).filter(o => o.s.ap), best = (f, lab, fmt) => { const o = [...pls].sort((a, b) => f(b) - f(a))[0]; return o && f(o) > 0 ? `<button class="fqfg" data-go="fbp:${o.pid}">${foto(o.pid, 44)}<span class="tx"><small>${lab}</small><b>${esc(o.p.n)}</b></span><em>${fmt(o)}</em></button>` : ''; };
-        body += `<div class="blk"><h3>Sus figuras</h3>${best(o => o.s.g, 'Goleador', o => o.s.g)}${best(o => o.s.a, 'Asistencias', o => o.s.a)}${best(o => o.s.min >= 400 ? o.s.rt || 0 : 0, 'Mejor calificado', o => f1(o.s.rt))}${best(o => o.s.min, 'Más minutos', o => o.s.min + "'")}</div>`; }
+        const pls = m.sq.map(pid => ({pid, p:PL(pid), s:tot(PL(pid), m.lg)})).filter(o => o.s.ap), best = (f, lab, fmt, un) => { const o = [...pls].sort((a, b) => f(b) - f(a))[0]; return o && f(o) > 0 ? `<button class="fqfg" data-go="fbp:${o.pid}">${foto(o.pid, 44)}<span class="tx"><small>${lab}</small><b>${esc(o.p.n)}</b></span><em>${fmt(o)}<small>${un(o)}</small></em></button>` : ''; };
+        body += `<div class="blk"><h3>Sus figuras</h3>${best(o => o.s.g, 'Goleador', o => o.s.g, o => o.s.g === 1 ? 'gol' : 'goles')}${best(o => o.s.a, 'Más asistencias', o => o.s.a, o => o.s.a === 1 ? 'asistencia' : 'asistencias')}${best(o => o.s.min >= 400 ? o.s.rt || 0 : 0, 'Mejor calificado', o => f1(o.s.rt), () => 'de calificación')}${best(o => o.s.min, 'Más minutos', o => o.s.min.toLocaleString('es-MX'), () => 'minutos')}</div>`; }
       const ld = [...past].reverse().find(g => D(g) && D(g).l.length === 2), ln = ld ? D(ld).l[ld.h === id ? 0 : 1] : null;
       if (ln && ln.co) body += `<div class="blk"><h3>Entrenador</h3><div class="fbdts one"><button data-sheet="fbs:co-${ld.id}-${ld.h === id ? 0 : 1}">${coPic(ln.ci, 40)}<span><small>Desde el banquillo</small><b>${esc(ln.co)}</b></span><span class="chv">›</span></button></div></div>`;
       if (m && m.tr.length) { const all = c.mv === '1', rows = all ? m.tr : m.tr.slice(0, 5);

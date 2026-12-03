@@ -30,9 +30,10 @@ decide y lo que se verifica, un paso a la vez. Rama de trabajo: `claude/dazzling
 - **Cifras condensadas** (2-dic-2026): los marcadores y las cifras grandes (17 px o más, la hora grande del partido y
   el marcador del encabezado compacto) van en Barlow Condensed. Tablas, horas en listas, cuentas regresivas y texto
   corrido se quedan en Geist.
-- **Barra inferior en iPhone: de vidrio, fija, con la búsqueda dentro de la barra** (2-dic-2026), «que se sienta muy
-  nativo». El dueño vio en el prototipo el efecto de Instagram (la barra se achica al bajar) y la opción del sistema
-  (se recoge a la pestaña actual) y **eligió fija**.
+- **Barra inferior en iPhone: de vidrio, que se contrae al bajar («Solo la actual»), con la búsqueda dentro de la
+  barra** (3-dic-2026), «que se sienta muy nativo». El 2-dic había elegido fija; el 3-dic lo cambió: «nos vamos a quedar
+  con la que se contrae, o sea la que marcas como Solo la actual». Es la opción del sistema (`minimizeBehavior`, iOS 26):
+  al bajar queda solo la pestaña actual y vuelve al subir o al tocarla.
 - **Barra inferior en Android: Material 3, con la búsqueda arriba**, en el encabezado (2-dic-2026).
 - **Menú «Cambiar de deporte» y hojas: vidrio en iPhone y Material 3 en Android** (2-dic-2026), «que se vea bien en
   ambos». Ver paso 3.
@@ -57,6 +58,14 @@ decide y lo que se verifica, un paso a la vez. Rama de trabajo: `claude/dazzling
   encabezado, menú «Cambiar de deporte», filas de Favoritos, tarjetas, filtros de Siguiendo y de la búsqueda, avisos
   por deporte, bienvenida y títulos de Fórmula 1. Los emojis quedan para eventos (gol, tarjeta) e ilustraciones de
   pantallas vacías.
+- **Perfil de equipo, correcciones del dueño (3-dic-2026):** en «Sus figuras» cada número lleva su unidad (goles,
+  asistencias, de calificación, minutos); «Su camino en la tabla» ya no lleva la frase de abajo, marca unas siete
+  jornadas en el eje, pone un punto por jornada y **se puede tocar cualquier jornada** para leer el lugar de ese día.
+- **Modo Rival se explica cada vez que se activa (3-dic-2026).** Antes solo había un botón sin explicación. Ahora, al
+  tocarlo, sube una hoja que dice qué es (el equipo que no soportas; no lo sigues, solo te avisamos cuando le va mal),
+  los tres avisos (pierde, le expulsan a un jugador, falla un penal) y el botón «Activar Modo Rival». Quitarlo es
+  directo. **Alcance, por confirmar con el dueño:** hoy la app solo lo tiene para equipos de fútbol. Recomendación:
+  llevarlo a los equipos de todos los deportes y, en Motor, a escuderías y pilotos; no a jugadores de deportes de equipo.
 - Los colores de acento (azul, verde, rojo de «en vivo», ámbar, verde de marca) siguen como están; no se han tocado.
 
 ## Cómo está armado el rediseño en el prototipo
@@ -92,6 +101,7 @@ Fútbol en vivo (índice de presión con lecturas reales): versión `1796242016-
 Correcciones de fútbol (tabla en vivo, cancha por tema, entrenadores): versión `1796253707-16a3` (2-dic-2026): `index.html`, `fb.json` e `img/fbco.webp`.
 Fútbol, perfiles de equipo, jugador y liga, cuadros y búsqueda: versión `1796258432-fada` (3-dic-2026): `index.html`, `fb.json`, `fbp.json`, `fbi.json` (todos los escudos en un archivo) y 15 hojas de fotos de plantilla (`img/fbs*.webp`); se quitaron 235 escudos sueltos y el artefacto quedó en 280 archivos.
 Respuestas del dueño (Hazte Titular con «App más rápida», Noticias generales con «Resultados destacados», íconos de deporte propios en lugar de emoji): versión `1796259638-6a01` (3-dic-2026): `index.html`. Probado antes: 420 pantallas de 290 tipos, 0 errores, 0 desbordes, 0 regresiones de contraste.
+Perfil de equipo (figuras con unidad, camino en la tabla con jornadas que se tocan, hoja de Modo Rival) y barra de iPhone que se contrae como elegida: versión `1796260436-8792` (3-dic-2026): `index.html`. Probado antes: 420 pantallas de 290 tipos, 0 errores, y la hoja de Modo Rival con toques reales en los dos teléfonos y los dos temas.
 
 ### Prueba automática
 
@@ -206,7 +216,8 @@ Abre en la recomendada (Geist, cifras normales).
 
 ## Paso 3 · Barra inferior, botones, hojas y menú de deportes (decidido)
 
-Decidido por el dueño (2-dic-2026): **iPhone con barra de vidrio, fija, y la búsqueda dentro de la barra; Android con
+Decidido por el dueño (2-dic-2026, y el 3-dic cambió «fija» por «Solo la actual», la que se contrae al bajar): **iPhone
+con barra de vidrio y la búsqueda dentro de la barra; Android con
 Material 3 y la búsqueda arriba.** Sobre qué hace la barra de iPhone al bajar, comparó las tres opciones en el
 prototipo y **eligió «Fija»**; las otras dos siguen ahí solo para comparar:
 
@@ -635,6 +646,9 @@ En los tres casos la barra **sigue visible** al entrar a un partido o a un perfi
 
 ## Preguntas abiertas para el dueño
 
+- Modo Rival: ¿se lleva a los equipos de básquetbol, NFL y béisbol, y en Motor a escuderías y pilotos? (recomendado; a
+  jugadores de deportes de equipo, no).
+- Ícono de la app: ¿se quedan los 13 de hoy (`assets/appIcons/`) o se suman diseños para los deportes nuevos?
 - Noticias: ¿se va a publicar seguido en el sitio, o conviene que las notas automáticas tengan más peso?
 - ¿El verde de marca y el azul de acento se quedan como están?
 - Dos o tres apps cuyo aspecto le guste, para afinar tipografía y barra.

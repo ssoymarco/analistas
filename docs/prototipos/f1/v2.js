@@ -16,17 +16,17 @@
   const BARRAS = [['nueva', 'Vidrio'], ['actual', 'Actual']];          // «nueva» es vidrio en iPhone y Material 3 en Android
   const lupa = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg>';
   const BUSCAR = [['arriba', lupa + 'arriba'], ['barra', lupa + 'en la barra']];
-  const BAJAR = [['fija', 'Fija'], ['chica', 'Más pequeña'], ['encoge', 'Solo la actual']];
+  const BAJAR = [['encoge', 'Solo la actual'], ['fija', 'Fija'], ['chica', 'Más pequeña']];          // elegida por el dueño (3-dic-2026): al bajar se contrae y deja solo la pestaña actual
   const PASOS = [['barra', 'Barra'], ['letra', 'Letra'], ['color', 'Color'], ['cuenta', 'Cuenta']];
   const CUENTAS = [['new', 'Primera vez'], ['inv', 'Invitado'], ['cta', 'Con cuenta'], ['pro', 'Titular']];          // «Primera vez» abre la bienvenida          // cómo se ven Perfil, Noticias y Hazte Titular según quién entra
   /* Lo decidido es lo predeterminado: Gris iOS y claro neutro (paso 1); Geist con cifras condensadas (paso 2); barra de vidrio con la
-     búsqueda dentro y fija en iPhone, y Material 3 con la búsqueda arriba en Android (paso 3). */
-  const st = {tema:'', negro:'ios', claro:'neutro', letra:'geist', cifras:'barlow', plat:'ios', barra:'nueva', buscar:'barra', bajar:'fija', paso:'barra'};          // tema '' = el del sistema
+     búsqueda dentro y que se contrae al bajar en iPhone, y Material 3 con la búsqueda arriba en Android (paso 3). */
+  const st = {tema:'', negro:'ios', claro:'neutro', letra:'geist', cifras:'barlow', plat:'ios', barra:'nueva', buscar:'barra', bajar:'encoge', paso:'barra'};          // tema '' = el del sistema
   try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
   const LISTAS = {negro:NEGROS, claro:CLAROS, letra:LETRAS, cifras:CIFRAS, plat:PLATS, barra:BARRAS, buscar:BUSCAR, bajar:BAJAR, paso:PASOS, cuenta:CUENTAS};
-  const DEF = {negro:'ios', claro:'neutro', letra:'geist', cifras:'barlow', plat:'ios', barra:'nueva', buscar:'barra', bajar:'fija', paso:'barra'};
+  const DEF = {negro:'ios', claro:'neutro', letra:'geist', cifras:'barlow', plat:'ios', barra:'nueva', buscar:'barra', bajar:'encoge', paso:'barra'};
   for (const k in LISTAS) if (!LISTAS[k].some(n => n[0] === st[k])) st[k] = DEF[k];
-  if ((st.v || 0) < 5) { Object.assign(st, DEF); st.v = 5; delete st.v3; }
+  if ((st.v || 0) < 6) { Object.assign(st, DEF); st.v = 6; delete st.v3; }
   if (!st.cuenta) st.cuenta = 'cta';          // lo que se guardó antes de estas decisiones se sustituye por lo decidido
   const dark = () => st.tema ? st.tema === 'dark' : mq.matches;
   const sun = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/></svg>';
@@ -118,10 +118,10 @@
     </ul>
     <h2>Paso 3 · decidido: barra, botones y menús</h2>
     <ul>
-      <li><b>iPhone:</b> barra de vidrio, <b>fija</b>, con la búsqueda dentro de la barra. <b>Android:</b> Material 3 con la búsqueda arriba. Ya es lo que abre.</li>
+      <li><b>iPhone:</b> barra de vidrio que <b>se contrae al bajar</b> («Solo la actual»), con la búsqueda dentro de la barra. <b>Android:</b> Material 3 con la búsqueda arriba. Ya es lo que abre.</li>
       <li><b>Nuevo · el menú «Cambiar de deporte»</b> (toca la primera pestaña de la barra, o el título de arriba): en iPhone es una hoja de vidrio que flota separada de los bordes; en Android, una hoja de Material 3 con el deporte actual resaltado. Cambia de teléfono en la pestaña <b>Barra</b> para ver los dos.</li>
       <li><b>Todas las hojas que suben desde abajo</b> (Modo Estadio, jugador, seguir) usan el mismo material: en la app son la misma pieza, y en iOS 26 la hoja del sistema ya es de vidrio.</li>
-      <li>Las otras dos formas de la barra al bajar («Más pequeña», «Solo la actual») siguen en la pestaña <b>Barra</b> solo para comparar.</li>
+      <li>Las otras dos formas de la barra al bajar («Fija», «Más pequeña») siguen en la pestaña <b>Barra</b> solo para comparar.</li>
       <li><b>Lo que ves aquí es una aproximación.</b> En el iPhone el vidrio lo dibuja el sistema: refleja, se deforma al tocarlo y se anima solo.</li>
       <li><b>Qué exige en iPhone:</b> iOS 26 o posterior y una compilación nueva (la 2.0 ya la necesita). Con iOS anterior se ven la barra y las hojas clásicas del sistema, sin vidrio.</li>
     </ul>

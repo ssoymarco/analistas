@@ -457,6 +457,12 @@ const FB = (function () {
     return `<div class="estm"><div class="estt">${lg(g.h)}<b>${esc(T(g.h).n)} – ${esc(T(g.a).n)}</b>${lg(g.a)}</div><small>${esc(LGA(g.lg).n)} · ${today ? 'hoy' : dShort(dk(g))} ${hm(i)}</small>
       <div class="estw">${[[3, 'Cable o antena', '3 minutos'], [5, 'Streaming', '5 minutos']].map(([m, l, d]) => `<button class="esto" data-estm="${g.id}:${m}" aria-pressed="${S.estm[g.id] === m}"><b>${l}</b><span>${d}</span></button>`).join('')}</div></div>`; };
   function sheet(a) {
+    if (a.startsWith('rv-')) { const id = +a.slice(3), t = T(id), row = (e, l, d) => `<div class="mrw nrow st"><span class="e">${e}</span><span class="tx"><b>${l}</b><small>${d}</small></span></div>`;          // Modo Rival: se explica cada vez que se activa
+      return {title:'😈 Modo Rival', body:`<div class="fbps"><span class="fbrvl">${lg(id)}</span><span class="tx"><b>${esc(t.n)}</b><small>Márcalo como tu rival</small></span></div>
+        <div class="cap" style="margin:2px 0 10px">Para el equipo que no soportas. No lo sigues: solo te avisamos cuando le va mal.</div>
+        <div class="sec" style="margin:0">${row('💔', 'Cuando pierde', 'Con el marcador final.')}${row('🟥', 'Cuando le expulsan a un jugador', 'Tarjeta roja en contra.')}${row('❌', 'Cuando falla un penal', 'También en la tanda de penales.')}</div>
+        <div class="cap" style="margin-top:10px">Puedes tener varios rivales. Sus partidos no entran en tus Favoritos y lo quitas cuando quieras desde su perfil.</div>
+        <button class="cta" data-fb="rv:${id}" style="margin-top:12px">Activar Modo Rival</button>`}; }
     if (a.startsWith('est-')) return {title:'🏟️ Modo Estadio', body:estBlock(byId(+a.slice(4))) + `<div class="cap">Retrasa los avisos de este partido para que no te cuenten un gol antes de verlo. Se apaga solo al terminar.</div>`};
     if (a.startsWith('co-')) { const [, gid, sd] = a.split('-'), g = byId(+gid), l = D(g).l[+sd], tid = +sd ? g.a : g.h, c = (F.CO && F.CO[l.ci]) || null, t = (v, lb) => `<div class="tile"><b>${v}</b><span>${lb}</span></div>`;
       const desde = c && c.car && c.car[0] && !c.car[0][2] ? c.car[0][1] : null;
@@ -483,6 +489,8 @@ const FB = (function () {
     if (k === 'tm') { S.sheet = null; S.nav.push({k:'fbt', id:+a, tab:'resumen'}); return render(); }
     if (k === 'fol') { const key = 'fb' + a, onF = !S.fo.has(key); S.fo[onF ? 'add' : 'delete'](key); return render(true); }          // sin aviso: el botón ya muestra el cambio
     if (k === 'fo') { S.fo[S.fo.has(a) ? 'delete' : 'add'](a); return render(true); }
+    if (k === 'ej') { const j = a.lastIndexOf(':'); S.fqe = [a.slice(0, j), +a.slice(j + 1)]; return render(true); }          // jornada tocada en «Su camino en la tabla»
+    if (k === 'rv') { const key = 'rv' + a, onR = !S.fo.has(key); S.fo[onR ? 'add' : 'delete'](key); S.sheet = null; render(true); return toast(onR ? `😈 ${T(+a).n} es tu rival. Te avisaremos cuando le vaya mal.` : `${T(+a).n} ya no es tu rival.`); }
     if (k === 'gf') { const g = byId(+a), onF = !gfOn(g); S.fo[onF ? 'add' : 'delete']('fbg' + g.id); return toast(onF ? 'Sigues solo este partido: inicio, goles y final. Aparecerá en Favoritos hasta que termine.' : 'Dejaste de seguir este partido.'); }
   }
   let tick = 0;

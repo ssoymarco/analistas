@@ -38,7 +38,7 @@ https://claude.ai/artifact/VxL3pzyfZnXYTCb9bqQ2Pu. Código en `docs/prototipos/m
 - **Hazte Titular y Noticias** (3-dic-2026): beneficios = sin anuncios, app más rápida e ícono; niveles «Aficionado» y
   «Titular»; Noticias generales sin filtros por deporte y carrusel «Resultados destacados» sin frase.
 - **Rediseño v2** (2-dic-2026; detalle en `docs/REDISENO_V2.md`): modo oscuro «Gris iOS» y claro «Neutro»; letra Geist
-  con cifras condensadas; iPhone con barra de vidrio **fija** y la búsqueda en la barra; Android con Material 3 y la
+  con cifras condensadas; iPhone con barra de vidrio **que se contrae al bajar** («Solo la actual»; el 3-dic-2026 reemplazó a «fija») y la búsqueda en la barra; Android con Material 3 y la
   búsqueda arriba; el menú «Cambiar de deporte» y las hojas, de vidrio en iPhone y Material 3 en Android.
 - **Fútbol: sin pestaña «Noticias» en el partido; en su lugar, «Historial»** (2-dic-2026).
 - **El campo de cada deporte cambia con el tema claro u oscuro**, como la cancha de fútbol de la app; y **tabla en vivo**

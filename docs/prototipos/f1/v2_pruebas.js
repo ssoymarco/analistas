@@ -39,7 +39,7 @@ const DATEY = ['nf', 'bb', 'fb', 'fday', 'gp'];          // cambian de semana, d
 const inPage = () => {
   const vis = el => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
   const norm = (a, v) => ['set', 'tab', 'ssp', 'champ', 'pick', 'menu', 'filter', 'sort', 'apx'].includes(a) || (a === 'fbx' && v.startsWith('f:')) ? v.replace(/\d{3,}/g, '#') : v.split(/[:=]/)[0];
-  const FBX = /^(f|more|tm):/, APX = /^(f:|q$|qx$|gsp:|plan:|ob:(next|skip|sys|perm:1|via:google|tsp:|more|fin))/;          // de las pantallas comunes: filtros de Noticias, su búsqueda, filtros de la búsqueda global y planes          // de fútbol, además de los días: los filtros del día y «Ver más partidos»
+  const FBX = /^(f|more|tm|rv):|^ej:.*:2$/, APX = /^(f:|q$|qx$|gsp:|plan:|ob:(next|skip|sys|perm:1|via:google|tsp:|more|fin))/;          // de las pantallas comunes: filtros de Noticias, su búsqueda, filtros de la búsqueda global y planes          // de fútbol, además de los días: los filtros del día y «Ver más partidos»
   window.__t = {
     sig() {
       const c = S.nav[S.nav.length - 1], ph = document.getElementById('phone'), txt = e => e.textContent.trim().replace(/\d+/g, '#').slice(0, 16);
@@ -90,7 +90,7 @@ const inPage = () => {
       const [sp, q0] = sport.split(':'), quien = sp === 'ob' ? 'inv' : sp === 'perfil' ? q0 : ''; if (window.V2 && V2.state.cuenta !== (quien || 'cta')) V2.set('cuenta', quien || 'cta');
       if (S.ap) Object.assign(S.ap, {f:'all', q:null, gq:'', gsp:'all', plan:'y'});
       if (!window.__fo0) window.__fo0 = {fo:[...S.fo], ft:[...S.ft], fd:[...S.fd], all:S.all};          // la bienvenida sigue de verdad lo elegido: se restaura
-      S.fo = new Set(__fo0.fo); S.ft = new Set(__fo0.ft); S.fd = new Set(__fo0.fd); S.all = __fo0.all; S.ob = null;
+      S.fo = new Set(__fo0.fo); S.ft = new Set(__fo0.ft); S.fd = new Set(__fo0.fd); S.all = __fo0.all; S.ob = null; S.fqe = null;
       if (['sig', 'news', 'perfil'].includes(sp)) S.tab = sp; else if (sp === 'ob') { S.tab = 'main'; S.sport = 'fb'; S.nav = [AP.nav('apo', 'fb,bk,f1')]; ['fb2278', 'fb541', 'bk145'].forEach(k => S.ob.teams.add(k)); S.nav[0].i = +q0 || 0; S.ob.name = 'Diego'; } else if (/^fb[tplq]$/.test(sp)) { S.tab = 'main'; S.sport = 'fb'; S.nav = [FB.nav(sp, q0)]; } else { S.tab = 'main'; S.sport = sp; }
       render();
     },
