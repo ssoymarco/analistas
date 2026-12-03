@@ -27,7 +27,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useThemeColors } from '../theme/useTheme';
 import { scoreFont } from '../theme/fonts';
-import { useTabBarSpace } from '../navigation/tabBar';
+import { useTabBarSpace, useTabBarScrollProps } from '../navigation/tabBar';
 import { useUserStats } from '../contexts/UserStatsContext';
 import { logEvent, ANALYTICS_EVENTS } from '../services/analytics';
 import { useDarkMode } from '../contexts/DarkModeContext';
@@ -225,6 +225,7 @@ function TeamBadgeSmall({ name, logo, size = 32 }: { name: string; logo: string;
 // ══════════════════════════════════════════════════════════════════════════════
 
 export const MatchDetailScreen: React.FC<Props> = ({ route }) => {
+  const tabBarScroll = useTabBarScrollProps();
   const { t } = useTranslation();
   const { match } = route.params;
   const c         = useThemeColors();
@@ -1071,7 +1072,7 @@ export const MatchDetailScreen: React.FC<Props> = ({ route }) => {
           SCROLLABLE CONTENT
       ══════════════════════════════════════════════════════════════════ */}
       <View style={{ flex: 1 }} {...tabSwipe.panHandlers}>
-      <Animated.ScrollView contentInsetAdjustmentBehavior="automatic"
+      <Animated.ScrollView {...tabBarScroll}
         ref={scrollRef}
         style={{ flex: 1, backgroundColor: c.bg }}
         contentContainerStyle={{ paddingTop: 12, paddingBottom: 40, minHeight: screenHeight }}

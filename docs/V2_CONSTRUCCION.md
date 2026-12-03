@@ -33,19 +33,24 @@ Los acentos (azul, verde, rojo de «en vivo») no cambiaron. La pantalla de arra
   Condensed, 12 % más grande y con cifras tabulares. Hoy la usan la tarjeta de partido y el encabezado del partido; el
   resto de las cifras se cambia al rediseñar cada pantalla.
 
-**Barra inferior** (`src/navigation/AppNavigator.tsx`, `src/navigation/tabBar.ts`). Es la barra nativa de cada
-sistema (librería `react-native-bottom-tabs`), ya no una dibujada por la app.
+**Barra inferior** (`src/navigation/AppNavigator.tsx`, `GlassTabBar.tsx`, `tabBar.ts`).
 - Pestañas: **Partidos · Siguiendo · Noticias · Perfil**. Wallpapers salió de la barra, como se decidió («por ahora
   no hay Wallpapers»): su pantalla sigue en el código, sin entrada desde la app.
-- iPhone con iOS 26: vidrio del sistema, se encoge al bajar («Solo la actual») y la **búsqueda va dentro de la
-  barra**. iPhone con iOS anterior: barra normal del sistema y la búsqueda sigue arriba, en el encabezado.
-- Android: barra Material 3 con píldora verde en la pestaña activa; la búsqueda sigue arriba.
+- **iPhone: la barra la dibuja la app** (`GlassTabBar.tsx`) con la forma del prototipo: una cápsula de vidrio con las
+  pestañas y, aparte, el botón redondo de búsqueda. Al bajar en una lista se encoge a dos botones redondos (la
+  pestaña actual y la búsqueda) y regresa al subir o al tocarla. En iOS 26 el material es Liquid Glass de verdad
+  (`expo-glass-effect`); en iOS anterior, una superficie casi opaca con la misma forma y la búsqueda arriba.
+  - Primero se probó la barra del sistema (`react-native-bottom-tabs`). Funcionaba, pero sobre fondo negro la
+    cápsula quedaba casi invisible y el sistema no deja ajustarla; el dueño pidió que se viera como el prototipo
+    (3-dic-2026).
+- **Android: barra nativa de Material 3** (`react-native-bottom-tabs`) con píldora verde en la pestaña activa; la
+  búsqueda sigue arriba.
 - Tocar la pestaña en la que ya estás regresa a su inicio. El menú «Cambiar de deporte» es de la fase 1.
-- Como en iPhone el contenido pasa por detrás de la barra, lo que va fijo o flotando abajo (anuncio, «Volver a hoy»,
-  avisos) usa `useTabBarSpace()` para no quedar tapado, y las listas usan
-  `contentInsetAdjustmentBehavior="automatic"`.
-- Los íconos de Android (`assets/tabs/`) se generan con `node scripts/v2/tab-icons.js` a partir de los trazos del
-  prototipo; ya están también los de los deportes nuevos. En iPhone se usan símbolos del sistema.
+- En iPhone el contenido pasa por detrás de la barra. Lo que va fijo o flotando abajo (anuncio, «Volver a hoy»,
+  avisos) usa `useTabBarSpace()` para no quedar tapado. **La lista principal de cada pantalla lleva
+  `{...useTabBarScrollProps()}`**: le da el margen inferior y avisa del desplazamiento para encoger la barra.
+- Los íconos (`assets/tabs/`) se generan con `node scripts/v2/tab-icons.js` a partir de los trazos del prototipo; ya
+  están también los de los deportes nuevos.
 
 **Versión.** `app.json` dice 2.0.0. Las actualizaciones por aire solo llegan a apps instaladas con la misma versión,
 así que nada de esta rama puede llegar a la 1.5.0 de la tienda. Además `scripts/ota.sh` ahora se niega a publicar
@@ -125,17 +130,13 @@ primera instalación:
 
 1. La app abre, y se ve negra de verdad (no azulada) en oscuro y gris muy claro en claro.
 2. Todo el texto sale en Geist, incluidas las etiquetas de la barra; los marcadores salen condensados.
-3. La barra es de vidrio en iOS 26, se encoge al bajar en Partidos y regresa al subir. (Duda técnica: que la tira
-   horizontal de fechas no estorbe ese gesto.)
+3. La barra es una cápsula de vidrio visible, se encoge al bajar en una lista y regresa al subir o al tocarla.
 4. La búsqueda aparece dentro de la barra, separada a la derecha, y abre el buscador.
 5. Tocar «Partidos» estando dentro de un partido regresa a la lista.
 6. Nada queda tapado por la barra: el final de las listas, el anuncio de abajo, «Volver a hoy», los avisos flotantes.
 7. Cambiar de tema en Perfil cambia también la barra.
 8. Entrar con Apple y con Google.
 9. La Beta y la app de la tienda conviven sin pisarse (sesión, favoritos, ícono).
-
-Si la barra nativa diera un problema sin arreglo, el plan B ya previsto es volver a la barra dibujada por la app con
-material de vidrio (`expo-glass-effect`, ya instalado).
 
 **Android** compila, pero no se ha visto en pantalla: hace falta un teléfono o un tester. **La compilación nativa
 de iPhone** (la que hace Expo en sus servidores con Xcode) tampoco se puede hacer en la máquina de desarrollo; la
@@ -149,10 +150,10 @@ a la app de la tienda. Confirmado con sus capturas (iPhone 17 Pro, iOS 26):
 - La barra es la nativa de vidrio, con la búsqueda separada a la derecha, y **se encoge al bajar** («Solo la actual»).
 - Los anuncios son de prueba y el anuncio fijo queda encima de la barra, no debajo.
 
-Observación del dueño: la barra «se ve rara». Causa: el vidrio casi no difumina y el contenido de la lista se encima
-con los íconos (el sistema pone un degradado al pie en apps nativas, pero no reconoce las listas de React Native).
-Arreglo: `src/navigation/TabBarFade.tsx` dibuja ese degradado al pie de cada pestaña, del alto exacto de la barra.
-Pendiente de que el dueño lo vea (primera actualización por aire de la Beta).
+Observación del dueño: la barra «se ve rara»; debe verse como en el prototipo (y como la de FotMob o Instagram):
+cápsula de vidrio visible. Con la barra del sistema la cápsula casi no se distinguía sobre negro y un degradado al
+pie no lo resolvió. Arreglo: la barra de iPhone pasó a dibujarla la app con vidrio real (ver «Barra inferior»). Es
+solo JavaScript, así que llega por actualización por aire. Pendiente de que el dueño la vea.
 
 Sigue por confirmar en el iPhone: que se pueda llegar al final de cada lista sin que la barra tape el último renglón.
 

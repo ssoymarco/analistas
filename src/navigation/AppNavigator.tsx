@@ -8,6 +8,8 @@ import { logScreenView } from '../services/analytics';
 import { View, Platform, Animated, Easing } from 'react-native';
 import { NavigationContainer, StackActions } from '@react-navigation/native';
 import { createNativeBottomTabNavigator } from '@bottom-tabs/react-navigation';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useThemeColors } from '../theme/useTheme';
 import { useDarkMode } from '../contexts/DarkModeContext';
@@ -29,8 +31,8 @@ import { NotificationSettingsScreen } from '../screens/NotificationSettingsScree
 import { StreakScreen } from '../screens/StreakScreen';
 import type { ColorPalette } from '../theme/colors';
 import { fonts } from '../theme/fonts';
-import { SEARCH_IN_TAB_BAR, androidTabBarColors } from './tabBar';
-import { withTabBarFade } from './TabBarFade';
+import { SEARCH_IN_TAB_BAR, TabBarSpaceContext, androidTabBarColors, tabBarSpaceFor } from './tabBar';
+import { GlassTabBar } from './GlassTabBar';
 import type { Match, NewsArticle } from '../data/types';
 
 // ── Param lists ───────────────────────────────────────────────────────────────
@@ -138,6 +140,7 @@ const NoticiasStack  = createNativeStackNavigator<NoticiasStackParamList>();
 const PerfilStack    = createNativeStackNavigator<PerfilStackParamList>();
 const BuscarStack    = createNativeStackNavigator<BuscarStackParamList>();
 const Tab            = createNativeBottomTabNavigator<RootTabParamList>();
+const IosTab         = createBottomTabNavigator<RootTabParamList>();
 
 // ── Partidos nested stack ─────────────────────────────────────────────────────
 // Nesting the stack INSIDE the tab means the tab bar stays rendered
@@ -289,58 +292,63 @@ function BuscarNavigator() {
   );
 }
 
-// ── Barra inferior nativa (versión 2) ────────────────────────────────────────
-// La dibuja el sistema: en iPhone es la barra de pestañas de iOS (de vidrio y
-// contraíble al bajar en iOS 26; la clásica en versiones anteriores) y en
-// Android la barra de navegación de Material 3. Decisiones en
-// docs/REDISENO_V2.md, paso 3.
+// ── Barra inferior (versión 2) ───────────────────────────────────────────────
+// iPhone: la dibuja la app con vidrio (GlassTabBar), con la forma del
+// prototipo. Android: la barra de navegación nativa de Material 3.
+// Decisiones en docs/REDISENO_V2.md, paso 3.
 //
-// Los íconos son símbolos del sistema en iPhone y dibujos propios en Android
-// (assets/tabs/, los arma scripts/v2/tab-icons.js).
+// Los íconos son dibujos propios (assets/tabs/, los arma
+// scripts/v2/tab-icons.js).
 
 const TAB_ICONS = {
-  Partidos:  { sfSymbol: 'sportscourt',     image: require('../../assets/tabs/partidos.png') },
-  Favoritos: { sfSymbol: 'heart',           image: require('../../assets/tabs/siguiendo.png') },
-  Noticias:  { sfSymbol: 'newspaper',       image: require('../../assets/tabs/noticias.png') },
-  Perfil:    { sfSymbol: 'person',          image: require('../../assets/tabs/perfil.png') },
-  Buscar:    { sfSymbol: 'magnifyingglass', image: require('../../assets/tabs/buscar.png') },
+  Partidos:  require('../../assets/tabs/partidos.png'),
+  Favoritos: require('../../assets/tabs/siguiendo.png'),
+  Noticias:  require('../../assets/tabs/noticias.png'),
+  Perfil:    require('../../assets/tabs/perfil.png'),
+  Buscar:    require('../../assets/tabs/buscar.png'),
 } as const;
 
-function tabIcon(name: keyof typeof TAB_ICONS) {
-  const icon = TAB_ICONS[name];
-  return () => (Platform.OS === 'ios' ? { sfSymbol: icon.sfSymbol } : icon.image);
+/** iPhone: pestañas de React Navigation con la barra de vidrio propia. */
+function IosTabs() {
+  const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
+  return (
+    <TabBarSpaceContext.Provider value={tabBarSpaceFor(insets.bottom)}>
+      {/* Cada pestaña lleva su propia pila: así la barra sigue visible en el
+          partido, los perfiles y las demás pantallas. */}
+      <IosTab.Navigator
+        screenOptions={{ headerShown: false }}
+        tabBar={props => <GlassTabBar {...props} icons={TAB_ICONS} />}
+      >
+        <IosTab.Screen name="Partidos" component={PartidosNavigator} options={{ tabBarLabel: t('nav.matches') }} />
+        <IosTab.Screen name="Favoritos" component={FavoritosNavigator} options={{ tabBarLabel: t('nav.following') }} />
+        <IosTab.Screen name="Noticias" component={NoticiasNavigator} options={{ tabBarLabel: t('nav.news') }} />
+        <IosTab.Screen name="Perfil" component={PerfilNavigator} options={{ tabBarLabel: t('nav.profile') }} />
+        {SEARCH_IN_TAB_BAR && (
+          <IosTab.Screen name="Buscar" component={BuscarNavigator} options={{ tabBarLabel: t('common.search') }} />
+        )}
+      </IosTab.Navigator>
+    </TabBarSpaceContext.Provider>
+  );
 }
 
-// Cada pestaña con la sombra al pie que hace legible la barra de vidrio.
-const PartidosTab = withTabBarFade(PartidosNavigator);
-const FavoritosTab = withTabBarFade(FavoritosNavigator);
-const NoticiasTab = withTabBarFade(NoticiasNavigator);
-const PerfilTab = withTabBarFade(PerfilNavigator);
-const BuscarTab = withTabBarFade(BuscarNavigator);
-
-function MainTabs() {
+/** Android: barra nativa de Material 3. */
+function AndroidTabs() {
   const c = useThemeColors();
   const { isDark } = useDarkMode();
   const { t } = useTranslation();
   const android = androidTabBarColors(isDark);
+  const icon = (name: keyof typeof TAB_ICONS) => () => TAB_ICONS[name];
   return (
     <Tab.Navigator
-      // iOS 26: al bajar queda solo la pestaña actual y vuelve al subir o al
-      // tocarla («Solo la actual»). En iOS anterior y en Android se ignora.
-      minimizeBehavior="onScrollDown"
       labeled
       tabBarActiveTintColor={c.textPrimary}
-      tabBarInactiveTintColor={Platform.OS === 'android' ? c.textSecondary : c.tabInactive}
-      // Android: superficie tonal y píldora tras la pestaña activa. En iPhone
-      // no se fija el fondo: el material (vidrio) lo pone el sistema.
-      tabBarStyle={Platform.OS === 'android' ? { backgroundColor: android.bar } : undefined}
+      tabBarInactiveTintColor={c.textSecondary}
+      // Superficie tonal y píldora tras la pestaña activa.
+      tabBarStyle={{ backgroundColor: android.bar }}
       activeIndicatorColor={android.indicator}
       rippleColor={android.ripple}
-      tabLabelStyle={{
-        fontFamily: fonts.text,
-        fontSize: Platform.OS === 'android' ? 12 : 10,
-        fontWeight: '600',
-      }}
+      tabLabelStyle={{ fontFamily: fonts.text, fontSize: 12, fontWeight: '600' }}
       screenListeners={({ navigation, route }) => ({
         // Tocar la pestaña en la que ya estás regresa al inicio de esa pestaña
         // (desde un partido o un perfil). La barra nativa no lo hace sola.
@@ -353,37 +361,16 @@ function MainTabs() {
         },
       })}
     >
-      {/* Cada pestaña lleva su propia pila: así la barra sigue visible en el
-          partido, los perfiles y las demás pantallas. */}
-      <Tab.Screen
-        name="Partidos"
-        component={PartidosTab}
-        options={{ tabBarLabel: t('nav.matches'), tabBarIcon: tabIcon('Partidos') }}
-      />
-      <Tab.Screen
-        name="Favoritos"
-        component={FavoritosTab}
-        options={{ tabBarLabel: t('nav.following'), tabBarIcon: tabIcon('Favoritos') }}
-      />
-      <Tab.Screen
-        name="Noticias"
-        component={NoticiasTab}
-        options={{ tabBarLabel: t('nav.news'), tabBarIcon: tabIcon('Noticias') }}
-      />
-      <Tab.Screen
-        name="Perfil"
-        component={PerfilTab}
-        options={{ tabBarLabel: t('nav.profile'), tabBarIcon: tabIcon('Perfil') }}
-      />
-      {SEARCH_IN_TAB_BAR && (
-        <Tab.Screen
-          name="Buscar"
-          component={BuscarTab}
-          options={{ tabBarLabel: t('common.search'), tabBarIcon: tabIcon('Buscar'), role: 'search' }}
-        />
-      )}
+      <Tab.Screen name="Partidos" component={PartidosNavigator} options={{ tabBarLabel: t('nav.matches'), tabBarIcon: icon('Partidos') }} />
+      <Tab.Screen name="Favoritos" component={FavoritosNavigator} options={{ tabBarLabel: t('nav.following'), tabBarIcon: icon('Favoritos') }} />
+      <Tab.Screen name="Noticias" component={NoticiasNavigator} options={{ tabBarLabel: t('nav.news'), tabBarIcon: icon('Noticias') }} />
+      <Tab.Screen name="Perfil" component={PerfilNavigator} options={{ tabBarLabel: t('nav.profile'), tabBarIcon: icon('Perfil') }} />
     </Tab.Navigator>
   );
+}
+
+function MainTabs() {
+  return Platform.OS === 'ios' ? <IosTabs /> : <AndroidTabs />;
 }
 
 // ── Nav theme ─────────────────────────────────────────────────────────────────

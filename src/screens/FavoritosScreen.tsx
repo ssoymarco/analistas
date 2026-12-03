@@ -4,6 +4,7 @@
 // Two sections: "MIS SEGUIDOS" (top) → "LOS MÁS SEGUIDOS" (suggestions below).
 
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import { useTabBarScrollProps } from '../navigation/tabBar';
 import {
   View,
   StyleSheet,
@@ -462,6 +463,7 @@ const ir = StyleSheet.create({
 export const FavoritosScreen: React.FC = () => {
   const { t } = useTranslation();
   const c = useThemeColors();
+  const tabBarScroll = useTabBarScrollProps();
   const { isDark } = useDarkMode();
   const navigation = useNavigation<NativeStackNavigationProp<FavoritosStackParamList>>();
   const {
@@ -1054,7 +1056,7 @@ export const FavoritosScreen: React.FC = () => {
           <SkeletonFavoritos />
         </View>
       ) : (
-        <ScrollView contentInsetAdjustmentBehavior="automatic"
+        <ScrollView {...tabBarScroll}
           style={{ flex: 1 }}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"

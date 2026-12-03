@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import { useTabBarScrollProps } from '../navigation/tabBar';
 import {
   View,
   ScrollView,
@@ -136,6 +137,7 @@ function estimateReadTime(content?: string): number {
 
 export const NewsDetailScreen: React.FC = () => {
   const c = useThemeColors();
+  const tabBarScroll = useTabBarScrollProps();
   const { isDark } = useDarkMode();
   const navigation = useNavigation<NativeStackNavigationProp<NoticiasStackParamList>>();
   const route = useRoute<RouteProp<NoticiasStackParamList, 'NewsDetail'>>();
@@ -280,7 +282,7 @@ export const NewsDetailScreen: React.FC = () => {
       </SafeAreaView>
 
       {/* ── Scrollable content ── */}
-      <Animated.ScrollView contentInsetAdjustmentBehavior="automatic"
+      <Animated.ScrollView {...tabBarScroll}
         style={{ flex: 1 }}
         contentContainerStyle={{ paddingBottom: 60 }}
         showsVerticalScrollIndicator={false}

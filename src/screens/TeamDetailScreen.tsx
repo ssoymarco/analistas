@@ -3,6 +3,7 @@
 // Tabs: Resumen → Partidos → Plantilla → Tabla
 // Dark/Light mode. All strings via i18n. Real SportMonks data.
 import React, { useState, useRef, useCallback, useMemo, useEffect } from 'react';
+import { useTabBarScrollProps } from '../navigation/tabBar';
 import {
   View,
   StyleSheet,
@@ -1470,6 +1471,7 @@ const tl = StyleSheet.create({
 export const TeamDetailScreen: React.FC<Props> = ({ route }) => {
   const { teamId, teamName, teamLogo, seasonId } = route.params;
   const c = useThemeColors();
+  const tabBarScroll = useTabBarScrollProps();
   const { t } = useTranslation();
   const { isDark } = useDarkMode();
   const navigation = useNavigation();
@@ -1661,7 +1663,7 @@ export const TeamDetailScreen: React.FC<Props> = ({ route }) => {
         {showFixedTabs && <TabBar />}
       </View>
 
-      <ScrollView contentInsetAdjustmentBehavior="automatic"
+      <ScrollView {...tabBarScroll}
         ref={scrollHostRef}
         style={{ flex: 1 }}
         contentContainerStyle={{ paddingBottom: 40 }}

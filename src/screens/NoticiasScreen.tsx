@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { useTabBarScrollProps } from '../navigation/tabBar';
 import {
   View,
   StyleSheet,
@@ -191,6 +192,7 @@ function ArticleRow({ article, onPress, c }: { article: NewsArticle; onPress: ()
 export const NoticiasScreen: React.FC = () => {
   const { t } = useTranslation();
   const c = useThemeColors();
+  const tabBarScroll = useTabBarScrollProps();
   const { isDark } = useDarkMode();
   const navigation = useNavigation<NativeStackNavigationProp<NoticiasStackParamList>>();
   const [news, setNews] = useState<NewsArticle[]>([]);
@@ -289,7 +291,7 @@ export const NoticiasScreen: React.FC = () => {
         </View>
       </View>
 
-      <ScrollView contentInsetAdjustmentBehavior="automatic"
+      <ScrollView {...tabBarScroll}
         style={styles.scroll}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}

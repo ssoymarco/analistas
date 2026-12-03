@@ -7,6 +7,7 @@
 // ────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback } from 'react';
+import { useTabBarScrollProps } from '../navigation/tabBar';
 import { View, StyleSheet, ScrollView, Switch, TouchableOpacity, Pressable } from 'react-native';
 import { Text } from '../ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -108,6 +109,7 @@ const ToggleRow: React.FC<ToggleRowProps> = ({ icon, label, description, value, 
 export const NotificationSettingsScreen: React.FC = () => {
   const { t } = useTranslation();
   const c = useThemeColors();
+  const tabBarScroll = useTabBarScrollProps();
   const { isDark } = useDarkMode();
   const navigation = useNavigation();
   const { prefs, togglePref, updatePrefs, setMatchReminderMinutes } = useNotificationPrefs();
@@ -147,7 +149,7 @@ export const NotificationSettingsScreen: React.FC = () => {
         <View style={s.headerSpacer} />
       </View>
 
-      <ScrollView contentInsetAdjustmentBehavior="automatic" style={s.scroll} contentContainerStyle={s.scrollContent} showsVerticalScrollIndicator={false}>
+      <ScrollView {...tabBarScroll} style={s.scroll} contentContainerStyle={s.scrollContent} showsVerticalScrollIndicator={false}>
         {/* Intro */}
         <View style={[s.introCard, { backgroundColor: c.surface, borderColor: c.border }]}>
           <Text style={[s.introTitle, { color: c.textPrimary }]}>{t('notifications.introTitle')}</Text>

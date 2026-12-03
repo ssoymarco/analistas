@@ -2,6 +2,7 @@
 // Full player profile: collapsible header, 3 tabs (Resumen, Estadísticas, Historial).
 // Dark/Light mode responsive. Uses SportMonks data with mock fallback.
 import React, { useState, useRef, useMemo } from 'react';
+import { useTabBarScrollProps } from '../navigation/tabBar';
 import {
   View,
   StyleSheet,
@@ -570,6 +571,7 @@ const ht = StyleSheet.create({
 export const PlayerDetailScreen: React.FC<Props> = ({ route }) => {
   const { playerId, playerName, playerImage, teamName, teamLogo, jerseyNumber } = route.params;
   const c = useThemeColors();
+  const tabBarScroll = useTabBarScrollProps();
   const { t } = useTranslation();
   const { isDark } = useDarkMode();
   const navigation = useNavigation<NativeStackNavigationProp<PartidosStackParamList>>();
@@ -664,7 +666,7 @@ export const PlayerDetailScreen: React.FC<Props> = ({ route }) => {
         </View>
       </View>
 
-      <ScrollView contentInsetAdjustmentBehavior="automatic"
+      <ScrollView {...tabBarScroll}
         style={{ flex: 1 }}
         contentContainerStyle={{ paddingBottom: 40 }}
         showsVerticalScrollIndicator={false}

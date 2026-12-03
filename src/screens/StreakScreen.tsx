@@ -11,6 +11,7 @@
 // ────────────────────────────────────────────────────────────────────────────
 
 import React, { useEffect, useMemo, useState } from 'react';
+import { useTabBarScrollProps } from '../navigation/tabBar';
 import {
   View,
   ScrollView,
@@ -84,6 +85,7 @@ function pickMotivationalCopy(copies: string[]): string {
 export const StreakScreen: React.FC = () => {
   const { t } = useTranslation();
   const c = useThemeColors();
+  const tabBarScroll = useTabBarScrollProps();
   const { isDark } = useDarkMode();
   const navigation = useNavigation();
   const { streakDays, streakNotifyEnabled, setStreakNotify } = useUserStats();
@@ -144,7 +146,7 @@ export const StreakScreen: React.FC = () => {
         <View style={s.headerSpacer} />
       </View>
 
-      <ScrollView contentInsetAdjustmentBehavior="automatic"
+      <ScrollView {...tabBarScroll}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingTop: 14, paddingBottom: Platform.OS === 'ios' ? 32 : 24 }}
       >

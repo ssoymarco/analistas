@@ -26,7 +26,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { useThemeColors } from '../theme/useTheme';
-import { useTabBarSpace } from '../navigation/tabBar';
+import { useTabBarSpace, useTabBarScrollProps } from '../navigation/tabBar';
 import { SkeletonLeagueDetail } from '../components/Skeleton';
 import { useDarkMode } from '../contexts/DarkModeContext';
 import { useFavorites } from '../contexts/FavoritesContext';
@@ -1391,6 +1391,7 @@ const ca = StyleSheet.create({
 export const LeagueDetailScreen: React.FC<Props> = ({ route }) => {
   const { leagueId, leagueName, leagueLogo, seasonId } = route.params;
   const c = useThemeColors();
+  const tabBarScroll = useTabBarScrollProps();
   const tabBarSpace = useTabBarSpace();
   const { t } = useTranslation();
   const { isDark } = useDarkMode();
@@ -1618,7 +1619,7 @@ export const LeagueDetailScreen: React.FC<Props> = ({ route }) => {
         </TouchableOpacity>
       </View>
 
-      <Animated.ScrollView contentInsetAdjustmentBehavior="automatic"
+      <Animated.ScrollView {...tabBarScroll}
         ref={scrollHostRef}
         showsVerticalScrollIndicator={false}
         onScroll={(e: any) => {

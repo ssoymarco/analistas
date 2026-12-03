@@ -10,7 +10,7 @@ import { useUserStats } from '../contexts/UserStatsContext';
 import { SkeletonPartidos } from '../components/Skeleton';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { BellIcon, SearchIcon } from '../components/NavIcons';
-import { SEARCH_IN_TAB_BAR, useTabBarSpace } from '../navigation/tabBar';
+import { SEARCH_IN_TAB_BAR, useTabBarSpace, useTabBarScrollProps } from '../navigation/tabBar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { useTranslation } from 'react-i18next';
@@ -62,6 +62,7 @@ const WORLD_CUP_LEAGUE_ID = String(WORLD_CUP_ID);
 export const PartidosScreen: React.FC = () => {
   const { t } = useTranslation();
   const c = useThemeColors();
+  const tabBarScroll = useTabBarScrollProps();
   const tabBarSpace = useTabBarSpace();
   const { isDark } = useDarkMode();
   const navigation = useNavigation<NativeStackNavigationProp<PartidosStackParamList>>();
@@ -483,7 +484,7 @@ export const PartidosScreen: React.FC = () => {
       {/* Live auto-refresh indicator removed */}
 
       <View style={{ flex: 1 }} {...daySwipe.panHandlers}>
-      <ScrollView contentInsetAdjustmentBehavior="automatic"
+      <ScrollView {...tabBarScroll}
         style={{ flex: 1, backgroundColor: c.bg }}
         contentContainerStyle={{ paddingTop: 8 }}
         showsVerticalScrollIndicator={false}

@@ -1,4 +1,5 @@
 import React, { useState, useCallback, useEffect } from 'react';
+import { useTabBarScrollProps } from '../navigation/tabBar';
 import {
   View,
   ScrollView,
@@ -250,6 +251,7 @@ const LANGUAGES = [
 export const PerfilScreen: React.FC = () => {
   const { t } = useTranslation();
   const c = useThemeColors();
+  const tabBarScroll = useTabBarScrollProps();
   const { isDark, toggleDark } = useDarkMode();
   const navigation = useNavigation<NativeStackNavigationProp<PerfilStackParamList>>();
   const { user, isAuthenticated, login, logout, deleteAccount } = useAuth();
@@ -546,11 +548,11 @@ export const PerfilScreen: React.FC = () => {
       />
 
       {loading ? (
-        <ScrollView contentInsetAdjustmentBehavior="automatic" style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 16, paddingTop: 8 }} showsVerticalScrollIndicator={false}>
+        <ScrollView {...tabBarScroll} style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 16, paddingTop: 8 }} showsVerticalScrollIndicator={false}>
           <SkeletonPerfil />
         </ScrollView>
       ) : (
-      <ScrollView contentInsetAdjustmentBehavior="automatic" style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 16 }} showsVerticalScrollIndicator={false} onScroll={handleScroll} scrollEventThrottle={16}>
+      <ScrollView {...tabBarScroll} style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 16 }} showsVerticalScrollIndicator={false} onScroll={handleScroll} scrollEventThrottle={16}>
         {/* User Card */}
         <View style={{ backgroundColor: userCardBg, paddingHorizontal: 16, paddingTop: 20, paddingBottom: 16, borderBottomWidth: 1, borderBottomColor: c.border }}>
           <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 14 }}>

@@ -4,6 +4,7 @@
 // TODO: Wire up RevenueCat for App Store / Google Play / Huawei AppGallery.
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { useTabBarScrollProps } from '../navigation/tabBar';
 import {
   View,
   ScrollView,
@@ -94,6 +95,7 @@ function CrossRow({ text, c }: { text: string; c: ColorPalette }) {
 
 export const HazteTitularScreen: React.FC = () => {
   const c = useThemeColors();
+  const tabBarScroll = useTabBarScrollProps();
   const { isDark } = useDarkMode();
   const navigation = useNavigation();
   const { t } = useTranslation();
@@ -287,7 +289,7 @@ export const HazteTitularScreen: React.FC = () => {
         <View style={{ width: 36 }} />
       </View>
 
-      <ScrollView contentInsetAdjustmentBehavior="automatic"
+      <ScrollView {...tabBarScroll}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
           paddingHorizontal: 20,

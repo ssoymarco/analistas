@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { useTabBarScrollProps } from '../navigation/tabBar';
 import {
   View,
   TouchableOpacity,
@@ -154,6 +155,7 @@ function highlightMatch(text: string, query: string): React.ReactNode[] {
 
 export const GlobalSearchScreen: React.FC = () => {
   const c = useThemeColors();
+  const tabBarScroll = useTabBarScrollProps();
   const { isDark } = useDarkMode();
   const { t } = useTranslation();
   const navigation = useNavigation<NativeStackNavigationProp<PartidosStackParamList>>();
@@ -581,7 +583,7 @@ export const GlobalSearchScreen: React.FC = () => {
             </Text>
           </View>
         ) : (
-          <FlatList contentInsetAdjustmentBehavior="automatic"
+          <FlatList {...tabBarScroll}
             data={groupedResults}
             keyExtractor={(section) => section.title}
             keyboardShouldPersistTaps="handled"
@@ -636,7 +638,7 @@ export const GlobalSearchScreen: React.FC = () => {
         )
       ) : (
         /* ── Default state: recent + trending ── */
-        <FlatList contentInsetAdjustmentBehavior="automatic"
+        <FlatList {...tabBarScroll}
           data={[{ key: 'content' }]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
