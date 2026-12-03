@@ -80,7 +80,21 @@ https://claude.ai/artifact/VxL3pzyfZnXYTCb9bqQ2Pu. Código en `docs/prototipos/m
     Tabla (pilotos y constructores), Carreras (con la clasificación de cada Gran Premio) y Escuderías. Los equipos
     llevan el nombre y el color de cada época.
   - **Falta:** el mismo selector (pieza común `SEAS`) en MLB y LMB; y en la LNBP cuando tenga perfil de liga.
-    Las temporadas anteriores de béisbol se bajan con `bb_fetch.py hist` (36 consultas).
+  - **Béisbol, lo que ya se sabe (3-dic-2026; datos bajados con `bbh_fetch.py`, 68 consultas, en `bbh_api.tar.gz`):**
+    - El proveedor no etiqueta la fase: pretemporada, temporada regular y parte de los playoffs llegan igual. En
+      MLB la regular se separa con el día inaugural de cada año (tabla propia), un cupo de 162 juegos por equipo
+      (60 en 2020; 163 con juego de desempate en 2013 y 2018) y las series inaugurales en el extranjero (2012, 2014,
+      2019, 2024 y 2025). La ronda de comodines de 2020 llega sin etiqueta. Las dos «Final» son comodines y Serie
+      Mundial; el Juego de Estrellas también llega como «Final».
+    - **MLB completa y comprobada:** 2015, 2016, 2017, 2018, 2020, 2021, 2022, 2023, 2024 y 2025 (cada equipo con
+      sus 162 juegos; 2024 y 2025 coinciden con la tabla del proveedor, que solo existe para esos dos años).
+    - **MLB incompleta en el proveedor:** a 2010, 2011, 2012, 2013, 2014 y 2019 les faltan entre 11 y 23 juegos
+      (de 2,430), repartidos en casi todos los equipos: la tabla calculada queda uno o dos juegos corta (Houston
+      2019 sale 106-54 en vez de 107-55). **Por decidir con el dueño:** mostrarlas con un aviso o no ofrecerlas.
+    - **LMB:** el proveedor no tiene tabla antes de 2019 y la de 2021 a 2023 no es la final. La primera ronda de
+      playoffs de 2021 en adelante llega sin etiqueta, 2018 trae dos torneos en una temporada, 2020 no existe, hay
+      equipos que ya no están (Minatitlán, Reynosa, Carmen, Guadalajara) y la zona de cada equipo por año hay que
+      deducirla. Es reconstruible, pero con menos con qué comprobar que en los demás deportes.
   - **Por decidir con el dueño:** (1) líderes de las temporadas anteriores de la NBA (hay que sumarlos partido por
     partido: unas 1,300 consultas por temporada) y de la NFL (el proveedor los tiene desde 2022: 32 consultas por
     temporada); (2) las correcciones a mano de partidos que el proveedor no tiene o tiene mal (9 de la NBA 2018/19,
