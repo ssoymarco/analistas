@@ -30,3 +30,8 @@
 .f1hr .tm{font-size:12px;font-weight:700;color:var(--t2);text-align:right;flex:none;max-width:118px}
 .f1hr.out .tm{font-weight:600;color:var(--t3)}.f1hr.out .tx b{color:var(--t2)}
 .f1hw{display:inline-flex;align-items:center;gap:6px;color:var(--t1)!important}.f1hw b{font-weight:600}.f1hw small{color:var(--t3);font-size:11.500px}
+
+/* Béisbol, temporadas anteriores: el escudo con siglas (equipo que entonces tenía otro nombre) alineado con los demás de la tabla */
+.st-t .bbi.bbhi{margin-right:0}
+/* En las fichas de equipo las siglas van en blanco sobre el color del equipo (la ficha pinta gris sus textos) y, en la rejilla de cinco, del tamaño de los escudos */
+.tile.tm3 .bbi{color:#fff}.tiles.c5 .tile.tm3 .bbi{width:32px;height:32px;font-size:9.5px}

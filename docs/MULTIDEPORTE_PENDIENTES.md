@@ -79,7 +79,10 @@ https://claude.ai/artifact/VxL3pzyfZnXYTCb9bqQ2Pu. Código en `docs/prototipos/m
   - **Hecho en Fórmula 1 (3-dic-2026, por revisar con el dueño):** 14 temporadas (2012 a 2025) en «Campeonato», con
     Tabla (pilotos y constructores), Carreras (con la clasificación de cada Gran Premio) y Escuderías. Los equipos
     llevan el nombre y el color de cada época.
-  - **Falta:** el mismo selector (pieza común `SEAS`) en MLB y LMB; y en la LNBP cuando tenga perfil de liga.
+  - **Hecho en MLB (3-dic-2026, por revisar con el dueño):** 10 temporadas completas (2015 a 2018 y 2020 a 2025) con
+    las mismas pestañas que la temporada en curso: Clasificación, Postemporada, Números y Equipos. Los lugares de los
+    clasificados son los oficiales (salen del cuadro). Cleveland aparece como «Indians» hasta 2021.
+  - **Falta:** el mismo selector (pieza común `SEAS`) en la LMB; y en la LNBP cuando tenga perfil de liga.
   - **Béisbol, lo que ya se sabe (3-dic-2026; datos bajados con `bbh_fetch.py`, 68 consultas, en `bbh_api.tar.gz`):**
     - El proveedor no etiqueta la fase: pretemporada, temporada regular y parte de los playoffs llegan igual. En
       MLB la regular se separa con el día inaugural de cada año (tabla propia), un cupo de 162 juegos por equipo
@@ -90,7 +93,10 @@ https://claude.ai/artifact/VxL3pzyfZnXYTCb9bqQ2Pu. Código en `docs/prototipos/m
       sus 162 juegos; 2024 y 2025 coinciden con la tabla del proveedor, que solo existe para esos dos años).
     - **MLB incompleta en el proveedor:** a 2010, 2011, 2012, 2013, 2014 y 2019 les faltan entre 11 y 23 juegos
       (de 2,430), repartidos en casi todos los equipos: la tabla calculada queda uno o dos juegos corta (Houston
-      2019 sale 106-54 en vez de 107-55). **Por decidir con el dueño:** mostrarlas con un aviso o no ofrecerlas.
+      2019 sale 106-54 en vez de 107-55). `bbh_prep.py` las arma y el índice las marca; **hoy la pantalla no las
+      ofrece**. **Por decidir con el dueño:** mostrarlas con un aviso o dejarlas fuera.
+    - **Corrección a mano en MLB:** al proveedor le faltan el juego 6 de la Serie Mundial 2020 (Dodgers 3, Rays 1) y
+      el 7 de la de 2025 (Dodgers 5, Blue Jays 4, en 11 entradas). Se agregaron a mano; sin ellos la serie no cierra.
     - **LMB:** el proveedor no tiene tabla antes de 2019 y la de 2021 a 2023 no es la final. La primera ronda de
       playoffs de 2021 en adelante llega sin etiqueta, 2018 trae dos torneos en una temporada, 2020 no existe, hay
       equipos que ya no están (Minatitlán, Reynosa, Carmen, Guadalajara) y la zona de cada equipo por año hay que
@@ -98,7 +104,7 @@ https://claude.ai/artifact/VxL3pzyfZnXYTCb9bqQ2Pu. Código en `docs/prototipos/m
   - **Por decidir con el dueño:** (1) líderes de las temporadas anteriores de la NBA (hay que sumarlos partido por
     partido: unas 1,300 consultas por temporada) y de la NFL (el proveedor los tiene desde 2022: 32 consultas por
     temporada); (2) las correcciones a mano de partidos que el proveedor no tiene o tiene mal (9 de la NBA 2018/19,
-    16 de la NFL): en la app harán falta como una lista corta que se mantiene a mano; (3) en Fórmula 1, si las
+    16 de la NFL, 2 de MLB): en la app harán falta como una lista corta que se mantiene a mano; (3) en Fórmula 1, si las
     temporadas anteriores deben llevar también «Por carrera» y «Evolución» (hay que calcular los puntos de cada
     carrera con las reglas de cada año).
   - **Decidido por el dueño (3-dic-2026): en la Liga MX los líderes van por torneo** («Apertura y Clausura tienen

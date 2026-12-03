@@ -1,4 +1,4 @@
-"""Une los estilos compartidos con NBA (../multideporte), f1.css, nfl.css, bb.css, fb.css, ap.css, v2.css, app.js, nfl.js, bb.js, fb.js, ap.js (pantallas comunes), el módulo de NBA, bkh.js, nfh.js y f1h.js (temporadas anteriores de la NBA, la NFL y Fórmula 1) y v2.js (rediseño v2) en proto/index.html."""
+"""Une los estilos compartidos con NBA (../multideporte), f1.css, nfl.css, bb.css, fb.css, ap.css, v2.css, app.js, nfl.js, bb.js, fb.js, ap.js (pantallas comunes), el módulo de NBA, bkh.js, nfh.js, f1h.js y bbh.js (temporadas anteriores de la NBA, la NFL, Fórmula 1 y béisbol) y v2.js (rediseño v2) en proto/index.html."""
 import os
 S = os.path.dirname(os.path.abspath(__file__)); B = S + '/../multideporte/'
 t = open(B + 'template.html').read()
@@ -205,5 +205,5 @@ module = ("\n/* ── Módulo NBA (generado desde ../multideporte/app.js) ─�
           + "  hist:(c, kit) => BKH.league(c, kit), pill:c => BKH.pill(c),\n"
           + "  rival:k => rvBtn(k), estm:id => S.estm[id] || 0, sheet:v => { S.sheet = v; NB.render(true); },\n"
           + "  overlay:() => bottomTabs() + (S.sheet ? sheet() : '') + (S.toast ? `<div class=\"toast\" role=\"status\">${esc(S.toast)}</div>` : '')});\n")
-open(S + '/proto/index.html', 'w').write(head + '<script>\n' + open(S + '/app.js').read() + open(S + '/nfl.js').read() + open(S + '/bb.js').read() + open(S + '/fb.js').read() + open(S + '/fbp.js').read() + open(S + '/fbh.js').read() + open(S + '/ap.js').read() + module + open(S + '/bkh.js').read() + open(S + '/nfh.js').read() + open(S + '/f1h.js').read() + open(S + '/v2.js').read() + '</script>\n')
+open(S + '/proto/index.html', 'w').write(head + '<script>\n' + open(S + '/app.js').read() + open(S + '/nfl.js').read() + open(S + '/bb.js').read() + open(S + '/fb.js').read() + open(S + '/fbp.js').read() + open(S + '/fbh.js').read() + open(S + '/ap.js').read() + module + open(S + '/bkh.js').read() + open(S + '/nfh.js').read() + open(S + '/f1h.js').read() + open(S + '/bbh.js').read() + open(S + '/v2.js').read() + '</script>\n')
 print('built', os.path.getsize(S + '/proto/index.html'))

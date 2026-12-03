@@ -641,12 +641,13 @@ const BB = (function () {
       <div class="cap">Por ahora sin líderes de bateo ni de pitcheo: en béisbol todavía no mostramos estadísticas individuales.</div>`;
   }
   function league(c) {
+    if (c.ss) return BBH.league(c);          // una temporada anterior: bbh.js
     const k = c.lg, L = LGS[k], tabs = [['tabla', 'Clasificación'], ['post', 'Postemporada'], ['nums', 'Números'], ['equipos', 'Equipos']]; if (!tabs.some(x => x[0] === c.tab)) c.tab = 'tabla';
     const ch = champ(k), st = stand(k), confs = k === 'mlb' ? ['LA', 'LN'] : ['Norte', 'Sur'];
     const pane = c.tab === 'tabla' ? paneTabla(k, [], c) : c.tab === 'post' ? bracket(k) : c.tab === 'nums' ? numbers(k)
       : (k === 'mlb' ? confs.flatMap(cf => ['Este', 'Central', 'Oeste'].map(d => [`${CONF[cf]} · ${d}`, teamsOf(k).filter(t => T(t).conf === cf && T(t).div === d)])) : confs.map(cf => [CONF[cf], teamsOf(k).filter(t => T(t).conf === cf)]))
         .map(([lab, l]) => `<div class="pc pad"><h4>${lab}</h4><div class="tiles ${k === 'mlb' ? 'c5' : 'c4'}">${l.map(t => st[t]).sort(byPct).map(s => `<button class="tile tm3" data-go="bbt:${s.t}">${lg(s.t)}<b>${esc(T(s.t).s)}</b><span>${s.w}-${s.l}</span></button>`).join('')}</div></div>`).join('');
-    return `<div class="view">${topP(lgi(k), L.n)}<div class="scroll"><div class="phero"><div class="lbox xl">${lgi(k)}</div><h2 class="xl">${L.full}</h2><div class="aff"><span>${L.fl} ${L.country} · Temporada ${B.season}</span></div>
+    return `<div class="view">${topP(lgi(k), L.n)}<div class="scroll"><div class="phero"><div class="lbox xl">${lgi(k)}</div><h2 class="xl">${L.full}</h2><div class="aff"><span>${L.fl} ${L.country} ·</span>${BBH.pill(c)}</div>
         ${strip([[teamsOf(k).length, 'Equipos'], [regular(k).length.toLocaleString('es-MX'), 'Juegos jugados'], [ch ? T(ch.win).a : inSeason(k) ? 'En curso' : '—', ch ? 'Campeón' : 'Temporada']])}${folBtn(L.fo, 'Seguir liga')}</div>${tabsH(tabs, c)}<div class="pane p2">${pane}</div></div></div>`;
   }
 
@@ -738,7 +739,7 @@ const BB = (function () {
   setInterval(() => { if (!LV || S.moment !== 'bbv' || S.sheet || S.menu) return; const t = now(), sig = smpList().map(g => g.R.filter(r => r[0] <= t).length).join() + '|' + Math.floor(t / 60); if (sig === LSIG) return; LSIG = sig;
     const c = cur(); if (c ? c.k === 'bbg' && SMP[c.id] : S.sport === 'bb' && S.tab === 'main') render(true); }, 4000);
   const menu = () => { if (!B) return ''; if (smpLive()) return '● En vivo'; const l = on(todayK()); return l.some(g => stt(g) === 'live') ? '● En vivo' : l.length ? pl(l.length, 'juego hoy', 'juegos hoy') : inSeason('mlb') || inSeason('lmb') ? 'Sin juegos hoy' : 'Fuera de temporada'; };
-  return {load, ready:() => !!B, home, game, team, league, search, sheet, click, init, menu, fav, favCard, favRow, catalog,
+  return {x:{T, lg, lgi, LGS, CONF, topP, folBtn, tabsH, season:() => B ? B.season : ''}, load, ready:() => !!B, home, game, team, league, search, sheet, click, init, menu, fav, favCard, favRow, catalog,
     nav:(k, i, x) => { if (k === 'bbq') { S.bbq = ''; return {k}; } return k === 'bbg' || k === 'bbt' ? {k, id:+i, tab:'resumen'} : {k, lg:i || 'mlb', tab:x || 'tabla'}; },
     can:(k, i) => !!B && (k === 'bbg' ? !!SMP[+i] || !!BY[+i] && (fin(BY[+i]) || open(BY[+i])) : k === 'bbt' ? !!B.T[+i] && !B.T[+i].as : k === 'bbl' ? !i || !!LGS[i] : k === 'bbq')};
 })();

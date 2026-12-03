@@ -904,6 +904,36 @@ datos pedidos al momento con `fbOnDemand`); al prototipo le falta.
 - **Pruebas**: `v2_pruebas.js` abre dos temporadas (2015, de 17 semanas y 6 clasificados por conferencia, y 2022, de
   18 y 7) y recorre sus pestañas, vistas de la tabla y semanas.
 
+### Hecho en el prototipo: MLB (3-dic-2026, por revisar con el dueño)
+
+- **Cómo se usa**: en el perfil de Grandes Ligas la temporada es la pastilla «Temporada 2026 ⌄», que abre la hoja
+  «Temporadas» (10 anteriores, cada una con su campeón). Al elegir una, el perfil tiene **las mismas pestañas que la
+  temporada en curso**: **Clasificación** (Liga Americana, Liga Nacional o Divisiones), **Postemporada** (campeón y
+  cada serie juego por juego), **Números** (la temporada regular en números y los mejores equipos) y **Equipos**.
+  «↩ Actual» regresa a 2026. En la LMB todavía no hay pastilla, solo el texto «Temporada 2026».
+- **Qué temporadas**: 2015, 2016, 2017, 2018, 2020, 2021, 2022, 2023, 2024 y 2025. A 2010-2014 y 2019 les faltan entre
+  11 y 23 juegos en el proveedor (la tabla quedaría uno o dos juegos corta): los datos están armados pero la pantalla
+  no las ofrece hasta que el dueño decida.
+- **Costo real**: 68 consultas de la cuenta de béisbol (aparte de la de fútbol), una sola vez, para MLB y LMB juntas
+  (`bbh_fetch.py`): 2 por temporada.
+- **Peso**: índice de menos de 1 KB al abrir; cada temporada pesa 4 KB (no lleva los 2,430 juegos: la tabla y los
+  números se calculan al armar).
+- **Comprobación**: cada equipo suma sus 162 juegos (60 en 2020; 163 con juego de desempate); 2024 y 2025 coinciden
+  con la tabla del proveedor; cada serie de postemporada cierra con las victorias que pide su formato; el campeón
+  coincide con una lista propia; los seis, cinco u ocho clasificados por liga quedan en su lugar oficial.
+- **Lo que hubo que poner o corregir** (`bbh_prep.py`; la app necesitará lo mismo):
+  1. **Separar la temporada regular**: el proveedor no la distingue de la pretemporada. Tabla propia con el día
+     inaugural de cada año, las series inaugurales en el extranjero y un cupo de juegos por equipo.
+  2. **Postemporada**: las etiquetas del proveedor se traducen a Comodines, Serie Divisional, Serie de Campeonato
+     y Serie Mundial; los comodines de 2020 llegan sin etiqueta y el desempate de 2013 llega como semifinal.
+  3. **Dos juegos agregados a mano**: el 6 de la Serie Mundial 2020 y el 7 de la de 2025 no están en el proveedor.
+  4. **Lugar de los clasificados**: no se desempata con reglas (cambian cada pocos años); sale de quién recibió a
+     quién en el cuadro. Así 2020 (ocho por liga) y los empates quedan como en la lista oficial.
+  5. **Nombre de entonces**: Cleveland es «Indians» hasta 2021 (con sus siglas en vez del escudo de hoy) y los
+     Athletics son «Oakland Athletics» hasta 2024.
+- **Los juegos no se abren**: al tocar un juego de una serie sale el aviso de que en la app se abre el juego
+  completo (igual que en NBA y NFL).
+
 ### Hecho en el prototipo: Fórmula 1 (3-dic-2026, por revisar con el dueño)
 
 - **Cómo se usa**: en «Campeonato» (Fórmula 1 → «Ver campeonato completo») la temporada es la misma pastilla
