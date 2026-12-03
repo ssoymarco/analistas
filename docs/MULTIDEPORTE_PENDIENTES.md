@@ -32,6 +32,11 @@ https://claude.ai/artifact/VxL3pzyfZnXYTCb9bqQ2Pu. Código en `docs/prototipos/m
   Equipos, Jugadores y Ligas, con tope por grupo y filtros por deporte. Lo que sigues sale primero.
 - Sondeo del marcador de NBA cada **15 s**; reloj sin segundos (el proveedor solo da el minuto del cuarto).
 - **Destello en el marcador** (+2, +3, +5 con el color del equipo) al actualizarse, en todos los deportes.
+- **Modo Rival en todos los deportes** (3-dic-2026): equipos de fútbol, básquetbol, NFL y béisbol; en Motor, pilotos y
+  escuderías; no para jugadores de deportes de equipo. Una sola pieza común (`rvBtn`, hoja `rv:` y `S.rv` en `app.js`):
+  botón en el perfil, hoja que lo explica al activarlo, «Tus rivales» en Siguiendo y su interruptor en los avisos de
+  cada deporte. Un deporte nuevo solo agrega su lista de avisos en `RVA`.
+- **Ícono de la app:** los 13 que ya tiene la app, «Original» por defecto (3-dic-2026).
 - **Íconos de deporte propios, no emoji** (3-dic-2026): donde se nombra un deporte (encabezado, menú, filas, filtros,
   avisos, bienvenida) va su ícono dibujado (`SPI` en `app.js`), igual que los íconos de Siguiendo, Noticias y Perfil.
   Un deporte nuevo trae su ícono con el mismo trazo. Los emojis quedan para eventos e ilustraciones de pantallas vacías.
@@ -181,7 +186,8 @@ Aprobado por el dueño (2-dic-2026): el inicio de F1 completo. Por confirmar: lo
   - Cada tarjeta lleva su línea de competencia: «LaLiga · Jornada 23», «NBA · Temporada regular»,
     «F1 · Gran Premio · Ronda 23».
   - Tarjeta de F1 con la misma retícula que un partido: Gran Premio a la izquierda, hora o ganador al centro,
-    sesión a la derecha; debajo el circuito y, al terminar, 2.º y 3.º y cómo les fue a tus pilotos y equipos.
+    sesión a la derecha; debajo, solo el circuito (el 3-dic-2026 el dueño quitó el 2.º y 3.º y la fila de tus pilotos y
+    equipos: «solo vemos al ganador»; el resto se ve al entrar).
     Lleva una etiqueta de por qué aparece («Sigues a Pérez y 2 más», «Sigues este Gran Premio», «Sigues la
     temporada»). Entran las sesiones con aviso activo; por seguir a un piloto o equipo, clasificación, sprint
     y carrera (las prácticas no).

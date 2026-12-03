@@ -252,3 +252,21 @@
 .apol{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--t3);justify-self:start;margin-bottom:-6px}
 .apocf{position:absolute;inset:0 0 auto 0;height:210px;pointer-events:none;overflow:hidden}
 .apocf i{position:absolute;left:var(--x);top:var(--y);width:8px;height:14px;border-radius:2px;background:var(--c);transform:rotate(var(--r));opacity:.85}
+
+/* ── Ícono de la app ── */
+.apic2{display:inline-block;flex:none;background-image:url(img/ap_ico.webp);background-repeat:no-repeat;border-radius:22.5%;box-shadow:0 0 0 1px var(--border2)}
+.mrw .apic2{margin-right:6px}
+.apiv{display:grid;justify-items:center;gap:8px;padding:10px 0 18px}.apiv .hs{display:grid;justify-items:center;gap:7px;padding:22px 34px 14px;border-radius:24px;background:linear-gradient(160deg,color-mix(in srgb,var(--blue) 26%,var(--card)),color-mix(in srgb,var(--emerald) 16%,var(--card)))}
+.apiv .hs .apic2{box-shadow:0 8px 20px rgba(0,0,0,.28)}.apiv .hs span{font-size:12px;font-weight:600;color:var(--t1)}.apiv p{font-size:12.5px;color:var(--t3);margin:0}
+.apig{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.apig button{position:relative;font-family:inherit;display:grid;justify-items:center;gap:8px;padding:14px 4px 11px;border-radius:16px;background:var(--card);border:2px solid transparent;color:var(--t2);font-size:12.5px;font-weight:600}
+.apig button.on{border-color:var(--emerald);color:var(--t1);font-weight:800}
+.apig button em{position:absolute;top:7px;right:7px;width:20px;height:20px;border-radius:50%;background:var(--emerald);color:#04130c;display:grid;place-items:center;font-style:normal}.apig button em svg{width:12px;height:12px;stroke-width:3.2}
+.apig button em.l{background:var(--elev);font-size:10px}.apig button.lk .apic2{opacity:.72}
+
+/* ── Modo Rival (común a todos los deportes) ── */
+.rvrow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:2px}.rvrow .follow{margin-top:0}
+.follow.rvb{border-style:dashed}.follow.rvb.on{background:var(--live-dim);color:var(--live);border-color:transparent;border-style:solid}
+.rvh,.rvr{display:flex;align-items:center;gap:12px}.rvh{padding:2px 0 8px}.rvr{padding:10px 14px;border-top:1px solid var(--border2)}
+.rvi{width:40px;height:40px;flex:none;display:grid;place-items:center}.rvi img{width:36px;height:36px;object-fit:contain}.rvi .spi{width:24px;height:24px}
+.rvh .tx,.rvr .tx{flex:1;min-width:0;display:grid}.rvh .tx b{font-size:16px;font-weight:800}.rvr .tx b{font-size:14px;font-weight:700}.rvh .tx small,.rvr .tx small{font-size:11.5px;color:var(--t3)}

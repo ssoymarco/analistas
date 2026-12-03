@@ -74,11 +74,11 @@ const FBP = (function () {
 
   /* ════ Equipo ════ */
   function teamHdr(id, c, tabsHtml, body) {
-    const t = T(id), m = TM(id), k = m ? m.lg : (teamFx(id).map(g => g.lg).find(l => table(l)) || (teamFx(id)[0] || {}).lg), r = k ? rowOf(k, id) : null, fol = S.fo.has('fb' + id), rv = S.fo.has('rv' + id);
+    const t = T(id), m = TM(id), k = m ? m.lg : (teamFx(id).map(g => g.lg).find(l => table(l)) || (teamFx(id)[0] || {}).lg), r = k ? rowOf(k, id) : null, fol = S.fo.has('fb' + id);
     return `<div class="view" style="--home:${t.c[0]};--away:${t.c[1]}">${top(esc(t.n), 'Se comparte el perfil del equipo con su enlace.')}
       <div class="scroll"><div class="phero fqh"><div class="pav">${lg(id)}</div><h2>${esc(t.n)}</h2>
         <div class="psub">${k ? `<button data-go="fbl:${k}">${lgi(k)}${esc(LGA(k).n)}</button>` : ''}${m && m.ve[1] ? ` · ${esc(m.ve[1])}` : ''}</div>
-        <div class="fqfb">${folBtn('fb' + id, fol)}<button class="follow fqrv ${rv ? 'on' : ''}" ${rv ? `data-fb="rv:${id}"` : `data-sheet="fbs:rv-${id}"`} aria-pressed="${rv}">😈 ${rv ? 'Es tu rival' : 'Modo Rival'}</button></div>
+        <div class="fqfb">${folBtn('fb' + id, fol)}${rvBtn('fb' + id)}</div>
         ${r ? `<div class="fqtl"><div><b>${r[0]}.º</b><span>lugar</span></div><div><b>${r[2]}</b><span>puntos</span></div><div><b>${r[4]}-${r[5]}-${r[6]}</b><span>G-E-P</span></div><div class="fqf5">${[...(r[9] || '')].slice(-5).map(x => `<i class="${{W:'g', D:'e', L:'p'}[x]}">${{W:'G', D:'E', L:'P'}[x]}</i>`).join('')}<span>últimos 5</span></div></div>` : ''}</div>
       ${tabsHtml}<div class="pane">${body}</div></div></div>`;
   }

@@ -486,7 +486,7 @@ const BB = (function () {
         ${best.length > 4 ? `<div class="pc"><div class="pch up"><b>Su mejor y su peor rival</b><span>3 juegos o más</span></div>${oppRow(best[0])}${oppRow(best[best.length - 1])}</div>` : ''}`; }
     } else pane = paneTabla(k, [t], c);
     return `<div class="view">${topP(lg(t), tm.s)}<div class="scroll"><div class="phero"><div class="lbox xl bblb">${lg(t)}</div><h2 class="big">${esc(tm.n)}</h2><div class="aff"><button data-go="bbl:${k}">${lgi(k)}${LGS[k].n}</button><span>· ${k === 'mlb' ? `${CONF[tm.conf]} · ${tm.div}` : CONF[tm.conf]}</span></div>${ch && ch.win === t ? `<div class="bbch">🏆 Campeón ${B.season}</div>` : ''}
-        ${strip([[st.n ? `${st.w}-${st.l}` : '—', 'Récord'], [st.n ? ord(placeOf(t)) : '—', CONF[tm.conf].replace('Liga ', 'L. ')], [st.stk || '—', 'Racha']])}${folBtn('bb' + t)}</div>${tabsH(tabs, c)}<div class="pane p2">${pane}</div></div></div>`;
+        ${strip([[st.n ? `${st.w}-${st.l}` : '—', 'Récord'], [st.n ? ord(placeOf(t)) : '—', CONF[tm.conf].replace('Liga ', 'L. ')], [st.stk || '—', 'Racha']])}<div class="rvrow">${folBtn('bb' + t)}${rvBtn('bb' + t)}</div></div>${tabsH(tabs, c)}<div class="pane p2">${pane}</div></div></div>`;
   }
 
   /* ── Liga: clasificación, postemporada, números y equipos ── */

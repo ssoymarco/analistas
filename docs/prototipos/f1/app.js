@@ -9,7 +9,7 @@ const km = x => x == null ? '—' : String(Math.round(x * 10) / 10);
 /* Estado. Los "momentos" mueven el reloj del prototipo para ver el inicio en distintos puntos del fin de semana. */
 const BASE = {hoy:'2026-12-02T10:00:00-06:00', fbv:'2026-12-02T13:12:00-06:00', fbf:'2026-12-02T13:53:00-06:00', sab:'2026-11-28T10:30:00-06:00', dom:'2026-11-29T12:30:00-06:00', fin:'2026-12-14T10:00:00-06:00', bb:'2026-08-15T10:00:00-06:00'};
 const TZN = {'America/Mexico_City':'Ciudad de México', 'America/Tijuana':'Tijuana', 'America/Sao_Paulo':'São Paulo'};
-const S = {np:{on:true, f1:{on:true, rem:true, lead:15, fp:false, q:true, spr:true, race:true, res:true, live:true}, bk:{on:true, rem:true, lead:15, start:true, close:true, end:true, player:true}, nfl:{on:true, rem:true, lead:15, inact:true, start:true, score:true, close:true, end:true, player:true}, fb:{on:true, rem:true, lead:15, goals:true, cards:true, flow:true, start:true, lineups:true, rival:false}},
+const S = {np:{on:true, f1:{on:true, rem:true, lead:15, fp:false, q:true, spr:true, race:true, res:true, live:true}, bk:{on:true, rem:true, lead:15, start:true, close:true, end:true, player:true}, nfl:{on:true, rem:true, lead:15, inact:true, start:true, score:true, close:true, end:true, player:true}, fb:{on:true, rem:true, lead:15, goals:true, cards:true, flow:true, start:true, lineups:true, rival:true}},
   tab:'main', sq:'', ssp:'all', fo:new Set(['fb541', 'fb2287', 'bk145', 'lg262', 'lg140', 'pl1', 'lgnba', 'af17', 'af24']), ngf:new Set(), ngm:new Set(), mute:new Set(), sport:'fb', nwk:null, fday:'', hl:{}, moment:'hoy', tz:'America/Mexico_City', gp:null, menu:false, sheet:null, toast:'', nav:[], champ:'d', pick:'d',
   fd:new Set([10, 105]), ft:new Set([3]), gf:{}, all:true, votes:{}, zv:{k:1, x:0, y:0}, est:{}, estm:{}, t0:Date.now()};
 const nowMs = () => Date.parse(BASE[S.moment]) + (Date.now() - S.t0);
@@ -310,6 +310,22 @@ function calendar() {
 }
 
 /* ── Hojas: trazado ampliado, avisos del Gran Premio, seguir pilotos y equipos ── */
+/* ── Modo Rival: igual en todos los deportes. Se marca a un equipo (o, en Motor, a un piloto o escudería) y solo llegan avisos cuando
+   le va mal. Los de fútbol son los cuatro que la app ya manda hoy; los demás salen del marcador o del resultado, que el proveedor sí da. ── */
+S.rv = new Set();
+const RVA = {
+  fb:[['💔', 'Cuando pierde', 'Con el marcador final.'], ['😱', 'Cuando lo golean', 'Pierde por tres goles o más.'], ['🟥', 'Cuando le expulsan a un jugador', 'Tarjeta roja en contra.'], ['❌', 'Cuando falla un penal', 'También en la tanda de penales.']],
+  bk:[['💔', 'Cuando pierde', 'Con el marcador final.'], ['😱', 'Cuando le dan una paliza', 'Pierde por 20 puntos o más.'], ['🚪', 'Cuando queda eliminado', 'En playoffs.']],
+  nfl:[['💔', 'Cuando pierde', 'Con el marcador final.'], ['😱', 'Cuando le dan una paliza', 'Pierde por 17 puntos o más.'], ['🚪', 'Cuando queda eliminado', 'En playoffs.']],
+  bb:[['💔', 'Cuando pierde', 'Con el marcador final.'], ['🥚', 'Cuando lo blanquean', 'Termina el juego sin anotar carrera.'], ['🚪', 'Cuando queda eliminado', 'En postemporada.']],
+  d:[['💥', 'Cuando abandona', 'En la carrera o en el sprint.'], ['📉', 'Cuando termina fuera de los puntos', 'Del 11.º lugar hacia atrás.'], ['🐢', 'Cuando cae en la primera ronda', 'Eliminado en la Q1 de la clasificación.']],
+  t:[['💥', 'Cuando abandona uno de sus autos', 'En la carrera o en el sprint.'], ['📉', 'Cuando no suma puntos', 'Ninguno de sus dos autos entra en los diez primeros.']]};
+const rvKind = k => k.startsWith('fb') ? 'fb' : k.startsWith('bk') ? 'bk' : k.startsWith('af') ? 'nfl' : k.startsWith('bb') ? 'bb' : k[0] === 'd' ? 'd' : 't', rvSp = k => ({d:'f1', t:'f1'})[rvKind(k)] || rvKind(k);
+const rvWho = k => ({d:['el piloto', 'este piloto'], t:['la escudería', 'esta escudería']})[rvKind(k)] || ['el equipo', 'este equipo'];
+const rvInfo = k => { const it = catalog().find(x => x.key === k); if (it) return {n:it.n, ic:it.ic}; if (rvKind(k) === 'fb' && FB.ready()) { const t = FB.x.T(+k.slice(2)); if (t) return {n:t.n, ic:FB.x.lg(+k.slice(2))}; } return {n:'', ic:''}; };
+const rvBtn = k => { const on = S.rv.has(k); return `<button class="follow rvb ${on ? 'on' : ''}" ${on ? `data-rv="${k}"` : `data-sheet="rv:${k}"`} aria-pressed="${on}">😈 ${on ? 'Es tu rival' : 'Modo Rival'}</button>`; };
+const rvRows = sp => { const l = [...S.rv].filter(k => sp === 'all' || rvSp(k) === sp); if (!l.length) return '';          // en Siguiendo: tus rivales, para quitarlos sin ir a su perfil
+  return `<div class="sec rvs"><div class="sec-h"><span class="fl">😈</span>Tus rivales<span class="cnt">${l.length}</span><span class="sp1"></span></div>${l.map(k => { const i = rvInfo(k); return `<div class="rvr"><span class="rvi">${i.ic}</span><span class="tx"><b>${esc(i.n)}</b><small>Solo te avisamos cuando le va mal</small></span><button class="fbtn" data-rv="${k}">Quitar</button></div>`; }).join('')}</div>`; };
 function sheet() {
   const [k, a] = S.sheet.split(':'); let title = '', body = '';
   if (k === 'trk') { const g = G[+a]; title = tl(g.circ);
@@ -340,6 +356,12 @@ function sheet() {
   if (k === 'nfp' || k === 'nfe') { const r = NF.sheet(k, a); title = r.title; body = r.body; }
   if (k === 'bbs') { const r = BB.sheet(a); title = r.title; body = r.body; }
   if (k === 'fbs') { const r = FB.sheet(a); title = r.title; body = r.body; }
+  if (k === 'rv') { const i = rvInfo(a), w = rvWho(a); title = '😈 Modo Rival';          // se explica cada vez que se activa
+    body = `<div class="rvh"><span class="rvi">${i.ic}</span><span class="tx"><b>${esc(i.n)}</b><small>Márcalo como tu rival</small></span></div>
+      <div class="cap" style="margin:2px 0 10px">Para ${w[0]} que no soportas. No lo sigues: solo te avisamos cuando le va mal.</div>
+      <div class="sec" style="margin:0">${RVA[rvKind(a)].map(([e, l, d]) => `<div class="mrw nrow st"><span class="e">${e}</span><span class="tx"><b>${l}</b><small>${d}</small></span></div>`).join('')}</div>
+      <div class="cap" style="margin-top:10px">Puedes tener varios rivales. No entran en tus Favoritos y lo quitas cuando quieras desde su perfil o desde Siguiendo.</div>
+      <button class="cta" data-rv="${a}" style="margin-top:12px">Activar Modo Rival</button>`; }
   if (k === 'aph') { const r = AP.sheet(a); title = r.title; body = r.body; }
   if (k === 'sports') { title = 'Cambiar de deporte'; body = `<div class="spsh">${sportRows()}</div><button class="mi-foot" data-menu="edit">Elegir qué deportes aparecen aquí</button>`; }
   if (k === 'pick') { const tb = table(), isD = S.pick === 'd'; title = 'Seguir pilotos y escuderías';
@@ -663,7 +685,7 @@ function driver(c) {
   return `<div class="view"><div class="top">${backBtn}<button class="ttl" data-go="champ" aria-label="Ver la Fórmula 1">${SPI.f1} Fórmula 1 · Piloto</button><button class="ib" data-toast="Compartir abre la hoja del sistema.">${shareIc}</button></div>
     <div class="scroll"><div class="phero">${dv(id, e.t, 88)}<h2 class="big">${esc(p.n)}</h2>
       <div class="aff"><span>${flagOf(p.cc)} ${CTRY[p.cc] || ''}</span>${p.num != null ? `<span class="cnm lg3" style="--c:${tcol(e.t)}">#${p.num}</span>` : ''}${e.t ? `<button data-go="team:${e.t}">${tlogo(e.t)}${esc(tname(e.t))}</button>` : ''}</div>
-      <button class="follow ${on ? 'on' : ''}" data-fd="${id}">${on ? '✓ Siguiendo' : 'Seguir'}</button>
+      <div class="rvrow"><button class="follow ${on ? 'on' : ''}" data-fd="${id}">${on ? '✓ Siguiendo' : 'Seguir'}</button>${rvBtn('d' + id)}</div>
       ${strip([[typeof e.pos === 'number' ? ord(e.pos) : '—', 'Campeonato'], [e.pts, 'Puntos'], [x.wins, 'Victorias'], [x.pods, 'Podios']])}</div>
       ${ptabs(tabs, c)}<div class="pane p2">${pane}</div></div></div>`;
 }
@@ -692,7 +714,7 @@ function team(c) {
   }
   return `<div class="view"><div class="top">${backBtn}<button class="ttl" data-go="champ" aria-label="Ver la Fórmula 1">${SPI.f1} Fórmula 1 · Escudería</button><button class="ib" data-toast="Compartir abre la hoja del sistema.">${shareIc}</button></div>
     <div class="scroll"><div class="phero" style="--c:${t.c}"><div class="lbox xl">${tlogo(id)}</div><h2 class="big">${esc(t.n)}</h2><div class="aff"><span>${esc(tl(t.base))}</span></div>
-      <button class="follow ${on ? 'on' : ''}" data-ft="${id}">${on ? '✓ Siguiendo' : 'Seguir'}</button>
+      <div class="rvrow"><button class="follow ${on ? 'on' : ''}" data-ft="${id}">${on ? '✓ Siguiendo' : 'Seguir'}</button>${rvBtn('t' + id)}</div>
       ${strip([[typeof e.pos === 'number' ? ord(e.pos) : '—', 'Constructores'], [e.pts, 'Puntos'], [x.wins, 'Victorias'], [x.pods, 'Podios']])}</div>
       ${ptabs(tabs, c)}<div class="pane p2">${pane}</div></div></div>`;
 }
@@ -757,11 +779,9 @@ function favItems() {
 function f1Card(x) {                  // misma retícula que un partido: Gran Premio a la izquierda, hora o resultado al centro, sesión a la derecha
   const {g, s} = x, i = G.indexOf(g), done = hasRes(s), w = done ? s.R[0] : null;
   const ctr = x.st === 'live' ? liveB : done ? `<span class="sc f1w">${tk(w[1])}${esc(DR[w[0]].a)}</span><span class="stt">${s.k === 'race' || s.k === 'spr' ? 'Ganó' : s.k === 'q' || s.k === 'sq' ? 'Pole' : 'El más rápido'}</span>` : `<span class="tp">${hm(s.d)}</span>`;
-  const rest = done ? s.R.slice(1, 3).map((r, n) => `${ord(n + 2)} ${esc(DR[r[0]].s)}`) : [];
-  const mineR = done ? [...[...S.fd].map(id => { const r = s.R.find(v => v[0] === id); return r ? `${esc(DR[id].s)} <b>${out(r) ? 'AB' : ord(r[2])}</b>` : ''; }), ...[...S.ft].map(id => { const rs = s.R.filter(v => v[1] === id).map(v => out(v) ? 'AB' : ord(v[2])); return rs.length ? `${esc(TM[id].n)} <b>${rs.join(' y ')}</b>` : ''; })].filter(Boolean) : [];
   return `<button class="mc" data-go="gp:${i}:${s.k}"><div class="mc-meta"><span>${SPI.f1}</span>Fórmula 1 · Ronda ${g.r}<span class="why">${f1Why(g)}</span></div>
     <div class="mc-row"><div class="tm"><span class="fg">${g.fl}</span><span>${esc(g.n)}</span></div><div class="ctr">${ctr}</div><div class="tm r"><span>${SN[s.k]}</span></div></div>
-    <div class="vn"><span>🏁</span>${esc(tl(g.circ))}${rest.length ? ' · ' + rest.join(' · ') : ''}</div>${mineR.length ? `<div class="f1m">${mineR.join('<i>·</i>')}</div>` : ''}</button>`;
+    <div class="vn"><span>🏁</span>${esc(tl(g.circ))}</div></button>`;          // solo el ganador: el resto del resultado se ve al entrar (decisión del dueño, 3-dic-2026)
 }
 function evCard(x) {
   const e = x.e, fin = x.st === 'final', lw = fin && e.ls > e.rs, rw = fin && e.rs > e.ls, img = k => `<img src="img/${k}.webp" alt="" loading="lazy">`;
@@ -869,7 +889,7 @@ function sigBody() {
   }
   if (sp === 'f1') {                                                         // en F1 son pocos: se listan todos, sin «sugeridos»
     const sec = (lab, l) => l.length ? `<div class="sec">${head('', lab, nfol(l) || null)}${l.map(row).join('')}</div>` : '', f1 = cat.filter(it => it.sp === 'f1').sort((x, y) => was(y) - was(x));       // lo que ya seguías, primero; el resto en orden de campeonato
-    return sec('Liga', f1.filter(it => it.ty === 'league')) + sec('Pilotos', f1.filter(it => it.ty === 'player')) + sec('Escuderías', f1.filter(it => it.ty === 'team')) + sec('Grandes Premios', f1.filter(it => it.ty === 'event'));
+    return sec('Liga', f1.filter(it => it.ty === 'league')) + sec('Pilotos', f1.filter(it => it.ty === 'player')) + sec('Escuderías', f1.filter(it => it.ty === 'team')) + sec('Grandes Premios', f1.filter(it => it.ty === 'event')) + rvRows('f1');
   }
   cat.sort((x, y) => (x.sp === 'f1' || y.sp === 'f1' ? 0 : pop(x) - pop(y)));          // la F1 conserva el orden del campeonato
   const fol = cat.filter(was); let h = '';
@@ -877,6 +897,7 @@ function sigBody() {
     return `<div class="sec">${head(SPN[k][0], SPN[k][1], nfol(l), `<button class="go" data-ssp="${k}">Ver ›</button>`)}${l.map(row).join('')}</div>`; }).join('');
   else h += TYO.filter(ty => fol.some(it => it.sp === sp && it.ty === ty)).map(ty => { const l = fol.filter(it => it.sp === sp && it.ty === ty); return `<div class="sec">${head('', TYN[ty](sp), nfol(l))}${l.map(row).join('')}</div>`; }).join('');
   if (!fol.some(inSp)) h += `<div class="empty fe"><div class="big">${sp === 'all' ? '🤍' : SPN[sp][0]}</div><b>${sp === 'all' ? 'Aún no sigues nada' : 'Aún no sigues nada de ' + SPN[sp][1]}</b>Empieza con los sugeridos de abajo o busca por nombre.</div>`;
+  h += rvRows(sp);
   const sug = ty => { const pool = cat.filter(it => !was(it) && it.ty === ty && inSp(it)), bk = sub => pool.filter(it => it.sp === 'bk' && it.sub === sub);
     return sp === 'all' ? Object.keys(SPN).flatMap(k => k === 'bk' && ty === 'team' ? [...bk('NBA').slice(0, 3), ...bk('LNBP').slice(0, 2)] : pool.filter(it => it.sp === k).slice(0, 4)) : pool.slice(0, 14); };
   const car = (lab, l) => l.length ? `<div class="slabel pad">${lab}</div><div class="sgs">${l.map(it => { const on = isFol(it); return `<button class="sgc ${on ? 'on' : ''}" data-sfol="${it.key}" aria-pressed="${on}"><span class="sgi">${it.ic}</span><b>${esc(it.n)}</b><small>${esc(it.sp === 'f1' || sp !== 'all' ? it.sub : SPN[it.sp][1])}</small><span class="add">${on ? '✓ Siguiendo' : '＋ Seguir'}</span></button>`; }).join('')}</div>` : '';
@@ -918,7 +939,7 @@ const NPD = {
     ['Antes del partido', [['rem', '⏰', 'Recordatorio del partido', 'Te avisamos minutos antes de que arranque.']]],
     ['Eventos del partido', [['goals', '⚽', 'Goles', 'Incluye goles anulados por el VAR.'], ['cards', '🟨', 'Tarjetas', 'Amarillas y rojas.'], ['flow', '🔄', 'Desarrollo y final del partido', 'Medio tiempo, final, sustituciones, prórroga y penales.']]],
     ['Estado del partido', [['start', '🏁', 'Inicio del partido', ''], ['lineups', '📋', 'Alineaciones confirmadas', '']]],
-    ['Modo Rival 😈', [['rival', '💔', 'Cuando pierde tu rival', '']]]],
+    ],
     foot:'Son los mismos ajustes que la app tiene hoy para fútbol.'}};
 const defK = () => { const p = S.np.f1, o = []; if (p.fp) o.push('fp1', 'fp2', 'fp3'); if (p.q) o.push('q', 'sq'); if (p.spr) o.push('spr'); if (p.race) o.push('race'); return o; };
 function notif(c) {
@@ -930,10 +951,11 @@ function notif(c) {
       <div class="pc">${tg('on', '🔔', 'Recibir notificaciones', 'Apágalo para silenciar todas las alertas temporalmente.')}</div>
       <div class="slabel">Por deporte</div><div class="sec">${[['fb', SPI.fb, 'Fútbol'], ['bk', SPI.bk, 'Básquetbol'], ['nfl', SPI.nfl, 'NFL'], ['bb', SPI.bb, 'Béisbol'], ['f1', SPI.f1, 'Motor']].map(([k, e, l]) => `<button class="mrw nrow" data-go="notif:${k}"><span class="e">${e}</span><span class="tx"><b>${l}</b><small>${sum(k)}</small></span><span class="chv">›</span></button>`).join('')}</div>`;
   } else {
-    const d = NPD[sp], p = S.np[sp];
+    const d = NPD[sp], p = S.np[sp], rvs = [...S.rv].filter(k => rvSp(k) === sp).map(k => rvInfo(k).n); if (p.rival == null) p.rival = true;
     body = d.secs.map(([lab, rows], n) => `${lab ? `<div class="slabel">${lab}</div>` : ''}<div class="pc ${n && !p.on ? 'dis' : ''}">${rows.map(([k, ic, l, desc]) => tg(`${sp}.${k}`, ic, l, desc)).join('')}${
       rows[0][0] === 'rem' && p.rem ? `<div class="swr"><span class="tx"><b style="overflow:visible">¿Cuánto antes?</b></span><span class="ldc">${[5, 15, 30].map(m => `<button data-lead="${sp}:${m}" aria-pressed="${p.lead === m}">${m} min</button>`).join('')}</span></div>` : ''}</div>`).join('')
       + `<div class="slabel">Modo Estadio</div><div class="sec"><button class="mrw nrow" ${sp === 'f1' && gpState(currentGP()) !== 'done' ? `data-sheet="bell:${G.indexOf(currentGP())}"` : `data-sheet="est:${sp}"`}><span class="e">🏟️</span><span class="tx"><b>Retrasar mis avisos</b><small>Cable o antena, 3 min · Streaming, 5 min. Se activa en cada ${sp === 'f1' ? 'Gran Premio' : sp === 'bb' ? 'juego' : 'partido'}.</small></span><span class="chv">›</span></button></div>
+      <div class="slabel">Modo Rival</div><div class="pc ${p.on ? '' : 'dis'}">${tg(`${sp}.rival`, '😈', 'Avisos de tus rivales', rvs.length ? `Cuando le va mal a ${joinEs(rvs)}.` : `Aún no marcas rivales. Se activa desde el perfil de ${sp === 'f1' ? 'un piloto o una escudería' : 'un equipo'}.`)}</div>
       <div class="cap" style="padding:0 4px">${d.foot}</div>`;
   }
   return `<div class="view"><div class="top">${backBtn}<div class="ttl">${sp === 'all' ? 'Notificaciones' : NPD[sp].title}</div><span class="ib"></span></div><div class="scroll"><div class="pane p2">${body}</div></div></div>`;
@@ -970,7 +992,7 @@ function render(keep) {
   const ph = $('#phone'), sc = keep && $('.scroll', ph) ? $('.scroll', ph).scrollTop : 0, gx = keep && $('#gps') ? $('#gps').scrollLeft : null, shs = keep && $('.sheet', ph) ? $('.sheet', ph).scrollTop : 0, c = cur();
   const hs = keep ? [...ph.querySelectorAll('.sgs,.schs,.prc')].map(el => el.scrollLeft) : [];
   const px = keep && $('.pills.sp', ph) ? $('.pills.sp', ph).scrollLeft : 0, qx = keep && $('#pq', ph) ? $('#pq', ph).scrollLeft : 0, mxs = keep && $('.mx', ph) ? $('.mx', ph).scrollLeft : 0;
-  ph.innerHTML = (c ? ({cal:calendar, gp, champ, drv:driver, team, notif, nflg:NF.game, nflt:NF.team, nflp:NF.player, nfll:NF.league, bbg:BB.game, bbt:BB.team, bbl:BB.league, bbq:BB.search, fbg:FB.game, fbl:FB.league, fbt:FB.team, fbp:FB.player, fbq:FB.search, apn:AP.note, aps:AP.streak, apt:AP.titular, apq:AP.search, apo:AP.onboard})[c.k](c) : S.tab === 'sig' ? sigScreen() : S.tab === 'news' && AP.ready() ? AP.news() : S.tab === 'perfil' ? AP.profile() : home()) + (S.sheet ? sheet() : '') + (S.toast ? `<div class="toast" role="status">${esc(S.toast)}</div>` : '');
+  ph.innerHTML = (c ? ({cal:calendar, gp, champ, drv:driver, team, notif, nflg:NF.game, nflt:NF.team, nflp:NF.player, nfll:NF.league, bbg:BB.game, bbt:BB.team, bbl:BB.league, bbq:BB.search, fbg:FB.game, fbl:FB.league, fbt:FB.team, fbp:FB.player, fbq:FB.search, apn:AP.note, aps:AP.streak, apt:AP.titular, api:AP.icon, apq:AP.search, apo:AP.onboard})[c.k](c) : S.tab === 'sig' ? sigScreen() : S.tab === 'news' && AP.ready() ? AP.news() : S.tab === 'perfil' ? AP.profile() : home()) + (S.sheet ? sheet() : '') + (S.toast ? `<div class="toast" role="status">${esc(S.toast)}</div>` : '');
   if ($('.view', ph) && !$('.tabs', ph) && !$('.view.nobar', ph)) $('.view', ph).insertAdjacentHTML('beforeend', bottomTabs());          // la bienvenida va sin barra
   ph.querySelectorAll('.streak').forEach(e => { e.dataset.go = 'aps'; e.setAttribute('role', 'button'); e.setAttribute('aria-label', 'Tu racha: ' + e.textContent.trim()); });          // la racha del encabezado abre su pantalla
   if (keep && $('.scroll', ph)) $('.scroll', ph).scrollTop = sc;
@@ -988,8 +1010,8 @@ function render(keep) {
 }
 function toast(msg) { S.toast = msg; render(true); clearTimeout(toastTimer); toastTimer = setTimeout(() => { S.toast = ''; render(true); }, 3000); }
 document.addEventListener('click', e => {
-  if (cur() && cur().k === 'nba' && e.target.closest('#phone') && !e.target.closest('.sheet,[data-sheet],.tabs')) return;      // dentro de la NBA, los toques son de su módulo (salvo las hojas del cascarón)
-  const b = e.target.closest('[data-nf],[data-bb],[data-fb],[data-ap],[data-nb],[data-estm],[data-est],[data-np],[data-lead],[data-tab],[data-ssp],[data-sfol],[data-smute],[data-tabsw],[data-fday],[data-f1f],[data-hl],[data-hlp],[data-flow],[data-zoom],[data-vote],[data-fd],[data-ft],[data-pick],[data-sbell],[data-gbell],[data-allgp],[data-sheet],[data-toast],[data-set],[data-go],[data-gp],[data-back],[data-moment],[data-tz],[data-sport],[data-menu],[data-champ]'); if (!b || !D) return;
+  if (cur() && cur().k === 'nba' && e.target.closest('#phone') && !e.target.closest('.sheet,[data-sheet],[data-rv],.tabs')) return;      // dentro de la NBA, los toques son de su módulo (salvo las hojas del cascarón)
+  const b = e.target.closest('[data-rv],[data-nf],[data-bb],[data-fb],[data-ap],[data-nb],[data-estm],[data-est],[data-np],[data-lead],[data-tab],[data-ssp],[data-sfol],[data-smute],[data-tabsw],[data-fday],[data-f1f],[data-hl],[data-hlp],[data-flow],[data-zoom],[data-vote],[data-fd],[data-ft],[data-pick],[data-sbell],[data-gbell],[data-allgp],[data-sheet],[data-toast],[data-set],[data-go],[data-gp],[data-back],[data-moment],[data-tz],[data-sport],[data-menu],[data-champ]'); if (!b || !D) return;
   const d = b.dataset;
   if (d.nf) return NF.click(d.nf);
   if (d.bb) return BB.click(d.bb);
@@ -1013,6 +1035,8 @@ document.addEventListener('click', e => {
   if (d.nb) { const [k, v] = d.nb.split(':'); if (!NB.open(k, v)) return toast('Este partido no tiene detalle en los datos de ejemplo.'); S.sheet = null; S.menu = false; S.nav.push({k:'nba'}); return NB.render(); }
   if (d.estm) { const [id, m] = d.estm.split(':').map(Number), on = S.estm[id] !== m; S.estm[id] = on ? m : 0; return toast(on ? `Modo Estadio activado: los avisos de ese partido llegan ${m} minutos después.` : 'Modo Estadio apagado.'); }
   if (d.est) { const [i, m] = d.est.split(':').map(Number), on = S.est[i] !== m; S.est[i] = on ? m : 0; return toast(on ? `Modo Estadio activado en ${G[i].n}: tus avisos llegan ${m} minutos después. El recordatorio de inicio no se retrasa.` : 'Modo Estadio apagado.'); }
+  if (d.rv) { const k = d.rv, on = !S.rv.has(k), n = rvInfo(k).n; S.rv[on ? 'add' : 'delete'](k); if (on && S.np[rvSp(k)]) S.np[rvSp(k)].rival = true; S.sheet = null; render(true);
+    return toast(on ? `😈 ${n} es tu rival. Te avisaremos cuando le vaya mal.` : `${n} ya no es tu rival.`); }
   if (d.np) { const [a, k] = d.np.split('.'); if (k) S.np[a][k] = !S.np[a][k]; else S.np[a] = !S.np[a]; return render(true); }
   if (d.lead) { const [a, m] = d.lead.split(':'); S.np[a].lead = +m; return render(true); }
   if (d.tab) { S.tab = d.tab; S.menu = false; S.sheet = null; S.nav = []; S.snap = null; return render(); }
@@ -1041,7 +1065,7 @@ document.addEventListener('click', e => {
     else if (k === 'nflt' || k === 'nflp' || k === 'nfll') { if (!NF.can(k, +i)) return; S.sheet = null; S.nav.push({k, id:+i, tab:k === 'nfll' ? 'tabla' : 'resumen'}); }
     else if (/^bb[gtlq]$/.test(k)) { if (!BB.can(k, i)) return; S.sheet = null; S.nav.push(BB.nav(k, i, ses)); }
     else if (/^fb[gltpq]$/.test(k)) { if (!FB.can(k, i)) return; S.sheet = null; S.nav.push(FB.nav(k, i)); }
-    else if (/^ap[nstqo]$/.test(k)) { if (!AP.can(k, i)) return; S.sheet = null; S.menu = false; S.nav.push(AP.nav(k, i)); }
+    else if (/^ap[nstqoi]$/.test(k)) { if (!AP.can(k, i)) return; S.sheet = null; S.menu = false; S.nav.push(AP.nav(k, i)); }
     else S.nav.push({k});
     return render(); }
 });

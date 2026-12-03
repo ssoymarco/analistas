@@ -58,7 +58,14 @@
       <div class="k"><span><b class="n">58%</b>Cavaliers</span><span><b class="n">373</b>yardas</span><span><b class="n">1:23.4</b>vuelta</span></div></button>`;
 
   function notes() {
-    return `<h2>Fútbol: perfiles de equipo, jugador y liga, cuadros y búsqueda</h2>
+    return `<h2>Lo nuevo del 3 de diciembre</h2>
+    <ul>
+      <li><b>Modo Rival en todos los deportes:</b> abre el perfil de un equipo (fútbol, básquetbol, NFL, béisbol) o de un piloto o escudería y toca «😈 Modo Rival». Sube la hoja que lo explica; al activarlo aparece en <b>Siguiendo › Tus rivales</b> y en los avisos de ese deporte.</li>
+      <li><b>Ícono de la app:</b> Perfil › Ícono de la app. Los 13 que ya tiene la app, «Original» por defecto. Cambia la <b>Cuenta</b> a «Titular» (barra de arriba) para elegir; con el plan gratis se ven con candado.</li>
+      <li><b>Favoritos:</b> la tarjeta de Fórmula 1 ya solo muestra al ganador.</li>
+      <li><b>Barra de iPhone:</b> se contrae al bajar («Solo la actual»).</li>
+    </ul>
+    <h2>Fútbol: perfiles de equipo, jugador y liga, cuadros y búsqueda</h2>
     <ul>
       <li><b>Equipo</b> (toca el escudo en un partido, o búscalo con la lupa de Fútbol): Resumen, Partidos de toda la temporada, Plantilla con foto, Estadísticas y Tabla. Prueba con <b>Real Madrid</b> o <b>Guadalajara</b>.</li>
       <li><b>Gráficas del equipo:</b> su camino en la tabla jornada a jornada, ganados-empatados-perdidos (con «En casa / De visitante»), cuándo hace y recibe los goles, lo que genera contra lo que le generan partido a partido (toca una barra y abre el partido), y cómo se para.</li>

@@ -136,6 +136,14 @@ N = [
        'Houston hizo 10 puntos en ese cuarto para forzar la prórroga y la resolvió con tres puntos más.'],
       [aft(afid['Texans']), aft(afid['Ravens'])], 'nflg:21686', ['NFL', 'Semana 12'], None, 'Crónica'),
 ]
-out = {'N': sorted(N + [real()], key=lambda n: n['t'], reverse=True)}
+# ── Íconos de la app: los 13 que la app ya ofrece (src/screens/AppIconScreen.tsx), en una sola hoja ──
+R = os.path.abspath(S + '/../../..') + '/assets/'
+ICONOS = [('DEFAULT', 'Original', 'icon.png'), ('Mexico', 'México', 'appIcons/Mexico.png'), ('Argentina', 'Argentina', 'appIcons/Argentina.png'), ('Portugal', 'Portugal', 'appIcons/Portugal.png'),
+          ('Aguilas', 'Águilas', 'appIcons/America.png'), ('Rebano', 'Rebaño', 'appIcons/Chivas.png'), ('Blaugrana', 'Blaugrana', 'appIcons/Barca.png'), ('Madrid', 'Madrid', 'appIcons/Madrid.png'),
+          ('City', 'City', 'appIcons/City.png'), ('Dorado', 'Dorado', 'appIcons/Dorado.png'), ('Blanco', 'Blanco', 'appIcons/Blanco.png'), ('Futbol', 'Fútbol', 'appIcons/Futbol.png'), ('Clasico', 'Clásico', 'appIcons/Version2.png')]
+ICOL, ICEL = 5, 168; hoja = Image.new('RGB', (ICOL * ICEL, -(-len(ICONOS) // ICOL) * ICEL), (20, 20, 21))
+for n, (_, _, f) in enumerate(ICONOS): hoja.paste(Image.open(R + f).convert('RGB').resize((ICEL, ICEL), Image.LANCZOS), ((n % ICOL) * ICEL, (n // ICOL) * ICEL))
+hoja.save(IMG + 'ap_ico.webp', 'WEBP', quality=88)
+out = {'N': sorted(N + [real()], key=lambda n: n['t'], reverse=True), 'IC': [[k, l] for k, l, _ in ICONOS], 'ICc': [ICOL, ICEL]}
 json.dump(out, open(P + 'ap.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 print('ap.json', os.path.getsize(P + 'ap.json') // 1024, 'KB ·', len(out['N']), 'notas ·', sum(1 for n in out['N'] if n.get('real')), 'real')

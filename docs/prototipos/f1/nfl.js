@@ -569,7 +569,7 @@ const NF = (function () {
       pane = `<div class="tseg">${[['org', 'Organigrama'], ['all', 'Plantel completo']].map(([k, l]) => `<button data-set="pl=${k}" aria-pressed="${mode === k}">${l}</button>`).join('')}</div>` + (mode === 'org' ? (g ? rosterCards(g, tid) : '') : `<div class="sline">${all.length} jugadores · EXP: años en la liga (N = novato)</div>${full}<div class="cap">El plantel del proveedor casi no incluye a la línea ofensiva.</div>`);
     } else pane = paneTabla([tid], c, t.conf);
     return `<div class="view" style="--away:${t.c};--home:${t.c}">${topP(lg(tid), t.n)}<div class="scroll">
-      <div class="phero"><div class="lg">NFL · ${t.conf} ${t.div}</div><div class="lbox">${lg(tid)}</div><h2>${esc(t.n)}</h2>${folBtn('af' + tid)}
+      <div class="phero"><div class="lg">NFL · ${t.conf} ${t.div}</div><div class="lbox">${lg(tid)}</div><h2>${esc(t.n)}</h2><div class="rvrow">${folBtn('af' + tid)}${rvBtn('af' + tid)}</div>
         ${strip([[ord(st.pos), 'En su división'], [rec(tid), 'Récord'], [dots(5), 'Forma']])}</div>
       ${ptabs(tabs, c)}<div class="pane p2">${pane}</div></div></div>`;
   }

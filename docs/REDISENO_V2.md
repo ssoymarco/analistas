@@ -15,9 +15,10 @@ decide y lo que se verifica, un paso a la vez. Rama de trabajo: `claude/dazzling
 | 2 | Tipografía | **Decidido: Geist con cifras condensadas** |
 | 3 | Barra inferior, botones, hojas y menú de deportes: vidrio en iOS, Material 3 en Android | **Decidido** |
 | 4 | Fútbol dentro del prototipo, rediseñado | **En el prototipo, por confirmar: inicio, partido, vivo con índice de presión, perfiles (equipo, jugador, liga, cuadros) y búsqueda** |
-| 5 | Pantallas comunes: Noticias, Perfil, Racha, Hazte Titular, búsqueda global | **En el prototipo, por confirmar (incluida la bienvenida); falta el ícono de la app** |
+| 5 | Pantallas comunes: Noticias, Perfil, Racha, Hazte Titular, búsqueda global, bienvenida e ícono de la app | **En el prototipo, completo; por confirmar** |
 | 6 | Live Activities por deporte | Pendiente |
-| 7 | Plan de construcción (no se toca la app antes de aprobar) | Pendiente |
+| 7 | Notificaciones: tabla de reglas y prueba con partidos grabados (ver «Notificaciones: cómo funcionan hoy y cuándo se prueban») | Pendiente; propuesto el 3-dic-2026 |
+| 8 | Plan de construcción (no se toca la app antes de aprobar) | Pendiente |
 
 ## Decisiones del dueño
 
@@ -66,6 +67,16 @@ decide y lo que se verifica, un paso a la vez. Rama de trabajo: `claude/dazzling
   los tres avisos (pierde, le expulsan a un jugador, falla un penal) y el botón «Activar Modo Rival». Quitarlo es
   directo. **Alcance, por confirmar con el dueño:** hoy la app solo lo tiene para equipos de fútbol. Recomendación:
   llevarlo a los equipos de todos los deportes y, en Motor, a escuderías y pilotos; no a jugadores de deportes de equipo.
+- **Favoritos, tarjeta de Fórmula 1: solo el ganador (3-dic-2026).** Se quitan el 2.º y 3.º lugar y la fila de cómo
+  les fue a tus pilotos y escuderías («se ve muy abultado; si quieren saber el resultado, que se metan»). Queda el Gran
+  Premio, el ganador (o la pole) y el circuito.
+- **Modo Rival en todos los deportes (3-dic-2026).** Equipos de fútbol, básquetbol, NFL y béisbol; en Motor, pilotos y
+  escuderías. No aplica a jugadores de deportes de equipo. Mismo botón, misma hoja de explicación al activarlo, una
+  sección «Tus rivales» en Siguiendo para quitarlos y un interruptor «Avisos de tus rivales» en los ajustes de cada
+  deporte. Avisos por deporte: fútbol, los cuatro que la app ya manda (pierde, goleada por 3 o más, roja, penal fallado);
+  básquetbol y NFL, pierde, paliza (20 o 17 puntos) y eliminado; béisbol, pierde, blanqueada y eliminado; piloto,
+  abandona, fuera de los puntos y eliminado en Q1; escudería, abandono de un auto y no suma puntos.
+- **Ícono de la app: los 13 que la app ya tiene, «Original» por defecto (3-dic-2026).**
 - Los colores de acento (azul, verde, rojo de «en vivo», ámbar, verde de marca) siguen como están; no se han tocado.
 
 ## Cómo está armado el rediseño en el prototipo
@@ -102,6 +113,7 @@ Correcciones de fútbol (tabla en vivo, cancha por tema, entrenadores): versión
 Fútbol, perfiles de equipo, jugador y liga, cuadros y búsqueda: versión `1796258432-fada` (3-dic-2026): `index.html`, `fb.json`, `fbp.json`, `fbi.json` (todos los escudos en un archivo) y 15 hojas de fotos de plantilla (`img/fbs*.webp`); se quitaron 235 escudos sueltos y el artefacto quedó en 280 archivos.
 Respuestas del dueño (Hazte Titular con «App más rápida», Noticias generales con «Resultados destacados», íconos de deporte propios en lugar de emoji): versión `1796259638-6a01` (3-dic-2026): `index.html`. Probado antes: 420 pantallas de 290 tipos, 0 errores, 0 desbordes, 0 regresiones de contraste.
 Perfil de equipo (figuras con unidad, camino en la tabla con jornadas que se tocan, hoja de Modo Rival) y barra de iPhone que se contrae como elegida: versión `1796260436-8792` (3-dic-2026): `index.html`. Probado antes: 420 pantallas de 290 tipos, 0 errores, y la hoja de Modo Rival con toques reales en los dos teléfonos y los dos temas.
+Modo Rival en todos los deportes, ícono de la app y tarjeta de F1 solo con el ganador: versión `1796261615-6536` (3-dic-2026): `index.html`, `ap.json` e `img/ap_ico.webp`. Probado antes: 425 pantallas de 295 tipos, 0 errores, y el Modo Rival con toques reales en los seis casos (fútbol, NFL, béisbol, básquetbol, piloto y escudería). Desde esta versión el artefacto está compartido como público (lo cambió el dueño): cada publicación la ve cualquiera con el enlace.
 
 ### Prueba automática
 
@@ -555,9 +567,12 @@ eligiendo **Cuenta → Primera vez** en la barra «Rediseño v2». Va sin barra 
   aquí»); avisos de «Noticias de tus equipos» y «Cierre apretado» en todos los deportes; y el catálogo de equipos,
   jugadores y ligas de los cinco deportes para las pantallas 4 a 6.
 
-### Falta de este paso
+### Ícono de la app (3-dic-2026)
 
-La elección del ícono de la app.
+Desde Perfil › Ícono de la app. Arriba, cómo se ve en la pantalla de inicio; abajo, los 13 diseños que la app ya tiene
+(`assets/appIcons/` y `assets/icon.png`, los mismos de `AppIconScreen.tsx`), en una sola hoja de imagen
+(`img/ap_ico.webp`, la arma `ap_prep.py`). «Original» viene elegido. Con el plan gratis se ven todos, con candado, y
+tocarlos lleva a Hazte Titular; siendo Titular, tocar uno lo cambia y avisa. Con esto el paso 5 queda completo.
 
 **Prueba automática (2-dic-2026, con las pantallas comunes):** 348 pantallas de 235 tipos, en claro y oscuro: 0 errores,
 0 desbordes, 0 regresiones de contraste, ningún texto nuevo cortado con Geist y cifras condensadas, y la barra bien en
@@ -644,11 +659,49 @@ En los tres casos la barra **sigue visible** al entrar a un partido o a un perfi
 - Android: https://developer.android.com/develop/ui/views/notifications/live-update y
   https://github.com/material-components/material-components-android/blob/master/docs/components/BottomNavigation.md
 
+## Notificaciones: cómo funcionan hoy y cuándo se prueban (3-dic-2026)
+
+El dueño preguntó cuándo se ve la lógica de las notificaciones: «quiero que no falle, que lleguen en tiempo y forma a
+quien sigue el deporte, equipo o jugador, el Modo Rival al correcto». El prototipo solo enseña el diseño (qué se puede
+encender y apagar). La lógica vive en el servidor y se construye al llevar cada deporte a la app.
+
+**Cómo funciona hoy (revisado en el código, `functions/src/football/`):**
+- Solo existe para fútbol. Básquetbol, NFL, béisbol y Motor no tienen servidor de avisos todavía.
+- El servidor le pregunta al proveedor cada 15, 30 o 60 segundos según la liga (`poll-live.ts`), compara con lo que
+  tenía guardado y de la diferencia saca los eventos: gol, gol anulado, inicio, medio tiempo, final, tarjetas, cambios y
+  los cuatro de Modo Rival (`live-detect.ts`).
+- A quién le llega: cada teléfono se apunta a «temas» por equipo y tipo de aviso (`fb_team_<id>_goals`, `…_rival_loss`,
+  `fb_player_<id>_goals`, etcétera; `functions/src/shared/football/model.ts`). El servidor manda un solo mensaje por
+  evento a los seguidores de los dos equipos, menos quien silenció ese partido. Seguir una liga no manda avisos.
+- Modo Estadio retrasa el aviso 2, 5 o 10 minutos y, antes de mandarlo, revisa que el gol o la roja no se haya anulado.
+- Retraso esperado entre la jugada y el aviso: de 15 a 75 segundos (estimado: lo que tarda el proveedor, más la consulta,
+  más la entrega).
+- Ya hay cuidado contra duplicados: un candado para que dos consultas no se encimen y marcas de «ya enviado».
+
+**Huecos que se vieron (para cerrar en este paso):**
+- Si el envío falla, el aviso se pierde: solo queda una advertencia en el registro, sin reintento (`notify.ts`).
+- Nada mide cuántos avisos llegan ni cuánto tardan.
+- Las pruebas existen (`scripts/fb-tests/`) pero nadie las corre de forma automática.
+- Medio tiempo y final comparten tema, igual que inicio y retraso del inicio: con la app cerrada no se puede apagar uno
+  solo de cada par.
+- Por confirmar: los ajustes por partido parecen aplicarse solo con la app abierta; dos goles muy seguidos podrían
+  mandar un solo aviso.
+
+**Propuesta: un paso propio antes de la beta (paso 7 de la tabla de estado).**
+1. **Tabla de reglas**, deporte por deporte: qué evento, qué texto, a quién le llega (sigue al equipo, al jugador, es su
+   rival, silenció el partido, tiene Modo Estadio) y con qué retraso máximo. La aprueba el dueño; es la definición de
+   «correcto».
+2. **Prueba con partidos grabados.** Ya hay 10 partidos de fútbol grabados minuto a minuto
+   (`docs/prototipos/f1/mediciones/`). Se pasan por el detector con usuarios de mentira (uno sigue al local, otro lo
+   tiene de rival, otro silenció el partido…) y se comprueba que a cada quien le llega exactamente lo que marca la
+   tabla, una sola vez. Se graba igual un puñado de partidos de cada deporte nuevo.
+3. **Medición real en la beta:** cada aviso guarda la hora del evento y la hora del envío; con eso se ve el retraso de
+   verdad y si algo dejó de llegar. Más reintento cuando el envío falla.
+4. Que las pruebas corran solas en cada cambio del servidor.
+
 ## Preguntas abiertas para el dueño
 
-- Modo Rival: ¿se lleva a los equipos de básquetbol, NFL y béisbol, y en Motor a escuderías y pilotos? (recomendado; a
-  jugadores de deportes de equipo, no).
-- Ícono de la app: ¿se quedan los 13 de hoy (`assets/appIcons/`) o se suman diseños para los deportes nuevos?
+- Notificaciones: ¿el siguiente paso es la tabla de reglas (qué aviso, a quién y cuándo, deporte por deporte)?
 - Noticias: ¿se va a publicar seguido en el sitio, o conviene que las notas automáticas tengan más peso?
 - ¿El verde de marca y el azul de acento se quedan como están?
 - Dos o tres apps cuyo aspecto le guste, para afinar tipografía y barra.

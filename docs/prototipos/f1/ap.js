@@ -5,7 +5,7 @@
    El estado de la cuenta (invitado, con cuenta, Titular) se elige en la barra «Rediseño v2» de la página. */
 const AP = (function () {
   let D = null;
-  const A = () => S.ap || (S.ap = {f:'all', q:null, sv:new Set(['e10']), rx:{}, per:'7', h24:true, lang:'es', rem:true, plan:'y', gq:'', gsp:'all', rec:['Real Madrid', 'Lakers', 'Liga MX']});
+  const A = () => S.ap || (S.ap = {f:'all', q:null, sv:new Set(['e10']), rx:{}, per:'7', h24:true, lang:'es', rem:true, plan:'y', ico:'DEFAULT', gq:'', gsp:'all', rec:['Real Madrid', 'Lakers', 'Liga MX']});
   const acct = () => (window.V2 && V2.state.cuenta) || 'cta', pro = () => acct() === 'pro', guest = () => acct() === 'inv' || acct() === 'new';          // new: quien abre la app por primera vez (bienvenida)
   const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
   const ic = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
@@ -114,7 +114,7 @@ const AP = (function () {
           <div class="mrw nrow st"><span class="e">🌗</span><span class="tx"><b>Apariencia</b></span>${segm('tema', [['sys', 'Sistema'], ['light', 'Claro'], ['dark', 'Oscuro']], tema)}</div>
           <div class="mrw nrow st"><span class="e">🕒</span><span class="tx"><b>Formato de hora</b></span>${segm('h24', [['1', '24 h'], ['0', '12 h']], a.h24 ? '1' : '0')}</div>
           ${rowL('🌐', 'Idioma', '', 'data-sheet="aph:lang"', `<span class="apval">${L[1]} ${L[2]}</span><span class="chv">›</span>`)}
-          ${rowL('🎨', 'Ícono de la app', P ? '13 diseños' : 'Para titulares', P ? 'data-toast="Abre la elección del ícono (siguiente paso del rediseño)."' : 'data-go="apt"', P ? '<span class="chv">›</span>' : '<span class="lock">🔒</span>')}</div>
+          ${rowL('🎨', 'Ícono de la app', P ? icoName() : 'Para titulares', 'data-go="api"', `${icoPic(P ? a.ico : 'DEFAULT', 26)}${P ? '<span class="chv">›</span>' : '<span class="lock">🔒</span>'}`)}</div>
         <div class="slabel">Analistas</div><div class="sec">
           ${rowL('🎁', 'Invitar amigos', 'Comparte la app', 'data-toast="Abre el menú de compartir con el enlace de la app."')}
           ${rowL('⭐', 'Califica la app', '', 'data-toast="Abre la ficha de la app en la tienda."')}
@@ -144,6 +144,21 @@ const AP = (function () {
         <div class="blk"><h3>Tus logros</h3><div class="aphs">${HITOS.map(h => `<div class="${h[0] <= n ? 'ok' : ''}"><span class="e">${h[1]}</span><b>${h[2]}</b><small>${h[0]} días</small>${h[0] <= n ? '<i>✓</i>' : ''}</div>`).join('')}</div></div>
         <div class="pc"><div class="swr"><span class="nic">🔔</span><span class="tx"><b>Avísame si voy a perderla</b><small>Un aviso por la noche si ese día no has entrado.</small></span>${sw(a.rem, 'data-ap="tg:rem"', 'Avísame si voy a perder la racha')}</div></div>
         <div class="blk apho"><h3>Cómo funciona</h3><p><b>Suma un día</b> cada día que abres la app.</p><p><b>Tres recuperaciones al mes:</b> si faltas un día, se usa una sola y tu racha sigue.</p><p><b>Sin recuperaciones</b>, la racha vuelve a 1.</p></div>
+      </div></div></div>`;
+  }
+
+  /* ── Ícono de la app: los 13 que la app ya ofrece; «Original» es el de fábrica. Quien no es Titular los ve, pero con candado. ── */
+  const icoIx = k => Math.max(0, D.IC.findIndex(x => x[0] === k)), icoName = () => D.IC[icoIx(A().ico)][1];
+  const icoPic = (k, sz) => { const i = icoIx(k), [cols] = D.ICc; return `<i class="apic2" style="width:${sz}px;height:${sz}px;background-size:${cols * sz}px auto;background-position:-${(i % cols) * sz}px -${Math.floor(i / cols) * sz}px"></i>`; };
+  function icon() {
+    const a = A(), P = pro(), sel = P ? a.ico : 'DEFAULT';
+    return `<div class="view"><div class="top">${backBtn}<div class="ttl">Ícono de la app</div><span class="ib"></span></div>
+      <div class="scroll"><div class="pane p2 apw">
+        <div class="apiv"><div class="hs">${icoPic(sel, 76)}<span>Analistas</span></div><p>Así se ve en tu pantalla de inicio.</p></div>
+        ${P ? '' : `<button class="appr" data-go="apt"><span class="cr">${ic(IC.crown)}</span><span class="tx"><b>Elegir ícono es de Titular</b><small>Con el plan gratis se queda el Original</small></span><span class="apup">Ver planes</span></button>`}
+        <div class="apig" role="radiogroup" aria-label="Ícono de la app">${D.IC.map(([k, l]) => { const on = k === sel, lock = !P && k !== 'DEFAULT';
+          return `<button class="${on ? 'on' : ''} ${lock ? 'lk' : ''}" ${lock ? 'data-go="apt"' : `data-ap="ico:${k}"`} role="radio" aria-checked="${on}">${icoPic(k, 68)}<span>${l}</span>${on ? `<em>${ic(IC.check)}</em>` : lock ? '<em class="l">🔒</em>' : ''}</button>`; }).join('')}</div>
+        <div class="cap" style="text-align:center;margin-top:14px">Al cambiarlo, el teléfono te avisa con un mensaje del sistema. Puedes volver al Original cuando quieras.</div>
       </div></div></div>`;
   }
 
@@ -313,6 +328,7 @@ const AP = (function () {
     if (k === 'ob') return obClick(x);
     if (k === 'obgo') { S.sheet = null; S.menu = false; S.nav = [obStart()]; return render(); }
     if (k === 'f') { a.f = x; a.q = null; render(); return; }
+    if (k === 'ico') { if (a.ico === x) return; a.ico = x; render(true); return toast(`Cambiaste el ícono de Analistas a «${icoName()}».`); }
     if (k === 'q') { a.q = ''; a.f = a.f === 'saved' ? 'all' : a.f; render(); const q = $('#apq'); if (q) q.focus(); return; }
     if (k === 'qx') { a.q = null; return render(); }
     if (k === 'sv') { const on = !a.sv.has(x); a.sv[on ? 'add' : 'delete'](x); return toast(on ? 'Guardada. La encuentras en el marcador de Noticias.' : 'Se quitó de guardadas.'); }
@@ -340,5 +356,5 @@ const AP = (function () {
       if (e.target.id === 'apoq' && O()) { O().q = e.target.value; render(true); const q = $('#apoq'); if (q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } } });
     new MutationObserver(() => { const c = S.nav[S.nav.length - 1], q = $('#apgq'); if (q && c && c.k === 'apq' && !c.fx) { c.fx = 1; q.focus(); } }).observe($('#phone'), {childList:true});
   }
-  return {load, ready, news, note, profile, streak, titular, search, onboard, sheet, click, nav, can, init, tabIcon:IC.news};
+  return {load, ready, news, note, profile, streak, titular, icon, search, onboard, sheet, click, nav, can, init, tabIcon:IC.news};
 })();

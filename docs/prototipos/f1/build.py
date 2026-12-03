@@ -156,13 +156,15 @@ def sw(a, c):
     global nb
     assert nb.count(a) == 1, (nb.count(a), a[:60]); nb = nb.replace(a, c)
 sw('<img src="logos/${k}.webp"', '<img src="img/${k}.webp"')
+sw("""<button class="follow ${S.follow.has(k) ? 'on' : ''}" data-follow="${k}">${S.follow.has(k) ? '✓ Siguiendo' : '+ Seguir'}</button>""",
+   """<div class="rvrow"><button class="follow ${S.follow.has(k) ? 'on' : ''}" data-follow="${k}">${S.follow.has(k) ? '✓ Siguiendo' : '+ Seguir'}</button>${HOST.rival(k)}</div>""")          # Modo Rival, igual que en los demás deportes
 i0 = nb.index('const t12 = t =>'); i1 = nb.index('\n', i0); nb = nb[:i0] + 'const t12 = t => t;      // 24 h, como el resto del cascarón' + nb[i1:]
 sw("const S = {moment:'live',", "const S = {moment:'morning',")
 sw("morning: {today:'2026-12-01', other:'2026-11-30',", "morning: {today:'2026-12-02', other:'2026-12-01',")
 sw("morning:'2026-12-01T10:00:00-06:00'", "morning:'2026-12-02T10:00:00-06:00'")
 sw("function render(keepScroll) {", "function render(keepScroll) {\n  if (!HOST.active()) return;\n  if (!cur()) return HOST.exit();")
 sw("  document.querySelectorAll('#moment button').forEach(b => b.setAttribute('aria-pressed', b.dataset.moment === S.moment));\n", "")
-sw("document.addEventListener('click', e => {", "document.addEventListener('click', e => {\n  if (!HOST.active() || !e.target.closest('#phone') || e.target.closest('.sheet,[data-sheet],.tabs')) return;\n  const hs = e.target.closest('[data-hsheet]'); if (hs) return HOST.sheet(hs.dataset.hsheet);")
+sw("document.addEventListener('click', e => {", "document.addEventListener('click', e => {\n  if (!HOST.active() || !e.target.closest('#phone') || e.target.closest('.sheet,[data-sheet],[data-rv],.tabs')) return;\n  const hs = e.target.closest('[data-hsheet]'); if (hs) return HOST.sheet(hs.dataset.hsheet);")
 # el partido usa las hojas y el Modo Estadio del cascarón (3 o 5 minutos), no un interruptor propio
 sw(""": '');\n  if (keepScroll && $('.scroll', ph)) $('.scroll', ph).scrollTop = sc;""", """: '') + HOST.overlay();\n  if (keepScroll && $('.scroll', ph)) $('.scroll', ph).scrollTop = sc;""")
 sw("""<button class="ib sm ${c.estadio ? 'on' : ''}" data-set="estadio=${c.estadio ? '' : '1'}" aria-label="Modo Estadio">""", """<button class="ib sm ${HOST.estm(i.id) ? 'on' : ''}" data-hsheet="estg:${i.id}" aria-label="Modo Estadio">""")
@@ -177,7 +179,7 @@ nb += """return {render, open(k, v) { if (!D) return false;
 """
 module = ("\n/* ── Módulo NBA (generado desde ../multideporte/app.js) ── */\nconst NB = (function (HOST) {\n" + nb
           + "})({fo:S.fo, active:() => { const c = S.nav[S.nav.length - 1]; return !!c && c.k === 'nba'; }, exit:() => { S.nav.pop(); render(); },\n"
-          + "  estm:id => S.estm[id] || 0, sheet:v => { S.sheet = v; NB.render(true); },\n"
+          + "  rival:k => rvBtn(k), estm:id => S.estm[id] || 0, sheet:v => { S.sheet = v; NB.render(true); },\n"
           + "  overlay:() => bottomTabs() + (S.sheet ? sheet() : '') + (S.toast ? `<div class=\"toast\" role=\"status\">${esc(S.toast)}</div>` : '')});\n")
 open(S + '/proto/index.html', 'w').write(head + '<script>\n' + open(S + '/app.js').read() + open(S + '/nfl.js').read() + open(S + '/bb.js').read() + open(S + '/fb.js').read() + open(S + '/fbp.js').read() + open(S + '/ap.js').read() + module + open(S + '/v2.js').read() + '</script>\n')
 print('built', os.path.getsize(S + '/proto/index.html'))
