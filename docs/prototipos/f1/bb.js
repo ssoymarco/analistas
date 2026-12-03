@@ -43,7 +43,7 @@ const BB = (function () {
     S.fo.add('lglmb');
     S.np.bb = {on:true, rem:true, lead:15, start:true, runs:false, flip:true, close:true, extra:true, end:true};
     NPD.bb = {title:'Notificaciones de béisbol', secs:[
-      ['', [['on', '⚾', 'Recibir avisos de béisbol', 'Apágalo para silenciar todo lo de béisbol.']]],
+      ['', [['on', SPI.bb, 'Recibir avisos de béisbol', 'Apágalo para silenciar todo lo de béisbol.']]],
       ['Antes del juego', [['rem', '⏰', 'Recordatorio', 'Te avisamos antes del primer lanzamiento.']]],
       ['Durante el juego', [['start', '▶️', 'Inicio del juego', ''], ['runs', '🏃', 'Cada carrera', 'Un aviso cada vez que alguien anota. Pueden ser muchos.'], ['flip', '🔄', 'Cambio de ventaja', 'Cuando un equipo toma la delantera o empata el juego.'],
         ['close', '🔥', 'Cierre apretado', 'Empate o una carrera de diferencia a partir de la 8.ª entrada.'], ['extra', '➕', 'Entradas extra', ''], ['end', '🏁', 'Final del juego', 'Con la pizarra y cómo queda la serie.']]]],
@@ -528,7 +528,7 @@ const BB = (function () {
   /* ── Lo común a todos los deportes: Favoritos, Siguiendo y Modo Estadio (las notificaciones se declaran en load) ── */
   const fav = () => B ? ALL.filter(g => (S.fo.has('bbg' + g.id) || (teamFol(g) && !S.bgm.has(g.id))) && vis(g)).map(g => { const st = stt(g); return {sp:'bb', t:g.ts * 1000, st:st === 'sched' || st === 'live' ? st : 'final', g}; }) : [];
   const favCard = x => { const g = x.g, only = !teamFol(g);
-    return card(g, `<div class="mc-meta"><span>⚾</span>${LGS[g.lg].n} · ${g.k >= 0 ? stageOf(g) : 'Temporada ' + g.y}${only ? '<span class="why">Sigues este juego</span>' : ''}${S.estm[g.id] ? `<span class="estc" style="margin-left:${only ? '6px' : 'auto'}">🏟️ ${S.estm[g.id]} min</span>` : ''}</div>`); };
+    return card(g, `<div class="mc-meta"><span>${SPI.bb}</span>${LGS[g.lg].n} · ${g.k >= 0 ? stageOf(g) : 'Temporada ' + g.y}${only ? '<span class="why">Sigues este juego</span>' : ''}${S.estm[g.id] ? `<span class="estc" style="margin-left:${only ? '6px' : 'auto'}">🏟️ ${S.estm[g.id]} min</span>` : ''}</div>`); };
   let CAT = null;
   const POPO = ['LAD', 'NYY', 'MEX', 'HOU', 'SD', 'MTY', 'TIJ', 'BOS', 'JAL', 'TOR', 'NYM', 'CHC', 'SF', 'ATL'];          // orden de ejemplo para México; en la app sale de cuánta gente sigue a cada equipo
   function catalog() {               // lo que se puede seguir de béisbol: los equipos de MLB y LMB, las dos ligas y juegos sueltos

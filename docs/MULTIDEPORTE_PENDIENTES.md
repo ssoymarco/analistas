@@ -32,6 +32,11 @@ https://claude.ai/artifact/VxL3pzyfZnXYTCb9bqQ2Pu. Código en `docs/prototipos/m
   Equipos, Jugadores y Ligas, con tope por grupo y filtros por deporte. Lo que sigues sale primero.
 - Sondeo del marcador de NBA cada **15 s**; reloj sin segundos (el proveedor solo da el minuto del cuarto).
 - **Destello en el marcador** (+2, +3, +5 con el color del equipo) al actualizarse, en todos los deportes.
+- **Íconos de deporte propios, no emoji** (3-dic-2026): donde se nombra un deporte (encabezado, menú, filas, filtros,
+  avisos, bienvenida) va su ícono dibujado (`SPI` en `app.js`), igual que los íconos de Siguiendo, Noticias y Perfil.
+  Un deporte nuevo trae su ícono con el mismo trazo. Los emojis quedan para eventos e ilustraciones de pantallas vacías.
+- **Hazte Titular y Noticias** (3-dic-2026): beneficios = sin anuncios, app más rápida e ícono; niveles «Aficionado» y
+  «Titular»; Noticias generales sin filtros por deporte y carrusel «Resultados destacados» sin frase.
 - **Rediseño v2** (2-dic-2026; detalle en `docs/REDISENO_V2.md`): modo oscuro «Gris iOS» y claro «Neutro»; letra Geist
   con cifras condensadas; iPhone con barra de vidrio **fija** y la búsqueda en la barra; Android con Material 3 y la
   búsqueda arriba; el menú «Cambiar de deporte» y las hojas, de vidrio en iPhone y Material 3 en Android.

@@ -1,3 +1,9 @@
+/* Íconos propios de deporte (SPI en app.js): miden lo que la letra que los rodea y toman su color. */
+.spi{width:1.15em;height:1.15em;flex:none;display:inline-block;vertical-align:-.22em}
+.chip-ic .spi{width:19px;height:19px;color:var(--emerald)}
+.mi .e .spi{width:20px;height:20px;color:var(--t2)}.mi[aria-current="true"] .e .spi{color:var(--emerald)}
+.mrw .e .spi,.nic .spi{width:20px;height:20px;color:var(--t2)}
+.sch .spi{vertical-align:-.24em;margin-right:1px}
 /* Pantallas comunes (Noticias, nota, Perfil, Racha, Hazte Titular, búsqueda global). Clases propias: ap… */
 .chip-ic.apic svg{width:17px;height:17px;color:var(--emerald)}
 .rbtn.on{color:var(--emerald)}
@@ -29,7 +35,7 @@
 .aps b{font-size:15.500px;font-weight:800;letter-spacing:-.1px}.aps span{font-size:11.500px;color:var(--t3);font-weight:600}
 .aps button{font-family:inherit;font-size:12.500px;font-weight:700;color:var(--accent)}
 .apbs{display:flex;gap:10px;padding:0 16px;overflow-x:auto;scrollbar-width:none}.apbs::-webkit-scrollbar{display:none}
-.apb{flex:none;width:236px;background:var(--card);border-radius:14px;padding:12px;display:grid;gap:7px;text-align:left;font-family:inherit;align-content:start}
+.apb{flex:none;width:204px;background:var(--card);border-radius:14px;padding:12px;display:grid;gap:7px;text-align:left;font-family:inherit;align-content:start}
 .apb .lg{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--t3)}
 .apb .t{display:flex;align-items:center;gap:8px;font-size:13.500px;color:var(--t2)}
 .apb .t img{width:20px;height:20px;object-fit:contain;flex:none}.apb .t .bbi{flex:none}

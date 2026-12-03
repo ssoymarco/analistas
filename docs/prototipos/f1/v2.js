@@ -97,12 +97,12 @@
     <h2>Paso 5 · Noticias, Perfil, Racha, Hazte Titular y búsqueda</h2>
     <ul>
       <li><b>La barra de abajo</b> queda en Partidos · Siguiendo · <b>Noticias</b> · Perfil. Noticias toma el lugar de Wallpapers.</li>
-      <li><b>Noticias:</b> filtros que sí filtran (Todo, Para ti y por deporte), nota destacada, «Resultados en una línea» (automático, con los datos de cada partido) y lo último. El marcador de arriba enseña las guardadas y la lupa busca notas.</li>
+      <li><b>Noticias:</b> generales por ahora, sin filtros por deporte; nota destacada, «Resultados destacados» (automático, solo el marcador) y lo último. El marcador de arriba enseña las guardadas y la lupa busca notas.</li>
       <li><b>Abre una nota:</b> trae la tarjeta del partido (tócala), a quién seguir, reacciones y «Sigue leyendo». La última de la lista, «Santitos, barbas y ropa de la suerte», es tu nota real más reciente, con sus imágenes.</li>
       <li><b>Las demás notas son de ejemplo</b>, escritas con resultados reales que ya están en el prototipo, porque el sitio tiene hoy pocas notas. No traen foto: usan la portada dibujada con colores y escudos, que es lo que se verá cuando una nota llegue sin imagen.</li>
       <li><b>Perfil:</b> en la pestaña <b>Cuenta</b> de la barra de arriba elige quién entra (Invitado, Con cuenta, Titular) para ver los tres perfiles. «Apariencia» ya tiene Sistema, Claro y Oscuro, y funciona aquí mismo.</li>
       <li><b>Racha:</b> toca la racha (en Perfil o el «12 🔥» de cualquier encabezado). Ahora enseña tu mejor racha, las recuperaciones que te quedan y las últimas cinco semanas.</li>
-      <li><b>Hazte Titular:</b> desde Perfil. Solo anuncia lo que existe hoy: sin anuncios y el ícono de la app. Trae el texto de renovación que pide Apple.</li>
+      <li><b>Hazte Titular:</b> desde Perfil. Anuncia tres beneficios: sin anuncios, app más rápida y el ícono de la app. Trae el texto de renovación que pide Apple.</li>
       <li><b>Búsqueda global:</b> desde Favoritos o Perfil, con el botón de búsqueda. Busca equipos, jugadores, ligas y también noticias.</li>
       <li><b>Falta de este paso:</b> la elección del ícono de la app.</li>
     </ul>

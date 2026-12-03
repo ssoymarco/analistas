@@ -524,7 +524,7 @@ const NF = (function () {
   const openG = g => N.X[g.id] || !g.hq ? `data-go="nflg:${g.id}"` : 'data-toast="En el prototipo, el detalle está cargado para los partidos de la semana 12."';
   function matchCard(g) {
     const fin = !!g.hq, i = iso(g), p = lp(i);
-    return `<button class="pc mcard" ${openG(g)}><div class="mtop"><span class="chip">🏈 ${N.R[g.r].lab}</span><span>${DOWL[p.w]} ${p.d} ${MES[p.m]}${fin ? '' : ' · ' + hm(i)}</span></div>
+    return `<button class="pc mcard" ${openG(g)}><div class="mtop"><span class="chip">${SPI.nfl} ${N.R[g.r].lab}</span><span>${DOWL[p.w]} ${p.d} ${MES[p.m]}${fin ? '' : ' · ' + hm(i)}</span></div>
       <div class="mrow2"><div class="mt">${lg(g.a)}<b>${esc(T(g.a).s)}</b></div><div class="msc">${fin ? `${tot(g.aq)}<i>–</i>${tot(g.hq)}` : '<em>VS</em>'}</div><div class="mt">${lg(g.h)}<b>${esc(T(g.h).s)}</b></div></div></button>`;
   }
   function gameRow(g, tid) {
@@ -672,7 +672,7 @@ const NF = (function () {
   const teamFol = g => S.fo.has('af' + g.a) || S.fo.has('af' + g.h);
   const fav = () => N ? N.G.filter(g => S.ngf.has(g.id) || (teamFol(g) && !S.ngm.has(g.id))).map(g => ({sp:'nfl', t:g.ts * 1000, st:g.hq ? 'final' : stOf(g), g})) : [];
   const favCard = x => { const g = x.g, only = !teamFol(g);
-    return card(g, `<div class="mc-meta"><span>🏈</span>NFL · ${N.R[g.r].lab}${only ? '<span class="why">Sigues este partido</span>' : ''}${S.estm[g.id] ? `<span class="estc" style="margin-left:${only ? '6px' : 'auto'}">🏟️ ${S.estm[g.id]} min</span>` : ''}</div>`); };
+    return card(g, `<div class="mc-meta"><span>${SPI.nfl}</span>NFL · ${N.R[g.r].lab}${only ? '<span class="why">Sigues este partido</span>' : ''}${S.estm[g.id] ? `<span class="estc" style="margin-left:${only ? '6px' : 'auto'}">🏟️ ${S.estm[g.id]} min</span>` : ''}</div>`); };
   let CAT = null;
   function catalog() {            // lo que se puede seguir de NFL: los 32 equipos, la liga, jugadores y partidos sueltos
     if (!N) return [];

@@ -45,6 +45,18 @@ decide y lo que se verifica, un paso a la vez. Rama de trabajo: `claude/dazzling
 - **La tercera pestaña de la barra es Noticias; por ahora no hay Wallpapers** (2-dic-2026). El dueño pidió una
   pantalla de noticias profesional, inspirada en la de hoy y mejorada, y dio libertad para agregar o quitar elementos
   en las pantallas comunes.
+- **Hazte Titular (3-dic-2026):** se anuncian tres beneficios: **sin anuncios**, **app más rápida** (es cierto: sin
+  anuncios que cargar) e **ícono de la app**. «Stats detalladas» y «Contenido exclusivo» se quitan.
+- **Niveles (3-dic-2026):** gratis = «Aficionado»; de pago = «Titular» (mensual o anual). «Suplente» deja de usarse.
+- **Noticias (3-dic-2026):** por ahora son **noticias generales**: se quitan los filtros «Todo, Para ti, Fútbol, NFL,
+  Motor» (las divisiones por deporte quedan para después). El carrusel de resultados se queda, se llama
+  **«Resultados destacados»** y ya no lleva la frase del partido.
+- **Íconos de deporte propios en lugar de emoji (3-dic-2026).** El dueño notó que Siguiendo, Noticias y Perfil llevan
+  un ícono arriba y Partidos un emoji, y pidió unificar a criterio de Claude. Se dibujaron seis íconos con el mismo
+  trazo (Favoritos, Fútbol, Básquetbol, NFL, Motor, Béisbol) y se usan en todo lugar donde se nombra un deporte:
+  encabezado, menú «Cambiar de deporte», filas de Favoritos, tarjetas, filtros de Siguiendo y de la búsqueda, avisos
+  por deporte, bienvenida y títulos de Fórmula 1. Los emojis quedan para eventos (gol, tarjeta) e ilustraciones de
+  pantallas vacías.
 - Los colores de acento (azul, verde, rojo de «en vivo», ámbar, verde de marca) siguen como están; no se han tocado.
 
 ## Cómo está armado el rediseño en el prototipo
@@ -79,6 +91,7 @@ Paso 5, bienvenida de 10 pantallas: versión `1796241175-b771` (2-dic-2026): `in
 Fútbol en vivo (índice de presión con lecturas reales): versión `1796242016-114c` (2-dic-2026): `index.html` y `fb.json`.
 Correcciones de fútbol (tabla en vivo, cancha por tema, entrenadores): versión `1796253707-16a3` (2-dic-2026): `index.html`, `fb.json` e `img/fbco.webp`.
 Fútbol, perfiles de equipo, jugador y liga, cuadros y búsqueda: versión `1796258432-fada` (3-dic-2026): `index.html`, `fb.json`, `fbp.json`, `fbi.json` (todos los escudos en un archivo) y 15 hojas de fotos de plantilla (`img/fbs*.webp`); se quitaron 235 escudos sueltos y el artefacto quedó en 280 archivos.
+Respuestas del dueño (Hazte Titular con «App más rápida», Noticias generales con «Resultados destacados», íconos de deporte propios en lugar de emoji): versión `1796259638-6a01` (3-dic-2026): `index.html`. Probado antes: 420 pantallas de 290 tipos, 0 errores, 0 desbordes, 0 regresiones de contraste.
 
 ### Prueba automática
 
@@ -448,9 +461,9 @@ nueva, **Cuenta**, para ver las pantallas como invitado, con cuenta o como Titul
   trae la nota real más reciente (16-jun-2026), con su imagen y su cuerpo. Como el sitio tiene hoy solo 5 notas, el
   resto son **notas de ejemplo escritas con los resultados reales que ya están en el prototipo** (12 notas de fútbol,
   NFL y motor), para poder juzgar la pantalla llena. No traen foto: usan la portada dibujada.
-- **Lista:** filtros que sí filtran («Todo», «Para ti» con lo que sigues, y un filtro por cada deporte que tenga
-  notas); nota destacada grande; **«Resultados en una línea»**, un carrusel automático con los partidos más llamativos
-  de las últimas horas (se arma con los datos del partido y abre el partido); «Lo último» en filas con miniatura a la
+- **Lista:** noticias generales, sin filtros por deporte (decisión del 3-dic-2026; antes había «Todo», «Para ti» y uno
+  por deporte); nota destacada grande; **«Resultados destacados»**, un carrusel automático con los partidos más
+  llamativos de las últimas horas (solo liga, equipos y marcador; abre el partido); «Lo último» en filas con miniatura a la
   derecha; marcador para ver las **guardadas**; búsqueda de notas; espacio de anuncio (desaparece siendo Titular).
 - **Nota:** portada, liga y tipo (Previa, Crónica), título, resumen, firma con **fecha y hora reales** y minutos de
   lectura; **«El partido»** con la tarjeta común que abre el partido; cuerpo con subtítulos, citas, imágenes y video;
@@ -485,15 +498,14 @@ no perderla; y «Cómo funciona» en tres líneas. El aviso hoy no programa nada
 
 ### Hazte Titular
 
-Solo beneficios que existen: **sin anuncios** y **el ícono de la app** (más «apoyas a Analistas»). Comparación
+Beneficios: **sin anuncios**, **app más rápida** y **el ícono de la app** (más «apoyas a Analistas»). Comparación
 Aficionado y Titular; planes Anual ($149, «Mejor precio») y Mensual ($19); prueba de 7 días si la tienda la ofrece;
 botón con el precio; **texto de renovación automática** y enlaces legales; restaurar compra; «Seguir como
 aficionado». Para quien ya es Titular: su estado y «Administrar mi suscripción».
 
-**Por confirmar con el dueño:** (1) se dejaron de anunciar «App más rápida», «Stats detalladas» y «Contenido
-exclusivo» porque hoy no existen; si alguna se va a construir, vuelve. (2) Nombres: gratis = «Aficionado», de pago =
-«Titular» (mensual o anual); «Suplente» deja de usarse. (3) Precios de respaldo $149 y $19: los reales vienen de la
-tienda.
+**Confirmado por el dueño (3-dic-2026):** «App más rápida» se queda; «Stats detalladas» y «Contenido exclusivo» se
+quitan. Nombres: gratis = «Aficionado», de pago = «Titular» (mensual o anual). Los precios de respaldo son $149 y $19;
+los reales vienen de la tienda.
 
 ### Búsqueda global
 
@@ -623,9 +635,7 @@ En los tres casos la barra **sigue visible** al entrar a un partido o a un perfi
 
 ## Preguntas abiertas para el dueño
 
-- Hazte Titular: ¿está bien anunciar solo lo que existe (sin anuncios e ícono) y llamar «Aficionado» al nivel gratis?
-- Noticias: ¿está bien el carrusel automático «Resultados en una línea»? ¿Se va a publicar seguido en el sitio, o
-  conviene que las notas automáticas tengan más peso?
+- Noticias: ¿se va a publicar seguido en el sitio, o conviene que las notas automáticas tengan más peso?
 - ¿El verde de marca y el azul de acento se quedan como están?
 - Dos o tres apps cuyo aspecto le guste, para afinar tipografía y barra.
 - Fútbol: ¿algo de lo que hace hoy la app que no esté en `docs/FUTBOL_INVENTARIO.md`, o alguna pantalla que le parezca

@@ -74,6 +74,7 @@ revisa esta lista completa; lo que el deporte no pueda tener se anota con su mot
 - [ ] Inventario del proveedor anotado, medición en vivo hecha y respuestas guardadas.
 - [ ] Textos en español, sin nombres de casas de apuestas, solo datos del proveedor y dibujos propios (incluido el ícono de la liga si el proveedor no lo da).
 - [ ] Prueba automática de todas las pantallas y revisión en tema claro y oscuro.
+- [ ] Su ícono propio en `SPI` (`app.js`), con el mismo trazo que los demás; el deporte no se nombra con emoji.
 
 ## Pasos para un deporte nuevo
 

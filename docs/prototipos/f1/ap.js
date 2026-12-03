@@ -24,7 +24,6 @@ const AP = (function () {
   const fresh = n => nowMs() - Date.parse(n.t) < 90 * 6e4;
   const mins = n => Math.max(1, Math.round((n.su + ' ' + n.body.filter(b => b[0] !== 'img' && b[0] !== 'vid').map(b => b[1]).join(' ')).split(/\s+/).length / 200));
   const mine = n => (n.tm || []).some(k => S.fo.has(k)) || (n.lgk && S.fo.has(n.lgk));
-  const SPL = {fb:['⚽', 'Fútbol'], nfl:['🏈', 'NFL'], f1:['🏎️', 'Motor'], bk:['🏀', 'Básquetbol'], bb:['⚾', 'Béisbol']};
 
   /* Portada: la foto de la nota o, si llega sin foto, una dibujada con los colores y escudos de los equipos. */
   const badge = t => t.i ? `<img src="${t.i}" alt="" class="${t.nd ? 'nd' : ''}">` : `<span class="bbi" style="--tc:${t.c}">${esc(t.a)}</span>`;
@@ -36,8 +35,8 @@ const AP = (function () {
   const hero = n => `<button class="aph" data-go="apn:${n.id}">${cover(n)}<span class="tx">${kick(n)}<b>${esc(n.ti)}</b><span class="su">${esc(n.su)}</span>${meta(n)}</span></button>`;
   const ad = () => pro() ? '' : `<div class="apad" role="note"><span>Publicidad</span>Con Titular, sin anuncios</div>`;
   const briefs = () => { const b = FB.ready() ? FB.briefs(6) : []; if (b.length < 2) return '';
-    return `<div class="aps"><b>Resultados en una línea</b><span>Automático</span></div><div class="apbs">${b.map(x => `<button class="apb" data-go="fbg:${x.id}"><span class="lg">${esc(x.lg)} · Final${x.pen ? ' · ' + x.pen : ''}</span>
-      <span class="t ${x.h.w ? 'w' : ''}">${x.h.l}<span>${esc(x.h.n)}</span><b>${x.h.s}</b></span><span class="t ${x.a.w ? 'w' : ''}">${x.a.l}<span>${esc(x.a.n)}</span><b>${x.a.s}</b></span><span class="st">${x.tx}</span></button>`).join('')}</div>`; };
+    return `<div class="aps"><b>Resultados destacados</b></div><div class="apbs">${b.map(x => `<button class="apb" data-go="fbg:${x.id}"><span class="lg">${esc(x.lg)} · Final${x.pen ? ' · ' + x.pen : ''}</span>
+      <span class="t ${x.h.w ? 'w' : ''}">${x.h.l}<span>${esc(x.h.n)}</span><b>${x.h.s}</b></span><span class="t ${x.a.w ? 'w' : ''}">${x.a.l}<span>${esc(x.a.n)}</span><b>${x.a.s}</b></span></button>`).join('')}</div>`; };
 
   /* ── Noticias: la pestaña ── */
   function listBody() {
@@ -46,20 +45,18 @@ const AP = (function () {
       return r.length ? `<div class="aps"><b>${r.length} ${r.length === 1 ? 'nota' : 'notas'}</b></div><div class="sec apl">${r.map(row).join('')}</div>` : `<div class="empty fe"><div class="big">🔍</div><b>Sin resultados</b>No hay notas con «${esc(a.q.trim())}».</div>`; }
     if (a.f === 'saved') { const r = all.filter(n => a.sv.has(n.id));
       return r.length ? `<div class="aps"><b>Guardadas</b><span>${r.length} ${r.length === 1 ? 'nota' : 'notas'}</span></div><div class="sec apl">${r.map(row).join('')}</div>` : `<div class="empty fe"><div class="big">🔖</div><b>Nada guardado todavía</b>Toca el marcador en una nota para leerla después.</div>`; }
-    const list = a.f === 'all' ? all : a.f === 'me' ? all.filter(mine) : all.filter(n => n.sp === a.f);
-    if (!list.length) return a.f === 'me' ? `<div class="empty fe"><div class="big">📰</div><b>Aún no hay notas de lo que sigues</b>Sigue a tus equipos y ligas para armar esta lista.<br><button class="cta ghost" data-ap="f:all" style="margin-top:14px">Ver todas las noticias</button></div>`
-      : `<div class="empty fe"><div class="big">📰</div><b>Sin noticias por ahora</b>Desliza hacia abajo para actualizar.</div>`;
+    const list = all;          // por ahora noticias generales: sin filtros por deporte ni «Para ti» (decisión del dueño, 3-dic-2026)
+    if (!list.length) return `<div class="empty fe"><div class="big">📰</div><b>Sin noticias por ahora</b>Desliza hacia abajo para actualizar.</div>`;
     const [h, ...rest] = list;
-    return `${hero(h)}${ad()}${a.f === 'all' || a.f === 'fb' ? briefs() : ''}${rest.length ? `<div class="aps"><b>${a.f === 'me' ? 'De lo que sigues' : 'Lo último'}</b></div><div class="sec apl">${rest.map(row).join('')}</div>` : ''}
-      <div class="apend">Estás al día${rest.length ? '' : ' con esta sección'}</div>`;
+    return `${hero(h)}${ad()}${briefs()}${rest.length ? `<div class="aps"><b>Lo último</b></div><div class="sec apl">${rest.map(row).join('')}</div>` : ''}
+      <div class="apend">Estás al día</div>`;
   }
   function news() {
-    const a = A(), all = feed(), sps = Object.keys(SPL).filter(k => all.some(n => n.sp === k)), nMe = all.filter(mine).length;
-    const chip = (k, l, c) => `<button class="sch" data-ap="f:${k}" aria-pressed="${a.f === k}">${l}${c ? `<span>${c}</span>` : ''}</button>`;
+    const a = A();
     return `<div class="view"><div class="hdr"><div class="hdr-b"><span class="chip-ic apic">${ic(IC.news)}</span><span class="hdr-t">Noticias</span></div>
         <div class="hdr-r"><button class="rbtn ${a.f === 'saved' ? 'on' : ''}" data-ap="f:${a.f === 'saved' ? 'all' : 'saved'}" aria-pressed="${a.f === 'saved'}" aria-label="Notas guardadas">${ic(IC.mark)}</button><button class="rbtn" data-ap="q" aria-label="Buscar noticias">${ic(IC.lupa)}</button></div></div>
       ${a.q != null ? `<div class="sqw apq"><label class="sq">${ic(IC.lupa)}<input id="apq" type="search" placeholder="Buscar noticias" value="${esc(a.q)}" autocomplete="off"></label><button class="apx" data-ap="qx">Cancelar</button></div>`
-        : `<div class="schs apf">${chip('all', 'Todo')}${chip('me', 'Para ti', nMe)}${sps.map(k => chip(k, `${SPL[k][0]} ${SPL[k][1]}`)).join('')}</div>`}
+        : ''}
       <div class="scroll"><div class="list apn" id="apb">${listBody()}</div></div>${bottomTabs()}</div>`;
   }
 
@@ -104,12 +101,12 @@ const AP = (function () {
         <div class="apg"><b>Guarda tu progreso</b><p>Crea tu cuenta gratis para no perder tus equipos, tu racha ni tus avisos al cambiar de teléfono.</p>
           <button class="apsi ap" data-toast="Inicia sesión con Apple (solo en iPhone).">Continuar con Apple</button><button class="apsi" data-toast="Inicia sesión con Google."><i>G</i>Continuar con Google</button><button class="apsi tx" data-toast="Abre el registro con correo.">Usar mi correo</button></div>`
       : `<div class="appu"><span class="av" style="--tc:#1d4ed8">DR</span><div class="tx"><b>Diego Ramírez</b><small>@diegor · desde mayo de 2025</small></div><button class="fbtn" data-toast="Abre la edición del nombre, el usuario y la foto.">Editar</button></div>
-        <button class="aplv ${P ? 'pro' : ''}" data-go="apt"><span class="e">${P ? '👑' : '🛡️'}</span><span class="tx"><b>${P ? 'Titular' : 'Aficionado'}</b><small>${P ? 'Sin anuncios · tu ícono · se renueva el 14 ene 2027' : 'Plan gratis, con anuncios'}</small></span>${P ? '<span class="chv">›</span>' : '<span class="apup">Hazte Titular</span>'}</button>`;
+        <button class="aplv ${P ? 'pro' : ''}" data-go="apt"><span class="e">${P ? '👑' : '🛡️'}</span><span class="tx"><b>${P ? 'Titular' : 'Aficionado'}</b><small>${P ? 'Sin anuncios · más rápida · tu ícono · se renueva el 14 ene 2027' : 'Plan gratis, con anuncios'}</small></span>${P ? '<span class="chv">›</span>' : '<span class="apup">Hazte Titular</span>'}</button>`;
     return `<div class="view"><div class="hdr"><div class="hdr-b"><span class="chip-ic apic">${ic(IC.user)}</span><span class="hdr-t">Perfil</span></div><div class="hdr-r"><button class="rbtn" data-go="notif:all" aria-label="Notificaciones">${bellIc}</button></div></div>
       <div class="scroll"><div class="pane p2 app">${user}
         <button class="aprc" data-go="aps"><span class="fl">🔥</span><span class="tx"><b>${RACHA.n} días de racha</b><small>Entra mañana para llegar a ${RACHA.n + 1}</small></span><span class="wk">${semana()}</span></button>
         <div class="apst"><div class="h"><b>Tu actividad</b>${segm('per', [['7', '7 días'], ['30', '30 días']], a.per)}</div><div class="tiles c3"><div class="tile"><b>${st[0]}</b><span>partidos vistos</span></div><div class="tile"><b>${st[1]}</b><span>notas leídas</span></div><button class="tile" data-tab="sig"><b>${nFol}</b><span>siguiendo ›</span></button></div></div>
-        ${P || g ? '' : `<button class="appr" data-go="apt"><span class="cr">${ic(IC.crown)}</span><span class="tx"><b>Sal de las gradas</b><small>Sin anuncios y con tu propio ícono de la app</small></span><span class="apup">Ver planes</span></button>`}
+        ${P || g ? '' : `<button class="appr" data-go="apt"><span class="cr">${ic(IC.crown)}</span><span class="tx"><b>Sal de las gradas</b><small>Sin anuncios, más rápida y con tu propio ícono</small></span><span class="apup">Ver planes</span></button>`}
         <div class="slabel">Preferencias</div><div class="sec">
           ${rowL('🔔', 'Notificaciones', 'Por deporte, equipo y partido', 'data-go="notif:all"')}
           ${rowL('🏟️', 'Modo Estadio', 'Retrasa tus avisos si ves el partido con retraso', 'data-go="notif:all"')}
@@ -153,14 +150,14 @@ const AP = (function () {
   /* ── Hazte Titular ── */
   function titular() {
     const a = A(), P = pro(), y = a.plan === 'y';
-    const ben = [['🚫', 'Sin anuncios', 'Ni en las listas ni dentro de los partidos y las notas.'], ['🎨', 'Tu ícono de la app', '13 diseños para tu pantalla de inicio.'], ['💚', 'Apoyas a Analistas', 'Nos ayudas a sumar deportes y funciones.']];
+    const ben = [['🚫', 'Sin anuncios', 'Ni en las listas ni dentro de los partidos y las notas.'], ['⚡', 'App más rápida', 'Sin anuncios que cargar, cada pantalla abre antes.'], ['🎨', 'Tu ícono de la app', '13 diseños para tu pantalla de inicio.'], ['💚', 'Apoyas a Analistas', 'Nos ayudas a sumar deportes y funciones.']];
     const plan = (k, name, price, per, sub, tag) => `<button class="appl" data-ap="plan:${k}" aria-pressed="${a.plan === k}"><span class="rd"></span><span class="tx"><b>${name}${tag ? `<em>${tag}</em>` : ''}</b><small>${sub}</small></span><span class="pr"><b>${price}</b><small>${per}</small></span></button>`;
     return `<div class="view"><div class="top">${backBtn}<div class="ttl">Hazte Titular</div><button class="aprs" data-toast="Busca tu compra en la tienda y la restaura.">Restaurar</button></div>
       <div class="scroll"><div class="pane p2 apw">
-        <div class="apth"><span class="cr">${ic(IC.crown)}</span><h2>${P ? 'Ya eres Titular' : 'Sal de las gradas'}</h2><p>${P ? 'Gracias por apoyar a Analistas. Tu plan se renueva el 14 de enero de 2027.' : 'Analistas sin anuncios y con tu sello en la pantalla de inicio.'}</p></div>
+        <div class="apth"><span class="cr">${ic(IC.crown)}</span><h2>${P ? 'Ya eres Titular' : 'Sal de las gradas'}</h2><p>${P ? 'Gracias por apoyar a Analistas. Tu plan se renueva el 14 de enero de 2027.' : 'Analistas sin anuncios, más rápida y con tu sello en la pantalla de inicio.'}</p></div>
         <div class="sec">${ben.map(([e, l, d]) => `<div class="mrw nrow st"><span class="e">${e}</span><span class="tx"><b>${l}</b><small>${d}</small></span><span class="ok">${ic(IC.check)}</span></div>`).join('')}</div>
         <div class="blk apcm"><h3>Aficionado y Titular</h3><div class="r h"><span></span><b>Aficionado</b><b>Titular</b></div>
-          ${[['Partidos, tablas y estadísticas', 1, 1], ['Seguir equipos y avisos', 1, 1], ['Noticias', 1, 1], ['Sin anuncios', 0, 1], ['Ícono de la app a tu gusto', 0, 1]].map(([l, f, t]) => `<div class="r"><span>${l}</span><i class="${f ? 'y' : 'n'}">${f ? '✓' : '—'}</i><i class="${t ? 'y' : 'n'}">${t ? '✓' : '—'}</i></div>`).join('')}</div>
+          ${[['Partidos, tablas y estadísticas', 1, 1], ['Seguir equipos y avisos', 1, 1], ['Noticias', 1, 1], ['Sin anuncios', 0, 1], ['App más rápida', 0, 1], ['Ícono de la app a tu gusto', 0, 1]].map(([l, f, t]) => `<div class="r"><span>${l}</span><i class="${f ? 'y' : 'n'}">${f ? '✓' : '—'}</i><i class="${t ? 'y' : 'n'}">${t ? '✓' : '—'}</i></div>`).join('')}</div>
         ${P ? `<button class="cta ghost" data-toast="Abre la administración de tu suscripción en la tienda.">Administrar mi suscripción</button>` : `
         <div class="slabel">Elige tu plan</div>
         ${plan('y', 'Anual', '$149', 'al año', 'Equivale a $12.42 al mes · ahorras $79', 'Mejor precio')}${plan('m', 'Mensual', '$19', 'al mes', 'Cancela cuando quieras')}
@@ -198,7 +195,7 @@ const AP = (function () {
      1 hola · 2 deportes (nueva) · 3 nivel · 4 equipos · 5 jugadores y pilotos · 6 ligas · 7 vista previa · 8 avisos · 9 nombre y cuenta · 10 listo.
      Lo elegido se aplica de verdad al terminar: se sigue a esos equipos y ligas y se abre Favoritos o el único deporte elegido. */
   const OBS = ['hola', 'deportes', 'nivel', 'equipos', 'figuras', 'ligas', 'vista', 'avisos', 'cuenta', 'listo'];
-  const OSP = {fb:['⚽', 'Fútbol', 'Liga MX, LaLiga, Premier y más'], bk:['🏀', 'Básquetbol', 'NBA y LNBP'], nfl:['🏈', 'NFL', 'Temporada y playoffs'], bb:['⚾', 'Béisbol', 'MLB y LMB'], f1:['🏎️', 'Motor', 'Fórmula 1']};
+  const OSP = {fb:[SPI.fb, 'Fútbol', 'Liga MX, LaLiga, Premier y más'], bk:[SPI.bk, 'Básquetbol', 'NBA y LNBP'], nfl:[SPI.nfl, 'NFL', 'Temporada y playoffs'], bb:[SPI.bb, 'Béisbol', 'MLB y LMB'], f1:[SPI.f1, 'Motor', 'Fórmula 1']};
   const LVL = [['👀', 'Espectador', 'Solo los clásicos y las grandes finales', ['fin']], ['🙂', 'Casual', 'Sigo a mi equipo cuando puedo', ['fin']], ['🙌', 'Fan', 'Cada partido, cada resultado', ['ini', 'ano', 'fin', 'ali']], ['🔥', 'Analista', 'El deporte es mi segundo idioma', ['ini', 'ano', 'fin', 'ali', 'cie', 'not']]];
   const AVI = [['ini', '▶️', 'Inicio del partido', 'Cuando arranca lo que sigues.'], ['ano', '🎯', 'Anotaciones', ''], ['fin', '🏁', 'Resultado final', 'El marcador al terminar.'], ['ali', '📋', 'Alineaciones', 'En fútbol, cuando se confirman.'], ['cie', '🔥', 'Cierre apretado', 'Si el final viene parejo.'], ['not', '📰', 'Noticias de tus equipos', 'Las notas de lo que sigues.']];
   const ANO = {fb:'goles', bk:'canastas clave', nfl:'touchdowns', bb:'carreras', f1:'cambios de líder'};
