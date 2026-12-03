@@ -56,7 +56,8 @@ notes = '''<section class="notes">
       <li><b>Ofensiva por entrada (la onda):</b> en cada media entrada, lo que produjo el equipo al bat: hits, errores del rival y carreras. Visitante arriba, local abajo. Toca la gráfica para ver el detalle y cuánto duró cada media entrada. Es lo que en los otros deportes se llama índice de presión; el nombre está por decidir.</li>
       <li><b>Probabilidad de ganar, ahora:</b> el mismo «Flujo del juego» de los partidos terminados, pero al momento.</li>
       <li><b>Minuto a minuto:</b> cada hit, error, carrera y cambio de entrada, con su hora. Se arma solo, comparando cada lectura del proveedor con la anterior.</li>
-      <li><b>Lo que no hay:</b> outs, corredores en base, cuenta, ni quién lanza y quién batea. El proveedor no los entrega y se dice en pantalla.</li>
+      <li><b>Entradas extra:</b> Charros en Cañeros se fue a la décima. Adelanta el reloj a las 23:40 (dos veces «+1 hora», una «+20 min» y dos «+5 min») para verlo empatado 6–6 en «Entradas extra»; terminó 7–9 a las 23:54. El proveedor lo marcó como terminado desde el empate: la app no puede fiarse de ese aviso y aquí ya no lo hace.</li>
+      <li><b>Lo que no hay:</b> outs, corredores en base, cuenta, ni quién lanza y quién batea. El proveedor no los entrega y se dice en pantalla. El marcador se mueve cada pocos minutos, no jugada por jugada.</li>
     </ul>
     <h2>Béisbol · paso 4: igual que los demás deportes</h2>
     <ul>

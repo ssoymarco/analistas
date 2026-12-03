@@ -6,24 +6,25 @@ Reglas comunes y pasos para sumar un deporte: `docs/MULTIDEPORTE_GUIA.md`. Decis
 
 No es código de la app. Es el cascarón de todos los deportes: cambio de deporte, Favoritos, Siguiendo,
 notificaciones, Modo Estadio, básquetbol (por día y con el detalle de la NBA), Motor (Fórmula 1 completa) y NFL
-(la semana, la previa, el partido terminado y los perfiles de equipo, jugador y liga) y béisbol (día por día, fuera de temporada, previa, juego terminado y perfiles de equipo y liga). Falta: el vivo de Fórmula 1, de NFL y de béisbol.
+(la semana, la previa, el partido terminado y los perfiles de equipo, jugador y liga) y béisbol (día por día, fuera de temporada, previa, juego en vivo con una muestra real, juego terminado y perfiles de equipo y liga). Falta: el vivo de Fórmula 1 y de NFL.
 
 Comparte los estilos del prototipo de NBA (`../multideporte/template.html` y `extra.css`) y **su código**: `build.py`
 incrusta `../multideporte/app.js` como módulo para las pantallas de partido, equipo, jugador y liga de la NBA.
 
 | Archivo | Qué es |
 | --- | --- |
-| `proto/` | Lo que se publica: `index.html`, `data.json` (F1 2026 hasta Qatar), `tracks.json`, `flow.json`, `fav.json`, `nba.json`, `nbafull.json` (temporada de la NBA con estadísticas), `nfl.json` (NFL 2026), `bb.json` (MLB y LMB 2026) e `img/`. |
+| `proto/` | Lo que se publica: `index.html`, `data.json` (F1 2026 hasta Qatar), `tracks.json`, `flow.json`, `fav.json`, `nba.json`, `nbafull.json` (temporada de la NBA con estadísticas), `nfl.json` (NFL 2026), `bb.json` (MLB y LMB 2026), `bb_live.json` (muestra del vivo de béisbol: cinco juegos de la LMP medidos el 2-dic-2026) e `img/`. |
 | `app.js`, `f1.css` | El cascarón (cambio de deporte, Favoritos, Siguiendo, notificaciones) y lo propio de F1. |
 | `nfl.js`, `nfl.css` | NFL como módulo dentro del cascarón: semana por semana y detalle del partido. |
 | `nfl_fetch.py` | Descarga la NFL del proveedor a `api_nfl/`: calendario, tabla, planteles, reporte de lesiones, el detalle de los partidos jugados (`nfl_fetch.py all`) y los momios e historial de la semana próxima. |
 | `nfl_medir.py` | Consulta un partido de NFL en vivo (marcador cada 15 s, estadísticas cada 30-60 s) y guarda cada lectura, para medir al proveedor y armar el índice de presión por tramos. |
 | `nfl_prep.py` | Arma `proto/nfl.json`, los escudos (`img/af*.webp`) y una hoja de fotos por equipo (`img/afs*.webp`). Calcula promedios y lugar de cada equipo, el organigrama por uso y la lectura de los momios. Incluye la tabla propia de equipos (abreviatura, colores, conferencia, división). |
 | `nfl_api.tar.gz` | Las respuestas del proveedor usadas para la NFL (2-dic-2026), para rearmar los datos sin volver a pedirlas. `nfl_prep.py` la descomprime sola. |
-| `bb.js`, `bb.css` | Béisbol (MLB y LMB) como módulo dentro del cascarón: día por día, fuera de temporada, previa, juego terminado, equipo y liga. Todo se calcula a la hora del prototipo. |
+| `bb.js`, `bb.css` | Béisbol (MLB y LMB) como módulo dentro del cascarón: día por día, fuera de temporada, previa, juego en vivo, juego terminado, equipo y liga. Todo se calcula a la hora del prototipo. |
 | `bb_prep.py` | Arma `proto/bb.json` y los logos (`img/bb*.webp`): juegos, series, cuadro de postemporada, probabilidad de ganar por entrada e historial. Incluye las tablas propias de equipos. |
 | `bb_fetch.py` | Descarga béisbol (MLB, LMB y, como liga en curso, la LMP) a `api_bb/`: calendario 2026 y 2027, equipos, tablas, estadísticas de equipo, historial y momios. Con `hist`, todas las temporadas desde 2010 (MLB) y 2008 (LMB). |
 | `bb_medir.py` | Consulta todos los juegos de béisbol del día cada 15 s (una llamada) y guarda cada cambio, para medir el vivo. |
+| `bb_live_prep.py` | Convierte una medición (`mediciones/bb_lmp_1202.tar.gz`) en `proto/bb_live.json`: quita las copias viejas del proveedor y reconoce las entradas extra. |
 | `bb_api.tar.gz` | Las respuestas del proveedor usadas para béisbol (2-dic-2026), sin las temporadas anteriores (se bajan con `bb_fetch.py hist`, 36 llamadas). |
 | `fb.js`, `fb.css` | Fútbol rediseñado (versión 2) como módulo dentro del cascarón: día por día con filtros, previa, partido terminado (resumen, cancha con alineaciones, estadísticas con gráficas, tabla, historial), hoja del jugador y liga provisional. Local primero. Todo se calcula a la hora del prototipo. |
 | `fbp.js`, `fbp.css` | Perfiles de fútbol: equipo, jugador, liga (con el cuadro de las copas y la Liguilla) y la búsqueda de fútbol, con sus gráficas. Usa `proto/fbp.json`, que se carga después de abrir. |

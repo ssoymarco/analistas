@@ -527,7 +527,7 @@ Prototipo: https://claude.ai/artifact/5jnMM1mE2fXkbiuDVexmR7 (abre en NFL) · c�
 ### Después de NBA
 - [ ] F1: fin de semana de Gran Premio (prácticas, clasificación, carrera, campeonatos).
 - [x] NFL: navegación por semana; cancha con figuras de la ofensiva; línea de anotaciones (en el prototipo; ver «NFL»).
-- [x] Béisbol: inventario del proveedor hecho (ver «Béisbol» abajo). Falta medir el vivo y decidir las alineaciones.
+- [x] Béisbol: inventario del proveedor hecho y vivo medido (ver «Béisbol» abajo). Sin alineaciones (decisión del dueño).
 
 ### Béisbol: lo que entrega el proveedor (verificado el 2-dic-2026, plan Pro)
 Código: `docs/prototipos/f1/bb_fetch.py` (descarga), `bb_medir.py` (medidor del vivo) y `bb_api.tar.gz` (respuestas
@@ -605,10 +605,10 @@ guardadas). Revisados 62 mil juegos: MLB 2010-2027 y LMB 2008-2026.
   cuánto gana un equipo según la entrada y la ventaja (local arriba por 1 tras la 7.ª: 79 %; tras la 8.ª: 87 %). Sirve
   para cualquier juego terminado. Es una onda en el tiempo, pero mide el marcador, no la presión: se llamaría «Flujo del
   juego» o «Probabilidad de ganar».
-- **Índice de presión (la onda)**: solo sería posible en vivo, guardando cada lectura: en cada media entrada, hits,
-  carreras, errores del rival y cuánto duró. Depende de tres cosas que hay que medir: si los hits suben durante la
-  entrada o al cerrarla, si se distingue la parte alta de la baja y con cuánto retraso llega. **No se le pone ese nombre
-  hasta medir.** Para juegos pasados no hay forma: el proveedor no da hits por entrada.
+- **Índice de presión (la onda)**: solo es posible en vivo, guardando cada lectura: en cada media entrada, hits,
+  carreras, errores del rival y cuánto duró. **Medido el 2-dic-2026 (ver «medición del vivo» abajo): sí se puede, por
+  media entrada.** En el prototipo se llama «Ofensiva por entrada» hasta que el dueño decida el nombre. Para juegos
+  pasados no hay forma: el proveedor no da hits por entrada.
 - **Medir el vivo**: `bb_medir.py` consulta todos los juegos del día cada 15 s con una sola llamada (~240 por hora).
   MLB y LMB vuelven en 2027 (pretemporada 19-feb, temporada 25-mar; LMB en abril). Antes se puede medir con la Liga
   Mexicana del Pacífico (mismo proveedor y mismo formato): hay juegos casi todas las noches desde las 20:05 de la
@@ -685,13 +685,16 @@ Código: `docs/prototipos/f1/bb.js`, `bb.css`, `bb_prep.py`. En el prototipo se 
 ### Béisbol: pendientes
 - [x] Inventario del proveedor con datos reales.
 - [x] Decisión del dueño sobre alineaciones y jugadores: fuera, y se dice en pantalla.
-- [ ] Medir el vivo con la LMP (aprobado por el dueño; programado para el 2-dic desde las 20:05 de la Ciudad de México)
-      y anotar aquí el resultado; con eso, decidir si existe el índice de presión.
+- [x] Medir el vivo con la LMP (2-dic-2026, cinco juegos completos; resultado en «medición del vivo» abajo).
+- [ ] **Decisión del dueño: nombre de la onda en vivo.** Hoy dice «Ofensiva por entrada». Existe por media entrada
+      (hits, errores del rival y carreras), no por turno al bat. Recomendación: llamarla «Índice de presión», como en
+      los demás deportes, con la nota de que se mueve cada media entrada.
 - [x] Primer avance del prototipo: inicio por día, fuera de temporada, juego terminado, tabla, historial y liga.
 - [x] Paso 3: perfil de equipo y previa completa (Predicciones, hacia dónde se inclina, Modo Estadio del juego).
 - [x] Paso 4: Favoritos, Siguiendo, notificaciones y Modo Estadio desde los ajustes (ver abajo).
 - [x] Búsqueda dentro de béisbol (ver abajo).
-- [ ] Siguiente: En vivo (tras la medición).
+- [x] Paso 5: En vivo, con la muestra de la medición (ver abajo).
+- [ ] Servidor `bb_*` (lista abajo). Sin él no hay onda: el proveedor no guarda hits por entrada.
 - [ ] Ver la lectura de momios con un juego real de MLB o LMB en cuanto el proveedor los publique (temporada 2027).
 - [ ] Revisar en la pretemporada (19-feb-2027) si los momios de MLB traen mercados de jugador.
 
@@ -718,8 +721,70 @@ Código: `docs/prototipos/f1/bb.js`, `bb.css`, `bb_prep.py`. En el prototipo se 
   Sin texto muestra lo que sigues, populares y ligas; con texto, lo que sigues sale primero. Desde cada fila se sigue o
   se abre el perfil. Sin jugadores. Es la primera búsqueda que funciona en el prototipo; en los demás deportes sigue
   siendo un aviso.
-- **Lista de comprobación de béisbol**: cumplida salvo el vivo (índice de presión y pestaña En vivo, pendientes de la
-  medición). No aplican alineaciones ni perfil de jugador: el proveedor no entrega jugadores.
+- **Lista de comprobación de béisbol**: cumplida, con el vivo incluido (la onda como primer bloque y el destello del
+  marcador). Falta solo que el dueño decida el nombre de la onda. No aplican alineaciones ni perfil de jugador: el
+  proveedor no entrega jugadores.
+
+### Béisbol: medición del vivo (LMP, 2-dic-2026)
+Cinco juegos de la Liga Mexicana del Pacífico seguidos de principio a fin cada 15 s (2,656 llamadas, ningún error del
+proveedor). Datos en `docs/prototipos/f1/mediciones/bb_lmp_1202.tar.gz`. MLB y LMB usan la misma consulta y el mismo formato.
+- **Estados**: `NS`, `IN1`…`IN9` y `FT`. No hay estado para la parte alta o baja, ni para entradas extra, ni para lluvia
+  (no tocó ningún juego suspendido).
+- **Parte alta y baja sí se distinguen**, por las casillas: al empezar la entrada N llega el estado `INn` y se llena con
+  0 la casilla N del visitante; la casilla N del local se llena cuando empieza la baja. Si el local tiene menos casillas
+  que el visitante, es la parte alta.
+- **Carreras, hits y errores suben durante la entrada**, no al cerrarla. Con eso se arma la onda por media entrada.
+- **Cada cuánto cambia**: un juego cambia cada 2 a 6 minutos (mediana 4; mínimo 30 s). No es jugada por jugada. Una
+  media entrada dura 9 minutos de mediana (de 3 a 29). Consultar cada 30 s basta: una sola llamada trae todos los
+  juegos del día (unas 2,900 llamadas al día, de 7,500).
+- **Hits que llegan tarde**: 34 de 86 hits llegaron cuando ya bateaba el otro equipo, casi siempre en los primeros
+  5 minutos tras el cambio. Regla: un hit del equipo que no batea se anota en su turno anterior. Con las carreras no hay
+  duda: la casilla dice la entrada.
+- **Copias viejas**: 33 veces el proveedor sirvió entre 30 s y 3 min una respuesta atrasada (hits, casillas o estado
+  retroceden y luego vuelven; una vez `FT` regresó a `IN9`, y en otra liga a `NS`). Suele pasar en varios juegos a la vez.
+  El servidor debe ignorar todo retroceso que no dure más de 5 minutos (una corrección real del anotador sí se queda).
+- **Final**: `FT` llega unos 8 a 10 minutos después de empezar la última media entrada. Si el local gana sin batear en la
+  9.ª, su casilla queda vacía. Un hit llegó 5 minutos después del `FT`.
+- **Entradas extra: `FT` no es de fiar.** En Charros en Cañeros el proveedor puso `FT` al acabar la 9.ª con el marcador
+  6-6 y siguió moviendo la casilla `extra`: 7-6 a los 3 min y 7-9 a los 16 min (los Cañeros lo dejaron en el terreno).
+  No hay estado de entrada extra ni aviso del final. Reglas para el servidor: `FT` con empate es juego en curso; con
+  casilla extra, el juego se da por terminado cuando el local va arriba o tras 20 minutos sin cambios. El aviso de
+  «Final» no puede salir con el primer `FT` si hubo empate tras la 9.ª.
+- **Momios**: no se mueven con el juego en curso (una sola actualización tardía, a los 30 min del inicio, con valores de
+  antes del juego). En la LMP aparecieron unos 25 min antes del primer lanzamiento; un juego nunca tuvo.
+- **No se pudo medir** el retraso real contra el estadio: no hay otra fuente permitida con qué comparar.
+- **Sigue sin dar** en vivo: outs, corredores en base, cuenta, quién lanza y quién batea.
+
+### Béisbol: paso 5, en vivo (3-dic-2026; por confirmar con el dueño)
+Código: bloque «En vivo» de `bb.js`, `bb_live_prep.py` (arma `proto/bb_live.json` con la medición) y `bb.css`.
+- **Muestra con juegos reales**: en el prototipo, momento «Mié 2 dic, 21:10 · béisbol en vivo (muestra)», con los cinco
+  juegos de la LMP reproducidos lectura por lectura y botones para adelantar el reloj. La LMP no está en la app: solo
+  sirve de muestra y se dice en pantalla.
+- **En el inicio**: tarjeta con el marcador, «Alta 5.ª» o «Baja 5.ª», las carreras de la media entrada en curso y el
+  destello cuando cae una carrera.
+- **En el juego** (pestaña En vivo): franja «Ahora» (media entrada, quién batea y cuánto lleva), pizarra con la casilla
+  en curso marcada, y los bloques en este orden:
+  1. **«Ofensiva por entrada»** (la onda, primer bloque): por cada media entrada, hit = 1, error del rival = 1 y
+     carrera = 2; visitante arriba y local abajo, con «La entrada más pesada» y «Quién ha apretado más». Nombre
+     provisional (decisión pendiente del dueño).
+  2. **«Probabilidad de ganar · ahora»**: la misma tabla histórica del flujo del juego, aplicada al marcador en curso.
+  3. Carreras, hits y errores comparados.
+  4. **«Minuto a minuto»**: se arma solo con la diferencia entre lecturas (primer lanzamiento, hits, errores, carreras,
+     cierre de cada media entrada y final). Lo que el proveedor anota después del final se marca así.
+- **Entradas extra**: se muestran como «Entradas extra» en curso aunque el proveedor diga `FT`; todas van en una casilla.
+- **Se dice en pantalla** lo que no hay: outs, corredores, cuenta, lanzador y bateador, y que el marcador se mueve cada
+  pocos minutos.
+- Al terminar, el juego queda como cualquier juego terminado, con la onda y el minuto a minuto guardados.
+
+### Béisbol: pendientes de servidor (`bb_*`)
+- [ ] Calendario, equipos y tabla calculada una vez al día (la tabla del proveedor llega en ceros; la de LMB no existe).
+- [ ] Lector en vivo: una llamada cada 30 s mientras haya juegos (`games?date=` trae todos); **guardar cada lectura**.
+- [ ] Filtro de copias viejas: ignorar retrocesos de estado, casillas, hits, errores o carreras que duren menos de 5 min.
+- [ ] Armar por media entrada hits, errores, carreras y duración (hit del equipo que no batea → su turno anterior).
+- [ ] Final en entradas extra: no confiar en `FT` (ver la medición); avisos de «Entradas extra» y «Final» con esa regla.
+- [ ] Momios: leerlos el día del juego hasta el primer lanzamiento; después no cambian.
+- [ ] Repetir la medición con MLB en la pretemporada (19-feb-2027): confirmar que se comporta igual y ver juegos
+      suspendidos o pospuestos.
 
 ### Fútbol: lo que entrega el proveedor (verificado el 2-dic-2026 con la temporada 2026, plan Pro)
 

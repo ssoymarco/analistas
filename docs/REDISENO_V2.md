@@ -894,7 +894,11 @@ datos pedidos al momento con `fbOnDemand`); al prototipo le falta.
   5. **Marcadores mal (6, corregidos a mano)**: uno de 2014 con solo la primera mitad, dos de 2016 con un marcador
      parcial y tres de 2017 cuyo total no coincide con la suma de sus propios cuartos.
   6. **Un partido cancelado guardado con marcador** (Bills en Bengals, 2022): se descarta.
-- **Límites conocidos**: en la tabla por conferencia, el orden entre equipos empatados puede no ser el oficial (la
+- **Lugares de los clasificados**: salen de los cruces de playoffs (en comodines el 3 recibe al 6 y el 4 al 5, y el 2
+  al 7 desde 2020; en la divisional el 1 recibe al peor sembrado que quede; siempre es local el mejor sembrado), así
+  que coinciden con los oficiales. Un solo caso que los cruces no deciden (AFC 2017) y ahí el orden por diferencia de
+  puntos también da el oficial.
+- **Límites conocidos**: entre los equipos eliminados, el orden de los empatados puede no ser el oficial (la
   pantalla lo dice). Al tocar un partido sale un aviso (el detalle no se bajó). Los equipos llevan su nombre y sede
   de hoy (los Raiders de 2015 salen como Las Vegas).
 - **Pruebas**: `v2_pruebas.js` abre dos temporadas (2015, de 17 semanas y 6 clasificados por conferencia, y 2022, de

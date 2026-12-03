@@ -420,8 +420,8 @@ const BB = (function () {
         for (let j = 0; j < 9; j++) { const d = (x.c[k][j] || 0) - (pv.c[k][j] || 0); if (d > 0) { get(j + 1, k, x.t).C[k] += d; dC += d; } }
         if (x.X[k] > pv.X[k]) { get('x', 2, x.t).C[k] += x.X[k] - pv.X[k]; dC += x.X[k] - pv.X[k]; }
         // un hit del equipo que no batea llegó tarde: es de su turno anterior. Un error es del que está a la defensiva.
-        if (dH > 0) { const s = cur && (cur.half === k || cur.half === 2) ? cur : lastBat(k) || cur; if (s) s.H[k] += dH; v.feed.push({t:x.t, k:'hit', side:k, n:dH}); }
-        if (dE > 0) { const s = cur && (cur.half === 1 - k || cur.half === 2) ? cur : lastBat(1 - k) || cur; if (s) s.E[k] += dE; v.feed.push({t:x.t, k:'err', side:k, n:dE}); }
+        if (dH > 0) { const s = cur && (cur.half === k || cur.half === 2) ? cur : lastBat(k) || cur; if (s) s.H[k] += dH; v.feed.push({t:x.t, k:'hit', side:k, n:dH, aft:pv.inn === 99}); }
+        if (dE > 0) { const s = cur && (cur.half === 1 - k || cur.half === 2) ? cur : lastBat(1 - k) || cur; if (s) s.E[k] += dE; v.feed.push({t:x.t, k:'err', side:k, n:dE, aft:pv.inn === 99}); }
         if (dC > 0) { v.feed.push({t:x.t, k:'run', side:k, n:dC, as:x.tot[0], hs:x.tot[1]}); v.runT = x.t; v.runS = k; } }
       if (late) v.feed.push(late);
       if (x.inn === 99 && (!pv || pv.inn !== 99)) { if (cur) { cur.t1 = x.t; v.feed.push({t:x.t, k:'half', seg:cur}); } v.feed.push({t:x.t, k:'end', as:x.tot[0], hs:x.tot[1]}); cur = null; }
@@ -480,11 +480,11 @@ const BB = (function () {
     return `<div class="ls bbls"><table><tr><th class="tn"></th>${Array.from({length:9}, (_, j) => `<th>${j + 1}</th>`).join('')}${v.hasX ? '<th>EE</th>' : ''}<th class="tot">C</th><th>H</th><th>E</th></tr>${row(g.a, 0, lw)}${row(g.h, 1, rw)}</table></div>`;
   }
   function feedBlk(g, v, c) {        // minuto a minuto: cada cambio entre dos lecturas del proveedor
-    const A = [T(g.a), T(g.h)], all = [...v.feed].reverse(), show = c.all ? all : all.slice(0, 10), col = k => `var(--${k ? 'home' : 'away'})`;
+    const A = [T(g.a), T(g.h)], all = [...v.feed].reverse(), show = c.all ? all : all.slice(0, 10), col = k => `var(--${k ? 'home' : 'away'})`, aft = '<small>Se anotó después del final</small>';
     const row = e => { let ic, tx, cls = '';
       if (e.k === 'run') { ic = `<span class="bbfb" style="background:${col(e.side)}">${e.n}</span>`; tx = `<b>${e.n === 1 ? 'Carrera' : e.n + ' carreras'} de ${esc(A[e.side].s)}</b><small>${A[0].a} ${e.as} – ${e.hs} ${A[1].a}</small>`; }
-      else if (e.k === 'hit') { ic = `<span class="bbfb h" style="border-color:${col(e.side)}">H</span>`; tx = `${e.n === 1 ? 'Hit' : e.n + ' hits'} de ${esc(A[e.side].s)}`; }
-      else if (e.k === 'err') { ic = `<span class="bbfb e">E</span>`; tx = `${e.n === 1 ? 'Error' : e.n + ' errores'} de ${esc(A[e.side].s)}`; }
+      else if (e.k === 'hit') { ic = `<span class="bbfb h" style="border-color:${col(e.side)}">H</span>`; tx = `${e.n === 1 ? 'Hit' : e.n + ' hits'} de ${esc(A[e.side].s)}${e.aft ? aft : ''}`; }
+      else if (e.k === 'err') { ic = `<span class="bbfb e">E</span>`; tx = `${e.n === 1 ? 'Error' : e.n + ' errores'} de ${esc(A[e.side].s)}${e.aft ? aft : ''}`; }
       else if (e.k === 'half') { const s = e.seg, k = s.half; cls = 'hf'; ic = `<span class="bbfb s">—</span>`; tx = `Termina ${k === 2 ? 'la entrada extra' : `la ${k ? 'baja' : 'alta'} de la ${s.i}.ª`}${k < 2 && !s.old ? `<small>${esc(A[k].s)}: ${pl(s.H[k], 'hit', 'hits')}, ${pl(s.C[k], 'carrera', 'carreras')}${s.t0 ? ` · ${Math.round((s.t1 - s.t0) / 60)} min` : ''}</small>` : ''}`; }
       else if (e.k === 'start') { ic = `<span class="bbfb s">⚾</span>`; tx = '<b>Primer lanzamiento</b>'; }
       else { ic = `<span class="bbfb s">🏁</span>`; tx = `<b>Final</b><small>${esc(A[0].s)} ${e.as}, ${esc(A[1].s)} ${e.hs}</small>`; }
@@ -502,7 +502,7 @@ const BB = (function () {
     const G = lvG(g, v), f = v.st === 'final', lw = f && G.as > G.hs, rw = f && G.hs > G.as, fl = flashOf(g, v), cr = v.cur;
     const side = (k, l) => `<div class="sidew"><div class="side">${lg(k)}<b>${esc(T(k).n)}</b><small>${l}${recT(k) ? ' · ' + recT(k) : ''}</small></div></div>`;
     const stx = f ? `Final${extra(G) ? ' · entradas extra' : ''} · ${p.d} ${MES[p.m]}` : `<i></i>${segTxt(cr)}`;
-    const nohay = `<div class="note"><b>Lo que todavía no mostramos en vivo:</b> outs, corredores en base, cuenta de bolas y strikes, ni quién lanza y quién batea. Lo que ves llega con uno o dos minutos de diferencia.</div>`;
+    const nohay = `<div class="note"><b>Lo que todavía no mostramos en vivo:</b> outs, corredores en base, cuenta de bolas y strikes, ni quién lanza y quién batea. El marcador se mueve cada pocos minutos, no jugada por jugada, y algunos hits se anotan cuando ya cambió la media entrada.${v.hasX ? ' En entradas extra todo se junta en una casilla y no llega el aviso de cuándo termina el juego: se da por terminado cuando el marcador deja de moverse.' : ''}</div>`;
     return `<div class="view" style="${pair(g)}"><div class="top">${backBtn}<div class="tt">${ttl}<div class="mini">${lg(g.a)}<span class="ms"><b>${G.as} – ${G.hs}</b><small class="${f ? '' : 'bblv'}">${f ? 'Final' : segShort(cr)}</small></span>${lg(g.h)}</div></div><button class="ib sm" data-toast="Se comparte el marcador como imagen.">${shareIc}</button></div>
       <div class="scroll"><div class="hero">${side(g.a, 'Visitante')}<div class="mid"><div class="big"><span class="${f && !lw ? 'lo' : ''} ${fl === 0 ? 'bbfl' : ''}">${G.as}</span><span class="d">–</span><span class="${f && !rw ? 'lo' : ''} ${fl === 1 ? 'bbfl' : ''}">${G.hs}</span></div><div class="st ${f ? '' : 'lv bbst'}">${stx}</div></div>${side(g.h, 'Local')}</div>
         ${f ? '' : nowStrip(g, v)}${lvLine(g, v)}<div class="gtabs" role="tablist"><button class="gt" role="tab" aria-selected="true">${f ? 'Resumen' : 'En vivo'}</button></div>

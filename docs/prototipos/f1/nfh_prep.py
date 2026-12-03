@@ -12,10 +12,11 @@ Lo que da el proveedor y lo que se deduce o corrige aquí:
   comprueba contra la suya (ganados, perdidos y puntos). De la suya se toma el lugar en la división.
 - Partidos que faltan o están mal (MANUAL y MARCADOR): se agregan o corrigen a mano y se comprueban contra los
   ganados, perdidos y puntos de la tabla del proveedor. Los tres de playoffs de 2021 no tienen contra qué comprobarse.
-- Lugares de la conferencia: campeones de división y comodines salen de quién jugó los playoffs; el orden entre
-  empatados puede no ser el oficial.
+- Lugares de la conferencia: campeones de división y comodines salen de quién jugó los playoffs, y sus empates se
+  resuelven con los cruces (quién recibió a quién en cada ronda), así que los lugares de los clasificados son los
+  oficiales. Entre los eliminados, el orden de los empatados puede no ser el oficial.
 """
-import collections, datetime, json, os, tarfile
+import collections, datetime, itertools, json, os, tarfile
 S = os.path.dirname(os.path.abspath(__file__)); A = S + '/api_nfh/'; OUT = S + '/proto/'
 if not os.path.exists(A + 'liga_1.json'): tarfile.open(S + '/nfh_api.tar.gz').extractall(S)
 L = lambda n: json.load(open(A + n + '.json'))['response']
@@ -30,6 +31,7 @@ MANUAL = {2010: [['2010-12-29T01:00', 'MIN', 'PHI', 24, 14]],
 # marcador parcial. 2017: el total no coincide con la suma de sus propios cuartos.
 MARCADOR = {1458: (17, 22, 0), 2217: (22, 17, 0), 2218: (30, 27, 1), 2469: (3, 17, 0), 2535: (34, 31, 0), 2545: (3, 31, 0)}
 FUERA = {4209}                                             # 2022: Bills en Bengals, suspendido y cancelado; el proveedor guarda el 3-7 del momento
+dudas = []
 RONDA = [21, 22, 23, 24]                                   # Comodines, Divisional, Campeonatos de conferencia, Super Bowl
 
 def trabajo(y):
@@ -90,7 +92,23 @@ def temporada(y):
         ch = sorted([x for x in ts if x['pos'] == 1], key=lambda x: (x['t'] in comod,) + orden(x))           # primero los que descansaron en la primera ronda
         wc = sorted([x for x in ts if x['pos'] != 1 and x['t'] in enpo], key=orden); rest = sorted([x for x in ts if x['pos'] != 1 and x['t'] not in enpo], key=orden)
         assert len(ch) == 4 and len(wc) == npo - 4 and all(x['t'] in enpo for x in ch), (y, cf, len(ch), len(wc))
-        C[cf] = [x['t'] for x in ch + wc + rest]
+        # Los empates entre clasificados se resuelven con los cruces: en comodines el 3 recibe al 6 y el 4 al 5 (y el 2 al 7 desde 2020);
+        # en la ronda divisional el 1 recibe al peor sembrado que quede; siempre es local el mejor sembrado.
+        ids = {x['t'] for x in ts}; pos = [r for r in G if nreg < r[6] < RONDA[3] and r[3] in ids]
+        def cumple(l):
+            s = {x['t']: n + 1 for n, x in enumerate(l)}
+            if any(s[r[3]] > s[r[2]] for r in pos) or any(s[r[3]] + s[r[2]] != 9 for r in pos if r[6] == RONDA[0]): return False
+            dv = [r for r in pos if r[6] == RONDA[1]]; vivos = max(s[r[2]] for r in dv)
+            return all(s[r[2]] == vivos for r in dv if s[r[3]] == 1)
+        def variantes(l):
+            grupos = [list(g) for _, g in itertools.groupby(l, key=lambda x: round(pct(x), 6))]
+            for combo in itertools.product(*[itertools.permutations(g) for g in grupos]): yield [x for g in combo for x in g]
+        nb = sum(1 for x in ch if x['t'] not in comod)
+        buenas = [a + b + c for a in variantes(ch[:nb]) for b in variantes(ch[nb:]) for c in variantes(wc) if cumple(a + b + c)]
+        assert buenas, (y, cf, [T[x['t']]['a'] for x in ch + wc])
+        if len(buenas) > 1: dudas.append((y, cf, [[T[x['t']]['a'] for x in l] for l in buenas]))
+        if [x['t'] for x in buenas[0]] != [x['t'] for x in ch + wc]: print('  siembra corregida con los cruces:', y, cf, [T[x['t']]['a'] for x in ch + wc], '→', [T[x['t']]['a'] for x in buenas[0]])
+        C[cf] = [x['t'] for x in buenas[0] + rest]
     sb = next(r for r in G if r[6] == RONDA[3]); campeon = sb[2] if sb[4] > sb[5] else sb[3]
     d = {'y': y, 'nreg': nreg, 'npo': npo, 'man': len(MANUAL.get(y, [])), 'ch': campeon, 'C': C, 'G': G,
          'ST': {t: [x['w'], x['l'], x['e'], x['pf'], x['pa'], x['hw'], x['hl'], x['he'], x['aw'], x['al'], x['ae'], x['dw'], x['dl'], x['de'], x['pos']] for t, x in st.items()}}
@@ -104,3 +122,4 @@ if __name__ == '__main__':
         e, n, mal = temporada(y); idx.append(e); tot += n; print(y, e[3], n, 'partidos', '· no cuadra con la tabla del proveedor:' if mal else '', mal or '')
     json.dump({'nfl': idx}, open(OUT + 'nfh.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     print('temporadas', len(idx) - 1, 'partidos', tot)
+    print('siembras que los cruces no terminan de decidir:', dudas or 'ninguna')
