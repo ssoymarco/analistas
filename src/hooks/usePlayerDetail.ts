@@ -206,6 +206,8 @@ export interface PlayerDetailData {
   nationalTeamId?: number;
   nationalTeamName?: string;
   nationalTeamLogo?: string;
+  /** The document as stored, for the v2 profile (birth place, career, every figure per competition). */
+  doc?: FbPlayerDoc;
 }
 
 // ── Mapping ─────────────────────────────────────────────────────────────────
@@ -327,6 +329,7 @@ function mapPlayer(
     nationalTeamId: p.nationalTeam ? Number(p.nationalTeam.id) || undefined : undefined,
     nationalTeamName: p.nationalTeam?.name,
     nationalTeamLogo: p.nationalTeam?.logo,
+    doc: p,
   };
 }
 
