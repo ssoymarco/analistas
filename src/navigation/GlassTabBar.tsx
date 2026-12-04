@@ -73,15 +73,27 @@ export function GlassTabBar({ state, descriptors, navigation, icons }: Props) {
 
   // Las pestañas que se van se desvanecen (opacity .2s en el prototipo); el
   // ancho de la cápsula lo anima el sistema (ver setTabBarMinimized).
+  //
+  // Al terminar, la opacidad se fija con un número y no con el valor animado:
+  // si la barra se abría al mismo tiempo que se cambiaba de pantalla, iOS se
+  // quedaba con la opacidad 0 y solo se veía la pestaña actual.
   const fade = useRef(new Animated.Value(minimized ? 0 : 1)).current;
+  // `settledFor`: el estado (recogida o completa) cuya animación ya terminó.
+  const [settledFor, setSettledFor] = useState(minimized);
   useEffect(() => {
+    const ms = minimized ? 200 : TAB_BAR_ANIM_MS;
     Animated.timing(fade, {
       toValue: minimized ? 0 : 1,
-      duration: minimized ? 200 : TAB_BAR_ANIM_MS,
+      duration: ms,
       easing: Easing.out(Easing.cubic),
       useNativeDriver: true,
     }).start();
+    // Con un reloj y no con el aviso de fin: si iOS corta la animación, el
+    // aviso puede no llegar y la barra se quedaría a medias.
+    const timer = setTimeout(() => setSettledFor(minimized), ms + 40);
+    return () => clearTimeout(timer);
   }, [fade, minimized]);
+  const restOpacity = settledFor === minimized ? (minimized ? 0 : 1) : fade;
 
   if (keyboardVisible) return null;
 
@@ -147,7 +159,7 @@ export function GlassTabBar({ state, descriptors, navigation, icons }: Props) {
             return (
               <Animated.View
                 key={route.key}
-                style={[gone ? s.tabGone : s.tab, !isFocused && { opacity: fade }]}
+                style={[gone ? s.tabGone : s.tab, !isFocused && { opacity: restOpacity }]}
                 pointerEvents={gone ? 'none' : 'auto'}
               >
                 <Pressable
