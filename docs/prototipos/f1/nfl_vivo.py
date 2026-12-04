@@ -12,6 +12,7 @@ Con «informe» imprime además cada cuánto actualizó el proveedor cada cosa. 
 import datetime, glob, json, os, re, statistics, sys, tarfile, tempfile
 S = os.path.dirname(os.path.abspath(__file__)); M = S + '/mediciones/'
 num = lambda v: None if v is None else (int(v) if re.fullmatch(r'-?\d+', str(v)) else float(v) if re.fullmatch(r'-?\d+\.\d+', str(v)) else v)
+utc = lambda t: datetime.datetime.fromtimestamp(t, datetime.timezone.utc).replace(tzinfo=None)
 def frac(s):
     p = re.split(r'[-/]', str(s or '0-0')); return [int(p[0] or 0), int(p[1] or 0)] if len(p) > 1 else [0, 0]
 def secs(s):
@@ -46,7 +47,7 @@ def build(gid, N, informe=False):
             if st == 'NS': continue
             sc = x['scores']; q = lambda s: [sc[s][k] for k in ('quarter_1', 'quarter_2', 'quarter_3', 'quarter_4', 'overtime')]
             new = [st, secs(x['game']['status']['timer']), sc['away']['total'] or 0, sc['home']['total'] or 0, q('away'), q('home')]
-            if cur and (new[2], new[3]) != (cur[2], cur[3]): chg['score'].append(t)
+            if cur and abs(new[2] + new[3] - cur[2] - cur[3]) > 1: chg['score'].append(t)          # el punto extra llega aparte y no trae anotación nueva
             cur = new; chg['g'].append(t)
         elif kind == 'ts':
             by = {x['team']['id']: flat(x['statistics']) for x in r}
@@ -92,15 +93,15 @@ def build(gid, N, informe=False):
     if informe:
         gap = lambda l: [b - a for a, b in zip(l, l[1:])]; med = lambda l: f'{statistics.median(l):.0f} s (máx. {max(l)} s)' if l else '—'
         live = [r for r in R if r[1] not in ('HT', 'FT', 'AOT')]
-        print('lecturas', len(R), '· estados', sorted({r[1] for r in R}), '· primera', datetime.datetime.utcfromtimestamp(R[0][0]), '· última', datetime.datetime.utcfromtimestamp(R[-1][0]), R[-1][1], f'{R[-1][3]}-{R[-1][4]}')
+        print('lecturas', len(R), '· estados', sorted({r[1] for r in R}), '· primera', utc(R[0][0]), '· última', utc(R[-1][0]), R[-1][1], f'{R[-1][3]}-{R[-1][4]}')
         tl = [r[0] for r in live]
         print('reloj y marcador: cambio cada', med(gap([t for t in chg['g'] if t in set(tl)])))
         print('estadísticas de equipo: cambio cada', med(gap(chg['ts'])), '·', len(chg['ts']), 'cambios')
         print('jugadores: cambio cada', med(gap(chg['pl'])), '·', len(chg['pl']), 'cambios')
         print('anotaciones:', len(chg['ev']), 'versiones de la lista ·', len(E[-1][1]) if E else 0, 'anotaciones')
         for t in chg['score']:                # retraso entre el marcador y la lista de anotaciones
-            ev = next((x for x in chg['ev'] if x >= t - 5), None); print('  marcador cambió', datetime.datetime.utcfromtimestamp(t).strftime('%H:%M:%S'), '· anotación en la lista', f'{ev - t:+d} s' if ev else 'no llegó')
-        for t, f, n, ina in inj: print('  bajas', datetime.datetime.utcfromtimestamp(t).strftime('%d %H:%M:%S'), f.split('_')[-1], n, 'filas ·', ina, 'inactivos')
+            ev = next((x for x in chg['ev'] if x >= t - 5), None); print('  marcador cambió', utc(t).strftime('%H:%M:%S'), '· anotación en la lista', f'{ev - t:+d} s' if ev else 'no llegó')
+        for t, f, n, ina in inj: print('  bajas', utc(t).strftime('%d %H:%M:%S'), f.split('_')[-1], n, 'filas ·', ina, 'inactivos')
     return len(R)
 if __name__ == '__main__':
     N = json.load(open(S + '/proto/nfl.json')); n = 0
