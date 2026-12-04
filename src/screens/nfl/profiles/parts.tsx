@@ -180,6 +180,21 @@ export function TeamGameRow({ top, sub, logo, text, score, time, res, resLabel, 
   );
 }
 
+/**
+ * Equipo en una cuadrícula de cuatro (`.tiles.c4 .tile.tm3`): en el prototipo la regla de `.tiles.c4`
+ * gana y el nombre va a 17 px (cortado con «…») y el récord a 9.5 px.
+ */
+export function TileTeam4({ logo, name, sub, onPress }: { logo: string; name: string; sub: string; onPress: () => void }) {
+  const v = useV2();
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" style={[s.t4, { backgroundColor: v.surface, borderColor: v.border }]}>
+      <TeamLogo logo={logo} size={40} />
+      <Text numberOfLines={1} style={[s.t4B, { color: v.t1 }]}>{name}</Text>
+      <Text numberOfLines={1} style={[s.t4L, { color: v.t3 }]}>{sub}</Text>
+    </Pressable>
+  );
+}
+
 /** Renglón de «Semana de descanso» en el calendario (`.grow.bye`). */
 export function ByeRow({ week, text }: { week: string; text: string }) {
   const v = useV2();
@@ -410,12 +425,14 @@ export function FgdDots({ made, att, color }: { made: number; att: number; color
 // ── Pastillas ───────────────────────────────────────────────────────────────
 
 /** Pastillas que se deslizan de lado (`.pills`): categorías de líderes o semanas. */
-export function Pills<K extends string>({ options, value, onChange, style }: {
+export function Pills<K extends string>({ options, value, onChange, style, flush }: {
   options: { key: K; label: string }[]; value: K; onChange: (k: K) => void; style?: StyleProp<ViewStyle>;
+  /** Dentro del panel, sin salirse a los bordes (`.pills` con `padding:0 0 10px` de las semanas de una temporada anterior). */
+  flush?: boolean;
 }) {
   const v = useV2();
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={[s.pills, style]} contentContainerStyle={s.pillsIn}>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={[s.pills, flush && s.pillsFlush, style]} contentContainerStyle={[s.pillsIn, flush && s.pillsInFlush]}>
       {options.map(o => {
         const on = o.key === value;
         return (
@@ -424,9 +441,9 @@ export function Pills<K extends string>({ options, value, onChange, style }: {
             onPress={() => onChange(o.key)}
             accessibilityRole="button"
             accessibilityState={{ selected: on }}
-            style={[s.pill, { backgroundColor: on ? v.t1 : v.surface, borderColor: on ? v.t1 : v.border }]}
+            style={[s.pill, { backgroundColor: on ? v.brand : v.surface, borderColor: on ? v.brand : v.border }]}
           >
-            <Text numberOfLines={1} style={[s.pillText, { color: on ? v.bg : v.t2 }]}>{o.label}</Text>
+            <Text numberOfLines={1} style={[s.pillText, { color: on ? v.onBrand : v.t2 }]}>{o.label}</Text>
           </Pressable>
         );
       })}
@@ -470,6 +487,9 @@ const s = StyleSheet.create({
   lnText: { flexShrink: 1, fontSize: 13, lineHeight: lh(13) },
   scs: { minWidth: 48, gap: 3, alignItems: 'flex-end' },
   scsB: { fontSize: 13, fontWeight: '700', lineHeight: lh(13), fontVariant: ['tabular-nums'] },
+  t4: { flex: 1, minWidth: 0, borderWidth: 1, borderRadius: 12, paddingVertical: 10, paddingHorizontal: 2, alignItems: 'center', gap: 6 },
+  t4B: { maxWidth: '100%', fontSize: 17, fontWeight: '700', lineHeight: lh(17) },
+  t4L: { fontSize: 9.5, fontWeight: '600', lineHeight: lh(9.5) },
   scsHr: { fontSize: 12, fontWeight: '600', lineHeight: lh(12) },
   byeText: { fontSize: 12.5, lineHeight: lh(12.5) },
   chvBox: { width: 8, alignItems: 'flex-end' },
@@ -526,7 +546,9 @@ const s = StyleSheet.create({
   nfpI: { width: 10, height: 10, borderRadius: 5 },
 
   pills: { marginHorizontal: -16, flexGrow: 0 },
-  pillsIn: { gap: 6, paddingHorizontal: 16, paddingBottom: 2 },
-  pill: { borderWidth: 1, borderRadius: 20, paddingVertical: 7, paddingHorizontal: 14 },
-  pillText: { fontSize: 12.5, fontWeight: '600', lineHeight: lh(12.5) },
+  pillsIn: { gap: 8, paddingHorizontal: 16, paddingBottom: 2 },
+  pillsFlush: { marginHorizontal: 0 },
+  pillsInFlush: { paddingHorizontal: 0, paddingBottom: 10 },
+  pill: { borderWidth: 1, borderRadius: 12, paddingVertical: 8, paddingHorizontal: 14 },
+  pillText: { fontSize: 13, fontWeight: '600', lineHeight: lh(13) },
 });

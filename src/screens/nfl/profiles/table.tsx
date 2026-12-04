@@ -165,8 +165,9 @@ function Bracket({ st, conf, onPressTeam }: { st: NflStandingsDoc; conf: Conf; o
   const { t } = useTranslation();
   const sd = seedsOf(st, conf);
   if (sd.length < 7) return null;
-  const K = ({ children, first }: { children: string; first?: boolean }) => (
-    <Text style={[b.k, { color: v.t3 }, first && { marginTop: 0 }]}>{children}</Text>
+  // `after`: debajo de un cruce, cuyo margen de 6 se junta con el de 12 del título (como en el prototipo).
+  const K = ({ children, first, after }: { children: string; first?: boolean; after?: boolean }) => (
+    <Text style={[b.k, { color: v.t3 }, first && { marginTop: 0 }, after && { marginTop: 6 }]}>{children}</Text>
   );
   const tm = (n: number, grow = true) => {
     const r = sd[n - 1];
@@ -178,7 +179,7 @@ function Bracket({ st, conf, onPressTeam }: { st: NflStandingsDoc; conf: Conf; o
       >
         <Text allowFontScaling={false} style={[b.btI, { color: v.t3 }]}>{n}</Text>
         <TeamLogo logo={r.team.logo} size={20} />
-        <Text numberOfLines={1} style={[b.btB, { color: v.t1 }, !grow && { flex: 0 }]}>{r.team.shortName || r.team.name}</Text>
+        <Text numberOfLines={1} style={[b.btB, { color: v.t1 }, !grow && { flexGrow: 0, flexShrink: 1, flexBasis: 'auto' }]}>{r.team.shortName || r.team.name}</Text>
         <Text allowFontScaling={false} style={[b.btSmall, { color: v.t3 }]}>{recOf(r)}</Text>
       </Pressable>
     );
@@ -197,7 +198,7 @@ function Bracket({ st, conf, onPressTeam }: { st: NflStandingsDoc; conf: Conf; o
           {tm(a)}
         </View>
       ))}
-      <K>{t('nflp.table.inTheHunt')}</K>
+      <K after>{t('nflp.table.inTheHunt')}</K>
       {sd.slice(7, 10).map((r, k) => (
         <Pressable key={r.teamId} onPress={() => onPressTeam(r.teamId)} accessibilityRole="button" style={[b.rrow, { borderTopColor: v.border2 }]}>
           <Text style={[b.rp, { color: v.t3 }]}>{k + 8}</Text>

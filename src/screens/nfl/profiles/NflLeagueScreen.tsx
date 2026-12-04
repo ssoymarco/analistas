@@ -16,11 +16,11 @@ import { nflLocalDay, type NflSeasonIndex, type NflWeek } from '../../../service
 import type { NflIndexGameRow, NflLeadersDoc, NflPlayerDoc, NflStandingsDoc } from '../../../services/nfl/types';
 import { sportFollowIds, useFavorites } from '../../../contexts/FavoritesContext';
 import { nflWeekLabel } from '../home/nflLabels';
-import { Cap, Chv, FollowBtn, GameRow, H2, H4, LRow, Pc, Pch, Strip, TileTeam, Tiles } from '../../bk/profiles/parts';
+import { Cap, Chv, FollowBtn, GameRow, H2, H4, LRow, Pc, Pch, Strip, Tiles } from '../../bk/profiles/parts';
 import { Loading } from '../../bk/profiles/BkTeamScreen';
 import { getIndex, getLeaders, getPastSeason, getPlayers, getStandings, pastSeasons } from './data';
 import { CONFS, DIVS, currentWeek, divisionRows, isFinal, recOf, seedsOf } from './model';
-import { Face, LeagueBox, Lgi, Pills } from './parts';
+import { Face, LeagueBox, Lgi, Pills, TileTeam4 } from './parts';
 import { NflTablaPane } from './table';
 import { teamRef } from './games';
 import { Shell } from './Shell';
@@ -254,7 +254,7 @@ function PastGames({ ix, season }: { ix: NflSeasonIndex; season: string }) {
   const n = /^reg_(\d+)$/.exec(sel.key)?.[1];
   return (
     <>
-      <Pills options={weeks.map(w => ({ key: w.key, label: lab(w) }))} value={sel.key} onChange={setWk} style={s.wkPills} />
+      <Pills options={weeks.map(w => ({ key: w.key, label: lab(w) }))} value={sel.key} onChange={setWk} flush />
       {days.map(x => (
         <Pc key={x.k}>
           <Pch up title={dayLong(x.l[0].timestamp)} right={t('nflp.gamesN', { count: x.l.length })} />
@@ -401,7 +401,7 @@ function Equipos({ st, ix, cap }: { st: NflStandingsDoc | null; ix: NflSeasonInd
               {rows.map(r => {
                 const tm = teamRef(ix, r.teamId);
                 return (
-                  <TileTeam
+                  <TileTeam4
                     key={r.teamId}
                     logo={tm.logo || r.team.logo}
                     name={r.team.shortName || r.team.name}
@@ -427,7 +427,6 @@ const s = StyleSheet.create({
   lhRank: { width: 18, textAlign: 'center' },
   lhName: { flex: 1, marginLeft: 54 },
   lhVal: { width: 46, textAlign: 'center' },
-  wkPills: { marginBottom: 0 },
   noChv: { width: 14 },
 
   gpc: { padding: 14, borderWidth: 1, borderRadius: 16 },

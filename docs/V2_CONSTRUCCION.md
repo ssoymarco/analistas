@@ -18,7 +18,7 @@ Rama de trabajo: `claude/kind-bell-sp4xrr`. La app de la tienda (1.5.0) sale de 
 | 1 | Cascarón común | Hecho, por confirmar en el iPhone (4-dic-2026): Partidos, día sin partidos, menú y hoja de deportes, Favoritos, Siguiendo, búsqueda y Notificaciones |
 | 2 | Fútbol rediseñado | En curso (4-dic-2026): pantalla del partido, perfiles de equipo, liga y jugador, hoja «En este partido» y Siguiendo, hechos y comparados con el prototipo; por confirmar en el iPhone |
 | 3 | Pantallas comunes | Hecho, por confirmar en el iPhone (4-dic-2026): Noticias, Perfil, Racha, Hazte Titular, ícono y bienvenida |
-| 4 | Deportes nuevos (NBA y NFL para la 2.0) | En curso (4-dic-2026): NBA (inicio, partido y perfiles) y NFL (inicio) hechos y comparados con el prototipo, solo en la Beta; servidores escritos y probados, sin encender |
+| 4 | Deportes nuevos (NBA y NFL para la 2.0) | En curso (4-dic-2026): NBA y NFL (inicio, partido y perfiles) hechos y comparados con el prototipo, solo en la Beta; servidores escritos y probados, sin encender |
 | 5 | Avisos | Sin empezar |
 | 6 | Live Activities por deporte | Sin empezar |
 | 7 | Pruebas con personas y publicación | Sin empezar |
@@ -328,6 +328,14 @@ Mientras sigan apagados, la Beta muestra NBA y NFL sin partidos.
   (el calendario de temporada no está diseñado). Se agregó un aviso «Esta semana no hay partidos de NFL» para cuando
   no hay datos.
 - El plan de datos de la NFL vence el 2-ene-2027, antes de los comodines (9–11 de enero).
+- Partido con Resumen, Alineaciones, Estadísticas, Tabla e Historial (final) y Previa con predicciones, «Hacia dónde
+  se inclina», «Cómo llegan», ataque contra defensa y «Bajas y dudas». Ocultos: campana, Modo Estadio y «Seguir solo
+  este partido». **El prototipo no tiene diseño en vivo**: se usó la cabecera del final con el cuarto y el reloj, y la
+  primera pestaña dice «En vivo» (por confirmar con el dueño). Tocar un jugador abre su perfil.
+- Perfiles de equipo (con Modo Rival y plantel completo), liga (temporada actual y anteriores) y jugador. Faltan: abrir
+  partidos de temporadas anteriores (el servidor no los guarda), líderes de esos años, el campeón en la hoja de
+  temporadas y la barra con lugar de algunas cifras (rating, yardas por acarreo, despeje), que `nfl_leaders` no trae.
+  El lugar en la NFL puede variar uno o dos puestos por la forma de desempatar.
 
 ## Analistas Beta: la app de pruebas
 
