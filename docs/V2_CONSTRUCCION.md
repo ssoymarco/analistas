@@ -15,9 +15,9 @@ Rama de trabajo: `claude/kind-bell-sp4xrr`. La app de la tienda (1.5.0) sale de 
 | Fase | Qué | Estado |
 | --- | --- | --- |
 | 0 | Base: colores, Geist, barra inferior y app de pruebas | Beta instalada en el iPhone del dueño (3-dic-2026). En ajuste: la barra de iPhone, para que quede igual a la del prototipo |
-| 1 | Cascarón común | En curso (4-dic-2026): pantalla Partidos y menú «Cambiar de deporte» hechos y vistos en el iPhone; faltan calendario, día sin partidos, Siguiendo y búsqueda |
+| 1 | Cascarón común | Hecho, por confirmar en el iPhone (4-dic-2026): Partidos, día sin partidos, menú y hoja de deportes, Favoritos, Siguiendo, búsqueda y Notificaciones |
 | 2 | Fútbol rediseñado | En curso (4-dic-2026): pantalla del partido, perfiles de equipo, liga y jugador, hoja «En este partido» y Siguiendo, hechos y comparados con el prototipo; por confirmar en el iPhone |
-| 3 | Pantallas comunes | Sin empezar |
+| 3 | Pantallas comunes | Hecho, por confirmar en el iPhone (4-dic-2026): Noticias, Perfil, Racha, Hazte Titular, ícono y bienvenida |
 | 4 | Deportes nuevos (NBA y NFL para la 2.0) | Sin empezar |
 | 5 | Avisos | Sin empezar |
 | 6 | Live Activities por deporte | Sin empezar |
@@ -210,7 +210,9 @@ jugador que faltan, «en casa / de visitante» y porterías en cero por equipo, 
 equipo.
 
 **Limpieza pendiente:** `src/screens/MatchDetailScreen.tsx`, casi todo `src/screens/matchDetail/`, `TeamDetailScreen.tsx`,
-`LeagueDetailScreen.tsx`, `PlayerDetailScreen.tsx` y `FavoritosScreen.tsx` ya no se usan
+`LeagueDetailScreen.tsx`, `PlayerDetailScreen.tsx`, `FavoritosScreen.tsx`, `NoticiasScreen.tsx`,
+`NewsDetailScreen.tsx`, `PerfilScreen.tsx`, `StreakScreen.tsx`, `HazteTitularScreen.tsx`, `AppIconScreen.tsx`,
+`GlobalSearchScreen.tsx`, `NotificationSettingsScreen.tsx` y `src/screens/onboarding/` ya no se usan
 (queda en uso la ficha del entrenador); se borran cuando el dueño confirme la pantalla nueva en el iPhone. Hay piezas
 repetidas entre pestañas (calificación, etiqueta «EN VIVO», barras de remates, bajas) que conviene unificar.
 
@@ -266,6 +268,37 @@ deporte están hechos y aparecen cuando haya más de un deporte. Se quitaron las
    del partido, figuras de la temporada y traspasos por equipo, tarjetas rojas y campeón por temporada en las ligas.
 3. ¿Vuelve deslizar a los lados para cambiar de pestaña (partido, perfiles)? El prototipo no lo tiene.
 4. ¿Se agrega apagar los avisos de un solo equipo o jugador (la campana de Siguiendo)?
+
+## Fases 1 y 3: lo que faltaba del cascarón y las pantallas comunes (4-dic-2026)
+
+Mismo método: copiado del código del prototipo, comparado lado a lado en oscuro y claro, lo que no tiene datos se
+oculta. Las rutas conservan su nombre; las pantallas anteriores quedan en el repositorio sin usarse.
+
+- **Día sin partidos** (`src/components/v2/home/EmptyDay.tsx`): «Este día no hay partidos» con «‹ Último día con
+  partidos» y «Próximo día con partidos ›». Los días se buscan con dos lecturas de la base de datos
+  (`useHomeJumpDays`), nunca al proveedor. El calendario se queda como estaba: el prototipo no lo rediseña. Arreglo de
+  paso: un día cuyas ligas principales estaban vacías decía «no hay partidos» aunque hubiera en otras ligas.
+- **Favoritos** (`src/screens/mio/`, `src/screens/home/SportHome.tsx`, `src/navigation/currentSport.ts`): el inicio con
+  los partidos de tus equipos, ligas y partidos seguidos, y «Más de cada deporte». Se cambia entre Favoritos y Fútbol
+  desde el título o desde la primera pestaña, que cambia de nombre e ícono. La app abre en Fútbol, como el prototipo.
+- **Notificaciones** (`src/screens/avisos/`): la campana de Fútbol abre «Notificaciones de fútbol»; la de Favoritos y
+  Perfil abren el índice. Agrupan ajustes que el servidor guarda por separado: «Tarjetas» (amarillas y rojas),
+  «Desarrollo y final» (medio tiempo, final, cambios, VAR) y «Avisos de tus rivales». Nuevo: renglón «Avisos apagados
+  en tu teléfono» cuando falta el permiso.
+- **Noticias** (`src/screens/noticias/`): lista con nota principal, anuncio (no sale para Titular), resultados
+  destacados (abren el partido sin salir de Noticias), guardadas, búsqueda y la nota abierta con reacciones y «Sigue
+  leyendo». Ocultos porque el sitio no los manda: «El partido», «De quién se habla», tipo de nota y etiquetas. El sitio
+  tiene hoy 5 notas.
+- **Búsqueda global** (`src/screens/buscar/`) y **bienvenida** (`src/screens/bienvenida/`, 10 pasos): al terminar se
+  sigue lo elegido y se abre en Favoritos. Si se omite el paso de avisos, se apagan. No hay «Usar mi correo».
+- **Perfil, Racha, Hazte Titular e ícono** (`src/screens/perfil/`): invitado, con cuenta y Titular, con sus hojas
+  (idioma, sobre Analistas, cerrar sesión, eliminar cuenta, privacidad y términos). Se conservan restaurar compras,
+  eliminar cuenta con confirmación y los textos legales. Ocultos: tema «Sistema», «Deportes que ves», redes sociales.
+  Quien no es Titular ya puede ver los íconos (con candado), como el prototipo.
+
+**Preguntas para el dueño:** ¿abrir en Favoritos o recordar el último deporte? ¿Tema «Sistema»? ¿«Deportes que
+ves»? ¿Qué redes van en «Sobre Analistas»? ¿Inicio con correo? ¿Apagar avisos al omitir ese paso de la bienvenida?
+¿El sitio puede marcar categoría, equipos y partido en cada nota?
 
 ## Analistas Beta: la app de pruebas
 
