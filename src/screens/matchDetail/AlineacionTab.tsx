@@ -400,14 +400,14 @@ const CoachAvatar: React.FC<{
 };
 
 // ── Coach Detail Modal ────────────────────────────────────────────────────────
-interface CoachModalData {
+export interface CoachModalData {
   lineup: MatchLineup;
   teamName: string;
   teamLogo: string;
   teamColor: string;
 }
 
-const CoachDetailModal: React.FC<{
+export const CoachDetailModal: React.FC<{
   data: CoachModalData | null;
   visible: boolean;
   onClose: () => void;
