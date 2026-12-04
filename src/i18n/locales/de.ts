@@ -2554,6 +2554,15 @@ const de: TranslationKeys = {
       teamsCap: 'So hat jedes Team die reguläre Saison {{season}} beendet. Ein Tipp öffnet sein aktuelles Profil.',
     },
   },
+  f1h: {
+    // Motor: inicio de Fórmula 1 (src/screens/f1/home)
+  },
+  f1g: {
+    // Motor: Gran Premio (src/screens/f1/gp)
+  },
+  f1p: {
+    // Motor: campeonato, piloto y escudería (src/screens/f1/profiles)
+  },
   sports: {
     favorites: 'Favoriten',
     favoritesSub: 'Deine Teams aus allen Sportarten',
