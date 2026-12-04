@@ -3,6 +3,7 @@
 // cada jugador. En vivo solo la cancha con los titulares (sin cifras) y la nota.
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { Text } from '../../../../ui/Text';
 import { StyleSheet } from 'react-native';
 import { lh, useV2 } from '../../../../theme/v2';
@@ -64,7 +65,7 @@ export function JugadoresPane(p: BkPaneProps) {
 }
 
 /** La cancha del partido: con los puntos de cada titular, o en vivo sin cifras y con su posición. */
-function gameCourt(p: BkPaneProps, pos: (id: string) => Pos, mode: 'game' | 'live', t: (k: string, o?: object) => string) {
+function gameCourt(p: BkPaneProps, pos: (id: string) => Pos, mode: 'game' | 'live', t: TFunction) {
   const fL = fiveOf(p.detail, 'away', pos);
   const fR = fiveOf(p.detail, 'home', pos);
   const flagged = fL.flagged && fR.flagged;

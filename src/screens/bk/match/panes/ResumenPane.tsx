@@ -17,6 +17,10 @@ import { MarginChart } from '../pieces/MarginChart';
 
 export const asTeam = (t: BkTeamRef) => ({ id: t.id, name: t.shortName || t.name, shortName: t.shortName, logo: t.logo });
 
+/** Grises de las barras: en las paletas de la v2 el prototipo los pasa a neutros (#475569 → #5c5c5c, #94a3b8 → #a3a3a3). */
+const GRAY2 = '#5c5c5c';
+const GRAY1 = '#a3a3a3';
+
 export function ResumenPane(p: BkPaneProps) {
   const { t } = useTranslation();
   const { view, detail } = p;
@@ -107,15 +111,15 @@ function PointMix({ rows }: { rows: { team: BkTeamRef; players: BkPlayerLine[]; 
               <Text style={[s.hdText, { color: v.t3, fontWeight: '600' }]}>{starters ? t('bkm.benchPts', { n: bench }) : ''}</Text>
             </View>
             <View style={s.bar}>
-              {seg(two, '#475569', '#fff')}
+              {seg(two, GRAY2, '#fff')}
               {seg(3 * tp, v.accent, v.bg)}
-              {seg(ft, '#94a3b8', '#0f1117')}
+              {seg(ft, GRAY1, '#0f1117')}
             </View>
           </View>
         );
       })}
       <View style={s.lg}>
-        {([['#475569', t('bkm.twos')], [v.accent, t('bkm.threes')], ['#94a3b8', t('bkm.freeThrows')]] as const).map(([c, l]) => (
+        {([[GRAY2, t('bkm.twos')], [v.accent, t('bkm.threes')], [GRAY1, t('bkm.freeThrows')]] as const).map(([c, l]) => (
           <View key={l} style={s.lgItem}>
             <View style={[s.lgDot, { backgroundColor: c }]} />
             <Text style={[s.lgText, { color: v.t3 }]}>{l}</Text>

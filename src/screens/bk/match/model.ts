@@ -214,7 +214,16 @@ const RANK = (pos: Pos) => (pos === 'C' ? 0 : pos === 'G' ? 2 : 1);
 
 /** Jugadores de un lado del partido (`boxOf` del prototipo). */
 export function boxOf(detail: BkGameDetailDoc | null | undefined, side: 'home' | 'away'): BkPlayerLine[] {
-  return (detail?.players ?? []).filter(p => p.team === side);
+  const list = (detail?.players ?? []).filter(p => p.team === side);
+  // Sin tiros de campo del equipo, el servidor guarda ceros en los de cada jugador. Como el
+  // prototipo, los anotados salen de los puntos y los intentados quedan sin dato (null).
+  const box = side === 'home' ? detail?.homeBox : detail?.awayBox;
+  if (!box || box.fg2m != null) return list;
+  return list.map(p => ({
+    ...p,
+    fg2m: Math.max(0, Math.round((p.pts - p.ftm - 3 * p.tpm) / 2)),
+    fg2a: null as unknown as number,
+  }));
 }
 
 /** Hay titulares de verdad: el proveedor los marcó (si no, el servidor tomó los 5 con más minutos). */

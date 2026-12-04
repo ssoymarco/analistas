@@ -50,8 +50,8 @@ export function H2({ children, size = 'n' }: { children: React.ReactNode; size?:
   return <Text style={[s.h2, size === 'big' && s.h2Big, size === 'xl' && s.h2Xl, { color: v.t1 }]}>{children}</Text>;
 }
 
-/** Botón «+ Seguir» / «✓ Siguiendo»; `dashed` es el de Modo Rival. */
-export function FollowBtn({ label, on, onPress, dashed }: { label: string; on: boolean; onPress: () => void; dashed?: boolean }) {
+/** Botón «+ Seguir» / «✓ Siguiendo»; `rival` es el de Modo Rival (punteado; activo en rojo). */
+export function FollowBtn({ label, on, onPress, rival }: { label: string; on: boolean; onPress: () => void; rival?: boolean }) {
   const v = useV2();
   return (
     <Pressable
@@ -61,11 +61,11 @@ export function FollowBtn({ label, on, onPress, dashed }: { label: string; on: b
       style={[
         s.follow,
         { borderColor: hborder(v) },
-        dashed && { borderStyle: 'dashed' },
-        on && { backgroundColor: v.emeraldDim, borderColor: 'transparent' },
+        rival && !on && { borderStyle: 'dashed' },
+        on && { backgroundColor: rival ? v.liveDim : v.emeraldDim, borderColor: 'transparent' },
       ]}
     >
-      <Text style={[s.followText, { color: on ? v.emerald : v.t1 }]}>{label}</Text>
+      <Text style={[s.followText, { color: on ? (rival ? v.live : v.emerald) : v.t1 }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -248,7 +248,7 @@ export function LRow({ rank, av, avNode, name, sub, subLogo, value, onPress, inP
 }) {
   const v = useV2();
   const top = rank != null && rank <= 3;
-  const rkColor = rank === 1 ? '#f59e0b' : rank === 2 ? '#94a3b8' : rank === 3 ? '#d97706' : v.t3;
+  const rkColor = rank === 1 ? '#f59e0b' : rank === 2 ? '#a3a3a3' : rank === 3 ? '#d97706' : v.t3;
   return (
     <Pressable
       onPress={onPress}
@@ -424,7 +424,7 @@ const s = StyleSheet.create({
   h2: { fontSize: 20, fontWeight: '800', lineHeight: lh(20), letterSpacing: -0.3, textAlign: 'center' },
   h2Big: { fontSize: 22, lineHeight: lh(22) },
   h2Xl: { fontSize: 24, fontWeight: '900', lineHeight: lh(24) },
-  follow: { borderWidth: 1, borderRadius: 20, paddingVertical: 7, paddingHorizontal: 20 },
+  follow: { borderWidth: 1, borderRadius: 20, paddingVertical: 7, paddingHorizontal: 20, marginTop: 2 },
   followText: { fontSize: 12, fontWeight: '700', lineHeight: lh(12) },
 
   strip: { flexDirection: 'row', justifyContent: 'center', gap: 22, marginTop: 8 },
@@ -492,7 +492,7 @@ const s = StyleSheet.create({
   mm: { flex: 1, minWidth: 0, gap: 3 },
   ln: { flexDirection: 'row', alignItems: 'center', gap: 7 },
   lnText: { flexShrink: 1, fontSize: 13, lineHeight: lh(13) },
-  scs: { minWidth: 30, gap: 3, alignItems: 'flex-end' },
+  scs: { width: 48, gap: 3, alignItems: 'flex-end' },
   scsB: { fontSize: 13, fontWeight: '700', lineHeight: lh(13), fontVariant: ['tabular-nums'] },
   chv: { fontSize: 18, lineHeight: 18 },
 

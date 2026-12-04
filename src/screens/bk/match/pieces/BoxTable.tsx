@@ -10,15 +10,18 @@ import type { BkPlayerLine } from '../../../../services/basketball/types';
 
 export type BoxSort = 'def' | 'sec' | 'pts' | 'reb' | 'ast' | 'fgm' | 'tpm' | 'ftm';
 
-const COLS: { key: Exclude<BoxSort, 'def'>; label: string; w: number }[] = [
-  { key: 'sec', label: 'MIN', w: 26 },
-  { key: 'pts', label: 'PTS', w: 26 },
-  { key: 'reb', label: 'REB', w: 26 },
-  { key: 'ast', label: 'AST', w: 26 },
-  { key: 'fgm', label: 'TC', w: 46 },
-  { key: 'tpm', label: '3P', w: 38 },
-  { key: 'ftm', label: 'TL', w: 38 },
+type Col = { key: Exclude<BoxSort, 'def'>; label: string; kind: 'cs' | 'cf' | 'cw' };
+const COLS: Col[] = [
+  { key: 'sec', label: 'bkm.colMin', kind: 'cs' },
+  { key: 'pts', label: 'bkm.colPts', kind: 'cs' },
+  { key: 'reb', label: 'bkm.colReb', kind: 'cs' },
+  { key: 'ast', label: 'bkm.colAst', kind: 'cs' },
+  { key: 'fgm', label: 'bkm.colFg', kind: 'cf' },
+  { key: 'tpm', label: 'bkm.col3p', kind: 'cw' },
+  { key: 'ftm', label: 'bkm.colFt', kind: 'cw' },
 ];
+/** Anchos de columna del prototipo (.bx col): más ancha la de tiros de campo cuando trae intentados (.wfg). */
+const WIDTH = { plain: { cs: 27, cf: 29, cw: 42 }, wfg: { cs: 26, cf: 46, cw: 38 } };
 
 /** Tiros de campo = dobles + triples (el proveedor los da separados). */
 const fgm = (p: BkPlayerLine) => (p.fg2m ?? 0) + p.tpm;
@@ -41,6 +44,14 @@ export function BoxTable({
 }) {
   const v = useV2();
   const { t } = useTranslation();
+  const W = WIDTH[players.some(p => p.fg2a != null) ? 'wfg' : 'plain'];
+  // Como en la tabla del prototipo, una cifra más ancha que su columna no se corta: se sale por la derecha.
+  const inner = (c: Col, i: number) => ({ minWidth: W[c.kind] - 4 - (i === COLS.length - 1 ? 12 : 4) });
+  const box = (c: Col, i: number, text: string, style: object) => (
+    <View key={c.key} style={[s.cell, { width: W[c.kind] }, i === COLS.length - 1 && s.lastCell]}>
+      <Text style={[s.td, s.inCell, inner(c, i), style]}>{text}</Text>
+    </View>
+  );
 
   const cell = (p: BkPlayerLine, k: Exclude<BoxSort, 'def'>): string =>
     k === 'sec' ? String(Math.round(p.sec / 60))
@@ -61,21 +72,11 @@ export function BoxTable({
             </View>
           )}
         </View>
-        {COLS.map((c, i) => (
-          <Text
-            key={c.key}
-            numberOfLines={1}
-            style={[
-              s.td,
-              { width: c.w, color: v.t2 },
-              i === COLS.length - 1 && s.last,
-              c.key === 'pts' && { color: v.t1, fontWeight: '800' },
-              sort === c.key && { color: v.t1, fontWeight: '700' },
-            ]}
-          >
-            {cell(p, c.key)}
-          </Text>
-        ))}
+        {COLS.map((c, i) => box(c, i, cell(p, c.key), [
+          { color: v.t2 },
+          c.key === 'pts' && { color: v.t1, fontWeight: '800' },
+          sort === c.key && { color: v.t1, fontWeight: '700' },
+        ]))}
       </Pressable>
     );
   };
@@ -111,8 +112,8 @@ export function BoxTable({
           <Text style={[s.th, s.first, { color: v.t3, textAlign: 'left' }]}>{sort === 'def' ? t('bkm.player') : `${t('bkm.player')} ↺`}</Text>
         </Pressable>
         {COLS.map((c, i) => (
-          <Pressable key={c.key} onPress={() => onSort(c.key)} accessibilityRole="button" style={{ width: c.w }}>
-            <Text numberOfLines={1} style={[s.th, { color: sort === c.key ? v.emerald : v.t3 }, i === COLS.length - 1 && s.last]}>{c.label}</Text>
+          <Pressable key={c.key} onPress={() => onSort(c.key)} accessibilityRole="button" style={[s.cell, { width: W[c.kind] }, i === COLS.length - 1 && s.lastCell]}>
+            <Text style={[s.th, s.inCell, inner(c, i), { color: sort === c.key ? v.emerald : v.t3 }]}>{t(c.label)}</Text>
           </Pressable>
         ))}
       </View>
@@ -121,15 +122,7 @@ export function BoxTable({
         <View style={s.nm}>
           <Text style={[s.td, s.first, { color: v.t1, fontWeight: '800' }]}>{t('bkm.team')}</Text>
         </View>
-        {COLS.map((c, i) => (
-          <Text
-            key={c.key}
-            numberOfLines={1}
-            style={[s.td, { width: c.w, color: v.t1, fontWeight: '800' }, i === COLS.length - 1 && s.last, i >= COLS.length - 2 && s.tight]}
-          >
-            {totals[i]}
-          </Text>
-        ))}
+        {COLS.map((c, i) => box(c, i, totals[i], [{ color: v.t1, fontWeight: '800' }, i >= COLS.length - 2 && s.tight]))}
       </View>
     </View>
   );
@@ -143,7 +136,9 @@ const s = StyleSheet.create({
   first: { paddingLeft: 0, paddingRight: 0, textAlign: 'left' },
   th: { paddingTop: 10, paddingHorizontal: 4, paddingBottom: 8, fontSize: 10, fontWeight: '700', lineHeight: lh(10), textAlign: 'right' },
   td: { paddingVertical: 9, paddingHorizontal: 4, fontSize: 12, lineHeight: lh(12), textAlign: 'right', fontVariant: ['tabular-nums'] },
-  last: { paddingRight: 12 },
+  cell: { flexDirection: 'row', paddingHorizontal: 4, overflow: 'visible' },
+  lastCell: { paddingRight: 12 },
+  inCell: { paddingHorizontal: 0, flexShrink: 0 },
   tight: { fontSize: 11.5, letterSpacing: -0.23 },
   tag: { alignSelf: 'flex-start', marginTop: -6, marginBottom: 6, paddingVertical: 1, paddingHorizontal: 5, borderRadius: 5 },
   tagText: { fontSize: 8.5, fontWeight: '800', lineHeight: lh(8.5), letterSpacing: 0.43 },

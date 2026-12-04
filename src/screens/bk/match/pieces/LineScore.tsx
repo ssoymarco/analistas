@@ -56,6 +56,6 @@ const s = StyleSheet.create({
   tnText: { fontSize: 12.5, fontWeight: '600', lineHeight: lh(12.5) },
   th: { width: 34, paddingVertical: 3, fontSize: 10, fontWeight: '700', lineHeight: lh(10), textAlign: 'center' },
   td: { width: 34, paddingVertical: 5, fontSize: 12.5, lineHeight: lh(12.5), textAlign: 'center', fontVariant: ['tabular-nums'] },
-  tot: { width: 42, fontSize: 13.5, fontWeight: '800' },
+  tot: { width: 42, fontSize: 13.5, lineHeight: lh(13.5), fontWeight: '800' },
   totW: { width: 42 },
 });

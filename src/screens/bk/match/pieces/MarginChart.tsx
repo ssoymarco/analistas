@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { Text } from '../../../../ui/Text';
 import { TeamLogo } from '../../../../ui/v2/TeamLogo';
 import { lh, useV2 } from '../../../../theme/v2';
+import { fonts } from '../../../../theme/fonts';
 import type { BkView } from '../model';
 
 const W = 320;
@@ -53,7 +54,7 @@ export function MarginChart({ view, colL, colR }: { view: BkView; colL: string; 
             {Array.from({ length: total + 1 }, (_, k) => (
               <G key={k}>
                 <Line x1={x(k)} x2={x(k)} y1={24} y2={H - 30} stroke={v.border} strokeWidth={1} strokeDasharray="3 4" />
-                <SvgText x={x(k)} y={H - 8} textAnchor="middle" fontSize={10} fill={v.t3}>{labX(k)}</SvgText>
+                <SvgText x={x(k)} y={H - 8} textAnchor="middle" fontFamily={fonts.text} fontSize={10} fill={v.t3}>{labX(k)}</SvgText>
               </G>
             ))}
             <Polygon points={area} fill={colL} opacity={0.26} clipPath={`url(#${id}a)`} />
@@ -72,7 +73,7 @@ export function MarginChart({ view, colL, colR }: { view: BkView; colL: string; 
                 <G key={k}>
                   <Circle cx={x(k)} cy={y(val)} r={5.5} fill={col} stroke={v.card} strokeWidth={2.5} />
                   <Rect x={x(k) - w / 2} y={cy} width={w} height={17} rx={8.5} fill={col} />
-                  <SvgText x={x(k)} y={cy + 12.3} textAnchor="middle" fontSize={10.5} fontWeight="800" fill={v.card}>{txt}</SvgText>
+                  <SvgText x={x(k)} y={cy + 12.3} textAnchor="middle" fontFamily={fonts.text} fontSize={10.5} fontWeight="800" fill={v.card}>{txt}</SvgText>
                 </G>
               );
             })}
