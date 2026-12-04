@@ -110,7 +110,7 @@ export function Tiles({ items, cols, style }: { items: { b: string | number; lab
       {items.map((x, i) => (
         <View key={i} style={[s.tile, c4 && s.tile4, { backgroundColor: v.surface, borderColor: v.border }]}>
           <Text style={[s.tileB, c4 && { fontSize: 17, lineHeight: lh(17) }, { color: v.t1 }]}>{x.b}</Text>
-          <Text style={[s.tileS, c4 && { fontSize: 9.5, lineHeight: lh(9.5) }, { color: v.t3 }]}>{x.label}</Text>
+          <Text style={[s.tileS, c4 && { fontSize: 9.5 }, { color: v.t3 }]}>{x.label}</Text>
         </View>
       ))}
     </View>
@@ -217,7 +217,7 @@ const s = StyleSheet.create({
   tile: { flex: 1, minWidth: 0, borderWidth: 1, borderRadius: 12, paddingVertical: 12, paddingHorizontal: 6, alignItems: 'center' },
   tile4: { paddingVertical: 10, paddingHorizontal: 2 },
   tileB: { fontSize: 20, fontWeight: '900', lineHeight: lh(20), fontVariant: ['tabular-nums'], textAlign: 'center' },
-  tileS: { fontSize: 11, fontWeight: '600', lineHeight: lh(11), textAlign: 'center' },
+  tileS: { fontSize: 11, fontWeight: '600', lineHeight: lh(14), textAlign: 'center' },
   cap: { fontSize: 11, lineHeight: lh(11), marginTop: 8 },
   pc: { borderWidth: 1, borderRadius: 14, overflow: 'hidden' },
   pch: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 12, paddingHorizontal: 14 },

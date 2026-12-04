@@ -112,17 +112,21 @@ export function NflStandTable({ rows, highlight = [], seeds, npo = 7, lastKind =
 type Seg = Conf | 'div';
 
 /** La pestaña Tabla (`paneTabla()`): del equipo (su conferencia primero) o de la liga (con el cuadro). */
-export function NflTablaPane({ st, season, highlight, conf, bracket, onPressTeam }: {
+export function NflTablaPane({ st, season, highlight, conf, bracket, past, onPressTeam }: {
   st: NflStandingsDoc;
   season: string;
   highlight: string[];
   conf: Conf;
   bracket?: boolean;
+  /** Temporada anterior (`NFH.league()`): récord contra su división y los clasificados de ese año. */
+  past?: { npo: number };
   onPressTeam: (id: string) => void;
 }) {
   const v = useV2();
   const { t } = useTranslation();
   const [seg, setSeg] = useState<Seg>(conf);
+  const last = past ? 'div' : 'streak';
+  const npo = past?.npo ?? 7;
   const order = [conf, conf === 'AFC' ? 'NFC' : 'AFC'].flatMap(cf => DIVS.map(d => [cf, d] as const))
     .sort((x, y) => Number(highlight.some(id => mine(id, y[0], y[1]))) - Number(highlight.some(id => mine(id, x[0], x[1]))));
   function mine(id: string, cf: string, d: string) {
@@ -140,17 +144,17 @@ export function NflTablaPane({ st, season, highlight, conf, bracket, onPressTeam
         order.map(([cf, d]) => (
           <React.Fragment key={`${cf}${d}`}>
             <SubH>{`${cf} ${t(`nflp.div.${d}`)}`}</SubH>
-            <NflStandTable rows={divisionRows(st, cf, d).map(r => nflStRow(r))} highlight={highlight} onPressTeam={onPressTeam} />
+            <NflStandTable rows={divisionRows(st, cf, d).map(r => nflStRow(r, last))} lastKind={last} highlight={highlight} onPressTeam={onPressTeam} />
           </React.Fragment>
         ))
       ) : (
         <>
-          <NflStandTable seeds rows={seedsOf(st, seg).map(r => nflStRow(r))} highlight={highlight} onPressTeam={onPressTeam} />
-          <Legend items={[{ color: v.emerald, label: t('nflp.table.legendDiv', { n: 4 }) }, { color: v.accent, label: t('nflp.table.legendWc', { n: 7 }) }]} />
+          <NflStandTable seeds npo={npo} rows={seedsOf(st, seg).map(r => nflStRow(r, last))} lastKind={last} highlight={highlight} onPressTeam={onPressTeam} />
+          <Legend items={[{ color: v.emerald, label: t('nflp.table.legendDiv', { n: 4 }) }, { color: v.accent, label: t('nflp.table.legendWc', { n: npo }) }]} />
           {bracket && <Bracket st={st} conf={seg} onPressTeam={onPressTeam} />}
         </>
       )}
-      <Cap>{t('nflp.table.cap', { season })}</Cap>
+      <Cap>{past ? t('nflp.past.tableCap', { season }) : t('nflp.table.cap', { season })}</Cap>
     </>
   );
 }

@@ -95,7 +95,7 @@ export function FlowChart({ view, tl, info, colL, colR }: Pick<NflPaneProps, 'vi
     <Blk title={t('nflm.flowTitle')}>
       <View style={{ position: 'relative' }} onLayout={e => setWidth(e.nativeEvent.layout.width)}>
         {!!width && (
-          <Svg width={width} height={h} viewBox={`0 0 ${W} ${H}`} accessibilityLabel={t('nflm.flowA11y')}>
+          <Svg width={width} height={h} viewBox={`0 0 ${W} ${H}`} style={{ overflow: 'visible' }} accessibilityLabel={t('nflm.flowA11y')}>
             <Defs>
               <ClipPath id={`${id}a`}><Rect x={0} y={0} width={W} height={MID} /></ClipPath>
               <ClipPath id={`${id}b`}><Rect x={0} y={MID} width={W} height={H - MID} /></ClipPath>

@@ -121,8 +121,8 @@ export function NflMatchScreen({ route }: { route: { params: { gameId: number | 
     if (scrollY.current > headH.current) scrollRef.current?.scrollTo({ y: headH.current, animated: false });
   }, []);
 
-  // Plantel y reporte de lesiones: la previa los usa en sus bloques; el final, solo en Alineaciones.
-  const teams = useNflTeams(view ? [view.L.id, view.R.id] : [], !!view && (sched || tab === 'alin'));
+  // Plantel y reporte de lesiones: la previa y Alineaciones los usan; el resumen, para el puesto y número de la figura.
+  const teams = useNflTeams(view ? [view.L.id, view.R.id] : [], !!view);
 
   // ── Marcador compacto al desplazar ──
   const compactAt = view?.status === 'final' ? 118 : 150;
