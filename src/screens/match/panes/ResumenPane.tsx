@@ -1,10 +1,40 @@
-// Provisional: mientras se copia esta pestaña del prototipo, muestra la de la versión anterior.
+// Primera pestaña del partido cuando ya empezó (prototipo: `paneResumen` de `fb.js`).
+//
+// En vivo («En vivo»): índice de presión, tabla en vivo, minuto a minuto, cómo
+// va el juego e información. Terminado («Resumen»): figura del partido, índice
+// de presión, minuto a minuto, cómo se jugó e información. El bloque que no
+// tiene datos no aparece.
 import React from 'react';
-import { View } from 'react-native';
-import { EnVivoTab } from '../../matchDetail/EnVivoTab';
+import { InfoBlock } from '../common/InfoBlock';
+import { LiveTableBlock } from '../resumen/LiveTableBlock';
+import { MvpBlock } from '../resumen/MvpBlock';
+import { PlayedBlock } from '../resumen/PlayedBlock';
+import { PressureBlock } from '../resumen/PressureBlock';
+import { TimelineBlock } from '../resumen/TimelineBlock';
 import type { MatchPaneProps } from '../types';
 
-export function ResumenPane({ match, detail }: MatchPaneProps) {
+export function ResumenPane(props: MatchPaneProps) {
+  const { match, detail, phase } = props;
   if (!detail) return null;
-  return <View style={{ marginHorizontal: -16 }}><EnVivoTab match={match} detail={detail} /></View>;
+
+  if (phase === 'live') {
+    return (
+      <>
+        <PressureBlock {...props} />
+        <LiveTableBlock {...props} />
+        <TimelineBlock {...props} />
+        <PlayedBlock {...props} />
+        <InfoBlock match={match} detail={detail} />
+      </>
+    );
+  }
+  return (
+    <>
+      <MvpBlock match={match} detail={detail} />
+      <PressureBlock {...props} />
+      <TimelineBlock {...props} />
+      <PlayedBlock {...props} />
+      <InfoBlock match={match} detail={detail} />
+    </>
+  );
 }
