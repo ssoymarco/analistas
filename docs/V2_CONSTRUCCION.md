@@ -15,8 +15,8 @@ Rama de trabajo: `claude/kind-bell-sp4xrr`. La app de la tienda (1.5.0) sale de 
 | Fase | Qué | Estado |
 | --- | --- | --- |
 | 0 | Base: colores, Geist, barra inferior y app de pruebas | Beta instalada en el iPhone del dueño (3-dic-2026). En ajuste: la barra de iPhone, para que quede igual a la del prototipo |
-| 1 | Cascarón común | En curso (4-dic-2026): encabezado del deporte y menú «Cambiar de deporte» desde el título |
-| 2 | Fútbol rediseñado | Sin empezar |
+| 1 | Cascarón común | En curso (4-dic-2026): pantalla Partidos y menú «Cambiar de deporte» hechos y vistos en el iPhone; faltan calendario, día sin partidos, Siguiendo y búsqueda |
+| 2 | Fútbol rediseñado | En curso (4-dic-2026): pantalla del partido completa (cascarón y cinco pestañas), por confirmar en el iPhone; siguen los perfiles de equipo, liga y jugador |
 | 3 | Pantallas comunes | Sin empezar |
 | 4 | Deportes nuevos (NBA y NFL para la 2.0) | Sin empezar |
 | 5 | Avisos | Sin empezar |
@@ -158,9 +158,65 @@ Sustituye a `MatchDetailScreen.tsx` (la ruta sigue llamándose `MatchDetail`). E
   arriba». **Por decidir con el dueño:** deslizar a los lados para cambiar de pestaña (la app anterior lo tenía; el
   prototipo no lo puede mostrar).
 
+### Las pestañas del partido (4-dic-2026)
+
+Cada pestaña se copió del código del prototipo y se comparó con él, lado a lado, en oscuro y claro. Lo que el
+prototipo muestra y la app todavía no puede llenar con datos reales **se oculta** (no se inventa); queda anotado aquí.
+
+**Previa** (`panes/PreviaPane.tsx`, piezas en `previa/`)
+- Predicciones en carrusel con las tres preguntas del prototipo (quién gana, anotan los dos, tres goles o más). Salen
+  las de tiros de esquina, tarjeta roja y primer gol que tenía la app anterior.
+- **Los porcentajes que se ven después de votar son de muestra, no votos reales** (antes eran un sorteo por partido).
+  Para que sean reales hay que guardar y contar los votos en el servidor. **Por decidir con el dueño.**
+- «Hacia dónde se inclina» (lectura de los momios): **oculto hoy**, el servidor no guarda momios. La pieza está lista.
+- «Cómo llegan»: lugar, G-E-P, últimos 5 y goles por partido. Faltan «En casa / De visitante», «Partidos sin recibir
+  gol» y «Partidos sin anotar» (el servidor no los guarda). En copas sin tabla solo salen los últimos 5.
+- «Últimos enfrentamientos», «Información» y el botón verde «Seguir solo este partido» (abre la misma hoja de avisos
+  que la campana de arriba).
+
+**En vivo / Resumen** (`panes/ResumenPane.tsx`, piezas en `resumen/`)
+- Figura del partido, Índice de presión (la ola minuto a minuto, con los goles marcados y la frase de quién domina),
+  Tabla en vivo, Minuto a minuto (Destacados / Todo), Cómo se jugó (posesión, remates, goles esperados) e Información.
+- La Figura todavía no abre la hoja «En este partido» del jugador (no existía; ver perfiles).
+- Si un partido en vivo no trae lecturas de presión, el bloque no sale.
+- Los motivos de tarjeta y las decisiones del VAR se traducen solo para la lista que usa el prototipo; lo demás sale
+  como lo manda el proveedor.
+
+**Alineaciones** (`panes/AlineacionesPane.tsx`, piezas en `alin/`)
+- Cancha con los dos equipos, calificaciones, cambios, goles y tarjetas; entrenadores; «Compartir alineación»; banca
+  por equipo; bajas y dudas.
+- «Alineación probable» (antes de que salga la confirmada) **está construida pero dormida**: el servidor no marca una
+  alineación como probable ni guarda la última usada por equipo. Hoy se ve «Alineación por confirmar».
+- Tocar a un jugador abre su perfil; tocar al entrenador abre la ficha que ya tenía la app.
+
+**Estadísticas** (`panes/EstadisticasPane.tsx`, piezas en `stats/`)
+- Posesión y remates, Ataque, Pases, Defensa y disciplina, y «Quién hizo más».
+- «Quién hizo más» muestra 5 de las 8 filas del prototipo: faltan pases, intercepciones y regates por jugador (y el
+  detalle «2 al arco», «de 16»), que el servidor no guarda.
+
+**Tabla** (`panes/TablaPane.tsx`, piezas en `tabla/`)
+- Tabla con zonas de color y leyenda, los dos equipos resaltados y, en vivo, la tabla al momento (cuenta todos los
+  partidos de la liga que están en juego) con su nota.
+- Se conservó de la app anterior, porque el prototipo no cubre esos casos: el selector Tabla / Grupos / Cuadro en
+  copas y «Tabla / Liguilla» en Liga MX. Se quitaron el encabezado con el nombre de la liga y la tarjeta «compartir
+  tabla».
+- Usa los nombres de equipo de la app (a veces más largos que los cortos del prototipo; se recortan con «…»).
+
+**Historial** (`panes/HistorialPane.tsx`): «Entre ellos · últimos 10», partidos anteriores y los últimos 5 de cada
+equipo. Los últimos 5 cuentan cualquier competencia.
+
+**Pendientes del servidor** (nada se despliega sin permiso del dueño): momios, alineación probable, estadísticas por
+jugador que faltan, «en casa / de visitante» y porterías en cero por equipo, votos de las predicciones y color de cada
+equipo.
+
+**Limpieza pendiente:** `src/screens/MatchDetailScreen.tsx` y casi todo `src/screens/matchDetail/` ya no se usan
+(queda en uso la ficha del entrenador); se borran cuando el dueño confirme la pantalla nueva en el iPhone. Hay piezas
+repetidas entre pestañas (calificación, etiqueta «EN VIVO», barras de remates, bajas) que conviene unificar.
+
 **Banco de pruebas.** Para comparar con el prototipo sin teléfono, las piezas se montan en el navegador con
 `react-native-web` y los mismos datos del prototipo (dos partidos: Real Sociedad 0–4 Real Madrid, en vivo y terminado;
-Toluca – Cruz Azul, previa) y se capturan junto a la captura del prototipo.
+Toluca – Cruz Azul, previa) y se capturan junto a la captura del prototipo. Además de pestaña por pestaña, la
+pantalla completa se montó con las cinco pestañas reales en previa, en vivo y final, en oscuro y claro, sin errores.
 
 ## Analistas Beta: la app de pruebas
 
