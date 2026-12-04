@@ -158,6 +158,49 @@ const es = {
     goToTodayCal: '↩ Hoy',
   },
 
+  // ── Partido (v2): pantalla copiada del prototipo. Una sección por pestaña ──
+  mx: {
+    shell: {
+      home: 'Local',
+      away: 'Visitante',
+      tabLineups: 'Alineaciones',
+      tabHistory: 'Historial',
+      final: 'Final',
+      pens: 'penales {{home}}–{{away}}',
+      afterExtra: 'tras prórroga',
+      liveClock: 'EN VIVO · {{clock}}',
+      halfTime: 'Descanso',
+      aboutToStart: 'Por empezar',
+      inDays_one: 'en {{count}} día',
+      inDays_other: 'en {{count}} días',
+      estadioOn: 'Modo Estadio · avisos {{min}} min después',
+      back: 'Volver',
+      followTeam: 'Seguir a {{name}}',
+      followMatch: 'Seguir este partido',
+      estadio: 'Modo Estadio',
+      share: 'Compartir',
+    },
+    info: {
+      title: 'Información',
+      competition: 'Competencia',
+      kickoff: 'Inicio',
+      stadium: 'Estadio',
+      referee: 'Árbitro',
+    },
+    resumen: {
+    },
+    previa: {
+    },
+    alin: {
+    },
+    stats: {
+    },
+    tabla: {
+    },
+    hist: {
+    },
+  },
+
   // ── Deportes (versión 2): menú «Cambiar de deporte» y encabezado ───────────
   sports: {
     favorites: 'Favoritos',

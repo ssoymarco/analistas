@@ -137,3 +137,28 @@ export function CheckIcon({ size = 18, color }: IconProps) {
     </Stroke>
   );
 }
+
+export function BackIcon({ size = 20, color }: IconProps) {
+  return (
+    <Stroke size={size} color={color} width={2.2}>
+      <Path d="m15 5-7 7 7 7" />
+    </Stroke>
+  );
+}
+
+export function ShareIcon({ size = 17, color }: IconProps) {
+  return (
+    <Stroke size={size} color={color} width={2.2}>
+      <Path d="M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" />
+    </Stroke>
+  );
+}
+
+export function ClockIcon({ size = 15, color }: IconProps) {
+  return (
+    <Stroke size={size} color={color} width={2}>
+      <Circle cx={12} cy={12} r={9} />
+      <Path d="M12 7v5l3 2" />
+    </Stroke>
+  );
+}

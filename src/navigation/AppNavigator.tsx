@@ -22,7 +22,7 @@ import { NewsDetailScreen } from '../screens/NewsDetailScreen';
 import { PerfilScreen } from '../screens/PerfilScreen';
 import { HazteTitularScreen } from '../screens/HazteTitularScreen';
 import { AppIconScreen } from '../screens/AppIconScreen';
-import { MatchDetailScreen } from '../screens/MatchDetailScreen';
+import { MatchScreen as MatchDetailScreen } from '../screens/match/MatchScreen';
 import { TeamDetailScreen } from '../screens/TeamDetailScreen';
 import { PlayerDetailScreen } from '../screens/PlayerDetailScreen';
 import { LeagueDetailScreen } from '../screens/LeagueDetailScreen';

@@ -149,6 +149,49 @@ const it: TranslationKeys = {
     goToTodayCal: '↩ Oggi',
   },
 
+  // ── Partido (v2): pantalla copiada del prototipo. Una sección por pestaña ──
+  mx: {
+    shell: {
+      home: 'Casa',
+      away: 'Ospiti',
+      tabLineups: 'Formazioni',
+      tabHistory: 'Precedenti',
+      final: 'Finale',
+      pens: 'rigori {{home}}–{{away}}',
+      afterExtra: 'dopo i supplementari',
+      liveClock: 'IN DIRETTA · {{clock}}',
+      halfTime: 'Intervallo',
+      aboutToStart: 'Sta per iniziare',
+      inDays_one: 'tra {{count}} giorno',
+      inDays_other: 'tra {{count}} giorni',
+      estadioOn: 'Modalità Stadio · avvisi {{min}} min dopo',
+      back: 'Indietro',
+      followTeam: 'Segui {{name}}',
+      followMatch: 'Segui questa partita',
+      estadio: 'Modalità Stadio',
+      share: 'Condividi',
+    },
+    info: {
+      title: 'Informazioni',
+      competition: 'Competizione',
+      kickoff: 'Inizio',
+      stadium: 'Stadio',
+      referee: 'Arbitro',
+    },
+    resumen: {
+    },
+    previa: {
+    },
+    alin: {
+    },
+    stats: {
+    },
+    tabla: {
+    },
+    hist: {
+    },
+  },
+
   // ── Deportes (versión 2): menú «Cambiar de deporte» y encabezado ───────────
   sports: {
     favorites: 'Preferiti',

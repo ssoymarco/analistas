@@ -146,6 +146,49 @@ const tr: TranslationKeys = {
     goToTodayCal: '↩ Bugün',
   },
 
+  // ── Partido (v2): pantalla copiada del prototipo. Una sección por pestaña ──
+  mx: {
+    shell: {
+      home: 'Ev sahibi',
+      away: 'Deplasman',
+      tabLineups: 'Kadrolar',
+      tabHistory: 'Geçmiş',
+      final: 'Maç sonu',
+      pens: 'penaltılar {{home}}–{{away}}',
+      afterExtra: 'uzatmalardan sonra',
+      liveClock: 'CANLI · {{clock}}',
+      halfTime: 'Devre arası',
+      aboutToStart: 'Başlamak üzere',
+      inDays_one: '{{count}} gün sonra',
+      inDays_other: '{{count}} gün sonra',
+      estadioOn: 'Stadyum Modu · bildirimler {{min}} dk sonra',
+      back: 'Geri',
+      followTeam: '{{name}} takımını takip et',
+      followMatch: 'Bu maçı takip et',
+      estadio: 'Stadyum Modu',
+      share: 'Paylaş',
+    },
+    info: {
+      title: 'Bilgiler',
+      competition: 'Turnuva',
+      kickoff: 'Başlama',
+      stadium: 'Stadyum',
+      referee: 'Hakem',
+    },
+    resumen: {
+    },
+    previa: {
+    },
+    alin: {
+    },
+    stats: {
+    },
+    tabla: {
+    },
+    hist: {
+    },
+  },
+
   // ── Deportes (versión 2): menú «Cambiar de deporte» y encabezado ───────────
   sports: {
     favorites: 'Favoriler',
