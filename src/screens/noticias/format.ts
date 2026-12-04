@@ -2,7 +2,7 @@
 // `ago`, `fresh`, `mins`, `kick`, el renglón de autor de `note`).
 // La hora es la del teléfono (el prototipo usa la de México fija).
 import type { TFunction } from 'i18next';
-import type { NewsArticle } from '../../data/types';
+import type { NewsArticle, NewsBlock } from '../../data/types';
 import { formatMatchTime, type TimeFormat } from '../../utils/formatMatchTime';
 
 /** Momento de publicación en milisegundos (`date`, en UTC). */
@@ -45,10 +45,9 @@ export function isFresh(a: NewsArticle, now = Date.now()): boolean {
 
 /** Minutos de lectura: palabras de la entrada y del cuerpo entre 200. */
 export function readMinutes(a: NewsArticle): number {
-  const text = a.blocks
-    ? a.blocks.map(b => (b.k === 'img' || b.k === 'vid' ? '' : b.text)).join(' ')
-    : a.content ?? '';
-  const words = `${summaryOf(a)} ${text}`.trim().split(/\s+/).filter(Boolean).length;
+  const { summary, blocks } = noteParts(a);
+  const text = blocks.map(b => (b.k === 'img' || b.k === 'vid' ? '' : b.text)).join(' ');
+  const words = `${summary} ${text}`.trim().split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.round(words / 200));
 }
 
@@ -67,10 +66,44 @@ export function metaLine(a: NewsArticle, t: TFunction, now?: number): string {
   return `${ago(a, t, now)} · ${t('nwx.readMin', { n: readMinutes(a) })}`;
 }
 
-/** La entradilla: el primer párrafo en negritas de la nota o, si no hay, el extracto de WordPress sin su «[…]». */
+const IMG_RE = /^\[IMG:(.+)\]$/;
+
+/** El cuerpo en bloques. Las notas guardadas con el texto viejo se parten por párrafos. */
+function blocksOf(a: NewsArticle): NewsBlock[] {
+  if (a.blocks) return a.blocks;
+  return (a.content ?? '')
+    .split('\n\n')
+    .map(p => p.trim())
+    .filter(Boolean)
+    .map<NewsBlock>(p => {
+      const m = IMG_RE.exec(p);
+      return m ? { k: 'img', src: m[1] } : { k: 'p', text: p };
+    });
+}
+
+/** El extracto de WordPress sin su «[…]»; si llegó cortado, se corta en la última palabra completa. */
+function cleanExcerpt(raw: string): string {
+  let s = (raw ?? '').replace(/\s*\[(…|\.\.\.|&hellip;)\]\s*$/u, '').trim();
+  if (s.length >= 200 && !/[.!?…»"”)]$/u.test(s)) s = `${s.slice(0, s.lastIndexOf(' ')).replace(/[\s,;:—-]+$/u, '')}…`;
+  return s;
+}
+
+/**
+ * La entrada y el cuerpo, como el prototipo: la entrada es el primer párrafo en
+ * negritas de la nota o, si no hay, su primer párrafo (y sale del cuerpo para
+ * no repetirse). Si la nota empieza con otra cosa (un subtítulo, una imagen),
+ * la entrada es el extracto de WordPress.
+ */
+export function noteParts(a: NewsArticle): { summary: string; blocks: NewsBlock[] } {
+  const blocks = blocksOf(a);
+  if (a.lead) return { summary: a.lead, blocks };
+  const first = blocks[0];
+  if (first && first.k === 'p') return { summary: first.text, blocks: blocks.slice(1) };
+  return { summary: cleanExcerpt(a.summary), blocks };
+}
+
 export function summaryOf(a: NewsArticle): string {
-  if (a.lead) return a.lead;
-  return (a.summary ?? '').replace(/\s*(\[(…|\.\.\.|&hellip;)\]|…|\.\.\.)\s*$/u, '').trim();
+  return noteParts(a).summary;
 }
 
 /** La categoría que va en el balazo. WordPress marca sin categoría «Sin categoría» / «Uncategorized»: no se muestra. */
@@ -81,7 +114,7 @@ export function kickerOf(a: NewsArticle): string {
 
 /** Para buscar: minúsculas y sin acentos. */
 export function norm(s: string): string {
-  return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 }
 
 /** Texto en el que busca la lupa: título, categoría, entrada y etiquetas. */

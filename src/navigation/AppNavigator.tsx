@@ -17,8 +17,8 @@ import { useOnboarding } from '../contexts/OnboardingContext';
 import { OnboardingScreen } from '../screens/onboarding/OnboardingScreen';
 import { SportHome } from '../screens/home/SportHome';
 import { SiguiendoScreen as FavoritosScreen } from '../screens/siguiendo/SiguiendoScreen';
-import { NoticiasScreen } from '../screens/NoticiasScreen';
-import { NewsDetailScreen } from '../screens/NewsDetailScreen';
+import { NoticiasScreen } from '../screens/noticias/NoticiasScreen';
+import { NewsScreen as NewsDetailScreen } from '../screens/noticias/NewsScreen';
 import { PerfilScreen } from '../screens/PerfilScreen';
 import { HazteTitularScreen } from '../screens/HazteTitularScreen';
 import { AppIconScreen } from '../screens/AppIconScreen';
@@ -97,6 +97,11 @@ export type FavoritosStackParamList = {
 export type NoticiasStackParamList = {
   NoticiasHome: undefined;
   NewsDetail: { article: NewsArticle };
+  // Un resultado destacado abre el partido sin salir de Noticias.
+  MatchDetail: FavoritosStackParamList['MatchDetail'];
+  TeamDetail: FavoritosStackParamList['TeamDetail'];
+  PlayerDetail: FavoritosStackParamList['PlayerDetail'];
+  LeagueDetail: FavoritosStackParamList['LeagueDetail'];
 };
 
 /**
@@ -246,6 +251,10 @@ function NoticiasNavigator() {
     <NoticiasStack.Navigator screenOptions={{ headerShown: false }}>
       <NoticiasStack.Screen name="NoticiasHome" component={NoticiasScreen} />
       <NoticiasStack.Screen name="NewsDetail"   component={NewsDetailScreen} options={detailScreenOpts} />
+      <NoticiasStack.Screen name="MatchDetail"  component={MatchDetailScreen}  options={detailScreenOpts} />
+      <NoticiasStack.Screen name="TeamDetail"   component={TeamDetailScreen}   options={detailScreenOpts} />
+      <NoticiasStack.Screen name="PlayerDetail" component={PlayerDetailScreen} options={detailScreenOpts} />
+      <NoticiasStack.Screen name="LeagueDetail" component={LeagueDetailScreen} options={detailScreenOpts} />
     </NoticiasStack.Navigator>
   );
 }
