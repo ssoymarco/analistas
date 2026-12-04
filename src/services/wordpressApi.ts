@@ -7,7 +7,7 @@
  * CORS: the WP REST API already returns Access-Control-Allow-Origin headers.
  */
 
-import type { NewsArticle } from '../data/types';
+import type { NewsArticle, NewsBlock } from '../data/types';
 
 const WP_BASE = 'https://somosanalistas.com/wp-json/wp/v2';
 
@@ -31,6 +31,8 @@ interface WPEmbedAuthor {
 interface WPRawPost {
   id: number;
   date: string;
+  date_gmt?: string;
+  link?: string;
   slug: string;
   title: { rendered: string };
   excerpt: { rendered: string };
@@ -53,9 +55,107 @@ function stripHtml(html: string): string {
   };
   return html
     .replace(/<[^>]+>/g, '')
-    .replace(/&[^;]+;/g, m => entities[m] ?? m)
+    .replace(/&[^;]+;/g, m => entities[m] ?? decodeNumericEntity(m))
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+/** «&#8220;» o «&#x201C;» → «“». Lo que no es una entidad numérica se deja igual. */
+function decodeNumericEntity(m: string): string {
+  const n = m.match(/^&#(x[0-9a-f]+|\d+);$/i);
+  if (!n) return m;
+  const code = n[1][0].toLowerCase() === 'x' ? parseInt(n[1].slice(1), 16) : parseInt(n[1], 10);
+  try {
+    return Number.isFinite(code) && code > 0 ? String.fromCodePoint(code) : '';
+  } catch {
+    return '';
+  }
+}
+
+// ── El cuerpo en bloques (Noticias v2) ───────────────────────────────────────
+// Mismas reglas con las que el prototipo pasó la nota real del sitio a bloques:
+// un párrafo todo en negritas es un subtítulo (el primero, la entradilla); los
+// párrafos vacíos se saltan; cada imagen lleva su proporción y su pie; un video
+// incrustado se vuelve el botón «Ver el video».
+
+const BLOCK_RE = /<(p|h[1-6]|blockquote|figure|ul|ol)\b[^>]*>([\s\S]*?)<\/\1>|<img\b[^>]*>|<iframe\b[^>]*>[\s\S]*?<\/iframe>/gi;
+const VIDEO_HOSTS: Record<string, string> = {
+  youtube: 'YouTube', 'youtu.be': 'YouTube', vimeo: 'Vimeo', spotify: 'Spotify', tiktok: 'TikTok',
+  twitter: 'X', 'x.com': 'X', instagram: 'Instagram', facebook: 'Facebook',
+};
+
+function attr(tag: string, name: string): string {
+  const m = tag.match(new RegExp(`\\s${name}=["']([^"']*)["']`, 'i'));
+  return m ? m[1].trim() : '';
+}
+
+function imageBlock(html: string, caption = ''): NewsBlock | null {
+  const tag = html.match(/<img\b[^>]*>/i)?.[0];
+  if (!tag) return null;
+  const src = toHttps(attr(tag, 'src'));
+  if (!src) return null;
+  const w = parseFloat(attr(tag, 'width')), h = parseFloat(attr(tag, 'height'));
+  const ratio = w > 0 && h > 0 ? Math.round((w / h) * 1000) / 1000 : undefined;
+  return { k: 'img', src, ...(caption ? { caption } : {}), ...(ratio ? { ratio } : {}) };
+}
+
+/** «Ver el video» y dónde se abre; la dirección de YouTube va a la página del video, no al reproductor incrustado. */
+function videoBlock(html: string): NewsBlock | null {
+  const src = attr(html.match(/<iframe\b[^>]*>/i)?.[0] ?? '', 'src')
+    || (html.match(/https?:\/\/[^\s"'<]+/i)?.[0] ?? '');
+  const provider = html.match(/is-provider-([a-z0-9-]+)/i)?.[1] ?? '';
+  const key = Object.keys(VIDEO_HOSTS).find(k => provider.includes(k.replace(/\..*$/, '')) || src.includes(k));
+  if (!key && !src) return null;
+  let url = toHttps(src);
+  const yt = url.match(/youtube(?:-nocookie)?\.com\/embed\/([\w-]+)/i);
+  if (yt) url = `https://www.youtube.com/watch?v=${yt[1]}`;
+  const host = key ? VIDEO_HOSTS[key] : (url.match(/^https?:\/\/(?:www\.)?([^/]+)/i)?.[1] ?? '');
+  return host ? { k: 'vid', host, ...(url ? { url } : {}) } : null;
+}
+
+/** El HTML de WordPress en bloques, y la entradilla si la nota abre con un párrafo en negritas. */
+export function htmlToBlocks(html: string): { blocks: NewsBlock[]; lead?: string } {
+  const blocks: NewsBlock[] = [];
+  let lead: string | undefined;
+  for (const m of html.matchAll(BLOCK_RE)) {
+    const whole = m[0], tag = (m[1] ?? whole.slice(1, whole.search(/[\s>]/))).toLowerCase(), inner = m[2] ?? '';
+    if (tag === 'img') { const b = imageBlock(whole); if (b) blocks.push(b); continue; }
+    if (tag === 'iframe') { const b = videoBlock(whole); if (b) blocks.push(b); continue; }
+    if (tag === 'figure') {
+      if (/<iframe\b|wp-block-embed/i.test(inner) || /wp-block-embed/i.test(whole)) {
+        const b = videoBlock(whole); if (b) blocks.push(b); continue;
+      }
+      const b = imageBlock(inner, stripHtml(inner.match(/<figcaption[^>]*>([\s\S]*?)<\/figcaption>/i)?.[1] ?? ''));
+      if (b) blocks.push(b);
+      continue;
+    }
+    if (tag === 'ul' || tag === 'ol') {
+      for (const li of inner.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)) {
+        const text = stripHtml(li[1]);
+        if (text) blocks.push({ k: 'p', text: `• ${text}` });
+      }
+      continue;
+    }
+    if (tag === 'blockquote') {
+      const text = stripHtml(inner.replace(/<\/p>\s*<p[^>]*>/gi, ' '));
+      if (text) blocks.push({ k: 'q', text });
+      continue;
+    }
+    if (/^h[1-6]$/.test(tag)) {
+      const text = stripHtml(inner);
+      if (text) blocks.push({ k: 'h', text });
+      continue;
+    }
+    // Párrafo: con una imagen dentro, la imagen; todo en negritas, subtítulo.
+    if (/<img\b/i.test(inner)) { const b = imageBlock(inner); if (b) blocks.push(b); }
+    const text = stripHtml(inner);
+    if (!text) continue;
+    const bold = /^\s*<(strong|b)\b[^>]*>[\s\S]*<\/\1>\s*$/i.test(inner)
+      && stripHtml(inner.replace(/<(strong|b)\b[^>]*>[\s\S]*?<\/\1>/gi, '')) === '';
+    if (bold && !blocks.length && lead === undefined) lead = text;
+    else blocks.push({ k: bold ? 'h' : 'p', text });
+  }
+  return lead === undefined ? { blocks } : { blocks, lead };
 }
 
 /**
@@ -143,6 +243,12 @@ function normalize(raw: WPRawPost): NewsArticle {
   const author = raw._embedded?.author?.[0]?.name ?? 'Analistas';
   const category = cats[0] ?? 'Fútbol';
   const plainContent = htmlToPlainText(raw.content.rendered);
+  const tags = (raw._embedded?.['wp:term']?.flat() ?? [])
+    .filter(t => t.taxonomy === 'post_tag')
+    .map(t => stripHtml(t.name))
+    .filter(Boolean);
+  const { blocks, lead } = htmlToBlocks(raw.content.rendered);
+  const gmt = raw.date_gmt ? `${raw.date_gmt.replace(/Z$/, '')}Z` : undefined;
 
   return {
     id:       String(raw.id),
@@ -156,6 +262,11 @@ function normalize(raw: WPRawPost): NewsArticle {
     timeAgo:  minutesAgo,
     // All WP articles appear in all sections (no personalization yet)
     sections: ['para-ti', 'siguiendo', 'ultimas'],
+    date:     gmt ?? raw.date,
+    ...(raw.link ? { link: toHttps(raw.link) } : {}),
+    ...(tags.length ? { tags } : {}),
+    ...(lead ? { lead } : {}),
+    blocks,
   };
 }
 

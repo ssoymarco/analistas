@@ -18,7 +18,7 @@ export interface SportEntry {
 }
 
 const ALL: SportEntry[] = [
-  { id: 'mio', nameKey: 'favorites', subKey: 'favoritesSub', built: false },
+  { id: 'mio', nameKey: 'favorites', subKey: 'favoritesSub', built: true },
   { id: 'fb', nameKey: 'football', built: true },
   { id: 'bk', nameKey: 'basketball', subKey: 'basketballSub', built: false },
   { id: 'nfl', nameKey: 'nfl', built: false },

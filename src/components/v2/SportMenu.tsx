@@ -12,6 +12,7 @@ import { CheckIcon, SportIcon, type SportId } from '../../ui/v2/icons';
 import { SPORTS } from '../../config/sports';
 import { SPORT_HEADER_HEIGHT } from './SportHeader';
 import { useSportStatus } from '../../navigation/sportSheet';
+import { setCurrentSport } from '../../navigation/currentSport';
 
 const IOS = Platform.OS === 'ios';
 
@@ -22,7 +23,11 @@ interface SportRowsProps {
   inSheet?: boolean;
 }
 
-/** Los renglones de deportes: los comparten el menú del título y la hoja de la barra. */
+/**
+ * Los renglones de deportes: los comparten el menú del título y la hoja de la
+ * barra. Tocar uno cambia el deporte de la primera pestaña (`currentSport`) y
+ * avisa a quien abrió el menú para que se cierre.
+ */
 export function SportRows({ current, onSelect, inSheet }: SportRowsProps) {
   const v = useV2();
   const { t } = useTranslation();
@@ -38,7 +43,10 @@ export function SportRows({ current, onSelect, inSheet }: SportRowsProps) {
       <Pressable
         key={sp.id}
         disabled={!sp.built}
-        onPress={() => onSelect(sp.id)}
+        onPress={() => {
+          setCurrentSport(sp.id);
+          onSelect(sp.id);
+        }}
         accessibilityRole="menuitem"
         accessibilityState={{ selected: on, disabled: !sp.built }}
         style={[

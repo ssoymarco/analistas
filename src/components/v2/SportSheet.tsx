@@ -12,11 +12,14 @@ import { Glass } from '../../ui/v2/Glass';
 import type { SportId } from '../../ui/v2/icons';
 import { SportFoot, SportRows } from './SportMenu';
 import { closeSportSheet, useSportSheetOpen } from '../../navigation/sportSheet';
+import { useCurrentSport } from '../../navigation/currentSport';
 
 const IOS = Platform.OS === 'ios';
 
-export function SportSheet({ current = 'fb' }: { current?: SportId }) {
+export function SportSheet({ current: forced }: { current?: SportId }) {
   const v = useV2();
+  const selected = useCurrentSport();
+  const current = forced ?? selected;
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const open = useSportSheetOpen();

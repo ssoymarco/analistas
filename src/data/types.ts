@@ -152,7 +152,23 @@ export interface NewsArticle {
   category: string;
   sections?: Array<'para-ti' | 'siguiendo' | 'ultimas'>;
   timeAgo?: number; // minutes ago
+  /** Publicación, ISO en UTC (`date_gmt` de WordPress + «Z»). Noticias v2: «hace 2 h» y la firma. */
+  date?: string;
+  /** Dirección de la nota en el sitio (compartir y «Ver en somosanalistas.com»). */
+  link?: string;
+  /** Etiquetas de WordPress. */
+  tags?: string[];
+  /** Primer párrafo en negritas de la nota: la entradilla (va como resumen y sale del cuerpo). */
+  lead?: string;
+  /** El cuerpo en bloques (párrafo, subtítulo, cita, imagen, video) para la nota v2. */
+  blocks?: NewsBlock[];
 }
+
+/** Un bloque del cuerpo de una nota (Noticias v2). */
+export type NewsBlock =
+  | { k: 'p' | 'h' | 'q'; text: string }
+  | { k: 'img'; src: string; caption?: string; ratio?: number }
+  | { k: 'vid'; host: string; url?: string };
 
 // ── Player & Team Detail ──────────────────────────────────────────────────────
 
