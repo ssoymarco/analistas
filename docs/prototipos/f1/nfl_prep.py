@@ -3,6 +3,7 @@
 api_nfl/ no está en el repositorio como carpeta: viene comprimida en nfl_api.tar.gz (se descomprime sola).
 La baja nfl_fetch.py: calendario 2026, tabla, planteles, bajas y el detalle de los partidos de las semanas pedidas
 (anotaciones, estadísticas de equipo y de jugadores). Las fotos de jugadores van en una hoja por equipo (img/afs*.webp).
+Al final llama a nfl_vivo.py, que agrega el partido medido en vivo (mediciones/nfl_<id>.tar.gz).
 """
 import glob, hashlib, json, os, re, subprocess, tarfile, shutil
 from collections import Counter
@@ -286,3 +287,4 @@ for tid, lst in PIC.items():
 for f in glob.glob(IMG + 'afp*.webp'): os.remove(f)
 json.dump({'season': 2026, 'T': T, 'R': R, 'G': G, 'ST': ST, 'TS': TS, 'DC': DC, 'INJ': INJ, 'O': O, 'H': H, 'AVG': round(sum(sum(g['hq']) + sum(g['aq']) for g in REG) / max(1, len(REG)), 1), 'P': P, 'SP': SP, 'X': X}, open(S + '/proto/nfl.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 print('equipos', len(T), 'rondas', len(R), 'partidos', len(G), 'con detalle', len(X), 'momios', len(O), 'historiales', len(H), 'jugadores', len(P), 'con foto', sum('sp' in p for p in P.values()), 'nfl.json', os.path.getsize(S + '/proto/nfl.json'))
+subprocess.run(['python3', S + '/nfl_vivo.py'])            # agrega el partido medido en vivo (clave L)

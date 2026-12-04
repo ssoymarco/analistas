@@ -23,6 +23,9 @@ head = head[:i0] + '''<header class="intro">
       <button data-moment="fin" aria-pressed="false">Lun 14 dic · temporada terminada</button>
       <button data-moment="bb" aria-pressed="false">Sáb 15 ago · béisbol en temporada</button>
       <button data-moment="bbv" aria-pressed="false">Mié 2 dic, 21:10 · béisbol en vivo (muestra)</button>
+      <button data-moment="nflv" aria-pressed="false">Jue 3 dic · NFL en vivo</button>
+      <button data-moment="nfla" aria-pressed="false">Jue 3 dic · NFL, a segundos de una anotación</button>
+      <button data-moment="nflf" aria-pressed="false">Jue 3 dic · NFL, al terminar</button>
     </div>
     <div class="seg-label" style="margin-top:14px">Béisbol en vivo: adelantar el reloj · <span id="bbclk"></span></div>
     <div class="seg" role="group" aria-label="Adelantar el reloj de la muestra" style="flex-wrap:wrap">
