@@ -98,11 +98,13 @@ export function SigSection({ title, sport, emoji, count, moreLabel, onMore, chil
             <Text style={[s.cntT, { color: v.t3 }]}>{count}</Text>
           </View>
         )}
-        <View style={s.grow} />
-        {moreLabel && (
-          <Pressable onPress={onMore} hitSlop={8} accessibilityRole="button">
+        {/* En el prototipo «Ver ›» ocupa el resto del renglón (`button.go{width:100%}`) y su texto queda pegado a la cuenta. */}
+        {moreLabel ? (
+          <Pressable onPress={onMore} hitSlop={8} accessibilityRole="button" style={s.grow}>
             <Text style={[s.go, { color: v.accent }]}>{moreLabel}</Text>
           </Pressable>
+        ) : (
+          <View style={s.grow} />
         )}
       </View>
       {children}

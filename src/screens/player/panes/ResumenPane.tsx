@@ -78,7 +78,7 @@ export function ResumenPane({ profile: p, color, openMatch }: PlayerPaneProps) {
           p.rows.map((r, i) => {
             const rt = totals(p.rows, r.leagueId, p.log).rt;
             return (
-              <View key={r.leagueId} style={[s.cp, i === 0 ? { paddingTop: 0 } : { borderTopWidth: 1, borderTopColor: v.border2 }, i === p.rows.length - 1 && { paddingBottom: 0 }]}>
+              <View key={r.leagueId} style={[s.cp, i === 0 ? { paddingTop: 0 } : { borderTopWidth: 1, borderTopColor: v.border2 }]}>
                 <TeamLogo logo={r.leagueLogo} size={24} />
                 <View style={s.cpTx}>
                   <Text numberOfLines={1} style={[s.cpName, { color: v.t1 }]}>{r.league}</Text>

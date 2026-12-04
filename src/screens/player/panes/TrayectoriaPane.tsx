@@ -26,8 +26,11 @@ export function TrayectoriaPane({ profile: p, color }: PlayerPaneProps) {
       {p.hist.length > 0 && (
         <Blk title={t('px.pastSeasons')}>
           {p.hist.map((h, i) => (
-            <View key={`${h.label}-${h.team}`} style={[s.hs, i === 0 ? { paddingTop: 0 } : { borderTopWidth: 1, borderTopColor: v.border2 }, i === p.hist.length - 1 && { paddingBottom: 0 }]}>
-              <Text allowFontScaling={false} style={[s.hsYear, { color: v.t2 }]}>{h.label}</Text>
+            <View key={`${h.label}-${h.team}`} style={[s.hs, i === 0 ? { paddingTop: 0 } : { borderTopWidth: 1, borderTopColor: v.border2 }]}>
+              {/* Columna de 52 como el prototipo; la cifra puede pasarse un poco sin partirse. */}
+              <View style={s.hsYearBox}>
+                <Text allowFontScaling={false} style={[s.hsYear, { color: v.t2 }]}>{h.label}</Text>
+              </View>
               <View style={s.hsTx}>
                 <Text numberOfLines={1} style={[s.name, { color: v.t1 }]}>{h.team}</Text>
                 <Track pct={(100 * h.ap) / maxAp} color={color} height={5} style={{ marginTop: 2 }} />
@@ -110,7 +113,8 @@ export function TrayectoriaPane({ profile: p, color }: PlayerPaneProps) {
 
 const s = StyleSheet.create({
   hs: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 9 },
-  hsYear: { width: 52, fontSize: 12, fontWeight: '800', lineHeight: lh(12), fontVariant: ['tabular-nums'] },
+  hsYearBox: { width: 52, overflow: 'visible' },
+  hsYear: { width: 64, fontSize: 12, fontWeight: '800', lineHeight: lh(12), fontVariant: ['tabular-nums'] },
   hsTx: { flex: 1, minWidth: 0, gap: 2 },
   name: { fontSize: 13.5, fontWeight: '700', lineHeight: lh(13.5) },
   dash: { fontSize: 13.5, fontWeight: '800', lineHeight: lh(13.5) },

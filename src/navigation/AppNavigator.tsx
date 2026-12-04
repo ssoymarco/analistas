@@ -16,7 +16,7 @@ import { useDarkMode } from '../contexts/DarkModeContext';
 import { useOnboarding } from '../contexts/OnboardingContext';
 import { OnboardingScreen } from '../screens/onboarding/OnboardingScreen';
 import { PartidosScreen } from '../screens/PartidosScreen';
-import { FavoritosScreen } from '../screens/FavoritosScreen';
+import { SiguiendoScreen as FavoritosScreen } from '../screens/siguiendo/SiguiendoScreen';
 import { NoticiasScreen } from '../screens/NoticiasScreen';
 import { NewsDetailScreen } from '../screens/NewsDetailScreen';
 import { PerfilScreen } from '../screens/PerfilScreen';
