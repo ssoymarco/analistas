@@ -74,9 +74,11 @@ export function ResumenPane({ teamId, data, color, leagueName }: TeamPaneProps) 
               <Text numberOfLines={1} style={[s.itLabel, { color: v.t3 }]}>
                 {`${c.label} · ${getLeagueDisplayName(c.m.match!.leagueId, c.m.league)}`}
               </Text>
-              {/* La tarjeta de la lista de partidos, sin su margen de los lados. */}
-              <View style={s.card}>
-                <MatchCard match={c.m.match!} onPress={openMatch} last />
+              {/* La tarjeta de la lista de partidos, sin su margen de los lados (no se sale del bloque). */}
+              <View style={s.cardClip}>
+                <View style={s.card}>
+                  <MatchCard match={c.m.match!} onPress={openMatch} last />
+                </View>
               </View>
             </View>
           ))}
@@ -186,7 +188,8 @@ const s = StyleSheet.create({
   it: { gap: 4 },
   itNext: { marginTop: 8, paddingTop: 8, borderTopWidth: 1 },
   itLabel: { fontSize: 10.5, fontWeight: '800', lineHeight: lh(10.5), letterSpacing: 0.63, textTransform: 'uppercase' },
-  card: { marginHorizontal: -16 },
+  cardClip: { marginHorizontal: -14, overflow: 'hidden' },
+  card: { marginHorizontal: -2 },
 
   wdl: { flexDirection: 'row', gap: 2, height: 26, borderRadius: 8, overflow: 'hidden', marginTop: 12, marginBottom: 8 },
   wdlPart: { alignItems: 'center', justifyContent: 'center', minWidth: 0 },

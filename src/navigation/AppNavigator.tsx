@@ -23,7 +23,7 @@ import { PerfilScreen } from '../screens/PerfilScreen';
 import { HazteTitularScreen } from '../screens/HazteTitularScreen';
 import { AppIconScreen } from '../screens/AppIconScreen';
 import { MatchScreen as MatchDetailScreen } from '../screens/match/MatchScreen';
-import { TeamDetailScreen } from '../screens/TeamDetailScreen';
+import { TeamScreen as TeamDetailScreen } from '../screens/team/TeamScreen';
 import { PlayerDetailScreen } from '../screens/PlayerDetailScreen';
 import { LeagueDetailScreen } from '../screens/LeagueDetailScreen';
 import { GlobalSearchScreen } from '../screens/GlobalSearchScreen';

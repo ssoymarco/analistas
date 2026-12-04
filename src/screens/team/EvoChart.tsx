@@ -103,7 +103,7 @@ export function EvoChart({ evo, color }: { evo: Evo; color: string }) {
 }
 
 const s = StyleSheet.create({
-  ch: { height: H, marginTop: 26, marginRight: 28, marginLeft: 4 },
+  ch: { height: H, marginTop: 16, marginRight: 28, marginLeft: 4 },
   dt: { position: 'absolute', width: 5, height: 5, borderRadius: 2.5 },
   gl: { position: 'absolute', top: -4, bottom: 0, width: 1, opacity: 0.55 },
   d: { position: 'absolute', width: 11, height: 11, borderRadius: 5.5 },
