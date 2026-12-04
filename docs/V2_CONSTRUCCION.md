@@ -103,7 +103,7 @@ ojo.
   «Elegir qué deportes aparecen aquí» todavía no hace nada: en el prototipo es solo un aviso y falta diseñarlo.
 - Los textos nuevos están en los siete idiomas (`sports.*`).
 
-- **Pantalla Partidos igual al prototipo** (5-dic-2026):
+- **Pantalla Partidos igual al prototipo** (4-dic-2026):
   - **Filtros** (`src/components/v2/Pills.tsx`): van dentro de la lista (se desplazan con ella), solo al ver hoy y
     solo los que tienen partidos («Todos» siempre). La cuenta de «En vivo» conserva su rojo.
   - **Grupo de liga** (`LeagueSection.tsx`): «LaLiga · Jornada 23» (`splitLeagueByRound` parte la liga por jornada o
