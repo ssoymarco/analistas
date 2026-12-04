@@ -753,9 +753,18 @@ const fr: TranslationKeys = {
   },
   // ── v2 · Inicio: día sin partidos y calendario ──
   hx: {
+    noMatchesToday: 'Aucun match aujourd\'hui',
+    noMatchesDay: 'Aucun match ce jour-là',
+    prevDay: 'Dernier jour avec des matchs',
+    nextDay: 'Prochain jour avec des matchs',
   },
   // ── v2 · Favoritos ──
   mio: {
+    emptyToday: 'Aucun de vos favoris ne joue aujourd\'hui',
+    emptyDay: 'Aucun de vos favoris ne joue ce jour-là',
+    emptyHint: 'Changez de jour dans le calendrier ou explorez un autre sport.',
+    more: 'Plus de chaque sport',
+    allMatches: 'Tous les matchs',
   },
   // ── v2 · Noticias ──
   nwx: {

@@ -750,9 +750,18 @@ const tr: TranslationKeys = {
   },
   // ── v2 · Inicio: día sin partidos y calendario ──
   hx: {
+    noMatchesToday: 'Bugün maç yok',
+    noMatchesDay: 'Bu gün maç yok',
+    prevDay: 'Maç olan son gün',
+    nextDay: 'Maç olan sonraki gün',
   },
   // ── v2 · Favoritos ──
   mio: {
+    emptyToday: 'Favorilerinden hiçbiri bugün oynamıyor',
+    emptyDay: 'Favorilerinden hiçbiri bu gün oynamıyor',
+    emptyHint: 'Takvimden başka bir gün seç ya da başka bir spora göz at.',
+    more: 'Her spordan daha fazlası',
+    allMatches: 'Tüm maçlar',
   },
   // ── v2 · Noticias ──
   nwx: {

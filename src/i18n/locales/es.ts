@@ -762,9 +762,18 @@ const es = {
   },
   // ── v2 · Inicio: día sin partidos y calendario ──
   hx: {
+    noMatchesToday: 'Hoy no hay partidos',
+    noMatchesDay: 'Este día no hay partidos',
+    prevDay: 'Último día con partidos',
+    nextDay: 'Próximo día con partidos',
   },
   // ── v2 · Favoritos ──
   mio: {
+    emptyToday: 'Ninguno de tus favoritos compite hoy',
+    emptyDay: 'Ninguno de tus favoritos compite este día',
+    emptyHint: 'Cambia de día en el calendario o explora otro deporte.',
+    more: 'Más de cada deporte',
+    allMatches: 'Todos los partidos',
   },
   // ── v2 · Noticias ──
   nwx: {

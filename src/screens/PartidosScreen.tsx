@@ -23,6 +23,9 @@ import { useDarkMode } from '../contexts/DarkModeContext';
 import type { Match, MatchStatus } from '../data/types';
 import { DateNavigator, formatFullDate, isToday } from '../components/DateNavigator';
 import { Pills, type Pill } from '../components/v2/Pills';
+import { EmptyDay, shortDay } from '../components/v2/home/EmptyDay';
+import { useHomeJumpDays } from '../hooks/useHomeJumpDays';
+import { lh, useV2 } from '../theme/v2';
 
 /** Filter keys for Partidos. Kept exported for callers that still type the
  *  active tab (e.g. analytics, persisted state). */
@@ -71,6 +74,7 @@ const WORLD_CUP_LEAGUE_ID = String(WORLD_CUP_ID);
 export const PartidosScreen: React.FC = () => {
   const { t } = useTranslation();
   const c = useThemeColors();
+  const v = useV2();
   const tabBarScroll = useTabBarScrollProps();
   const { isDark } = useDarkMode();
   const navigation = useNavigation<NativeStackNavigationProp<PartidosStackParamList>>();
@@ -374,8 +378,17 @@ export const PartidosScreen: React.FC = () => {
   // finished / upcoming) that must cover the whole day.
   useEffect(() => {
     if (pendingOtherCount === 0 || loading) return;
-    if (activeTab !== 'todos' || visibleGlobalCount >= globalQueue.length && loadMoreClicks > 0) loadAllLeagues();
-  }, [pendingOtherCount, loading, activeTab, visibleGlobalCount, globalQueue.length, loadMoreClicks, loadAllLeagues]);
+    if (activeTab !== 'todos' || allLeagues.length === 0 || visibleGlobalCount >= globalQueue.length && loadMoreClicks > 0) loadAllLeagues();
+  }, [pendingOtherCount, loading, activeTab, allLeagues.length, visibleGlobalCount, globalQueue.length, loadMoreClicks, loadAllLeagues]);
+
+  // Día sin partidos (ni en las ligas que faltan por bajar): el último y el
+  // próximo día con partidos, para los botones del prototipo.
+  const dayIsEmpty = !loading && filteredLeagues.length === 0 && pendingOtherCount === 0;
+  const jump = useHomeJumpDays(selectedDate, dayIsEmpty);
+  const jumpTo = useCallback((iso: string) => {
+    setSelectedDate(iso);
+    setActiveTab('todos');
+  }, []);
 
   // Has the user got personal content (followed teams or leagues playing today)?
   // When true, the Caliente banner sits between the personal block and the
@@ -462,10 +475,10 @@ export const PartidosScreen: React.FC = () => {
       {showDateLabel && (
         <View style={{
           alignItems: 'center', paddingVertical: 8,
-          borderBottomWidth: 1, borderBottomColor: c.border,
-          backgroundColor: c.bg,
+          borderBottomWidth: 1, borderBottomColor: v.border,
+          backgroundColor: v.bg,
         }}>
-          <Text style={{ fontSize: 13, fontWeight: '600', color: c.textTertiary }}>
+          <Text style={{ fontSize: 13, fontWeight: '600', lineHeight: lh(13), color: v.t3 }}>
             {formatFullDate(selectedDate)}
           </Text>
         </View>
@@ -487,18 +500,17 @@ export const PartidosScreen: React.FC = () => {
           <Pills<FilterTab> pills={filterPills} activeKey={activeTab} onChange={setActiveTab} />
         )}
         <View style={{ height: 12 }} />
-        {loading ? (
+        {loading || (filteredLeagues.length === 0 && pendingOtherCount > 0) ? (
           <View style={{ paddingTop: 8 }}>
             <SkeletonPartidos />
           </View>
         ) : filteredLeagues.length === 0 ? (
-          <View style={{ alignItems: 'center', paddingTop: 80, gap: 10 }}>
-            <Text style={{ fontSize: 48 }}>⚽</Text>
-            <Text style={{ fontSize: 18, fontWeight: '700', color: c.textPrimary }}>{t('matches.noMatches')}</Text>
-            <Text style={{ fontSize: 14, color: c.textSecondary, textAlign: 'center' }}>
-              {filterStatus && allLeagues.length > 0 ? t('matches.noMatchesFilter') : t('matches.noMatchesDay')}
-            </Text>
-          </View>
+          <EmptyDay
+            today={isToday(selectedDate)}
+            prev={jump?.prev ? { iso: jump.prev, label: shortDay(jump.prev) } : null}
+            next={jump?.next ? { iso: jump.next, label: shortDay(jump.next) } : null}
+            onJump={jumpTo}
+          />
         ) : (
           (() => {
             // ── Helper: render one global league section. Inlined to capture
