@@ -751,6 +751,21 @@ const de: TranslationKeys = {
     rivalSub: 'Wir melden uns nur, wenn es bei ihm schlecht läuft',
     rivalRemove: 'Entfernen',
   },
+  // ── v2 · Inicio: día sin partidos y calendario ──
+  hx: {
+  },
+  // ── v2 · Favoritos ──
+  mio: {
+  },
+  // ── v2 · Noticias ──
+  nwx: {
+  },
+  // ── v2 · Perfil, Racha, Hazte Titular e ícono ──
+  pfx: {
+  },
+  // ── v2 · Búsqueda global y bienvenida ──
+  bx: {
+  },
   sports: {
     favorites: 'Favoriten',
     favoritesSub: 'Deine Teams aus allen Sportarten',

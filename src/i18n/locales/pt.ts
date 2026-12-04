@@ -751,6 +751,21 @@ const pt: TranslationKeys = {
     rivalSub: 'Só avisamos quando ele vai mal',
     rivalRemove: 'Remover',
   },
+  // ── v2 · Inicio: día sin partidos y calendario ──
+  hx: {
+  },
+  // ── v2 · Favoritos ──
+  mio: {
+  },
+  // ── v2 · Noticias ──
+  nwx: {
+  },
+  // ── v2 · Perfil, Racha, Hazte Titular e ícono ──
+  pfx: {
+  },
+  // ── v2 · Búsqueda global y bienvenida ──
+  bx: {
+  },
   sports: {
     favorites: 'Favoritos',
     favoritesSub: 'Seus times de todos os esportes',
