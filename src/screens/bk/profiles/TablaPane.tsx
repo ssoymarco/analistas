@@ -61,7 +61,7 @@ export function TablaPane({ model, leagueId, season, highlight = [], wide, initi
         {model.groups.map(g => (
           <Table key={g.name} rows={g.rows.map(stRow)} highlight={highlight} onPressTeam={onPressTeam} h={h} />
         ))}
-        <Cap style={{ marginTop: -2 }}>{cap}</Cap>
+        <Cap>{cap}</Cap>
       </>
     );
   }
@@ -88,7 +88,7 @@ export function TablaPane({ model, leagueId, season, highlight = [], wide, initi
           <Legend items={[{ color: v.emerald, label: t('bkp.table.legendDirect') }, { color: v.accent, label: t('bkp.table.legendPI') }]} />
         </>
       ) : null}
-      <Cap style={{ marginTop: -2 }}>{cap}</Cap>
+      <Cap>{cap}</Cap>
       {seg !== 'div' && !!group && race.length > 0 && (
         <Pc>
           <Pch title={t('bkp.race.title')} right={t('bkp.race.left', { n: gamesLeft(group.rows) })} />

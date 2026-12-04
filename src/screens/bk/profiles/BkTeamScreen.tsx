@@ -236,7 +236,7 @@ function Resumen({ k, leagueId, chip, cal, seq, teams, model, players, phases, a
           <More>{t('bkp.team.fullTable')}</More>
         </Pc>
       )}
-      {stats.length > 0 && (
+      {!!topBy('pts') && (
         <Pc>
           <Pch title={t('bkp.team.leaders')} right={t('bkp.team.perGame')} />
           {(['pts', 'reb', 'ast'] as const).map(f => {

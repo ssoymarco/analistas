@@ -69,7 +69,7 @@ export function Shell<K extends string>({
         <RoundButton size={36} onPress={() => navigation.goBack()} accessibilityLabel={t('bkp.back')}>
           {c => <BackIcon size={20} color={c} />}
         </RoundButton>
-        <View style={s.tt} pointerEvents="none" accessibilityElementsHidden={!compact}>
+        <View style={[s.tt, { pointerEvents: 'none' }]} accessibilityElementsHidden={!compact}>
           <Animated.View
             style={[
               s.mini,

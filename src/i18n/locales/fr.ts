@@ -1568,6 +1568,32 @@ const fr: TranslationKeys = {
   },
   // ── v2 · NFL · inicio y datos ──
   nflh: {
+    thisWeek: 'Cette semaine',
+    week: 'Semaine {{n}}',
+    preWeek: 'Présaison {{n}}',
+    hof: 'Hall of Fame',
+    round: {
+      wildCard: 'Wild Card',
+      divisional: 'Tour de division',
+      conference: 'Finales de conférence',
+      proBowl: 'Pro Bowl',
+      superBowl: 'Super Bowl',
+    },
+    stage: {
+      pre: 'Présaison',
+      reg: 'Saison régulière',
+      post: 'Phase finale',
+    },
+    dayShort: '{{d}} {{m}}',
+    rangeSame: '{{a}}–{{b}} {{m}}',
+    rangeCross: '{{a}} {{ma}} – {{b}} {{mb}}',
+    dayTitle: '{{day}} {{d}} {{month}}',
+    and: 'et',
+    bye: 'Au repos',
+    final: 'Terminé',
+    finalOT: 'Terminé · Prol.',
+    noGames: 'Pas de matchs NFL cette semaine',
+    soon: 'En construction',
   },
   // ── v2 · NFL · partido ──
   nflm: {

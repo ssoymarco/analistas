@@ -91,7 +91,7 @@ export function PlayoffsPane({ series, playin, model, teams, label, final }: {
           {playin.map(i => <FinalRow key={i.id} i={i} teams={teams} />)}
         </Pc>
       )}
-      <Cap style={{ marginTop: -2 }}>{t('bkp.po.cap')}</Cap>
+      <Cap>{t('bkp.po.cap')}</Cap>
     </>
   );
 }

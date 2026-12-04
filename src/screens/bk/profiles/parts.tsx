@@ -223,7 +223,7 @@ export function Legend({ items }: { items: { color: string; label: string }[] })
 /** Raya punteada de corte de zona (`tr.cut`). */
 export function DashLine({ color, width = 1.5 }: { color: string; width?: number }) {
   return (
-    <View style={[s.dashWrap, { height: width }]} pointerEvents="none">
+    <View style={[s.dashWrap, { height: width, pointerEvents: 'none' }]}>
       <View style={[s.dash, { borderColor: color, borderWidth: width }]} />
     </View>
   );
@@ -322,6 +322,54 @@ export function Chv() {
   return <Text style={[s.chv, { color: v.t3 }]}>›</Text>;
 }
 
+// ── Segmentos que no recortan su texto ──────────────────────────────────────
+
+/**
+ * Segmentos (`.tseg`) como los del prototipo: cada botón reparte el ancho por igual,
+ * pero ninguno queda más angosto que su texto («Asistencias» no se corta). El ancho
+ * de cada texto se mide una vez en una copia invisible.
+ */
+export function FitSeg<K extends string>({ options, value, onChange }: {
+  options: { key: K; label: string }[];
+  value: K;
+  onChange: (key: K) => void;
+}) {
+  const v = useV2();
+  const [mw, setMw] = React.useState<Record<string, number>>({});
+  return (
+    <View style={[s.fseg, { backgroundColor: v.surface }]} accessibilityRole="tablist">
+      <View style={s.fsegMeasure} aria-hidden>
+        {options.map(o => (
+          <Text
+            key={o.key}
+            style={s.fsegText}
+            onLayout={e => {
+              const w = Math.ceil(e.nativeEvent.layout.width) + 17;
+              setMw(m => (m[o.key] === w ? m : { ...m, [o.key]: w }));
+            }}
+          >
+            {o.label}
+          </Text>
+        ))}
+      </View>
+      {options.map(o => {
+        const on = o.key === value;
+        return (
+          <Pressable
+            key={o.key}
+            onPress={() => onChange(o.key)}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: on }}
+            style={[s.fsegBtn, mw[o.key] != null && { minWidth: mw[o.key] }, on && { backgroundColor: v.card, boxShadow: '0px 1px 3px rgba(0,0,0,0.14)' }]}
+          >
+            <Text numberOfLines={1} style={[s.fsegText, { color: on ? v.t1 : v.t3 }]}>{o.label}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
 // ── Recuadros ───────────────────────────────────────────────────────────────
 
 export function Tiles({ cols, children }: { cols: 2 | 3 | 4; children: React.ReactNode }) {
@@ -374,7 +422,7 @@ export function TileTeam({ logo, name, sub, onPress }: { logo: string; name: str
     <Pressable onPress={onPress} accessibilityRole="button" style={[s.tile, s.tm3, { backgroundColor: v.surface, borderColor: v.border }]}>
       <TeamLogo logo={logo} size={40} />
       <Text numberOfLines={1} style={[s.tm3B, { color: v.t1 }]}>{name}</Text>
-      <Text numberOfLines={1} style={[s.tileL, { color: v.t3 }]}>{sub}</Text>
+      <Text numberOfLines={1} style={[s.tileL, s.tm3L, { color: v.t3 }]}>{sub}</Text>
     </Pressable>
   );
 }
@@ -517,7 +565,14 @@ const s = StyleSheet.create({
   tileLb: { fontSize: 15, fontWeight: '700', lineHeight: lh(15), marginTop: 2 },
   tileLd: { ...scoreFont(15, '700') },
   tm3: { gap: 6 },
-  tm3B: { ...scoreFont(12, '700'), lineHeight: lh(12) },
+  // Aquí el recuadro es flex: el renglón de la etiqueta mide lo de su propia letra.
+  tm3L: { lineHeight: lh(11) },
+  // Geist: la letra de cifras del prototipo solo trae números.
+  tm3B: { fontSize: 12, fontWeight: '700', lineHeight: lh(12) },
+  fseg: { flexDirection: 'row', gap: 3, padding: 3, borderRadius: 12 },
+  fsegMeasure: { position: 'absolute', opacity: 0, pointerEvents: 'none', flexDirection: 'row', alignItems: 'flex-start', left: 0, top: 0 },
+  fsegBtn: { flexGrow: 1, flexShrink: 1, flexBasis: 0, alignItems: 'center', justifyContent: 'center', padding: 8, borderRadius: 9 },
+  fsegText: { fontSize: 13, fontWeight: '700', lineHeight: lh(13) },
 
   trow: { flexDirection: 'row', alignItems: 'center' },
 });

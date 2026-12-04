@@ -1565,6 +1565,32 @@ const tr: TranslationKeys = {
   },
   // ── v2 · NFL · inicio y datos ──
   nflh: {
+    thisWeek: 'Bu hafta',
+    week: '{{n}}. hafta',
+    preWeek: 'Hazırlık {{n}}',
+    hof: 'Hall of Fame',
+    round: {
+      wildCard: 'Wild Card',
+      divisional: 'Divizyon turu',
+      conference: 'Konferans finalleri',
+      proBowl: 'Pro Bowl',
+      superBowl: 'Super Bowl',
+    },
+    stage: {
+      pre: 'Hazırlık dönemi',
+      reg: 'Normal sezon',
+      post: 'Playoff',
+    },
+    dayShort: '{{d}} {{m}}',
+    rangeSame: '{{a}}–{{b}} {{m}}',
+    rangeCross: '{{a}} {{ma}} – {{b}} {{mb}}',
+    dayTitle: '{{d}} {{month}} {{day}}',
+    and: 've',
+    bye: 'Bay haftası',
+    final: 'Bitti',
+    finalOT: 'Bitti · UZ',
+    noGames: 'Bu hafta NFL maçı yok',
+    soon: 'Yapım aşamasında',
   },
   // ── v2 · NFL · partido ──
   nflm: {

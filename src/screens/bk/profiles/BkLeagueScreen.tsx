@@ -23,7 +23,7 @@ import {
   confOf, f1, fullName, ini, isNba, playoffSeries, seasonGameRecords, tableModel, toItem,
   type Conf, type Item, type TableModel,
 } from './model';
-import { Cap, Chv, FollowBtn, GameRow, H2, H4, LBox, Legend, LRow, Pc, Pch, Strip, TileTeam, Tiles } from './parts';
+import { Cap, Chv, FitSeg, FollowBtn, GameRow, H2, H4, LBox, Legend, LRow, Pc, Pch, Strip, TileTeam, Tiles } from './parts';
 import { WideTable } from './table';
 import { TablaPane, stRow, useColumns } from './TablaPane';
 import { FinalRow, MonthPills, PlayoffsPane } from './playoffs';
@@ -102,7 +102,7 @@ export function BkLeagueScreen({ route }: { route: { params: { leagueId: number;
       <Strip
         items={[
           { value: String(nTeams || '—'), label: t('bkp.strip.teams') },
-          ...(data ? [{ value: finals.length.toLocaleString(i18n.language), label: t('bkp.strip.played') }] : []),
+          ...(data ? [{ value: finals.length.toLocaleString(i18n.language.startsWith('es') ? 'es-MX' : i18n.language), label: t('bkp.strip.played') }] : []),
           ...(champ ? [{ value: teams[champ]?.code ?? '', label: t('bkp.strip.champion') }] : []),
         ]}
       />
@@ -221,7 +221,7 @@ function PastTable({ model, index, label, onPressTeam }: {
             : [{ color: v.emerald, label: t('bkp.table.legendPO8') }]}
         />
       )}
-      <Cap style={{ marginTop: -2 }}>
+      <Cap>
         {`${t('bkp.table.capPast', { label })}${n ? t('bkp.table.capPastN', { n }) : ''}${t('bkp.table.capPastEnd')}`}
       </Cap>
     </>
@@ -314,7 +314,7 @@ function PastGames({ items, series, teams, label }: {
           </Pc>
         );
       })}
-      <Cap style={{ marginTop: -2 }}>{t('bkp.league.gamesCapPast', { label })}</Cap>
+      <Cap>{t('bkp.league.gamesCapPast', { label })}</Cap>
     </>
   );
 }
@@ -357,7 +357,7 @@ function Lideres({ leaders, leagueId, season, index, teams }: {
   };
   return (
     <>
-      <TSeg<Lead> options={LEAD.map(k => ({ key: k, label: t(`bkp.stat.${k}`) }))} value={f} onChange={setF} />
+      <FitSeg<Lead> options={LEAD.map(k => ({ key: k, label: t(`bkp.stat.${k}`) }))} value={f} onChange={setF} />
       <Pc pad>
         <H4>{t('bkp.league.perGame', { stat: t(`bkp.stat.${f}`) })}</H4>
         <View style={s.lhead}>
@@ -418,7 +418,7 @@ function Equipos({ model, teams, cap }: { model: TableModel; teams: Record<strin
           </Tiles>
         </Pc>
       ))}
-      {!!cap && <Cap style={{ marginTop: -2 }}>{cap}</Cap>}
+      {!!cap && <Cap>{cap}</Cap>}
     </>
   );
 }

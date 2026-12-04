@@ -114,7 +114,7 @@ export function BkRivalSheet({
           accessibilityLabel={t('tx.rival.close')}
         />
       </Animated.View>
-      <Animated.View style={[IOS ? s.pos : s.posAndroid, { transform: [{ translateY }] }]} pointerEvents="box-none">
+      <Animated.View style={[IOS ? s.pos : s.posAndroid, { transform: [{ translateY }], pointerEvents: 'box-none' }]}>
         {IOS ? (
           <Glass variant="sheet" radius={32} style={s.sheet}>
             {body}
