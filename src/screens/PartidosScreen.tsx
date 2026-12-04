@@ -10,7 +10,9 @@ import { useUserStats } from '../contexts/UserStatsContext';
 import { SkeletonPartidos } from '../components/Skeleton';
 import { SportHeader } from '../components/v2/SportHeader';
 import { SportMenu } from '../components/v2/SportMenu';
-import { SEARCH_IN_TAB_BAR, useTabBarSpace, useTabBarScrollProps } from '../navigation/tabBar';
+import { setSportStatus } from '../navigation/sportSheet';
+import { GoTodayButton, GO_TODAY_MIN_DAYS } from '../components/v2/GoTodayButton';
+import { SEARCH_IN_TAB_BAR, useTabBarScrollProps } from '../navigation/tabBar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { useTranslation } from 'react-i18next';
@@ -20,15 +22,16 @@ import { useThemeColors } from '../theme/useTheme';
 import { useDarkMode } from '../contexts/DarkModeContext';
 import type { Match, MatchStatus } from '../data/types';
 import { DateNavigator, formatFullDate, isToday } from '../components/DateNavigator';
-import { CategoryTabs, type CategoryTab as PillTab } from '../components/CategoryTabs';
+import { Pills, type Pill } from '../components/v2/Pills';
 
 /** Filter keys for Partidos. Kept exported for callers that still type the
  *  active tab (e.g. analytics, persisted state). */
 export type FilterTab = 'todos' | 'vivo' | 'finalizados' | 'proximos';
-import { LeagueSection } from '../components/LeagueSection';
+import { LeagueSection, splitLeagueByRound } from '../components/LeagueSection';
 import { PromoBanner } from '../components/PromoBanner';
 import { CalendarPicker } from '../components/CalendarPicker';
 import { useFixtures } from '../hooks/useFixtures';
+import { useDayCounts } from '../hooks/useDayCounts';
 import { useTeamsWithFamily } from '../hooks/useTeamsWithFamily';
 import type { LeagueWithMatches } from '../services/football/matches';
 import type { PartidosStackParamList } from '../navigation/AppNavigator';
@@ -44,6 +47,12 @@ function todayISO(): string {
 }
 
 // Shift a "YYYY-MM-DD" date by whole days (handles month/year rollover).
+/** Días entre hoy y una fecha (negativo: pasado). */
+function daysFromToday(iso: string): number {
+  const ms = new Date(iso + 'T12:00:00').getTime() - new Date(todayISO() + 'T12:00:00').getTime();
+  return Math.round(ms / 86400000);
+}
+
 function shiftISODate(iso: string, deltaDays: number): string {
   const [y, m, d] = iso.split('-').map(Number);
   const dt = new Date(y, m - 1, d + deltaDays);
@@ -63,7 +72,6 @@ export const PartidosScreen: React.FC = () => {
   const { t } = useTranslation();
   const c = useThemeColors();
   const tabBarScroll = useTabBarScrollProps();
-  const tabBarSpace = useTabBarSpace();
   const { isDark } = useDarkMode();
   const navigation = useNavigation<NativeStackNavigationProp<PartidosStackParamList>>();
   const { streakDays } = useUserStats();
@@ -113,32 +121,42 @@ export const PartidosScreen: React.FC = () => {
   const liveCount     = useMemo(() => allMatches.filter(m => m.status === 'live').length, [allMatches]);
   const finishedCount = useMemo(() => allMatches.filter(m => m.status === 'finished').length, [allMatches]);
 
-  // Lo que dice el menú «Cambiar de deporte» junto a Fútbol: lo de hoy, como
-  // en el prototipo. Se guarda al ver hoy y se conserva al ver otro día.
-  const todayStatusRef = useRef<{ text: string; live?: boolean } | undefined>(undefined);
-  if (isToday(selectedDate) && !loading) {
-    todayStatusRef.current = liveCount > 0
+  // Lo que dicen el menú y la hoja «Cambiar de deporte» junto a Fútbol: lo de
+  // hoy, como en el prototipo. Se publica al ver hoy y se conserva al ver otro día.
+  const viewingToday = isToday(selectedDate);
+  useEffect(() => {
+    if (!viewingToday || loading) return;
+    setSportStatus('fb', liveCount > 0
       ? { text: t('sports.liveNow'), live: true }
       : totalCount > 0
         ? { text: t(totalCount === 1 ? 'sports.matchesTodayOne' : 'sports.matchesTodayMany', { count: totalCount }) }
-        : { text: t('sports.noMatchesToday') };
-  }
-  const footballMenuStatus = todayStatusRef.current;
+        : { text: t('sports.noMatchesToday') });
+  }, [viewingToday, loading, liveCount, totalCount, t]);
 
-  // Build match counts for the selected date (DateNavigator shows it)
+  const dayCounts = useDayCounts(selectedDate);
   const matchCounts = useMemo(() => {
-    const counts: Record<string, number> = {};
-    counts[selectedDate] = totalCount;
+    const counts: Record<string, number> = { ...dayCounts };
+    // El día elegido usa la cuenta viva de la lista una vez que cargó.
+    if (!loading) counts[selectedDate] = totalCount;
     return counts;
-  }, [selectedDate, totalCount]);
+  }, [dayCounts, selectedDate, totalCount, loading]);
 
-  // ── Filter pills — unified CategoryTabs ────────────────────────────────────
-  const filterTabs = useMemo<PillTab<FilterTab>[]>(() => [
-    { key: 'todos',       label: t('filters.all'),      emoji: '⚽', badge: totalCount > 0 ? totalCount : null },
-    { key: 'vivo',        label: t('filters.live'),     emoji: '🔴', badge: liveCount > 0 ? liveCount : null, liveBadge: liveCount > 0 },
-    { key: 'finalizados', label: t('filters.finished'), emoji: '🏁', badge: finishedCount > 0 ? finishedCount : null },
-    { key: 'proximos',    label: t('filters.upcoming'), emoji: '🕐' },
-  ], [t, totalCount, liveCount, finishedCount]);
+  // ── Filtros (versión 2): como en el prototipo, solo salen los que tienen
+  //    partidos, cada uno con su cuenta; «Todos» siempre.
+  const upcomingCount = useMemo(() => allMatches.filter(m => m.status === 'scheduled').length, [allMatches]);
+  const filterPills = useMemo<Pill<FilterTab>[]>(() => {
+    const all: Pill<FilterTab>[] = [
+      { key: 'todos',       label: t('filters.all'),      count: totalCount },
+      { key: 'vivo',        label: t('filters.live'),     count: liveCount, live: true },
+      { key: 'finalizados', label: t('filters.finished'), count: finishedCount },
+      { key: 'proximos',    label: t('filters.upcoming'), count: upcomingCount },
+    ];
+    return all.filter(p => p.key === 'todos' || (p.count ?? 0) > 0);
+  }, [t, totalCount, liveCount, finishedCount, upcomingCount]);
+  // Si el filtro elegido se queda sin partidos, vuelve a «Todos».
+  useEffect(() => {
+    if (!loading && activeTab !== 'todos' && !filterPills.some(p => p.key === activeTab)) setActiveTab('todos');
+  }, [loading, activeTab, filterPills]);
 
   const filterStatus = useMemo<MatchStatus | null>(() => {
     if (activeTab === 'todos') return null;
@@ -428,7 +446,6 @@ export const PartidosScreen: React.FC = () => {
       <SportMenu
         visible={sportMenuOpen}
         current="fb"
-        status={{ fb: footballMenuStatus }}
         onSelect={() => setSportMenuOpen(false)}
         onChoose={() => setSportMenuOpen(false)}
         onClose={() => setSportMenuOpen(false)}
@@ -454,26 +471,22 @@ export const PartidosScreen: React.FC = () => {
         </View>
       )}
 
-      {isToday(selectedDate) && (
-        <CategoryTabs<FilterTab>
-          tabs={filterTabs}
-          activeKey={activeTab}
-          onChange={setActiveTab}
-          layout="scroll"
-        />
-      )}
-
       {/* Live auto-refresh indicator removed */}
 
       <View style={{ flex: 1 }} {...daySwipe.panHandlers}>
       <ScrollView {...tabBarScroll}
         style={{ flex: 1, backgroundColor: c.bg }}
-        contentContainerStyle={{ paddingTop: 8 }}
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={c.emerald} />
         }
       >
+        {/* Los filtros van dentro de la lista y se van con ella al bajar, como
+            en el prototipo. Solo al ver hoy y si hay partidos. */}
+        {isToday(selectedDate) && !loading && totalCount > 0 && (
+          <Pills<FilterTab> pills={filterPills} activeKey={activeTab} onChange={setActiveTab} />
+        )}
+        <View style={{ height: 12 }} />
         {loading ? (
           <View style={{ paddingTop: 8 }}>
             <SkeletonPartidos />
@@ -494,10 +507,11 @@ export const PartidosScreen: React.FC = () => {
             //   (amazon/corona) every 2nd league, but those mock ads were
             //   removed in the v1.0 ad-cleanup — Caliente is the only paid
             //   sponsor for v1.0 and it has its own fixed slot (see below).
-            const renderGlobalLeague = (league: LeagueWithMatches, idx: number) => (
+            const renderGlobalLeague = (lg0: LeagueWithMatches, idx: number) => splitLeagueByRound(lg0, t).map(({ league, round, key }) => (
               <LeagueSection
-                key={league.id}
+                key={key}
                 league={league}
+                round={round}
                 index={idx}
                 onMatchPress={m => navigation.navigate('MatchDetail', { match: m })}
                 onLeaguePress={lg => {
@@ -512,7 +526,7 @@ export const PartidosScreen: React.FC = () => {
                   });
                 }}
               />
-            );
+            ));
 
             return (
               <>
@@ -537,10 +551,11 @@ export const PartidosScreen: React.FC = () => {
                 )}
 
                 {/* ── B. Ligas prioritarias (seguidas + inferidas) ────────── */}
-                {priorityLeagueGroups.map((league, idx) => (
+                {priorityLeagueGroups.flatMap((lg0, idx) => splitLeagueByRound(lg0, t).map(({ league, round, key }) => (
                   <LeagueSection
-                    key={league.id}
+                    key={key}
                     league={league}
+                    round={round}
                     index={(myTeamMatches.length > 0 ? 1 : 0) + idx}
                     onMatchPress={m => navigation.navigate('MatchDetail', { match: m })}
                     onLeaguePress={lg => {
@@ -553,7 +568,7 @@ export const PartidosScreen: React.FC = () => {
                       });
                     }}
                   />
-                ))}
+                )))}
 
                 {/* ── C. Aviso "favoritos no juegan hoy" → introduce lista global ─ */}
                 {nothingPersonalToday && (
@@ -651,15 +666,8 @@ export const PartidosScreen: React.FC = () => {
 
       {FIXED_BOTTOM_AD_ENABLED && <AdMobBanner pinned key={`${bannerKey}_${selectedDate}`} />}
 
-      {!isToday(selectedDate) && (
-        <TouchableOpacity style={{
-          position: 'absolute', bottom: (FIXED_BOTTOM_AD_ENABLED ? 76 : 0) + Math.max(tabBarSpace, 24), alignSelf: 'center',
-          backgroundColor: c.emerald, paddingHorizontal: 20, paddingVertical: 10, borderRadius: 24,
-          shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 8, elevation: 6,
-        }} activeOpacity={0.85} onPress={handleGoToday}>
-          <Text style={{ fontSize: 13, fontWeight: '700', color: '#ffffff', letterSpacing: -0.2 }}>{t('dates.goToToday')}</Text>
-        </TouchableOpacity>
-      )}
+      {/* «↩ Hoy»: al alejarse tres días o más, como en el prototipo. */}
+      {Math.abs(daysFromToday(selectedDate)) >= GO_TODAY_MIN_DAYS && <GoTodayButton onPress={handleGoToday} />}
 
     </SafeAreaView>
   );

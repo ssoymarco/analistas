@@ -141,6 +141,7 @@ const es = {
     yesterday: 'Ayer',
     tomorrow: 'Mañana',
     matchCount: '{{count}} partidos',
+    matchCountOne: '{{count}} partido',
     // Short day names (Su Mo Tu We Th Fr Sa)
     daysShort: ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'],
     // Full day names
@@ -318,6 +319,7 @@ const es = {
     noPersonalizedToday: 'Tus favoritos no juegan hoy, pero tenemos:',
     liveUpdating: 'EN VIVO',
     matchday: 'Jornada',
+    seeLeague: 'Ver',
   },
 
   // ── Cup bracket ────────────────────────────────────────────────────────────

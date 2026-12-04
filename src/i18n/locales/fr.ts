@@ -138,6 +138,7 @@ const fr: TranslationKeys = {
     yesterday: 'Hier',
     tomorrow: 'Demain',
     matchCount: '{{count}} matchs',
+    matchCountOne: '{{count}} match',
     daysShort: ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'],
     daysFull: ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'],
     monthsShort: ['jan', 'fév', 'mar', 'avr', 'mai', 'jun', 'jul', 'aoû', 'sep', 'oct', 'nov', 'déc'],
@@ -286,6 +287,7 @@ const fr: TranslationKeys = {
     noPersonalizedToday: "Vos favoris ne jouent pas aujourd'hui, mais voici :",
     liveUpdating: 'EN DIRECT',
     matchday: 'Journée',
+    seeLeague: 'Voir',
   },
 
   // ── Cup bracket ────────────────────────────────────────────────────────────

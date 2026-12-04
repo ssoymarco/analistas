@@ -6,7 +6,7 @@ import {
 import { Text } from '../ui/Text';
 import { Image } from 'expo-image';
 import { useTranslation } from 'react-i18next';
-import { useThemeColors } from '../theme/useTheme';
+import { lh, useV2 } from '../theme/v2';
 import { scoreFont } from '../theme/fonts';
 import { AnimatedPressable } from './AnimatedPressable';
 import { MatchBell } from './MatchBell';
@@ -42,10 +42,12 @@ const TeamLogo = ({ logo, size = 24 }: { logo: string; size?: number }) => {
 interface MatchCardProps {
   match: Match;
   onPress?: (match: Match) => void;
+  /** Último renglón de su grupo: no lleva raya abajo. */
+  last?: boolean;
 }
 
-export const MatchCard: React.FC<MatchCardProps> = ({ match, onPress }) => {
-  const c = useThemeColors();
+export const MatchCard: React.FC<MatchCardProps> = ({ match, onPress, last }) => {
+  const v = useV2();
   const { t } = useTranslation();
   const { timeFormat } = useTimeFormat();
 
@@ -91,7 +93,7 @@ export const MatchCard: React.FC<MatchCardProps> = ({ match, onPress }) => {
 
   return (
     <AnimatedPressable
-      style={[s.card, { backgroundColor: c.card, borderBottomColor: c.border }]}
+      style={[s.card, { backgroundColor: v.card, borderBottomColor: v.border }, last && s.cardLast]}
       onPress={() => onPress?.(match)}
       scaleValue={0.98}
       haptic="none"
@@ -101,37 +103,37 @@ export const MatchCard: React.FC<MatchCardProps> = ({ match, onPress }) => {
         <View style={s.teamLeft}>
           <TeamLogo logo={match.homeTeam.logo} />
           <Text
-            style={[s.teamName, { color: c.textPrimary }, homeWon && s.teamNameBold]}
+            style={[s.teamName, { color: v.t1 }, homeWon && s.teamNameBold]}
             numberOfLines={1}
           >
             {translateNationalTeam(match.homeTeam.name)}
           </Text>
-          {!!match.homeRedCards && <RedCards count={match.homeRedCards} />}
+          {!!match.homeRedCards && <RedCards count={match.homeRedCards} color={v.live} />}
         </View>
 
         {/* Score / Time (center) */}
-        <View style={[s.center, timeFormat === '12h' && { width: 94 }]}>
+        <View style={[s.center, timeFormat === '12h' && { width: 98 }]}>
           {isScheduled ? (
             match.stateId === 16 ? (
               <View style={[s.timePill, { backgroundColor: 'rgba(245,158,11,0.12)' }]}>
-                <Text style={[s.timePillText, { color: '#F59E0B' }]} numberOfLines={1}>
+                <Text style={[s.timePillText, { color: v.amber }]} numberOfLines={1}>
                   {t('matchStatus.delayed')}
                 </Text>
               </View>
             ) : (
-              <View style={[s.timePill, { backgroundColor: c.surface }]}>
-                <Text style={[s.timePillText, { color: c.textSecondary }]} numberOfLines={1}>
+              <View style={[s.timePill, { backgroundColor: v.surface }]}>
+                <Text style={[s.timePillText, { color: v.t2 }]} numberOfLines={1}>
                   {formatMatchTime(match.time, timeFormat)}
                 </Text>
               </View>
             )
           ) : (
             <View style={s.scoreRow}>
-              <Text style={[s.scoreNum, { color: c.textPrimary }, (!homeWon && !isLive && !isInterrupted) && { color: c.textTertiary }]}>
+              <Text style={[s.scoreNum, { color: v.t1 }, awayWon && { color: v.t3 }]}>
                 {match.homeScore}
               </Text>
-              <Text style={[s.scoreDash, { color: c.textTertiary }]}>—</Text>
-              <Text style={[s.scoreNum, { color: c.textPrimary }, (!awayWon && !isLive && !isInterrupted) && { color: c.textTertiary }]}>
+              <Text style={[s.scoreDash, { color: v.t3 }]}>–</Text>
+              <Text style={[s.scoreNum, { color: v.t1 }, homeWon && { color: v.t3 }]}>
                 {match.awayScore}
               </Text>
             </View>
@@ -143,7 +145,7 @@ export const MatchCard: React.FC<MatchCardProps> = ({ match, onPress }) => {
               stateLabel is cleared at write time when status='finished'
               (see functions/src/mappers.ts), this branch is gated on isLive. */}
           {isLive && (
-            <Text style={s.liveMin}>
+            <Text style={[s.liveMin, { color: v.live }]}>
               {match.stateLabel === 'HT'
                 ? t('matchStatus.halfTime')
                 : match.stateLabel === 'ETB'
@@ -153,7 +155,7 @@ export const MatchCard: React.FC<MatchCardProps> = ({ match, onPress }) => {
           )}
           {isScheduled && feedStalled && (
             <Text
-              style={[s.ftLabel, s.noDataLabel]}
+              style={[s.ftLabel, s.noDataLabel, { color: v.amber }]}
               numberOfLines={1}
               adjustsFontSizeToFit
               minimumFontScale={0.8}
@@ -162,12 +164,12 @@ export const MatchCard: React.FC<MatchCardProps> = ({ match, onPress }) => {
             </Text>
           )}
           {isInterrupted && (
-            <Text style={[s.liveMin, { color: '#F59E0B' }]}>
+            <Text style={[s.liveMin, { color: v.amber }]}>
               {t('matchStatus.interrupted')}
             </Text>
           )}
           {isFinished && (
-            <Text style={[s.ftLabel, { color: c.textTertiary }]}>
+            <Text style={[s.ftLabel, { color: v.t3 }]}>
               {/* Cancelado/Aplazado si SM marcó el partido muerto (ver
                   utils/deadState.ts); si no, resultado normal. FotMob-style
                   inline shootout: "Final · 4-2 pen" para tandas. */}
@@ -184,9 +186,9 @@ export const MatchCard: React.FC<MatchCardProps> = ({ match, onPress }) => {
 
         {/* Away team (right) */}
         <View style={s.teamRight}>
-          {!!match.awayRedCards && <RedCards count={match.awayRedCards} />}
+          {!!match.awayRedCards && <RedCards count={match.awayRedCards} color={v.live} />}
           <Text
-            style={[s.teamName, s.teamNameRight, { color: c.textPrimary }, awayWon && s.teamNameBold]}
+            style={[s.teamName, s.teamNameRight, { color: v.t1 }, awayWon && s.teamNameBold]}
             numberOfLines={1}
           >
             {translateNationalTeam(match.awayTeam.name)}
@@ -202,7 +204,7 @@ export const MatchCard: React.FC<MatchCardProps> = ({ match, onPress }) => {
       {venueName ? (
         <View style={s.venueRow}>
           <Text style={s.venueIcon}>🏟️</Text>
-          <Text style={[s.venueText, { color: c.textTertiary }]} numberOfLines={1}>
+          <Text style={[s.venueText, { color: v.t3 }]} numberOfLines={1}>
             {venueName}{showCity ? ` · ${venueCity}` : ''}
           </Text>
         </View>
@@ -212,11 +214,10 @@ export const MatchCard: React.FC<MatchCardProps> = ({ match, onPress }) => {
 };
 
 // Red card indicator — one small rectangle per expelled player
-const RedCards = ({ count }: { count: number }) => (
-  <View style={s.redCardsWrap}>
-    {Array.from({ length: count }).map((_, i) => (
-      <View key={i} style={[s.redCard, i > 0 && s.redCardStacked]} />
-    ))}
+/** Tarjeta roja junto al equipo; si son varias, lleva el número (`.fbrc`). */
+const RedCards = ({ count, color }: { count: number; color: string }) => (
+  <View style={[s.redCard, { backgroundColor: color }]}>
+    {count > 1 && <Text style={s.redCardNum}>{count}</Text>}
   </View>
 );
 
@@ -224,6 +225,7 @@ const s = StyleSheet.create({
   card: {
     borderBottomWidth: 1,
   },
+  cardLast: { borderBottomWidth: 0 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -237,12 +239,13 @@ const s = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     paddingHorizontal: 16,
-    paddingBottom: 10,
-    marginTop: -6, // tighten against the main row above
+    paddingBottom: 12,
+    marginTop: -6, // 6 entre el renglón y el estadio, como `.vn`
   },
   venueIcon: { fontSize: 11 },
   venueText: {
     fontSize: 11,
+    lineHeight: lh(11),
     fontWeight: '500',
     letterSpacing: 0.15,
     flex: 1,
@@ -268,6 +271,8 @@ const s = StyleSheet.create({
   teamName: {
     fontSize: 13,
     fontWeight: '500',
+    lineHeight: lh(13),
+    letterSpacing: -0.15,
     flexShrink: 1,
   },
   teamNameRight: { textAlign: 'right' },
@@ -287,23 +292,25 @@ const s = StyleSheet.create({
   // Marcador en cifras condensadas (versión 2).
   scoreNum: {
     ...scoreFont(19, '800'),
+    lineHeight: lh(19),
   },
   scoreDash: {
     fontSize: 13,
+    fontWeight: '400',
   },
   liveMin: {
     fontSize: 10,
     fontWeight: '700',
-    color: '#f87171', // red-400
+    lineHeight: lh(10),
     marginTop: 2,
   },
   ftLabel: {
     fontSize: 10,
+    lineHeight: lh(10),
     marginTop: 2,
   },
   noDataLabel: {
-    color: '#F59E0B', // ámbar, igual que "Retrasado"
-    fontWeight: '600',
+    fontWeight: '700',
   },
 
   // Time pill (scheduled)
@@ -315,22 +322,17 @@ const s = StyleSheet.create({
   timePillText: {
     fontSize: 13,
     fontWeight: '600',
+    lineHeight: lh(13),
   },
 
   // Red cards
-  redCardsWrap: {
-    flexDirection: 'row',
+  redCard: {
+    width: 9,
+    height: 12,
+    borderRadius: 2,
     alignItems: 'center',
-    gap: 2,
+    justifyContent: 'center',
     flexShrink: 0,
   },
-  redCard: {
-    width: 7,
-    height: 10,
-    borderRadius: 1.5,
-    backgroundColor: '#ef4444',
-  },
-  redCardStacked: {
-    marginLeft: -3,
-  },
+  redCardNum: { fontSize: 7.5, fontWeight: '800', color: '#ffffff', lineHeight: 10 },
 });

@@ -103,8 +103,33 @@ ojo.
   «Elegir qué deportes aparecen aquí» todavía no hace nada: en el prototipo es solo un aviso y falta diseñarlo.
 - Los textos nuevos están en los siete idiomas (`sports.*`).
 
-**Sigue**: «▴» en la primera pestaña de la barra y la hoja «Cambiar de deporte» que abre; tira de días y calendario;
-filtros; grupo de liga y renglón de partido; «↩ Hoy»; Favoritos; Siguiendo; búsqueda.
+- **Pantalla Partidos igual al prototipo** (5-dic-2026):
+  - **Filtros** (`src/components/v2/Pills.tsx`): van dentro de la lista (se desplazan con ella), solo al ver hoy y
+    solo los que tienen partidos («Todos» siempre). La cuenta de «En vivo» conserva su rojo.
+  - **Grupo de liga** (`LeagueSection.tsx`): «LaLiga · Jornada 23» (`splitLeagueByRound` parte la liga por jornada o
+    fase), «EN VIVO» con punto que late (`src/ui/v2/PulseDot.tsx`), a la derecha «Tabla ›» (copas: «Ver ›»). Más de
+    12 partidos → se ven 8 y «Ver más partidos (n)».
+  - **Renglón de partido** (`MatchCard.tsx`): colores del prototipo, solo se atenúa el marcador del que perdió, una
+    sola tarjeta roja con número si son varias, y el renglón del estadio solo en copas.
+  - **Tira de días** (`DateNavigator.tsx`): cada día cercano dice cuántos partidos tiene. La cuenta sale de
+    `src/hooks/useDayCounts.ts`: una cuenta de la base de datos por día (sin bajar los partidos), **sin consultar al
+    proveedor**, guardada 10 minutos. Los días que el servidor no mantiene al día se quedan sin cuenta.
+  - **«↩ Hoy»** (`src/components/v2/GoTodayButton.tsx`): píldora verde de vidrio sobre la barra, al estar a 3 días o
+    más de hoy.
+- **«▴» y hoja «Cambiar de deporte»**: la primera pestaña dice «Partidos ▴» estando en su inicio y, al tocarla ahí,
+  abre la hoja (`src/components/v2/SportSheet.tsx`; estado en `src/navigation/sportSheet.ts`). Con pantallas abiertas
+  encima, tocarla regresa al inicio como antes. La hoja y el menú del título comparten renglones (`SportRows`) y lo
+  que se dice junto a cada deporte (`setSportStatus`, lo publica el inicio de cada deporte).
+
+**Pendiente de decidir o de copiar** (no se inventa: se resuelve mirando el prototipo o preguntando al dueño)
+- **Anuncios**: el dueño decide su lugar al final (4-dic-2026). El anuncio dentro de la lista sigue como estaba.
+- La **campana de cada partido** en el renglón no está en el renglón del prototipo; sigue ahí mientras se decide.
+- El bloque «Mis equipos», los niveles de ligas y «ver más ligas» son de la app actual; el prototipo tiene una lista
+  más simple. Se revisa al hacer Favoritos.
+- En Android la primera pestaña aún no muestra «▴» (sí abre la hoja).
+- El estado vacío con los botones para saltar al siguiente día con partidos.
+
+**Sigue**: estado vacío; calendario; Favoritos; Siguiendo; búsqueda.
 
 ## Analistas Beta: la app de pruebas
 

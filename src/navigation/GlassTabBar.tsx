@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { Text } from '../ui/Text';
 import { useV2 } from '../theme/v2';
+import { openSportSheet } from './sportSheet';
 import { Glass } from '../ui/v2/Glass';
 import {
   TAB_BAR_ANIM_MS,
@@ -26,6 +27,11 @@ import {
 } from './tabBar';
 
 const SEARCH_ROUTE = 'Buscar';
+
+/** ¿La pestaña tiene pantallas abiertas encima de su inicio (un partido, un perfil)? */
+function isDeep(route: { state?: { index?: number } }): boolean {
+  return (route.state?.index ?? 0) > 0;
+}
 const RADIUS = TAB_BAR_HEIGHT / 2;
 
 function useKeyboardVisible(): boolean {
@@ -91,6 +97,11 @@ export function GlassTabBar({ state, descriptors, navigation, icons }: Props) {
       return;
     }
     const isFocused = route.key === focusedRoute.key;
+    // La primera pestaña, tocada estando en su inicio, abre el cambio de deporte.
+    if (isFocused && route.key === mainRoutes[0]?.key && !isDeep(route)) {
+      openSportSheet();
+      return;
+    }
     // `tabPress` es lo que hace que tocar la pestaña en la que ya estás
     // regrese a su inicio (lo atiende la pila de esa pestaña).
     const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
@@ -121,6 +132,8 @@ export function GlassTabBar({ state, descriptors, navigation, icons }: Props) {
             const color = isFocused ? p.active : p.inactive;
             const label = labelOf(route.key, route.name);
             const gone = minimized && !isFocused;
+            // «▴»: la primera pestaña avisa que, tocándola, cambia de deporte.
+            const hint = isFocused && route.key === mainRoutes[0]?.key && !isDeep(route);
             return (
               <Animated.View
                 key={route.key}
@@ -139,6 +152,7 @@ export function GlassTabBar({ state, descriptors, navigation, icons }: Props) {
                   {!minimized && (
                     <Text numberOfLines={1} allowFontScaling={false} style={[s.label, { color }]}>
                       {label}
+                      {hint && <Text style={[s.hint, { color: v.t3 }]}> ▴</Text>}
                     </Text>
                   )}
                 </Pressable>
@@ -201,6 +215,7 @@ const s = StyleSheet.create({
   },
   icon: { width: 22, height: 22 },
   label: { fontSize: 10, fontWeight: '600' },
+  hint: { fontSize: 8 },
   search: { width: TAB_BAR_HEIGHT },
   searchInner: {
     flex: 1,

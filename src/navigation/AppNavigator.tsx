@@ -33,6 +33,8 @@ import type { ColorPalette } from '../theme/colors';
 import { fonts } from '../theme/fonts';
 import { SEARCH_IN_TAB_BAR, TabBarSpaceContext, androidTabBarColors, tabBarSpaceFor } from './tabBar';
 import { GlassTabBar } from './GlassTabBar';
+import { SportSheet } from '../components/v2/SportSheet';
+import { openSportSheet } from './sportSheet';
 import type { Match, NewsArticle } from '../data/types';
 
 // ── Param lists ───────────────────────────────────────────────────────────────
@@ -357,6 +359,9 @@ function AndroidTabs() {
           const nested = navigation.getState().routes.find(r => r.key === route.key)?.state;
           if (nested?.key && (nested.index ?? 0) > 0) {
             navigation.dispatch({ ...StackActions.popToTop(), target: nested.key });
+          } else if (route.name === 'Partidos') {
+            // En su inicio, la primera pestaña abre el cambio de deporte.
+            openSportSheet();
           }
         },
       })}
@@ -370,7 +375,12 @@ function AndroidTabs() {
 }
 
 function MainTabs() {
-  return Platform.OS === 'ios' ? <IosTabs /> : <AndroidTabs />;
+  return (
+    <>
+      {Platform.OS === 'ios' ? <IosTabs /> : <AndroidTabs />}
+      <SportSheet />
+    </>
+  );
 }
 
 // ── Nav theme ─────────────────────────────────────────────────────────────────

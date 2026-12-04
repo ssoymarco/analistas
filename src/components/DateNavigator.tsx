@@ -3,7 +3,8 @@ import { View, TouchableOpacity, FlatList, StyleSheet, Dimensions } from 'react-
 import { Text } from '../ui/Text';
 import { useTranslation } from 'react-i18next';
 import i18n from '../i18n';
-import { useThemeColors } from '../theme/useTheme';
+import { lh, useV2 } from '../theme/v2';
+import { CalendarIcon } from '../ui/v2/icons';
 import { haptics } from '../utils/haptics';
 
 const SCREEN_WIDTH = Dimensions.get('window').width;
@@ -72,7 +73,7 @@ export const DateNavigator: React.FC<DateNavigatorProps> = ({
   matchCounts,
 }) => {
   const flatRef = useRef<FlatList>(null);
-  const c = useThemeColors();
+  const v = useV2();
   const { t, i18n: i18nInstance } = useTranslation();
   const hasScrolledInitial = useRef(false);
 
@@ -115,13 +116,15 @@ export const DateNavigator: React.FC<DateNavigatorProps> = ({
 
     return (
       <TouchableOpacity
-        style={[s.dateItem, isSelected && [s.dateItemSelected, { borderBottomColor: c.emerald }]]}
+        style={[s.dateItem, isSelected && { borderBottomColor: v.emerald }]}
+        accessibilityRole="button"
+        accessibilityState={{ selected: isSelected }}
         onPress={() => handleSelect(item)}
         activeOpacity={0.7}
       >
         {/* Day name row — e.g. "Mié, 4 mar" or just "Hoy" for special labels */}
         {item.offset !== 0 && item.offset !== -1 && item.offset !== 1 && (
-          <Text style={[s.dateLabel, { color: c.textTertiary }, isSelected && { color: c.textSecondary }]}>
+          <Text style={[s.dateLabel, { color: v.t3 }, isSelected && { color: v.t2 }]}>
             {item.dayName}
           </Text>
         )}
@@ -129,22 +132,22 @@ export const DateNavigator: React.FC<DateNavigatorProps> = ({
         {/* Main label */}
         <Text style={[
           s.dayLabel,
-          { color: c.textTertiary },
-          isSelected && { color: c.textPrimary },
-          isToday && !isSelected && { color: c.emerald },
+          { color: v.t3 },
+          isSelected && { color: v.t1 },
+          isToday && !isSelected && { color: v.emerald },
         ]}>
           {item.label}
         </Text>
 
         {/* Match count */}
         {count !== undefined && count > 0 && (
-          <Text style={[s.matchCount, { color: isSelected ? c.emerald : c.textTertiary }]}>
-            {t('dates.matchCount', { count })}
+          <Text style={[s.matchCount, { color: isSelected ? v.emerald : v.t3 }]}>
+            {t(count === 1 ? 'dates.matchCountOne' : 'dates.matchCount', { count })}
           </Text>
         )}
       </TouchableOpacity>
     );
-  }, [safeIndex, c, handleSelect, matchCounts]);
+  }, [safeIndex, v, handleSelect, matchCounts, t]);
 
   const getItemLayout = useCallback((_: any, index: number) => ({
     length: ITEM_WIDTH,
@@ -155,7 +158,7 @@ export const DateNavigator: React.FC<DateNavigatorProps> = ({
   const keyExtractor = useCallback((item: DateItem) => item.date, []);
 
   return (
-    <View style={[s.wrapper, { backgroundColor: c.bg, borderBottomColor: c.border }]}>
+    <View style={[s.wrapper, { backgroundColor: v.bg, borderBottomColor: v.border }]}>
       <FlatList
         ref={flatRef}
         data={ALL_DATES}
@@ -172,11 +175,14 @@ export const DateNavigator: React.FC<DateNavigatorProps> = ({
       />
 
       {/* Calendar icon */}
-      <TouchableOpacity style={[s.calBtn, { borderLeftColor: c.border }]} activeOpacity={0.7} onPress={onCalendarPress}>
-        <View style={s.calIcon}>
-          <View style={[s.calTop, { backgroundColor: c.textTertiary }]} />
-          <View style={[s.calBody, { borderColor: c.textTertiary }]} />
-        </View>
+      <TouchableOpacity
+        style={[s.calBtn, { borderLeftColor: v.border }]}
+        activeOpacity={0.7}
+        onPress={onCalendarPress}
+        accessibilityRole="button"
+        accessibilityLabel={t('dates.calendar', { defaultValue: 'Calendario' })}
+      >
+        <CalendarIcon size={18} color={v.t3} />
       </TouchableOpacity>
     </View>
   );
@@ -214,22 +220,27 @@ const s = StyleSheet.create({
     justifyContent: 'center',
     width: ITEM_WIDTH,
     paddingVertical: 8,
-  },
-  dateItemSelected: {
+    minHeight: 54,
+    // La raya del día elegido siempre ocupa su lugar (transparente en los
+    // demás), así el texto no brinca al cambiar de día.
     borderBottomWidth: 2,
+    borderBottomColor: 'transparent',
   },
   dateLabel: {
     fontSize: 10,
     fontWeight: '500',
+    lineHeight: lh(10),
   },
   dayLabel: {
     fontSize: 15,
     fontWeight: '700',
+    lineHeight: lh(15),
     marginTop: 1,
   },
   matchCount: {
     fontSize: 9,
     fontWeight: '600',
+    lineHeight: lh(9),
     marginTop: 2,
   },
   calBtn: {
@@ -237,18 +248,5 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderLeftWidth: 1,
-  },
-  calIcon: { width: 18, height: 18, alignItems: 'center' },
-  calTop: {
-    width: 14,
-    height: 4,
-    borderRadius: 1,
-  },
-  calBody: {
-    width: 14,
-    height: 10,
-    borderRadius: 2,
-    borderWidth: 1.5,
-    marginTop: 1,
   },
 });

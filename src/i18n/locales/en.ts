@@ -139,6 +139,7 @@ const en: TranslationKeys = {
     yesterday: 'Yesterday',
     tomorrow: 'Tomorrow',
     matchCount: '{{count}} matches',
+    matchCountOne: '{{count}} match',
     daysShort: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
     daysFull: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
     monthsShort: ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'],
@@ -309,6 +310,7 @@ const en: TranslationKeys = {
     noPersonalizedToday: 'Your favorites don\'t play today, but we have:',
     liveUpdating: 'LIVE',
     matchday: 'Matchday',
+    seeLeague: 'View',
   },
 
   // ── Cup bracket ────────────────────────────────────────────────────────────

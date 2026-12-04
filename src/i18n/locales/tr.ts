@@ -135,6 +135,7 @@ const tr: TranslationKeys = {
     yesterday: 'Dün',
     tomorrow: 'Yarın',
     matchCount: '{{count}} maç',
+    matchCountOne: '{{count}} maç',
     daysShort: ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'],
     daysFull: ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'],
     monthsShort: ['oca', 'şub', 'mar', 'nis', 'may', 'haz', 'tem', 'ağu', 'eyl', 'eki', 'kas', 'ara'],
@@ -283,6 +284,7 @@ const tr: TranslationKeys = {
     noPersonalizedToday: 'Favorileriniz bugün oynamıyor, ancak bunlar var:',
     liveUpdating: 'CANLI',
     matchday: 'Hafta',
+    seeLeague: 'Gör',
   },
 
   // ── Cup bracket ────────────────────────────────────────────────────────────

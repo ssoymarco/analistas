@@ -11,28 +11,25 @@ import { Glass } from '../../ui/v2/Glass';
 import { CheckIcon, SportIcon, type SportId } from '../../ui/v2/icons';
 import { SPORTS } from '../../config/sports';
 import { SPORT_HEADER_HEIGHT } from './SportHeader';
+import { useSportStatus } from '../../navigation/sportSheet';
 
 const IOS = Platform.OS === 'ios';
 
-interface SportMenuProps {
-  visible: boolean;
+interface SportRowsProps {
   current: SportId;
-  /** Texto a la derecha de cada deporte («41 partidos hoy», «● En vivo»…). */
-  status?: Partial<Record<SportId, { text: string; live?: boolean }>>;
   onSelect: (sport: SportId) => void;
-  onChoose: () => void;
-  onClose: () => void;
+  /** En la hoja los renglones van casi a ras de sus bordes (`.spsh .mi`). */
+  inSheet?: boolean;
 }
 
-export function SportMenu({ visible, current, status, onSelect, onChoose, onClose }: SportMenuProps) {
+/** Los renglones de deportes: los comparten el menú del título y la hoja de la barra. */
+export function SportRows({ current, onSelect, inSheet }: SportRowsProps) {
   const v = useV2();
   const { t } = useTranslation();
-  const insets = useSafeAreaInsets();
-
-  // En el prototipo el menú nace 3 puntos antes de la raya del encabezado.
-  const top = insets.top + SPORT_HEADER_HEIGHT - 2;
-
-  const rows = SPORTS.map(sp => {
+  const status = useSportStatus();
+  return (
+    <>
+      {SPORTS.map(sp => {
     const on = sp.id === current;
     const st = status?.[sp.id];
     const tile = IOS ? (on ? v.emeraldDim : v.sheet.hairline) : on ? mix(v.brand, v.elev, 0.3) : v.elev;
@@ -45,7 +42,7 @@ export function SportMenu({ visible, current, status, onSelect, onChoose, onClos
         accessibilityRole="menuitem"
         accessibilityState={{ selected: on, disabled: !sp.built }}
         style={[
-          IOS ? [s.mi, { borderBottomColor: v.sheet.hairline }] : s.miAndroid,
+          IOS ? [s.mi, inSheet && s.miSheet, { borderBottomColor: v.sheet.hairline }] : s.miAndroid,
           !IOS && on && { backgroundColor: mix(v.brand, v.card, v.isDark ? 0.26 : 0.42) },
           !sp.built && s.soon,
         ]}
@@ -71,13 +68,39 @@ export function SportMenu({ visible, current, status, onSelect, onChoose, onClos
         {on && <CheckIcon size={18} color={IOS ? v.emerald : v.t1} />}
       </Pressable>
     );
-  });
+      })}
+    </>
+  );
+}
 
-  const foot = (
-    <Pressable onPress={onChoose} style={IOS ? s.foot : s.footAndroid} accessibilityRole="button">
+/** «Elegir qué deportes aparecen aquí», al pie del menú y de la hoja. */
+export function SportFoot({ onPress, inSheet }: { onPress: () => void; inSheet?: boolean }) {
+  const v = useV2();
+  const { t } = useTranslation();
+  return (
+    <Pressable onPress={onPress} style={[IOS ? s.foot : s.footAndroid, inSheet && s.footSheet]} accessibilityRole="button">
       <Text style={[s.footText, !IOS && s.footTextAndroid, { color: v.accent }]}>{t('sports.choose')}</Text>
     </Pressable>
   );
+}
+
+interface SportMenuProps {
+  visible: boolean;
+  current: SportId;
+  onSelect: (sport: SportId) => void;
+  onChoose: () => void;
+  onClose: () => void;
+}
+
+export function SportMenu({ visible, current, onSelect, onChoose, onClose }: SportMenuProps) {
+  const v = useV2();
+  const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
+
+  // En el prototipo el menú nace 3 puntos antes de la raya del encabezado.
+  const top = insets.top + SPORT_HEADER_HEIGHT - 2;
+  const rows = <SportRows current={current} onSelect={onSelect} />;
+  const foot = <SportFoot onPress={onChoose} />;
 
   return (
     <Modal visible={visible} transparent animationType="fade" statusBarTranslucent onRequestClose={onClose}>
@@ -133,6 +156,7 @@ const s = StyleSheet.create({
     paddingHorizontal: 14,
     borderBottomWidth: 1,
   },
+  miSheet: { paddingHorizontal: 2 },
   soon: { opacity: 0.6 },
   tile: { width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   tx: { flex: 1, minWidth: 0 },
@@ -140,6 +164,7 @@ const s = StyleSheet.create({
   sub: { fontSize: 11.5, lineHeight: lh(11.5) },
   rt: { fontSize: 11.5, fontWeight: '700', lineHeight: lh(11.5) },
   foot: { paddingVertical: 12, paddingHorizontal: 14, alignItems: 'center' },
+  footSheet: { paddingBottom: 0 },
   footText: { fontSize: 13, fontWeight: '700', lineHeight: lh(13), textAlign: 'center' },
 
   // Android · Material 3
