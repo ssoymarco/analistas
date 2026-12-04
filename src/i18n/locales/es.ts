@@ -157,6 +157,27 @@ const es = {
     goToTodayCal: '↩ Hoy',
   },
 
+  // ── Deportes (versión 2): menú «Cambiar de deporte» y encabezado ───────────
+  sports: {
+    favorites: 'Favoritos',
+    favoritesSub: 'Tus equipos de todos los deportes',
+    football: 'Fútbol',
+    basketball: 'Básquetbol',
+    basketballSub: 'NBA y LNBP',
+    nfl: 'NFL',
+    motor: 'Motor',
+    motorSub: 'Fórmula 1',
+    baseball: 'Béisbol',
+    baseballSub: 'MLB y LMB',
+    choose: 'Elegir qué deportes aparecen aquí',
+    matchesTodayOne: '{{count}} partido hoy',
+    matchesTodayMany: '{{count}} partidos hoy',
+    noMatchesToday: 'Sin partidos hoy',
+    liveNow: '● En vivo',
+    changeSport: 'Cambiar de deporte',
+    closeMenu: 'Cerrar menú',
+  },
+
   // ── Filter tabs (PartidosScreen) ───────────────────────────────────────────
   filters: {
     all: 'Todos',

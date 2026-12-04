@@ -8,8 +8,8 @@ import MediumRectangleBannerAd from '../components/MediumRectangleBannerAd';
 import { ADMOB_ENABLED, FIXED_BOTTOM_AD_ENABLED } from '../config/features';
 import { useUserStats } from '../contexts/UserStatsContext';
 import { SkeletonPartidos } from '../components/Skeleton';
-import { ScreenHeader } from '../components/ScreenHeader';
-import { BellIcon, SearchIcon } from '../components/NavIcons';
+import { SportHeader } from '../components/v2/SportHeader';
+import { SportMenu } from '../components/v2/SportMenu';
 import { SEARCH_IN_TAB_BAR, useTabBarSpace, useTabBarScrollProps } from '../navigation/tabBar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
@@ -72,6 +72,7 @@ export const PartidosScreen: React.FC = () => {
   const [bannerKey, setBannerKey] = useState(0);
   useFocusEffect(useCallback(() => { setBannerKey(k => k + 1); }, []));
   const [showCalendar, setShowCalendar] = useState(false);
+  const [sportMenuOpen, setSportMenuOpen] = useState(false);
 
   // NOTE: App Tracking Transparency (ATT) was removed for v1.0 — the app does
   // not actually track users yet (AdMob is deferred; the Caliente banner is a
@@ -111,6 +112,18 @@ export const PartidosScreen: React.FC = () => {
   const totalCount    = allMatches.length + pendingOtherCount;
   const liveCount     = useMemo(() => allMatches.filter(m => m.status === 'live').length, [allMatches]);
   const finishedCount = useMemo(() => allMatches.filter(m => m.status === 'finished').length, [allMatches]);
+
+  // Lo que dice el menú «Cambiar de deporte» junto a Fútbol: lo de hoy, como
+  // en el prototipo. Se guarda al ver hoy y se conserva al ver otro día.
+  const todayStatusRef = useRef<{ text: string; live?: boolean } | undefined>(undefined);
+  if (isToday(selectedDate) && !loading) {
+    todayStatusRef.current = liveCount > 0
+      ? { text: t('sports.liveNow'), live: true }
+      : totalCount > 0
+        ? { text: t(totalCount === 1 ? 'sports.matchesTodayOne' : 'sports.matchesTodayMany', { count: totalCount }) }
+        : { text: t('sports.noMatchesToday') };
+  }
+  const footballMenuStatus = todayStatusRef.current;
 
   // Build match counts for the selected date (DateNavigator shows it)
   const matchCounts = useMemo(() => {
@@ -401,55 +414,24 @@ export const PartidosScreen: React.FC = () => {
     <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
 
-      {/* ── Top Bar ── unified header (see ScreenHeader) */}
-      <ScreenHeader
-        icon="⚽"
-        iconBg="rgba(16,185,129,0.15)"
-        title={t('matches.title')}
-        right={
-          <>
-            {/* Order: Streak · Bell · Search.
-                Search lives rightmost because it's the most-tapped action
-                in this header (multiple times per session vs. once-a-week
-                for the bell). The streak pill is a status indicator, not
-                an action, so it sits on the leftmost edge of the cluster
-                where it stays visible without being the strongest visual
-                anchor. */}
-            <TouchableOpacity
-              style={{
-                flexDirection: 'row', alignItems: 'center', gap: 2,
-                backgroundColor: 'rgba(255,122,0,0.12)',
-                paddingHorizontal: 8, paddingVertical: 5, borderRadius: 12,
-              }}
-              activeOpacity={0.7}
-              onPress={() => navigation.navigate('Streak')}
-            >
-              <Text style={{ fontSize: 14, fontWeight: '800', color: '#ff7a00' }}>{streakDays}</Text>
-              <Text style={{ fontSize: 14 }}>🔥</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={{
-                width: 38, height: 38, borderRadius: 19,
-                backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center',
-              }}
-              activeOpacity={0.7}
-              onPress={() => navigation.navigate('NotificationSettings')}
-              accessibilityRole="button"
-              accessibilityLabel={t('notifications.title')}
-            >
-              <BellIcon color={c.textSecondary} />
-            </TouchableOpacity>
-            {/* En iPhone con iOS 26 la búsqueda vive en la barra inferior. */}
-            {!SEARCH_IN_TAB_BAR && (
-              <TouchableOpacity style={{
-                width: 38, height: 38, borderRadius: 19,
-                backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center',
-              }} activeOpacity={0.7} onPress={() => navigation.navigate('GlobalSearch')}>
-                <SearchIcon color={c.textSecondary} />
-              </TouchableOpacity>
-            )}
-          </>
-        }
+      {/* ── Encabezado del deporte (versión 2): título con menú, racha y campana ── */}
+      <SportHeader
+        sport="fb"
+        menuOpen={sportMenuOpen}
+        onToggleMenu={() => setSportMenuOpen(o => !o)}
+        streakDays={streakDays}
+        onPressStreak={() => navigation.navigate('Streak')}
+        onPressBell={() => navigation.navigate('NotificationSettings')}
+        // En iPhone con iOS 26 la búsqueda vive en la barra inferior.
+        onPressSearch={SEARCH_IN_TAB_BAR ? undefined : () => navigation.navigate('GlobalSearch')}
+      />
+      <SportMenu
+        visible={sportMenuOpen}
+        current="fb"
+        status={{ fb: footballMenuStatus }}
+        onSelect={() => setSportMenuOpen(false)}
+        onChoose={() => setSportMenuOpen(false)}
+        onClose={() => setSportMenuOpen(false)}
       />
 
       <DateNavigator

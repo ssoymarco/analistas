@@ -15,7 +15,7 @@ Rama de trabajo: `claude/kind-bell-sp4xrr`. La app de la tienda (1.5.0) sale de 
 | Fase | Qué | Estado |
 | --- | --- | --- |
 | 0 | Base: colores, Geist, barra inferior y app de pruebas | Beta instalada en el iPhone del dueño (3-dic-2026). En ajuste: la barra de iPhone, para que quede igual a la del prototipo |
-| 1 | Cascarón común | Sin empezar |
+| 1 | Cascarón común | En curso (4-dic-2026): encabezado del deporte y menú «Cambiar de deporte» desde el título |
 | 2 | Fútbol rediseñado | Sin empezar |
 | 3 | Pantallas comunes | Sin empezar |
 | 4 | Deportes nuevos (NBA y NFL para la 2.0) | Sin empezar |
@@ -77,6 +77,34 @@ Los acentos (azul, verde, rojo de «en vivo») no cambiaron. La pantalla de arra
 **Versión.** `app.json` dice 2.0.0. Las actualizaciones por aire solo llegan a apps instaladas con la misma versión,
 así que nada de esta rama puede llegar a la 1.5.0 de la tienda. Además `scripts/ota.sh` ahora se niega a publicar
 para una 1.x desde esta rama.
+
+## Fase 1: cascarón común (en curso)
+
+**Cómo se copia el prototipo.** Se sirve el prototipo (`cd docs/prototipos/f1/proto && python3 -m http.server 8766`)
+y `node scripts/v2/proto-medidas.js <dark|light> <selector>` imprime las medidas y estilos calculados de cualquier
+pieza. Con eso se escribe la pieza en la app y se compara lado a lado con una captura del prototipo. No se copia a
+ojo.
+
+**Piezas comunes nuevas** (todo lo de la versión 2 se arma con ellas):
+- `src/theme/v2.ts`: `useV2()`, las variables de color del prototipo con sus mismos valores (incluye azul, verde y
+  rojo de «en vivo», que en la paleta anterior eran otros) y `lh()` para el alto de renglón (1.45, como el prototipo).
+  La paleta anterior (`useThemeColors`) se queda para las pantallas que aún no se rehacen.
+- `src/ui/v2/Glass.tsx`: la superficie de vidrio (barra y botones; hojas y menús). En Android es opaca.
+- `src/ui/v2/icons.tsx`: los dibujos del prototipo con `react-native-svg` (deportes, campana, calendario…).
+- `src/ui/v2/RoundButton.tsx`: el botón redondo de 38 del encabezado.
+- `src/config/sports.ts`: los deportes en el orden del menú y cuáles están construidos (`built`).
+
+**Hecho**
+- **Encabezado del deporte** (`src/components/v2/SportHeader.tsx`) en Partidos: ícono y nombre del deporte con flecha,
+  racha y campana de vidrio.
+- **Menú «Cambiar de deporte» desde el título** (`SportMenu.tsx`): panel de vidrio en iPhone, menú de Material 3 en
+  Android. Junto a Fútbol dice lo de hoy («41 partidos hoy», «● En vivo», «Sin partidos hoy»). Los deportes que aún
+  no se construyen se ven atenuados y no abren (así los marca el prototipo con `.mi.soon`); solo salen en la Beta.
+  «Elegir qué deportes aparecen aquí» todavía no hace nada: en el prototipo es solo un aviso y falta diseñarlo.
+- Los textos nuevos están en los siete idiomas (`sports.*`).
+
+**Sigue**: «▴» en la primera pestaña de la barra y la hoja «Cambiar de deporte» que abre; tira de días y calendario;
+filtros; grupo de liga y renglón de partido; «↩ Hoy»; Favoritos; Siguiendo; búsqueda.
 
 ## Analistas Beta: la app de pruebas
 

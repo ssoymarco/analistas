@@ -148,6 +148,27 @@ const pt: TranslationKeys = {
     goToTodayCal: '↩ Hoje',
   },
 
+  // ── Deportes (versión 2): menú «Cambiar de deporte» y encabezado ───────────
+  sports: {
+    favorites: 'Favoritos',
+    favoritesSub: 'Seus times de todos os esportes',
+    football: 'Futebol',
+    basketball: 'Basquete',
+    basketballSub: 'NBA e LNBP',
+    nfl: 'NFL',
+    motor: 'Motor',
+    motorSub: 'Fórmula 1',
+    baseball: 'Beisebol',
+    baseballSub: 'MLB e LMB',
+    choose: 'Escolher quais esportes aparecem aqui',
+    matchesTodayOne: '{{count}} jogo hoje',
+    matchesTodayMany: '{{count}} jogos hoje',
+    noMatchesToday: 'Sem jogos hoje',
+    liveNow: '● Ao vivo',
+    changeSport: 'Trocar de esporte',
+    closeMenu: 'Fechar menu',
+  },
+
   // ── Filter tabs ────────────────────────────────────────────────────────────
   filters: {
     all: 'Todos',

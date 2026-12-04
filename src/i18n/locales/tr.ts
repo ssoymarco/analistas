@@ -145,6 +145,27 @@ const tr: TranslationKeys = {
     goToTodayCal: '↩ Bugün',
   },
 
+  // ── Deportes (versión 2): menú «Cambiar de deporte» y encabezado ───────────
+  sports: {
+    favorites: 'Favoriler',
+    favoritesSub: 'Tüm sporlardaki takımların',
+    football: 'Futbol',
+    basketball: 'Basketbol',
+    basketballSub: 'NBA ve LNBP',
+    nfl: 'NFL',
+    motor: 'Motor sporları',
+    motorSub: 'Formula 1',
+    baseball: 'Beyzbol',
+    baseballSub: 'MLB ve LMB',
+    choose: 'Burada hangi sporların görüneceğini seç',
+    matchesTodayOne: '{{count}} maç bugün',
+    matchesTodayMany: '{{count}} maç bugün',
+    noMatchesToday: 'Bugün maç yok',
+    liveNow: '● Canlı',
+    changeSport: 'Spor değiştir',
+    closeMenu: 'Menüyü kapat',
+  },
+
   // ── Filter tabs (PartidosScreen) ───────────────────────────────────────────
   filters: {
     all: 'Tümü',

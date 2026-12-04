@@ -8,13 +8,13 @@
 //    pestaña actual; al subir o al tocarla vuelve completa.
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Image, Keyboard, Pressable, StyleSheet, View } from 'react-native';
-import type { ImageSourcePropType, StyleProp, ViewStyle } from 'react-native';
+import type { ImageSourcePropType } from 'react-native';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
-import { BlurView } from 'expo-blur';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { Text } from '../ui/Text';
-import { useDarkMode } from '../contexts/DarkModeContext';
+import { useV2 } from '../theme/v2';
+import { Glass } from '../ui/v2/Glass';
 import {
   TAB_BAR_ANIM_MS,
   TAB_BAR_GAP,
@@ -27,65 +27,6 @@ import {
 
 const SEARCH_ROUTE = 'Buscar';
 const RADIUS = TAB_BAR_HEIGHT / 2;
-
-/** Variables del prototipo: --v2g, --v2gl, --v2gh, --v2gs, --v2go, --t1, --t3. */
-function palette(isDark: boolean) {
-  return isDark
-    ? {
-        fill: 'rgba(52,52,56,0.50)',
-        ring: 'rgba(255,255,255,0.15)',
-        highlight: 'rgba(255,255,255,0.30)',
-        shadow: '0px 10px 30px rgba(0,0,0,0.55)',
-        selected: 'rgba(255,255,255,0.13)',
-        active: '#ffffff',
-        inactive: '#98989f',
-      }
-    : {
-        fill: 'rgba(255,255,255,0.60)',
-        ring: 'rgba(255,255,255,0.85)',
-        highlight: '#ffffff',
-        shadow: '0px 8px 26px rgba(0,0,0,0.16)',
-        selected: 'rgba(0,0,0,0.075)',
-        active: '#111111',
-        inactive: '#6b6b6b',
-      };
-}
-
-/**
- * La superficie de vidrio: desenfoque de lo que pasa por detrás, relleno
- * translúcido, sombra, y encima el filo de luz (anillo y brillo superior).
- */
-function Glass({
-  isDark,
-  style,
-  children,
-}: {
-  isDark: boolean;
-  style: StyleProp<ViewStyle>;
-  children: React.ReactNode;
-}) {
-  const p = palette(isDark);
-  return (
-    <View style={[s.glass, { boxShadow: p.shadow }, style]}>
-      <View style={s.clip} pointerEvents="none">
-        {/* En oscuro el desenfoque es el «dark» del sistema: el material
-            ultrafino aclaraba lo de atrás y la barra salía más gris que en el
-            prototipo (medido en la captura del dueño, 4-dic-2026). */}
-        <BlurView
-          intensity={70}
-          tint={isDark ? 'dark' : 'systemUltraThinMaterialLight'}
-          style={StyleSheet.absoluteFill}
-        />
-        <View style={[StyleSheet.absoluteFill, { backgroundColor: p.fill }]} />
-      </View>
-      {children}
-      <View
-        pointerEvents="none"
-        style={[s.edge, { boxShadow: `inset 0px 0px 0px 1px ${p.ring}, inset 0px 1px 0px 0px ${p.highlight}` }]}
-      />
-    </View>
-  );
-}
 
 function useKeyboardVisible(): boolean {
   const [visible, setVisible] = useState(false);
@@ -106,11 +47,11 @@ type Props = BottomTabBarProps & {
 };
 
 export function GlassTabBar({ state, descriptors, navigation, icons }: Props) {
-  const { isDark } = useDarkMode();
+  const v = useV2();
   const insets = useSafeAreaInsets();
   const minimizedNow = useTabBarMinimized();
   const keyboardVisible = useKeyboardVisible();
-  const p = palette(isDark);
+  const p = { selected: v.glass.selected, active: v.t1, inactive: v.t3 };
 
   const focusedRoute = state.routes[state.index];
   const searchRoute = state.routes.find(r => r.name === SEARCH_ROUTE);
@@ -173,7 +114,7 @@ export function GlassTabBar({ state, descriptors, navigation, icons }: Props) {
       pointerEvents="box-none"
       style={[s.container, { paddingBottom: tabBarBottomOffset(insets.bottom) }]}
     >
-      <Glass isDark={isDark} style={minimized ? s.pillMin : s.pill}>
+      <Glass radius={RADIUS} style={[s.glass, minimized ? s.pillMin : s.pill]}>
         <View style={s.tabs}>
           {mainRoutes.map(route => {
             const isFocused = route.key === focusedRoute.key;
@@ -214,7 +155,7 @@ export function GlassTabBar({ state, descriptors, navigation, icons }: Props) {
           accessibilityLabel={labelOf(searchRoute.key, searchRoute.name)}
           accessibilityState={{ selected: onSearch }}
         >
-          <Glass isDark={isDark} style={s.search}>
+          <Glass radius={RADIUS} style={[s.glass, s.search]}>
             <View style={[s.searchInner, onSearch && { backgroundColor: p.selected }]}>
               <Image source={icons[searchRoute.name]} style={[s.searchIcon, { tintColor: p.active }]} />
             </View>
@@ -236,9 +177,7 @@ const s = StyleSheet.create({
     paddingHorizontal: TAB_BAR_SIDE,
     gap: TAB_BAR_GAP,
   },
-  glass: { height: TAB_BAR_HEIGHT, borderRadius: RADIUS },
-  clip: { ...StyleSheet.absoluteFillObject, borderRadius: RADIUS, overflow: 'hidden' },
-  edge: { ...StyleSheet.absoluteFillObject, borderRadius: RADIUS },
+  glass: { height: TAB_BAR_HEIGHT },
   pill: { flex: 1 },
   pillMin: { width: TAB_BAR_HEIGHT },
   spacer: { flex: 1 },

@@ -1,0 +1,139 @@
+// Dibujos de la versión 2: los mismos trazos del prototipo
+// (docs/prototipos/f1/app.js, `SPI` y los botones del encabezado).
+import React from 'react';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
+
+export type SportId = 'mio' | 'fb' | 'bk' | 'nfl' | 'f1' | 'bb';
+
+interface IconProps {
+  size?: number;
+  color: string;
+}
+
+function Stroke({
+  size,
+  color,
+  width,
+  children,
+}: {
+  size: number;
+  color: string;
+  width: number;
+  children: React.ReactNode;
+}) {
+  return (
+    <Svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={color}
+      strokeWidth={width}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {children}
+    </Svg>
+  );
+}
+
+/** Ícono de cada deporte (y la estrella de «Favoritos»). */
+export function SportIcon({ sport, size = 20, color }: IconProps & { sport: SportId }) {
+  switch (sport) {
+    case 'mio':
+      return (
+        <Stroke size={size} color={color} width={1.9}>
+          <Path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" />
+        </Stroke>
+      );
+    case 'fb':
+      return (
+        <Stroke size={size} color={color} width={1.9}>
+          <Circle cx={12} cy={12} r={9} />
+          <Path d="M12 8.4l3.4 2.5-1.3 4H9.9l-1.3-4z" />
+          <Path d="M12 8.4V3.2M15.4 10.9l5-1.6M14.1 14.9l3.1 4.2M9.9 14.9l-3.1 4.2M8.6 10.9l-5-1.6" />
+        </Stroke>
+      );
+    case 'bk':
+      return (
+        <Stroke size={size} color={color} width={1.9}>
+          <Circle cx={12} cy={12} r={9} />
+          <Path d="M12 3v18M3 12h18" />
+          <Path d="M5.6 5.6a9 9 0 0 1 0 12.8M18.4 5.6a9 9 0 0 0 0 12.8" />
+        </Stroke>
+      );
+    case 'nfl':
+      return (
+        <Stroke size={size} color={color} width={1.9}>
+          <Path d="M4.5 19.5C3.5 11 11 3.5 19.5 4.5 20.5 13 13 20.5 4.5 19.5z" />
+          <Path d="M9.6 14.4l4.8-4.8M10 12.2l1.8 1.8M11.1 11.1l1.8 1.8M12.2 10l1.8 1.8" />
+        </Stroke>
+      );
+    case 'f1':
+      return (
+        <Stroke size={size} color={color} width={1.9}>
+          <Path d="M5 21V4.5" />
+          <Path d="M5 4.5c2.5-1.2 4.5-1.2 7 0s4.5 1.2 7 0v9c-2.5 1.2-4.5 1.2-7 0s-4.5-1.2-7 0" />
+          <Path
+            fill={color}
+            stroke="none"
+            d="M5 4.5c2.5-1.2 4.5-1.2 7 0V9c-2.5-1.2-4.5-1.2-7 0zM12 9c2.5 1.2 4.5 1.2 7 0v4.5c-2.5 1.2-4.5 1.2-7 0z"
+          />
+        </Stroke>
+      );
+    case 'bb':
+      return (
+        <Stroke size={size} color={color} width={1.9}>
+          <Circle cx={12} cy={12} r={9} />
+          <Path d="M6.2 5.1c2.4 2 3.6 4.4 3.6 6.9s-1.2 4.9-3.6 6.9M17.8 5.1c-2.4 2-3.6 4.4-3.6 6.9s1.2 4.9 3.6 6.9" />
+          <Path
+            strokeWidth={1.3}
+            d="M8.2 8.9l1.6-.6M8.8 12h1.7M8.2 15.1l1.6.6M15.8 8.9l-1.6-.6M15.2 12h-1.7M15.8 15.1l-1.6.6"
+          />
+        </Stroke>
+      );
+  }
+}
+
+export function ChevronDownIcon({ size = 16, color }: IconProps) {
+  return (
+    <Stroke size={size} color={color} width={2.6}>
+      <Path d="m6 9 6 6 6-6" />
+    </Stroke>
+  );
+}
+
+export function BellIcon({ size = 18, color }: IconProps) {
+  return (
+    <Stroke size={size} color={color} width={2}>
+      <Path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8" />
+      <Path d="M10.3 21a2 2 0 0 0 3.4 0" />
+    </Stroke>
+  );
+}
+
+export function SearchIcon({ size = 18, color }: IconProps) {
+  return (
+    <Stroke size={size} color={color} width={2}>
+      <Circle cx={11} cy={11} r={7} />
+      <Path d="m20 20-3.5-3.5" />
+    </Stroke>
+  );
+}
+
+export function CalendarIcon({ size = 18, color }: IconProps) {
+  return (
+    <Stroke size={size} color={color} width={2}>
+      <Rect x={3} y={5} width={18} height={16} rx={2} />
+      <Path d="M3 10h18M8 3v4M16 3v4" />
+    </Stroke>
+  );
+}
+
+export function CheckIcon({ size = 18, color }: IconProps) {
+  return (
+    <Stroke size={size} color={color} width={3}>
+      <Path d="m5 12 5 5 9-10" />
+    </Stroke>
+  );
+}
