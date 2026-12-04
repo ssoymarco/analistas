@@ -1131,6 +1131,15 @@ const tr: TranslationKeys = {
     permOffDesc: 'Almak için Ayarlar’dan aç.',
     'and': 've',
   },
+  // ── v2 · NBA · inicio y datos ──
+  bkh: {
+  },
+  // ── v2 · NBA · partido ──
+  bkm: {
+  },
+  // ── v2 · NBA · perfiles de equipo, liga y jugador ──
+  bkp: {
+  },
   sports: {
     favorites: 'Favoriler',
     favoritesSub: 'Tüm sporlardaki takımların',

@@ -1143,6 +1143,15 @@ const es = {
     permOffDesc: 'Actívalos en Ajustes para que te lleguen.',
     'and': 'y',
   },
+  // ── v2 · NBA · inicio y datos ──
+  bkh: {
+  },
+  // ── v2 · NBA · partido ──
+  bkm: {
+  },
+  // ── v2 · NBA · perfiles de equipo, liga y jugador ──
+  bkp: {
+  },
   sports: {
     favorites: 'Favoritos',
     favoritesSub: 'Tus equipos de todos los deportes',

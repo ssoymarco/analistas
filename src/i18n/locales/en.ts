@@ -1135,6 +1135,15 @@ const en: TranslationKeys = {
     permOffDesc: 'Turn them on in Settings to get them.',
     'and': 'and',
   },
+  // ── v2 · NBA · inicio y datos ──
+  bkh: {
+  },
+  // ── v2 · NBA · partido ──
+  bkm: {
+  },
+  // ── v2 · NBA · perfiles de equipo, liga y jugador ──
+  bkp: {
+  },
   sports: {
     favorites: 'Favorites',
     favoritesSub: 'Your teams across all sports',
