@@ -280,6 +280,9 @@ Los pasos se eligen con `BK_STEPS`; el encabezado del script explica cada uno y 
 
 ## 7. Cómo encenderlo (requiere permiso del dueño)
 
+**Aprobado por el dueño el 4-dic-2026.** Los pasos 2 y 3 ya están en el código. Los pasos 1, 5 y 6 los hace
+`scripts/encender-deportes.sh`, que el dueño corre en su Mac con su sesión de Firebase (NBA y NFL juntos).
+
 1. **Secreto** (la clave de la cuenta de básquetbol, distinta de la de fútbol):
 
    ```bash

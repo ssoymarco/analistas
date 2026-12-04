@@ -306,9 +306,9 @@ Mismo método que las fases anteriores. Ambos deportes salen **solo en la Beta**
 `src/config/sports.ts`) y la app solo lee Firestore (`bk_*` para básquetbol, `nfl_*` para NFL), nunca al proveedor.
 
 **Servidores** (`functions/src/basketball/`, `functions/src/nfl/`): escritos y probados contra los datos guardados del
-prototipo y con pocas consultas reales. **No están encendidos**: no se exportan en `functions/src/index.ts`. Los pasos
-para encenderlos, que necesitan permiso del dueño, están en `docs/NBA_SERVIDOR.md` y `docs/NFL_SERVIDOR.md`.
-Mientras sigan apagados, la Beta muestra NBA y NFL sin partidos.
+prototipo y con pocas consultas reales. El dueño aprobó encenderlos el 4-dic-2026: ya se exportan en
+`functions/src/index.ts` y sus reglas están en `firestore.rules`. Se encienden con `scripts/encender-deportes.sh`
+(claves, despliegue solo de lo nuevo y llenado inicial), que corre el dueño en su Mac. Los avisos siguen apagados.
 
 **NBA** (`src/screens/bk/`, `src/services/basketball/`):
 - Inicio con la tira de días, tarjetas en previa, vivo («EN VIVO», como el prototipo) y final, y día sin partidos.

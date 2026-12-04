@@ -240,6 +240,35 @@ service cloud.firestore {
     match /fb_league_fixtures/{docId}    { allow read: if true; allow write: if false; }
     match /fb_search/{key}               { allow read: if true; allow write: if false; }
 
+    // ── Basketball (since Dec 2026) ── written only by functions/src/basketball.
+    match /bk_games/{id}          { allow read: if true; allow write: if false; }
+    match /bk_game_details/{id}   { allow read: if true; allow write: if false; }
+    match /bk_standings/{id}      { allow read: if true; allow write: if false; }
+    match /bk_season_index/{id}   { allow read: if true; allow write: if false; }
+    match /bk_player_seasons/{id} { allow read: if true; allow write: if false; }
+    match /bk_team_seasons/{id}   { allow read: if true; allow write: if false; }
+    match /bk_leaders/{id}        { allow read: if true; allow write: if false; }
+    match /bk_odds/{id}           { allow read: if true; allow write: if false; }
+    match /bk_teams/{id}          { allow read: if true; allow write: if false; }
+    match /bk_h2h/{id}            { allow read: if true; allow write: if false; }
+    // bk_meta stays server-only (no rule = denied).
+
+    // ── NFL (since Dec 2026) ── written only by functions/src/nfl.
+    match /nfl_games/{id}          { allow read: if true; allow write: if false; }
+    match /nfl_game_details/{id}   { allow read: if true; allow write: if false; }
+    match /nfl_season_index/{id}   { allow read: if true; allow write: if false; }
+    match /nfl_standings/{id}      { allow read: if true; allow write: if false; }
+    match /nfl_team_seasons/{id}   { allow read: if true; allow write: if false; }
+    match /nfl_team_stats/{id}     { allow read: if true; allow write: if false; }
+    match /nfl_player_seasons/{id} { allow read: if true; allow write: if false; }
+    match /nfl_players/{id}        { allow read: if true; allow write: if false; }
+    match /nfl_leaders/{id}        { allow read: if true; allow write: if false; }
+    match /nfl_teams/{id}          { allow read: if true; allow write: if false; }
+    match /nfl_injuries/{id}       { allow read: if true; allow write: if false; }
+    match /nfl_odds/{id}           { allow read: if true; allow write: if false; }
+    match /nfl_h2h/{id}            { allow read: if true; allow write: if false; }
+    // nfl_meta stays server-only (no rule = denied).
+
     /// _meta/appVersion — public version manifest read by useVersionCheck on every launch.
     /// Other _meta docs (e.g. livescoresSnapshot) remain server-only.
     match /_meta/appVersion {

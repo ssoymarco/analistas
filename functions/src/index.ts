@@ -22,6 +22,16 @@ export {
   fbPollLive, fbSyncFixtures, fbSyncStandings, fbDailyLeagues, fbAdmin, fbOnDemand, fbEstadio,
 } from './football/functions';
 
+// ── Basketball: NBA y LNBP (API-Sports, since Dec 2026) ────────────────────
+export {
+  bkPollLive, bkSync, bkSyncStandings, bkSyncOdds, bkDaily, bkOnDemand, bkAdmin,
+} from './basketball/functions';
+
+// ── NFL (API-Sports, since Dec 2026) ─────────────────────────────────────────
+export {
+  nflPollLive, nflSync, nflSyncOdds, nflDaily, nflOnDemand, nflAdmin,
+} from './nfl/functions';
+
 // ── Wallpapers contest (Firestore trigger, provider-agnostic) ────────────────
 export { onWallpaperEntryCreated } from './wallpaper-entries';
 

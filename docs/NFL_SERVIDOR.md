@@ -245,6 +245,9 @@ Sin consultar: agregar `NFL_MODE=offline NFL_RAW=<carpeta api_nfl> NFL_PROTO=<pr
 
 ## 7. Cómo encenderlo (requiere permiso del dueño)
 
+**Aprobado por el dueño el 4-dic-2026.** Los pasos 2 y 3 ya están en el código. Los pasos 1, 5 y 6 los hace
+`scripts/encender-deportes.sh`, que el dueño corre en su Mac con su sesión de Firebase (NBA y NFL juntos).
+
 1. **Secreto** (la clave de la cuenta que tiene la suscripción de fútbol americano):
 
    ```bash
