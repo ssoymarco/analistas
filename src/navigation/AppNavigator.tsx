@@ -37,6 +37,10 @@ import { NflMatchScreen } from '../screens/nfl/match/NflMatchScreen';
 import { NflTeamScreen } from '../screens/nfl/profiles/NflTeamScreen';
 import { NflLeagueScreen } from '../screens/nfl/profiles/NflLeagueScreen';
 import { NflPlayerScreen } from '../screens/nfl/profiles/NflPlayerScreen';
+import { F1GpScreen } from '../screens/f1/gp/F1GpScreen';
+import { F1ChampScreen } from '../screens/f1/profiles/F1ChampScreen';
+import { F1DriverScreen } from '../screens/f1/profiles/F1DriverScreen';
+import { F1TeamScreen } from '../screens/f1/profiles/F1TeamScreen';
 import type { ColorPalette } from '../theme/colors';
 import { fonts } from '../theme/fonts';
 import { SEARCH_IN_TAB_BAR, TabBarSpaceContext, androidTabBarColors, tabBarSpaceFor } from './tabBar';
@@ -66,6 +70,14 @@ export type NflStackParams = {
   NflPlayer: { playerId: number };
 };
 
+/** Pantallas de Fórmula 1 (Motor), en las mismas pilas. `gpId`: id de la sesión de carrera del Gran Premio. */
+export type F1StackParams = {
+  F1Gp: { gpId: string; tab?: string };
+  F1Champ: { season?: string; tab?: string } | undefined;
+  F1Driver: { driverId: string };
+  F1Team: { teamId: string };
+};
+
 /**
  * Stack nested inside the Partidos tab.
  * MatchDetail and TeamDetail live here so the bottom tab bar stays visible.
@@ -91,7 +103,7 @@ export type PartidosStackParamList = {
   GlobalSearch: undefined;
   NotificationSettings: { sport?: 'fb' } | undefined;
   Streak: undefined;
-} & BkStackParams & NflStackParams;
+} & BkStackParams & NflStackParams & F1StackParams;
 
 /**
  * Stack nested inside the Favoritos tab.
@@ -115,7 +127,7 @@ export type FavoritosStackParamList = {
     leagueLogo?: string;
     seasonId?: number;
   };
-} & BkStackParams & NflStackParams;
+} & BkStackParams & NflStackParams & F1StackParams;
 
 /**
  * Stack nested inside the Noticias tab.
@@ -129,7 +141,7 @@ export type NoticiasStackParamList = {
   TeamDetail: FavoritosStackParamList['TeamDetail'];
   PlayerDetail: FavoritosStackParamList['PlayerDetail'];
   LeagueDetail: FavoritosStackParamList['LeagueDetail'];
-} & BkStackParams & NflStackParams;
+} & BkStackParams & NflStackParams & F1StackParams;
 
 /**
  * Stack nested inside the Perfil tab.
@@ -149,7 +161,7 @@ export type PerfilStackParamList = {
  */
 export type BuscarStackParamList = Pick<
   PartidosStackParamList,
-  'MatchDetail' | 'TeamDetail' | 'PlayerDetail' | 'LeagueDetail' | keyof BkStackParams | keyof NflStackParams
+  'MatchDetail' | 'TeamDetail' | 'PlayerDetail' | 'LeagueDetail' | keyof BkStackParams | keyof NflStackParams | keyof F1StackParams
 > & {
   GlobalSearch: undefined;
 };
@@ -293,6 +305,42 @@ function PartidosNavigator() {
         }}
       />
       <PartidosStack.Screen
+        name="F1Gp"
+        component={F1GpScreen}
+        options={{
+          animation: 'slide_from_right',
+          gestureEnabled: true,
+          gestureDirection: 'horizontal',
+        }}
+      />
+      <PartidosStack.Screen
+        name="F1Champ"
+        component={F1ChampScreen}
+        options={{
+          animation: 'slide_from_right',
+          gestureEnabled: true,
+          gestureDirection: 'horizontal',
+        }}
+      />
+      <PartidosStack.Screen
+        name="F1Driver"
+        component={F1DriverScreen}
+        options={{
+          animation: 'slide_from_right',
+          gestureEnabled: true,
+          gestureDirection: 'horizontal',
+        }}
+      />
+      <PartidosStack.Screen
+        name="F1Team"
+        component={F1TeamScreen}
+        options={{
+          animation: 'slide_from_right',
+          gestureEnabled: true,
+          gestureDirection: 'horizontal',
+        }}
+      />
+      <PartidosStack.Screen
         name="GlobalSearch"
         component={GlobalSearchScreen}
         options={{
@@ -347,6 +395,10 @@ function FavoritosNavigator() {
       <FavoritosStack.Screen name="NflTeam" component={NflTeamScreen} options={detailScreenOpts} />
       <FavoritosStack.Screen name="NflLeague" component={NflLeagueScreen} options={detailScreenOpts} />
       <FavoritosStack.Screen name="NflPlayer" component={NflPlayerScreen} options={detailScreenOpts} />
+      <FavoritosStack.Screen name="F1Gp" component={F1GpScreen} options={detailScreenOpts} />
+      <FavoritosStack.Screen name="F1Champ" component={F1ChampScreen} options={detailScreenOpts} />
+      <FavoritosStack.Screen name="F1Driver" component={F1DriverScreen} options={detailScreenOpts} />
+      <FavoritosStack.Screen name="F1Team" component={F1TeamScreen} options={detailScreenOpts} />
     </FavoritosStack.Navigator>
   );
 }
@@ -370,6 +422,10 @@ function NoticiasNavigator() {
       <NoticiasStack.Screen name="NflTeam" component={NflTeamScreen} options={detailScreenOpts} />
       <NoticiasStack.Screen name="NflLeague" component={NflLeagueScreen} options={detailScreenOpts} />
       <NoticiasStack.Screen name="NflPlayer" component={NflPlayerScreen} options={detailScreenOpts} />
+      <NoticiasStack.Screen name="F1Gp" component={F1GpScreen} options={detailScreenOpts} />
+      <NoticiasStack.Screen name="F1Champ" component={F1ChampScreen} options={detailScreenOpts} />
+      <NoticiasStack.Screen name="F1Driver" component={F1DriverScreen} options={detailScreenOpts} />
+      <NoticiasStack.Screen name="F1Team" component={F1TeamScreen} options={detailScreenOpts} />
     </NoticiasStack.Navigator>
   );
 }
@@ -422,6 +478,10 @@ function BuscarNavigator() {
       <BuscarStack.Screen name="NflTeam" component={NflTeamScreen} options={detailScreenOpts} />
       <BuscarStack.Screen name="NflLeague" component={NflLeagueScreen} options={detailScreenOpts} />
       <BuscarStack.Screen name="NflPlayer" component={NflPlayerScreen} options={detailScreenOpts} />
+      <BuscarStack.Screen name="F1Gp" component={F1GpScreen} options={detailScreenOpts} />
+      <BuscarStack.Screen name="F1Champ" component={F1ChampScreen} options={detailScreenOpts} />
+      <BuscarStack.Screen name="F1Driver" component={F1DriverScreen} options={detailScreenOpts} />
+      <BuscarStack.Screen name="F1Team" component={F1TeamScreen} options={detailScreenOpts} />
     </BuscarStack.Navigator>
   );
 }
