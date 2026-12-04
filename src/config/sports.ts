@@ -22,7 +22,8 @@ const ALL: SportEntry[] = [
   { id: 'fb', nameKey: 'football', built: true },
   // Básquetbol: por ahora solo en la Beta (fase 4).
   { id: 'bk', nameKey: 'basketball', subKey: 'basketballSub', built: IS_BETA },
-  { id: 'nfl', nameKey: 'nfl', built: false },
+  // NFL: por ahora solo en la Beta (fase 4).
+  { id: 'nfl', nameKey: 'nfl', built: IS_BETA },
   { id: 'f1', nameKey: 'motor', subKey: 'motorSub', built: false },
   { id: 'bb', nameKey: 'baseball', subKey: 'baseballSub', built: false },
 ];

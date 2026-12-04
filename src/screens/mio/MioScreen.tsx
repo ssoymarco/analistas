@@ -5,9 +5,9 @@
 // jugar y luego terminados. Abajo, «Más de cada deporte», un renglón por
 // deporte que lleva a su inicio.
 //
-// Hoy la app tiene fútbol y básquetbol (este solo en la Beta): los renglones y
-// las tarjetas de los demás deportes del prototipo aparecerán cuando cada uno
-// se construya.
+// Hoy la app tiene fútbol, básquetbol y NFL (estos dos solo en la Beta): los
+// renglones y las tarjetas de los demás deportes del prototipo aparecerán
+// cuando cada uno se construya.
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -37,14 +37,19 @@ import { BkCard } from '../bk/home/BkCard';
 import { bkCompLabel } from '../bk/home/bkLabels';
 import { useBkFavDays } from '../bk/home/useBkFav';
 import type { BkGameDoc } from '../../services/basketball/types';
+import { NflCard } from '../nfl/home/NflCard';
+import { nflCompLabel } from '../nfl/home/nflLabels';
+import { useNflFavDays } from '../nfl/home/useNflHome';
+import type { NflGameDoc } from '../../services/nfl/types';
 
-/** Un renglón de Favoritos: un partido de fútbol o uno de básquetbol. */
+/** Un renglón de Favoritos: un partido de fútbol, de básquetbol o de la NFL. */
 type FavItem =
   | { kind: 'fb'; id: string; t: number; rank: number; m: Match }
-  | { kind: 'bk'; id: string; t: number; rank: number; g: BkGameDoc };
+  | { kind: 'bk'; id: string; t: number; rank: number; g: BkGameDoc }
+  | { kind: 'nfl'; id: string; t: number; rank: number; g: NflGameDoc };
 
 /** En vivo, luego por jugar, luego terminados (como `favRank` de fútbol). */
-function bkRank(g: BkGameDoc): number {
+function bkRank(g: BkGameDoc | NflGameDoc): number {
   return g.status === 'live' ? 0 : g.status === 'scheduled' ? 1 : 2;
 }
 
@@ -64,17 +69,20 @@ export function MioScreen() {
   const [showCalendar, setShowCalendar] = useState(false);
   const fav = useFavDays(selectedDate);
   const bk = useBkFavDays(selectedDate);
-  const loading = fav.loading || bk.loading;
+  const nfl = useNflFavDays(selectedDate);
+  const loading = fav.loading || bk.loading || nfl.loading;
   // Todos los deportes en una sola lista: en vivo, por jugar y terminados; dentro, por hora.
   const list = useMemo<FavItem[]>(() => [
     ...fav.list.map(m => ({ kind: 'fb' as const, id: `fb${m.id}`, t: m.timestamp ?? 0, rank: favRank(m), m })),
     ...bk.list.map(g => ({ kind: 'bk' as const, id: `bk${g.id}`, t: g.timestamp, rank: bkRank(g), g })),
-  ].sort((a, b) => a.rank - b.rank || a.t - b.t), [fav.list, bk.list]);
+    ...nfl.list.map(g => ({ kind: 'nfl' as const, id: `nfl${g.id}`, t: g.timestamp, rank: bkRank(g), g })),
+  ].sort((a, b) => a.rank - b.rank || a.t - b.t), [fav.list, bk.list, nfl.list]);
   const counts = useMemo(() => {
     const out: Record<string, number> = { ...fav.counts };
     for (const [k, n] of Object.entries(bk.counts)) out[k] = (out[k] ?? 0) + n;
+    for (const [k, n] of Object.entries(nfl.counts)) out[k] = (out[k] ?? 0) + n;
     return out;
-  }, [fav.counts, bk.counts]);
+  }, [fav.counts, bk.counts, nfl.counts]);
   const offset = daysFromToday(selectedDate);
   const goToday = useCallback(() => setSelectedDate(isoDay(new Date())), []);
 
@@ -88,6 +96,7 @@ export function MioScreen() {
 
   const openMatch = useCallback((m: Match) => navigation.navigate('MatchDetail', { match: m }), [navigation]);
   const openGame = useCallback((g: BkGameDoc) => navigation.navigate('BkMatch', { gameId: Number(g.id) }), [navigation]);
+  const openNfl = useCallback((g: NflGameDoc) => navigation.navigate('NflMatch', { gameId: Number(g.id) }), [navigation]);
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: v.bg }} edges={['top']}>
@@ -127,8 +136,10 @@ export function MioScreen() {
             <View style={[s.sec, { backgroundColor: v.card }]}>
               {list.map((x, i) => (x.kind === 'fb' ? (
                 <FavCard key={x.id} match={x.m} last={i === list.length - 1} onPress={openMatch} />
-              ) : (
+              ) : x.kind === 'bk' ? (
                 <BkCard key={x.id} game={x.g} meta={bkCompLabel(x.g, t)} last={i === list.length - 1} onPress={openGame} />
+              ) : (
+                <NflCard key={x.id} game={x.g} meta={nflCompLabel(x.g, t)} last={i === list.length - 1} onPress={openNfl} />
               )))}
             </View>
           ) : (
@@ -204,7 +215,7 @@ function MoreSports({ afterList }: { afterList: boolean }) {
             </View>
             <Text style={[s.mrwName, { color: v.t1 }]}>{t(`sports.${sp.nameKey}`)}</Text>
             <Text numberOfLines={1} style={[s.mrwN, { color: v.t3 }]}>
-              {/* Básquetbol dice «NBA», como el prototipo. */}
+              {/* Básquetbol dice «NBA», como el prototipo; NFL, su semana en curso o «● En vivo» (`NF.menu()`). */}
               {sp.id === 'bk' ? t('bkh.favRow') : status[sp.id]?.text || t('mio.allMatches')}
             </Text>
             <Text style={[s.chv, { color: v.t3 }]}>›</Text>

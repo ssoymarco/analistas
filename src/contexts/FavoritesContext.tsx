@@ -55,11 +55,13 @@ const CLOUD_FIELD = 'favoritesFb';
 const SPORT_FOLLOWS_KEY = 'analistas_sport_follows';
 
 export type SportFollowKind = 'team' | 'player' | 'league';
-export function sportFollowKey(sport: 'bk', kind: SportFollowKind, id: string | number): string {
+/** Deportes que se siguen en el teléfono con «deporte:tipo:id». */
+export type SportFollowSport = 'bk' | 'nfl';
+export function sportFollowKey(sport: SportFollowSport, kind: SportFollowKind, id: string | number): string {
   return `${sport}:${kind}:${id}`;
 }
 /** Los ids que sigues de un deporte y tipo («bk», «team» → ['145', …]). */
-export function sportFollowIds(keys: string[], sport: 'bk', kind: SportFollowKind): string[] {
+export function sportFollowIds(keys: string[], sport: SportFollowSport, kind: SportFollowKind): string[] {
   const pre = `${sport}:${kind}:`;
   return keys.filter(k => k.startsWith(pre)).map(k => k.slice(pre.length));
 }

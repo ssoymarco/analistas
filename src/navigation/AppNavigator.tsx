@@ -33,6 +33,10 @@ import { BkMatchScreen } from '../screens/bk/match/BkMatchScreen';
 import { BkTeamScreen } from '../screens/bk/profiles/BkTeamScreen';
 import { BkLeagueScreen } from '../screens/bk/profiles/BkLeagueScreen';
 import { BkPlayerScreen } from '../screens/bk/profiles/BkPlayerScreen';
+import { NflMatchScreen } from '../screens/nfl/match/NflMatchScreen';
+import { NflTeamScreen } from '../screens/nfl/profiles/NflTeamScreen';
+import { NflLeagueScreen } from '../screens/nfl/profiles/NflLeagueScreen';
+import { NflPlayerScreen } from '../screens/nfl/profiles/NflPlayerScreen';
 import type { ColorPalette } from '../theme/colors';
 import { fonts } from '../theme/fonts';
 import { SEARCH_IN_TAB_BAR, TabBarSpaceContext, androidTabBarColors, tabBarSpaceFor } from './tabBar';
@@ -52,6 +56,14 @@ export type BkStackParams = {
   BkTeam: { teamId: number };
   BkLeague: { leagueId: number; season?: string };
   BkPlayer: { playerId: number };
+};
+
+/** Pantallas de la NFL (fase 4), en las mismas pilas que las de básquetbol. Ids del proveedor. */
+export type NflStackParams = {
+  NflMatch: { gameId: number };
+  NflTeam: { teamId: number };
+  NflLeague: { season?: string } | undefined;
+  NflPlayer: { playerId: number };
 };
 
 /**
@@ -79,7 +91,7 @@ export type PartidosStackParamList = {
   GlobalSearch: undefined;
   NotificationSettings: { sport?: 'fb' } | undefined;
   Streak: undefined;
-} & BkStackParams;
+} & BkStackParams & NflStackParams;
 
 /**
  * Stack nested inside the Favoritos tab.
@@ -103,7 +115,7 @@ export type FavoritosStackParamList = {
     leagueLogo?: string;
     seasonId?: number;
   };
-} & BkStackParams;
+} & BkStackParams & NflStackParams;
 
 /**
  * Stack nested inside the Noticias tab.
@@ -117,7 +129,7 @@ export type NoticiasStackParamList = {
   TeamDetail: FavoritosStackParamList['TeamDetail'];
   PlayerDetail: FavoritosStackParamList['PlayerDetail'];
   LeagueDetail: FavoritosStackParamList['LeagueDetail'];
-} & BkStackParams;
+} & BkStackParams & NflStackParams;
 
 /**
  * Stack nested inside the Perfil tab.
@@ -137,7 +149,7 @@ export type PerfilStackParamList = {
  */
 export type BuscarStackParamList = Pick<
   PartidosStackParamList,
-  'MatchDetail' | 'TeamDetail' | 'PlayerDetail' | 'LeagueDetail' | keyof BkStackParams
+  'MatchDetail' | 'TeamDetail' | 'PlayerDetail' | 'LeagueDetail' | keyof BkStackParams | keyof NflStackParams
 > & {
   GlobalSearch: undefined;
 };
@@ -245,6 +257,42 @@ function PartidosNavigator() {
         }}
       />
       <PartidosStack.Screen
+        name="NflMatch"
+        component={NflMatchScreen}
+        options={{
+          animation: 'slide_from_right',
+          gestureEnabled: true,
+          gestureDirection: 'horizontal',
+        }}
+      />
+      <PartidosStack.Screen
+        name="NflTeam"
+        component={NflTeamScreen}
+        options={{
+          animation: 'slide_from_right',
+          gestureEnabled: true,
+          gestureDirection: 'horizontal',
+        }}
+      />
+      <PartidosStack.Screen
+        name="NflLeague"
+        component={NflLeagueScreen}
+        options={{
+          animation: 'slide_from_right',
+          gestureEnabled: true,
+          gestureDirection: 'horizontal',
+        }}
+      />
+      <PartidosStack.Screen
+        name="NflPlayer"
+        component={NflPlayerScreen}
+        options={{
+          animation: 'slide_from_right',
+          gestureEnabled: true,
+          gestureDirection: 'horizontal',
+        }}
+      />
+      <PartidosStack.Screen
         name="GlobalSearch"
         component={GlobalSearchScreen}
         options={{
@@ -295,6 +343,10 @@ function FavoritosNavigator() {
       <FavoritosStack.Screen name="BkTeam" component={BkTeamScreen} options={detailScreenOpts} />
       <FavoritosStack.Screen name="BkLeague" component={BkLeagueScreen} options={detailScreenOpts} />
       <FavoritosStack.Screen name="BkPlayer" component={BkPlayerScreen} options={detailScreenOpts} />
+      <FavoritosStack.Screen name="NflMatch" component={NflMatchScreen} options={detailScreenOpts} />
+      <FavoritosStack.Screen name="NflTeam" component={NflTeamScreen} options={detailScreenOpts} />
+      <FavoritosStack.Screen name="NflLeague" component={NflLeagueScreen} options={detailScreenOpts} />
+      <FavoritosStack.Screen name="NflPlayer" component={NflPlayerScreen} options={detailScreenOpts} />
     </FavoritosStack.Navigator>
   );
 }
@@ -314,6 +366,10 @@ function NoticiasNavigator() {
       <NoticiasStack.Screen name="BkTeam" component={BkTeamScreen} options={detailScreenOpts} />
       <NoticiasStack.Screen name="BkLeague" component={BkLeagueScreen} options={detailScreenOpts} />
       <NoticiasStack.Screen name="BkPlayer" component={BkPlayerScreen} options={detailScreenOpts} />
+      <NoticiasStack.Screen name="NflMatch" component={NflMatchScreen} options={detailScreenOpts} />
+      <NoticiasStack.Screen name="NflTeam" component={NflTeamScreen} options={detailScreenOpts} />
+      <NoticiasStack.Screen name="NflLeague" component={NflLeagueScreen} options={detailScreenOpts} />
+      <NoticiasStack.Screen name="NflPlayer" component={NflPlayerScreen} options={detailScreenOpts} />
     </NoticiasStack.Navigator>
   );
 }
@@ -362,6 +418,10 @@ function BuscarNavigator() {
       <BuscarStack.Screen name="BkTeam" component={BkTeamScreen} options={detailScreenOpts} />
       <BuscarStack.Screen name="BkLeague" component={BkLeagueScreen} options={detailScreenOpts} />
       <BuscarStack.Screen name="BkPlayer" component={BkPlayerScreen} options={detailScreenOpts} />
+      <BuscarStack.Screen name="NflMatch" component={NflMatchScreen} options={detailScreenOpts} />
+      <BuscarStack.Screen name="NflTeam" component={NflTeamScreen} options={detailScreenOpts} />
+      <BuscarStack.Screen name="NflLeague" component={NflLeagueScreen} options={detailScreenOpts} />
+      <BuscarStack.Screen name="NflPlayer" component={NflPlayerScreen} options={detailScreenOpts} />
     </BuscarStack.Navigator>
   );
 }
