@@ -12,9 +12,12 @@ import { PlayedBlock } from '../resumen/PlayedBlock';
 import { PressureBlock } from '../resumen/PressureBlock';
 import { TimelineBlock } from '../resumen/TimelineBlock';
 import type { MatchPaneProps } from '../types';
+import { usePlayerMatchSheet } from '../../player/sheet/usePlayerMatchSheet';
 
 export function ResumenPane(props: MatchPaneProps) {
   const { match, detail, phase } = props;
+  // Al tocar la Figura del partido se abre la hoja «En este partido».
+  const { sheet: playerSheet, openRating } = usePlayerMatchSheet(match, detail);
   if (!detail) return null;
 
   if (phase === 'live') {
@@ -30,11 +33,12 @@ export function ResumenPane(props: MatchPaneProps) {
   }
   return (
     <>
-      <MvpBlock match={match} detail={detail} />
+      <MvpBlock match={match} detail={detail} onPressPlayer={openRating} />
       <PressureBlock {...props} />
       <TimelineBlock {...props} />
       <PlayedBlock {...props} />
       <InfoBlock match={match} detail={detail} />
+      {playerSheet}
     </>
   );
 }

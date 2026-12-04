@@ -205,6 +205,7 @@ function lineupFromFb(l: FbLineup | null | undefined): MatchLineup {
 
 function ratingFromFb(r: FbPlayerRating): PlayerRating {
   return {
+    playerId: r.playerId,
     name: r.name,
     number: r.number,
     position: r.position,
@@ -219,6 +220,7 @@ function ratingFromFb(r: FbPlayerRating): PlayerRating {
     passAccuracy: r.passAccuracy,
     duelsWon: r.duelsWon,
     isMOTM: r.isMOTM,
+    minutes: r.minutes,
   };
 }
 

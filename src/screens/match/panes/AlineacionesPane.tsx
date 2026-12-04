@@ -22,6 +22,7 @@ import { Pitch } from '../alin/Pitch';
 import { RatingChip } from '../alin/RatingChip';
 import { ShareBanner } from '../alin/ShareBanner';
 import { LINE_GROUPS, enteredAt, hasNoGrid, pitchColor } from '../alin/logic';
+import { usePlayerMatchSheet } from '../../player/sheet/usePlayerMatchSheet';
 
 // Compartir la alineación como imagen: los módulos son opcionales (si faltan, no hay botón).
 let ViewShot: any = null;
@@ -49,7 +50,9 @@ export function AlineacionesPane({ match, detail, phase }: MatchPaneProps) {
   const home = match.homeTeam;
   const away = match.awayTeam;
 
-  const openPlayer = useCallback((p: LineupPlayer, isHome: boolean) => {
+  // Alineación probable: lleva a su perfil. La oficial abre la hoja «En este partido».
+  const { sheet: playerSheet, openLineup: openPlayer } = usePlayerMatchSheet(match, detail);
+  const goProfile = useCallback((p: LineupPlayer, isHome: boolean) => {
     const playerId = parseInt(p.id, 10);
     if (!playerId) return;
     const team = isHome ? home : away;
@@ -117,7 +120,7 @@ export function AlineacionesPane({ match, detail, phase }: MatchPaneProps) {
               <Text style={[s.probText, { color: v.t2 }]}>{t('mx.alin.unconfirmed')}</Text>
             </View>
           </View>
-          <Pitch home={home} away={away} lineups={lineups} plain onPlayer={openPlayer} />
+          <Pitch home={home} away={away} lineups={lineups} plain onPlayer={goProfile} />
           <Text style={[s.cap, { color: v.t3 }]}>{whenConfirmed}</Text>
         </View>
         {absences}
@@ -131,7 +134,7 @@ export function AlineacionesPane({ match, detail, phase }: MatchPaneProps) {
   const isHome = side === 0;
   const cameIn = enteredAt(detail.events ?? [], side ? 'away' : 'home');
   const seg = <TeamSeg home={home} away={away} value={benchSide} onChange={setBenchSide} />;
-  const press = (p: LineupPlayer) => (parseInt(p.id, 10) ? () => openPlayer(p, isHome) : undefined);
+  const press = (p: LineupPlayer) => () => openPlayer(p, isHome);
   const bench = (
     <View style={s.rows}>
       {lineup.bench.length ? (
@@ -194,6 +197,7 @@ export function AlineacionesPane({ match, detail, phase }: MatchPaneProps) {
         </Blk>
         {!started && absences}
         {coachModal}
+        {playerSheet}
       </>
     );
   }
@@ -241,6 +245,7 @@ export function AlineacionesPane({ match, detail, phase }: MatchPaneProps) {
       </Blk>
       {!started && absences}
       {coachModal}
+      {playerSheet}
     </>
   );
 }

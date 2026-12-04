@@ -120,7 +120,7 @@ export function PlayerScreen({ route }: Props) {
       >
         {/* 0 · Cabecera (se va con el desplazamiento) */}
         <View style={s.hero} onLayout={e => { headH.current = e.nativeEvent.layout.height; }}>
-          <View style={s.pav}>
+          <View style={[s.pav, { backgroundColor: v.surface }]}>
             <PlayerPhoto uri={profile.photo} name={profile.name} size={84} ring={color} />
             {profile.number != null && (
               <View style={[s.nb, { backgroundColor: v.t1, boxShadow: `0px 0px 0px 2px ${v.bg}` }]}>
@@ -220,7 +220,7 @@ const s = StyleSheet.create({
 
   // Cabecera (`.phero.fqh.fqpl`)
   hero: { alignItems: 'center', gap: 7, paddingTop: 2, paddingHorizontal: 16, paddingBottom: 16 },
-  pav: { width: 84, height: 84, alignItems: 'center', justifyContent: 'center' },
+  pav: { width: 84, height: 84, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   nb: { position: 'absolute', right: -4, bottom: -2, minWidth: 26, height: 26, paddingHorizontal: 6, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
   nbText: { fontSize: 12.5, fontWeight: '800', lineHeight: lh(12.5), fontVariant: ['tabular-nums'] },
   h2: { fontSize: 20, fontWeight: '800', lineHeight: 29, letterSpacing: -0.3, textAlign: 'center' },

@@ -307,6 +307,8 @@ export interface MatchStatCategory {
 }
 
 export interface PlayerRating {
+  /** Id del jugador (para abrir su perfil desde la hoja «En este partido»). */
+  playerId?: string;
   name: string;
   number: number;
   position: string;
@@ -321,6 +323,8 @@ export interface PlayerRating {
   passAccuracy: number;
   duelsWon?: number;
   isMOTM?: boolean;
+  /** Minutos que jugó en el partido. */
+  minutes?: number;
 }
 
 export interface OddsMarket {

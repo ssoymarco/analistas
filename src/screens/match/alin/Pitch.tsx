@@ -107,7 +107,7 @@ export function Pitch({
         plain={plain}
         noRatings={noRatings}
         liveColor={v.live}
-        onPress={onPlayer && parseInt(spot.player.id, 10) ? () => onPlayer(spot.player, !i) : undefined}
+        onPress={onPlayer ? () => onPlayer(spot.player, !i) : undefined}
       />
     ));
   };
