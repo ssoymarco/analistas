@@ -114,7 +114,9 @@ export function BkPredictions({
       <View style={s.head}>
         <View style={[s.bar, { backgroundColor: v.accent }]} />
         <Text style={[s.headText, s.headTitle, { color: v.t1 }]}>{t('bkm.pollTitle')}</Text>
-        <Text numberOfLines={1} style={[s.headText, { color: v.t3, flex: 1 }]}>· {league}</Text>
+        <Text numberOfLines={1} style={[s.headText, { color: v.t3, flexShrink: 1 }]}>· {league}</Text>
+        {/* En el prototipo el separador (.sp1) no se estira dentro de .prh: el contador va junto a la liga. */}
+        <View />
         <Text style={[s.headText, s.count, { color: v.t3 }]}>{done}/{cards.length}</Text>
       </View>
       <View style={s.wrap} onLayout={e => setWidth(e.nativeEvent.layout.width)}>

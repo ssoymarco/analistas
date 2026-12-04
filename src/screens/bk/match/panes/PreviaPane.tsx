@@ -174,7 +174,7 @@ export function PreviaPane(p: BkPaneProps) {
                   </Text>
                 )]);
               }
-              return items.map(([l, val], i) => <Kv key={l} first={i === 0} label={l} value={val} />);
+              return items.map(([l, val], i) => <Kv key={l} first={i === 0} last={i === items.length - 1} label={l} value={val} />);
             })()}
           </View>
           <Text style={[s.cap, { color: v.t3 }]}>
@@ -248,7 +248,7 @@ const s = StyleSheet.create({
   trk: { flexDirection: 'row', height: 10, borderRadius: 5, overflow: 'hidden', gap: 2 },
   kvs: { marginTop: 12, borderTopWidth: 1, paddingTop: 8 },
   kvB: { fontSize: 13, fontWeight: '600', lineHeight: lh(13), textAlign: 'right' },
-  kvSmall: { fontSize: 11, fontWeight: '600' },
+  kvSmall: { fontSize: 11, fontWeight: '600', lineHeight: lh(11) },
   cap: { fontSize: 11, lineHeight: lh(11), marginTop: 8 },
   vsB: { fontSize: 13.5, fontWeight: '800', lineHeight: lh(13.5) },
   tr: { marginTop: 8, paddingTop: 10, borderTopWidth: 1, gap: 6 },

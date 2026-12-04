@@ -14,8 +14,10 @@ const COLS = [
   { key: 'pct', label: '%', w: 38 },
   { key: 'gb', label: 'JD', w: 27 },
   { key: 'l10', label: 'Ú10', w: 36 },
-  { key: 'stk', label: 'Racha', w: 48 },
+  // Sin ancho en el prototipo (col.cr no tiene regla): reparte el espacio libre con la columna del equipo.
+  { key: 'stk', label: 'Racha', w: 0 },
 ] as const;
+const width = (w: number) => (w ? { width: w } : s.auto);
 
 export function StandTable({
   rows,
@@ -48,7 +50,7 @@ export function StandTable({
         <Text style={[s.th, s.c1, { color: v.t3, textAlign: 'right' }]}>{labels.pos}</Text>
         <Text style={[s.th, s.c2, { color: v.t3, textAlign: 'left' }]}>{labels.team}</Text>
         {COLS.map((c, i) => (
-          <Text key={c.key} style={[s.th, { width: c.w, color: v.t3 }, i === COLS.length - 1 && s.last]}>{labels.cols[i]}</Text>
+          <Text key={c.key} style={[s.th, width(c.w), { color: v.t3 }, i === COLS.length - 1 && s.last]}>{labels.cols[i]}</Text>
         ))}
       </View>
       {rows.map((r, n) => {
@@ -80,18 +82,20 @@ export function StandTable({
               const txt = val(r, c.key);
               const stk = c.key === 'stk' && txt !== '—';
               return (
-                <Text
-                  key={c.key}
-                  numberOfLines={1}
-                  style={[
-                    s.td,
-                    { width: c.w, color: v.t2 },
-                    i === COLS.length - 1 && s.last,
-                    stk && { color: txt[0] === 'G' ? v.emerald : v.live, fontWeight: '700' },
-                  ]}
-                >
-                  {txt}
-                </Text>
+                // Como en el prototipo, una cifra más ancha que su columna se sale por la derecha en vez de cortarse.
+                <View key={c.key} style={[s.cell, width(c.w), i === COLS.length - 1 && s.last]}>
+                  <Text
+                    style={[
+                      s.td,
+                      s.inCell,
+                      c.w ? { minWidth: c.w - 3 - (i === COLS.length - 1 ? 12 : 3) } : s.auto,
+                      { color: v.t2 },
+                      stk && { color: txt[0] === 'G' ? v.emerald : v.live, fontWeight: '700' },
+                    ]}
+                  >
+                    {txt}
+                  </Text>
+                </View>
               );
             })}
           </Pressable>
@@ -110,7 +114,10 @@ const s = StyleSheet.create({
   td: { paddingVertical: 9, paddingHorizontal: 3, fontSize: 12.5, lineHeight: lh(12.5), textAlign: 'right', fontVariant: ['tabular-nums'] },
   pos: { textAlign: 'center', fontWeight: '700' },
   zone: { position: 'absolute', left: 0, top: 4, bottom: 4, width: 3, borderTopRightRadius: 3, borderBottomRightRadius: 3 },
-  tn: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 3 },
+  tn: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 3, paddingVertical: 9 },
+  auto: { flex: 1, minWidth: 0 },
+  cell: { flexDirection: 'row', paddingHorizontal: 3, overflow: 'visible' },
+  inCell: { paddingHorizontal: 0, flexShrink: 0 },
   tnText: { fontSize: 12.5, lineHeight: lh(12.5), flexShrink: 1 },
   last: { paddingRight: 12 },
 });
