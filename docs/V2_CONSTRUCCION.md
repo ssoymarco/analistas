@@ -3,6 +3,11 @@
 Bitácora de cómo se construye la app v2 y cómo se usa la app de pruebas. El plan y las decisiones están en
 `docs/REDISENO_V2.md` (sección «Plan de construcción»); aquí va el avance y el instructivo.
 
+**Regla del dueño (4-dic-2026): la app v2 es una copia 1:1 del prototipo** (`docs/prototipos/f1/`, el mismo que se
+ve en el enlace de Claude). No se inventa ni se rediseña nada: medidas, colores, textos, orden y comportamiento se
+sacan del código del prototipo. Si algo del prototipo no convence, primero se cambia en el prototipo y luego en la app,
+para que sigan iguales. Si algo no se puede igualar por una limitación del teléfono, se le dice al dueño.
+
 Rama de trabajo: `claude/kind-bell-sp4xrr`. La app de la tienda (1.5.0) sale de `master` y no se toca desde aquí.
 
 ## Avance
@@ -51,6 +56,10 @@ Los acentos (azul, verde, rojo de «en vivo») no cambiaron. La pantalla de arra
     no se veía y el sistema no deja ajustarla. Luego una barra propia con Liquid Glass (`expo-glass-effect`): en
     el teléfono del dueño no desenfocaba el contenido y el cambio era de golpe. El dueño pidió igualarla 1:1 con
     el prototipo, y de ahí salió la actual.
+  - Ajuste del 4-dic-2026, con la segunda compilación ya en el iPhone del dueño: la barra salía más gris que en
+    el prototipo (medido en su captura: 48 de 255 sobre una tarjeta, contra unos 38 que da el prototipo). La causa
+    era el material «ultrafino» del sistema, que aclara lo que tiene detrás. En oscuro ahora se usa el desenfoque
+    «dark». El texto de las pestañas se queda en peso 600, que es el del prototipo.
 - **Android: barra nativa de Material 3** (`react-native-bottom-tabs`) con píldora verde en la pestaña activa; la
   búsqueda sigue arriba.
 - Tocar la pestaña en la que ya estás regresa a su inicio. El menú «Cambiar de deporte» es de la fase 1.
@@ -172,7 +181,8 @@ con desenfoque real y animación (ver «Barra inferior»), y sin el anuncio fijo
 
 **Esta vez hay que compilar** (segunda compilación de iPhone): se agregaron dos piezas nativas, `expo-blur` (el
 desenfoque) y `react-native-svg` (dibujos vectoriales; todavía no se usa, entra de una vez para no compilar de nuevo
-cuando lleguen las pantallas rediseñadas). Pendiente de que el dueño la instale y la vea.
+cuando lleguen las pantallas rediseñadas). El dueño la instaló el 4-dic-2026: la barra ya desenfoca y tiene la forma
+del prototipo; pidió verla más oscura (ajuste de arriba, por actualización por aire).
 
 Sigue por confirmar en el iPhone: que se pueda llegar al final de cada lista sin que la barra tape el último renglón.
 

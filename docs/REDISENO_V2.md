@@ -107,6 +107,8 @@ cómo se compila la app de pruebas: `docs/V2_CONSTRUCCION.md`.
   en las pantallas comunes.
 - **Hazte Titular (3-dic-2026):** se anuncian tres beneficios: **sin anuncios**, **app más rápida** (es cierto: sin
   anuncios que cargar) e **ícono de la app**. «Stats detalladas» y «Contenido exclusivo» se quitan.
+- **La app v2 es una copia 1:1 del prototipo (4-dic-2026).** No se inventa ni se rediseña nada al construirla: todo
+  se ve y se comporta como en el prototipo. Un cambio de diseño se hace primero en el prototipo.
 - **Sin anuncio fijo al pie (3-dic-2026):** en la app v2 se quita el anuncio pegado abajo en Partidos, Noticias y
   el detalle del partido, porque tapa la barra de vidrio. Los anuncios dentro de las listas siguen. Queda como
   interruptor (`FIXED_BOTTOM_AD_ENABLED`), por si se quiere medir el efecto en ingresos antes de publicar la 2.0.

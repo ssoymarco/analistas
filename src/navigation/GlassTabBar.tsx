@@ -68,9 +68,12 @@ function Glass({
   return (
     <View style={[s.glass, { boxShadow: p.shadow }, style]}>
       <View style={s.clip} pointerEvents="none">
+        {/* En oscuro el desenfoque es el «dark» del sistema: el material
+            ultrafino aclaraba lo de atrás y la barra salía más gris que en el
+            prototipo (medido en la captura del dueño, 4-dic-2026). */}
         <BlurView
           intensity={70}
-          tint={isDark ? 'systemUltraThinMaterialDark' : 'systemUltraThinMaterialLight'}
+          tint={isDark ? 'dark' : 'systemUltraThinMaterialLight'}
           style={StyleSheet.absoluteFill}
         />
         <View style={[StyleSheet.absoluteFill, { backgroundColor: p.fill }]} />
