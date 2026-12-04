@@ -130,7 +130,7 @@ const s = StyleSheet.create({
   h: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
   side: { flex: 1 },
   num: { fontSize: 14, fontWeight: '800', lineHeight: lh(14), fontVariant: ['tabular-nums'] },
-  small: { fontSize: 11, fontWeight: '600' },
+  small: { fontSize: 11, fontWeight: '600', lineHeight: lh(14) },
   label: { fontSize: 12, fontWeight: '600', lineHeight: lh(12), textAlign: 'center' },
   t: { flexDirection: 'row', gap: 4 },
   track: { flex: 1, flexDirection: 'row', height: 6, borderRadius: 3, overflow: 'hidden' },
