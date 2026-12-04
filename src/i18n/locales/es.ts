@@ -784,6 +784,9 @@ const es = {
   // ── v2 · Búsqueda global y bienvenida ──
   bx: {
   },
+  // ── v2 · Notificaciones ──
+  ax: {
+  },
   sports: {
     favorites: 'Favoritos',
     favoritesSub: 'Tus equipos de todos los deportes',

@@ -772,6 +772,9 @@ const tr: TranslationKeys = {
   // ── v2 · Búsqueda global y bienvenida ──
   bx: {
   },
+  // ── v2 · Notificaciones ──
+  ax: {
+  },
   sports: {
     favorites: 'Favoriler',
     favoritesSub: 'Tüm sporlardaki takımların',

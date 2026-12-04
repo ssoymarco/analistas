@@ -775,6 +775,9 @@ const it: TranslationKeys = {
   // ── v2 · Búsqueda global y bienvenida ──
   bx: {
   },
+  // ── v2 · Notificaciones ──
+  ax: {
+  },
   sports: {
     favorites: 'Preferiti',
     favoritesSub: 'Le tue squadre di tutti gli sport',
