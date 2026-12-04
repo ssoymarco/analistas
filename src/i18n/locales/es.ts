@@ -715,6 +715,22 @@ const es = {
     absences: 'Lesiones y ausencias',
     days_one: '{{count}} día',
     days_other: '{{count}} días',
+    sheet: {
+      title: 'En este partido',
+      player: 'Jugador',
+      notPlayed: 'No jugó en este partido.',
+      notYet: 'Sus cifras del partido aparecen cuando se juega.',
+      minutes: 'minutos',
+      goals: 'goles',
+      assists: 'asistencias',
+      shots: 'remates',
+      saves: 'atajadas',
+      passes: 'pases',
+      duels: 'duelos gan.',
+      duelsWon: 'Duelos ganados',
+      viewProfile: 'Ver su perfil ›',
+      cap: 'Lo que hizo en este partido, con su calificación de 1 a 10.',
+    },
   },
   // ── v2 · Siguiendo ──
   sx: {

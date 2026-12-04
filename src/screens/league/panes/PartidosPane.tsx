@@ -105,7 +105,8 @@ export function PartidosPane({ leagueId, matches, past, onPressMatch }: {
 
 const s = StyleSheet.create({
   fqrd: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 6, borderRadius: 14 },
-  arrow: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  // En el prototipo el botón no centra el texto (text-align: start): la flecha queda pegada a la izquierda.
+  arrow: { width: 40, height: 40, borderRadius: 12, alignItems: 'flex-start', justifyContent: 'center' },
   arrowText: { fontSize: 20, fontWeight: '700', lineHeight: 29 },
   mid: { flex: 1, minWidth: 0, alignItems: 'center' },
   name: { fontSize: 14.5, fontWeight: '800', lineHeight: 21.025 },

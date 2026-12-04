@@ -25,7 +25,7 @@ import { AppIconScreen } from '../screens/AppIconScreen';
 import { MatchScreen as MatchDetailScreen } from '../screens/match/MatchScreen';
 import { TeamScreen as TeamDetailScreen } from '../screens/team/TeamScreen';
 import { PlayerDetailScreen } from '../screens/PlayerDetailScreen';
-import { LeagueDetailScreen } from '../screens/LeagueDetailScreen';
+import { LeagueScreen as LeagueDetailScreen } from '../screens/league/LeagueScreen';
 import { GlobalSearchScreen } from '../screens/GlobalSearchScreen';
 import { NotificationSettingsScreen } from '../screens/NotificationSettingsScreen';
 import { StreakScreen } from '../screens/StreakScreen';

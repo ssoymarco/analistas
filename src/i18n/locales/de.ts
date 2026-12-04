@@ -706,6 +706,22 @@ const de: TranslationKeys = {
     absences: 'Verletzungen und Ausfälle',
     days_one: '{{count}} Tag',
     days_other: '{{count}} Tage',
+    sheet: {
+      title: 'In diesem Spiel',
+      player: 'Spieler',
+      notPlayed: 'Hat in diesem Spiel nicht gespielt.',
+      notYet: 'Die Spielwerte erscheinen, sobald gespielt wird.',
+      minutes: 'Minuten',
+      goals: 'Tore',
+      assists: 'Vorlagen',
+      shots: 'Schüsse',
+      saves: 'Paraden',
+      passes: 'Pässe',
+      duels: 'Zweik. gew.',
+      duelsWon: 'Gewonnene Zweikämpfe',
+      viewProfile: 'Profil ansehen ›',
+      cap: 'Was er in diesem Spiel gezeigt hat, mit Note von 1 bis 10.',
+    },
   },
   // ── v2 · Siguiendo ──
   sx: {

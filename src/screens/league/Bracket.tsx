@@ -15,12 +15,10 @@ import type { Team } from '../../data/types';
 
 /** Las rondas del cuadro, en orden; el prototipo dibuja de octavos a la final. */
 const STAGE_KEY: Record<string, string> = {
-  'Dieciseisavos': 'roundOf32',
   'Octavos de Final': 'roundOf16',
   'Cuartos de Final': 'quarterFinals',
   'Semifinales': 'semiFinals',
   'Final': 'final',
-  'Play-Off': 'playoffs',
 };
 const KO = ['Octavos de Final', 'Cuartos de Final', 'Semifinales', 'Final'];
 
@@ -31,13 +29,14 @@ export interface BracketColumn {
 }
 
 /**
- * Columnas del cuadro: las rondas eliminatorias en orden (sin el partido por el
- * tercer lugar, que no es parte del camino a la final), con los cruces de cada
- * una acomodados según el orden de la ronda siguiente, para que queden alineados.
+ * Columnas del cuadro: como en el prototipo, solo octavos, cuartos, semifinales y
+ * final (las rondas anteriores y el tercer lugar se ven en Partidos), con los
+ * cruces de cada una acomodados según el orden de la ronda siguiente, para que
+ * queden alineados.
  */
 export function bracketColumns(rounds: CupRound[]): BracketColumn[] {
   const cols = rounds
-    .filter(r => r.ties.length > 0 && r.name !== 'Tercer Lugar')
+    .filter(r => r.ties.length > 0 && KO.includes(r.name))
     .map(r => ({ name: r.name, ties: [...r.ties] }));
   for (let i = cols.length - 2; i >= 0; i--) {
     const order = cols[i + 1].ties.flatMap(t => [t.homeTeam.id, t.awayTeam.id]);

@@ -706,6 +706,22 @@ const fr: TranslationKeys = {
     absences: 'Blessures et absences',
     days_one: '{{count}} jour',
     days_other: '{{count}} jours',
+    sheet: {
+      title: 'Dans ce match',
+      player: 'Joueur',
+      notPlayed: 'N’a pas joué ce match.',
+      notYet: 'Ses chiffres du match apparaissent une fois joué.',
+      minutes: 'minutes',
+      goals: 'buts',
+      assists: 'passes déc.',
+      shots: 'tirs',
+      saves: 'arrêts',
+      passes: 'passes',
+      duels: 'duels gagnés',
+      duelsWon: 'Duels gagnés',
+      viewProfile: 'Voir son profil ›',
+      cap: 'Ce qu’il a fait dans ce match, avec sa note de 1 à 10.',
+    },
   },
   // ── v2 · Siguiendo ──
   sx: {

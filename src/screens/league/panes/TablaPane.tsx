@@ -101,7 +101,8 @@ export function TablaPane({ leagueId, groups, matches, past, isCup, hasPlayoffs,
 }
 
 const s = StyleSheet.create({
-  fqhl: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 6 },
+  // En el prototipo el margen de abajo (6) se junta con el de arriba de la gráfica (26): queda 26.
+  fqhl: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 5, paddingHorizontal: 10, borderRadius: 14, borderWidth: 1 },
   dot: { width: 8, height: 8, borderRadius: 4 },
   chipText: { fontSize: 12, fontWeight: '700', lineHeight: 17.4 },

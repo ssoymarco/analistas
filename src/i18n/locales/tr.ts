@@ -703,6 +703,22 @@ const tr: TranslationKeys = {
     absences: 'Sakatlıklar ve eksikler',
     days_one: '{{count}} gün',
     days_other: '{{count}} gün',
+    sheet: {
+      title: 'Bu maçta',
+      player: 'Oyuncu',
+      notPlayed: 'Bu maçta oynamadı.',
+      notYet: 'Maç oynandığında istatistikleri görünür.',
+      minutes: 'dakika',
+      goals: 'gol',
+      assists: 'asist',
+      shots: 'şut',
+      saves: 'kurtarış',
+      passes: 'pas',
+      duels: 'kazanılan ikili',
+      duelsWon: 'Kazanılan ikili mücadeleler',
+      viewProfile: 'Profilini gör ›',
+      cap: 'Bu maçta yaptıkları, 1’den 10’a puanıyla.',
+    },
   },
   // ── v2 · Siguiendo ──
   sx: {
