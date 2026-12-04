@@ -413,6 +413,18 @@ const it: TranslationKeys = {
   },
 
   // ── Deportes (versión 2): menú «Cambiar de deporte» y encabezado ───────────
+  // ── v2 · Perfil de equipo ──
+  tx: {
+  },
+  // ── v2 · Perfil de liga ──
+  lx: {
+  },
+  // ── v2 · Perfil de jugador ──
+  px: {
+  },
+  // ── v2 · Siguiendo ──
+  sx: {
+  },
   sports: {
     favorites: 'Preferiti',
     favoritesSub: 'Le tue squadre di tutti gli sport',
