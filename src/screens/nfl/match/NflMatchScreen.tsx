@@ -153,7 +153,7 @@ export function NflMatchScreen({ route }: { route: { params: { gameId: number | 
       ? t('nflm.shareLive', { score, league, url: DOWNLOAD_URL })
       : view.status === 'final'
         ? t('nflm.shareFinal', { score, league, url: DOWNLOAD_URL })
-        : t('nflm.shareSched', { match: `${view.L.shortName} en ${view.R.shortName}`, league, url: DOWNLOAD_URL });
+        : t('nflm.shareSched', { match: t('nflm.awayAtHome', { away: view.L.shortName, home: view.R.shortName }), league, url: DOWNLOAD_URL });
     try { await Share.share({ message }); } catch { /* se cerró la hoja */ }
   }, [view, t]);
 

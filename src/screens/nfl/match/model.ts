@@ -100,6 +100,8 @@ export interface NflRows {
   /** Etapa de cada semana del índice (posición → 'pre' | 'reg' | 'post'). */
   stageOf: (round: number) => string;
   labelOf: (round: number) => string;
+  /** Promedio de puntos por partido de la liga (el `AVG` del prototipo). */
+  avgPoints: number | null;
 }
 
 export function indexRows(index: NflSeasonIndexDoc | null | undefined): NflRows {
@@ -108,6 +110,7 @@ export function indexRows(index: NflSeasonIndexDoc | null | undefined): NflRows 
     rows: (index?.games ?? []).map(readIndexGame).sort((a, b) => a.timestamp - b.timestamp),
     stageOf: r => rounds[r]?.stage ?? '',
     labelOf: r => rounds[r]?.label ?? '',
+    avgPoints: index?.avgPoints ?? null,
   };
 }
 
@@ -566,3 +569,14 @@ export function recordOf(st: NflStandingsDoc | null | undefined, teamId: string)
   const r = standingRow(st, teamId);
   return r ? (r.ties ? `${r.won}-${r.lost}-${r.ties}` : `${r.won}-${r.lost}`) : '';
 }
+
+/** Ficha de un equipo cualquiera: uno de los dos del partido o el de la tabla; si no está, solo su número. */
+export function refOf(view: NflView, st: NflStandingsDoc | null | undefined, teamId: string): NflTeamRef {
+  if (teamId === view.L.id) return view.L;
+  if (teamId === view.R.id) return view.R;
+  return standingRow(st, teamId)?.team
+    ?? { id: teamId, name: teamId, shortName: teamId, code: teamId, conference: null, division: null, logo: '' };
+}
+
+/** Mediodía en UTC de una fecha «2025-11-26», para mostrarla con el formato de la app sin cambiar de día. */
+export const dayTs = (date: string) => Date.parse(`${date}T12:00:00Z`) / 1000;
