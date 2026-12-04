@@ -16,7 +16,7 @@ import {
   type NflPlayerSeasonDoc, type NflTeamSeasonTotals,
 } from '../../../services/nfl/types';
 import type { NflSeasonIndex } from '../../../services/nfl/read';
-import { Cap, FollowBtn, H2, H4, HeroLine, Kv, Pc, Strip, Sub, Tile, Tiles } from '../../bk/profiles/parts';
+import { Cap, FollowBtn, H2, H4, HeroLine, Kv, Pc, Strip, Sub, TRow, Tile, Tiles, st } from '../../bk/profiles/parts';
 import { QTable } from '../../bk/profiles/cards';
 import { Loading } from '../../bk/profiles/BkTeamScreen';
 import {
@@ -52,6 +52,8 @@ interface Spec {
   bars: [string, string, (ss: SS) => number][];
   /** Trayectoria: encabezados, renglón con los totales del proveedor y el de esta temporada. */
   hc: string[];
+  /** Ancho de cada columna de la Trayectoria (la del prototipo se acomoda a su contenido), temporada incluida. */
+  hw: number[];
   /** Cifras del proveedor que cuentan para mostrar una temporada pasada. */
   hk: string[];
   hr: (h: SS) => (string | number)[];
@@ -70,7 +72,7 @@ function useSpec(kind: Kind): Spec {
       best: [[L('yards'), x => z(x.py)], [L('passTd'), x => z(x.ptd)], [L('completions'), x => z(x.pc)]],
       strip: ss => [[big(ss.py), L('yards')], [String(z(ss.ptd)), 'TD'], [String(z(ss.pin)), 'INT'], [String(ssRating(ss)), L('rating')]],
       bars: [[L('py'), 'py', ss => z(ss.py)], [L('ptd'), 'ptd', ss => z(ss.ptd)], [L('rt'), 'rt', ss => ssRating(ss)], [L('ry'), 'ry', ss => z(ss.ry)]],
-      hc: [c('ci'), c('yds'), c('td'), c('int'), c('rtg')], hk: ['pc', 'pa', 'py', 'ptd', 'pin', 'rt'], hr: h => [`${z(h.pc)}/${z(h.pa)}`, big(h.py), z(h.ptd), z(h.pin), h.rt || '—'],
+      hw: [82.4, 78.1, 57.6, 30.5, 31.9, 53.6], hc: [c('ci'), c('yds'), c('td'), c('int'), c('rtg')], hk: ['pc', 'pa', 'py', 'ptd', 'pin', 'rt'], hr: h => [`${z(h.pc)}/${z(h.pa)}`, big(h.py), z(h.ptd), z(h.pin), h.rt || '—'],
       cur: ss => ({ pc: z(ss.pc), pa: z(ss.pa), py: z(ss.py), ptd: z(ss.ptd), pin: z(ss.pin), rt: ssRating(ss) }),
     };
     case 'RB': return {
@@ -79,7 +81,7 @@ function useSpec(kind: Kind): Spec {
       best: [[L('yards'), x => z(x.ry)], [L('carries'), x => z(x.rn)], [L('tds'), x => z(x.rtd)]],
       strip: ss => [[big(ss.ry), L('yards')], [String(z(ss.rtd) + z(ss.ctd)), 'TD'], [ss.rn ? f1(z(ss.ry) / ss.rn) : '—', L('perCarry')], [String(z(ss.gp)), c('gp')]],
       bars: [[L('ry'), 'ry', ss => z(ss.ry)], [L('tds'), 'td', ss => z(ss.rtd) + z(ss.ctd)], [L('ypc'), 'ypc', ss => (ss.rn ? Math.round((z(ss.ry) / ss.rn) * 10) / 10 : 0)], [L('receptions'), 'cr', ss => z(ss.cr)]],
-      hc: [c('aca'), c('yds'), c('td'), c('rec'), c('yds')], hk: ['rn', 'ry', 'rtd', 'cr', 'cy'], hr: h => [z(h.rn), big(h.ry), z(h.rtd), z(h.cr), big(h.cy)],
+      hw: [111.3, 44.1, 62.9, 30.3, 41.2, 44.1], hc: [c('aca'), c('yds'), c('td'), c('rec'), c('yds')], hk: ['rn', 'ry', 'rtd', 'cr', 'cy'], hr: h => [z(h.rn), big(h.ry), z(h.rtd), z(h.cr), big(h.cy)],
       cur: ss => ({ rn: z(ss.rn), ry: z(ss.ry), rtd: z(ss.rtd), cr: z(ss.cr), cy: z(ss.cy) }),
     };
     case 'WR': return {
@@ -88,7 +90,7 @@ function useSpec(kind: Kind): Spec {
       best: [[L('yards'), x => z(x.cy)], [L('receptions'), x => z(x.cr)], [L('tds'), x => z(x.ctd)]],
       strip: ss => [[String(z(ss.cr)), L('receptions')], [big(ss.cy), L('yards')], [String(z(ss.ctd)), 'TD'], [String(z(ss.gp)), c('gp')]],
       bars: [[L('cy'), 'cy', ss => z(ss.cy)], [L('receptions'), 'cr', ss => z(ss.cr)], [L('tds'), 'ctd', ss => z(ss.ctd)], [L('targets'), 'ct', ss => z(ss.ct)]],
-      hc: [c('bus'), c('rec'), c('yds'), c('td')], hk: ['ct', 'cr', 'cy', 'ctd'], hr: h => [z(h.ct), z(h.cr), big(h.cy), z(h.ctd)],
+      hw: [120.3, 59, 55.1, 59, 40.6], hc: [c('bus'), c('rec'), c('yds'), c('td')], hk: ['ct', 'cr', 'cy', 'ctd'], hr: h => [z(h.ct), z(h.cr), big(h.cy), z(h.ctd)],
       cur: ss => ({ ct: z(ss.ct), cr: z(ss.cr), cy: z(ss.cy), ctd: z(ss.ctd) }),
     };
     case 'K': return {
@@ -97,7 +99,7 @@ function useSpec(kind: Kind): Spec {
       best: [[L('fg'), x => z(x.fgm)]],
       strip: ss => [[`${z(ss.fgm)}/${z(ss.fga)}`, L('fg')], [ss.fga ? `${pct(z(ss.fgm), ss.fga)}%` : '—', L('fgPct')], [`${z(ss.xpm)}/${z(ss.xpa)}`, L('xp')], [String(z(ss.gp)), c('gp')]],
       bars: [[L('fg'), 'fgm', ss => z(ss.fgm)], [L('xp'), 'xpm', ss => z(ss.xpm)]],
-      hc: [c('gc'), c('long'), c('pe')], hk: ['fgm', 'fga', 'lk', 'xpm', 'xpa'], hr: h => [`${z(h.fgm)}/${z(h.fga)}`, h.lk || '—', `${z(h.xpm)}/${z(h.xpa)}`],
+      hw: [107.8, 76.2, 73.9, 76.2], hc: [c('gc'), c('long'), c('pe')], hk: ['fgm', 'fga', 'lk', 'xpm', 'xpa'], hr: h => [`${z(h.fgm)}/${z(h.fga)}`, h.lk || '—', `${z(h.xpm)}/${z(h.xpa)}`],
       cur: (ss, sx) => ({ fgm: z(ss.fgm), fga: z(ss.fga), lk: z(sx.lk), xpm: z(ss.xpm), xpa: z(ss.xpa) }),
     };
     case 'P': return {
@@ -106,7 +108,7 @@ function useSpec(kind: Kind): Spec {
       best: [[L('punts'), x => z(x.pn)]],
       strip: ss => [[String(z(ss.pn)), L('punts')], [ss.pn ? f1(z(ss.pyd) / ss.pn) : '—', L('avg')], [String(z(ss.gp)), c('gp')]],
       bars: [[L('punts'), 'pn', ss => z(ss.pn)], [L('ypp'), 'pavg', ss => (ss.pn ? Math.round((z(ss.pyd) / ss.pn) * 10) / 10 : 0)]],
-      hc: [c('desp'), c('prom'), c('in20')], hk: ['pn', 'pavg', 'in20'], hr: h => [z(h.pn), h.pavg || '—', z(h.in20)],
+      hw: [120.7, 68, 74.3, 71.1], hc: [c('desp'), c('prom'), c('in20')], hk: ['pn', 'pavg', 'in20'], hr: h => [z(h.pn), h.pavg || '—', z(h.in20)],
       cur: (ss, sx) => ({ pn: z(ss.pn), pavg: ss.pn ? Number(f1(z(ss.pyd) / ss.pn)) : 0, in20: z(sx.in20) }),
     };
     default: return {
@@ -115,7 +117,7 @@ function useSpec(kind: Kind): Spec {
       best: [[L('tackles'), x => z(x.tk)], [L('sacks'), x => z(x.sk)], [L('tfl'), x => z(x.tfl)]],
       strip: ss => [[String(z(ss.tk)), L('tackles')], [String(z(ss.sk)), L('sacks')], [String(z(ss.it)), 'INT'], [String(z(ss.gp)), c('gp')]],
       bars: [[L('tackles'), 'tk', ss => z(ss.tk)], [L('sacks'), 'sk', ss => z(ss.sk)], [L('ints'), 'it', ss => z(ss.it)], [L('pds'), 'pd', ss => z(ss.pd)]],
-      hc: [c('tac'), c('cap'), c('int'), c('pd')], hk: ['tk', 'sk', 'it', 'pd'], hr: h => [z(h.tk), z(h.sk), z(h.it), z(h.pd)],
+      hw: [124.3, 60.9, 57.5, 48, 43.3], hc: [c('tac'), c('cap'), c('int'), c('pd')], hk: ['tk', 'sk', 'it', 'pd'], hr: h => [z(h.tk), z(h.sk), z(h.it), z(h.pd)],
       cur: ss => ({ tk: z(ss.tk), sk: z(ss.sk), it: z(ss.it), pd: z(ss.pd) }),
     };
   }
@@ -501,18 +503,25 @@ function Tray({ K, ss, sx, season, tid, ix, past }: {
   return (
     <Pc pad>
       <H4>{t('nflp.player.recent')}</H4>
-      <QTable
-        head={[t('nflp.player.seasonCol'), ...K.hc]}
-        first={2.2}
-        strong={[2]}
-        rows={rows.map(r => ({ cells: [se(r.y, r.k), ...r.vals.map(x => (x == null ? '—' : String(x)))] }))}
-      />
+      <TRow cols={K.hw.map((w, i) => ({ flex: w, left: i === 0 }))} style={s.hth}>
+        {[t('nflp.player.seasonCol'), ...K.hc].map((h, i) => <Text key={i} style={[st.th, s.hpad, { color: v.t3 }]}>{h}</Text>)}
+      </TRow>
+      {rows.map((r, n) => (
+        <TRow key={n} cols={K.hw.map((w, i) => ({ flex: w, left: i === 0 }))} line style={s.htd}>
+          {[se(r.y, r.k), ...r.vals.map((x, i) => (
+            <Text key={i} numberOfLines={1} style={[st.td, s.hpad, { color: i === 1 ? v.t1 : v.t2 }, i === 1 && { fontWeight: '800' }]}>{x == null ? '—' : String(x)}</Text>
+          ))]}
+        </TRow>
+      ))}
       <Cap>{`${t('nflp.player.histCap')}${hist ? '' : ` ${t('nflp.player.histNone')}`}`}</Cap>
     </Pc>
   );
 }
 
 const s = StyleSheet.create({
+  hth: { paddingTop: 4, paddingBottom: 6, paddingHorizontal: 0 },
+  htd: { paddingVertical: 8 },
+  hpad: { paddingHorizontal: 4 },
   aff: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 10 },
   affBtn: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   affBtnText: { fontSize: 14, fontWeight: '600', lineHeight: lh(14) },

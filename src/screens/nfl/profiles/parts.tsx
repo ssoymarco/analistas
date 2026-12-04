@@ -172,7 +172,7 @@ export function TeamGameRow({ top, sub, logo, text, score, time, res, resLabel, 
       </View>
       <View style={s.scs}>
         {!!score && <Text allowFontScaling={false} style={[s.scsB, { color: v.t1 }]}>{score}</Text>}
-        {!!time && <Text allowFontScaling={false} style={[s.scsB, { color: v.t3, fontWeight: '600' }]}>{time}</Text>}
+        {!!time && <Text allowFontScaling={false} numberOfLines={1} style={[s.scsB, s.scsHr, { color: v.t3 }]}>{time}</Text>}
       </View>
       <ResBox r={res} label={resLabel} />
       <View style={s.chvBox}>{onPress ? <Chv /> : null}</View>
@@ -186,7 +186,7 @@ export function ByeRow({ week, text }: { week: string; text: string }) {
   return (
     <View style={[s.grow, { borderTopColor: v.border2 }]}>
       <View style={s.dd}><Text style={[s.ddText, { color: v.t3 }]}>{week}</Text></View>
-      <View style={s.mm}><Text style={[s.lnText, { color: v.t3, fontStyle: 'italic' }]}>{text}</Text></View>
+      <View style={s.mm}><Text style={[s.lnText, s.byeText, { color: v.t3 }]}>{text}</Text></View>
     </View>
   );
 }
@@ -470,6 +470,8 @@ const s = StyleSheet.create({
   lnText: { flexShrink: 1, fontSize: 13, lineHeight: lh(13) },
   scs: { minWidth: 48, gap: 3, alignItems: 'flex-end' },
   scsB: { fontSize: 13, fontWeight: '700', lineHeight: lh(13), fontVariant: ['tabular-nums'] },
+  scsHr: { fontSize: 12, fontWeight: '600', lineHeight: lh(12) },
+  byeText: { fontSize: 12.5, lineHeight: lh(12.5) },
   chvBox: { width: 8, alignItems: 'flex-end' },
 
   rkt: { borderRadius: 6, paddingVertical: 1, paddingHorizontal: 5 },
