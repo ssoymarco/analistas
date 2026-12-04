@@ -91,7 +91,11 @@ export function BkHomeScreen() {
       const title = bkCompLabel(g, t);
       const key = `${g.leagueId}|${title}`;
       let grp = out.find(x => x.key === key);
-      if (!grp) out.push((grp = { key, leagueId: String(g.leagueId), title, logo: g.leagueLogo, games: [] }));
+      // La NBA Cup no tiene logo en los datos (la imagen no existe): lleva el de la NBA.
+      const logo = String(g.leagueId) === BK_LEAGUES.nbaCup.id
+        ? g.leagueLogo.replace(`/${BK_LEAGUES.nbaCup.id}.png`, `/${BK_LEAGUES.nba.id}.png`)
+        : g.leagueLogo;
+      if (!grp) out.push((grp = { key, leagueId: String(g.leagueId), title, logo, games: [] }));
       grp.games.push(g);
     }
     const rank = (id: string) => { const i = BK_LEAGUE_ORDER.indexOf(id); return i < 0 ? 99 : i; };
