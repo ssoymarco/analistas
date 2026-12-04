@@ -172,6 +172,7 @@ const s = StyleSheet.create({
   cap: { fontSize: 11, lineHeight: lh(11), marginTop: 6 },
 
   note: {
+    position: 'relative',
     borderWidth: 1,
     borderStyle: 'dashed',
     borderRadius: 10,

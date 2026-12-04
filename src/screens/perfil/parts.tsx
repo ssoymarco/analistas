@@ -9,12 +9,14 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   Animated,
   Easing,
+  Image,
   Modal,
   Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   View,
+  type ImageSourcePropType,
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
@@ -78,6 +80,17 @@ export function TickIcon({ size, color, width = 2 }: { size: number; color: stri
     <Stroke size={size} color={color} width={width}>
       <Path d="m5 12 5 5 9-10" />
     </Stroke>
+  );
+}
+
+/** Ícono de la app (`.apic2`): esquinas de 22.5 % y un filo de 1 (o la sombra que se pida). */
+export function IconPic({ source, size, shadow, style }: { source: ImageSourcePropType; size: number; shadow?: string; style?: StyleProp<ViewStyle> }) {
+  const v = useV2();
+  const r = size * 0.225;
+  return (
+    <View style={[{ width: size, height: size, borderRadius: r, boxShadow: shadow ?? `0px 0px 0px 1px ${v.border2}` }, style]}>
+      <Image source={source} style={{ width: size, height: size, borderRadius: r }} />
+    </View>
   );
 }
 
@@ -340,18 +353,22 @@ export function Sheet({
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const [mounted, setMounted] = useState(visible);
-  const anim = useRef(new Animated.Value(visible ? 1 : 0)).current;
+  const anim = useRef(new Animated.Value(0)).current;
+  // Se monta primero y se anima después, ya con la hoja en pantalla.
   useEffect(() => {
-    if (visible) setMounted(true);
-    Animated.timing(anim, {
-      toValue: visible ? 1 : 0,
-      duration: visible ? 320 : 220,
-      easing: visible ? Easing.out(Easing.cubic) : Easing.in(Easing.cubic),
-      useNativeDriver: true,
-    }).start(({ finished }) => {
-      if (finished && !visible) setMounted(false);
+    if (visible) {
+      setMounted(true);
+      return;
+    }
+    Animated.timing(anim, { toValue: 0, duration: 220, easing: Easing.in(Easing.cubic), useNativeDriver: true }).start(({ finished }) => {
+      if (finished) setMounted(false);
     });
   }, [visible, anim]);
+  useEffect(() => {
+    if (mounted && visible) {
+      Animated.timing(anim, { toValue: 1, duration: 320, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+    }
+  }, [mounted, visible, anim]);
 
   if (!mounted) return null;
 
