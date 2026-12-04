@@ -3847,8 +3847,9 @@ const NF = (function () {
     const L = LV(g), R = seen(g); if (!L || R.length < 3) return null;
     const play = R.filter(r => !['HT', 'FT', 'AOT'].includes(r[1])), lastEl = play.length ? elap(play[play.length - 1]) : 0, ot = play.some(r => r[1] === 'OT');
     const n = ot ? 70 : 60, A = new Array(n).fill(0), H = new Array(n).fill(0), pos = v => Math.max(0, v);
-    for (let i = 1; i < R.length; i++) { const p = R[i - 1], r = R[i], d = (sd, k) => lk(L, r, sd, k) - lk(L, p, sd, k);          // lo que cambió entre dos lecturas se reparte en los minutos de reloj que pasaron entre ellas
-      const w1 = Math.max(0, Math.min(n - 1, Math.ceil(Math.min(elap(r), lastEl) / 60) - 1)), w0 = Math.max(0, Math.min(w1, Math.floor(Math.min(elap(p), lastEl) / 60)));
+    let pe = 0;          // hasta dónde llegaba el reloj la última vez que cambiaron las cifras: las estadísticas llegan unos segundos después que el reloj
+    for (let i = 1; i < R.length; i++) { const p = R[i - 1], r = R[i], d = (sd, k) => lk(L, r, sd, k) - lk(L, p, sd, k); if (String(r[7]) === String(p[7]) && String(r[8]) === String(p[8])) continue;          // lo que cambió se reparte en los minutos de reloj que pasaron desde el cambio anterior
+      const el = Math.min(elap(r), lastEl), w1 = Math.max(0, Math.min(n - 1, Math.ceil(el / 60) - 1)), w0 = Math.max(0, Math.min(w1, Math.floor(pe / 60))); pe = Math.max(pe, el);
       const f = sd => d(sd, 'yd') / 10 + 1.5 * pos(d(sd, 'fd')) + 3 * pos(d(sd, 'rza')) + 2 * pos(d(sd, 'sk')) + 4 * pos(d(1 - sd, 'to')), fa = f(0) / (w1 - w0 + 1), fh = f(1) / (w1 - w0 + 1);
       for (let w = w0; w <= w1; w++) { A[w] += fa; H[w] += fh; } }
     const nw = Math.max(1, Math.min(n, Math.ceil(lastEl / 60))), net = A.map((v, k) => pos(v) - pos(H[k])), KR = [1, 2, 3, 2, 1];
