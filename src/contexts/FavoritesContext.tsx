@@ -56,7 +56,7 @@ const SPORT_FOLLOWS_KEY = 'analistas_sport_follows';
 
 export type SportFollowKind = 'team' | 'player' | 'league';
 /** Deportes que se siguen en el teléfono con «deporte:tipo:id». */
-export type SportFollowSport = 'bk' | 'nfl';
+export type SportFollowSport = 'bk' | 'nfl' | 'f1';
 export function sportFollowKey(sport: SportFollowSport, kind: SportFollowKind, id: string | number): string {
   return `${sport}:${kind}:${id}`;
 }

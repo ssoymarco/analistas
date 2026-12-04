@@ -15,13 +15,17 @@ import { withAlpha } from './SeasonPill';
 
 const IOS = Platform.OS === 'ios';
 
-export function SeasonSheet({ visible, title, seasons, selectedId, onSelect, onClose }: {
+export function SeasonSheet({ visible, title, seasons, selectedId, onSelect, onClose, subs, cap }: {
   visible: boolean;
   title: string;
   seasons: AvailableSeason[];
   selectedId: number | null;
   onSelect: (seasonId: number) => void;
   onClose: () => void;
+  /** Lo que va a la derecha de cada temporada (`.sear .ch`: el campeón), por id. Sin `subs`, nada. */
+  subs?: Record<number, React.ReactNode>;
+  /** Nota al pie propia del deporte; sin ella, la de las ligas. */
+  cap?: string;
 }) {
   const v = useV2();
   const { t } = useTranslation();
@@ -89,12 +93,15 @@ export function SeasonSheet({ visible, title, seasons, selectedId, onSelect, onC
                     </View>
                   )}
                 </View>
+                {!!subs && (
+                  <View style={subs[x.id] ? s.ch : s.chEmpty}>{subs[x.id]}</View>
+                )}
                 <Text style={[s.ck, { color: v.accent }]}>{on ? '✓' : ''}</Text>
               </Pressable>
             );
           })}
         </View>
-        <Text style={[s.cap, { color: v.t3 }]}>{t('lx.seasonsCap')}</Text>
+        <Text style={[s.cap, { color: v.t3 }]}>{cap ?? t('lx.seasonsCap')}</Text>
       </ScrollView>
     </>
   );
@@ -144,6 +151,8 @@ const s = StyleSheet.create({
   seav: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   seavDot: { width: 6, height: 6, borderRadius: 3 },
   seavText: { fontSize: 10.5, fontWeight: '800', lineHeight: 15.225, letterSpacing: 0.525, textTransform: 'uppercase' },
+  ch: { width: 176, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 5 },
+  chEmpty: { width: 0 },
   ck: { width: 18, fontSize: 14, fontWeight: '800', lineHeight: 20.3, textAlign: 'center' },
   cap: { fontSize: 11, lineHeight: lh(11), marginTop: 6 },
 

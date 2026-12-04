@@ -5,7 +5,7 @@
 // jugar y luego terminados. Abajo, «Más de cada deporte», un renglón por
 // deporte que lleva a su inicio.
 //
-// Hoy la app tiene fútbol, básquetbol y NFL (estos dos solo en la Beta): los
+// Hoy la app tiene fútbol, básquetbol, NFL y Motor (estos tres solo en la Beta): los
 // renglones y las tarjetas de los demás deportes del prototipo aparecerán
 // cuando cada uno se construya.
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
@@ -41,12 +41,14 @@ import { NflCard } from '../nfl/home/NflCard';
 import { nflCompLabel } from '../nfl/home/nflLabels';
 import { useNflFavDays } from '../nfl/home/useNflHome';
 import type { NflGameDoc } from '../../services/nfl/types';
+import { F1FavCard, F1LiveTag, F1NotFollowingNote, useF1FavDays, useF1FavRow, type F1FavItem } from '../f1/home/F1Fav';
 
-/** Un renglón de Favoritos: un partido de fútbol, de básquetbol o de la NFL. */
+/** Un renglón de Favoritos: un partido de fútbol, de básquetbol o de la NFL, o una sesión de Motor. */
 type FavItem =
   | { kind: 'fb'; id: string; t: number; rank: number; m: Match }
   | { kind: 'bk'; id: string; t: number; rank: number; g: BkGameDoc }
-  | { kind: 'nfl'; id: string; t: number; rank: number; g: NflGameDoc };
+  | { kind: 'nfl'; id: string; t: number; rank: number; g: NflGameDoc }
+  | { kind: 'f1'; id: string; t: number; rank: number; x: F1FavItem };
 
 /** En vivo, luego por jugar, luego terminados (como `favRank` de fútbol). */
 function bkRank(g: BkGameDoc | NflGameDoc): number {
@@ -70,19 +72,22 @@ export function MioScreen() {
   const fav = useFavDays(selectedDate);
   const bk = useBkFavDays(selectedDate);
   const nfl = useNflFavDays(selectedDate);
-  const loading = fav.loading || bk.loading || nfl.loading;
+  const f1 = useF1FavDays(selectedDate);
+  const loading = fav.loading || bk.loading || nfl.loading || f1.loading;
   // Todos los deportes en una sola lista: en vivo, por jugar y terminados; dentro, por hora.
   const list = useMemo<FavItem[]>(() => [
     ...fav.list.map(m => ({ kind: 'fb' as const, id: `fb${m.id}`, t: m.timestamp ?? 0, rank: favRank(m), m })),
     ...bk.list.map(g => ({ kind: 'bk' as const, id: `bk${g.id}`, t: g.timestamp, rank: bkRank(g), g })),
     ...nfl.list.map(g => ({ kind: 'nfl' as const, id: `nfl${g.id}`, t: g.timestamp, rank: bkRank(g), g })),
-  ].sort((a, b) => a.rank - b.rank || a.t - b.t), [fav.list, bk.list, nfl.list]);
+    ...f1.list.map(x => ({ kind: 'f1' as const, id: x.id, t: Math.floor(x.t / 1000), rank: x.rank, x })),
+  ].sort((a, b) => a.rank - b.rank || a.t - b.t), [fav.list, bk.list, nfl.list, f1.list]);
   const counts = useMemo(() => {
     const out: Record<string, number> = { ...fav.counts };
     for (const [k, n] of Object.entries(bk.counts)) out[k] = (out[k] ?? 0) + n;
     for (const [k, n] of Object.entries(nfl.counts)) out[k] = (out[k] ?? 0) + n;
+    for (const [k, n] of Object.entries(f1.counts)) out[k] = (out[k] ?? 0) + n;
     return out;
-  }, [fav.counts, bk.counts, nfl.counts]);
+  }, [fav.counts, bk.counts, nfl.counts, f1.counts]);
   const offset = daysFromToday(selectedDate);
   const goToday = useCallback(() => setSelectedDate(isoDay(new Date())), []);
 
@@ -97,6 +102,8 @@ export function MioScreen() {
   const openMatch = useCallback((m: Match) => navigation.navigate('MatchDetail', { match: m }), [navigation]);
   const openGame = useCallback((g: BkGameDoc) => navigation.navigate('BkMatch', { gameId: Number(g.id) }), [navigation]);
   const openNfl = useCallback((g: NflGameDoc) => navigation.navigate('NflMatch', { gameId: Number(g.id) }), [navigation]);
+  // Una sesión de Motor abre su Gran Premio en esa sesión.
+  const openF1 = useCallback((x: F1FavItem) => navigation.navigate('F1Gp', { gpId: x.g.id, tab: x.s.k }), [navigation]);
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: v.bg }} edges={['top']}>
@@ -138,9 +145,11 @@ export function MioScreen() {
                 <FavCard key={x.id} match={x.m} last={i === list.length - 1} onPress={openMatch} />
               ) : x.kind === 'bk' ? (
                 <BkCard key={x.id} game={x.g} meta={bkCompLabel(x.g, t)} last={i === list.length - 1} onPress={openGame} />
-              ) : (
+              ) : x.kind === 'nfl' ? (
                 <NflCard key={x.id} game={x.g} meta={nflCompLabel(x.g, t)} last={i === list.length - 1} onPress={openNfl} />
-              )))}
+              ) : f1.sd ? (
+                <F1FavCard key={x.id} sd={f1.sd} item={x.x} last={i === list.length - 1} onPress={openF1} />
+              ) : null))}
             </View>
           ) : (
             <View style={s.empty}>
@@ -175,6 +184,7 @@ function MoreSports({ afterList }: { afterList: boolean }) {
   const { t } = useTranslation();
   const status = useSportStatus();
   const sports = SPORTS.filter(sp => sp.built && sp.id !== 'mio');
+  const f1Row = useF1FavRow();
 
   // Lo de hoy en fútbol lo publica su inicio. Si todavía no se abrió, basta
   // con la cuenta del día (una lectura agregada, sin bajar los partidos).
@@ -215,13 +225,16 @@ function MoreSports({ afterList }: { afterList: boolean }) {
             </View>
             <Text style={[s.mrwName, { color: v.t1 }]}>{t(`sports.${sp.nameKey}`)}</Text>
             <Text numberOfLines={1} style={[s.mrwN, { color: v.t3 }]}>
-              {/* Básquetbol dice «NBA», como el prototipo; NFL, su semana en curso o «● En vivo» (`NF.menu()`). */}
-              {sp.id === 'bk' ? t('bkh.favRow') : status[sp.id]?.text || t('mio.allMatches')}
+              {/* Básquetbol dice «NBA», como el prototipo; NFL, su semana en curso o «● En vivo» (`NF.menu()`);
+                  Motor, su Gran Premio («GP de Abu Dabi · 4–6 dic») o el campeón al terminar. */}
+              {sp.id === 'bk' ? t('bkh.favRow') : sp.id === 'f1' ? f1Row.text ?? '' : status[sp.id]?.text || t('mio.allMatches')}
             </Text>
+            {sp.id === 'f1' && f1Row.live && <F1LiveTag />}
             <Text style={[s.chv, { color: v.t3 }]}>›</Text>
           </Pressable>
         ))}
       </View>
+      {sports.some(sp => sp.id === 'f1') && f1Row.text != null && !f1Row.following && <F1NotFollowingNote />}
     </>
   );
 }
