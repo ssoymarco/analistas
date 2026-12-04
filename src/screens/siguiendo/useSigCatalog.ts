@@ -294,41 +294,36 @@ export function useSigCatalog({ teamIds, playerIds, leagueIds, query }: Args): S
     return { popularPlayers: dedupe(popular), players: dedupe([...popular, ...extras]) };
   }, [country, language, smPlayers]);
 
-  // ── Ligas: las curadas, con las del país primero; después, las demás que sigas ──
+  // ── Ligas: primero las sugeridas para el país, luego las curadas y al final el resto ──
   const leagues = useMemo<SigItem[]>(() => {
-    const order = new Map<number, number>();
-    buildOnboardingLeagueOrder(country, language).order.forEach((id, i) => order.set(id, i));
-    const rank = (l: PopularItem) => order.get(Number(l.id)) ?? Number.MAX_SAFE_INTEGER;
     const byId = new Map<number, SearchableLeague>();
     smLeagues.forEach(l => byId.set(l.id, l));
+    const curated = new Map<string, PopularItem>();
+    POPULAR_LEAGUES.forEach(l => curated.set(l.id, l));
 
-    const curatedIds = new Set(POPULAR_LEAGUES.map(l => l.id));
-    const curated = [...POPULAR_LEAGUES]
-      .sort((a, b) => rank(a) - rank(b))
-      .map<SigItem>(l => ({
-        key: sigKey('league', l.id),
-        id: l.id,
+    const ids = [
+      ...buildOnboardingLeagueOrder(country, language).order.map(String),
+      ...POPULAR_LEAGUES.map(l => l.id),
+      ...smLeagues.map(l => String(l.id)),
+    ];
+    const out: SigItem[] = [];
+    for (const id of ids) {
+      const meta = curated.get(id);
+      const sm = byId.get(Number(id));
+      if (!meta && !sm) continue;
+      out.push({
+        key: sigKey('league', id),
+        id,
         type: 'league',
         // El nombre, como lo escribe el resto de la app («LaLiga»).
-        name: byId.get(Number(l.id))?.name ?? l.name,
-        sub: l.subtitle,
-        emoji: l.emoji,
-        seasonId: byId.get(Number(l.id))?.seasonId,
-        aliases: l.searchAliases,
-      }));
-    const extras = smLeagues
-      .filter(l => !curatedIds.has(String(l.id)))
-      .map<SigItem>(l => ({
-        key: sigKey('league', l.id),
-        id: String(l.id),
-        type: 'league',
-        name: l.name,
-        sub: l.country ? translateLeagueCountry(l.country) : '',
-        emoji: l.flag || '🏆',
-        seasonId: l.seasonId,
-        aliases: l.searchAliases,
-      }));
-    return dedupe([...curated, ...extras]);
+        name: sm?.name ?? meta?.name ?? '',
+        sub: meta?.subtitle ?? (sm?.country ? translateLeagueCountry(sm.country) : ''),
+        emoji: meta?.emoji ?? (sm?.flag || '🏆'),
+        seasonId: sm?.seasonId,
+        aliases: [...(meta?.searchAliases ?? []), ...(sm?.searchAliases ?? [])],
+      });
+    }
+    return dedupe(out);
   }, [country, language, smLeagues]);
 
   return { teams, players, popularPlayers, leagues };

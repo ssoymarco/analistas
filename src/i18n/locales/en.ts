@@ -605,8 +605,7 @@ const en: TranslationKeys = {
     follow: '＋ Follow',
     following: '✓ Following',
     injured: 'Injured',
-    shareMessage: '{{name}} · {{team}}
-His season numbers on Analistas: {{url}}',
+    shareMessage: '{{name}} · {{team}}\nHis season numbers on Analistas: {{url}}',
     since: 'Since {{year}}',
     pos: {
       G: 'Goalkeeper',

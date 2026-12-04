@@ -25,8 +25,8 @@ export const POPULAR_TEAMS: PopularItem[] = [
   { id: '2282', name: 'Monterrey',           subtitle: 'Liga MX · México',             emoji: 'MO', apiId: 2282, image: fbTeamLogo(2282) },
   { id: '2286', name: 'Pumas UNAM',          subtitle: 'Liga MX · México',             emoji: 'PU', apiId: 2286, image: fbTeamLogo(2286) },
   // La Liga
-  { id: '541', name: 'Real Madrid',         subtitle: 'La Liga · España',             emoji: 'RM', apiId: 541, image: fbTeamLogo(541) },
-  { id: '529', name: 'FC Barcelona',        subtitle: 'La Liga · España',             emoji: 'FC', apiId: 529, image: fbTeamLogo(529) },
+  { id: '541', name: 'Real Madrid',         subtitle: 'LaLiga · España',             emoji: 'RM', apiId: 541, image: fbTeamLogo(541) },
+  { id: '529', name: 'FC Barcelona',        subtitle: 'LaLiga · España',             emoji: 'FC', apiId: 529, image: fbTeamLogo(529) },
   // Premier League
   { id: '40', name: 'Liverpool',           subtitle: 'Premier League · Inglaterra',  emoji: 'LI', apiId: 40, image: fbTeamLogo(40) },
   { id: '50', name: 'Manchester City',     subtitle: 'Premier League · Inglaterra',  emoji: 'MC', apiId: 50, image: fbTeamLogo(50) },
@@ -40,7 +40,7 @@ export const POPULAR_TEAMS: PopularItem[] = [
   { id: '496', name: 'Juventus',            subtitle: 'Serie A · Italia',             emoji: 'JU', apiId: 496, image: fbTeamLogo(496) },
   { id: '489', name: 'AC Milan',            subtitle: 'Serie A · Italia',             emoji: 'AC', apiId: 489, image: fbTeamLogo(489) },
   { id: '505', name: 'Inter',               subtitle: 'Serie A · Italia',             emoji: 'IN', apiId: 505, image: fbTeamLogo(505) },
-  { id: '536', name: 'Sevilla',             subtitle: 'La Liga · España',             emoji: 'SE', apiId: 536, image: fbTeamLogo(536) },
+  { id: '536', name: 'Sevilla',             subtitle: 'LaLiga · España',             emoji: 'SE', apiId: 536, image: fbTeamLogo(536) },
   // Americas
   { id: '451', name: 'Boca Juniors',        subtitle: 'Liga Profesional · Argentina', emoji: 'BJ', apiId: 451, image: fbTeamLogo(451) },
   { id: '435', name: 'River Plate',         subtitle: 'Liga Profesional · Argentina', emoji: 'RP', apiId: 435, image: fbTeamLogo(435) },
@@ -57,6 +57,8 @@ export const POPULAR_TEAMS: PopularItem[] = [
 ];
 
 export const POPULAR_LEAGUES: PopularItem[] = [
+  { id: '1', name: 'Mundial',               subtitle: 'Selecciones',      emoji: '🌎', apiId: 1,    searchAliases: ['copa del mundo', 'world cup', 'mundial'] },
+  { id: '2', name: 'Champions League',      subtitle: 'Europa',           emoji: '🏆', apiId: 2,    searchAliases: ['ucl', 'liga de campeones'] },
   { id: '262', name: 'Liga MX',              subtitle: 'México',           emoji: '🇲🇽', apiId: 262,  searchAliases: ['ligamx', 'liga mexicana', 'apertura', 'clausura'] },
   { id: '39', name: 'Premier League',       subtitle: 'Inglaterra',       emoji: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', apiId: 39,    searchAliases: ['epl', 'liga inglesa'] },
   { id: '140', name: 'La Liga',              subtitle: 'España',           emoji: '🇪🇸', apiId: 140,  searchAliases: ['laliga', 'liga espanola', 'liga española'] },

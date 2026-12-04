@@ -17,14 +17,13 @@ import { lh, useV2 } from '../../theme/v2';
 import { RoundButton } from '../../ui/v2/RoundButton';
 import { BackIcon, ShareIcon } from '../../ui/v2/icons';
 import { TeamLogo } from '../../ui/v2/TeamLogo';
-import { usePlayerDetail } from '../../hooks/usePlayerDetail';
 import { useFavorites } from '../../contexts/FavoritesContext';
 import { reportTabBarScroll, useTabBarSpace } from '../../navigation/tabBar';
 import type { PartidosStackParamList } from '../../navigation/AppNavigator';
 import { DOWNLOAD_URL } from '../../config/site';
 import { haptics } from '../../utils/haptics';
-import { buildProfile } from './data';
-import { f1, totals, type LogEntry, type PlayerProfile } from './model';
+import { usePlayerProfile } from './usePlayerProfile';
+import { f1, totals, type LogEntry } from './model';
 import { PlayerPhoto, useTeamColor } from './parts';
 import type { PlayerPaneProps, PlayerTabKey } from './types';
 import { ResumenPane } from './panes/ResumenPane';
@@ -37,24 +36,13 @@ type Props = NativeStackScreenProps<PartidosStackParamList, 'PlayerDetail'>;
 const TABS: PlayerTabKey[] = ['resumen', 'stats', 'partidos', 'tray'];
 
 export function PlayerScreen({ route }: Props) {
-  const { playerId, playerName, playerImage, teamName, teamLogo, jerseyNumber } = route.params;
+  const { playerId } = route.params;
   const v = useV2();
   const { t } = useTranslation();
   const navigation = useNavigation<NativeStackNavigationProp<PartidosStackParamList>>();
   const tabBarSpace = useTabBarSpace();
   const { isFollowingPlayer, toggleFollowPlayer } = useFavorites();
-  const { data, loading } = usePlayerDetail(playerId, playerName, playerImage, teamName, teamLogo, jerseyNumber);
-
-  // Mientras llega la ficha se pinta con lo que ya traía quien abrió la pantalla.
-  const profile: PlayerProfile = useMemo(() => {
-    if (data) return buildProfile(data, year => t('px.since', { year }));
-    return {
-      id: playerId, name: playerName, fullName: playerName, photo: playerImage ?? '', number: jerseyNumber && jerseyNumber > 0 ? jerseyNumber : null,
-      pos: null, injured: false, age: null, birthDate: null, country: null, birthPlace: null, heightCm: null, weightKg: null,
-      team: teamName ? { id: 0, name: teamName, logo: teamLogo ?? '' } : null,
-      color: '', rows: [], log: [], hist: [], career: [], trophies: [], absences: [],
-    };
-  }, [data, playerId, playerName, playerImage, teamName, teamLogo, jerseyNumber, t]);
+  const { profile, loading } = usePlayerProfile(route.params);
   const color = useTeamColor(profile.color);
   const all = useMemo(() => totals(profile.rows, 'all', profile.log), [profile]);
   const gk = profile.pos === 'G';
@@ -205,7 +193,7 @@ export function PlayerScreen({ route }: Props) {
 
         {/* 2 · Contenido de la pestaña */}
         <View style={s.pane}>
-          {loading && !data ? (
+          {loading ? (
             <>
               <View style={[s.skel, { backgroundColor: v.card, height: 150 }]} />
               <View style={[s.skel, { backgroundColor: v.card, height: 210 }]} />

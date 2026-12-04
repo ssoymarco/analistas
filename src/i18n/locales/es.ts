@@ -613,8 +613,7 @@ const es = {
     follow: '＋ Seguir',
     following: '✓ Siguiendo',
     injured: 'Lesionado',
-    shareMessage: '{{name}} · {{team}}
-Sus cifras de la temporada en Analistas: {{url}}',
+    shareMessage: '{{name}} · {{team}}\nSus cifras de la temporada en Analistas: {{url}}',
     since: 'Desde {{year}}',
     pos: {
       G: 'Portero',

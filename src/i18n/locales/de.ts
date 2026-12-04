@@ -604,8 +604,7 @@ const de: TranslationKeys = {
     follow: '＋ Folgen',
     following: '✓ Gefolgt',
     injured: 'Verletzt',
-    shareMessage: '{{name}} · {{team}}
-Seine Saisonzahlen bei Analistas: {{url}}',
+    shareMessage: '{{name}} · {{team}}\nSeine Saisonzahlen bei Analistas: {{url}}',
     since: 'Seit {{year}}',
     pos: {
       G: 'Torwart',

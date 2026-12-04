@@ -601,8 +601,7 @@ const tr: TranslationKeys = {
     follow: '＋ Takip et',
     following: '✓ Takipte',
     injured: 'Sakat',
-    shareMessage: '{{name}} · {{team}}
-Sezon rakamları Analistas\'ta: {{url}}',
+    shareMessage: '{{name}} · {{team}}\nSezon rakamları Analistas\'ta: {{url}}',
     since: '{{year}} yılından beri',
     pos: {
       G: 'Kaleci',
