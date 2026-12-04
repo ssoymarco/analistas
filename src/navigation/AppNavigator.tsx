@@ -15,7 +15,7 @@ import { useThemeColors } from '../theme/useTheme';
 import { useDarkMode } from '../contexts/DarkModeContext';
 import { useOnboarding } from '../contexts/OnboardingContext';
 import { OnboardingScreen } from '../screens/onboarding/OnboardingScreen';
-import { PartidosScreen } from '../screens/PartidosScreen';
+import { SportHome } from '../screens/home/SportHome';
 import { SiguiendoScreen as FavoritosScreen } from '../screens/siguiendo/SiguiendoScreen';
 import { NoticiasScreen } from '../screens/NoticiasScreen';
 import { NewsDetailScreen } from '../screens/NewsDetailScreen';
@@ -151,7 +151,7 @@ const IosTab         = createBottomTabNavigator<RootTabParamList>();
 function PartidosNavigator() {
   return (
     <PartidosStack.Navigator screenOptions={{ headerShown: false }}>
-      <PartidosStack.Screen name="PartidosHome" component={PartidosScreen} />
+      <PartidosStack.Screen name="PartidosHome" component={SportHome} />
       <PartidosStack.Screen
         name="MatchDetail"
         component={MatchDetailScreen}

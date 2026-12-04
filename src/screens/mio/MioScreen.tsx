@@ -31,7 +31,7 @@ import { countFixturesByDate } from '../../services/football/matches';
 import type { PartidosStackParamList } from '../../navigation/AppNavigator';
 import type { Match } from '../../data/types';
 import { FavCard } from './FavCard';
-import { isoDay, shiftDay, useFavDays } from './useFavDays';
+import { isoDay, useFavDays } from './useFavDays';
 
 function daysFromToday(iso: string): number {
   const ms = new Date(iso + 'T12:00:00').getTime() - new Date(isoDay(new Date()) + 'T12:00:00').getTime();
@@ -109,7 +109,7 @@ export function MioScreen() {
             </View>
           )}
 
-          <MoreSports />
+          <MoreSports afterList={!loading && list.length > 0} />
         </View>
         <View style={{ height: 80 }} />
       </ScrollView>
@@ -129,7 +129,7 @@ export function MioScreen() {
 }
 
 /** «Más de cada deporte»: un renglón por deporte construido, con lo de hoy. */
-function MoreSports() {
+function MoreSports({ afterList }: { afterList: boolean }) {
   const v = useV2();
   const { t } = useTranslation();
   const status = useSportStatus();
@@ -155,7 +155,8 @@ function MoreSports() {
   if (!sports.length) return null;
   return (
     <>
-      <Text style={[s.slabel, { color: v.t3 }]}>{t('mio.more')}</Text>
+      {/* En el prototipo el margen de 14 se junta con los 8 de la tarjeta de arriba. */}
+      <Text style={[s.slabel, { color: v.t3, marginTop: afterList ? 6 : 14 }]}>{t('mio.more')}</Text>
       <View style={[s.sec, { backgroundColor: v.card }]}>
         {sports.map((sp, i) => (
           <Pressable
@@ -168,7 +169,9 @@ function MoreSports() {
               pressed && { opacity: 0.7 },
             ]}
           >
-            <SportIcon sport={sp.id} size={20} color={v.t2} />
+            <View style={s.mrwIcon}>
+              <SportIcon sport={sp.id} size={20} color={v.t2} />
+            </View>
             <Text style={[s.mrwName, { color: v.t1 }]}>{t(`sports.${sp.nameKey}`)}</Text>
             <Text numberOfLines={1} style={[s.mrwN, { color: v.t3 }]}>
               {status[sp.id]?.text || t('mio.allMatches')}
@@ -180,8 +183,6 @@ function MoreSports() {
     </>
   );
 }
-
-export { shiftDay };
 
 const s = StyleSheet.create({
   dfull: { alignItems: 'center', paddingVertical: 8, borderBottomWidth: 1 },
@@ -198,11 +199,12 @@ const s = StyleSheet.create({
     lineHeight: lh(11),
     letterSpacing: 1,
     textTransform: 'uppercase',
-    marginTop: 14,
     marginBottom: 8,
     marginHorizontal: 18,
   },
   mrw: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 13, paddingHorizontal: 16 },
+  // `.e` lleva letra de 17: el renglón mide lo de esa línea, no lo del dibujo.
+  mrwIcon: { height: lh(17), justifyContent: 'center' },
   mrwName: { fontSize: 14, fontWeight: '700', lineHeight: lh(14) },
   mrwN: { flex: 1, fontSize: 12, fontWeight: '600', lineHeight: lh(12) },
   chv: { fontSize: 18, lineHeight: 18 },

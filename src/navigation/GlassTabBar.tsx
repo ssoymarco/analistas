@@ -90,6 +90,16 @@ export function GlassTabBar({ state, descriptors, navigation, icons }: Props) {
     return typeof label === 'string' ? label : fallback;
   };
 
+  // Una pantalla puede cambiar el ícono de su pestaña con `tabBarIcon` (la
+  // primera pestaña muestra el del deporte que se ve: Partidos o Favoritos).
+  const iconOf = (route: (typeof state.routes)[number]): ImageSourcePropType => {
+    const own = descriptors[route.key]?.options.tabBarIcon;
+    const src: unknown = typeof own === 'function' ? own({ focused: false, color: '', size: 0 }) : undefined;
+    return typeof src === 'number' || (!!src && typeof src === 'object' && 'uri' in src)
+      ? (src as ImageSourcePropType)
+      : icons[route.name];
+  };
+
   const press = (route: (typeof state.routes)[number]) => {
     // Tocar la barra recogida solo la abre, como en iOS.
     if (minimized) {
@@ -148,7 +158,7 @@ export function GlassTabBar({ state, descriptors, navigation, icons }: Props) {
                   accessibilityState={{ selected: isFocused }}
                   style={[s.tabButton, isFocused && { backgroundColor: p.selected }]}
                 >
-                  <Image source={icons[route.name]} style={[s.icon, { tintColor: color }]} />
+                  <Image source={iconOf(route)} style={[s.icon, { tintColor: color }]} />
                   {!minimized && (
                     <Text numberOfLines={1} allowFontScaling={false} style={[s.label, { color }]}>
                       {label}
