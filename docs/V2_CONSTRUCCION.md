@@ -18,7 +18,7 @@ Rama de trabajo: `claude/kind-bell-sp4xrr`. La app de la tienda (1.5.0) sale de 
 | 1 | Cascarón común | Hecho, por confirmar en el iPhone (4-dic-2026): Partidos, día sin partidos, menú y hoja de deportes, Favoritos, Siguiendo, búsqueda y Notificaciones |
 | 2 | Fútbol rediseñado | En curso (4-dic-2026): pantalla del partido, perfiles de equipo, liga y jugador, hoja «En este partido» y Siguiendo, hechos y comparados con el prototipo; por confirmar en el iPhone |
 | 3 | Pantallas comunes | Hecho, por confirmar en el iPhone (4-dic-2026): Noticias, Perfil, Racha, Hazte Titular, ícono y bienvenida |
-| 4 | Deportes nuevos (NBA y NFL para la 2.0) | Sin empezar |
+| 4 | Deportes nuevos (NBA y NFL para la 2.0) | En curso (4-dic-2026): NBA (inicio, partido y perfiles) y NFL (inicio) hechos y comparados con el prototipo, solo en la Beta; servidores escritos y probados, sin encender |
 | 5 | Avisos | Sin empezar |
 | 6 | Live Activities por deporte | Sin empezar |
 | 7 | Pruebas con personas y publicación | Sin empezar |
@@ -299,6 +299,35 @@ oculta. Las rutas conservan su nombre; las pantallas anteriores quedan en el rep
 **Preguntas para el dueño:** ¿abrir en Favoritos o recordar el último deporte? ¿Tema «Sistema»? ¿«Deportes que
 ves»? ¿Qué redes van en «Sobre Analistas»? ¿Inicio con correo? ¿Apagar avisos al omitir ese paso de la bienvenida?
 ¿El sitio puede marcar categoría, equipos y partido en cada nota?
+
+## Fase 4: NBA y NFL (4-dic-2026)
+
+Mismo método que las fases anteriores. Ambos deportes salen **solo en la Beta** (`built: IS_BETA` en
+`src/config/sports.ts`) y la app solo lee Firestore (`bk_*` para básquetbol, `nfl_*` para NFL), nunca al proveedor.
+
+**Servidores** (`functions/src/basketball/`, `functions/src/nfl/`): escritos y probados contra los datos guardados del
+prototipo y con pocas consultas reales. **No están encendidos**: no se exportan en `functions/src/index.ts`. Los pasos
+para encenderlos, que necesitan permiso del dueño, están en `docs/NBA_SERVIDOR.md` y `docs/NFL_SERVIDOR.md`.
+Mientras sigan apagados, la Beta muestra NBA y NFL sin partidos.
+
+**NBA** (`src/screens/bk/`, `src/services/basketball/`):
+- Inicio con la tira de días, tarjetas en previa, vivo («EN VIVO», como el prototipo) y final, y día sin partidos.
+- Partido con Resumen, Jugadores, Equipos, Tabla, Historial y Previa.
+- Perfiles de equipo, liga (tabla y playoffs) y jugador, y la hoja de Modo Rival.
+- Ocultos: campana, Modo Estadio y «Seguir solo este partido» (no hay avisos de básquetbol); robos, tapones, rebotes
+  por tipo y faltas por jugador (el proveedor no los da); la LNBP, que no tiene diseño.
+- Seguir equipos o jugadores se guarda solo en el teléfono (`analistas_sport_follows`). Guardarlo en la cuenta pide
+  cambiar las reglas de Firestore.
+- Arreglo pendiente en el servidor: guarda 0 en tiros de campo de 2 por jugador cuando no hay dato
+  (`functions/src/basketball/mapping.ts`).
+
+**NFL** (`src/screens/nfl/`, `src/services/nfl/`):
+- Inicio con la tira de semanas, tarjetas («Final · TE» en tiempo extra, sede solo si es neutral), «Descansan» y la
+  fila en Favoritos y en el menú de deportes.
+- Ocultos: partidos seguidos uno por uno y el chip de Modo Estadio. El botón del calendario se ve pero no hace nada
+  (el calendario de temporada no está diseñado). Se agregó un aviso «Esta semana no hay partidos de NFL» para cuando
+  no hay datos.
+- El plan de datos de la NFL vence el 2-ene-2027, antes de los comodines (9–11 de enero).
 
 ## Analistas Beta: la app de pruebas
 
