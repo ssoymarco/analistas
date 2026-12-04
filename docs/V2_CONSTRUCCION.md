@@ -131,6 +131,37 @@ ojo.
 
 **Sigue**: estado vacío; calendario; Favoritos; Siguiendo; búsqueda.
 
+## Fase 2: fútbol rediseñado (en curso)
+
+### Pantalla del partido (`src/screens/match/`)
+
+Sustituye a `MatchDetailScreen.tsx` (la ruta sigue llamándose `MatchDetail`). Es `game()` de `fb.js`.
+
+- **`MatchScreen.tsx`, el cascarón:** barra de arriba (regresar; título «Liga · Jornada» que abre la liga; al
+  desplazar más de 118 px el título deja su lugar al marcador compacto; campana, 🏟️ Modo Estadio y compartir, y en un
+  partido terminado solo compartir), encabezado de previa (hora, VS, cuenta regresiva, seguir a cada equipo con el
+  botón redondo) o de en vivo y final (marcador en cifras condensadas, «EN VIVO · 53'» / «Final · 2 dic», seguir con
+  la insignia sobre el escudo), goleadores, pestañas pegadas arriba y el contenido de la pestaña.
+- **Pestañas:** Previa / En vivo / Resumen, Alineaciones, Estadísticas (no en la previa), Tabla e Historial. **Sale
+  «Noticias» y entra «Historial»** (decisión del dueño, 2-dic-2026). Cada una vive en `panes/` y recibe lo mismo
+  (`types.ts`: partido, detalle, momento, colores, tabla y `goTab`).
+- **«Local · 6.º»:** el lugar sale de la tabla de la liga (`useStandings`); `utils/ordinal.ts` lo escribe según el
+  idioma.
+- **Colores de equipo** (`utils/matchColors.ts`): los mismos del prototipo, en `config/teamKitColors.ts` (546 equipos,
+  generado de `fb.json`). Si los dos se parecen, el visitante usa su alterno. Los equipos que no están en la tabla
+  usan rojo y verde. **Pendiente:** que el servidor guarde el color de cada equipo (el proveedor lo da con la
+  alineación) para no depender de la tabla.
+- **Piezas comunes nuevas** (`src/ui/v2/Blk.tsx`): bloque, título, fila de equipos, selector, dato → valor, nota y
+  rótulo. `TeamLogo.tsx`: escudo o logotipo. `RoundButton` acepta tamaño (38, 36, 34) y estado encendido.
+- **Lo que cambia respecto a la app anterior** (así está en el prototipo): no hay avisos emergentes al seguir a un
+  equipo ni al activar Modo Estadio (el modo activo se ve en una pastilla sobre el encabezado), ni botón «volver
+  arriba». **Por decidir con el dueño:** deslizar a los lados para cambiar de pestaña (la app anterior lo tenía; el
+  prototipo no lo puede mostrar).
+
+**Banco de pruebas.** Para comparar con el prototipo sin teléfono, las piezas se montan en el navegador con
+`react-native-web` y los mismos datos del prototipo (dos partidos: Real Sociedad 0–4 Real Madrid, en vivo y terminado;
+Toluca – Cruz Azul, previa) y se capturan junto a la captura del prototipo.
+
 ## Analistas Beta: la app de pruebas
 
 Es la misma app compilada con `APP_VARIANT=beta` (lo hace solo el perfil `beta` de `eas.json`). Todo lo que cambia
