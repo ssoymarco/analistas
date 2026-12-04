@@ -4,7 +4,8 @@ Uso: nfl_vivo.py [informe]
 Lee mediciones/nfl_<id>/ (o, si no está la carpeta, mediciones/nfl_<id>.tar.gz) y agrega a proto/nfl.json la clave L:
   L[id] = {K: nombres de las cifras de equipo, R: lecturas, E: anotaciones tal como fueron llegando, PK/PS: jugadores}
   - R: [hora, estado, segundos que quedan en el cuarto, puntos visita, puntos local, cuartos visita, cuartos local,
-        cifras visita, cifras local]. Una fila cada vez que cambió el reloj, el marcador o una estadística.
+        cifras visita, cifras local]. Una fila cada vez que cambió el reloj, el marcador o una estadística. Los cuartos
+        siempre suman el total (el proveedor sube primero el total y después la casilla).
   - E: [hora, lista completa de anotaciones] cada vez que cambió (así se reproducen también las correcciones).
   - PS: [hora, {equipo: {grupo: [[jugador, cifras…]]}}], una foto cada ~3 minutos y la última.
 Con «informe» imprime además cada cuánto actualizó el proveedor cada cosa. nfl_prep.py lo llama al final.
@@ -74,7 +75,9 @@ def build(gid, N, informe=False):
     QI = {'Q1': 1, 'Q2': 2, 'HT': 2, 'Q3': 3, 'Q4': 4, 'OT': 5, 'FT': 4, 'AOT': 5}
     for r in R:
         n = QI.get(r[1], 4)
-        for k in (5, 6): r[k] = [v or 0 for v in r[k][:n]]
+        for k in (5, 6):
+            r[k] = [v or 0 for v in r[k][:n]]; r[k] += [0] * (n - len(r[k]))
+            r[k][-1] += r[k - 2] - sum(r[k])          # el total sube antes que la casilla del cuarto (un touchdown entra como 6 y su casilla espera al extra): lo que falta va al cuarto en curso
     # fotos de jugadores: una cada ~3 min, la última de cada cuarto y la final
     PS, lastt = [], 0; qend = set()
     for i, (t, snap) in enumerate(PSall):

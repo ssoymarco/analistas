@@ -464,10 +464,8 @@ Prototipo: https://claude.ai/artifact/5jnMM1mE2fXkbiuDVexmR7 (abre en NFL) · c�
   con detalle son ~560 llamadas.
 - Plan gratuito (lo que se usó al empezar): 100 llamadas al día y 10 por minuto; deja pedir partidos por id y por
   fecha de hoy ±1 día, su detalle, bajas y fichas de jugador, pero no la temporada actual, la tabla ni los planteles.
-- **Falta medir el vivo**: estados durante el partido, cada cuánto cambian el marcador y las estadísticas. De eso
-  dependen el índice de presión por tramo y las estadísticas por cuarto (guardando cada lectura). **Programado**
-  (aprobado por el dueño): Chiefs en Rams, jueves 3-dic, desde las 17:30 de la Ciudad de México, con
-  `docs/prototipos/f1/nfl_medir.py`; las lecturas quedan en `docs/prototipos/f1/mediciones/`.
+- **El vivo ya se midió** (Chiefs en Rams, 3-dic-2026): estados, cada cuánto cambia cada cosa y lo que llega tarde
+  están en «NFL: medición del vivo», más abajo.
 
 ### NFL: decisiones de diseño en el prototipo (pasos 1 y 2; por confirmar con el dueño)
 - **Inicio por semana**: el mismo `DateNavigator`, con una celda por semana (pretemporada, 18 semanas, postemporada).
@@ -481,12 +479,13 @@ Prototipo: https://claude.ai/artifact/5jnMM1mE2fXkbiuDVexmR7 (abre en NFL) · c�
 - **El «índice de presión» se reserva para la onda en el tiempo** (decisión del dueño, 2-dic-2026: lo que había no se
   parecía al de fútbol). El de la NFL se arma con lecturas en vivo: por cada tramo de reloj, lo que cada equipo avanzó
   y presionó (yardas, primeros y diez, llegadas a zona roja, capturas y pérdidas forzadas), con las anotaciones
-  marcadas, y debajo la barra de dominio, igual que en fútbol. Solo existe para partidos seguidos en vivo; se
-  confirma con la medición del jueves. Para partidos anteriores no hay forma: el proveedor solo da totales.
+  marcadas, y debajo la barra de dominio, igual que en fútbol. Solo existe para partidos seguidos en vivo
+  (confirmado con la medición del 3-dic: sale bien; ver «NFL: paso 5, en vivo»). Para partidos anteriores no hay
+  forma: el proveedor solo da totales.
 - **Dominio del partido** (antes «índice de presión»; propio, 100 % entre los dos equipos; **no usa el marcador**): avance (yardas por jugada, 25),
   primeros y diez (15), 3.ª y 4.ª oportunidad (15), llegadas a zona roja (15), cuidado del balón (10), presión al
   mariscal (capturas ×2 + golpes + tacleadas para pérdida, 10) y posesión (10). Con 4 puntos o menos de diferencia se
-  dice «partido parejo». En vivo se recalcularía con cada lectura y se dibujaría por tramos (pendiente de medir).
+  dice «partido parejo». En vivo se recalcula con cada lectura y va debajo de la onda.
 - **Figura del partido**: la elegimos con sus números (yardas, anotaciones, intercepciones, capturas), con ventaja
   para el equipo que ganó.
 - **Alineaciones como organigrama** (pedido del dueño: usar el método que entiende un fan de la NFL). En la NFL no hay
@@ -552,13 +551,89 @@ Prototipo: https://claude.ai/artifact/5jnMM1mE2fXkbiuDVexmR7 (abre en NFL) · c�
 ### NFL: pendientes
 - [ ] Revisión de los pasos 1 y 2 con el dueño.
 - [x] Previa del partido, organigrama, reporte de lesiones e historial entre equipos (en el prototipo).
-- [ ] Medir el vivo (programado: Chiefs en Rams, jueves 3-dic) y, con esas lecturas, armar el índice de presión
-      verdadero y diseñar la pestaña En vivo. Anotar aquí el resultado.
+- [x] Medir el vivo (Chiefs en Rams, jueves 3-dic) y, con esas lecturas, armar el índice de presión verdadero y la
+      pestaña En vivo (en el prototipo; por revisar con el dueño). Resultado en «NFL: medición del vivo».
+- [ ] **Por decidir con el dueño:** el aviso «Inactivos confirmados». El proveedor no entregó los inactivos ni antes,
+      ni durante, ni después del partido medido; tal como está, ese aviso no tiene de dónde salir.
+- [ ] Medir un domingo con varios partidos a la vez (una sola consulta por fecha) y un partido con tiempo extra: no
+      tocó ver los estados `OT` y `AOT` en vivo.
 - [x] Perfiles de equipo, jugador y liga (en el prototipo; por revisar con el dueño).
 - [x] Favoritos, Siguiendo, notificaciones y Modo Estadio para NFL (en el prototipo).
 - [ ] Postemporada (cuadro real cuando el proveedor ponga los equipos y el Super Bowl) y vista de fuera de temporada.
 - [ ] Búsqueda dentro de NFL y calendario de la temporada (hoy son un aviso, igual que en los demás deportes).
-- [ ] Backend `af_*`: calendario, lector en vivo, guardar cada lectura de estadísticas y las bajas de cada semana.
+- [ ] Backend `af_*`: calendario, lector en vivo con las reglas de «NFL: medición del vivo», guardar cada lectura de
+      estadísticas y las bajas de cada semana.
+
+### NFL: medición del vivo (Chiefs en Rams, 3-dic-2026)
+Un partido seguido de principio a fin: el marcador cada 15 s, las anotaciones y las estadísticas de equipo cada 30 s y
+las de jugadores cada 60 s (unas 1,800 llamadas en total, ningún error del proveedor). Datos en
+`docs/prototipos/f1/mediciones/nfl_21692.tar.gz`; `nfl_vivo.py informe` repite el análisis.
+- **Estados vistos**: `NS`, `Q1`, `Q2`, `HT`, `Q3`, `Q4` y `FT`. No hay estado entre cuartos. No tocó tiempo extra
+  (`OT`, `AOT`) ni partido suspendido.
+- **El reloj** (`timer`) es el tiempo que queda en el cuarto («8:36»); en el medio tiempo y al final viene vacío. Nunca
+  retrocedió. La primera lectura en juego llegó 5 minutos después de la hora del calendario.
+- **Cada cuánto cambia**: avanza a saltos, no jugada por jugada. Hubo 45 cambios de reloj o marcador en 2 h 48 min: lo
+  normal son 2 minutos entre uno y otro, pero 9 veces pasaron más de 5 minutos y 4 veces más de 8 (el peor, 16 minutos
+  en pleno segundo cuarto). Al cierre del primer tiempo actualizó casi cada minuto.
+- **El marcador casi siempre llega con la anotación**: en 4 de 6 anotaciones el reloj de esa lectura era el de la
+  jugada; otra cayó dentro del hueco de 16 minutos y se supo cuando el reloj ya iba 1:46 más adelante, y la última
+  llegó junto con el medio tiempo. La anotación aparece en la lista a la vez o hasta 15 s después.
+- **El touchdown llega en dos partes**: primero sube el total 6 puntos y el punto extra o la conversión llega de 3 a 4
+  minutos después. La casilla del cuarto puede esperar a esa segunda parte (el total decía 15 y las casillas sumaban 9),
+  y la jugada puede no estar en la lista hasta entonces (4 min 15 s en el touchdown con conversión de 2 puntos). Al
+  revés también pasó: la jugada llegó ya con su punto extra (7) cuando el total decía 6.
+- **Estadísticas de equipo**: completas y en vivo (jugadas, yardas, primeros y diez, series, posesión, 3.ª y 4.ª
+  oportunidad, zona roja, castigos, pérdidas, capturas). Cambian con el mismo ritmo que el reloj y suelen llegar unos
+  segundos después de él. El número de series sube cuando el equipo toma el balón: con eso se sabe quién lo tiene.
+- **Estadísticas de jugadores**: mismo ritmo; a veces van una actualización atrás de las de equipo.
+- **Medio tiempo**: `HT` llegó junto con la última anotación de la mitad; el tercer cuarto no se anunció hasta su
+  primera anotación, 23 minutos después.
+- **Final**: `FT` llegó con el reloj en vacío; un segundo después cambiaron por última vez las estadísticas de equipo y
+  a los 30 s las de jugadores. En los 10 minutos siguientes no hubo correcciones.
+- **Reporte de lesiones**: el de los Chiefs estaba desde antes; el de los Rams venía vacío 1 h 45 min antes del inicio
+  y se llenó 50 minutos antes. **Los inactivos del partido no llegaron nunca** (ni 90 minutos antes, ni durante, ni
+  después); el reporte no cambió en todo el partido.
+- **Momios**: 8 casas antes del inicio; no se siguieron durante el juego.
+- **No se pudo medir** el retraso real contra la transmisión: no hay otra fuente permitida con qué comparar.
+- **Sigue sin dar** en vivo: jugada por jugada, oportunidad y yardas por avanzar, yarda del balón ni quién tiene la
+  posesión (se deduce del número de series).
+
+Reglas para el servidor (`af_*`), salidas de la medición:
+- Consultar cada 30 s basta; con varios partidos a la vez, una sola consulta por fecha trae marcador y reloj de todos,
+  y el detalle se pide solo del partido que cambió.
+- **Guardar cada lectura** de estadísticas de equipo con su reloj: de ahí salen la onda de presión y las yardas por
+  cuarto, que el proveedor no da después.
+- El marcador es el mayor entre el total y el de la última anotación de la lista; las casillas por cuarto se completan
+  con lo que falte en el cuarto en curso.
+- Si el total subió y la jugada aún no está en la lista, se anota «Touchdown» o «Gol de campo» sin detalle y se
+  completa cuando llegue. El aviso de anotación sale con el total, no espera a la lista.
+- Decir en pantalla hace cuánto llegó el último dato.
+
+### NFL: paso 5, en vivo (4-dic-2026; por confirmar con el dueño)
+Código: bloque «Partido en vivo» de `nfl.js`, `nfl_vivo.py` (pasa la medición a `proto/nfl.json`, clave `L`) y `nfl.css`.
+- **Muestra con el partido real**: momentos «Jue 3 dic · NFL en vivo», «NFL, a segundos de una anotación» y «NFL, al
+  terminar». Chiefs en Rams se vuelve a jugar lectura por lectura, con sus pausas, mientras corre el reloj del prototipo.
+- **En el inicio y en Favoritos**: tarjeta con el marcador, «3C · 4:52» y el destello de anotación (la misma pieza
+  que el gol de fútbol).
+- **En el partido**: encabezado «EN VIVO · 3C · 4:52», marcador por cuarto con el cuarto en curso marcado, y la
+  primera pestaña pasa a llamarse **En vivo**, con los bloques en este orden:
+  1. **«Índice de presión»**: la onda, igual que la de fútbol (visita arriba, local abajo, línea de «ahora», marcas de
+     touchdown y gol de campo, cuartos y medio tiempo). Por cada minuto de reloj: yardas ÷ 10, primer y diez = 1.5,
+     llegada a zona roja = 3, captura = 2 y balón recuperado = 4; lo que cambió entre dos lecturas se reparte entre los
+     minutos de reloj que pasaron, y la diferencia entre los dos equipos se suaviza con los minutos vecinos. Debajo, la
+     barra «Dominio del partido», la frase de quién aprieta en los últimos minutos y «Frente por frente».
+  2. **«Serie en curso»**: quién tiene el balón y qué lleva (jugadas, yardas, primeros y diez, tiempo, «en zona
+     roja») y hace cuánto llegó el último dato. Si acaba de anotar, dice «Última serie · terminó en touchdown».
+  3. Anotaciones por cuarto y flujo del partido hasta el minuto en curso.
+  4. Figuras «hasta ahora».
+  5. **«Tabla en vivo»**: la división de cada equipo con el marcador de ahora y la frase de quién sube o baja.
+- **Estadísticas** en vivo, más **«Yardas por cuarto»** (solo existe para partidos medidos). **Alineaciones** con lo
+  que lleva cada jugador. **Tabla** con punto rojo en los equipos que están jugando y el aviso de tabla en vivo.
+- Empatados en pleno juego, la tabla y las marcas no se mueven; solo cuenta el empate si así termina.
+- **Al terminar**, el partido queda como cualquier terminado y conserva su onda en el Resumen. Los partidos que no se
+  siguieron en vivo muestran «Dominio del partido» y la nota «Sin la onda minuto a minuto».
+- **Se dice en pantalla** que las cifras llegan cada pocos minutos y no jugada por jugada.
+- **Queda por ver con el dueño**: el nombre y el peso de cada cosa en la onda; qué hacer con el aviso de inactivos.
 
 ### Después de NBA
 - [ ] F1: fin de semana de Gran Premio (prácticas, clasificación, carrera, campeonatos).

@@ -11,7 +11,9 @@ probar las notificaciones cuando no hay carreras (la temporada 2026 termina el 6
 `../nfl_medir.py <minutos> <carpeta> <id del partido>` guarda `cambios.log`, cada respuesta que cambió y
 `lecturas.jsonl` (una línea por consulta con estado, reloj, marcador y estadísticas de equipo). Con las lecturas se
 arman el índice de presión por tramos y las estadísticas por cuarto. Primera medición: Chiefs en Rams (id 21692),
-jueves 3-dic-2026; se guarda como `nfl_21692.tar.gz`.
+jueves 3-dic-2026, completa (de 1 h 45 min antes del inicio a 10 minutos después del final); está en
+`nfl_21692.tar.gz`. `../nfl_vivo.py` la convierte en el partido en vivo del prototipo y `../nfl_vivo.py informe`
+imprime cada cuánto cambió cada cosa. El resultado está en `docs/MULTIDEPORTE_PENDIENTES.md`, «NFL: medición del vivo».
 
 ## Béisbol
 

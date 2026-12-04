@@ -2345,7 +2345,7 @@ button.tr{width:100%;font-family:inherit;text-align:left}
 <div class="page">
   <header class="intro">
     <h1>Analistas · Multideporte</h1>
-    <p class="lede">Cascarón común de todos los deportes: Favoritos, Siguiendo, básquetbol, Motor NFL, béisbol y, lo nuevo, <b>fútbol rediseñado</b>: el inicio por día y el partido (previa, en juego y terminado) con datos reales. Abre en Fútbol; el título de arriba cambia de deporte. Para ver fútbol en vivo con su índice de presión, elige el momento «Mié 2 dic · 13:12 · fútbol en vivo» y abre Real Sociedad–Real Madrid. <b>Béisbol</b> en plena temporada: momento «Sáb 15 ago»; para ver un juego de béisbol <b>en vivo</b>, «Mié 2 dic, 21:10».</p>
+    <p class="lede">Cascarón común de todos los deportes: Favoritos, Siguiendo, básquetbol, Motor, NFL, béisbol y, lo nuevo, <b>fútbol rediseñado</b>: el inicio por día y el partido (previa, en juego y terminado) con datos reales. Abre en Fútbol; el título de arriba cambia de deporte. Para ver fútbol en vivo con su índice de presión, elige el momento «Mié 2 dic · 13:12 · fútbol en vivo» y abre Real Sociedad–Real Madrid. <b>Béisbol</b> en plena temporada: momento «Sáb 15 ago»; para ver un juego de béisbol <b>en vivo</b>, «Mié 2 dic, 21:10». <b>NFL en vivo</b> con su índice de presión: momento «Jue 3 dic · NFL en vivo» y abre Chiefs en Rams.</p>
     <div class="seg-label">Momento</div>
     <div class="seg" id="moment" role="group" aria-label="Momento" style="flex-wrap:wrap">
       <button data-moment="hoy" aria-pressed="true">Hoy · mié 2 dic</button>
@@ -2429,6 +2429,16 @@ button.tr{width:100%;font-family:inherit;text-align:left}
     <ul>
       <li><b>La barra de abajo está siempre:</b> en partidos, Grandes Premios, perfiles y notificaciones. Dentro de una de esas pantallas, la primera pestaña te regresa al inicio del deporte.</li>
       <li><b>El título del detalle abre la liga:</b> «🏎️ Fórmula 1 · Ronda 23 de 23» lleva al campeonato, igual que «NFL · Semana 13» y «NBA · Temporada regular» llevan a su liga.</li>
+    </ul>
+    <h2>NFL · paso 5: en vivo (partido real medido)</h2>
+    <ul>
+      <li><b>Cómo verlo:</b> elige el momento <b>«Jue 3 dic · NFL en vivo»</b> y abre Chiefs en Rams. Es el partido del jueves 3 de diciembre, seguido lectura por lectura y vuelto a jugar tal como fueron llegando los datos. El reloj del prototipo corre: deja la pantalla abierta y verás moverse el reloj, las cifras y la onda.</li>
+      <li><b>Índice de presión verdadero:</b> la onda en el tiempo, como en fútbol. Arriba aprieta la visita y abajo el local; cada minuto suma yardas, primeros y diez, llegadas a zona roja, capturas y balones recuperados. Debajo queda el «Dominio del partido» con sus siete frentes.</li>
+      <li><b>Serie en curso:</b> quién tiene el balón y qué lleva (jugadas, yardas, primeros y diez y tiempo), con hace cuánto llegó el último dato.</li>
+      <li><b>Destello de anotación:</b> momento <b>«NFL, a segundos de una anotación»</b>. A los pocos segundos cae el touchdown de los Chiefs (15–10); se anota sin detalle y unos minutos después llega la jugada con su conversión de 2 puntos (17–10).</li>
+      <li><b>Al terminar:</b> momento <b>«NFL, al terminar»</b>. En unos segundos pasa a Final y queda como cualquier partido terminado, ahora con su onda guardada.</li>
+      <li><b>También en vivo:</b> el inicio (marcador y reloj en la tarjeta), Favoritos, la tabla («Tabla en vivo» con punto rojo), las estadísticas con «Yardas por cuarto» y las alineaciones con lo que lleva cada jugador.</li>
+      <li><b>Lo que se midió:</b> el marcador llega con la anotación, pero entre anotaciones los datos avanzan a saltos de 2 a 3 minutos y a veces de 9 a 16. Por eso se dice en pantalla hace cuánto llegó el último dato.</li>
     </ul>
     <h2>NFL · paso 4: igual que los demás deportes</h2>
     <ul>
@@ -2516,7 +2526,7 @@ const ord = n => n + '.º', orda = n => n + '.ª';
 const km = x => x == null ? '—' : String(Math.round(x * 10) / 10);
 
 /* Estado. Los "momentos" mueven el reloj del prototipo para ver el inicio en distintos puntos del fin de semana. */
-const BASE = {hoy:'2026-12-02T10:00:00-06:00', fbv:'2026-12-02T13:12:00-06:00', fbg:'2026-12-02T13:24:30-06:00', fbf:'2026-12-02T13:53:00-06:00', sab:'2026-11-28T10:30:00-06:00', dom:'2026-11-29T12:30:00-06:00', fin:'2026-12-14T10:00:00-06:00', bb:'2026-08-15T10:00:00-06:00', bbv:'2026-12-02T21:10:00-06:00', nflv:'2026-12-03T19:28:00-06:00', nfla:'2026-12-03T19:28:00-06:00', nflf:'2026-12-03T19:28:00-06:00'};
+const BASE = {hoy:'2026-12-02T10:00:00-06:00', fbv:'2026-12-02T13:12:00-06:00', fbg:'2026-12-02T13:24:30-06:00', fbf:'2026-12-02T13:53:00-06:00', sab:'2026-11-28T10:30:00-06:00', dom:'2026-11-29T12:30:00-06:00', fin:'2026-12-14T10:00:00-06:00', bb:'2026-08-15T10:00:00-06:00', bbv:'2026-12-02T21:10:00-06:00', nflv:'2026-12-03T21:20:45-06:00', nfla:'2026-12-03T21:40:14-06:00', nflf:'2026-12-03T22:07:25-06:00'};
 const TZN = {'America/Mexico_City':'Ciudad de México', 'America/Tijuana':'Tijuana', 'America/Sao_Paulo':'São Paulo'};
 const S = {np:{on:true, f1:{on:true, rem:true, lead:15, fp:false, q:true, spr:true, race:true, res:true, live:true}, bk:{on:true, rem:true, lead:15, start:true, close:true, end:true, player:true}, nfl:{on:true, rem:true, lead:15, inact:true, start:true, score:true, close:true, end:true, player:true}, fb:{on:true, rem:true, lead:15, goals:true, cards:true, flow:true, start:true, lineups:true, rival:true}},
   tab:'main', sq:'', ssp:'all', fo:new Set(['fb541', 'fb2287', 'bk145', 'lg262', 'lg140', 'pl1', 'lgnba', 'af17', 'af24']), ngf:new Set(), ngm:new Set(), mute:new Set(), sport:'fb', nwk:null, fday:'', hl:{}, moment:'hoy', tz:'America/Mexico_City', gp:null, menu:false, sheet:null, toast:'', nav:[], champ:'d', pick:'d',
@@ -3630,11 +3640,14 @@ const NF = (function () {
       let r = null; for (const x of L.R) { if (x[0] <= t) r = x; else break; }
       let e = null; for (const x of L.E) { if (x[0] <= t) e = x; else break; }
       let p = -1; L.PS.forEach((x, i) => { if (x[0] <= t) p = i; });
-      const key = `${r ? r[0] : 0}.${e ? e[0] : 0}.${p}`; sig += key + (r ? r[1] + r[3] + '-' + r[4] : '') + '|'; if (L.cur === key) continue; L.cur = key;
+      const key = `${r ? r[0] : 0}.${e ? e[0] : 0}.${p}`; sig += key + (r ? r[1] + r[3] + '-' + r[4] + (r[1] === 'FT' || r[1] === 'AOT' ? '' : '.' + Math.floor((t - r[0]) / 60)) : '') + '|'; if (L.cur === key) continue; L.cur = key;
       if (!r) { g.st = 'NS'; g.hq = g.aq = g.lv = null; delete N.X[id]; continue; }
-      const fin = r[1] === 'FT' || r[1] === 'AOT';
-      g.st = r[1]; g.hq = fin ? r[6] : null; g.aq = fin ? r[5] : null; g.lv = fin ? null : {r, q:LQ[r[1]], hq:r[6], aq:r[5], el:elap(r)};
-      N.X[id] = {ev:e ? e[1] : [], ts:{[g.a]:tsOf(L, r[7]), [g.h]:tsOf(L, r[8])}, ps:p < 0 ? {} : psOf(L, p)};
+      const fin = r[1] === 'FT' || r[1] === 'AOT'; let ev = e ? e[1] : [], aq = r[5], hq = r[6]; const le = ev[ev.length - 1], ea = le ? le[7] : 0, eh = le ? le[6] : 0;
+      if (ea > r[3] || eh > r[4]) { aq = aq.slice(); hq = hq.slice(); aq[aq.length - 1] += Math.max(0, ea - r[3]); hq[hq.length - 1] += Math.max(0, eh - r[4]); }          // la anotación ya trae su punto extra y el total todavía no: manda la anotación
+      else if (r[3] - ea >= 2 || r[4] - eh >= 2) { const sd = r[3] - ea >= 2 ? 0 : 1, df = sd ? r[4] - eh : r[3] - ea, f = L.R.find(x => x[3] === r[3] && x[4] === r[4]) || r;          // el total subió y la anotación aún no llega a la lista (un touchdown espera a su conversión): se anota sin detalle
+        ev = ev.concat([[['First', 'Second', 'Third', 'Fourth', 'Overtime'][LQ[f[1]]], mmss(f[2] || 0), sd ? g.h : g.a, null, df === 3 ? 'FG' : df === 2 ? 'Safety' : 'TD', (df === 3 ? 'Gol de campo' : df === 2 ? 'Safety' : 'Touchdown') + ' · detalle en camino', r[4], r[3]]]); }
+      g.st = r[1]; g.hq = fin ? hq : null; g.aq = fin ? aq : null; g.lv = fin ? null : {r, q:LQ[r[1]], hq, aq, el:elap(r)};
+      N.X[id] = {ev, ts:{[g.a]:tsOf(L, r[7]), [g.h]:tsOf(L, r[8])}, ps:p < 0 ? {} : psOf(L, p)};
     }
     if (sig === N.Lsig) return; N.Lsig = sig;
     // la tabla cuenta el partido medido con su marcador de ahora (y ya firme cuando terminó)
@@ -3909,10 +3922,10 @@ const NF = (function () {
     const L = LV(g), R = seen(g), r = R[R.length - 1]; if (!L || !g.lv || R.length < 2) return '';
     if (r[1] === 'HT') return `<div class="blk"><h3>Medio tiempo</h3><div class="story sm">Los equipos están en el vestidor. El segundo tiempo empieza en unos minutos.</div></div>`;
     const start = sd => { for (let i = R.length - 1; i > 0; i--) if (lk(L, R[i], sd, 'dr') > lk(L, R[i - 1], sd, 'dr')) return i; return lk(L, R[0], sd, 'dr') ? 0 : -1; }, sa = start(0), sh = start(1); if (sa < 0 && sh < 0) return '';
-    const sd = sa >= sh ? 0 : 1, j = Math.max(sa, sh), base = j > 0 ? R[j - 1] : null, dv = k => lk(L, r, sd, k) - (base ? lk(L, base, sd, k) : 0), tid = sd ? g.h : g.a, rz = dv('rza') > 0;
-    return `<div class="blk nfsr" style="--tc:var(${sd ? '--home' : '--away'})"><h3>Serie en curso<span class="fblv">En vivo</span></h3><div class="who">${lg(tid)}<b>${esc(T(tid).s)}</b><span>tiene el balón${rz ? ' · en zona roja' : ''}</span></div>
+    const sd = sa >= sh ? 0 : 1, j = Math.max(sa, sh), base = j > 0 ? R[j - 1] : null, dv = k => lk(L, r, sd, k) - (base ? lk(L, base, sd, k) : 0), tid = sd ? g.h : g.a, rz = dv('rza') > 0, ago = Math.floor((nowS() - r[0]) / 60), pts = r[3 + sd] - (base ? base[3 + sd] : 0);          // si ya anotó, la serie terminó y el rival aún no arranca la suya
+    return `<div class="blk nfsr" style="--tc:var(${sd ? '--home' : '--away'})"><h3>${pts > 0 ? 'Última serie' : 'Serie en curso'}<span class="fblv">En vivo</span></h3><div class="who">${lg(tid)}<b>${esc(T(tid).s)}</b><span>${pts > 0 ? `terminó en ${pts === 3 ? 'gol de campo' : 'touchdown'}` : `tiene el balón${rz ? ' · en zona roja' : ''}`}</span></div>
       <div class="tiles c4"><div class="tile"><b>${Math.max(0, dv('pl'))}</b><span>Jugadas</span></div><div class="tile"><b>${dv('yd')}</b><span>Yardas</span></div><div class="tile"><b>${Math.max(0, dv('fd'))}</b><span>1.º y 10</span></div><div class="tile"><b>${mmss(Math.max(0, dv('pos')))}</b><span>Tiempo</span></div></div>
-      <div class="cap">Lo que lleva ${esc(T(tid).s)} desde que tomó el balón. No está disponible la yarda ni la oportunidad de cada jugada.</div></div>`;
+      <div class="cap">Lo que ${pts > 0 ? 'hizo' : 'lleva'} ${esc(T(tid).s)} desde que tomó el balón. Última actualización: ${ago < 1 ? 'hace menos de un minuto' : `hace ${ago} min`}. Las cifras llegan cada pocos minutos, no jugada por jugada; no está disponible la yarda ni la oportunidad de cada jugada.</div></div>`;
   }
   /* En la pestaña En vivo: cómo quedan los dos equipos en su división con el marcador de ahora. */
   function liveTable(g) {

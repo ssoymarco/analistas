@@ -34,11 +34,14 @@ const NF = (function () {
       let r = null; for (const x of L.R) { if (x[0] <= t) r = x; else break; }
       let e = null; for (const x of L.E) { if (x[0] <= t) e = x; else break; }
       let p = -1; L.PS.forEach((x, i) => { if (x[0] <= t) p = i; });
-      const key = `${r ? r[0] : 0}.${e ? e[0] : 0}.${p}`; sig += key + (r ? r[1] + r[3] + '-' + r[4] : '') + '|'; if (L.cur === key) continue; L.cur = key;
+      const key = `${r ? r[0] : 0}.${e ? e[0] : 0}.${p}`; sig += key + (r ? r[1] + r[3] + '-' + r[4] + (r[1] === 'FT' || r[1] === 'AOT' ? '' : '.' + Math.floor((t - r[0]) / 60)) : '') + '|'; if (L.cur === key) continue; L.cur = key;
       if (!r) { g.st = 'NS'; g.hq = g.aq = g.lv = null; delete N.X[id]; continue; }
-      const fin = r[1] === 'FT' || r[1] === 'AOT';
-      g.st = r[1]; g.hq = fin ? r[6] : null; g.aq = fin ? r[5] : null; g.lv = fin ? null : {r, q:LQ[r[1]], hq:r[6], aq:r[5], el:elap(r)};
-      N.X[id] = {ev:e ? e[1] : [], ts:{[g.a]:tsOf(L, r[7]), [g.h]:tsOf(L, r[8])}, ps:p < 0 ? {} : psOf(L, p)};
+      const fin = r[1] === 'FT' || r[1] === 'AOT'; let ev = e ? e[1] : [], aq = r[5], hq = r[6]; const le = ev[ev.length - 1], ea = le ? le[7] : 0, eh = le ? le[6] : 0;
+      if (ea > r[3] || eh > r[4]) { aq = aq.slice(); hq = hq.slice(); aq[aq.length - 1] += Math.max(0, ea - r[3]); hq[hq.length - 1] += Math.max(0, eh - r[4]); }          // la anotación ya trae su punto extra y el total todavía no: manda la anotación
+      else if (r[3] - ea >= 2 || r[4] - eh >= 2) { const sd = r[3] - ea >= 2 ? 0 : 1, df = sd ? r[4] - eh : r[3] - ea, f = L.R.find(x => x[3] === r[3] && x[4] === r[4]) || r;          // el total subió y la anotación aún no llega a la lista (un touchdown espera a su conversión): se anota sin detalle
+        ev = ev.concat([[['First', 'Second', 'Third', 'Fourth', 'Overtime'][LQ[f[1]]], mmss(f[2] || 0), sd ? g.h : g.a, null, df === 3 ? 'FG' : df === 2 ? 'Safety' : 'TD', (df === 3 ? 'Gol de campo' : df === 2 ? 'Safety' : 'Touchdown') + ' · detalle en camino', r[4], r[3]]]); }
+      g.st = r[1]; g.hq = fin ? hq : null; g.aq = fin ? aq : null; g.lv = fin ? null : {r, q:LQ[r[1]], hq, aq, el:elap(r)};
+      N.X[id] = {ev, ts:{[g.a]:tsOf(L, r[7]), [g.h]:tsOf(L, r[8])}, ps:p < 0 ? {} : psOf(L, p)};
     }
     if (sig === N.Lsig) return; N.Lsig = sig;
     // la tabla cuenta el partido medido con su marcador de ahora (y ya firme cuando terminó)
@@ -313,10 +316,10 @@ const NF = (function () {
     const L = LV(g), R = seen(g), r = R[R.length - 1]; if (!L || !g.lv || R.length < 2) return '';
     if (r[1] === 'HT') return `<div class="blk"><h3>Medio tiempo</h3><div class="story sm">Los equipos están en el vestidor. El segundo tiempo empieza en unos minutos.</div></div>`;
     const start = sd => { for (let i = R.length - 1; i > 0; i--) if (lk(L, R[i], sd, 'dr') > lk(L, R[i - 1], sd, 'dr')) return i; return lk(L, R[0], sd, 'dr') ? 0 : -1; }, sa = start(0), sh = start(1); if (sa < 0 && sh < 0) return '';
-    const sd = sa >= sh ? 0 : 1, j = Math.max(sa, sh), base = j > 0 ? R[j - 1] : null, dv = k => lk(L, r, sd, k) - (base ? lk(L, base, sd, k) : 0), tid = sd ? g.h : g.a, rz = dv('rza') > 0;
-    return `<div class="blk nfsr" style="--tc:var(${sd ? '--home' : '--away'})"><h3>Serie en curso<span class="fblv">En vivo</span></h3><div class="who">${lg(tid)}<b>${esc(T(tid).s)}</b><span>tiene el balón${rz ? ' · en zona roja' : ''}</span></div>
+    const sd = sa >= sh ? 0 : 1, j = Math.max(sa, sh), base = j > 0 ? R[j - 1] : null, dv = k => lk(L, r, sd, k) - (base ? lk(L, base, sd, k) : 0), tid = sd ? g.h : g.a, rz = dv('rza') > 0, ago = Math.floor((nowS() - r[0]) / 60), pts = r[3 + sd] - (base ? base[3 + sd] : 0);          // si ya anotó, la serie terminó y el rival aún no arranca la suya
+    return `<div class="blk nfsr" style="--tc:var(${sd ? '--home' : '--away'})"><h3>${pts > 0 ? 'Última serie' : 'Serie en curso'}<span class="fblv">En vivo</span></h3><div class="who">${lg(tid)}<b>${esc(T(tid).s)}</b><span>${pts > 0 ? `terminó en ${pts === 3 ? 'gol de campo' : 'touchdown'}` : `tiene el balón${rz ? ' · en zona roja' : ''}`}</span></div>
       <div class="tiles c4"><div class="tile"><b>${Math.max(0, dv('pl'))}</b><span>Jugadas</span></div><div class="tile"><b>${dv('yd')}</b><span>Yardas</span></div><div class="tile"><b>${Math.max(0, dv('fd'))}</b><span>1.º y 10</span></div><div class="tile"><b>${mmss(Math.max(0, dv('pos')))}</b><span>Tiempo</span></div></div>
-      <div class="cap">Lo que lleva ${esc(T(tid).s)} desde que tomó el balón. No está disponible la yarda ni la oportunidad de cada jugada.</div></div>`;
+      <div class="cap">Lo que ${pts > 0 ? 'hizo' : 'lleva'} ${esc(T(tid).s)} desde que tomó el balón. Última actualización: ${ago < 1 ? 'hace menos de un minuto' : `hace ${ago} min`}. Las cifras llegan cada pocos minutos, no jugada por jugada; no está disponible la yarda ni la oportunidad de cada jugada.</div></div>`;
   }
   /* En la pestaña En vivo: cómo quedan los dos equipos en su división con el marcador de ahora. */
   function liveTable(g) {
