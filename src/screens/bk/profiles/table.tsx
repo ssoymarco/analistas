@@ -63,10 +63,10 @@ function PosCell({ n, zone, width }: { n: number; zone: Zone; width: number }) {
   );
 }
 
-function TeamCell({ r, me, flex, width }: { r: StRow; me: boolean; flex?: boolean; width?: number }) {
+function TeamCell({ r, me, flex, width, pad }: { r: StRow; me: boolean; flex?: boolean; width?: number; pad?: number }) {
   const v = useV2();
   return (
-    <View style={[t.cell, t.tn, flex ? { flex: 1, minWidth: 0 } : { width }]}>
+    <View style={[t.cell, t.tn, flex ? { flex: 1, minWidth: 0 } : { width }, pad != null && { paddingHorizontal: pad }]}>
       <TeamLogo logo={r.logo} size={20} />
       <Text numberOfLines={1} style={[t.td, t.tnText, { color: v.t1, fontWeight: me ? '800' : '600' }]}>{r.name}</Text>
     </View>
@@ -158,7 +158,7 @@ export function WideTable({ rows, highlight = [], zone = () => null, cut = () =>
           return (
             <Pressable key={r.teamId} onPress={() => onPressTeam?.(r.teamId)} accessibilityRole="button" style={[t.row, { height: ROW_H }, lineStyle(n), me && { backgroundColor: v.emeraldDim }]}>
               <PosCell n={n} zone={zone(n)} width={30} />
-              <TeamCell r={r} me={me} width={128.6} />
+              <TeamCell r={r} me={me} width={128.6} pad={7} />
               {cut(n) && <DashLine color={v.t3} />}
             </Pressable>
           );
@@ -297,7 +297,7 @@ const t = StyleSheet.create({
   head: { height: HEAD_H, borderBottomWidth: 1 },
   cell: { justifyContent: 'center', alignSelf: 'stretch' },
   right: { alignItems: 'flex-end', justifyContent: 'center' },
-  tn: { flexDirection: 'row', alignItems: 'center', gap: 8, overflow: 'hidden', paddingHorizontal: 3 },
+  tn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: 8, overflow: 'hidden', paddingHorizontal: 3 },
   tnText: { flexShrink: 1 },
   th: { fontSize: 10, fontWeight: '700', lineHeight: lh(10) },
   thMini: { fontSize: 9, fontWeight: '700', lineHeight: lh(9) },

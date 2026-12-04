@@ -149,7 +149,7 @@ export function Pch({ title, right, em, up, pos, children }: {
   return (
     <View style={s.pch}>
       {pos && <View style={[s.pchPos, { backgroundColor: v.accent }]} />}
-      <Text numberOfLines={1} style={[up ? s.pchUp : s.pchB, { color: up ? v.t2 : v.t1 }, pos && { flex: 0 }]}>{title}</Text>
+      <Text numberOfLines={1} style={[up ? s.pchUp : s.pchB, { color: up ? v.t2 : v.t1 }, pos && { flexGrow: 0, flexShrink: 0, flexBasis: 'auto' }]}>{title}</Text>
       {!!right && <Text style={[s.pchSpan, { color: v.t3 }, pos && { flex: 1 }]}>{right}</Text>}
       {!!em && <Text style={[s.pchEm, { color: v.accent }]}>{em}</Text>}
       {children}
@@ -358,7 +358,11 @@ export function TileL({ label, value }: { label: string; value: string }) {
   return (
     <View style={[s.tile, s.tileLeft, { backgroundColor: v.surface, borderColor: v.border }]}>
       <Text numberOfLines={1} style={[s.tileLl, { color: v.t3 }]}>{label}</Text>
-      <Text numberOfLines={1} style={[s.tileLb, { color: v.t1 }]}>{value}</Text>
+      <Text numberOfLines={1} style={[s.tileLb, { color: v.t1 }]}>
+        {value.split(/(\d[\d.,:]*)/).filter(Boolean).map((r, i) => (
+          <Text key={i} allowFontScaling={false} style={/^\d/.test(r) ? s.tileLd : null}>{r}</Text>
+        ))}
+      </Text>
     </View>
   );
 }
@@ -504,11 +508,14 @@ const s = StyleSheet.create({
   tileI: { fontSize: 18, lineHeight: lh(18) },
   tileB: { ...scoreFont(20, '800'), lineHeight: lh(20) },
   tileB4: { ...scoreFont(17, '800'), lineHeight: lh(17) },
-  tileL: { fontSize: 11, fontWeight: '600', lineHeight: lh(11) },
-  tileL4: { fontSize: 9.5, fontWeight: '600', lineHeight: lh(9.5) },
+  tileL: { fontSize: 11, fontWeight: '600', lineHeight: lh(14) },
+  // La etiqueta va suelta dentro del recuadro: su renglón mide lo del cuerpo (14 × 1.45).
+  tileL4: { fontSize: 9.5, fontWeight: '600', lineHeight: lh(14) },
   tileLeft: { alignItems: 'flex-start', paddingVertical: 12, paddingHorizontal: 14 },
-  tileLl: { fontSize: 10.5, fontWeight: '600', lineHeight: lh(10.5) },
-  tileLb: { ...scoreFont(15, '700'), lineHeight: lh(15), marginTop: 2 },
+  tileLl: { fontSize: 10.5, fontWeight: '600', lineHeight: lh(14) },
+  // Letras en Geist y cifras en la de marcadores (la del prototipo solo trae números).
+  tileLb: { fontSize: 15, fontWeight: '700', lineHeight: lh(15), marginTop: 2 },
+  tileLd: { ...scoreFont(15, '700') },
   tm3: { gap: 6 },
   tm3B: { ...scoreFont(12, '700'), lineHeight: lh(12) },
 
