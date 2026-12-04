@@ -8,6 +8,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Animated, Easing, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { Text } from '../../ui/Text';
 import { lh, useV2 } from '../../theme/v2';
 import { Glass } from '../../ui/v2/Glass';
@@ -185,7 +186,7 @@ function EstadioMatch({ match }: { match: Match }) {
 }
 
 /** «hoy 12:00», «mañana 09:15» o «dom 6 dic 09:15», a la hora del teléfono. */
-function whenLabel(match: Match, t: (k: string, o?: object) => unknown, timeFormat: '12h' | '24h'): string {
+function whenLabel(match: Match, t: TFunction, timeFormat: '12h' | '24h'): string {
   const ts = match.timestamp;
   if (!ts) return '';
   const d = new Date(ts * 1000);
@@ -226,9 +227,9 @@ const s = StyleSheet.create({
   esttB: { fontSize: 14, fontWeight: '700', lineHeight: lh(14), flexShrink: 1 },
   estSmall: { fontSize: 11.5, fontWeight: '600', lineHeight: lh(11.5), marginTop: 2 },
   estw: { flexDirection: 'row', gap: 8, marginTop: 6 },
-  esto: { flex: 1, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1 },
+  esto: { flex: 1, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1.5 },
   estoB: { fontSize: 13.5, fontWeight: '700', lineHeight: lh(13.5) },
-  estoRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  estoRow: { flexDirection: 'row', alignItems: 'center', gap: 6, height: lh(14) },
   estoSpan: { fontSize: 11.5, fontWeight: '600', lineHeight: lh(11.5) },
   spin: { transform: [{ scale: 0.7 }] },
   err: { fontSize: 11.5, lineHeight: lh(11.5), marginTop: 6 },

@@ -452,7 +452,7 @@ export const PartidosScreen: React.FC = () => {
         onToggleMenu={() => setSportMenuOpen(o => !o)}
         streakDays={streakDays}
         onPressStreak={() => navigation.navigate('Streak')}
-        onPressBell={() => navigation.navigate('NotificationSettings')}
+        onPressBell={() => navigation.navigate('NotificationSettings', { sport: 'fb' })}
         // En iPhone con iOS 26 la búsqueda vive en la barra inferior.
         onPressSearch={SEARCH_IN_TAB_BAR ? undefined : () => navigation.navigate('GlobalSearch')}
       />

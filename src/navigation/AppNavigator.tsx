@@ -27,7 +27,7 @@ import { TeamScreen as TeamDetailScreen } from '../screens/team/TeamScreen';
 import { PlayerScreen as PlayerDetailScreen } from '../screens/player/PlayerScreen';
 import { LeagueScreen as LeagueDetailScreen } from '../screens/league/LeagueScreen';
 import { GlobalSearchScreen } from '../screens/GlobalSearchScreen';
-import { NotificationSettingsScreen } from '../screens/NotificationSettingsScreen';
+import { AvisosScreen as NotificationSettingsScreen } from '../screens/avisos/AvisosScreen';
 import { StreakScreen } from '../screens/StreakScreen';
 import type { ColorPalette } from '../theme/colors';
 import { fonts } from '../theme/fonts';
@@ -62,7 +62,7 @@ export type PartidosStackParamList = {
     seasonId?: number;
   };
   GlobalSearch: undefined;
-  NotificationSettings: undefined;
+  NotificationSettings: { sport?: 'fb' } | undefined;
   Streak: undefined;
 };
 
@@ -108,7 +108,7 @@ export type PerfilStackParamList = {
   HazteTitular: { source?: 'icon' | 'momios' | 'promo' | 'level_badge' } | undefined;
   AppIcon: undefined;
   Streak: undefined;
-  NotificationSettings: undefined;
+  NotificationSettings: { sport?: 'fb' } | undefined;
 };
 
 /**
