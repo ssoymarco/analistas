@@ -32,7 +32,7 @@ export function RatingChart({ log, onPress }: { log: LogEntry[]; onPress: (entry
           style={[s.bar, { height: ((H - PAD) * (o.rating ? h(o.rating) : 6)) / 100, backgroundColor: o.rating ? BAR[cls(o.rating)] : v.border }]}
         >
           {o.goals > 0 && (
-            <Text allowFontScaling={false} numberOfLines={1} style={[s.ball, { color: v.t1 }]}>{`⚽${o.goals > 1 ? o.goals : ''}`}</Text>
+            <Text allowFontScaling={false} style={[s.ball, { color: v.t1 }]}>{`⚽${o.goals > 1 ? o.goals : ''}`}</Text>
           )}
         </Pressable>
       ))}
@@ -53,9 +53,9 @@ export function RatingChart({ log, onPress }: { log: LogEntry[]; onPress: (entry
 }
 
 const s = StyleSheet.create({
-  box: { height: H, paddingTop: PAD, marginTop: 6, marginBottom: 12, flexDirection: 'row', alignItems: 'flex-end', gap: 3 },
+  box: { height: H, paddingTop: PAD, marginBottom: 12, flexDirection: 'row', alignItems: 'flex-end', gap: 3 },
   bar: { flex: 1, minWidth: 0, maxWidth: 22, borderTopLeftRadius: 4, borderTopRightRadius: 4, alignItems: 'center' },
-  ball: { position: 'absolute', top: -14, fontSize: 9, lineHeight: 13, width: 30, textAlign: 'center' },
+  ball: { position: 'absolute', top: -14, fontSize: 9, lineHeight: 13, width: 40, textAlign: 'center', flexWrap: 'nowrap' },
   avg: { position: 'absolute', left: 0, right: 0, height: 1.5, zIndex: 1 },
   avgTag: { position: 'absolute', right: 0, top: -15, paddingHorizontal: 3, borderRadius: 4 },
   avgText: { fontSize: 10, fontWeight: '800', lineHeight: 14.5 },

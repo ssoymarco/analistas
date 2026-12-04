@@ -133,7 +133,7 @@ export function ResumenPane({ profile: p, color, openMatch }: PlayerPaneProps) {
 }
 
 const s = StyleSheet.create({
-  legend: { flexDirection: 'row', justifyContent: 'center', gap: 12, marginTop: 10 },
+  legend: { flexDirection: 'row', justifyContent: 'center', gap: 12 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   legendText: { fontSize: 10.5, fontWeight: '600', lineHeight: 19 },
   cap: { fontSize: 11, lineHeight: lh(11), marginTop: 8 },
