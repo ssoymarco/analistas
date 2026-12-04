@@ -254,6 +254,8 @@ export function h2hFromFb(rows: FbH2HRow[], homeTeamId: string): H2HResult[] {
       awayScore: sameOrientation ? r.awayScore : r.homeScore,
       competition: r.league,
       venue: r.venueName ?? '',
+      matchId: String(r.matchId),
+      ...(sameOrientation ? {} : { reversed: true }),
     };
   });
 }
@@ -388,6 +390,7 @@ function standingsOfGroup(g: FbStandingsGroup, groupId: number | null, groupName
     points: r.points,
     groupId,
     ...(groupName ? { groupName } : {}),
+    ...(r.description ? { description: r.description } : {}),
   }));
 }
 

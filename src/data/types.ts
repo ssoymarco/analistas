@@ -114,6 +114,9 @@ export interface LeagueStanding {
   groupId?: number | null;
   /** Display name of that table ("Grupo A", "Conferencia Este"). */
   groupName?: string;
+  /** A qué clasifica ese lugar, tal como lo da la competencia ("Promotion - Champions League",
+   *  "Relegation"…). De ahí sale el color de zona de la tabla (v2). */
+  description?: string | null;
 }
 
 /** One group within a cup group stage (e.g. "Grupo A" in Copa Libertadores) */
@@ -335,6 +338,10 @@ export interface H2HResult {
   awayScore: number;
   competition: string;
   venue: string;
+  /** Id de aquel partido (para no listar el partido que se está viendo). */
+  matchId?: string;
+  /** El local de hoy jugó aquel partido de visitante: el historial (v2) pinta primero al que fue local. */
+  reversed?: boolean;
 }
 
 export interface MissingPlayer {
