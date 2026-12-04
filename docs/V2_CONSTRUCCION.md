@@ -16,7 +16,7 @@ Rama de trabajo: `claude/kind-bell-sp4xrr`. La app de la tienda (1.5.0) sale de 
 | --- | --- | --- |
 | 0 | Base: colores, Geist, barra inferior y app de pruebas | Beta instalada en el iPhone del dueño (3-dic-2026). En ajuste: la barra de iPhone, para que quede igual a la del prototipo |
 | 1 | Cascarón común | En curso (4-dic-2026): pantalla Partidos y menú «Cambiar de deporte» hechos y vistos en el iPhone; faltan calendario, día sin partidos, Siguiendo y búsqueda |
-| 2 | Fútbol rediseñado | En curso (4-dic-2026): pantalla del partido completa (cascarón y cinco pestañas), por confirmar en el iPhone; siguen los perfiles de equipo, liga y jugador |
+| 2 | Fútbol rediseñado | En curso (4-dic-2026): pantalla del partido, perfiles de equipo, liga y jugador, hoja «En este partido» y Siguiendo, hechos y comparados con el prototipo; por confirmar en el iPhone |
 | 3 | Pantallas comunes | Sin empezar |
 | 4 | Deportes nuevos (NBA y NFL para la 2.0) | Sin empezar |
 | 5 | Avisos | Sin empezar |
@@ -209,7 +209,8 @@ equipo. Los últimos 5 cuentan cualquier competencia.
 jugador que faltan, «en casa / de visitante» y porterías en cero por equipo, votos de las predicciones y color de cada
 equipo.
 
-**Limpieza pendiente:** `src/screens/MatchDetailScreen.tsx` y casi todo `src/screens/matchDetail/` ya no se usan
+**Limpieza pendiente:** `src/screens/MatchDetailScreen.tsx`, casi todo `src/screens/matchDetail/`, `TeamDetailScreen.tsx`,
+`LeagueDetailScreen.tsx`, `PlayerDetailScreen.tsx` y `FavoritosScreen.tsx` ya no se usan
 (queda en uso la ficha del entrenador); se borran cuando el dueño confirme la pantalla nueva en el iPhone. Hay piezas
 repetidas entre pestañas (calificación, etiqueta «EN VIVO», barras de remates, bajas) que conviene unificar.
 
@@ -217,6 +218,54 @@ repetidas entre pestañas (calificación, etiqueta «EN VIVO», barras de remate
 `react-native-web` y los mismos datos del prototipo (dos partidos: Real Sociedad 0–4 Real Madrid, en vivo y terminado;
 Toluca – Cruz Azul, previa) y se capturan junto a la captura del prototipo. Además de pestaña por pestaña, la
 pantalla completa se montó con las cinco pestañas reales en previa, en vivo y final, en oscuro y claro, sin errores.
+
+### Perfiles y Siguiendo (4-dic-2026)
+
+Igual que el partido: copiados del código del prototipo, comparados lado a lado en oscuro y claro, y lo que no tiene
+datos se oculta. Las rutas siguen llamándose igual (`TeamDetail`, `LeagueDetail`, `PlayerDetail`, `FavoritosHome`);
+las pantallas anteriores quedan en el repositorio sin usarse hasta que el dueño confirme las nuevas.
+
+**Perfil de equipo** (`src/screens/team/`): cabecera con «+ Seguir» y «Modo Rival» (con la hoja del prototipo, que sale
+cada vez que se activa), franja de lugar, puntos, G-E-P y últimos 5, y las pestañas Resumen, Partidos, Plantilla,
+Estadísticas y Tabla.
+- Ocultos por falta de datos: «Sus figuras» y «Altas y bajas» (Resumen), el orden y las columnas de la Plantilla (los
+  jugadores van por dorsal), «Lo que genera y lo que le generan» (goles esperados por partido).
+- Estadísticas lee las estadísticas de temporada del equipo (`fb_team_stats`); si faltan o tienen más de 12 horas, el
+  servidor gasta **una consulta del proveedor por equipo cada 12 horas**, solo al abrir esa pestaña. La pantalla
+  anterior no la usaba. **Por confirmar con el dueño.**
+- Se quitaron: la pestaña de cuadro de las selecciones en el Mundial, deslizar entre pestañas, la tarjeta de compartir
+  tabla y los avisos emergentes.
+
+**Perfil de liga** (`src/screens/league/`): cabecera con la pastilla «Temporada ⌄» y su hoja, seguir, y las pestañas
+Clasificación (con «La carrera por el primer lugar»), Cuadro (copas, de octavos a la final), Partidos (jornada con
+flechas), Líderes (Goles, Asistencias, Amarillas) y Equipos. Comparado con LaLiga, Liga MX, Libertadores, Champions y
+Copa del Rey.
+- Ocultos por falta de datos: «Rojas» en Líderes y, en cada fila, partidos jugados y goles de penal; el campeón de cada
+  temporada en la hoja de temporadas.
+- Se quitaron: la franja de cifras, deslizar entre pestañas, el botón «Volver a hoy» y las pestañas separadas de
+  goleadores y asistentes. Se conservan los grupos de las copas y el nombre «Liguilla».
+
+**Perfil de jugador** (`src/screens/player/`): cabecera con foto y dorsal, «+ Seguir», franja de partidos, goles,
+asistencias y calificación, y las pestañas Resumen, Estadísticas, Partidos y Trayectoria (la trayectoria real por
+temporadas y equipos).
+- Ocultos por falta de datos: la gráfica de calificación partido a partido y la lista de Partidos (el servidor no
+  guarda el registro por jugador; sale «Sin partidos con detalle»), títulos, traspasos y lesiones.
+
+**Hoja «En este partido»** (`src/screens/player/sheet/`): se abre al tocar la Figura del partido (ahora con su «›») o a
+un jugador de la alineación o la banca; «Ver su perfil ›» lleva al perfil. Del detalle solo sale «Duelos ganados»:
+faltan remates al arco, pases, intercepciones, regates y faltas recibidas por jugador.
+
+**Siguiendo** (`src/screens/siguiendo/`): una sola lista como en el prototipo (Equipos, Jugadores, Ligas y torneos, «Tus
+rivales» con «Quitar» y sugerencias en carrusel), buscador y estado vacío. La lista no se reacomoda mientras se está en
+ella. Sale la campana por equipo o jugador (la app no puede guardar avisos apagados para uno solo). Los filtros por
+deporte están hechos y aparecen cuando haya más de un deporte. Se quitaron las tres pestañas con deslizamiento.
+
+**Preguntas para el dueño** (además de las del partido):
+1. ¿Se acepta la consulta de estadísticas de equipo (una por equipo cada 12 horas)?
+2. ¿Se piden al servidor los datos que faltan? Registro partido a partido de cada jugador, estadísticas por jugador
+   del partido, figuras de la temporada y traspasos por equipo, tarjetas rojas y campeón por temporada en las ligas.
+3. ¿Vuelve deslizar a los lados para cambiar de pestaña (partido, perfiles)? El prototipo no lo tiene.
+4. ¿Se agrega apagar los avisos de un solo equipo o jugador (la campana de Siguiendo)?
 
 ## Analistas Beta: la app de pruebas
 
