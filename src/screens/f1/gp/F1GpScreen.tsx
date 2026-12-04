@@ -85,9 +85,12 @@ export function F1GpScreen({ route }: { route: { params: Params } }) {
   const orda = useCallback((n: number) => t('f1g.orda', { n }), [t]);
 
   // ── Pestañas y selecciones ──
+  // El inicio abre una sesión con `tab` = su tipo (fp1, q, spr, race…): va a Sesiones con esa sesión.
+  const SES_KINDS = ['fp1', 'fp2', 'fp3', 'sq', 'spr', 'q', 'race'];
   const p0 = route.params.tab;
-  const [tab, setTab] = useState<GpTabKey>(TABS.includes(p0 as GpTabKey) ? (p0 as GpTabKey) : 'resumen');
-  const [ses, setSes] = useState<F1SessionKind | ''>((route.params.ses as F1SessionKind) || '');
+  const p0Ses = p0 && SES_KINDS.includes(p0) ? p0 : '';
+  const [tab, setTab] = useState<GpTabKey>(p0Ses ? 'ses' : TABS.includes(p0 as GpTabKey) ? (p0 as GpTabKey) : 'resumen');
+  const [ses, setSes] = useState<F1SessionKind | ''>(((route.params.ses || p0Ses) as F1SessionKind) || '');
   const [sub, setSub] = useState<SesSub>('res');
   const [champ, setChamp] = useState<'d' | 't'>('d');
   const [sel, setSel] = useState<Set<string> | null>(null);

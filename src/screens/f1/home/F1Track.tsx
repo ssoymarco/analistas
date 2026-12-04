@@ -5,7 +5,7 @@
 import React from 'react';
 import Svg, { Circle, G, Line, Path, Rect, Text as SvgText } from 'react-native-svg';
 import { useV2 } from '../../../theme/v2';
-import { F1_TRACKS } from './f1Tracks';
+import { F1_TRACKS } from '../../../config/f1Tracks';
 
 /** Colores de los sectores (`--s1/--s2/--s3`). */
 export const sectorColors = (dark: boolean) => (dark ? ['#f87171', '#38bdf8', '#facc15'] : ['#dc2626', '#0284c7', '#ca8a04']);

@@ -18,7 +18,7 @@ Rama de trabajo: `claude/kind-bell-sp4xrr`. La app de la tienda (1.5.0) sale de 
 | 1 | Cascarón común | Hecho, por confirmar en el iPhone (4-dic-2026): Partidos, día sin partidos, menú y hoja de deportes, Favoritos, Siguiendo, búsqueda y Notificaciones |
 | 2 | Fútbol rediseñado | En curso (4-dic-2026): pantalla del partido, perfiles de equipo, liga y jugador, hoja «En este partido» y Siguiendo, hechos y comparados con el prototipo; por confirmar en el iPhone |
 | 3 | Pantallas comunes | Hecho, por confirmar en el iPhone (4-dic-2026): Noticias, Perfil, Racha, Hazte Titular, ícono y bienvenida |
-| 4 | Deportes nuevos (NBA y NFL para la 2.0) | En curso (4-dic-2026): NBA y NFL (inicio, partido y perfiles) hechos y comparados con el prototipo, solo en la Beta; servidores escritos y probados, sin encender |
+| 4 | Deportes nuevos (NBA y NFL para la 2.0) | En curso (4-dic-2026): NBA, NFL y Fórmula 1 (inicio, partido o Gran Premio y perfiles) hechos y comparados con el prototipo, solo en la Beta; servidores aprobados, se encienden con `scripts/encender-deportes.sh` |
 | 5 | Avisos | Sin empezar |
 | 6 | Live Activities por deporte | Sin empezar |
 | 7 | Pruebas con personas y publicación | Sin empezar |
@@ -310,7 +310,7 @@ prototipo y con pocas consultas reales. El dueño aprobó encenderlos el 4-dic-2
 `functions/src/index.ts` y sus reglas están en `firestore.rules`. Se encienden con `scripts/encender-deportes.sh`
 (claves, despliegue solo de lo nuevo y llenado inicial), que corre el dueño en su Mac. Los avisos siguen apagados.
 El servidor de Fórmula 1 (`functions/src/f1/`, `docs/F1_SERVIDOR.md`) también está escrito y aprobado; se enciende con
-`scripts/encender-deportes.sh f1`. Sus pantallas en la app siguen pendientes.
+`scripts/encender-deportes.sh f1`.
 
 **NBA** (`src/screens/bk/`, `src/services/basketball/`):
 - Inicio con la tira de días, tarjetas en previa, vivo («EN VIVO», como el prototipo) y final, y día sin partidos.
@@ -338,6 +338,20 @@ El servidor de Fórmula 1 (`functions/src/f1/`, `docs/F1_SERVIDOR.md`) también 
   partidos de temporadas anteriores (el servidor no los guarda), líderes de esos años, el campeón en la hoja de
   temporadas y la barra con lugar de algunas cifras (rating, yardas por acarreo, despeje), que `nfl_leaders` no trae.
   El lugar en la NFL puede variar uno o dos puestos por la forma de desempatar.
+
+**Motor (Fórmula 1)** (`src/screens/f1/`, `src/services/f1/`, trazados propios en `src/config/f1Tracks.ts`), solo en la
+Beta:
+- Inicio con la tira de Grandes Premios, tarjeta del Gran Premio, sesiones, Predicciones, «Lo que está en juego», tus
+  pilotos y escuderías, campeonato, «El año pasado aquí», calendario y fin de temporada. Pestaña «Carreras» con casco,
+  fila en el menú de deportes y tarjetas en Favoritos.
+- Gran Premio con Previa/Resumen (flujo de la carrera solo si existe `f1_flow`), Sesiones (resultado, parrilla,
+  vueltas rápidas, pits, clasificación, prácticas, sprint), Circuito (trazado con zoom) y Campeonato antes/después.
+- Campeonato (Tabla, Por carrera, Evolución) con temporadas anteriores desde 2012, y perfiles de piloto y escudería
+  con Seguir y Modo Rival (solo en el teléfono). La hoja común de temporadas ahora acepta campeón y nota (`subs`, `cap`).
+- Ocultos: campanas de Gran Premio y de sesión, Modo Estadio y seguir un solo Gran Premio (avisos de Motor apagados).
+  El prototipo no tiene diseño en vivo: la sesión en vivo usa el puntito y la tabla que se va llenando.
+- Preguntas para el dueño: textos que prometen avisos mientras están apagados; texto al compartir un piloto; altura de
+  la hoja de temporadas (86 % en el prototipo); renovar el plan de F1 antes del 2-ene-2027.
 
 ## Analistas Beta: la app de pruebas
 
