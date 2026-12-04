@@ -269,6 +269,13 @@ service cloud.firestore {
     match /nfl_h2h/{id}            { allow read: if true; allow write: if false; }
     // nfl_meta stays server-only (no rule = denied).
 
+    // ── Fórmula 1 (since Dec 2026) ── written only by functions/src/f1.
+    match /f1_season/{id}  { allow read: if true; allow write: if false; }
+    match /f1_gp/{id}      { allow read: if true; allow write: if false; }
+    match /f1_flow/{id}    { allow read: if true; allow write: if false; }
+    match /f1_history/{id} { allow read: if true; allow write: if false; }
+    // f1_meta stays server-only (no rule = denied).
+
     /// _meta/appVersion — public version manifest read by useVersionCheck on every launch.
     /// Other _meta docs (e.g. livescoresSnapshot) remain server-only.
     match /_meta/appVersion {

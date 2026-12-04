@@ -309,6 +309,8 @@ Mismo método que las fases anteriores. Ambos deportes salen **solo en la Beta**
 prototipo y con pocas consultas reales. El dueño aprobó encenderlos el 4-dic-2026: ya se exportan en
 `functions/src/index.ts` y sus reglas están en `firestore.rules`. Se encienden con `scripts/encender-deportes.sh`
 (claves, despliegue solo de lo nuevo y llenado inicial), que corre el dueño en su Mac. Los avisos siguen apagados.
+El servidor de Fórmula 1 (`functions/src/f1/`, `docs/F1_SERVIDOR.md`) también está escrito y aprobado; se enciende con
+`scripts/encender-deportes.sh f1`. Sus pantallas en la app siguen pendientes.
 
 **NBA** (`src/screens/bk/`, `src/services/basketball/`):
 - Inicio con la tira de días, tarjetas en previa, vivo («EN VIVO», como el prototipo) y final, y día sin partidos.

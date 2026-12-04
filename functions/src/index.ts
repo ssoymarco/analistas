@@ -32,6 +32,9 @@ export {
   nflPollLive, nflSync, nflSyncOdds, nflDaily, nflOnDemand, nflAdmin,
 } from './nfl/functions';
 
+// ── Fórmula 1 (API-Sports, since Dec 2026) ───────────────────────────────────
+export { f1PollLive, f1Sync, f1Daily, f1Admin } from './f1/functions';
+
 // ── Wallpapers contest (Firestore trigger, provider-agnostic) ────────────────
 export { onWallpaperEntryCreated } from './wallpaper-entries';
 
