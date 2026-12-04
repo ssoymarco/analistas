@@ -42,14 +42,14 @@ function dayOf(m: Match): string {
 }
 
 /** En vivo, luego por jugar, luego terminados; dentro de cada grupo, por hora. */
-function rank(m: Match): number {
+export function favRank(m: Match): number {
   if (isPreKickoffStateId(m.stateId)) return 1;
   if (m.status === 'live' || m.status === 'interrupted') return 0;
   if (m.status === 'finished') return 2;
   return 1;
 }
 export function sortFav(list: Match[]): Match[] {
-  return [...list].sort((a, b) => rank(a) - rank(b) || (a.timestamp ?? 0) - (b.timestamp ?? 0));
+  return [...list].sort((a, b) => favRank(a) - favRank(b) || (a.timestamp ?? 0) - (b.timestamp ?? 0));
 }
 
 // Rango de los equipos seguidos, guardado por equipos (10 minutos).

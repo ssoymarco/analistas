@@ -29,6 +29,10 @@ import { LeagueScreen as LeagueDetailScreen } from '../screens/league/LeagueScre
 import { BuscarScreen as GlobalSearchScreen } from '../screens/buscar/BuscarScreen';
 import { AvisosScreen as NotificationSettingsScreen } from '../screens/avisos/AvisosScreen';
 import { RachaScreen as StreakScreen } from '../screens/perfil/RachaScreen';
+import { BkMatchScreen } from '../screens/bk/match/BkMatchScreen';
+import { BkTeamScreen } from '../screens/bk/profiles/BkTeamScreen';
+import { BkLeagueScreen } from '../screens/bk/profiles/BkLeagueScreen';
+import { BkPlayerScreen } from '../screens/bk/profiles/BkPlayerScreen';
 import type { ColorPalette } from '../theme/colors';
 import { fonts } from '../theme/fonts';
 import { SEARCH_IN_TAB_BAR, TabBarSpaceContext, androidTabBarColors, tabBarSpaceFor } from './tabBar';
@@ -38,6 +42,17 @@ import { openSportSheet } from './sportSheet';
 import type { Match, NewsArticle } from '../data/types';
 
 // ── Param lists ───────────────────────────────────────────────────────────────
+
+/**
+ * Pantallas de básquetbol (fase 4). Van en toda pila que tenga MatchDetail,
+ * para abrirse sin cambiar de pestaña. Los ids son los del proveedor.
+ */
+export type BkStackParams = {
+  BkMatch: { gameId: number };
+  BkTeam: { teamId: number };
+  BkLeague: { leagueId: number; season?: string };
+  BkPlayer: { playerId: number };
+};
 
 /**
  * Stack nested inside the Partidos tab.
@@ -64,7 +79,7 @@ export type PartidosStackParamList = {
   GlobalSearch: undefined;
   NotificationSettings: { sport?: 'fb' } | undefined;
   Streak: undefined;
-};
+} & BkStackParams;
 
 /**
  * Stack nested inside the Favoritos tab.
@@ -88,7 +103,7 @@ export type FavoritosStackParamList = {
     leagueLogo?: string;
     seasonId?: number;
   };
-};
+} & BkStackParams;
 
 /**
  * Stack nested inside the Noticias tab.
@@ -102,7 +117,7 @@ export type NoticiasStackParamList = {
   TeamDetail: FavoritosStackParamList['TeamDetail'];
   PlayerDetail: FavoritosStackParamList['PlayerDetail'];
   LeagueDetail: FavoritosStackParamList['LeagueDetail'];
-};
+} & BkStackParams;
 
 /**
  * Stack nested inside the Perfil tab.
@@ -122,7 +137,7 @@ export type PerfilStackParamList = {
  */
 export type BuscarStackParamList = Pick<
   PartidosStackParamList,
-  'MatchDetail' | 'TeamDetail' | 'PlayerDetail' | 'LeagueDetail'
+  'MatchDetail' | 'TeamDetail' | 'PlayerDetail' | 'LeagueDetail' | keyof BkStackParams
 > & {
   GlobalSearch: undefined;
 };
@@ -194,6 +209,42 @@ function PartidosNavigator() {
         }}
       />
       <PartidosStack.Screen
+        name="BkMatch"
+        component={BkMatchScreen}
+        options={{
+          animation: 'slide_from_right',
+          gestureEnabled: true,
+          gestureDirection: 'horizontal',
+        }}
+      />
+      <PartidosStack.Screen
+        name="BkTeam"
+        component={BkTeamScreen}
+        options={{
+          animation: 'slide_from_right',
+          gestureEnabled: true,
+          gestureDirection: 'horizontal',
+        }}
+      />
+      <PartidosStack.Screen
+        name="BkLeague"
+        component={BkLeagueScreen}
+        options={{
+          animation: 'slide_from_right',
+          gestureEnabled: true,
+          gestureDirection: 'horizontal',
+        }}
+      />
+      <PartidosStack.Screen
+        name="BkPlayer"
+        component={BkPlayerScreen}
+        options={{
+          animation: 'slide_from_right',
+          gestureEnabled: true,
+          gestureDirection: 'horizontal',
+        }}
+      />
+      <PartidosStack.Screen
         name="GlobalSearch"
         component={GlobalSearchScreen}
         options={{
@@ -240,6 +291,10 @@ function FavoritosNavigator() {
       <FavoritosStack.Screen name="TeamDetail"   component={TeamDetailScreen}   options={detailScreenOpts} />
       <FavoritosStack.Screen name="PlayerDetail" component={PlayerDetailScreen} options={detailScreenOpts} />
       <FavoritosStack.Screen name="LeagueDetail" component={LeagueDetailScreen} options={detailScreenOpts} />
+      <FavoritosStack.Screen name="BkMatch" component={BkMatchScreen} options={detailScreenOpts} />
+      <FavoritosStack.Screen name="BkTeam" component={BkTeamScreen} options={detailScreenOpts} />
+      <FavoritosStack.Screen name="BkLeague" component={BkLeagueScreen} options={detailScreenOpts} />
+      <FavoritosStack.Screen name="BkPlayer" component={BkPlayerScreen} options={detailScreenOpts} />
     </FavoritosStack.Navigator>
   );
 }
@@ -255,6 +310,10 @@ function NoticiasNavigator() {
       <NoticiasStack.Screen name="TeamDetail"   component={TeamDetailScreen}   options={detailScreenOpts} />
       <NoticiasStack.Screen name="PlayerDetail" component={PlayerDetailScreen} options={detailScreenOpts} />
       <NoticiasStack.Screen name="LeagueDetail" component={LeagueDetailScreen} options={detailScreenOpts} />
+      <NoticiasStack.Screen name="BkMatch" component={BkMatchScreen} options={detailScreenOpts} />
+      <NoticiasStack.Screen name="BkTeam" component={BkTeamScreen} options={detailScreenOpts} />
+      <NoticiasStack.Screen name="BkLeague" component={BkLeagueScreen} options={detailScreenOpts} />
+      <NoticiasStack.Screen name="BkPlayer" component={BkPlayerScreen} options={detailScreenOpts} />
     </NoticiasStack.Navigator>
   );
 }
@@ -299,6 +358,10 @@ function BuscarNavigator() {
       <BuscarStack.Screen name="TeamDetail"   component={TeamDetailScreen}   options={detailScreenOpts} />
       <BuscarStack.Screen name="PlayerDetail" component={PlayerDetailScreen} options={detailScreenOpts} />
       <BuscarStack.Screen name="LeagueDetail" component={LeagueDetailScreen} options={detailScreenOpts} />
+      <BuscarStack.Screen name="BkMatch" component={BkMatchScreen} options={detailScreenOpts} />
+      <BuscarStack.Screen name="BkTeam" component={BkTeamScreen} options={detailScreenOpts} />
+      <BuscarStack.Screen name="BkLeague" component={BkLeagueScreen} options={detailScreenOpts} />
+      <BuscarStack.Screen name="BkPlayer" component={BkPlayerScreen} options={detailScreenOpts} />
     </BuscarStack.Navigator>
   );
 }

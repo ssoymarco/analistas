@@ -1145,6 +1145,19 @@ const es = {
   },
   // ── v2 · NBA · inicio y datos ──
   bkh: {
+    final: 'Final',
+    noGamesToday: 'Hoy no hay partidos de NBA',
+    noGamesDay: 'Este día no hay partidos de NBA',
+    todayCount: '{{count}} hoy',
+    favRow: 'NBA',
+    soon: 'En construcción',
+    phase: {
+      preseason: 'Pretemporada',
+      regular: 'Temporada regular',
+      cup: 'NBA Cup',
+      playin: 'Play-In',
+      playoffs: 'Playoffs',
+    },
   },
   // ── v2 · NBA · partido ──
   bkm: {

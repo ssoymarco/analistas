@@ -1133,6 +1133,19 @@ const tr: TranslationKeys = {
   },
   // ── v2 · NBA · inicio y datos ──
   bkh: {
+    final: 'Bitti',
+    noGamesToday: 'Bugün NBA maçı yok',
+    noGamesDay: 'Bu gün NBA maçı yok',
+    todayCount: 'Bugün {{count}}',
+    favRow: 'NBA',
+    soon: 'Yapım aşamasında',
+    phase: {
+      preseason: 'Hazırlık sezonu',
+      regular: 'Normal sezon',
+      cup: 'NBA Cup',
+      playin: 'Play-In',
+      playoffs: 'Playoff',
+    },
   },
   // ── v2 · NBA · partido ──
   bkm: {

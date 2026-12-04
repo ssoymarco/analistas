@@ -20,7 +20,8 @@ export interface SportEntry {
 const ALL: SportEntry[] = [
   { id: 'mio', nameKey: 'favorites', subKey: 'favoritesSub', built: true },
   { id: 'fb', nameKey: 'football', built: true },
-  { id: 'bk', nameKey: 'basketball', subKey: 'basketballSub', built: false },
+  // Básquetbol: por ahora solo en la Beta (fase 4).
+  { id: 'bk', nameKey: 'basketball', subKey: 'basketballSub', built: IS_BETA },
   { id: 'nfl', nameKey: 'nfl', built: false },
   { id: 'f1', nameKey: 'motor', subKey: 'motorSub', built: false },
   { id: 'bb', nameKey: 'baseball', subKey: 'baseballSub', built: false },

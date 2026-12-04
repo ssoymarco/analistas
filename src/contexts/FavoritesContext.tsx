@@ -44,6 +44,26 @@ const RIVAL_STORAGE_KEY  = FAVORITES_KEYS.rivals;
  *  old build — this build never writes it. */
 const CLOUD_FIELD = 'favoritesFb';
 
+/**
+ * Lo que sigues de los otros deportes (por ahora básquetbol), en una lista
+ * aparte para no mezclar sus ids con los de fútbol (los usan las consultas, los
+ * avisos y la nube de fútbol). Cada elemento es «deporte:tipo:id», por ejemplo
+ * «bk:team:145». Solo vive en el teléfono: la nube (`favoritesFb`) no acepta
+ * campos nuevos sin cambiar las reglas de Firestore, y seguirlo no suscribe
+ * avisos todavía (los de básquetbol van en su propia fase).
+ */
+const SPORT_FOLLOWS_KEY = 'analistas_sport_follows';
+
+export type SportFollowKind = 'team' | 'player' | 'league';
+export function sportFollowKey(sport: 'bk', kind: SportFollowKind, id: string | number): string {
+  return `${sport}:${kind}:${id}`;
+}
+/** Los ids que sigues de un deporte y tipo («bk», «team» → ['145', …]). */
+export function sportFollowIds(keys: string[], sport: 'bk', kind: SportFollowKind): string[] {
+  const pre = `${sport}:${kind}:`;
+  return keys.filter(k => k.startsWith(pre)).map(k => k.slice(pre.length));
+}
+
 interface FavoritesContextType {
   favoriteIds: string[];
   isFavorite: (matchId: string) => boolean;
@@ -69,6 +89,10 @@ interface FavoritesContextType {
   isRivalTeam: (teamId: string) => boolean;
   /** Toggle a team as a rival. Mutually exclusive with following the same team. */
   toggleRivalTeam: (teamId: string) => void;
+  // ── Otros deportes (ver SPORT_FOLLOWS_KEY) ──
+  followedSportKeys: string[];
+  isFollowingSport: (key: string) => boolean;
+  toggleFollowSport: (key: string) => void;
   /** True while the initial Firestore sync is in progress */
   isSyncing: boolean;
 }
@@ -92,6 +116,9 @@ const FavoritesContext = createContext<FavoritesContextType>({
   rivalTeamIds: [],
   isRivalTeam: () => false,
   toggleRivalTeam: () => {},
+  followedSportKeys: [],
+  isFollowingSport: () => false,
+  toggleFollowSport: () => {},
   isSyncing: false,
 });
 
@@ -107,6 +134,7 @@ interface FirestoreFavorites {
 export function FavoritesProvider({ children }: { children: ReactNode }) {
   const [favoriteIds,      setFavoriteIds]      = useState<string[]>([]);
   const [followedTeamIds,  setFollowedTeamIds]  = useState<string[]>([]);
+  const [followedSportKeys, setFollowedSportKeys] = useState<string[]>([]);
   const [followedPlayerIds,setFollowedPlayerIds]= useState<string[]>([]);
   const [followedLeagueIds,setFollowedLeagueIds]= useState<string[]>([]);
   const [rivalTeamIds,     setRivalTeamIds]     = useState<string[]>([]);
@@ -195,6 +223,12 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
       // (never the pre-hydration default 'd0', which would nuke the right bucket).
       setFavoritesLoaded(true);
     });
+    AsyncStorage.getItem(SPORT_FOLLOWS_KEY)
+      .then(raw => {
+        const v = JSON.parse(raw ?? '[]');
+        if (Array.isArray(v)) setFollowedSportKeys(v.map(String));
+      })
+      .catch(() => {});
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Unified FCM reconcile — single authoritative entry point ───────────────
@@ -304,7 +338,7 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
         // frío nunca pasan por aquí (prevUid es null en ambos).
         if (prevUid) {
           setFavoriteIds([]); setFollowedTeamIds([]); setFollowedPlayerIds([]);
-          setFollowedLeagueIds([]); setRivalTeamIds([]);
+          setFollowedLeagueIds([]); setRivalTeamIds([]); setFollowedSportKeys([]);
           matchRef.current = []; teamRef.current = []; playerRef.current = [];
           leagueRef.current = []; rivalRef.current = [];
           Promise.all([
@@ -313,6 +347,7 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
             AsyncStorage.removeItem(PLAYER_STORAGE_KEY),
             AsyncStorage.removeItem(LEAGUE_STORAGE_KEY),
             AsyncStorage.removeItem(RIVAL_STORAGE_KEY),
+            AsyncStorage.removeItem(SPORT_FOLLOWS_KEY),
             // Player lookups queued for the outgoing account must not land on
             // the next one.
             clearPendingPlayers(),
@@ -631,6 +666,20 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  // ── Otros deportes ────────────────────────────────────────────────────────
+  const isFollowingSport = useCallback(
+    (key: string) => followedSportKeys.includes(key),
+    [followedSportKeys],
+  );
+
+  const toggleFollowSport = useCallback((key: string) => {
+    setFollowedSportKeys(prev => {
+      const next = prev.includes(key) ? prev.filter(k => k !== key) : [...prev, key];
+      AsyncStorage.setItem(SPORT_FOLLOWS_KEY, JSON.stringify(next)).catch(() => {});
+      return next;
+    });
+  }, []);
+
   // ── Replace helpers (used by onboarding) ───────────────────────────────────
   // The onboarding bridge in Screen 9 needs to OVERWRITE the followed lists
   // with the user's freshly-picked selections instead of merging on top of
@@ -703,6 +752,7 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
       followedPlayerIds, isFollowingPlayer, toggleFollowPlayer, replaceFollowedPlayers,
       followedLeagueIds, isFollowingLeague, toggleFollowLeague, replaceFollowedLeagues,
       rivalTeamIds, isRivalTeam, toggleRivalTeam,
+      followedSportKeys, isFollowingSport, toggleFollowSport,
       isSyncing,
     }}>
       {children}

@@ -5,9 +5,10 @@
 // jugar y luego terminados. Abajo, «Más de cada deporte», un renglón por
 // deporte que lleva a su inicio.
 //
-// Hoy la app solo tiene fútbol: los renglones y las tarjetas de los demás
-// deportes del prototipo aparecerán cuando cada uno se construya.
-import React, { useCallback, useEffect, useState } from 'react';
+// Hoy la app tiene fútbol y básquetbol (este solo en la Beta): los renglones y
+// las tarjetas de los demás deportes del prototipo aparecerán cuando cada uno
+// se construya.
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
@@ -31,7 +32,21 @@ import { countFixturesByDate } from '../../services/football/matches';
 import type { PartidosStackParamList } from '../../navigation/AppNavigator';
 import type { Match } from '../../data/types';
 import { FavCard } from './FavCard';
-import { isoDay, useFavDays } from './useFavDays';
+import { favRank, isoDay, useFavDays } from './useFavDays';
+import { BkCard } from '../bk/home/BkCard';
+import { bkCompLabel } from '../bk/home/bkLabels';
+import { useBkFavDays } from '../bk/home/useBkFav';
+import type { BkGameDoc } from '../../services/basketball/types';
+
+/** Un renglón de Favoritos: un partido de fútbol o uno de básquetbol. */
+type FavItem =
+  | { kind: 'fb'; id: string; t: number; rank: number; m: Match }
+  | { kind: 'bk'; id: string; t: number; rank: number; g: BkGameDoc };
+
+/** En vivo, luego por jugar, luego terminados (como `favRank` de fútbol). */
+function bkRank(g: BkGameDoc): number {
+  return g.status === 'live' ? 0 : g.status === 'scheduled' ? 1 : 2;
+}
 
 function daysFromToday(iso: string): number {
   const ms = new Date(iso + 'T12:00:00').getTime() - new Date(isoDay(new Date()) + 'T12:00:00').getTime();
@@ -47,7 +62,19 @@ export function MioScreen() {
   const [selectedDate, setSelectedDate] = useState(() => isoDay(new Date()));
   const [menuOpen, setMenuOpen] = useState(false);
   const [showCalendar, setShowCalendar] = useState(false);
-  const { list, loading, counts } = useFavDays(selectedDate);
+  const fav = useFavDays(selectedDate);
+  const bk = useBkFavDays(selectedDate);
+  const loading = fav.loading || bk.loading;
+  // Todos los deportes en una sola lista: en vivo, por jugar y terminados; dentro, por hora.
+  const list = useMemo<FavItem[]>(() => [
+    ...fav.list.map(m => ({ kind: 'fb' as const, id: `fb${m.id}`, t: m.timestamp ?? 0, rank: favRank(m), m })),
+    ...bk.list.map(g => ({ kind: 'bk' as const, id: `bk${g.id}`, t: g.timestamp, rank: bkRank(g), g })),
+  ].sort((a, b) => a.rank - b.rank || a.t - b.t), [fav.list, bk.list]);
+  const counts = useMemo(() => {
+    const out: Record<string, number> = { ...fav.counts };
+    for (const [k, n] of Object.entries(bk.counts)) out[k] = (out[k] ?? 0) + n;
+    return out;
+  }, [fav.counts, bk.counts]);
   const offset = daysFromToday(selectedDate);
   const goToday = useCallback(() => setSelectedDate(isoDay(new Date())), []);
 
@@ -60,6 +87,7 @@ export function MioScreen() {
   }, [navigation, goToday]);
 
   const openMatch = useCallback((m: Match) => navigation.navigate('MatchDetail', { match: m }), [navigation]);
+  const openGame = useCallback((g: BkGameDoc) => navigation.navigate('BkMatch', { gameId: Number(g.id) }), [navigation]);
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: v.bg }} edges={['top']}>
@@ -97,9 +125,11 @@ export function MioScreen() {
         <View style={s.list}>
           {loading ? null : list.length ? (
             <View style={[s.sec, { backgroundColor: v.card }]}>
-              {list.map((m, i) => (
-                <FavCard key={m.id} match={m} last={i === list.length - 1} onPress={openMatch} />
-              ))}
+              {list.map((x, i) => (x.kind === 'fb' ? (
+                <FavCard key={x.id} match={x.m} last={i === list.length - 1} onPress={openMatch} />
+              ) : (
+                <BkCard key={x.id} game={x.g} meta={bkCompLabel(x.g, t)} last={i === list.length - 1} onPress={openGame} />
+              )))}
             </View>
           ) : (
             <View style={s.empty}>
@@ -174,7 +204,8 @@ function MoreSports({ afterList }: { afterList: boolean }) {
             </View>
             <Text style={[s.mrwName, { color: v.t1 }]}>{t(`sports.${sp.nameKey}`)}</Text>
             <Text numberOfLines={1} style={[s.mrwN, { color: v.t3 }]}>
-              {status[sp.id]?.text || t('mio.allMatches')}
+              {/* Básquetbol dice «NBA», como el prototipo. */}
+              {sp.id === 'bk' ? t('bkh.favRow') : status[sp.id]?.text || t('mio.allMatches')}
             </Text>
             <Text style={[s.chv, { color: v.t3 }]}>›</Text>
           </Pressable>

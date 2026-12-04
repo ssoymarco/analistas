@@ -1136,6 +1136,19 @@ const fr: TranslationKeys = {
   },
   // ── v2 · NBA · inicio y datos ──
   bkh: {
+    final: 'Terminé',
+    noGamesToday: "Pas de matchs NBA aujourd'hui",
+    noGamesDay: 'Pas de matchs NBA ce jour-là',
+    todayCount: "{{count}} aujourd'hui",
+    favRow: 'NBA',
+    soon: 'En construction',
+    phase: {
+      preseason: 'Présaison',
+      regular: 'Saison régulière',
+      cup: 'NBA Cup',
+      playin: 'Play-in',
+      playoffs: 'Playoffs',
+    },
   },
   // ── v2 · NBA · partido ──
   bkm: {
