@@ -23,6 +23,8 @@ export const WIN = '#10b981';
 export const LOSS = '#ef4444';
 export const TIE = '#94a3b8';
 export const resColor = (r: Res) => (r === 'g' ? WIN : r === 'p' ? LOSS : TIE);
+/** El empate de los cuadritos de forma: con el negro puro y el claro neutro el prototipo lo pasa a #a3a3a3. */
+const formColor = (r: Res) => (r === 'e' ? '#a3a3a3' : resColor(r));
 
 // ── Balones ─────────────────────────────────────────────────────────────────
 
@@ -133,7 +135,7 @@ export function FormDots({ seq, labels }: { seq: Res[]; labels: Record<Res, stri
   return (
     <View style={s.fb}>
       {seq.map((r, i) => (
-        <View key={i} style={[s.fbI, { backgroundColor: resColor(r) }]}>
+        <View key={i} style={[s.fbI, { backgroundColor: formColor(r) }]}>
           <Text allowFontScaling={false} style={s.fbText}>{labels[r]}</Text>
         </View>
       ))}
@@ -206,7 +208,8 @@ export function RkTag({ n, label }: { n: number; label: string }) {
 export function Rkm({ label, value, n, ord, first }: { label: string; value: string; n: number | undefined; ord: string; first?: boolean }) {
   const v = useV2();
   const rank = n ?? 32;
-  const tone = rank <= 10 ? v.emerald : rank >= 23 ? v.live : v.isDark ? '#94a3b8' : '#94a3b8';
+  // Con el negro puro y el claro neutro del prototipo, las barras que no son de arriba van en gris (#a3a3a3).
+  const tone = rank <= 10 ? v.emerald : '#a3a3a3';
   return (
     <View style={[s.rkm, first ? s.rkmFirst : { borderTopWidth: 1, borderTopColor: v.border2 }]}>
       <View style={s.rkmH}>

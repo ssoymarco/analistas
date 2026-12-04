@@ -18,8 +18,8 @@ import { pctOf } from '../model';
 const charW = (c: string, bold: boolean) =>
   (/[0-9]/.test(c) ? 7.5 : c === '.' ? 3 : c === '+' ? 8.5 : c === '-' || c === '−' ? 5 : 8) * (bold ? 1.03 : 1);
 const textW = (s: string, bold = false) => [...s].reduce((n, c) => n + charW(c, bold), 0);
-/** Encabezados a 10 px en negrita. */
-const headW = (s: string) => s.length * 4.8;
+/** Encabezados a 10 px en negrita («Racha» mide 30.6 px). */
+const headW = (s: string) => s.length * 6.1;
 
 const pctText = (r: NflStandingRow) => pctOf(r).toFixed(3).replace(/^0/, '');
 const difOf = (r: NflStandingRow) => r.pointsFor - r.pointsAgainst;
@@ -48,10 +48,9 @@ export function StandTable({
     return [String(r.won), String(r.lost), String(r.ties), pctText(r), `${d > 0 ? '+' : ''}${d}`, k ? `${labels.res[k[0] as 'G' | 'P' | 'E']}${k.slice(1)}` : '—'];
   });
   const widths = labels.cols.map((h, i) =>
-    // La última lleva 12 px a la derecha (`td:last-child`).
-    Math.ceil(Math.max(headW(h), ...vals.map(x => textW(x[i], i >= 4))) + (i === labels.cols.length - 1 ? 17 : 10)),
+    // 5 px a cada lado (`.st-t.nft td, th`, que gana también en la última columna).
+    Math.ceil(Math.max(headW(h), ...vals.map(x => textW(x[i], i >= 4))) + 10),
   );
-  const last = labels.cols.length - 1;
   const posW = Math.ceil(Math.max(headW(labels.pos), ...rows.map((_, n) => textW(String(n + 1), true))) + 13);
 
   return (
@@ -60,7 +59,7 @@ export function StandTable({
         <Text style={[s.th, { width: posW, paddingLeft: 8, color: v.t3, textAlign: 'center' }]}>{labels.pos}</Text>
         <Text style={[s.th, s.c2, { color: v.t3, textAlign: 'left' }]}>{labels.team}</Text>
         {labels.cols.map((h, i) => (
-          <Text key={i} numberOfLines={1} style={[s.th, { width: widths[i], color: v.t3 }, i === last && s.last]}>{h}</Text>
+          <Text key={i} numberOfLines={1} style={[s.th, { width: widths[i], color: v.t3 }]}>{h}</Text>
         ))}
       </View>
       {rows.map((r, n) => {
@@ -102,7 +101,6 @@ export function StandTable({
                   style={[
                     s.td,
                     { width: widths[i], color: v.t2 },
-                    i === last && s.last,
                     up && { color: v.emerald, fontWeight: '700' },
                     dn && { color: v.live, fontWeight: '700' },
                   ]}
@@ -128,6 +126,5 @@ const s = StyleSheet.create({
   pos: { textAlign: 'center', fontWeight: '700', paddingLeft: 8 },
   zone: { position: 'absolute', left: 0, top: 4, bottom: 4, width: 3, borderTopRightRadius: 3, borderBottomRightRadius: 3 },
   tn: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 5, paddingVertical: 9 },
-  last: { paddingRight: 12 },
   tnText: { fontSize: 12.5, lineHeight: lh(12.5), flexShrink: 1 },
 });

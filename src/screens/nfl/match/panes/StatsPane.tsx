@@ -52,10 +52,10 @@ export function StatsPane(p: NflPaneProps) {
       </View>
       <View style={[s.nfb, { width: `${(st.yards / ymx) * 100}%` }]}>
         <View style={[s.nfbI, { flex: Math.max(1, st.passYards), backgroundColor: c }]}>
-          <Text numberOfLines={1} style={[s.nfbT, { color: nflLum(raw) > 0.6 ? '#111827' : '#fff' }]}>{t('nflm.passN', { n: st.passYards })}</Text>
+          <Text numberOfLines={1} ellipsizeMode="clip" style={[s.nfbT, { color: nflLum(raw) > 0.6 ? '#111827' : '#fff' }]}>{t('nflm.passN', { n: st.passYards })}</Text>
         </View>
         <View style={[s.nfbI, { flex: Math.max(1, st.rushYards), backgroundColor: mixColor(c, 38, v.card) }]}>
-          <Text numberOfLines={1} style={[s.nfbT, { color: v.t1 }]}>{t('nflm.rushN', { n: st.rushYards })}</Text>
+          <Text numberOfLines={1} ellipsizeMode="clip" style={[s.nfbT, { color: v.t1 }]}>{t('nflm.rushN', { n: st.rushYards })}</Text>
         </View>
       </View>
     </View>
@@ -194,13 +194,13 @@ export function StatsPane(p: NflPaneProps) {
 }
 
 const s = StyleSheet.create({
-  h3: { marginTop: 2, marginBottom: 10 },
+  h3: { marginBottom: 10 },
   nfy: { marginBottom: 12 },
   hd: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 6 },
   hdL: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   hdName: { fontSize: 12.5, fontWeight: '700', lineHeight: lh(12.5) },
   hdB: { fontSize: 18, fontWeight: '800', lineHeight: lh(18), fontVariant: ['tabular-nums'] },
-  hdSmall: { fontSize: 10.5, fontWeight: '600' },
+  hdSmall: { fontSize: 10.5, fontWeight: '600', lineHeight: lh(10.5) },
   nfb: { flexDirection: 'row', gap: 2, height: 28, minWidth: 150 },
   nfbI: { justifyContent: 'center', paddingHorizontal: 8, borderRadius: 4, overflow: 'hidden', minWidth: 0 },
   nfbT: { fontSize: 11, fontWeight: '700', lineHeight: lh(11) },

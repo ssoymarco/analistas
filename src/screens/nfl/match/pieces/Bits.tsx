@@ -132,7 +132,7 @@ export function Pc({ title, logo, sub, go, children }: {
   title: string;
   logo?: string;
   sub?: string;
-  /** Botón a la derecha («Reporte completo ›»). */
+  /** Botón junto al título («Reporte completo ›»): en el prototipo el botón ocupa el resto de la fila y su texto va a la izquierda. */
   go?: { label: string; onPress: () => void };
   children?: React.ReactNode;
 }) {
@@ -140,13 +140,13 @@ export function Pc({ title, logo, sub, go, children }: {
   return (
     <View style={[s.pc, { backgroundColor: v.card, borderColor: v.border }]}>
       <View style={s.pch}>
-        <View style={s.pchB}>
+        <View style={[s.pchB, !!go && s.pchBGo, !!logo && s.pchBLogo]}>
           {!!logo && <View style={s.pchLogo}><TeamLogo logo={logo} size={16} /></View>}
           <Text numberOfLines={1} style={[s.pchText, { color: v.t2 }]}>{title}</Text>
         </View>
         {!!sub && <Text style={[s.pchSub, { color: v.t3 }]}>{sub}</Text>}
         {!!go && (
-          <Pressable onPress={go.onPress} hitSlop={8} accessibilityRole="button">
+          <Pressable onPress={go.onPress} hitSlop={8} accessibilityRole="button" style={s.goBox}>
             <Text style={[s.go, { color: v.accent }]}>{go.label}</Text>
           </Pressable>
         )}
@@ -222,6 +222,10 @@ const s = StyleSheet.create({
   pc: { borderWidth: 1, borderRadius: 14, overflow: 'hidden' },
   pch: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 12, paddingHorizontal: 14 },
   pchB: { flex: 1, flexDirection: 'row', alignItems: 'center', minWidth: 0 },
+  pchBGo: { flex: 0, flexGrow: 0, flexShrink: 0, flexBasis: 'auto' },
+  /** El escudo (16 px, `vertical-align: -3px`) alarga la línea del título a 17.9 px. */
+  pchBLogo: { minHeight: 17.9 },
+  goBox: { flex: 1 },
   pchLogo: { marginRight: 4 },
   pchText: { fontSize: 11, fontWeight: '700', lineHeight: lh(11), letterSpacing: 0.8, textTransform: 'uppercase', flexShrink: 1 },
   pchSub: { fontSize: 11, lineHeight: lh(11) },
