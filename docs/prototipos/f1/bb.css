@@ -5,9 +5,10 @@
 .sides .bbi,.sec-h .bbi,.ls .bbi,.nfgh .bbi,.pch .bbi,.h2 .bbi,.grow .bbi{width:18px;height:18px;font-size:6px}
 .mini .bbi{width:26px;height:26px;font-size:8.5px}
 .chm .bbi{width:56px;height:56px;font-size:17px}.tile.tm3 .bbi{width:40px;height:40px;font-size:12px}.series .bbi{width:34px;height:34px;font-size:10.5px}
-.mgl .bbi{width:18px;height:18px;font-size:6px}.lrow .bbi,.bbsr .bbi{width:26px;height:26px;font-size:8.5px}
+.mgl .bbi{width:18px;height:18px;font-size:6px}.bbsr .bbi{width:26px;height:26px;font-size:8.5px}.lrow .bbi{width:40px;height:40px;font-size:12.5px;margin:0 2px}
 .st-t .bbi{width:20px;height:20px;font-size:6.5px;vertical-align:middle;margin-right:7px}
-.lrow>img,.bbsr .tr img{width:26px;height:26px;object-fit:contain;flex:none}
+.bbsr .tr img{width:26px;height:26px;object-fit:contain;flex:none}
+.lrow>img{width:44px;height:44px;padding:4px;box-sizing:border-box;object-fit:contain;flex:none}          /* el escudo ocupa lo mismo que la cara de un jugador (44 px) */
 .mrw>img{width:20px;height:20px;object-fit:contain;flex:none}
 /* tarjeta */
 .tp.off{font-size:10.5px;font-weight:700;color:var(--t3);background:var(--surface);padding:5px 7px;white-space:nowrap}
@@ -112,7 +113,7 @@ button.tr{width:100%;font-family:inherit;text-align:left}
 .hero.pre.nfh .cd{white-space:nowrap}
 /* búsqueda */
 .top.bbqt .sq{flex:1}.top.bbqt{padding-right:16px}
-.sgi .bbi{width:34px;height:34px;font-size:10px}
+.sgi .bbi{width:40px;height:40px;font-size:12px}
 /* En vivo */
 .bblv,.hero .st.bbst{color:var(--live);font-weight:700}
 .hero .st.bbst{display:flex;align-items:center;justify-content:center;gap:5px}

@@ -1481,7 +1481,12 @@ pieza: `jfPic` y `JSIL` en `app.js`, clase `.jf` en `f1.css`.
   porque los dos quintetos comparten el dibujo.
 - **Fórmula 1:** pilotos sin aro en todo; **la parrilla de salida lleva la foto de cada piloto**; resultados,
   campeonato y «tus pilotos» con cara y textos más grandes.
-- **Béisbol:** no aplica, el proveedor no entrega jugadores.
+- **Béisbol:** no tiene jugadores ni campo dibujado (el proveedor no los entrega). Por pedido del dueño (5-dic-2026,
+  «que las listas de béisbol estén parejas con las de los otros deportes») sus listas de equipos van al mismo tamaño
+  que las de jugadores: el escudo ocupa 44 px (antes 26), nombre de 15 px y segunda línea de 12 px en «Los mejores
+  equipos en…» y «Su mejor y su peor rival».
+- **Siguiendo y las búsquedas (todos los deportes):** la fila común creció igual: ícono de 44 px (antes 38), nombre
+  de 15 px y segunda línea de 12 px. Los jugadores y pilotos van en círculo; equipos y ligas, en su cuadro redondeado.
 
 **Canchas:** las de NFL y NBA van a todo el ancho de la tarjeta, sin esquinas redondas ni marco, como la de fútbol;
 nombre de 11.5 px y segunda línea de 10 px. Cambian con el tema.

@@ -1033,14 +1033,14 @@ button.tab{font-family:inherit}
 .sgr{display:flex;align-items:center;border-bottom:1px solid var(--border);padding-right:12px;gap:8px}
 .sgr:last-child{border-bottom:0}
 .sgm{flex:1;min-width:0;display:flex;align-items:center;gap:11px;padding:10px 0 10px 14px;font-family:inherit;text-align:left}
-.sgi{width:38px;height:38px;border-radius:10px;background:var(--surface);display:grid;place-items:center;flex:none;overflow:hidden}
-.sgi img{width:28px;height:28px;object-fit:contain}
-.sgi .dv{--s:38px}.sgi:has(.dv){background:none;border-radius:50%}
+.sgi{width:44px;height:44px;border-radius:12px;background:var(--surface);display:grid;place-items:center;flex:none;overflow:hidden}
+.sgi img{width:32px;height:32px;object-fit:contain}
+.sgi .dv{--s:44px}.sgi:has(.dv){background:none;border-radius:50%}
 .sgi .dv img{width:144%;height:144%;object-fit:cover}
 .sgi .em{font-size:20px;line-height:1}
-.sgi .av{width:38px;height:38px;border-radius:10px;border:0;font-size:12px}
-.sgm .tx b{font-size:14px;font-weight:700}
-.sgm .tx small{display:block;font-size:11px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sgi .av{width:44px;height:44px;border-radius:12px;border:0;font-size:13px}
+.sgm .tx b{font-size:15px;font-weight:700}
+.sgm .tx small{display:block;font-size:12px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sgm .tx small em{font-style:normal;color:var(--t2);font-weight:600}
 .sgx{width:30px;height:30px;border-radius:50%;background:var(--emerald-dim);color:var(--emerald);font-family:inherit;font-size:13px;font-weight:900;display:grid;place-items:center;flex:none}
 .sga{font-family:inherit;font-size:12px;font-weight:800;color:var(--on-brand);background:var(--brand);border-radius:14px;padding:6px 11px;flex:none;white-space:nowrap}
@@ -1122,7 +1122,7 @@ button.tab{font-family:inherit}
 .jf.in{display:grid;place-items:center;font-weight:800;color:#5c6b61;letter-spacing:.02em;line-height:1}
 :root[data-theme="dark"] .jf{background-color:#d6dad7;filter:brightness(.93)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .jf{background-color:#d6dad7;filter:brightness(.93)}}
-.sgi:has(.jf){background:none;border-radius:50%}.sgi .jf{zoom:.864}.sgc .sgi .jf{zoom:1}
+.sgi:has(.jf){background:none;border-radius:50%}
 .av.jf{width:44px;height:44px;font-size:14px;color:#5c6b61}.ava.jf{width:96px;height:96px;border-radius:50%;font-size:30px;color:#5c6b61}
 /* Canchas (NBA y NFL) a todo el ancho de la tarjeta, como la de fútbol, y con las etiquetas más grandes */
 .blk.cblk .court2{margin:0 -10px;border-radius:0;box-shadow:none}
@@ -1309,9 +1309,10 @@ button.dfull{display:flex;width:100%;font-family:inherit;border-radius:0}
 .sides .bbi,.sec-h .bbi,.ls .bbi,.nfgh .bbi,.pch .bbi,.h2 .bbi,.grow .bbi{width:18px;height:18px;font-size:6px}
 .mini .bbi{width:26px;height:26px;font-size:8.5px}
 .chm .bbi{width:56px;height:56px;font-size:17px}.tile.tm3 .bbi{width:40px;height:40px;font-size:12px}.series .bbi{width:34px;height:34px;font-size:10.5px}
-.mgl .bbi{width:18px;height:18px;font-size:6px}.lrow .bbi,.bbsr .bbi{width:26px;height:26px;font-size:8.5px}
+.mgl .bbi{width:18px;height:18px;font-size:6px}.bbsr .bbi{width:26px;height:26px;font-size:8.5px}.lrow .bbi{width:40px;height:40px;font-size:12.5px;margin:0 2px}
 .st-t .bbi{width:20px;height:20px;font-size:6.5px;vertical-align:middle;margin-right:7px}
-.lrow>img,.bbsr .tr img{width:26px;height:26px;object-fit:contain;flex:none}
+.bbsr .tr img{width:26px;height:26px;object-fit:contain;flex:none}
+.lrow>img{width:44px;height:44px;padding:4px;box-sizing:border-box;object-fit:contain;flex:none}          /* el escudo ocupa lo mismo que la cara de un jugador (44 px) */
 .mrw>img{width:20px;height:20px;object-fit:contain;flex:none}
 /* tarjeta */
 .tp.off{font-size:10.5px;font-weight:700;color:var(--t3);background:var(--surface);padding:5px 7px;white-space:nowrap}
@@ -1416,7 +1417,7 @@ button.tr{width:100%;font-family:inherit;text-align:left}
 .hero.pre.nfh .cd{white-space:nowrap}
 /* búsqueda */
 .top.bbqt .sq{flex:1}.top.bbqt{padding-right:16px}
-.sgi .bbi{width:34px;height:34px;font-size:10px}
+.sgi .bbi{width:40px;height:40px;font-size:12px}
 /* En vivo */
 .bblv,.hero .st.bbst{color:var(--live);font-weight:700}
 .hero .st.bbst{display:flex;align-items:center;justify-content:center;gap:5px}
@@ -2584,7 +2585,7 @@ table.mini td b{color:var(--t1);font-weight:800}
       <li><b>En vivo como juego de verdad:</b> elige arriba «Mié 2 dic, 21:10 · béisbol en vivo (LMP)». Los juegos de esa noche ya no son una muestra aparte: llevan campana, Modo Estadio, la etiqueta «Pantalla de bloqueo», Tabla e Historial, y aparecen en Favoritos si sigues a uno de los equipos (de ejemplo, se sigue a Tomateros).</li>
       <li><b>Búsqueda, Siguiendo y bienvenida:</b> los equipos y la liga aparecen en la búsqueda de Béisbol y en Siguiendo. En la bienvenida, la tarjeta de Béisbol dice «MLB, LMB y LMP» y cada equipo lleva su liga bajo el nombre (hay dos Algodoneros: el de Guasave y el de Unión Laguna).</li>
       <li><b>Live Activity:</b> la de béisbol ahora es un juego real de la LMP (Yaquis en Tomateros). Probada con los nombres más largos de la liga: caben, y si uno pasa de 10 letras (Algodoneros) los dos van con siglas.</li>
-      <li><b>La misma cara del jugador en todos lados:</b> el trato de las fotos de Alineaciones (círculo sin aro sobre un fondo suave; sin foto, silueta) llegó a los perfiles y listas de fútbol (figura del partido, «quién hizo más», plantilla, líderes, Siguiendo) y a NFL y Fórmula 1; en NBA, donde el proveedor no da fotos, van las iniciales sobre el mismo círculo. Las canchas de NFL y NBA van a todo el ancho, con jugadores y letreros más grandes; la parrilla de F1 lleva la foto de cada piloto, y las listas de jugadores crecieron en todos los deportes.</li>
+      <li><b>La misma cara del jugador en todos lados:</b> el trato de las fotos de Alineaciones (círculo sin aro sobre un fondo suave; sin foto, silueta) llegó a los perfiles y listas de fútbol (figura del partido, «quién hizo más», plantilla, líderes, Siguiendo) y a NFL y Fórmula 1; en NBA, donde el proveedor no da fotos, van las iniciales sobre el mismo círculo. Las canchas de NFL y NBA van a todo el ancho, con jugadores y letreros más grandes; la parrilla de F1 lleva la foto de cada piloto, y las listas de jugadores crecieron en todos los deportes. En béisbol (sin jugadores) las listas de equipos y la búsqueda van al mismo tamaño, igual que las filas de Siguiendo.</li>
       <li><b>Alineaciones de fútbol, rediseñadas:</b> por equipo, escudo, nombre, formación y calificación promedio; en la cancha cada jugador con su foto, número, apellido y calificación, y sobre la foto balón por gol, tachón por asistencia, tarjeta, flecha con el minuto en que salió y estrella para la figura. Debajo la leyenda, los entrenadores, la banca (quién entró, cuándo y por quién) y «Sin actividad». Antes del partido, «Alineación probable» marcada como tal. Botón «Compartir alineación» (guardar en Fotos o compartir; la imagen va sin publicidad). Las fotos van en círculo sin aro sobre un fondo suave; sin foto, una silueta.</li>
       <li><b>Temporadas anteriores de la LMP:</b> de 2019-20 a 2025-26, en la pastilla de la temporada del perfil de la liga. Cada una abre su tabla de puntos, sus dos vueltas, sus playoffs, sus números y sus equipos. Las tablas coinciden con las oficiales. De 2013-14 a 2018-19 no se ofrecen: al proveedor le faltan juegos.</li>
       <li><b>Lo que falta:</b> el cuadro real de playoffs de esta temporada, que se arma cuando el proveedor publique los juegos de enero.</li>
