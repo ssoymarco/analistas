@@ -5,7 +5,18 @@ import type {
   BkSeasonIndexDoc,
   BkStandingsDoc,
 } from '../../../services/basketball/types';
+import type { BkSeasonIndex } from '../../../services/basketball/read';
+import type { BkTeamRef } from '../../../services/basketball/types';
 import type { BkView } from './model';
+
+/**
+ * Partido de eliminatoria (`koOf` del prototipo): su pestaña Tabla empieza en el
+ * cuadro. NBA Cup desde cuartos (los partidos del índice de la Cup) o playoffs
+ * de la NBA (el calendario de su temporada; `undefined` mientras carga).
+ */
+export type BkKo =
+  | { kind: 'cup'; rows: BkIndexGameRow[]; teams: Record<string, BkTeamRef> }
+  | { kind: 'po'; index: BkSeasonIndex | null | undefined };
 
 export type BkTabKey = 'resumen' | 'jug' | 'stats' | 'tabla' | 'h2h';
 
@@ -37,4 +48,6 @@ export interface BkPaneProps {
   /** La campana del partido: encendida, y qué hacer al tocar «Seguir solo este partido». */
   bellOn: boolean;
   onBell: () => void;
+  /** Eliminatoria: la pestaña Tabla arranca en el cuadro (null si no lo es). */
+  ko: BkKo | null;
 }

@@ -1,26 +1,28 @@
-// El cuadro de las eliminatorias (`bracket()` y `.fqbr` del prototipo): una
-// columna por ronda, que se desliza hacia los lados; cada cruce lleva sus dos
-// equipos con el global, y debajo sus partidos (ida, vuelta o único). Arriba, la
-// tarjeta del campeón cuando la final ya se jugó (`.fqcham`).
+// El cuadro de eliminatorias de fútbol (`FBP.bracket(k, partido)` y `ties()` de
+// docs/prototipos/f1/fbp.js), dibujado con la pieza común <Cuadro>: el mismo en
+// el perfil de liga (pestaña Cuadro o Liguilla) y en la pestaña Tabla de un
+// partido de eliminatoria, donde su llave va resaltada.
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useTranslation } from 'react-i18next';
-import { Text } from '../../ui/Text';
-import { lh, useV2 } from '../../theme/v2';
 import { TeamLogo } from '../../ui/v2/TeamLogo';
+import { Cuadro, ChampionCard as CuadroChampion, type CuadroCol, type CuadroTie } from '../../ui/v2/Cuadro';
 import { translateNationalTeam } from '../../utils/nationalTeams';
 import type { CupLeg, CupRound, CupTie } from '../../services/football/rounds';
 import type { Team } from '../../data/types';
 
-/** Las rondas del cuadro, en orden; el prototipo dibuja de octavos a la final. */
-const STAGE_KEY: Record<string, string> = {
-  'Octavos de Final': 'roundOf16',
-  'Cuartos de Final': 'quarterFinals',
-  'Semifinales': 'semiFinals',
-  'Final': 'final',
+/** Las rondas del cuadro, en orden (los nombres que arma `buildBracket`). */
+export const KO = ['Ronda de 128', 'Ronda de 64', 'Dieciseisavos', 'Octavos de Final', 'Cuartos de Final', 'Semifinales', 'Final'];
+const KO_KEY: Record<string, string> = {
+  'Ronda de 128': 'r128',
+  'Ronda de 64': 'r64',
+  'Dieciseisavos': 'r32',
+  'Octavos de Final': 'r16',
+  'Cuartos de Final': 'qf',
+  'Semifinales': 'sf',
+  'Final': 'f',
 };
-const KO = ['Octavos de Final', 'Cuartos de Final', 'Semifinales', 'Final'];
+/** MLS: su primera ronda (octavos) es al mejor de tres y cuentan los partidos ganados. */
+const MLS = 253;
 
 export interface BracketColumn {
   /** Nombre de la ronda en español, como lo arma `buildBracket`. */
@@ -28,155 +30,129 @@ export interface BracketColumn {
   ties: CupTie[];
 }
 
-/**
- * Columnas del cuadro: como en el prototipo, solo octavos, cuartos, semifinales y
- * final (las rondas anteriores y el tercer lugar se ven en Partidos), con los
- * cruces de cada una acomodados según el orden de la ronda siguiente, para que
- * queden alineados.
- */
+/** Columnas del cuadro: las rondas de `KO` que tienen partidos, en su orden. */
 export function bracketColumns(rounds: CupRound[]): BracketColumn[] {
-  const cols = rounds
+  return rounds
     .filter(r => r.ties.length > 0 && KO.includes(r.name))
-    .map(r => ({ name: r.name, ties: [...r.ties] }));
-  for (let i = cols.length - 2; i >= 0; i--) {
-    const order = cols[i + 1].ties.flatMap(t => [t.homeTeam.id, t.awayTeam.id]);
-    const at = (t: CupTie) => Math.min(...[t.homeTeam.id, t.awayTeam.id].map(id => order.indexOf(id)).filter(z => z >= 0), 99);
-    cols[i].ties = cols[i].ties
-      .map((t, idx) => ({ t, idx, p: at(t) }))
-      .sort((a, b) => a.p - b.p || a.idx - b.idx)
-      .map(x => x.t);
-  }
-  return cols;
+    .sort((a, b) => KO.indexOf(a.name) - KO.indexOf(b.name))
+    .map(r => ({ name: r.name, ties: r.ties }));
 }
 
-/** El campeón: la última ronda es la final, tiene un solo cruce y ya hay ganador. */
-export function championOf(columns: BracketColumn[]): Team | null {
-  const last = columns[columns.length - 1];
-  if (!last || last.name !== 'Final' || last.ties.length !== 1) return null;
-  return last.ties[0].winner;
-}
-
-/** Tarjeta dorada del campeón. */
+/** Tarjeta dorada del campeón de una liga (la de la pestaña Tabla del perfil). */
 export function ChampionCard({ team, style }: { team: Team; style?: object }) {
-  const v = useV2();
-  const { t } = useTranslation();
-  return (
-    <View style={[s.cham, { backgroundColor: v.card }, style]}>
-      <LinearGradient
-        colors={[v.isDark ? '#544316' : '#fcebbd', v.card]}
-        locations={[0, 0.75]}
-        start={{ x: 0.2065, y: -1.1875 }}
-        end={{ x: 0.7935, y: 2.1875 }}
-        style={StyleSheet.absoluteFill}
-      />
-      <Text allowFontScaling={false} style={s.chamCup}>🏆</Text>
-      <View style={s.chamTx}>
-        <Text style={[s.chamSmall, { color: v.t3 }]}>{t('lx.champion')}</Text>
-        <Text numberOfLines={1} style={[s.chamName, { color: v.t1 }]}>{translateNationalTeam(team.name)}</Text>
-      </View>
-      <TeamLogo logo={team.logo} size={40} />
-    </View>
-  );
+  return <CuadroChampion name={translateNationalTeam(team.name)} logo={<TeamLogo logo={team.logo} size={40} />} style={style} />;
 }
 
-export function Bracket({ columns, onPressTeam, onPressLeg }: {
+const legWinner = (leg: CupLeg): string | null => {
+  if (leg.homeScore === null || leg.awayScore === null) return null;
+  if (leg.homeScore !== leg.awayScore) return leg.homeScore > leg.awayScore ? leg.homeTeam.id : leg.awayTeam.id;
+  if (leg.homePenScore !== undefined && leg.awayPenScore !== undefined && leg.homePenScore !== leg.awayPenScore) {
+    return leg.homePenScore > leg.awayPenScore ? leg.homeTeam.id : leg.awayTeam.id;
+  }
+  return null;
+};
+
+export function FbCuadro({
+  columns,
+  leagueId,
+  currentId,
+  hi = [],
+  onPressTeam,
+  onPressLeg,
+}: {
   columns: BracketColumn[];
+  leagueId?: number | string;
+  /** El partido abierto (pestaña Tabla del partido): su llave va resaltada. */
+  currentId?: string;
+  /** Sus dos equipos: su camino va arriba. */
+  hi?: string[];
   onPressTeam: (team: Team) => void;
   onPressLeg: (leg: CupLeg) => void;
 }) {
-  const v = useV2();
   const { t } = useTranslation();
   if (!columns.length) return null;
-
   const months = t('dates.monthsShort', { returnObjects: true }) as unknown as string[];
-  const roundName = (name: string) => (STAGE_KEY[name] ? t(`league.stages.${STAGE_KEY[name]}`) : name);
-  const lastIdx = KO.indexOf(columns[columns.length - 1].name);
-  const missing = lastIdx >= 0 ? KO.slice(lastIdx + 1) : [];
+  const mls = Number(leagueId) === MLS;
 
-  const side = (tie: CupTie, i: 0 | 1) => {
-    const team = i ? tie.awayTeam : tie.homeTeam;
-    const won = !!tie.winner && tie.winner.id === team.id;
-    const lost = !!tie.winner && !won;
-    const color = won ? v.t1 : lost ? v.t3 : v.t2;
-    const total = tie.aggregate ? (i ? tie.aggregate.away : tie.aggregate.home) : null;
-    return (
-      <Pressable
-        onPress={() => onPressTeam(team)}
-        accessibilityRole="button"
-        style={[s.side, i === 1 && { borderTopWidth: 1, borderTopColor: v.border2 }]}
-      >
-        <TeamLogo logo={team.logo} size={20} />
-        <Text numberOfLines={1} style={[s.sideName, { color, fontWeight: won ? '800' : '600' }]}>{translateNationalTeam(team.name)}</Text>
-        <Text style={[s.sideTot, { color, fontWeight: won ? '800' : '700' }]}>{total ?? ''}</Text>
-      </Pressable>
-    );
-  };
+  const teams = new Map<string, Team>();
+  for (const c of columns) for (const tie of c.ties) { teams.set(tie.homeTeam.id, tie.homeTeam); teams.set(tie.awayTeam.id, tie.awayTeam); }
 
-  const legText = (tie: CupTie, leg: CupLeg, j: number) => {
-    const label = tie.legs.length === 2 ? (j ? t('lx.legSecond') : t('lx.legFirst')) : tie.legs.length > 2 ? t('lx.legN', { n: j + 1 }) : t('lx.legSingle');
-    if (leg.homeScore !== null && leg.awayScore !== null) {
-      const pens = leg.homePenScore !== undefined && leg.awayPenScore !== undefined ? ` ${t('lx.pens', { a: leg.homePenScore, b: leg.awayPenScore })}` : '';
-      return `${label} · ${leg.homeTeam.shortName} ${leg.homeScore}–${leg.awayScore} ${leg.awayTeam.shortName}${pens}`;
-    }
-    const [, m, d] = leg.date.split('-').map(Number);
-    return `${label} · ${d} ${months[(m || 1) - 1]}`;
-  };
+  const cols: CuadroCol[] = columns.map(col => {
+    const ser = mls && col.name === 'Octavos de Final';
+    return {
+      title: t(`cq.fb.${KO_KEY[col.name]}`),
+      // Como el prototipo: las llaves en el orden de su primer partido (y, a la misma hora, por partido).
+      ties: col.ties.slice().sort((x, y) => (x.legs[0]?.timestamp ?? 0) - (y.legs[0]?.timestamp ?? 0) || Number(x.legs[0]?.fixtureId) - Number(y.legs[0]?.fixtureId)).map((tie): CuadroTie => {
+        const a = tie.homeTeam.id;
+        const b = tie.awayTeam.id;
+        const tot: [number, number] = [0, 0];
+        let pen: 0 | 1 | null = null;
+        for (const leg of tie.legs) {
+          if (leg.homeScore === null || leg.awayScore === null) continue;
+          if (ser) {
+            const w = leg.status === 'finished' ? legWinner(leg) : null;
+            if (w) tot[w === a ? 0 : 1]++;
+          } else {
+            const same = leg.homeTeam.id === a;
+            tot[0] += same ? leg.homeScore : leg.awayScore;
+            tot[1] += same ? leg.awayScore : leg.homeScore;
+            if (leg.homePenScore !== undefined && leg.awayPenScore !== undefined && leg.homePenScore !== leg.awayPenScore) {
+              const w = legWinner(leg);
+              pen = w === a ? 0 : 1;
+            }
+          }
+        }
+        const played = tie.legs.some(l => l.homeScore !== null && l.awayScore !== null);
+        const done = ser ? Math.max(...tot) >= 2 : tie.isFinished;
+        const w: 0 | 1 | null = ser
+          ? (done && tot[0] !== tot[1] ? (tot[0] > tot[1] ? 0 : 1) : null)
+          : tie.winner ? (tie.winner.id === a ? 0 : 1) : done && tot[0] === tot[1] ? pen : null;
+        return {
+          key: tie.id,
+          a,
+          b,
+          w,
+          v: played ? tot : null,
+          done,
+          cur: !!currentId && tie.legs.some(l => l.fixtureId === currentId),
+          legs: tie.legs.map((leg, j) => {
+            const label = ser
+              ? t('cq.gameN', { n: j + 1 })
+              : tie.legs.length > 1 ? t(j ? 'cq.legSecond' : 'cq.legFirst') : t('cq.legSingle');
+            let text: string;
+            if (leg.homeScore !== null && leg.awayScore !== null) {
+              const pens = leg.homePenScore !== undefined && leg.awayPenScore !== undefined
+                ? ` ${t('cq.pens', { a: leg.homePenScore, b: leg.awayPenScore })}`
+                : '';
+              text = `${label} · ${leg.homeTeam.shortName} ${leg.homeScore}–${leg.awayScore} ${leg.awayTeam.shortName}${pens}`;
+            } else {
+              const [, m, d] = leg.date.split('-').map(Number);
+              text = `${label} · ${d} ${months[(m || 1) - 1]}`;
+            }
+            const cur = !!currentId && leg.fixtureId === currentId;
+            return { text, cur, onPress: leg.fixtureId && !cur ? () => onPressLeg(leg) : undefined };
+          }),
+        };
+      }),
+    };
+  });
+
+  const lastCol = columns[columns.length - 1];
+  const last = cols[cols.length - 1].ties;
+  const chId = lastCol.name === 'Final' && last.length === 1 && last[0].w != null ? (last[0].w ? last[0].b : last[0].a) : null;
+  const ch = chId ? teams.get(chId) : null;
 
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.fqbr} contentContainerStyle={s.fqbrIn}>
-      {columns.map(col => (
-        <View key={col.name} style={s.col}>
-          <Text numberOfLines={1} style={[s.h4, { color: v.t3 }]}>{roundName(col.name)}</Text>
-          <View style={s.ts}>
-            {col.ties.map(tie => (
-              <View key={tie.id} style={[s.tie, { backgroundColor: v.card }]}>
-                {side(tie, 0)}
-                {side(tie, 1)}
-                <View style={[s.legs, { backgroundColor: v.surface, borderTopColor: v.border2 }]}>
-                  {tie.legs.map((leg, j) => (
-                    <Pressable key={leg.fixtureId || j} onPress={() => onPressLeg(leg)} accessibilityRole="button" style={s.leg}>
-                      <Text numberOfLines={1} style={[s.legText, { color: v.t3 }]}>{legText(tie, leg, j)}</Text>
-                    </Pressable>
-                  ))}
-                </View>
-              </View>
-            ))}
-          </View>
-        </View>
-      ))}
-      {missing.map(name => (
-        <View key={name} style={s.col}>
-          <Text numberOfLines={1} style={[s.h4, { color: v.t3 }]}>{roundName(name)}</Text>
-          <View style={s.ts}>
-            <View style={[s.tie, { backgroundColor: v.card }]}>
-              <Text style={[s.tbd, { color: v.t3 }]}>{t('lx.tbd')}</Text>
-              <Text style={[s.tbd, { color: v.t3, borderTopWidth: 1, borderTopColor: v.border2 }]}>{t('lx.tbd')}</Text>
-            </View>
-          </View>
-        </View>
-      ))}
-    </ScrollView>
+    <Cuadro
+      cols={cols}
+      hi={hi}
+      miss={KO.slice(KO.indexOf(lastCol.name) + 1).map(r => t(`cq.fb.${KO_KEY[r]}`))}
+      side={id => {
+        const team = teams.get(id)!;
+        return { logo: <TeamLogo logo={team.logo} size={20} />, name: translateNationalTeam(team.name), onPress: () => onPressTeam(team) };
+      }}
+      champ={ch ? { name: translateNationalTeam(ch.name), logo: <TeamLogo logo={ch.logo} size={40} /> } : null}
+      cap={`${t('cq.capFb')}${mls ? t('cq.capMls') : ''}`}
+    />
   );
 }
-
-const s = StyleSheet.create({
-  cham: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 14, overflow: 'hidden' },
-  chamCup: { fontSize: 24, lineHeight: 34.8 },
-  chamTx: { flex: 1, minWidth: 0 },
-  chamSmall: { fontSize: 10.5, fontWeight: '800', lineHeight: 15.225, letterSpacing: 0.735, textTransform: 'uppercase' },
-  chamName: { fontSize: 17, fontWeight: '800', lineHeight: 24.65 },
-
-  fqbr: { marginHorizontal: -16 },
-  fqbrIn: { gap: 10, paddingTop: 2, paddingHorizontal: 16, paddingBottom: 6 },
-  col: { width: 206, gap: 8 },
-  h4: { fontSize: 10.5, fontWeight: '800', lineHeight: 15.225, letterSpacing: 0.735, textTransform: 'uppercase', textAlign: 'center' },
-  ts: { flex: 1, justifyContent: 'space-around', gap: 8 },
-  tie: { borderRadius: 12, overflow: 'hidden' },
-  side: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, paddingHorizontal: 10 },
-  sideName: { flex: 1, minWidth: 0, fontSize: 13, lineHeight: lh(13) },
-  sideTot: { fontSize: 14.5, lineHeight: 21.025, fontVariant: ['tabular-nums'] },
-  legs: { borderTopWidth: 1 },
-  leg: { paddingVertical: 4, paddingHorizontal: 10 },
-  legText: { fontSize: 10, fontWeight: '600', lineHeight: 14.5 },
-  tbd: { padding: 10, fontSize: 12.5, fontWeight: '600', lineHeight: 18.125 },
-});

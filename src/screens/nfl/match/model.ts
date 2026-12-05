@@ -16,6 +16,7 @@ import {
   type NflGameDetailDoc,
   type NflGameDoc,
   type NflIndexGameRow,
+  type NflIndexTeam,
   type NflInjuriesDoc,
   type NflInjury,
   type NflPlayerLine,
@@ -100,6 +101,10 @@ export interface NflRows {
   /** Etapa de cada semana del índice (posición → 'pre' | 'reg' | 'post'). */
   stageOf: (round: number) => string;
   labelOf: (round: number) => string;
+  /** Clave de cada semana del índice ('reg_13', 'post_wc', 'post_sb'…). */
+  keyOf: (round: number) => string;
+  /** Los equipos de la temporada (nombre, escudo, conferencia). */
+  teams: Record<string, NflIndexTeam>;
   /** Promedio de puntos por partido de la liga (el `AVG` del prototipo). */
   avgPoints: number | null;
 }
@@ -110,6 +115,8 @@ export function indexRows(index: NflSeasonIndexDoc | null | undefined): NflRows 
     rows: (index?.games ?? []).map(readIndexGame).sort((a, b) => a.timestamp - b.timestamp),
     stageOf: r => rounds[r]?.stage ?? '',
     labelOf: r => rounds[r]?.label ?? '',
+    keyOf: r => rounds[r]?.key ?? '',
+    teams: index?.teams ?? {},
     avgPoints: index?.avgPoints ?? null,
   };
 }

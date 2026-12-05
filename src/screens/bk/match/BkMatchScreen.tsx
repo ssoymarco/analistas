@@ -32,7 +32,8 @@ import { haptics } from '../../../utils/haptics';
 import { bkLocalTime } from '../../../services/basketball/read';
 import { minutesLeft, type BkTeamRef } from '../../../services/basketball/types';
 import { mixColor } from '../../match/resumen/calc';
-import type { BkPaneProps, BkTabKey } from './ctx';
+import type { BkKo, BkPaneProps, BkTabKey } from './ctx';
+import { usePoIndex } from './cuadro';
 import { cupRound, indexRows, playoffSeries, shortSeason, standingRow, toView, type BkView } from './model';
 import { useBkGame, useBkIndex, useBkStandings } from './useBkGame';
 import { LineScore } from './pieces/LineScore';
@@ -44,6 +45,7 @@ import { TablaPane } from './panes/TablaPane';
 import { HistorialPane } from './panes/HistorialPane';
 import { useGameBell } from '../../avisos/GameBell';
 import { Toast, useToast } from '../../noticias/Parts';
+import { PageScrollContext } from '../../../ui/v2/Cuadro';
 
 /** A partir de aquí el título deja su lugar al marcador compacto (`scrollTop > 118`). */
 const COMPACT_AT = 118;
@@ -82,6 +84,15 @@ export function BkMatchScreen({ route }: { route: { params: { gameId: number | s
   const rows = useMemo(() => indexRows(index), [index]);
   const gameRows = useMemo(() => (game?.leagueId === tableLeague ? rows : indexRows(gameIndex)), [rows, gameIndex, game?.leagueId, tableLeague]);
 
+  // ── Eliminatoria (`koOf` del prototipo): NBA Cup desde cuartos o playoffs de la NBA ──
+  const isCupKo = !!game && game.leagueId === '422' && cupRound(gameRows, game.id) !== null;
+  const isPo = !!game && game.leagueId === '12' && game.phase === 'playoffs';
+  const poIndex = usePoIndex(game?.leagueId ?? '', game?.season ?? '', gameIndex, isPo);
+  const ko = useMemo<BkKo | null>(
+    () => (isCupKo ? { kind: 'cup', rows: gameRows, teams: gameIndex?.teams ?? {} } : isPo ? { kind: 'po', index: poIndex } : null),
+    [isCupKo, isPo, gameRows, gameIndex, poIndex],
+  );
+
   // ── Fechas ──
   const months = t('dates.monthsShort', { returnObjects: true }) as string[];
   const days = t('dates.daysShort', { returnObjects: true }) as string[];
@@ -102,7 +113,13 @@ export function BkMatchScreen({ route }: { route: { params: { gameId: number | s
   const tabs: { key: BkTabKey; label: string }[] = !view
     ? []
     : view.past
-      ? [{ key: 'resumen', label: t('bkm.tabSummary') }, { key: 'jug', label: t('bkm.tabPlayers') }, { key: 'stats', label: t('bkm.tabTeams') }]
+      ? [
+          { key: 'resumen', label: t('bkm.tabSummary') },
+          { key: 'jug', label: t('bkm.tabPlayers') },
+          { key: 'stats', label: t('bkm.tabTeams') },
+          // De otra temporada, la Tabla solo sale en una eliminatoria (y muestra el cuadro).
+          ...(ko ? [{ key: 'tabla' as const, label: t('bkm.tabTable') }] : []),
+        ]
       : view.status === 'sched'
         ? [{ key: 'resumen', label: t('bkm.tabPreview') }, { key: 'tabla', label: t('bkm.tabTable') }, { key: 'h2h', label: t('bkm.tabHistory') }]
         : [
@@ -117,6 +134,10 @@ export function BkMatchScreen({ route }: { route: { params: { gameId: number | s
   const scrollRef = useRef<ScrollView>(null);
   const headH = useRef(0);
   const scrollY = useRef(0);
+  // El cuadro de la pestaña Tabla baja la pantalla hasta la llave del partido si quedó fuera de la vista.
+  const pageScroll = useMemo(() => ({
+    scrollBy: (dy: number) => scrollRef.current?.scrollTo({ y: Math.max(0, scrollY.current + dy), animated: true }),
+  }), []);
   const goTab = useCallback((key: BkTabKey) => {
     haptics.selection();
     setTab(key);
@@ -213,7 +234,7 @@ export function BkMatchScreen({ route }: { route: { params: { gameId: number | s
   const [rawL, rawR] = bkPairColors(L, R);
   const paneProps: BkPaneProps = {
     view, detail, standings, index, rows, comp, dateLong, dateShort, timeOf, openTeam, openPlayer, openGame,
-    bellOn: bell.on, onBell, rawL, rawR, colL: mixColor(rawL, 82, v.t1), colR: mixColor(rawR, 82, v.t1),
+    bellOn: bell.on, onBell, rawL, rawR, colL: mixColor(rawL, 82, v.t1), colR: mixColor(rawR, 82, v.t1), ko,
   };
 
   // ── Piezas ──
@@ -265,7 +286,7 @@ export function BkMatchScreen({ route }: { route: { params: { gameId: number | s
     if ((tab === 'jug' || tab === 'stats') && detail === undefined) return <SkeletonMatchDetail />;
     if (tab === 'jug') return <JugadoresPane {...paneProps} />;
     if (tab === 'stats') return <EquiposPane {...paneProps} />;
-    if (tab === 'tabla') return standings === undefined ? <SkeletonMatchDetail /> : <TablaPane {...paneProps} />;
+    if (tab === 'tabla') return standings === undefined && !(ko && view.past) ? <SkeletonMatchDetail /> : <TablaPane {...paneProps} />;
     return <HistorialPane {...paneProps} />;
   })();
 
@@ -390,7 +411,9 @@ export function BkMatchScreen({ route }: { route: { params: { gameId: number | s
         </View>
 
         {/* 2 · Contenido */}
-        <View style={s.pane}>{pane}</View>
+        <PageScrollContext.Provider value={pageScroll}>
+          <View style={s.pane}>{pane}</View>
+        </PageScrollContext.Provider>
       </ScrollView>
     </>,
   );

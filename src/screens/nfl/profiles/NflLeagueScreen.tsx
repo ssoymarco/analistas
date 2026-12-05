@@ -26,6 +26,7 @@ import { teamRef } from './games';
 import { Shell } from './Shell';
 import { useNflFollow } from './follow';
 import { useDates, useLoad, useNflNav } from './util';
+import { NflPoCuadro, PO_KEYS as CUADRO_KEYS } from '../match/cuadro';
 
 type Tab = 'tabla' | 'playoffs' | 'partidos' | 'lideres' | 'equipos';
 const LEAD = ['py', 'ptd', 'ry', 'cy', 'td', 'tk', 'sk', 'it'] as const;
@@ -276,12 +277,11 @@ function champBg(v: V2Tokens) {
   return `rgb(${m[0]},${m[1]},${m[2]})`;
 }
 
-function PastPlayoffs({ ix, st, season, npo }: { ix: NflSeasonIndex; st: NflStandingsDoc | null; season: string; npo: number }) {
+export function PastPlayoffs({ ix, st, season, npo }: { ix: NflSeasonIndex; st: NflStandingsDoc | null; season: string; npo: number }) {
   const v = useV2();
   const { t } = useTranslation();
   const nav = useNflNav();
-  const { dayLong } = useDates();
-  const conf = (g: NflIndexGameRow) => ix.teams[g.homeId]?.conference ?? '';
+  const { date, time } = useDates();
   const wk = (k: string) => ix.weeks.find(w => w.key === k);
   const sb = (wk('post_sb')?.games ?? []).find(isFinal);
   const nsb = `Super Bowl ${romano(Number(season) - 1965)}`;
@@ -308,34 +308,29 @@ function PastPlayoffs({ ix, st, season, npo }: { ix: NflSeasonIndex; st: NflStan
           </Pressable>
         </View>
       )}
-      {PO_KEYS.map(k => {
-        const l = (wk(k)?.games ?? []).filter(isFinal).slice()
-          .sort((a, b) => Number(conf(a) === 'NFC') - Number(conf(b) === 'NFC') || a.timestamp - b.timestamp);
-        if (!l.length) return null;
-        const isSb = k === 'post_sb';
-        return (
-          <Pc key={k}>
-            <Pch
-              up
-              title={isSb ? nsb : t(`nflp.past.round.${PO_SHORT[k]}`)}
-              right={isSb ? `${dayLong(l[0].timestamp)} ${new Date(l[0].timestamp * 1000).getFullYear()}` : t('nflp.gamesN', { count: l.length })}
-            />
-            {l.map(g => <PastRow key={g.id} g={g} ix={ix} tag={isSb ? undefined : conf(g)} />)}
-            {k === 'post_wc' && bye.length > 0 && (
-              <Text style={[s.byeCap, { color: v.t3 }]}>
-                {`${t('nflp.past.byes')} `}
-                {bye.map((r, i) => (
-                  <Text key={r.teamId}>
-                    <Text style={{ fontWeight: '700', color: v.t2 }}>{r.team.shortName || r.team.name}</Text>
-                    {` (${recOf(r)})${i < bye.length - 1 ? ', ' : '.'}`}
-                  </Text>
-                ))}
-              </Text>
-            )}
-          </Pc>
-        );
-      })}
-      <Cap>{`${t('nflp.past.poCap')}${anyOt ? ` ${t('nflp.past.otNote')}` : ''}`}</Cap>
+      {/* `<div style="height:12px">` del prototipo y el cuadro común (`poBracket`). */}
+      <View style={s.gap} />
+      <NflPoCuadro
+        games={ix.games}
+        roundOf={g => (CUADRO_KEYS as readonly string[]).indexOf(ix.weeks.find(w => w.index === g.round)?.key ?? '')}
+        teams={ix.teams}
+        champ={false}
+        openTeam={id => nav.team(id)}
+        dateShort={date}
+        timeOf={time}
+      />
+      {(bye.length > 0 || anyOt) && (
+      <Text style={[s.poCap, { color: v.t3 }]}>
+        {bye.length > 0 && `${t('cq.byes')} `}
+        {bye.map((r, i) => (
+          <Text key={r.teamId}>
+            <Text style={{ fontWeight: '700', color: v.t2 }}>{r.team.shortName || r.team.name}</Text>
+            {` (${recOf(r)})${i < bye.length - 1 ? ', ' : '.'}`}
+          </Text>
+        ))}
+        {anyOt ? (bye.length ? t('cq.otSome') : t('cq.otSome').trim()) : ''}
+      </Text>
+      )}
     </>
   );
 }
@@ -436,5 +431,6 @@ const s = StyleSheet.create({
   chmSmall: { fontSize: 10.5, fontWeight: '800', lineHeight: lh(10.5), letterSpacing: 0.525, textTransform: 'uppercase', color: '#d97706' },
   chmB: { fontSize: 17, fontWeight: '800', lineHeight: 20.4, letterSpacing: -0.34, marginTop: 1, marginBottom: 2 },
   chmSpan: { fontSize: 12, fontWeight: '600', lineHeight: lh(12) },
-  byeCap: { fontSize: 11, lineHeight: lh(11), paddingTop: 8, paddingHorizontal: 14, paddingBottom: 12 },
+  gap: { height: 12 },
+  poCap: { fontSize: 11, lineHeight: lh(11), marginTop: 8, paddingHorizontal: 4 },
 });
