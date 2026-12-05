@@ -9,12 +9,11 @@
    vuelta y el podio. Los datos son los que cada deporte ya tiene en vivo en el prototipo; nada que no llegue.
    Las medidas respetan los límites de iOS: tarjeta de 160 pt de alto como máximo e isla expandida de 160 pt. */
 const LA = (function () {
-  const KEY = 'analistas-la', st = {sport:'', fase:'vivo', isla:'compacta', boton:'b'};
+  const KEY = 'analistas-la', st = {sport:'', fase:'vivo', isla:'compacta'};
   try { Object.assign(st, JSON.parse(sessionStorage.getItem(KEY) || '{}')); } catch (e) {}
   const SPORTS = [['', 'Apagado'], ['fb', 'Fútbol'], ['bk', 'NBA'], ['nfl', 'NFL'], ['bb', 'Béisbol'], ['f1', 'Motor']];
   const FASES = [['pre', 'Antes'], ['vivo', 'En vivo'], ['jugada', 'Jugada'], ['desc', 'Descanso'], ['fin', 'Final']];
   const ISLAS = [['compacta', 'Compacta'], ['expandida', 'Expandida'], ['minima', 'Mínima']];
-  const BOTONES = [['a', 'A · Interruptor'], ['b', 'B · Etiqueta con ✓'], ['c', 'C · Ícono arriba']];
   const img = f => `<img src="img/${f}.webp" alt="">`, e = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const fbl = id => { try { return FB.x.lg(id); } catch (x) { return ''; } }, fbi = k => { try { return FB.x.lgi(k); } catch (x) { return ''; } };
   const f1ico = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h13l-2.500 4 2.500 4H5"/></svg>';
@@ -122,11 +121,11 @@ const LA = (function () {
         <div>${FASES.map(([v, l]) => `<button data-la="fase:${v}" aria-pressed="${st.fase === v}">${l}</button>`).join('')}</div>
         <div>${ISLAS.map(([v, l]) => `<button data-la="isla:${v}" aria-pressed="${st.isla === v}">Isla ${l.toLowerCase()}</button>`).join('')}</div></div>`;
   }
-  function set(k, v) { st[k] = v; try { sessionStorage.setItem(KEY, JSON.stringify(st)); } catch (x) {} paint(); if (k === 'boton') { try { cur() && cur().k === 'nba' ? NB.render() : render(); } catch (x) {} } }
+  function set(k, v) { st[k] = v; try { sessionStorage.setItem(KEY, JSON.stringify(st)); } catch (x) {} paint(); }
   function mount() {
     const intro = document.querySelector('.intro'), page = document.querySelector('.page'); if (!intro || !page || document.getElementById('la')) return;
     const seg = (k, l) => `<div class="seg" role="group" style="flex-wrap:wrap;margin-bottom:6px">${l.map(([v, t]) => `<button data-la="${k}:${v}" aria-pressed="false">${t}</button>`).join('')}</div>`;
-    intro.insertAdjacentHTML('beforeend', `<div class="seg-label" style="margin-top:14px">Live Activities · pantalla de bloqueo e isla</div>${seg('sport', SPORTS)}<br>${seg('fase', FASES)}<br>${seg('isla', ISLAS.map(([v, t]) => [v, 'Isla ' + t.toLowerCase()]))}<div class="seg-label" style="margin-top:10px">Botón en el partido (fútbol)</div>${seg('boton', BOTONES)}`);
+    intro.insertAdjacentHTML('beforeend', `<div class="seg-label" style="margin-top:14px">Live Activities · pantalla de bloqueo e isla</div>${seg('sport', SPORTS)}<br>${seg('fase', FASES)}<br>${seg('isla', ISLAS.map(([v, t]) => [v, 'Isla ' + t.toLowerCase()]))}`);
     page.insertAdjacentHTML('beforeend', '<div id="la" class="la" hidden aria-label="Pantalla de bloqueo con la Live Activity"></div>');
     document.addEventListener('click', ev => { const b = ev.target.closest('[data-la]'); if (!b) return; const i = b.dataset.la.indexOf(':'); set(b.dataset.la.slice(0, i), b.dataset.la.slice(i + 1)); });
     let t = 0; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(paint, 120); });

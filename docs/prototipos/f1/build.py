@@ -60,6 +60,7 @@ notes = '''<section class="notes">
       <li><b>NFL:</b> los números de cada mariscal, la última anotación, y yardas, primeros y diez y pérdidas de balón.</li>
       <li><b>Béisbol:</b> la pizarra por entradas con carreras, hits y errores; la entrada en curso va en verde.</li>
       <li><b>Motor:</b> la vuelta con su avance, el podio con el color de cada equipo, el renglón del piloto que sigues (posición, lugares ganados y diferencia) y lo último de la carrera. En la isla compacta: tu piloto a la izquierda y la vuelta a la derecha.</li>
+      <li><b>Dentro del partido:</b> arriba del marcador hay una etiqueta «Pantalla de bloqueo». Sale encendida (verde, con ✓) si sigues a alguno de los dos equipos o a un piloto; tocarla la enciende o apaga solo para ese partido. Está en fútbol, NBA, NFL, béisbol y Gran Premio, antes y durante el partido.</li>
       <li><b>Medidas reales:</b> todas las tarjetas y la isla expandida caben en el límite de iOS (160 puntos de alto) y la isla nunca dibuja sobre la cámara.</li>
     </ul>
     <h2>El cuadro de eliminatorias dentro del partido (pestaña Tabla)</h2>

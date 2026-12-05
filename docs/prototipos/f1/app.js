@@ -498,7 +498,7 @@ function gp(c) {
   const tabs = [['resumen', st === 'done' ? 'Resumen' : 'Previa'], ['ses','Sesiones'], ['circ','Circuito'], ['camp','Campeonato']];
   const pane = ({resumen:gpResumen, ses:gpSes, circ:gpCirc, camp:gpChamp})[c.tab](g, c);
   return `<div class="view"><div class="top">${backBtn}<button class="ttl" data-go="champ" aria-label="Ver la Fórmula 1">${SPI.f1} Fórmula 1 · Ronda ${g.r} de ${rounds().length}</button>${gpBell(g) || '<span class="ib"></span>'}<button class="ib" data-toast="Compartir abre la hoja del sistema, igual que en fútbol.">${shareIc}</button></div>
-    <div class="scroll"><div class="gph"><div class="fl">${g.fl}</div><h2>${esc(g.full)}</h2><p>${esc(tl(g.circ))} · ${range(g)}</p>${badge(g)}${gpMid(g)}</div>
+    <div class="scroll">${st === 'done' ? '' : laRow('f1' + i, S.fd.size > 0 || S.ft.size > 0, st === 'live' ? 1 : 0)}<div class="gph"><div class="fl">${g.fl}</div><h2>${esc(g.full)}</h2><p>${esc(tl(g.circ))} · ${range(g)}</p>${badge(g)}${gpMid(g)}</div>
       <div class="gtabs" role="tablist">${tabs.map(([k, l]) => `<button class="gt" role="tab" data-set="tab=${k}" aria-selected="${c.tab === k}">${l}</button>`).join('')}</div>
       <div class="pane">${pane}</div></div></div>`;
 }
@@ -1061,20 +1061,17 @@ function seasonEnd() {
    key: 'fb123' · auto: si sigue a alguno · live: si ya se juega. En Android es el aviso fijo. */
 const LAT = {}, laOn = (key, auto) => key in LAT ? LAT[key] : !!auto;
 const laIc = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.500" y="2.500" width="11" height="19" rx="3"/><path d="M10.800 5.800h2.400"/><rect x="9" y="12.500" width="6" height="4.500" rx="1.200" fill="currentColor" stroke="none"/></svg>';
-/* Tres maneras de dibujarlo, para comparar (se elige arriba de la página, en «Botón en el partido»):
-   a) pastilla con interruptor · b) etiqueta con + / ✓, como los botones de seguir · c) ícono en el encabezado, junto a la campana. */
-const laVar = () => { try { return LA.state().boton || 'b'; } catch (e) { return 'b'; } }, laAnd = () => !!(window.V2 && V2.state.plat === 'android');
+/* Etiqueta con + / ✓, como los botones de seguir (elegida por el dueño el 5-dic-2026 entre tres variantes). */
+const laAnd = () => !!(window.V2 && V2.state.plat === 'android');
 function laPill(key, auto, live) {
-  const on = laOn(key, auto), lbl = laAnd() ? 'Aviso fijo' : 'Pantalla de bloqueo', v = laVar(); if (v === 'c') return '';
-  return `<button class="lapl ${v === 'b' ? 'chip' : ''} ${on ? 'on' : ''}" role="switch" aria-checked="${on}" data-lat="${key}|${auto ? 1 : 0}|${live ? 1 : 0}" aria-label="${lbl}: ${on ? 'encendido' : 'apagado'}">${laIc}<span>${lbl}</span>${v === 'b' ? `<b>${on ? '✓' : '+'}</b>` : '<i></i>'}</button>`;
+  const on = laOn(key, auto), lbl = laAnd() ? 'Aviso fijo' : 'Pantalla de bloqueo';
+  return `<button class="lapl ${on ? 'on' : ''}" role="switch" aria-checked="${on}" data-lat="${key}|${auto ? 1 : 0}|${live ? 1 : 0}" aria-label="${lbl}: ${on ? 'encendido' : 'apagado'}">${laIc}<span>${lbl}</span><b>${on ? '✓' : '+'}</b></button>`;
 }
-/* variante c: el botón redondo del encabezado, antes de la campana */
-const laHead = (key, auto, live) => laVar() !== 'c' ? '' : `<button class="ib sm ${laOn(key, auto) ? 'on' : ''}" role="switch" aria-checked="${laOn(key, auto)}" data-lat="${key}|${auto ? 1 : 0}|${live ? 1 : 0}" aria-label="${laAnd() ? 'Aviso fijo' : 'Pantalla de bloqueo'}">${laIc}</button>`;
 /* la fila de modos del partido: fecha y hora (en la previa), Live Activity y, si está encendido, Modo Estadio (en corto) */
 const laRow = (key, auto, live, estp, when) => { const h = `${when || ''}${laPill(key, auto, live)}${(estp || '').replace(/ · avisos (\d+) min después/, ' · $1 min')}`; return h ? `<div class="prow">${h}</div>` : ''; };
 document.addEventListener('click', e => { const b = e.target.closest('[data-lat]'); if (!b) return; e.stopPropagation();
   const [key, auto, live] = b.dataset.lat.split('|'), on = !laOn(key, auto === '1'), and = window.V2 && V2.state.plat === 'android'; LAT[key] = on;
-  toast(!on ? 'Apagado solo para este partido.' : live === '1' ? (and ? 'El marcador ya está fijo en tus avisos.' : 'El marcador ya está en tu pantalla de bloqueo.') : (and ? 'El aviso fijo aparecerá cuando empiece.' : 'Aparecerá en tu pantalla de bloqueo cuando empiece.'));
+  toast(!on ? (key.startsWith('f1') ? 'Apagado solo para este Gran Premio.' : 'Apagado solo para este partido.') : live === '1' ? (and ? 'El marcador ya está fijo en tus avisos.' : 'El marcador ya está en tu pantalla de bloqueo.') : (and ? 'El aviso fijo aparecerá cuando empiece.' : 'Aparecerá en tu pantalla de bloqueo cuando empiece.'));
   if (cur() && cur().k === 'nba' && typeof NB !== 'undefined') NB.render(); }, true);
 let toastTimer;
 const cur = () => S.nav[S.nav.length - 1];

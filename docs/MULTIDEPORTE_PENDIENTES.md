@@ -319,20 +319,19 @@ de isla (compacta, expandida, mínima).
   desde el servidor, más las de anotación. En Android, el aviso fijo usa los mismos datos.
 - **Automática para lo que sigues (decisión del dueño, 5-dic-2026):** la Live Activity arranca sola en los partidos
   de los equipos y pilotos que el usuario tiene en Siguiendo (push-to-start, iOS 17.2+; en Android, el aviso fijo).
-- **Botón en el partido (pedido del dueño, 5-dic-2026; tres variantes en fútbol, por elegir con el dueño):** se eligen
-  arriba de la página, en «Botón en el partido» (`laPill`, `laHead`, `laRow` en `app.js`; estilos `.lapl` y `.prow`
-  en `f1.css`). Ya encendido si sigues a alguno de los dos; tocarlo lo cambia solo para ese partido y un aviso breve
-  dice qué pasó. No sale en partidos terminados. En Android dice «Aviso fijo».
-  - **A · Pastilla con interruptor** (la primera propuesta): la más explícita, pero la más pesada; en la previa la
-    fila con la fecha queda de orilla a orilla.
-  - **B · Etiqueta con + / ✓** (la recomendada): misma fila, más ligera; usa el + y la ✓ verde de los botones de
-    seguir, así que no hay que aprender nada nuevo. En la previa comparte fila con la fecha y la hora; en vivo va
-    arriba del marcador, junto a la franja de Modo Estadio (acortada a «Modo Estadio · 3 min»).
-  - **C · Ícono en el encabezado**, junto a la campana: la más limpia y deja el marcador más arriba, pero con cuatro
-    botones el título de la liga se corta en la mitad de las competencias medidas (Premier League, Copa del Rey,
-    Coppa Italia, Copa de Alemania) y un ícono solo no explica qué hace.
-- Falta: aprobación del diseño de las tarjetas y elegir la variante del botón; llevar el botón a NBA, NFL, béisbol y Gran
-  Premio; decidir el tope de actividades a la vez cuando coinciden varios partidos seguidos.
+- **Botón en el partido (decisión del dueño, 5-dic-2026): etiqueta «Pantalla de bloqueo» con + / ✓**, en todos los
+  deportes (`laPill` y `laRow` en `app.js`; estilos `.lapl` y `.prow` en `f1.css`). Usa el + y la ✓ verde de los
+  botones de seguir. Va en la «fila de modos» arriba del marcador: en la previa comparte fila con la fecha y la hora;
+  en vivo va junto a la franja de Modo Estadio (acortada a «Modo Estadio · 3 min»). Ya encendido si sigues a alguno
+  de los dos equipos (en Gran Premio, a cualquier piloto o escudería); tocarlo lo cambia solo para ese partido y un
+  aviso breve dice qué pasó. No sale en partidos terminados. En Android dice «Aviso fijo».
+  - Se compararon tres variantes con capturas y el dueño eligió esta. Descartadas: pastilla con interruptor (más
+    pesada; en la previa la fila quedaba de orilla a orilla) e ícono en el encabezado junto a la campana (cortaba el
+    título de la liga en la mitad de las competencias y un ícono solo no explica qué hace).
+  - Está en fútbol, NFL, NBA, béisbol (también en la muestra del vivo) y Gran Premio. En la NBA del prototipo no hay
+    un partido en vivo para verlo; usa la misma pieza.
+- Falta: aprobación del diseño de las tarjetas; decidir el tope de actividades a la vez cuando coinciden varios
+  partidos seguidos (propuesta: tres).
 
 ### Tarjeta de partido de fútbol sin campana (6-dic-2026)
 El dueño vio la hora descentrada en las tarjetas de fútbol. La causa era la campana que la app traía de la versión

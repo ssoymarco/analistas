@@ -1108,15 +1108,11 @@ button.tab{font-family:inherit}
 
 /* Live Activity del partido: interruptor arriba del marcador, en la misma fila que la franja de Modo Estadio */
 .prow{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:6px;margin:2px 16px 8px}.prow .estp,.prow .whenp{margin:0}.prow .whenp{height:30px;padding-block:0}
-.lapl{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 5px 0 10px;border-radius:20px;border:1.5px solid var(--border);background:var(--card);color:var(--t2);font-size:12px;font-weight:700;white-space:nowrap}
+.lapl{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 6px 0 10px;border-radius:20px;border:1.5px solid var(--border);background:var(--card);color:var(--t2);font-size:12px;font-weight:700;white-space:nowrap}
 .lapl svg{width:15px;height:15px;flex:none}
-.lapl i{position:relative;flex:none;width:30px;height:18px;border-radius:9px;background:color-mix(in srgb,var(--t3) 55%,transparent);transition:background .18s}
-.lapl i::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .18s}
-.lapl.on{border-color:var(--emerald);background:var(--emerald-dim);color:var(--emerald)}.lapl.on i{background:var(--emerald)}.lapl.on i::after{transform:translateX(12px)}
-.lapl.chip{padding:0 6px 0 10px;gap:6px}.lapl.chip b{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--border);font-size:13px;font-weight:800;line-height:1;color:var(--t2)}
-.lapl.chip.on b{border-color:var(--emerald);background:var(--emerald);color:#fff;border-radius:6px;font-size:11px}
+.lapl b{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--border);font-size:13px;font-weight:800;line-height:1;color:var(--t2)}
+.lapl.on{border-color:var(--emerald);background:var(--emerald-dim);color:var(--emerald)}.lapl.on b{border-color:var(--emerald);background:var(--emerald);color:#fff;border-radius:6px;font-size:11px}
 .prow .estp{height:30px;padding-block:0;display:inline-flex;align-items:center}
-.ib.sm[data-lat] svg{width:18px;height:18px}
 
 /* ── NFL ── */
 .nfs .dnv{width:auto;min-width:108px;padding-left:14px;padding-right:14px}.nfs .dnv .n{font-size:14px;white-space:nowrap}
@@ -2516,6 +2512,7 @@ button.tr{width:100%;font-family:inherit;text-align:left}
       <li><b>NFL:</b> los números de cada mariscal, la última anotación, y yardas, primeros y diez y pérdidas de balón.</li>
       <li><b>Béisbol:</b> la pizarra por entradas con carreras, hits y errores; la entrada en curso va en verde.</li>
       <li><b>Motor:</b> la vuelta con su avance, el podio con el color de cada equipo, el renglón del piloto que sigues (posición, lugares ganados y diferencia) y lo último de la carrera. En la isla compacta: tu piloto a la izquierda y la vuelta a la derecha.</li>
+      <li><b>Dentro del partido:</b> arriba del marcador hay una etiqueta «Pantalla de bloqueo». Sale encendida (verde, con ✓) si sigues a alguno de los dos equipos o a un piloto; tocarla la enciende o apaga solo para ese partido. Está en fútbol, NBA, NFL, béisbol y Gran Premio, antes y durante el partido.</li>
       <li><b>Medidas reales:</b> todas las tarjetas y la isla expandida caben en el límite de iOS (160 puntos de alto) y la isla nunca dibuja sobre la cámara.</li>
     </ul>
     <h2>El cuadro de eliminatorias dentro del partido (pestaña Tabla)</h2>
@@ -3164,7 +3161,7 @@ function gp(c) {
   const tabs = [['resumen', st === 'done' ? 'Resumen' : 'Previa'], ['ses','Sesiones'], ['circ','Circuito'], ['camp','Campeonato']];
   const pane = ({resumen:gpResumen, ses:gpSes, circ:gpCirc, camp:gpChamp})[c.tab](g, c);
   return `<div class="view"><div class="top">${backBtn}<button class="ttl" data-go="champ" aria-label="Ver la Fórmula 1">${SPI.f1} Fórmula 1 · Ronda ${g.r} de ${rounds().length}</button>${gpBell(g) || '<span class="ib"></span>'}<button class="ib" data-toast="Compartir abre la hoja del sistema, igual que en fútbol.">${shareIc}</button></div>
-    <div class="scroll"><div class="gph"><div class="fl">${g.fl}</div><h2>${esc(g.full)}</h2><p>${esc(tl(g.circ))} · ${range(g)}</p>${badge(g)}${gpMid(g)}</div>
+    <div class="scroll">${st === 'done' ? '' : laRow('f1' + i, S.fd.size > 0 || S.ft.size > 0, st === 'live' ? 1 : 0)}<div class="gph"><div class="fl">${g.fl}</div><h2>${esc(g.full)}</h2><p>${esc(tl(g.circ))} · ${range(g)}</p>${badge(g)}${gpMid(g)}</div>
       <div class="gtabs" role="tablist">${tabs.map(([k, l]) => `<button class="gt" role="tab" data-set="tab=${k}" aria-selected="${c.tab === k}">${l}</button>`).join('')}</div>
       <div class="pane">${pane}</div></div></div>`;
 }
@@ -3727,20 +3724,17 @@ function seasonEnd() {
    key: 'fb123' · auto: si sigue a alguno · live: si ya se juega. En Android es el aviso fijo. */
 const LAT = {}, laOn = (key, auto) => key in LAT ? LAT[key] : !!auto;
 const laIc = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.500" y="2.500" width="11" height="19" rx="3"/><path d="M10.800 5.800h2.400"/><rect x="9" y="12.500" width="6" height="4.500" rx="1.200" fill="currentColor" stroke="none"/></svg>';
-/* Tres maneras de dibujarlo, para comparar (se elige arriba de la página, en «Botón en el partido»):
-   a) pastilla con interruptor · b) etiqueta con + / ✓, como los botones de seguir · c) ícono en el encabezado, junto a la campana. */
-const laVar = () => { try { return LA.state().boton || 'b'; } catch (e) { return 'b'; } }, laAnd = () => !!(window.V2 && V2.state.plat === 'android');
+/* Etiqueta con + / ✓, como los botones de seguir (elegida por el dueño el 5-dic-2026 entre tres variantes). */
+const laAnd = () => !!(window.V2 && V2.state.plat === 'android');
 function laPill(key, auto, live) {
-  const on = laOn(key, auto), lbl = laAnd() ? 'Aviso fijo' : 'Pantalla de bloqueo', v = laVar(); if (v === 'c') return '';
-  return `<button class="lapl ${v === 'b' ? 'chip' : ''} ${on ? 'on' : ''}" role="switch" aria-checked="${on}" data-lat="${key}|${auto ? 1 : 0}|${live ? 1 : 0}" aria-label="${lbl}: ${on ? 'encendido' : 'apagado'}">${laIc}<span>${lbl}</span>${v === 'b' ? `<b>${on ? '✓' : '+'}</b>` : '<i></i>'}</button>`;
+  const on = laOn(key, auto), lbl = laAnd() ? 'Aviso fijo' : 'Pantalla de bloqueo';
+  return `<button class="lapl ${on ? 'on' : ''}" role="switch" aria-checked="${on}" data-lat="${key}|${auto ? 1 : 0}|${live ? 1 : 0}" aria-label="${lbl}: ${on ? 'encendido' : 'apagado'}">${laIc}<span>${lbl}</span><b>${on ? '✓' : '+'}</b></button>`;
 }
-/* variante c: el botón redondo del encabezado, antes de la campana */
-const laHead = (key, auto, live) => laVar() !== 'c' ? '' : `<button class="ib sm ${laOn(key, auto) ? 'on' : ''}" role="switch" aria-checked="${laOn(key, auto)}" data-lat="${key}|${auto ? 1 : 0}|${live ? 1 : 0}" aria-label="${laAnd() ? 'Aviso fijo' : 'Pantalla de bloqueo'}">${laIc}</button>`;
 /* la fila de modos del partido: fecha y hora (en la previa), Live Activity y, si está encendido, Modo Estadio (en corto) */
 const laRow = (key, auto, live, estp, when) => { const h = `${when || ''}${laPill(key, auto, live)}${(estp || '').replace(/ · avisos (\d+) min después/, ' · $1 min')}`; return h ? `<div class="prow">${h}</div>` : ''; };
 document.addEventListener('click', e => { const b = e.target.closest('[data-lat]'); if (!b) return; e.stopPropagation();
   const [key, auto, live] = b.dataset.lat.split('|'), on = !laOn(key, auto === '1'), and = window.V2 && V2.state.plat === 'android'; LAT[key] = on;
-  toast(!on ? 'Apagado solo para este partido.' : live === '1' ? (and ? 'El marcador ya está fijo en tus avisos.' : 'El marcador ya está en tu pantalla de bloqueo.') : (and ? 'El aviso fijo aparecerá cuando empiece.' : 'Aparecerá en tu pantalla de bloqueo cuando empiece.'));
+  toast(!on ? (key.startsWith('f1') ? 'Apagado solo para este Gran Premio.' : 'Apagado solo para este partido.') : live === '1' ? (and ? 'El marcador ya está fijo en tus avisos.' : 'El marcador ya está en tu pantalla de bloqueo.') : (and ? 'El aviso fijo aparecerá cuando empiece.' : 'Aparecerá en tu pantalla de bloqueo cuando empiece.'));
   if (cur() && cur().k === 'nba' && typeof NB !== 'undefined') NB.render(); }, true);
 let toastTimer;
 const cur = () => S.nav[S.nav.length - 1];
@@ -4472,7 +4466,7 @@ const NF = (function () {
       const today = dkey(g.ts * 1000) === dkey(nowMs()), when = `${hm(i)} · ${DOWL[p.w]} ${p.d} ${MES[p.m]}`, side = (k, l) => `<button class="side" ${prof(k)}>${lg(k)}<b>${esc(T(k).s)}</b><small>${l}<br>${rec(k)}</small></button>`;
       return `<div class="view" style="${pair(g)}"><div class="top">${backBtn}<div class="tt">${ttl}<div class="mini">${lg(g.a)}<span class="ms"><b>${hm(i)}</b><small>${today ? 'Hoy' : `${DOWL[p.w]} ${p.d} ${MES[p.m]}`}</small></span>${lg(g.h)}</div></div>
           ${btns}</div>
-        <div class="scroll">${estp}<div class="whenp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${when}</div>
+        <div class="scroll">${laRow('af' + g.id, S.fo.has('af' + g.a) || S.fo.has('af' + g.h), 0, estp, `<div class="whenp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${when}</div>`)}
           <div class="hero pre nfh">${fol(g.a, '')}${side(g.a, 'Visitante')}<div class="mid"><div class="vsx">VS</div><div class="cd" data-cd="${g.ts * 1000}">${cdText(g.ts * 1000 - nowMs())}</div></div>${side(g.h, 'Local')}${fol(g.h, '')}</div>${gt}</div></div>`;
     }
     const as = tot(v.aq), hs = tot(v.hq), lw = fin && as > hs, rw = fin && hs > as, cols4 = Math.max(4, v.hq.length), fx = lv ? fxOf(g, as, hs) : null;
@@ -4480,7 +4474,7 @@ const NF = (function () {
     const ls = `<div class="ls"><table><tr><th class="tn"></th>${Array.from({length:cols4}, (_, k) => `<th>${k < 4 ? k + 1 : 'TE'}</th>`).join('')}<th>T</th></tr>${row(g.a, v.aq, v.hq, lw)}${row(g.h, v.hq, v.aq, rw)}</table></div>`;
     const sidew = (k, l) => `<div class="sidew"><button class="side" ${prof(k)}>${lg(k)}<b>${esc(T(k).n)}</b><small>${l}${rec(k) ? ' · ' + rec(k) : ''}</small></button>${fol(k, 'bdg')}</div>`;
     return `<div class="view" style="${pair(g)}"><div class="top">${backBtn}<div class="tt">${ttl}<div class="mini">${lg(g.a)}<span class="ms"><b>${as} – ${hs}</b><small class="${lv ? 'lv' : ''}">${lv ? ckTxt(g) : 'Final'}</small></span>${lg(g.h)}</div></div>${lv ? btns : `<button class="ib sm" data-toast="Se comparte el resultado como imagen.">${shareIc}</button>`}</div>
-      <div class="scroll">${lv ? estp : ''}<div class="hero">${sidew(g.a, 'Visitante')}<div class="mid"><div class="big">${lv ? fxNum(g, fx, 0, as, 1) : `<span class="${lw ? '' : 'lo'}">${as}</span>`}<span class="d">–</span>${lv ? fxNum(g, fx, 1, hs, 1) : `<span class="${rw ? '' : 'lo'}">${hs}</span>`}</div><div class="st ${lv ? 'lv' : ''}">${lv ? `EN VIVO · ${ckTxt(g)}` : `Final${g.hq.length > 4 ? ' · TE' : ''} · ${p.d} ${MES[p.m]}`}</div></div>${sidew(g.h, 'Local')}</div>${ls}${gt}</div></div>`;
+      <div class="scroll">${lv ? laRow('af' + g.id, S.fo.has('af' + g.a) || S.fo.has('af' + g.h), 1, estp) : ''}<div class="hero">${sidew(g.a, 'Visitante')}<div class="mid"><div class="big">${lv ? fxNum(g, fx, 0, as, 1) : `<span class="${lw ? '' : 'lo'}">${as}</span>`}<span class="d">–</span>${lv ? fxNum(g, fx, 1, hs, 1) : `<span class="${rw ? '' : 'lo'}">${hs}</span>`}</div><div class="st ${lv ? 'lv' : ''}">${lv ? `EN VIVO · ${ckTxt(g)}` : `Final${g.hq.length > 4 ? ' · TE' : ''} · ${p.d} ${MES[p.m]}`}</div></div>${sidew(g.h, 'Local')}</div>${ls}${gt}</div></div>`;
   }
   /* Hojas: ficha del jugador (lo que da el proveedor de la persona, su temporada y lo que hizo en el partido) y Modo Estadio */
   function seasonLines(pid) {
@@ -5222,14 +5216,14 @@ const BB = (function () {
     const smp = `<div class="note"><b>Muestra del vivo.</b> Juego real de la ${esc(LV.lg)} del 2-dic-2026. En un juego de MLB o de LMB esta pestaña va junto a Estadísticas, Tabla e Historial, y arriba están la campana y el Modo Estadio.</div>`;
     if (v.st === 'sched') { const side = (k, l) => `<div class="side">${lg(k)}<b>${esc(T(k).s)}</b><small>${l}<br>${recT(k)}</small></div>`;
       return `<div class="view" style="${pair(g)}"><div class="top">${backBtn}<div class="tt">${ttl}<div class="mini">${lg(g.a)}<span class="ms"><b>${hm(i)}</b><small>Hoy</small></span>${lg(g.h)}</div></div><span class="ib"></span></div>
-        <div class="scroll"><div class="whenp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${hm(i)} · ${DOWL[p.w]} ${p.d} ${MES[p.m]}</div>
+        <div class="scroll">${laRow('bbs' + c.id, 0, 0, '', `<div class="whenp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${hm(i)} · ${DOWL[p.w]} ${p.d} ${MES[p.m]}</div>`)}
           <div class="hero pre nfh">${side(g.a, 'Visitante')}<div class="mid"><div class="vsx">VS</div><div class="cd" data-cd="${g.ts * 1000}">${cdText(g.ts * 1000 - nowMs())}</div></div>${side(g.h, 'Local')}</div><div class="pane"><div class="note"><b>Aún no empieza.</b> En cuanto empiece la primera entrada, aquí aparece el vivo.</div>${smp}</div></div></div>`; }
     const G = lvG(g, v), f = v.st === 'final', lw = f && G.as > G.hs, rw = f && G.hs > G.as, fl = flashOf(g, v), cr = v.cur;
     const side = (k, l) => `<div class="sidew"><div class="side">${lg(k)}<b>${esc(T(k).n)}</b><small>${l}${recT(k) ? ' · ' + recT(k) : ''}</small></div></div>`;
     const stx = f ? `Final${extra(G) ? ' · entradas extra' : ''} · ${p.d} ${MES[p.m]}` : `<i></i>${segTxt(cr)}`;
     const nohay = `<div class="note"><b>Lo que todavía no mostramos en vivo:</b> outs, corredores en base, cuenta de bolas y strikes, ni quién lanza y quién batea. El marcador se mueve cada pocos minutos, no jugada por jugada, y algunos hits se anotan cuando ya cambió la media entrada.${v.hasX ? ' En entradas extra todo va en una sola casilla y el juego se da por terminado cuando el marcador deja de moverse.' : ''}</div>`;
     return `<div class="view" style="${pair(g)}"><div class="top">${backBtn}<div class="tt">${ttl}<div class="mini">${lg(g.a)}<span class="ms"><b>${G.as} – ${G.hs}</b><small class="${f ? '' : 'bblv'}">${f ? 'Final' : segShort(cr)}</small></span>${lg(g.h)}</div></div><button class="ib sm" data-toast="Se comparte el marcador como imagen.">${shareIc}</button></div>
-      <div class="scroll"><div class="hero">${side(g.a, 'Visitante')}<div class="mid"><div class="big"><span class="${f && !lw ? 'lo' : ''} ${fl === 0 ? 'bbfl' : ''}">${G.as}</span><span class="d">–</span><span class="${f && !rw ? 'lo' : ''} ${fl === 1 ? 'bbfl' : ''}">${G.hs}</span></div><div class="st ${f ? '' : 'lv bbst'}">${stx}</div></div>${side(g.h, 'Local')}</div>
+      <div class="scroll">${f ? '' : laRow('bbs' + c.id, 0, 1)}<div class="hero">${side(g.a, 'Visitante')}<div class="mid"><div class="big"><span class="${f && !lw ? 'lo' : ''} ${fl === 0 ? 'bbfl' : ''}">${G.as}</span><span class="d">–</span><span class="${f && !rw ? 'lo' : ''} ${fl === 1 ? 'bbfl' : ''}">${G.hs}</span></div><div class="st ${f ? '' : 'lv bbst'}">${stx}</div></div>${side(g.h, 'Local')}</div>
         ${f ? '' : nowStrip(g, v)}${lvLine(g, v)}<div class="gtabs" role="tablist"><button class="gt" role="tab" aria-selected="true">${f ? 'Resumen' : 'En vivo'}</button></div>
         <div class="pane">${wave(g, v)}${flowChart(G)}${rheBlock(G)}${feedBlk(g, v, c)}${f ? '' : nohay}${smp}</div></div></div>`;
   }
@@ -5245,7 +5239,7 @@ const BB = (function () {
     if (!f) { const today = dk(g) === todayK(), live = stt(g) === 'live', est = S.estm[g.id], side = (k, l) => `<button class="side" ${prof(k)}>${lg(k)}<b>${esc(T(k).s)}</b><small>${l}<br>${rec(k)}${g.y > B.season ? ' en ' + B.season : ''}</small></button>`;
       return `<div class="view" style="${pair(g)}"><div class="top">${backBtn}<div class="tt">${ttl}<div class="mini">${lg(g.a)}<span class="ms"><b>${hm(i)}</b><small>${today ? 'Hoy' : `${DOWL[p.w]} ${p.d} ${MES[p.m]}`}</small></span>${lg(g.h)}</div></div>
           <button class="ib sm ${gfOn(g) ? 'on' : ''}" data-bb="gf:${g.id}" aria-label="Seguir este juego">${bellIc}</button><button class="ib sm ${est ? 'on' : ''}" data-sheet="bbs:est-${g.id}" aria-label="Modo Estadio">🏟️</button><button class="ib sm" data-toast="Se comparte el juego como imagen.">${shareIc}</button></div>
-        <div class="scroll">${est ? `<div class="estp">Modo Estadio · avisos ${est} min después</div>` : ''}<div class="whenp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${hm(i)} · ${DOWL[p.w]} ${p.d} ${MES[p.m]}${p.y !== kParts(todayK()).y ? ' ' + p.y : ''}</div>
+        <div class="scroll">${laRow('bb' + g.id, S.fo.has('bb' + g.a) || S.fo.has('bb' + g.h), live ? 1 : 0, est ? `<div class="estp">Modo Estadio · avisos ${est} min después</div>` : '', `<div class="whenp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${hm(i)} · ${DOWL[p.w]} ${p.d} ${MES[p.m]}${p.y !== kParts(todayK()).y ? ' ' + p.y : ''}</div>`)}
           <div class="hero pre nfh">${fol(g.a, '')}${side(g.a, 'Visitante')}<div class="mid"><div class="vsx">VS</div>${live ? liveB : g.ts - now() > 2 * 86400 ? `<div class="cd">en ${Math.ceil((g.ts - now()) / 86400)} días</div>` : `<div class="cd" data-cd="${g.ts * 1000}">${cdText(g.ts * 1000 - nowMs())}</div>`}</div>${side(g.h, 'Local')}${fol(g.h, '')}</div>${sx ? `<div class="bbser">${esc(sx)}</div>` : ''}${gt}</div></div>`; }
     const lw = g.as > g.hs, rw = g.hs > g.as, ext = extra(g), n = g.ai.length;
     const cell = (v, k, home) => v == null ? (home && k === n - 1 ? '<td class="x">X</td>' : '<td></td>') : `<td class="${v > 0 ? 'hi' : ''}">${v}</td>`;
@@ -5926,7 +5920,7 @@ const FB = (function () {
     const pane = {resumen:() => pre ? panePrevia(g) : paneResumen(g, c), alin:() => paneAlin(g, c), stats:() => paneStats(g), tabla:() => FBP.isKO(g) ? paneKO(g, c) : paneTabla(g.lg, [g.h, g.a]), h2h:() => paneH2H(g)}[c.tab]();
     const ttl = `<button class="ttl" data-go="fbl:${g.lg}">${lgi(g.lg)}<span>${esc(L.n)} · ${esc(g.rd)}</span></button>`;
     const gt = `<div class="gtabs" role="tablist">${tabs.map(([k, l]) => `<button class="gt" role="tab" data-set="tab=${k}" aria-selected="${c.tab === k}">${l}</button>`).join('')}</div><div class="pane">${pane}</div>`;
-    const btns = `${laHead('fb' + g.id, S.fo.has('fb' + g.h) || S.fo.has('fb' + g.a), lv ? 1 : 0)}<button class="ib sm ${gfOn(g) ? 'on' : ''}" data-fb="gf:${g.id}" aria-label="Seguir este partido">${bellIc}</button><button class="ib sm ${est ? 'on' : ''}" data-sheet="fbs:est-${g.id}" aria-label="Modo Estadio">🏟️</button><button class="ib sm" data-toast="Se comparte el partido, como hoy en la app.">${shareIc}</button>`;
+    const btns = `<button class="ib sm ${gfOn(g) ? 'on' : ''}" data-fb="gf:${g.id}" aria-label="Seguir este partido">${bellIc}</button><button class="ib sm ${est ? 'on' : ''}" data-sheet="fbs:est-${g.id}" aria-label="Modo Estadio">🏟️</button><button class="ib sm" data-toast="Se comparte el partido, como hoy en la app.">${shareIc}</button>`;
     const estp = est ? `<div class="estp">Modo Estadio · avisos ${est} min después</div>` : '', lugar = k => place(g.lg, k).split(' · ')[0];
     if (pre) { const today = dk(g) === todayK(), side = (k, l) => `<button class="side" data-fb="tm:${k}">${lg(k)}<b>${esc(T(k).n)}</b><small>${l}${lugar(k) ? ' · ' + lugar(k) : ''}</small></button>`;
       return `<div class="view" style="${pair(g)}"><div class="top">${backBtn}<div class="tt">${ttl}<div class="mini">${lg(g.h)}<span class="ms"><b>${hm(i)}</b><small>${today ? 'Hoy' : `${DOWL[p.w]} ${p.d} ${MES[p.m]}`}</small></span>${lg(g.a)}</div></div>${btns}</div>
@@ -7273,13 +7267,15 @@ function game(c) {
   const teamF = S.follow.has(i.L) || S.follow.has(i.R), bell = (teamF && !S.gmute.has(i.id)) || S.gfollow.has(i.id);
   const sidew = (k, l) => `<div class="sidew">${side(k, l)}<button class="fol bdg ${S.follow.has(k) ? 'on' : ''}" data-follow="${k}" aria-label="Seguir a ${esc(T[k].s)}">${S.follow.has(k) ? '✓' : '+'}</button></div>`;
   const d = new Date(i.date + 'T12:00:00'), when = `${t12(i.t)} · ${DOW[d.getDay()]} ${fmtDate(i.date)}`;
-  const hero = sched ? `<div class="whenp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${when}</div>
-      <div class="hero pre">${fol(i.L)}${side(i.L, 'Visitante')}<div class="mid"><div class="vsx">VS</div><div class="cd" id="cd" data-game="${i.id}">${countdown(i)}</div></div>${side(i.R, 'Local')}${fol(i.R)}</div>`
+  const whenP = `<div class="whenp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${when}</div>`;
+  /* fila de modos del partido (pieza común del cascarón): fecha y hora, Live Activity y la franja de Modo Estadio */
+  const modos = estp => sched || lv ? (typeof laRow === 'function' ? laRow('bk' + i.id, teamF, lv ? 1 : 0, estp, sched ? whenP : '') : (sched ? whenP : '') + estp) : estp;
+  const hero = sched ? `<div class="hero pre">${fol(i.L)}${side(i.L, 'Visitante')}<div class="mid"><div class="vsx">VS</div><div class="cd" id="cd" data-game="${i.id}">${countdown(i)}</div></div>${side(i.R, 'Local')}${fol(i.R)}</div>`
     : `<div class="hero">${sidew(i.L, 'Visitante')}<div class="mid">${mid}</div>${sidew(i.R, 'Local')}</div>${lineScore(i)}`;
   const mini = `<div class="mini">${logo(i.L)}<span class="ms"><b>${sched ? t12(i.t) : `${i.ls} – ${i.rs}`}</b><small class="${lv ? 'lv' : ''}">${sched ? (i.date === NOW[S.moment].today ? 'Hoy' : fmtDate(i.date)) : i.label}</small></span>${logo(i.R)}</div>`;
   const icons = i.past ? `<button class="ib sm" data-toast="Se comparte el resultado como imagen.">${shareIc}</button>` : `<button class="ib sm ${bell ? 'on' : ''}" data-gf="${i.id}" aria-label="Seguir este partido">${bellIc}</button><button class="ib sm ${HOST.estm(i.id) ? 'on' : ''}" data-hsheet="estg:${i.id}" aria-label="Modo Estadio">🏟️</button><button class="ib sm" data-toast="Se comparte el partido como imagen.">${shareIc}</button>`;
   return `<div class="view" style="${pair(i)}"><div class="top">${backBtn}<div class="tt"><button class="ttl" data-go="league">${logo(i.cup ? 'lg_cup' : 'lg_nba')}<span>${esc(i.comp)}</span></button>${mini}</div>${icons}</div>
-    <div class="scroll">${HOST.estm(i.id) ? `<div class="estp">Modo Estadio · avisos ${HOST.estm(i.id)} min después</div>` : ''}${hero}
+    <div class="scroll">${modos(`${HOST.estm(i.id) ? `<div class="estp">Modo Estadio · avisos ${HOST.estm(i.id)} min después</div>` : ''}`)}${hero}
       <div class="gtabs" role="tablist">${tabs.map(([k, l]) => `<button class="gt" role="tab" data-set="tab=${k}" aria-selected="${c.tab === k}">${l}</button>`).join('')}</div><div class="pane">${pane}</div></div></div>`;
 }
 const shareIc = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>`;
@@ -8110,12 +8106,11 @@ SEAS.mods.bb = BBH;
    vuelta y el podio. Los datos son los que cada deporte ya tiene en vivo en el prototipo; nada que no llegue.
    Las medidas respetan los límites de iOS: tarjeta de 160 pt de alto como máximo e isla expandida de 160 pt. */
 const LA = (function () {
-  const KEY = 'analistas-la', st = {sport:'', fase:'vivo', isla:'compacta', boton:'b'};
+  const KEY = 'analistas-la', st = {sport:'', fase:'vivo', isla:'compacta'};
   try { Object.assign(st, JSON.parse(sessionStorage.getItem(KEY) || '{}')); } catch (e) {}
   const SPORTS = [['', 'Apagado'], ['fb', 'Fútbol'], ['bk', 'NBA'], ['nfl', 'NFL'], ['bb', 'Béisbol'], ['f1', 'Motor']];
   const FASES = [['pre', 'Antes'], ['vivo', 'En vivo'], ['jugada', 'Jugada'], ['desc', 'Descanso'], ['fin', 'Final']];
   const ISLAS = [['compacta', 'Compacta'], ['expandida', 'Expandida'], ['minima', 'Mínima']];
-  const BOTONES = [['a', 'A · Interruptor'], ['b', 'B · Etiqueta con ✓'], ['c', 'C · Ícono arriba']];
   const img = f => `<img src="img/${f}.webp" alt="">`, e = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const fbl = id => { try { return FB.x.lg(id); } catch (x) { return ''; } }, fbi = k => { try { return FB.x.lgi(k); } catch (x) { return ''; } };
   const f1ico = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h13l-2.500 4 2.500 4H5"/></svg>';
@@ -8223,11 +8218,11 @@ const LA = (function () {
         <div>${FASES.map(([v, l]) => `<button data-la="fase:${v}" aria-pressed="${st.fase === v}">${l}</button>`).join('')}</div>
         <div>${ISLAS.map(([v, l]) => `<button data-la="isla:${v}" aria-pressed="${st.isla === v}">Isla ${l.toLowerCase()}</button>`).join('')}</div></div>`;
   }
-  function set(k, v) { st[k] = v; try { sessionStorage.setItem(KEY, JSON.stringify(st)); } catch (x) {} paint(); if (k === 'boton') { try { cur() && cur().k === 'nba' ? NB.render() : render(); } catch (x) {} } }
+  function set(k, v) { st[k] = v; try { sessionStorage.setItem(KEY, JSON.stringify(st)); } catch (x) {} paint(); }
   function mount() {
     const intro = document.querySelector('.intro'), page = document.querySelector('.page'); if (!intro || !page || document.getElementById('la')) return;
     const seg = (k, l) => `<div class="seg" role="group" style="flex-wrap:wrap;margin-bottom:6px">${l.map(([v, t]) => `<button data-la="${k}:${v}" aria-pressed="false">${t}</button>`).join('')}</div>`;
-    intro.insertAdjacentHTML('beforeend', `<div class="seg-label" style="margin-top:14px">Live Activities · pantalla de bloqueo e isla</div>${seg('sport', SPORTS)}<br>${seg('fase', FASES)}<br>${seg('isla', ISLAS.map(([v, t]) => [v, 'Isla ' + t.toLowerCase()]))}<div class="seg-label" style="margin-top:10px">Botón en el partido (fútbol)</div>${seg('boton', BOTONES)}`);
+    intro.insertAdjacentHTML('beforeend', `<div class="seg-label" style="margin-top:14px">Live Activities · pantalla de bloqueo e isla</div>${seg('sport', SPORTS)}<br>${seg('fase', FASES)}<br>${seg('isla', ISLAS.map(([v, t]) => [v, 'Isla ' + t.toLowerCase()]))}`);
     page.insertAdjacentHTML('beforeend', '<div id="la" class="la" hidden aria-label="Pantalla de bloqueo con la Live Activity"></div>');
     document.addEventListener('click', ev => { const b = ev.target.closest('[data-la]'); if (!b) return; const i = b.dataset.la.indexOf(':'); set(b.dataset.la.slice(0, i), b.dataset.la.slice(i + 1)); });
     let t = 0; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(paint, 120); });

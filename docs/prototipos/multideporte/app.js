@@ -523,13 +523,15 @@ function game(c) {
   const teamF = S.follow.has(i.L) || S.follow.has(i.R), bell = (teamF && !S.gmute.has(i.id)) || S.gfollow.has(i.id);
   const sidew = (k, l) => `<div class="sidew">${side(k, l)}<button class="fol bdg ${S.follow.has(k) ? 'on' : ''}" data-follow="${k}" aria-label="Seguir a ${esc(T[k].s)}">${S.follow.has(k) ? '✓' : '+'}</button></div>`;
   const d = new Date(i.date + 'T12:00:00'), when = `${t12(i.t)} · ${DOW[d.getDay()]} ${fmtDate(i.date)}`;
-  const hero = sched ? `<div class="whenp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${when}</div>
-      <div class="hero pre">${fol(i.L)}${side(i.L, 'Visitante')}<div class="mid"><div class="vsx">VS</div><div class="cd" id="cd" data-game="${i.id}">${countdown(i)}</div></div>${side(i.R, 'Local')}${fol(i.R)}</div>`
+  const whenP = `<div class="whenp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${when}</div>`;
+  /* fila de modos del partido (pieza común del cascarón): fecha y hora, Live Activity y la franja de Modo Estadio */
+  const modos = estp => sched || lv ? (typeof laRow === 'function' ? laRow('bk' + i.id, teamF, lv ? 1 : 0, estp, sched ? whenP : '') : (sched ? whenP : '') + estp) : estp;
+  const hero = sched ? `<div class="hero pre">${fol(i.L)}${side(i.L, 'Visitante')}<div class="mid"><div class="vsx">VS</div><div class="cd" id="cd" data-game="${i.id}">${countdown(i)}</div></div>${side(i.R, 'Local')}${fol(i.R)}</div>`
     : `<div class="hero">${sidew(i.L, 'Visitante')}<div class="mid">${mid}</div>${sidew(i.R, 'Local')}</div>${lineScore(i)}`;
   const mini = `<div class="mini">${logo(i.L)}<span class="ms"><b>${sched ? t12(i.t) : `${i.ls} – ${i.rs}`}</b><small class="${lv ? 'lv' : ''}">${sched ? (i.date === NOW[S.moment].today ? 'Hoy' : fmtDate(i.date)) : i.label}</small></span>${logo(i.R)}</div>`;
   const icons = i.past ? `<button class="ib sm" data-toast="Se comparte el resultado como imagen.">${shareIc}</button>` : `<button class="ib sm ${bell ? 'on' : ''}" data-gf="${i.id}" aria-label="Seguir este partido">${bellIc}</button><button class="ib sm ${c.estadio ? 'on' : ''}" data-set="estadio=${c.estadio ? '' : '1'}" aria-label="Modo Estadio">🏟️</button><button class="ib sm" data-toast="Se comparte el partido como imagen.">${shareIc}</button>`;
   return `<div class="view" style="${pair(i)}"><div class="top">${backBtn}<div class="tt"><button class="ttl" data-go="league">${logo(i.cup ? 'lg_cup' : 'lg_nba')}<span>${esc(i.comp)}</span></button>${mini}</div>${icons}</div>
-    <div class="scroll">${c.estadio ? '<div class="estp">Modo Estadio · avisos 3 min después</div>' : ''}${hero}
+    <div class="scroll">${modos(`${c.estadio ? '<div class="estp">Modo Estadio · avisos 3 min después</div>' : ''}`)}${hero}
       <div class="gtabs" role="tablist">${tabs.map(([k, l]) => `<button class="gt" role="tab" data-set="tab=${k}" aria-selected="${c.tab === k}">${l}</button>`).join('')}</div><div class="pane">${pane}</div></div></div>`;
 }
 const shareIc = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>`;
