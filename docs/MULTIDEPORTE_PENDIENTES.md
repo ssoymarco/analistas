@@ -335,6 +335,19 @@ de isla (compacta, expandida, mínima).
   por confirmar al construir: primero las que el usuario encendió a mano en el partido, luego las automáticas en el
   orden de Siguiendo; al terminar una, entra la siguiente.
 - Falta: construirlas en la app (versión nueva) y, para Motor, lo que diga la medición de la carrera del 6-dic.
+- **En la app desde el 6-dic-2026** (falta compilar la versión nueva y encender el servidor). Diferencias con la
+  maqueta y textos nuevos, por confirmar con el dueño:
+  - Fútbol: la pastilla del estado lleva el reloj que corre («57:12»), como la tarjeta de antes, y no «67'»: iOS solo
+    puede correr un reloj con segundos sin que el servidor mande una actualización cada minuto.
+  - Isla compacta: escudos sin la ficha blanca detrás (como el prototipo). En julio se había puesto para que los
+    escudos oscuros no se perdieran en la isla negra.
+  - «Hacia dónde se inclina» solo sale en las que arranca el servidor cuando tiene el dato; la app no lo carga.
+  - Las automáticas arrancan 15 min antes del inicio (para ver la cuenta regresiva de la maqueta).
+  - Textos nuevos: «Ya tienes tres en tu pantalla de bloqueo. Apaga una para sumar esta.» (Android: «Ya tienes tres
+    avisos fijos. Apaga uno para sumar este.»); «No se pudo poner en tu pantalla de bloqueo. Revisa que las
+    Actividades en vivo estén encendidas en Ajustes.» (Android: «No se pudo fijar el aviso. Revisa que las
+    notificaciones de Analistas estén encendidas.»); «🔧 Parada de {piloto} en la vuelta {n}»; «Fin del {cuarto}»;
+    «Sale {n}.º».
 
 ### Tarjeta de partido de fútbol sin campana (6-dic-2026)
 El dueño vio la hora descentrada en las tarjetas de fútbol. La causa era la campana que la app traía de la versión

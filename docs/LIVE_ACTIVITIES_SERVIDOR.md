@@ -11,7 +11,7 @@ Diseño aprobado por el dueño el 5-dic-2026 (maqueta `la.js` del prototipo; dec
   - A lo más **una actualización por minuto**; en el momento: cambio de cuarto o descanso, final, anotación en
     NFL, nuevo líder o bandera roja en F1. En NBA las canastas van en la del minuto (anotan cada 20–30 s).
   - **Sin reloj** en NBA y NFL: «3.er cuarto», «Medio tiempo», «Final».
-  - En NBA y NFL el visitante va a la izquierda (`home` del contrato); en la LNBP, el local.
+  - En NBA, LNBP y NFL el visitante va a la izquierda (`home` del contrato), como en la pantalla del partido.
   - `lastState` de estos registros: `{"t": ms, "c": urgente, "k": todo}`.
 - **Automáticas** (`auto.ts`; fútbol en `fb.ts`): 15 min antes del inicio, en los teléfonos que siguen a uno de los
   dos (`laDevices/{uid}_{dispositivo}.follows`) o que la encendieron a mano antes (`on`), salvo `off`.

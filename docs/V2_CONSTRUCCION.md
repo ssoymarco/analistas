@@ -353,6 +353,28 @@ Beta:
 - Preguntas para el dueño: textos que prometen avisos mientras están apagados; texto al compartir un piloto; altura de
   la hoja de temporadas (86 % en el prototipo); renovar el plan de F1 antes del 2-ene-2027.
 
+## Live Activities de todos los deportes (6-dic-2026)
+
+Copiadas del prototipo (`la.js`, `la.css`, `laPill` / `laRow` de `app.js`; decisiones en `MULTIDEPORTE_PENDIENTES.md`,
+«Live Activities de cada deporte»). **Necesitan una compilación nueva** (`eas build --profile beta --platform ios`):
+cambian el widget nativo; por OTA solo llega la parte de la app y el botón no aparece hasta tener el widget nuevo.
+
+- **Contrato v3** (`src/data/liveActivityContract.ts`, espejo en `functions/src/live-activity-contract.ts` y en el
+  Swift): `sport`, textos fijos (`labels`), `sub` y `crest` por equipo, `status` sin reloj, `hot`, `stats`, `lean` y lo
+  de F1 (`lap`, `podium`, `mine`). En NBA y NFL `home` es el de la izquierda (el visitante).
+- **Widget** (`targets/live-activity/index.swift`): tarjeta y isla compacta, expandida y mínima de fútbol, NBA, NFL y
+  F1, con las fuentes del prototipo (Geist y Barlow Condensed, en la carpeta del widget). Se revisó con un compilador
+  de Swift en Linux contra piezas de prueba; la primera compilación real es la de EAS.
+- **Módulo** (`modules/expo-live-activity`): arranque remoto (push-to-start, iOS 17.2+), tokens de las tarjetas que
+  arranca el servidor, escudos por equipo en el grupo de apps.
+- **App**: botón «Pantalla de bloqueo» + / ✓ («Aviso fijo» en Android) en la fila de modos de fútbol, NBA, NFL y el
+  Gran Premio (`src/ui/v2/LockPill.tsx`, `src/services/lockScreen/`); encendido si sigues a alguno; tope de tres;
+  `laDevices/{uid}_{dispositivo}` para las automáticas; aviso fijo de Android en los cuatro deportes; enlace
+  `analistas://la/{clave}`. NFL sin reloj también en la app («3.er cuarto»).
+- **Servidor** (`functions/src/la/`, `docs/LIVE_ACTIVITIES_SERVIDOR.md`): apagado hasta correr
+  `scripts/live-activities.sh` (con la versión nueva ya instalada).
+- Sin béisbol: no está construido en la app. Motor depende de la medición de la carrera del 6-dic.
+
 ## Analistas Beta: la app de pruebas
 
 Es la misma app compilada con `APP_VARIANT=beta` (lo hace solo el perfil `beta` de `eas.json`). Todo lo que cambia
