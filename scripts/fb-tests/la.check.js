@@ -1,0 +1,275 @@
+// Live Activities de todos los deportes (contrato v3), lado servidor. Sin red: FCM y Firestore
+// se reemplazan por grabadoras en memoria.
+//   cd functions && npm run build && node ../scripts/fb-tests/la.check.js
+process.env.GCLOUD_PROJECT = 'demo-analistas';
+process.env.FIRESTORE_EMULATOR_HOST = '127.0.0.1:1'; // nunca se marca: las llamadas usadas se reemplazan
+process.env.LA_SPORTS_ENABLED = 'true';
+process.env.LA_AUTOSTART_ENABLED = 'true';
+const path = require('path');
+const fn = process.argv[2] || path.resolve(__dirname, '../../functions');
+const lib = p => require(path.join(fn, 'lib', p));
+
+let failed = 0;
+const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${ok ? '' : ' — ' + extra}`); if (!ok) failed++; };
+const eq = (name, got, want) => check(name, JSON.stringify(got) === JSON.stringify(want), `got ${JSON.stringify(got)} want ${JSON.stringify(want)}`);
+
+// ── Firestore y FCM en memoria ────────────────────────────────────────────────
+const adminInit = lib('admin-init.js');
+const sent = [];
+Object.defineProperty(adminInit.admin, 'messaging', { configurable: true, value: () => ({ send: async m => { sent.push(m); return 'ok'; } }) });
+
+const store = new Map(); // path → data
+let nowMsFake = Date.now();
+const resolve = (prev, data) => {
+  const out = { ...prev };
+  for (const [k, v] of Object.entries(data)) {
+    const kind = v && v.constructor && v.constructor.name;
+    if (kind === 'ServerTimestampTransform') out[k] = { toMillis: () => nowMsFake };
+    else if (kind === 'ArrayUnionTransform') out[k] = [...new Set([...(prev[k] || []), ...(v.elements || [])])];
+    else out[k] = v;
+  }
+  return out;
+};
+const snapOf = p => ({ id: p.split('/').pop(), ref: refOf(p), exists: store.has(p), data: () => store.get(p) });
+function refOf(p) {
+  return {
+    id: p.split('/').pop(), path: p,
+    get: async () => snapOf(p),
+    set: async (d, o) => { store.set(p, resolve(o && o.merge ? (store.get(p) || {}) : {}, d)); },
+    delete: async () => { store.delete(p); },
+  };
+}
+function query(col, filters, lim) {
+  return {
+    where: (f, op, v) => query(col, [...filters, [f, op, v]], lim),
+    limit: n => query(col, filters, n),
+    get: async () => {
+      let docs = [...store.keys()].filter(p => p.startsWith(col + '/') && p.split('/').length === 2).filter(p => filters.every(([f, op, v]) => {
+        const x = store.get(p)[f];
+        if (op === '==') return x === v;
+        if (op === 'in') return v.includes(x);
+        if (op === 'array-contains') return Array.isArray(x) && x.includes(v);
+        if (op === 'array-contains-any') return Array.isArray(x) && x.some(y => v.includes(y));
+        throw new Error('op ' + op);
+      }));
+      if (lim) docs = docs.slice(0, lim);
+      const snaps = docs.map(snapOf);
+      return { docs: snaps, empty: !snaps.length, size: snaps.length, forEach: f => snaps.forEach(f) };
+    },
+  };
+}
+adminInit.db.collection = col => ({ doc: id => refOf(`${col}/${id}`), ...query(col, []) });
+adminInit.db.doc = refOf;
+adminInit.db.getAll = async (...refs) => refs.map(r => snapOf(r.path));
+adminInit.db.batch = () => { const ops = []; return { set: (r, d, o) => ops.push(() => r.set(d, o)), commit: async () => { for (const op of ops) await op(); } }; };
+
+const common = lib('la/common.js');
+const bk = lib('la/bk.js');
+const nfl = lib('la/nfl.js');
+const f1 = lib('la/f1.js');
+const send = lib('la/send.js');
+const auto = lib('la/auto.js');
+const fbLa = lib('football/live-activities.js');
+
+async function main() {
+  // ── Piezas puras ──────────────────────────────────────────────────────────────
+  eq('cuartos sin reloj', [1, 2, 3, 4, 5].map(common.quarterName), ['1.er cuarto', '2.º cuarto', '3.er cuarto', '4.º cuarto', 'Tiempo extra']);
+  eq('marcador por cuarto', common.quarterLine([28, 31], [24, 30]), '1C 28–24 · 2C 31–30');
+  eq('apellido', [common.surname('L. Dončić'), common.surname('Puka Nacua'), common.surname('S. Gilgeous-Alexander')], ['Dončić', 'Nacua', 'Gilgeous-Alexander']);
+
+  const t0 = 1_000_000;
+  const prev = { t: t0, c: 'C', k: 'K' };
+  eq('igual → nada', common.decideSend(prev, 'C', 'K', t0 + 5_000), 'same');
+  eq('primer envío → ya', common.decideSend(null, 'C', 'K2', t0), 'now');
+  eq('cambio menor antes del minuto → espera', common.decideSend(prev, 'C', 'K2', t0 + 30_000), 'wait');
+  eq('cambio menor al minuto → ya', common.decideSend(prev, 'C', 'K2', t0 + 60_000), 'now');
+  eq('cambio urgente → ya', common.decideSend(prev, 'C2', 'K2', t0 + 1_000), 'now');
+  eq('final → ya', common.decideSend(prev, 'C', 'K2', t0 + 1_000, true), 'now');
+  eq('lastState v3 ida y vuelta', common.decodeSent(common.encodeSent(prev)), prev);
+  eq('lastState de fútbol no se confunde', common.decodeSent('[1,0,"1H"]'), null);
+
+  const S = (id, manual, prio) => ({ id, manual, prio });
+  eq('tope: hay lugar', common.planSlot([S('a', false, 1)], { manual: false }, 3), { kind: 'start' });
+  eq('tope: lleno, automática espera', common.planSlot([S('a', false, 1), S('b', false, 0), S('c', true, -1)], { manual: false }, 3), { kind: 'pending' });
+  eq('tope: lleno, a mano saca a la automática de menor prioridad', common.planSlot([S('a', false, 1), S('b', false, 4), S('c', true, -1)], { manual: true }, 3), { kind: 'evict', id: 'b' });
+  eq('tope: lleno de a mano → espera', common.planSlot([S('a', true, -1), S('b', true, -1), S('c', true, -1)], { manual: true }, 3), { kind: 'pending' });
+  eq('prioridad por Siguiendo', common.followPrio(['fb:1', 'bk:145', 'bk:142'], ['bk:142', 'bk:145']), 1);
+  eq('orden de la pasada', auto.orderTuples([{ manual: false, prio: 2, kickoff: 1 }, { manual: true, prio: -1, kickoff: 9 }, { manual: false, prio: 0, kickoff: 5 }]).map(x => x.prio), [-1, 0, 2]);
+
+  // ── NBA ───────────────────────────────────────────────────────────────────────
+  const now = 2_000_000_000;
+  const team = (id, code, sn, name) => ({ id, code, shortName: sn, name, logo: `https://x/${id}.png` });
+  const g = {
+    id: '501', sport: 'basketball', leagueId: '12', league: 'NBA', leagueLogo: '', season: '2026-2027', phase: 'regular',
+    homeTeam: team('142', 'HOU', 'Rockets', 'Houston Rockets'), awayTeam: team('145', 'LAL', 'Lakers', 'Los Angeles Lakers'),
+    homeScore: null, awayScore: null, homeQuarters: [], awayQuarters: [], status: 'scheduled', statusShort: 'NS',
+    period: null, clockMinute: null, periodMinutes: 12, timestamp: now + 600, date: '', venue: 'Toyota Center', winner: null,
+  };
+  const attrs = bk.bkAttributes(g, { groups: [{ name: 'W', kind: 'conference', rows: [{ teamId: '145', won: 14, lost: 6 }, { teamId: '142', won: 15, lost: 5 }] }] });
+  eq('NBA: visitante a la izquierda, récord y escudo', [attrs.home.name, attrs.home.shortName, attrs.home.sub, attrs.home.crest, attrs.away.name, attrs.away.sub], ['Lakers', 'LAL', '14-6', 'bk-145', 'Rockets', '15-5']);
+  eq('NBA: clave y liga', [attrs.matchId, attrs.sport, attrs.leagueName], ['bk-501', 'bk', 'NBA · Temporada regular']);
+  check('NBA: textos fijos en español', attrs.labels.startsIn === 'Empieza en' && attrs.labels.today === 'Hoy');
+  const pre = bk.buildBkState(g, null, { latest: { homeWinPct: 54 } }, now);
+  eq('NBA antes: cuenta regresiva, inclinación (izq = visitante) y estadio', [pre.state.phase, pre.state.kickoffAt, pre.state.lean, pre.state.lastEventText, pre.state.status], ['pre', now + 600, [46, 0, 54], 'Toyota Center', undefined]);
+
+  const live = { ...g, status: 'live', statusShort: 'Q3', period: 3, clockMinute: 7, homeScore: 91, awayScore: 98, homeQuarters: [24, 30, 37], awayQuarters: [28, 31, 39] };
+  const samples = [[now - 400, 3, 1, 85, 89], [now - 300, 3, 3, 85, 92], [now - 200, 3, 4, 85, 95], [now - 100, 3, 6, 91, 95], [now - 20, 3, 7, 91, 98]];
+  const pl = (id, name, t, pts, reb, ast) => ({ id, name, fullName: name, team: t, starter: true, sec: 0, pts, reb, ast, fg2m: 0, fg2a: 0, tpm: 0, tpa: 0, ftm: 0, fta: 0 });
+  const box = (tpm, reb, tov) => ({ fg2m: 0, fg2a: 0, tpm, tpa: 0, ftm: 0, fta: 0, reb, oreb: null, dreb: null, ast: 0, stl: 0, blk: 0, tov, pf: null });
+  const det = { gameId: '501', leagueId: '12', season: '', homeBox: box(8, 29, 11), awayBox: box(11, 34, 7),
+    players: [pl('1', 'L. Dončić', 'away', 31, 8, 9), pl('2', 'A. Şengün', 'home', 24, 10, 5), pl('3', 'L. James', 'away', 20, 7, 7)],
+    startersMarked: true, timeline: samples.map(x => x.join(',')), boxFetchedAt: 0 };
+  const lv = bk.buildBkState(live, det, null, now);
+  eq('NBA en vivo: solo el cuarto, sin reloj', [lv.state.phase, lv.state.status, lv.state.periodStartedAt, lv.state.minute], ['LIVE', '3.er cuarto', undefined, undefined]);
+  eq('NBA en vivo: marcador con el visitante a la izquierda', [lv.state.homeScore, lv.state.awayScore], [98, 91]);
+  eq('NBA en vivo: máximo anotador por lado', [lv.state.homeEvents, lv.state.awayEvents], ['Dončić 31 pts', 'Şengün 24 pts']);
+  eq('NBA en vivo: triples, rebotes y pérdidas', lv.state.stats, [{ k: 'Triples', a: '11', b: '8' }, { k: 'Rebotes', a: '34', b: '29' }, { k: 'Pérdidas', a: '7', b: '11' }]);
+  eq('NBA racha sin respuesta', bk.bkMomentum([{ t: 1, l: 10, r: 10 }, { t: 2, l: 13, r: 10 }, { t: 3, l: 16, r: 10 }, { t: 4, l: 19, r: 10 }], 5, ['Lakers', 'Rockets']), { ev: '🔥 Racha de 9–0 de Lakers' });
+  const lc = bk.bkMomentum([{ t: 1, l: 90, r: 82 }, { t: 2, l: 90, r: 85 }, { t: 3, l: 93, r: 88 }, { t: 4, l: 93, r: 93 }, { t: now - 30, l: 93, r: 96 }, { t: now - 10, l: 93, r: 101 }], now, ['Lakers', 'Rockets']);
+  eq('NBA cambio de ventaja con su racha, encendido', lc, { ev: '🔁 Rockets toma la ventaja · racha de 19–3', hot: 1 });
+  eq('NBA cambio de ventaja viejo: ya no se enciende', bk.bkMomentum([{ t: 1, l: 10, r: 12 }, { t: now - 400, l: 14, r: 12 }, { t: now - 300, l: 16, r: 14 }], now, ['A', 'B']), {});
+  const ht = bk.buildBkState({ ...live, statusShort: 'HT', period: 2, homeQuarters: [24, 30], awayQuarters: [28, 31] }, det, null, now);
+  eq('NBA medio tiempo: marcador por cuarto', [ht.state.phase, ht.state.status, ht.state.lastEventText], ['BRK', 'Medio tiempo', '1C 28–24 · 2C 31–30']);
+  const fin = bk.buildBkState({ ...live, status: 'finished', statusShort: 'FT', winner: 'away', homeScore: 112, awayScore: 118 }, det, null, now);
+  eq('NBA final: figura del que ganó', [fin.state.phase, fin.end, fin.state.lastEventText], ['FT', true, '⭐ Dončić · 31 pts · 8 reb · 9 ast']);
+  check('NBA final: avisa una vez', !!fin.alert(lv.core) && fin.alert(fin.core) === null && fin.alert(null) === null);
+  check('NBA canasta normal no es urgente (una por minuto)', bk.buildBkState({ ...live, homeScore: 93 }, det, null, now).core === lv.core);
+  const lnbp = bk.bkAttributes({ ...g, leagueId: '63', league: 'LNBP' }, null);
+  eq('LNBP: el local a la izquierda', lnbp.home.name, 'Rockets');
+
+  // ── NFL ───────────────────────────────────────────────────────────────────────
+  const nt = (id, code, sn) => ({ id, code, shortName: sn, name: sn, conference: null, division: null, logo: '' });
+  const ng = { id: '9001', sport: 'nfl', leagueId: '1', season: '2026', stage: 'reg', round: 'reg_13', roundLabel: 'Semana 13',
+    homeTeam: nt('31', 'LAR', 'Rams'), awayTeam: nt('17', 'KC', 'Chiefs'), homeScore: 20, awayScore: 17, homeQuarters: [7, 6, 7], awayQuarters: [3, 7, 7],
+    status: 'live', statusShort: 'Q3', quarter: 3, clock: '04:12', timestamp: now - 5400, date: '', venue: 'SoFi Stadium', city: 'Los Ángeles', neutralVenue: false, winner: null };
+  const qb = (id, name, teamId, att, yds, td) => ({ id, name, teamId, group: 'passing', s: { att, yds, td } });
+  const nst = (yards, fd, to) => ({ yards, firstDowns: fd, turnovers: to });
+  const nd = { gameId: '9001', season: '2026', plays: [{ quarter: 3, clock: '04:20', teamId: '31', playerId: '7', playerName: 'Puka Nacua', type: 'TD', text: 'Puka Nacua 12 Yd pass from Matthew Stafford (Joshua Karty Kick)', home: 20, away: 17 }],
+    homeStats: nst(312, 18, 0), awayStats: nst(287, 15, 1), players: [qb('1', 'P. Mahomes', '17', 30, 214, 1), qb('2', 'M. Stafford', '31', 28, 187, 2)],
+    timeline: [[now - 200, 3, 400, 13, 17].join(','), [now - 30, 3, 250, 20, 17].join(',')], statsTimeline: [], playsFetchedAt: 0, statsFetchedAt: 0, playersFetchedAt: 0 };
+  const na = nfl.nflAttributes(ng, { rows: [{ teamId: '17', won: 8, lost: 3, ties: 0 }, { teamId: '31', won: 7, lost: 4, ties: 0 }] });
+  eq('NFL: visitante a la izquierda', [na.matchId, na.home.name, na.home.sub, na.away.name, na.leagueName], ['nfl-9001', 'Chiefs', '8-3', 'Rams', 'NFL · Semana 13']);
+  const nl = nfl.buildNflState(ng, nd, null, now);
+  eq('NFL en vivo: el cuarto sin reloj', [nl.state.status, nl.state.homeScore, nl.state.awayScore], ['3.er cuarto', 17, 20]);
+  eq('NFL en vivo: pase del mariscal', [nl.state.homeEvents, nl.state.awayEvents], ['Mahomes 214 yd · 1 TD', 'Stafford 187 yd · 2 TD']);
+  eq('NFL en vivo: la última anotación', nl.state.lastEventText, '🏈 Touchdown de Rams · Nacua, pase de 12 yd');
+  eq('NFL en vivo: el lado que anotó, encendido', nl.state.hot, 1);
+  eq('NFL franja', nl.state.stats, [{ k: 'Yardas', a: '287', b: '312' }, { k: '1.º y 10', a: '15', b: '18' }, { k: 'Pérdidas', a: '1', b: '0' }]);
+  const before = nfl.buildNflState({ ...ng, homeScore: 13 }, nd, null, now);
+  check('NFL anotación: urgente y con aviso', before.core !== nl.core && /Touchdown de Rams/.test((nl.alert(before.core) || {}).title || ''));
+  const nf = nfl.buildNflState({ ...ng, status: 'finished', statusShort: 'FT', winner: 'away', awayScore: 27, homeScore: 23, players: undefined },
+    { ...nd, players: [qb('1', 'P. Mahomes', '17', 40, 312, 3)] }, null, now);
+  eq('NFL final: el mariscal del que ganó', [nf.end, nf.state.lastEventText], [true, '⭐ Mahomes · 312 yd · 3 pases de anotación']);
+  const npre = nfl.buildNflState({ ...ng, status: 'scheduled', statusShort: 'NS', homeScore: null, awayScore: null, timestamp: now + 900 }, null, { ph: 53 }, now);
+  eq('NFL antes', [npre.state.phase, npre.state.lean, npre.state.lastEventText], ['pre', [47, 0, 53], 'SoFi Stadium · Los Ángeles']);
+  eq('NFL gol de campo', nfl.playShort({ playerName: 'Harrison Butker', type: 'FG', text: 'Harrison Butker 45 Yd Field Goal' }), 'Butker, 45 yd');
+
+  // ── F1 ────────────────────────────────────────────────────────────────────────
+  const names = { drivers: { ver: { n: 'Max Verstappen', s: 'Verstappen', a: 'VER', t: 'rb' }, nor: { n: 'Lando Norris', s: 'Norris', a: 'NOR', t: 'mcl' }, ant: { n: 'Kimi Antonelli', s: 'Antonelli', a: 'ANT', t: 'mer' }, per: { n: 'Sergio Pérez', s: 'Pérez', a: 'PER', t: 'cad' } },
+    teams: { rb: { c: '#3671C6' }, mcl: { c: '#FF8000' }, mer: { c: '#27F4D2' }, cad: { c: '#C9A227' } } };
+  const row = (d, t, p, extra = {}) => ({ d, t, p, tm: null, l: 34, g: 0, pit: 0, ...extra });
+  const s1 = { k: 'race', id: '777', d: new Date((now + 900) * 1000).toISOString(), st: 'live', end: 0, laps: 58, lap: 34,
+    R: [row('nor', 'mcl', 1, { g: 2 }), row('ver', 'rb', 2, { gs: 2.4, g: 1, pit: 1 }), row('ant', 'mer', 3, { gs: 6.1, g: 3 }), row('per', 'cad', 9, { gs: 41.8, g: 14 })] };
+  let mem = f1.f1Observe({}, s1, 'Lap 34', names, now - 60);
+  const s2 = { ...s1, lap: 41, R: [row('ver', 'rb', 1, { g: 1, pit: 1 }), row('nor', 'mcl', 2, { gs: 0.9, g: 2, pit: 1 }), row('ant', 'mer', 3, { gs: 7.3, g: 3 }), row('per', 'cad', 8, { gs: 44, g: 14 })] };
+  mem = f1.f1Observe(mem, s2, 'Lap 41', names, now);
+  eq('F1 nuevo líder', mem.ev, '⚡ Nuevo líder · Verstappen pasa a Norris');
+  const fl = f1.buildF1State(s2, names, mem, 'Lap 41', 'per', now);
+  eq('F1 en vivo: vuelta y estado', [fl.state.phase, fl.state.status, fl.state.lap, fl.state.laps, fl.state.hot], ['LIVE', 'Vuelta 41/58', 41, 58, 0]);
+  eq('F1 podio', fl.state.podium, [{ code: 'VER', gap: 'Líder', colorHex: '#3671C6' }, { code: 'NOR', gap: '+0.9', colorHex: '#FF8000' }, { code: 'ANT', gap: '+7.3', colorHex: '#27F4D2' }]);
+  eq('F1 tu piloto', fl.state.mine, { code: 'PER', name: 'Pérez', colorHex: '#C9A227', pos: 8, gap: '+44.0', gained: 6 });
+  eq('F1 el piloto de una escudería seguida: su mejor colocado', f1.f1MineOf(['fb:1', 'f1t:mcl'], s2.R, names), 'nor');
+  const red = f1.buildF1State(s2, names, f1.f1Observe(mem, s2, 'Red Flagged', names, now + 10), 'Red Flagged', null, now + 10);
+  eq('F1 bandera roja', [red.state.phase, red.state.status, red.state.statusShort, red.state.lastEventText], ['BRK', 'Carrera detenida', 'Bandera roja', '🔴 Bandera roja en la vuelta 41']);
+  const fpre = f1.buildF1State({ ...s1, st: 'sched', lap: 0, R: [], grid: [{ d: 'ver', t: 'rb', p: 1, tm: '1:22.100' }, { d: 'nor', t: 'mcl', p: 2, tm: '1:22.184' }, { d: 'ant', t: 'mer', p: 3, tm: '1:22.312' }, { d: 'per', t: 'cad', p: 14, tm: '1:23.000' }] }, names, {}, null, 'per', now);
+  eq('F1 antes: parrilla y salida', [fpre.state.phase, fpre.state.podium.map(x => x.gap), fpre.state.mine.gap, fpre.state.lastEventText], ['pre', ['Pole', '+0.084', '+0.212'], 'Sale 14.º', 'Parrilla de salida · 58 vueltas']);
+  const ffin = f1.buildF1State({ ...s2, st: 'done', fl: { d: 'nor', time: '1:25.912' } }, names, mem, 'Completed', null, now);
+  eq('F1 final', [ffin.end, ffin.state.podium[0].gap, ffin.state.lastEventText], [true, 'Ganador', '⏱ Vuelta rápida · Norris 1:25.912']);
+
+  // ── Fútbol: el número encendido (solo v3) ─────────────────────────────────────
+  eq('fútbol: lado que anotó', [fbLa.scoringSide('[1,0,"2H"]', { homeScore: 2, awayScore: 0 }), fbLa.scoringSide('[1,0,"2H"]', { homeScore: 1, awayScore: 1 }), fbLa.scoringSide('[1,0,"2H"]', { homeScore: 1, awayScore: 0 })], [0, 1, null]);
+
+  // ── Envío: una por minuto, lo urgente ya, el final con `end` ─────────────────
+  const regPath = 'liveActivities/bk-501_u1_d1';
+  store.set(regPath, { fcmToken: 'fcm1', activityPushToken: 'apt1', matchId: 'bk-501', platform: 'ios', userId: 'u1', ended: false, sport: 'bk', contractVersion: 3, deviceId: 'd1' });
+  store.set('liveActivities/bk-501_u2_d2', { fcmToken: 'fcm2', matchId: 'bk-501', platform: 'android', userId: 'u2', ended: false, sport: 'bk', contractVersion: 3, deviceId: 'd2' });
+  const game = st => ({ key: 'bk-501', sport: 'bk', build: () => st, attrs, logos: { home: 'L.png', away: 'R.png' } });
+  const T = 1_800_000_000_000;
+  let regs = await send.regsFor(['bk-501']);
+  let n = await send.sendGames([game(lv)], regs, T);
+  const ios1 = sent.find(m => m.apns);
+  const and1 = sent.find(m => m.data);
+  check('envío: iOS y Android', n === 2 && !!ios1 && !!and1, `n=${n}`);
+  eq('iOS: update con su token', [ios1.apns.live_activity_token, ios1.apns.payload.aps.event, ios1.apns.headers['apns-push-type'], ios1.apns.payload.aps['content-state'].status], ['apt1', 'update', 'liveactivity', '3.er cuarto']);
+  const aa = JSON.parse(and1.data.attributes);
+  eq('Android: datos con deporte, atributos y escudos', [and1.data.type, and1.data.sport, aa.sport, aa.home.logo, JSON.parse(and1.data.state).status], ['live_activity_update', 'bk', 'bk', 'L.png', '3.er cuarto']);
+  sent.length = 0;
+  const lv2 = bk.buildBkState({ ...live, homeScore: 93 }, det, null, now);
+  regs = await send.regsFor(['bk-501']);
+  n = await send.sendGames([game(lv2)], regs, T + 20_000);
+  eq('canasta a los 20 s: espera', n, 0);
+  regs = await send.regsFor(['bk-501']);
+  n = await send.sendGames([game(lv2)], regs, T + 61_000);
+  check('al minuto: sale', n === 2 && sent.every(m => !m.apns || m.apns.headers['apns-priority'] === '5'), `n=${n}`);
+  sent.length = 0;
+  regs = await send.regsFor(['bk-501']);
+  n = await send.sendGames([game(ht)], regs, T + 70_000);
+  check('medio tiempo: urgente, en el momento', n === 2 && sent.find(m => m.apns).apns.headers['apns-priority'] === '10', `n=${n}`);
+  sent.length = 0;
+  regs = await send.regsFor(['bk-501']);
+  n = await send.sendGames([game(fin)], regs, T + 75_000);
+  const end = sent.find(m => m.apns);
+  check('final: end con aviso y queda cerrado', n === 2 && end.apns.payload.aps.event === 'end' && !!end.apns.payload.aps.alert && store.get(regPath).ended === true
+    && sent.find(m => m.data).data.type === 'live_activity_end');
+  sent.length = 0;
+  regs = await send.regsFor(['bk-501']);
+  n = await send.sendGames([game(fin)], regs, T + 200_000);
+  eq('ya cerrada: nada más', n, 0);
+
+  // ── Automáticas: push-to-start, Android, tope de tres ────────────────────────
+  sent.length = 0;
+  const dev = (id, o) => store.set(`laDevices/u_${id}_${id}`, { userId: 'u_' + id, platform: 'ios', fcmToken: 'f_' + id, startToken: 's_' + id, contractVersion: 3, follows: [], on: [], off: [], enabled: true, ...o });
+  dev('A', { follows: ['bk:145'] });
+  dev('B', { platform: 'android', startToken: undefined, follows: ['fb:9', 'bk:142'] });
+  dev('C', { contractVersion: 2, follows: ['bk:145'] });
+  dev('D', { follows: ['bk:145'], off: ['bk-600'] });
+  dev('E', { follows: ['bk:142'], startToken: undefined });
+  dev('F', { follows: ['bk:145'] });
+  dev('G', { follows: ['bk:9', 'bk:145', 'bk:8'], on: ['bk-600'] });
+  dev('H', { follows: ['nfl:1'], on: ['bk-600'] });
+  for (const [i, [, o]] of [['f1', 'manual'], ['f2', 'auto'], ['f3', 'auto']].entries()) store.set(`liveActivities/x${i}_u_F_F`, { matchId: 'x' + i, ended: false, deviceId: 'F', origin: o, platform: 'android', fcmToken: 'f_F', userId: 'u_F' });
+  store.set('liveActivities/g1_u_G_G', { matchId: 'bk-1', ended: false, deviceId: 'G', origin: 'auto', platform: 'ios', fcmToken: 'f_G', activityPushToken: 'apt_G', userId: 'u_G', sport: 'bk' });
+  store.set('liveActivities/g2_u_G_G', { matchId: 'bk-2', ended: false, deviceId: 'G', origin: 'auto', platform: 'ios', fcmToken: 'f_G', activityPushToken: 'apt_G2', userId: 'u_G', sport: 'bk' });
+  store.set('liveActivities/g3_u_G_G', { matchId: 'fb-3', ended: false, deviceId: 'G', origin: 'manual', platform: 'ios', fcmToken: 'f_G', activityPushToken: 'apt_G3', userId: 'u_G' });
+  store.set('la_auto/bk-1', { done: true, teams: ['bk:9'] });
+  store.set('la_auto/bk-2', { done: true, teams: ['bk:8'] });
+  const kick = Math.floor(Date.now() / 1000) + 10 * 60;
+  const ag = { key: 'bk-600', sport: 'bk', kickoff: kick, over: false, teams: ['bk:142', 'bk:145'], title: '🏀 Lakers en Rockets', logos: { home: 'L.png', away: 'R.png' },
+    build: async () => ({ attrs: { ...attrs, matchId: 'bk-600' }, state: pre.state }) };
+  await auto.autoStartPass([{ ...ag, kickoff: kick + 30 * 60 }]);
+  eq('automáticas: nada antes de 15 min', sent.length, 0);
+  await auto.autoStartPass([ag]);
+  const starts = sent.filter(m => m.apns && m.apns.payload.aps.event === 'start');
+  eq('push-to-start a A, G y H (E sin token de arranque, C viejo, D apagado, F lleno)', starts.map(m => m.token).sort(), ['f_A', 'f_G', 'f_H']);
+  const st = starts.find(m => m.token === 'f_A');
+  eq('push-to-start: forma', [st.apns.live_activity_token, st.apns.payload.aps['attributes-type'], st.apns.payload.aps.attributes.matchId, st.apns.payload.aps['input-push-token'], !!st.apns.payload.aps.alert],
+    ['s_A', 'MatchActivityAttributes', 'bk-600', 1, true]);
+  const andStart = sent.find(m => m.data && m.token === 'f_B');
+  eq('Android: el aviso fijo arranca con datos', [andStart && andStart.data.type, andStart && andStart.data.origin], ['live_activity_update', 'auto']);
+  eq('registros que deja (sin token de tarjeta aún)', ['A', 'B', 'G', 'H'].map(id => { const r = store.get(`liveActivities/bk-600_u_${id}_${id}`); return r && `${r.origin}/${r.sport}/${r.ended}`; }),
+    ['auto/bk/false', 'auto/bk/false', 'manual/bk/false', 'manual/bk/false']);
+  check('G lleno: la encendida a mano saca a su automática de menor prioridad (bk-2)', store.get('liveActivities/g2_u_G_G').ended === true && store.get('liveActivities/g1_u_G_G').ended === false
+    && sent.some(m => m.apns && m.apns.live_activity_token === 'apt_G2' && m.apns.payload.aps.event === 'end'));
+  check('la que salió queda en la fila de su partido', (store.get('la_auto/bk-2').pending || []).includes('u_G_G'));
+  eq('F queda pendiente (lleno con una a mano y dos automáticas)', store.get('la_auto/bk-600').pending, ['u_F_F']);
+  sent.length = 0;
+  await auto.autoStartPass([ag]);
+  eq('segunda pasada: sin repetir ni releer a los seguidores', sent.length, 0);
+  store.set('liveActivities/x2_u_F_F', { ...store.get('liveActivities/x2_u_F_F'), ended: true });
+  await auto.autoStartPass([ag]);
+  check('al terminar una de F, entra la pendiente', sent.some(m => m.token === 'f_F' && m.apns && m.apns.payload.aps.event === 'start') && store.get('la_auto/bk-600').pending.length === 0);
+
+  console.log(failed ? `\n${failed} FAIL` : '\nTodo bien.');
+  process.exit(failed ? 1 : 0);
+}
+main().catch(e => { console.error(e); process.exit(1); });

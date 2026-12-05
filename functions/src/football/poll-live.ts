@@ -47,6 +47,7 @@ import {
 import { sweepEstadioSessions } from './estadio';
 import { checkFeedStalls } from './feed-stall';
 import { sendLiveActivityUpdates } from './live-activities';
+import { laFootballAuto } from '../la/fb';
 import {
   compactLiveStats, isFinishedShort, isLiveShort, mapFixtureToDetail, mapFixtureToMatch,
 } from './mapping';
@@ -365,6 +366,8 @@ async function runPoll(
   // Live Activities: every poll for the matches of this cycle; the deep pass
   // (orphan catch-up + TTL sweep) once per minute.
   await sendLiveActivityUpdates([...docs, ...upcomingDocs], { deepPass: opts.firstOfMinute });
+  // Las que arrancan solas (equipos en Siguiendo; apagado salvo LA_AUTOSTART_ENABLED), una vez por minuto.
+  if (opts.firstOfMinute) await laFootballAuto([...docs, ...upcomingDocs]);
   // Modo Estadio sessions whose match ended (or that ran out of time) → unmute + delete.
   if (opts.firstOfMinute) await sweepEstadioSessions(nowSec);
   // Important matches the provider isn't following (NS long after kickoff) → alert in the logs.

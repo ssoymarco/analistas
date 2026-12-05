@@ -219,7 +219,7 @@ export function liveActivityKey(sport: LiveActivitySport, id: string): string {
   return sport === 'fb' ? id : `${sport}-${id}`;
 }
 
-// ── Dispositivo para las automáticas: laDevices/{deviceId} ───────────────────
+// ── Dispositivo para las automáticas: laDevices/{uid}_{deviceId} ─────────────
 // Lo escribe la app (solo su dueño); lo lee el servidor para arrancar solas las
 // tarjetas de lo que la persona sigue (iOS 17.2+ con push-to-start; Android,
 // el aviso fijo por FCM data).
@@ -268,7 +268,7 @@ export interface LiveActivityRegistration {
   /** v3: deporte y si la encendió la persona a mano o el servidor (automática). */
   sport?: LiveActivitySport;
   origin?: 'manual' | 'auto';
-  /** v3: dispositivo (laDevices/{deviceId}) — para contar el tope de tres. */
+  /** v3: el `deviceId` de laDevices/{uid}_{deviceId} — para contar el tope de tres. */
   deviceId?: string;
 }
 

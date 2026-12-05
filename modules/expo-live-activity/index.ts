@@ -13,7 +13,14 @@ import type {
   MatchActivityState,
 } from '../../src/data/liveActivityContract';
 
-type PushTokenEvent = { matchId: string; activityId: string; token: string };
+type PushTokenEvent = { matchId: string; activityId: string; token: string; sport?: string };
+type ActivityStartedEvent = { matchId: string; activityId: string; sport: string };
+type PushToStartTokenEvent = { token: string };
+
+/** Una tarjeta activa (v3): su clave del contrato y su deporte. */
+export type ActiveActivity = { matchId: string; sport: string; activityId?: string };
+/** Push token conocido de una tarjeta activa (v3). */
+export type ActivityTokenInfo = { matchId: string; activityId: string; token: string; sport?: string };
 
 interface NativeLiveActivityModule {
   isSupported(): boolean;
@@ -33,9 +40,22 @@ interface NativeLiveActivityModule {
   ): Promise<void>;
   /** Versión del contrato de datos del widget instalado (binarios 1.5.0+). */
   getContractVersion?: () => number;
+  // ── v3 (build 2.0): opcionales — los binarios anteriores no los tienen ──
+  getActiveActivities?: () => ActiveActivity[];
+  getActivityTokens?: () => ActivityTokenInfo[];
+  getPushToStartToken?: () => Promise<string | null>;
+  prepareCrest?: (key: string, url: string) => Promise<boolean>;
   addListener(
     event: 'onActivityPushToken',
     listener: (e: PushTokenEvent) => void,
+  ): { remove: () => void };
+  addListener(
+    event: 'onActivityStarted',
+    listener: (e: ActivityStartedEvent) => void,
+  ): { remove: () => void };
+  addListener(
+    event: 'onPushToStartToken',
+    listener: (e: PushToStartTokenEvent) => void,
   ): { remove: () => void };
 }
 
@@ -60,9 +80,9 @@ export function isLiveActivitySupported(): boolean {
 }
 
 /**
- * Versión del contrato que entiende el widget de ESTE binario: 2 desde el
- * rediseño (expulsados, jugadas por lado, estadísticas); 1 en los binarios
- * anteriores, que no la reportan. El JS llega por OTA a ambos, así que nada
+ * Versión del contrato que entiende el widget de ESTE binario: 3 con todos los
+ * deportes (build 2.0), 2 desde el rediseño de fútbol (expulsados, jugadas por
+ * lado, estadísticas); 1 en los binarios anteriores, que no la reportan. El JS llega por OTA a ambos, así que nada
  * del contrato v2 se da por hecho sin preguntar aquí.
  */
 export function getLiveActivityContractVersion(): number {
@@ -150,5 +170,78 @@ export function addPushTokenListener(
     return native.addListener('onActivityPushToken', listener);
   } catch {
     return { remove: () => {} };
+  }
+}
+
+// ── v3: todos los deportes, automáticas (push-to-start) y escudos por equipo ──
+// Todo degrada a no-op / null / [] en binarios sin estas funciones (los JS
+// nuevos llegan por OTA también a binarios 1.5.x con contrato 2).
+
+const NOOP = { remove: () => {} };
+
+/** Tarjetas activas con su deporte (para el tope de tres). En binarios
+ *  anteriores, las de fútbol a partir de getActiveMatchIds. */
+export function getActiveActivities(): ActiveActivity[] {
+  try {
+    if (native?.getActiveActivities) return native.getActiveActivities();
+    return getActiveMatchIds().map(matchId => ({ matchId, sport: 'fb' }));
+  } catch {
+    return [];
+  }
+}
+
+/** Push tokens ya conocidos de las tarjetas activas (incluye las que arrancó
+ *  el servidor): sirve para registrar los que se emitieron antes de escuchar. */
+export function getActivityTokens(): ActivityTokenInfo[] {
+  try {
+    return native?.getActivityTokens ? native.getActivityTokens() : [];
+  } catch {
+    return [];
+  }
+}
+
+/** iOS 17.2+: token push-to-start (hex). null si el binario o el iOS no lo
+ *  tienen, o si ActivityKit aún no lo entrega (llega después por evento). */
+export async function getPushToStartToken(): Promise<string | null> {
+  try {
+    return native?.getPushToStartToken ? await native.getPushToStartToken() : null;
+  } catch {
+    return null;
+  }
+}
+
+/** El token push-to-start puede llegar tarde o rotar: upsertear cada vez. */
+export function addPushToStartTokenListener(
+  listener: (e: PushToStartTokenEvent) => void,
+): { remove: () => void } {
+  if (!native?.getPushToStartToken) return NOOP;
+  try {
+    return native.addListener('onPushToStartToken', listener);
+  } catch {
+    return NOOP;
+  }
+}
+
+/** Apareció una tarjeta (la que arrancó el servidor con la app cerrada, o una
+ *  de la app). Su push token llega aparte, por addPushTokenListener. */
+export function addActivityStartedListener(
+  listener: (e: ActivityStartedEvent) => void,
+): { remove: () => void } {
+  if (!native?.getActiveActivities) return NOOP;
+  try {
+    return native.addListener('onActivityStarted', listener);
+  } catch {
+    return NOOP;
+  }
+}
+
+/** Guarda en el grupo de apps el escudo de un equipo que sigues
+ *  (`key` = 'bk-145', el `crest` del contrato) para las automáticas.
+ *  Si ya está y tiene menos de 7 días, no lo vuelve a bajar. */
+export async function prepareCrest(key: string, url: string): Promise<boolean> {
+  try {
+    return native?.prepareCrest ? await native.prepareCrest(key, url) : false;
+  } catch {
+    return false;
   }
 }

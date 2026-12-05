@@ -24,6 +24,7 @@
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { onCall, HttpsError } from 'firebase-functions/v2/https';
 import * as logger from 'firebase-functions/logger';
+import { laF1 } from '../la/live';
 import { F1_COL, type F1SeasonDoc } from '../shared/f1/model';
 import { BACKFILL_TOKEN } from '../diagnostics';
 import { APISPORTS_F1_KEY, f1Quota } from './apisports';
@@ -56,7 +57,10 @@ export const f1PollLive = onSchedule(
     const store = firestoreStore();
     if (!(await store.acquireLease('poll', 100_000))) return;
     try {
-      const r = await pollF1Live(store, { onEvents: async evs => { await dispatchF1Events(evs); } });
+      const r = await pollF1Live(store, {
+        onEvents: async evs => { await dispatchF1Events(evs); },
+        onSession: (g, s, status, names, first) => laF1(g, s, status, names, { deep: first }),
+      });
       if (r.calls || r.events) logger.info('f1 poll', r);
     } finally {
       await store.releaseLease('poll');

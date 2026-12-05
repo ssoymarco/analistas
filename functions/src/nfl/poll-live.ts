@@ -108,6 +108,8 @@ export interface PollOptions {
   sleep?: (ms: number) => Promise<void>;
   /** Called with the events of each step (the function sends them; the script prints them). */
   onEvents?: (events: NflEvent[]) => Promise<void> | void;
+  /** Called after each poll with every game it read (Live Activities; `first` = first poll of the minute). */
+  onPoll?: (games: NflGameDoc[], first: boolean) => Promise<void> | void;
 }
 
 export interface PollResult {
@@ -240,9 +242,11 @@ export async function pollNflLive(store: NflStore, opts: PollOptions = {}): Prom
     const scored: NflGameDoc[] = [];
     const newFinals: NflGameDoc[] = [];
     const live: NflGameDoc[] = [];
+    const seen: NflGameDoc[] = [];
 
     for (const g of playableGames(raw)) {
       const doc = mapGame(g, venues);
+      seen.push(doc);
       const prev = snapshot[doc.id];
       const state: LiveState = {
         ...(prev ?? {}),
@@ -326,6 +330,9 @@ export async function pollNflLive(store: NflStore, opts: PollOptions = {}): Prom
     await emit(pollEvents);
     await saveSnapshot(store, snapshot, nowSec());
     await saveQuota(store, nflQuota);
+    if (opts.onPoll) {
+      try { await opts.onPoll(seen, i === 0); } catch (err) { logger.warn('nfl onPoll failed', { err: String(err) }); }
+    }
 
     // Everything in the window finished → stop early.
     if (activeDates(gate, snapshot, nowSec()).length === 0) break;

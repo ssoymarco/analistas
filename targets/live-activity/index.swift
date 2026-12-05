@@ -1,6 +1,10 @@
 // ── Analistas — Live Activity de partido (Widget Extension) ──────────────────
 //
-// Lock screen + Dynamic Island con marcador y minuto en vivo.
+// Pantalla de bloqueo + Dynamic Island de fútbol, NBA, NFL y Motor (F1).
+// Copia de la maqueta aprobada por el dueño el 5-dic-2026: `la.js` (`card()` e
+// `island()`) y `la.css` del prototipo (docs/prototipos/f1/). Las medidas de
+// aquí son las de la.css (px de la maqueta = pt): tarjeta ≤ 160 pt, isla
+// expandida ≤ 160 pt.
 //
 // ⚠️ CONTRATO ESPEJADO: `MatchActivityAttributes` debe coincidir NOMBRE y KEYS
 // exactas con:
@@ -8,12 +12,15 @@
 //   • src/data/liveActivityContract.ts  +  functions/src/live-activity-contract.ts
 // ActivityKit empareja la Activity entre app y extensión por el NOMBRE del tipo
 // y decodifica el `content-state` de los push con estas keys JSON literales.
-// Un rename aquí rompe la Activity en silencio.
+// Un rename aquí rompe la Activity en silencio. Todo lo nuevo (v3) es opcional:
+// un `content-state` de fútbol v2 (sin `sport`) se sigue dibujando.
 //
-// Minuto en vivo: el timer corre LOCAL con Text(timerInterval:) anclado a
-// periodStartedAt (misma semántica que Match.liveClock / computeLiveMinuteSeconds
-// en el app). Formato v1: "2T · 22:31" (etiqueta de fase + tiempo del período).
-// Cero pushes por tick — los push solo llegan en gol/cambio de fase.
+// Lados: `home` es el equipo de la IZQUIERDA y `away` el de la DERECHA. En
+// fútbol, local y visitante; en NBA y NFL, al revés (lo arma quien envía).
+//
+// Reloj: solo fútbol lleva reloj, y corre LOCAL con Text(timerInterval:)
+// anclado a periodStartedAt (misma semántica que Match.liveClock en la app).
+// NBA y NFL muestran solo el cuarto (decisión del dueño, 5-dic-2026).
 
 import ActivityKit
 import SwiftUI
@@ -26,7 +33,8 @@ struct MatchActivityAttributes: ActivityAttributes {
   public struct ContentState: Codable, Hashable {
     var homeScore: Int
     var awayScore: Int
-    /// 'pre' | '1H' | 'HT' | '2H' | 'ET' | 'PEN' | 'SUSP' | 'FT'
+    /// Fútbol: 'pre' | '1H' | 'HT' | '2H' | 'ET' | 'PEN' | 'SUSP' | 'FT'.
+    /// NBA, NFL y F1 (v3): 'pre' | 'LIVE' | 'BRK' | 'SUSP' | 'FT'.
     var phase: String
     /// Unix seconds del arranque del período actual (ausente si la fase no corre).
     var periodStartedAt: Double?
@@ -34,23 +42,19 @@ struct MatchActivityAttributes: ActivityAttributes {
     var periodMinuteOffset: Int?
     /// Fallback sin ancla: último minuto conocido del servidor (estático).
     var minute: Int?
-    /// Unix seconds del kickoff — countdown en phase 'pre'.
+    /// Unix seconds del inicio — cuenta regresiva en phase 'pre'.
     var kickoffAt: Double?
-    /// Tanda de penales — "PENALES · 4-2" (en vivo) / "FINAL · 4-2 pen".
+    /// Tanda de penales — «Penales · 4-2» (en vivo) / «Final · 4-2 pen».
     var penHome: Int?
     var penAway: Int?
-    /// "⚽ Oyarzabal 36'" — ya localizado por el app al enviarlo.
+    /// Lo último que pasó (una línea), ya redactado. Antes de empezar: el estadio.
     var lastEventText: String?
-    // ── Contrato v2 (rediseño, build 1.5.0) — todos opcionales: un servidor o
-    //    un JS que no los mande deja el widget en su forma básica. ───────────
-    /// Expulsados por lado → tarjeta roja junto al escudo.
+    // ── v2 (fútbol) ──
     var homeRed: Int?
     var awayRed: Int?
-    /// Jugadas clave de cada lado ya redactadas por el servidor
-    /// ("⚽ H. Martín 52', 78'" / "🟥 R. Chávez 11'"; hasta dos renglones).
+    /// Lo de cada lado, hasta dos renglones separados por \n.
     var homeEvents: String?
     var awayEvents: String?
-    /// Franja de estadísticas (solo partidos con estadísticas en vivo).
     var possHome: Int?
     var sotHome: Int?
     var sotAway: Int?
@@ -58,6 +62,22 @@ struct MatchActivityAttributes: ActivityAttributes {
     var cornersAway: Int?
     var yellowHome: Int?
     var yellowAway: Int?
+    // ── v3 (todos los deportes) ──
+    /// Estado ya redactado («3.er cuarto», «Medio tiempo», «Vuelta 34/58»).
+    var status: String?
+    /// Versión corta para la isla expandida.
+    var statusShort: String?
+    /// Lado que acaba de anotar (0 izquierda, 1 derecha); en F1, lugar del podio.
+    var hot: Int?
+    /// Franja de datos (NBA y NFL; en fútbol, opcional — si no, sale de los campos v2).
+    var stats: [Stat]?
+    /// «Hacia dónde se inclina»: % izquierda, empate (0 si no hay), derecha.
+    var lean: [Double]?
+    /// F1.
+    var lap: Int?
+    var laps: Int?
+    var podium: [PodiumRow]?
+    var mine: Mine?
   }
 
   struct TeamInfo: Codable, Hashable {
@@ -65,501 +85,1009 @@ struct MatchActivityAttributes: ActivityAttributes {
     var shortName: String
     var colorHex: String
     var flagEmoji: String?
+    /// v3 · «5.º» / «14-6».
+    var sub: String?
+    /// v3 · Escudo por equipo en el grupo de apps (`<crest>.png`).
+    var crest: String?
+  }
+
+  /// Un dato de la franja. Los valores llegan como texto; si llegan como número
+  /// también se aceptan (un tipo equivocado tiraría la tarjeta completa).
+  struct Stat: Codable, Hashable {
+    var k: String
+    var a: String
+    var b: String
+    var bar: Double?
+
+    enum CodingKeys: String, CodingKey {
+      case k, a, b, bar
+    }
+
+    init(from decoder: Decoder) throws {
+      let c = try decoder.container(keyedBy: Stat.CodingKeys.self)
+      k = (try? c.decode(String.self, forKey: .k)) ?? ""
+      a = Stat.flexible(c, .a)
+      b = Stat.flexible(c, .b)
+      bar = try? c.decodeIfPresent(Double.self, forKey: .bar)
+    }
+
+    private static func flexible(_ c: KeyedDecodingContainer<Stat.CodingKeys>, _ key: Stat.CodingKeys) -> String {
+      if let s = try? c.decode(String.self, forKey: key) { return s }
+      if let i = try? c.decode(Int.self, forKey: key) { return String(i) }
+      if let d = try? c.decode(Double.self, forKey: key) { return String(d) }
+      return ""
+    }
+  }
+
+  struct PodiumRow: Codable, Hashable {
+    var code: String
+    var gap: String?
+    var colorHex: String?
+  }
+
+  struct Mine: Codable, Hashable {
+    var code: String
+    var name: String?
+    var colorHex: String?
+    var pos: Int
+    var gap: String?
+    var gained: Int?
+  }
+
+  /// Textos fijos ya traducidos. Todos opcionales aquí: si falta uno, el widget
+  /// usa el español (una key ausente no debe tirar la tarjeta).
+  struct Labels: Codable, Hashable {
+    var startsIn: String?
+    var startsInShort: String?
+    var today: String?
+    var draw: String?
+    var lean: String?
+    var lap: String?
+    var laps: String?
+    var lightsIn: String?
   }
 
   var matchId: String
   var home: TeamInfo
   var away: TeamInfo
   var leagueName: String
+  /// v3 · 'fb' | 'bk' | 'nfl' | 'f1'. Ausente = fútbol.
+  var sport: String?
+  var labels: Labels?
 }
 
-// ── Helpers ───────────────────────────────────────────────────────────────────
+typealias LAState = MatchActivityAttributes.ContentState
+typealias LAAttrs = MatchActivityAttributes
+typealias LATeam = MatchActivityAttributes.TeamInfo
+
+// ── Colores (la.css) ──────────────────────────────────────────────────────────
+
+private struct RGB {
+  var r: Double
+  var g: Double
+  var b: Double
+
+  init(_ r: Double, _ g: Double, _ b: Double) { self.r = r; self.g = g; self.b = b }
+
+  init(hex: String?) {
+    let cleaned = (hex ?? "").trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
+    var value: UInt64 = 0
+    if cleaned.count == 6, Scanner(string: cleaned).scanHexInt64(&value) {
+      self.init(Double((value >> 16) & 0xff) / 255, Double((value >> 8) & 0xff) / 255, Double(value & 0xff) / 255)
+    } else {
+      self.init(0.5, 0.5, 0.5)
+    }
+  }
+
+  /// color-mix(in srgb, este p, otro)
+  func mix(_ other: RGB, _ p: Double) -> RGB {
+    RGB(r * p + other.r * (1 - p), g * p + other.g * (1 - p), b * p + other.b * (1 - p))
+  }
+
+  var color: Color { Color(red: r, green: g, blue: b) }
+
+  static let white = RGB(1, 1, 1)
+  static let black = RGB(0, 0, 0)
+
+  /// color-mix(in srgb, este p, otro con alfa a): mezcla premultiplicada, como el navegador.
+  func mix(_ other: RGB, _ p: Double, alpha a: Double) -> Color {
+    let alpha = p + (1 - p) * a
+    let k = (1 - p) * a
+    return Color(red: (r * p + other.r * k) / alpha, green: (g * p + other.g * k) / alpha,
+                 blue: (b * p + other.b * k) / alpha).opacity(alpha)
+  }
+}
 
 extension Color {
   /// "#RRGGBB" → Color. Fallback gris si el hex viene malformado.
-  init(hex: String) {
-    let cleaned = hex.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
-    var value: UInt64 = 0
-    guard Scanner(string: cleaned).scanHexInt64(&value), cleaned.count == 6 else {
-      self = Color(white: 0.5)
-      return
-    }
-    self.init(
-      red: Double((value >> 16) & 0xff) / 255.0,
-      green: Double((value >> 8) & 0xff) / 255.0,
-      blue: Double(value & 0xff) / 255.0
-    )
+  init(hex: String) { self = RGB(hex: hex).color }
+}
+
+private enum LA {
+  /// --brand #00E096
+  static let brand = Color(red: 0, green: 224 / 255, blue: 150 / 255)
+  /// #00b377 (inicio de la barra de vueltas)
+  static let brandDeep = Color(red: 0, green: 179 / 255, blue: 119 / 255)
+  /// --red #ff453a
+  static let red = Color(red: 1, green: 69 / 255, blue: 58 / 255)
+  /// .las.la-live → #ff8278
+  static let redText = Color(red: 1, green: 130 / 255, blue: 120 / 255)
+  /// Fondo de la tarjeta: rgba(14,14,16,.82)
+  static let card = Color(red: 14 / 255, green: 14 / 255, blue: 16 / 255)
+  /// color-mix(in srgb, var(--brand) 62%, #000)
+  static let brandDim = Color(red: 0, green: 224 / 255 * 0.62, blue: 150 / 255 * 0.62)
+}
+
+// ── Letras: Geist y, para las cifras, Barlow Condensed («V2 Cifras A») ────────
+// En la maqueta las cifras van con Barlow Condensed (size-adjust 112 %) y todo
+// lo demás con Geist; la fuente de cifras solo cubre 0-9 % + - . : – −, así
+// que un texto mixto («P8», «67'») junta las dos letras.
+
+/// Tamaños fijos (`fixedSize`): con letra grande del sistema la tarjeta pasaría
+/// de los 160 pt y iOS la cortaría.
+private enum Font2 {
+  static func geist(_ size: CGFloat, bold: Bool = true) -> Font {
+    .custom(bold ? "Geist-Bold" : "Geist-SemiBold", fixedSize: size)
+  }
+
+  static func digits(_ size: CGFloat, bold: Bool = false) -> Font {
+    .custom(bold ? "BarlowCondensed-Bold" : "BarlowCondensed-SemiBold", fixedSize: size * 1.12)
   }
 }
 
-extension Color {
-  /// Color del equipo, aclarado cuando es demasiado oscuro para distinguirse
-  /// sobre el fondo casi negro de la Activity (azul marino, negro, granate).
-  static func visibleTeamColor(hex: String) -> Color {
-    let cleaned = hex.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
-    var value: UInt64 = 0
-    guard Scanner(string: cleaned).scanHexInt64(&value), cleaned.count == 6 else {
-      return Color(white: 0.6)
-    }
-    var r = Double((value >> 16) & 0xff) / 255.0
-    var g = Double((value >> 8) & 0xff) / 255.0
-    var b = Double(value & 0xff) / 255.0
-    let luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
-    if luminance < 0.28 {
-      let lift = 0.45
-      r += (1 - r) * lift
-      g += (1 - g) * lift
-      b += (1 - b) * lift
-    }
-    return Color(red: r, green: g, blue: b)
+private let digitSet = Set("0123456789%+-.:–−")
+
+/// Texto con las cifras en Barlow y lo demás en Geist (la regla `--num` de la.css).
+private func num(_ s: String, _ size: CGFloat, bold: Bool = false) -> Text {
+  var out = Text("")
+  var run = ""
+  var runIsDigit: Bool? = nil
+  func flush() {
+    guard !run.isEmpty, let d = runIsDigit else { return }
+    out = out + Text(run).font(d ? Font2.digits(size, bold: bold) : Font2.geist(size, bold: bold))
+    run = ""
   }
-}
-
-private func phaseLabel(_ phase: String) -> String {
-  switch phase {
-  case "pre":  return "EMPIEZA EN"
-  case "1H":   return "1T"
-  case "HT":   return "MT"
-  case "2H":   return "2T"
-  case "ET":   return "TE"
-  case "PEN":  return "PENALES"
-  case "SUSP": return "SUSPENDIDO"
-  case "FT":   return "FINAL"
-  default:     return phase
+  for ch in s {
+    let d = digitSet.contains(ch)
+    if runIsDigit != d { flush(); runIsDigit = d }
+    run.append(ch)
   }
+  flush()
+  return out
 }
 
-/// ¿La fase lleva reloj corriendo?
-private func phaseTicks(_ phase: String) -> Bool {
-  return phase == "1H" || phase == "2H" || phase == "ET"
+// ── Lectura del contrato ──────────────────────────────────────────────────────
+
+private extension LAAttrs {
+  var sportKey: String {
+    let s = sport ?? "fb"
+    return s.isEmpty ? "fb" : s
+  }
+  var isF1: Bool { sportKey == "f1" }
+  var isFootball: Bool { sportKey == "fb" }
 }
 
-/// Deep link del tap: `analistas://match/{id}?home=..&away=..&hs=..&as=..&phase=..`
-/// El lado JS (src/utils/deepLinks.ts) lo traduce a navegación directa al
-/// partido; los query params pintan el primer frame del header mientras
-/// MatchDetail carga el fixture real (el JS también acepta el path pelón que
-/// mandaba el build 44).
-private func deepLinkURL(
-  _ attrs: MatchActivityAttributes,
-  _ state: MatchActivityAttributes.ContentState
-) -> URL? {
-  var comps = URLComponents()
-  // «Analistas Beta» (identificador terminado en .beta) registra su propio
-  // esquema para que el toque no abra la app de la tienda si las dos conviven.
-  let isBeta = (Bundle.main.bundleIdentifier ?? "").contains(".beta")
-  comps.scheme = isBeta ? "analistasbeta" : "analistas"
-  comps.host = "match"
-  comps.path = "/\(attrs.matchId)"
-  comps.queryItems = [
-    URLQueryItem(name: "home", value: attrs.home.name),
-    URLQueryItem(name: "away", value: attrs.away.name),
-    URLQueryItem(name: "hs", value: String(state.homeScore)),
-    URLQueryItem(name: "as", value: String(state.awayScore)),
-    URLQueryItem(name: "phase", value: state.phase),
+private extension LAState {
+  var isPre: Bool { phase == "pre" }
+  var isFinal: Bool { phase == "FT" }
+  /// Fases de fútbol con reloj corriendo.
+  var ticks: Bool { phase == "1H" || phase == "2H" || phase == "ET" }
+}
+
+/// En vivo (punto rojo): fútbol con reloj o en penales; los demás en 'LIVE'.
+private func isLive(_ attrs: LAAttrs, _ state: LAState) -> Bool {
+  if attrs.isFootball { return state.ticks || state.phase == "PEN" }
+  return state.phase == "LIVE"
+}
+
+/// Bandera roja (F1 detenida): la pastilla va en rojo como la de en vivo.
+private func isFlag(_ attrs: LAAttrs, _ state: LAState) -> Bool {
+  attrs.isF1 && (state.phase == "BRK" || state.phase == "SUSP")
+}
+
+/// Estado sin reloj, ya redactado. Fútbol arma el suyo si no viene `status`.
+private func statusText(_ attrs: LAAttrs, _ state: LAState, short: Bool) -> String {
+  if short, let s = state.statusShort, !s.isEmpty { return s }
+  if let s = state.status, !s.isEmpty { return s }
+  var base: String
+  switch state.phase {
+  case "HT", "BRK": base = "Medio tiempo"
+  case "PEN": base = "Penales"
+  case "SUSP": base = "Suspendido"
+  case "FT": base = "Final"
+  case "1H": base = "1T"
+  case "2H": base = "2T"
+  case "ET": base = "TE"
+  case "LIVE": base = "En vivo"
+  default: base = ""
+  }
+  if let ph = state.penHome, let pa = state.penAway, state.phase == "PEN" || state.phase == "FT" {
+    base += state.phase == "FT" ? " · \(ph)-\(pa) pen" : " · \(ph)-\(pa)"
+  }
+  return base
+}
+
+/// Hora de inicio «20:00» (24 h, como la app) y si es hoy.
+private func kickoffClock(_ ts: Double) -> String {
+  let f = DateFormatter()
+  f.dateFormat = "HH:mm"
+  return f.string(from: Date(timeIntervalSince1970: ts))
+}
+
+private func kickoffDay(_ attrs: LAAttrs, _ ts: Double) -> String {
+  let date = Date(timeIntervalSince1970: ts)
+  if Calendar.current.isDateInToday(date) { return attrs.labels?.today ?? "Hoy" }
+  let f = DateFormatter()
+  f.locale = Locale.current
+  f.setLocalizedDateFormatFromTemplate("EEE d")
+  return f.string(from: date)
+}
+
+/// Nombre corto si cabe en los dos equipos; si no, las siglas en ambos (`ab` de card()).
+private func useCodes(_ attrs: LAAttrs) -> Bool {
+  let longest = max(attrs.home.name.count, attrs.away.name.count)
+  return longest > (attrs.sportKey == "bk" ? 7 : 10)
+}
+
+/// En NBA (o con tres cifras) el marcador se achica: `.la-bk .lasc, .lasc.la-3`.
+private func smallScore(_ attrs: LAAttrs, _ state: LAState) -> Bool {
+  attrs.sportKey == "bk" || max(state.homeScore, state.awayScore) > 99
+}
+
+/// Colores de las esquinas: los dos equipos; en F1, el líder y tu piloto.
+private func glowHexes(_ attrs: LAAttrs, _ state: LAState) -> (String, String) {
+  if attrs.isF1 {
+    let leader = state.podium?.first?.colorHex ?? state.mine?.colorHex ?? "#00E096"
+    return (leader, state.mine?.colorHex ?? leader)
+  }
+  return (attrs.home.colorHex, attrs.away.colorHex)
+}
+
+/// Lo de cada lado, en renglones.
+private func sideLines(_ raw: String?, max n: Int) -> [String] {
+  let lines = (raw ?? "").split(separator: "\n").map { String($0) }.filter { !$0.isEmpty }
+  if lines.count <= n { return lines }
+  // Si no caben, se juntan en el último renglón permitido.
+  return Array(lines.prefix(n - 1)) + [lines.dropFirst(n - 1).joined(separator: "  ")]
+}
+
+/// Franja de datos: `stats` si vienen; en fútbol, de los campos v2.
+private func stripItems(_ attrs: LAAttrs, _ state: LAState) -> [LAAttrs.Stat] {
+  if let s = state.stats, !s.isEmpty { return Array(s.prefix(4)) }
+  guard attrs.isFootball, let poss = state.possHome else { return [] }
+  let p = min(max(poss, 0), 100)
+  func pair(_ k: String, _ a: Int?, _ b: Int?) -> LAAttrs.Stat {
+    LAAttrs.Stat(k: k, a: String(a ?? 0), b: String(b ?? 0), bar: nil)
+  }
+  return [
+    LAAttrs.Stat(k: "Posesión", a: "\(p)%", b: "\(100 - p)%", bar: Double(p)),
+    pair("A puerta", state.sotHome, state.sotAway),
+    pair("Córners", state.cornersHome, state.cornersAway),
+    pair("Amarillas", state.yellowHome, state.yellowAway),
   ]
-  return comps.url
 }
 
-/// Tope nominal del período según su offset (espejo de getPeriodNominalCap en
-/// src/hooks/useLiveTick.ts): 1T→45' · 2T→90' · TE1→105' · TE2→120'.
-private func periodNominalCap(_ offsetMinutes: Int) -> Int {
-  // La prórroga de SM es UN periodo continuo 90→120 (ver useLiveTick.ts).
-  if offsetMinutes >= 90 { return 120 }
-  if offsetMinutes >= 45 { return 90 }
-  return 45
+extension LAAttrs.Stat {
+  init(k: String, a: String, b: String, bar: Double?) {
+    self.k = k
+    self.a = a
+    self.b = b
+    self.bar = bar
+  }
 }
-
-// ── Sub-vistas compartidas ────────────────────────────────────────────────────
 
 // ── Escudos desde el App Group ────────────────────────────────────────────────
-// El app los descarga a group.app.analistas/crests/crest_{matchId}_{side}.png
-// ANTES de iniciar la Activity (ver modules/expo-live-activity). Aquí solo se
-// leen del disco — WidgetKit no puede hacer red. Convención en sync con el módulo.
+// La app los guarda en group.app.analistas/crests/: por partido
+// (crest_{matchId}_{home|away}.png, antes de iniciar la tarjeta) y por equipo
+// ({crest}.png, los de lo que sigues: así los tienen también las automáticas
+// que arranca el servidor). WidgetKit no puede bajar nada de la red.
 
 private let APP_GROUP_ID = "group.app.analistas"
 
-func crestImage(matchId: String, side: String) -> UIImage? {
-  guard let container = FileManager.default.containerURL(
-    forSecurityApplicationGroupIdentifier: APP_GROUP_ID) else { return nil }
-  let path = container
+private func crestsDir() -> URL? {
+  FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: APP_GROUP_ID)?
     .appendingPathComponent("crests", isDirectory: true)
-    .appendingPathComponent("crest_\(matchId)_\(side).png").path
-  return UIImage(contentsOfFile: path)
 }
 
-/// Escudo PRE-MINIATURIZADO para la Isla compacta. El sistema RECHAZA bitmaps
-/// "grandes" en las presentaciones compactas y los pinta como cuadro gris
-/// (confirmado en device: el archivo de 128px se ve perfecto en la isla
-/// expandida y gris en la compacta — 4-5 jul 2026). Redibujar a los puntos
-/// exactos de la ranura produce una imagen diminuta que la Isla sí acepta.
-func compactCrestImage(matchId: String, side: String, pt: CGFloat) -> UIImage? {
-  guard let full = crestImage(matchId: matchId, side: side) else { return nil }
+/// Solo letras, cifras, «-» y «_» (el nombre llega del servidor).
+private func safeKey(_ key: String) -> String? {
+  let ok = key.unicodeScalars.allSatisfy { CharacterSet.alphanumerics.contains($0) || $0 == "-" || $0 == "_" }
+  return ok && !key.isEmpty ? key : nil
+}
+
+func crestImage(_ attrs: LAAttrs, side: String) -> UIImage? {
+  guard let dir = crestsDir() else { return nil }
+  if let img = UIImage(contentsOfFile: dir.appendingPathComponent("crest_\(attrs.matchId)_\(side).png").path) {
+    return img
+  }
+  let team = side == "home" ? attrs.home : attrs.away
+  if let key = team.crest.flatMap(safeKey) {
+    return UIImage(contentsOfFile: dir.appendingPathComponent("\(key).png").path)
+  }
+  return nil
+}
+
+/// Escudo PRE-MINIATURIZADO para la isla compacta y mínima. El sistema RECHAZA
+/// bitmaps "grandes" en esas presentaciones y los pinta como cuadro gris
+/// (confirmado en device, 4-5 jul 2026). Redibujar a los puntos exactos de la
+/// ranura produce una imagen pequeña que la isla sí acepta.
+func miniCrestImage(_ attrs: LAAttrs, side: String, pt: CGFloat) -> UIImage? {
+  guard let full = crestImage(attrs, side: side) else { return nil }
   let canvas = CGSize(width: pt, height: pt)
-  // Aspect-fit dentro del lienzo cuadrado (los escudos no siempre son 1:1).
-  let scale = min(canvas.width / max(full.size.width, 1),
-                  canvas.height / max(full.size.height, 1))
+  let scale = min(canvas.width / max(full.size.width, 1), canvas.height / max(full.size.height, 1))
   let drawSize = CGSize(width: full.size.width * scale, height: full.size.height * scale)
-  let origin = CGPoint(x: (canvas.width - drawSize.width) / 2,
-                       y: (canvas.height - drawSize.height) / 2)
-  let renderer = UIGraphicsImageRenderer(size: canvas)
-  return renderer.image { _ in
+  let origin = CGPoint(x: (canvas.width - drawSize.width) / 2, y: (canvas.height - drawSize.height) / 2)
+  return UIGraphicsImageRenderer(size: canvas).image { _ in
     full.draw(in: CGRect(origin: origin, size: drawSize))
   }
 }
 
-/// Tarjeta roja pegada al escudo: ese equipo juega con menos. Con dos o más
-/// expulsados muestra el número.
-struct RedCardBadge: View {
-  let count: Int
-
-  var body: some View {
-    ZStack {
-      RoundedRectangle(cornerRadius: 2.5)
-        .fill(Color(red: 1.0, green: 0.27, blue: 0.23))
-        .frame(width: 10, height: 14)
-        .overlay(
-          RoundedRectangle(cornerRadius: 2.5)
-            .stroke(Color.black.opacity(0.55), lineWidth: 1)
-        )
-      if count > 1 {
-        Text("\(count)")
-          .font(.system(size: 8, weight: .heavy))
-          .foregroundStyle(.white)
-      }
-    }
-  }
-}
-
-/// Columna de equipo. Prioridad visual: escudo real (App Group) → bandera
-/// emoji → punto del color del equipo. `fullName` (lock screen, hay espacio)
-/// muestra el nombre completo traducido; si no, el código corto. `redCards`
-/// > 0 cuelga una tarjeta roja de la esquina del escudo.
-struct TeamBlock: View {
-  let team: MatchActivityAttributes.TeamInfo
-  let matchId: String
-  /// "home" | "away" — clave del archivo de escudo.
+/// Escudo (`.lag`): imagen → bandera → círculo con las siglas y el color.
+struct Crest: View {
+  let attrs: LAAttrs
   let side: String
-  var compact: Bool = false
-  var fullName: Bool = false
-  var redCards: Int = 0
+  let size: CGFloat
+  var mini: Bool = false
+  var shadow: Bool = true
 
-  @ViewBuilder
-  private var crest: some View {
-    if let image = crestImage(matchId: matchId, side: side) {
-      Image(uiImage: image)
-        .resizable()
-        .scaledToFit()
-        .frame(width: compact ? 16 : 34, height: compact ? 16 : 34)
-        .clipShape(RoundedRectangle(cornerRadius: 4))
-    } else if let flag = team.flagEmoji, !flag.isEmpty {
-      Text(flag).font(compact ? .body : .system(size: 32))
-    } else {
-      Circle()
-        .fill(Color(hex: team.colorHex))
-        .frame(width: compact ? 12 : 22, height: compact ? 12 : 22)
-    }
-  }
+  private var team: LATeam { side == "home" ? attrs.home : attrs.away }
 
   var body: some View {
-    VStack(spacing: compact ? 0 : 3) {
-      ZStack(alignment: .topTrailing) {
-        crest
-        if redCards > 0 && !compact {
-          RedCardBadge(count: redCards)
-            .offset(x: 10, y: -3)
+    Group {
+      if let img = mini ? miniCrestImage(attrs, side: side, pt: size) : crestImage(attrs, side: side) {
+        if mini {
+          Image(uiImage: img).frame(width: size, height: size)
+        } else {
+          Image(uiImage: img).resizable().scaledToFit().frame(width: size, height: size)
         }
-      }
-      Text(fullName ? team.name : team.shortName)
-        .font(compact ? .caption2 : .caption)
-        .fontWeight(.bold)
-        .foregroundStyle(.white.opacity(0.9))
-        .lineLimit(1)
-        .minimumScaleFactor(0.65)
-        .frame(maxWidth: fullName ? 100 : 60)
-    }
-  }
-}
-
-/// Insignia para la Dynamic Island compacta. Prioridad: bandera EMOJI
-/// (selecciones — texto, nítido y con color garantizado) → ESCUDO mini sobre
-/// chip circular claro (clubes — el chip garantiza contraste: un escudo
-/// oscuro directo sobre la Isla negra desaparecía, los "cuadros grises" del
-/// 2 jul 2026; con fondo claro cualquier escudo se ve, estilo FotMob.
-/// Petición del dueño 4 jul 2026) → siglas → punto de color.
-struct CompactBadge: View {
-  let team: MatchActivityAttributes.TeamInfo
-  let matchId: String
-  let side: String
-
-  var body: some View {
-    if let flag = team.flagEmoji, !flag.isEmpty {
-      Text(flag).font(.body)
-    } else if let crest = compactCrestImage(matchId: matchId, side: side, pt: 14) {
-      ZStack {
-        Circle()
-          .fill(Color.white.opacity(0.92))
-          .frame(width: 19, height: 19)
-        Image(uiImage: crest)
-          .frame(width: 14, height: 14)
-      }
-    } else if !team.shortName.isEmpty {
-      Text(team.shortName.prefix(3).uppercased())
-        .font(.system(size: 11, weight: .heavy))
-        .foregroundStyle(Color(hex: team.colorHex))
-        .lineLimit(1)
-        .minimumScaleFactor(0.7)
-    } else {
-      Circle().fill(Color(hex: team.colorHex)).frame(width: 10, height: 10)
-    }
-  }
-}
-
-/// Línea de tiempo: "2T · 22:31" (timer local) o etiqueta estática (MT/FINAL…).
-struct PhaseTimeline: View {
-  let state: MatchActivityAttributes.ContentState
-
-  var body: some View {
-    HStack(spacing: 4) {
-      if state.phase == "pre", let kickoff = state.kickoffAt,
-         kickoff > Date().timeIntervalSince1970 {
-        // ── Previa: CUENTA REGRESIVA al kickoff (countsDown, local) ──────────
-        Text(phaseLabel("pre"))
-          .font(.caption2)
-          .fontWeight(.heavy)
-          .foregroundStyle(Color(red: 0.0, green: 0.88, blue: 0.59)) // accent
-        Text(
-          timerInterval: Date()...Date(timeIntervalSince1970: kickoff),
-          countsDown: true
-        )
-        .font(.caption2.monospacedDigit())
-        .fontWeight(.bold)
-        .foregroundStyle(.white.opacity(0.85))
-        .frame(maxWidth: 64)
-      } else if phaseTicks(state.phase), let startedAt = state.periodStartedAt {
-        // ── Fase con reloj corriendo (1T/2T/TE): SOLO el minuto acumulado,
-        //    sin prefijo "1T/2T" (petición del dueño 4 jul 2026, estilo
-        //    FotMob). El punto rojo del reloj es la señal de "en vivo". ──
-        // Minuto ACUMULADO estilo 90'/120' ("102:59", NO reinicia a 0 en el
-        // 2T) — anclado a periodStartedAt − offset. showsHours:false mantiene
-        // los minutos corriendo más allá de 60. El rango TERMINA en tope
-        // nominal + 25' de stoppage máximo: si el push de cambio de fase no
-        // llegara, el timer se CONGELA ahí en vez de correr al infinito (el
-        // "196:58" reportado por el dueño). 25' y no 15': el POR-CRO del 2 jul
-        // 2026 jugó 90+18 REALES — con +15 el paracaídas habría congelado el
-        // reloj en pleno agregado.
-        let offsetMin = state.periodMinuteOffset ?? 0
-        let anchor = startedAt - Double(offsetMin) * 60
-        let freezeAt = anchor + Double(periodNominalCap(offsetMin) + 25) * 60
-        Circle()
-          .fill(Color(red: 1.0, green: 0.27, blue: 0.23)) // live red dot
-          .frame(width: 6, height: 6)
-        Text(
-          timerInterval: Date(timeIntervalSince1970: anchor)...Date(
-            timeIntervalSince1970: freezeAt),
-          countsDown: false,
-          showsHours: false
-        )
-        .font(.caption2.monospacedDigit())
-        .fontWeight(.bold)
-        .foregroundStyle(.white.opacity(0.9))
-        .frame(maxWidth: 56)
-
-        // Tanda de penales durante el juego (raro, pero por consistencia).
-        if let ph = state.penHome, let pa = state.penAway {
-          Text("· \(ph)-\(pa)")
-            .font(.caption2.monospacedDigit())
-            .fontWeight(.bold)
-            .foregroundStyle(.white.opacity(0.85))
-        }
-      } else if phaseTicks(state.phase), let minute = state.minute {
-        // ── Fase corriendo SIN ancla del período (amistosos de bajo perfil
-        //    donde SM no manda periods.ticking — 11 jul 2026): mostrar el
-        //    último minuto conocido del servidor, ESTÁTICO. Se refresca con
-        //    cada push. Mucho mejor que la etiqueta de fase sola. ──
-        Circle()
-          .fill(Color(red: 1.0, green: 0.27, blue: 0.23)) // live red dot
-          .frame(width: 6, height: 6)
-        Text("\(minute)'")
-          .font(.caption2.monospacedDigit())
-          .fontWeight(.bold)
-          .foregroundStyle(.white.opacity(0.9))
+      } else if let flag = team.flagEmoji, !flag.isEmpty {
+        Text(flag).font(.system(size: size * 0.82)).frame(width: size, height: size)
       } else {
-        // ── Fase SIN reloj (MT/FINAL/PENALES/SUSPENDIDO): solo la etiqueta,
-        //    porque no hay minuto que mostrar. ──
-        Text(phaseLabel(state.phase))
-          .font(.caption2)
-          .fontWeight(.heavy)
-          .foregroundStyle(Color(red: 1.0, green: 0.27, blue: 0.23)) // live red
+        ZStack {
+          Circle().fill(Color(hex: team.colorHex))
+          Text(team.shortName.prefix(3).uppercased())
+            .font(Font2.geist(size * 0.3))
+            .foregroundStyle(.white)
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .padding(.horizontal, 2)
+        }
+        .frame(width: size, height: size)
+      }
+    }
+    // filter: drop-shadow(0 2px 6px rgba(0,0,0,.45)) — solo en la tarjeta.
+    .shadow(color: .black.opacity(shadow ? 0.45 : 0), radius: 3, x: 0, y: 2)
+  }
+}
 
-        // Tanda de penales: "PENALES · 4-2" (en vivo) / "FINAL · 4-2 pen".
-        if let ph = state.penHome, let pa = state.penAway {
-          Text(state.phase == "FT" ? "· \(ph)-\(pa) pen" : "· \(ph)-\(pa)")
-            .font(.caption2.monospacedDigit())
-            .fontWeight(.bold)
-            .foregroundStyle(.white.opacity(0.85))
+/// Tarjeta roja pegada al escudo (`.lag u`): 9 × 12, girada 8°.
+struct RedCard: View {
+  var body: some View {
+    RoundedRectangle(cornerRadius: 2)
+      .fill(LA.red)
+      .frame(width: 9, height: 12)
+      .overlay(RoundedRectangle(cornerRadius: 2).stroke(LA.card.opacity(0.9), lineWidth: 1.5))
+      .rotationEffect(.degrees(8))
+  }
+}
+
+// ── Piezas (las clases de la.css entre comillas) ──────────────────────────────
+
+/// Fondo «.lac::before»: el color de cada lado en su esquina de arriba.
+/// radial-gradient(70% 115% at esquina, color-mix(color 78%, #fff) al 44 % → transparente al 62 %).
+struct CornerGlow: View {
+  let leftHex: String
+  let rightHex: String
+  var strength: (Double, Double) = (0.44, 0.40)
+
+  var body: some View {
+    GeometryReader { g in
+      let w = g.size.width
+      let h = g.size.height
+      ZStack {
+        glow(RGB(hex: leftHex).mix(.white, 0.78).color.opacity(strength.0))
+          .frame(width: 1.4 * w, height: 2.3 * h)
+          .position(x: 0, y: 0)
+        glow(RGB(hex: rightHex).mix(.white, 0.78).color.opacity(strength.1))
+          .frame(width: 1.4 * w, height: 2.3 * h)
+          .position(x: w, y: 0)
+      }
+    }
+  }
+
+  private func glow(_ c: Color) -> some View {
+    // En el cuadro de 1.4w × 2.3h centrado en la esquina, la fracción 0.31 da
+    // los radios de la.css: 0.62 × 70 % del ancho y 0.62 × 115 % del alto.
+    EllipticalGradient(colors: [c, c.opacity(0)], center: .center, startRadiusFraction: 0, endRadiusFraction: 0.31)
+  }
+}
+
+/// «.las»: la pastilla del estado. En vivo: fondo rojo tenue, punto rojo y letras #ff8278.
+struct StatusPill: View {
+  let attrs: LAAttrs
+  let state: LAState
+  /// En la isla, la versión corta (`pick(s)`): «En 12:34».
+  var island: Bool = false
+
+  var body: some View {
+    let live = isLive(attrs, state)
+    let red = live || isFlag(attrs, state)
+    HStack(spacing: 5) {
+      if live {
+        Circle().fill(LA.red).frame(width: 6, height: 6)
+      }
+      content
+    }
+    .font(Font2.digits(11.5, bold: true))
+    .tracking(0.575)
+    .textCase(.uppercase)
+    .foregroundStyle(red ? LA.redText : .white)
+    .lineLimit(1)
+    .frame(height: 18)
+    .padding(.horizontal, 8)
+    .background(Capsule().fill(red ? LA.red.opacity(0.26) : Color.white.opacity(0.14)))
+    .fixedSize(horizontal: true, vertical: false)
+  }
+
+  @ViewBuilder private var content: some View {
+    let now = Date().timeIntervalSince1970
+    if state.isPre, let kickoff = state.kickoffAt, kickoff > now {
+      // «Empieza en 12:34» / isla «En 12:34»; F1 «Luces en».
+      let label = island
+        ? (attrs.labels?.startsInShort ?? "En")
+        : (attrs.isF1 ? (attrs.labels?.lightsIn ?? "Luces en") : (attrs.labels?.startsIn ?? "Empieza en"))
+      HStack(spacing: 4) {
+        num(label, 11.5, bold: true)
+        CountdownText(to: kickoff, size: 11.5)
+      }
+    } else if attrs.isFootball, state.ticks, let startedAt = state.periodStartedAt {
+      FootballClock(state: state, startedAt: startedAt, size: 11.5)
+    } else if attrs.isFootball, state.ticks, let minute = state.minute {
+      num("\(minute)'", 11.5, bold: true)
+    } else {
+      num(statusText(attrs, state, short: island), 11.5, bold: true)
+    }
+  }
+}
+
+/// Cuenta regresiva local (`Text(timerInterval:)` ocupa todo el ancho si no se
+/// le pone uno: se mide por los segundos que faltan al dibujar).
+struct CountdownText: View {
+  let to: Double
+  let size: CGFloat
+  var bold: Bool = true
+
+  var body: some View {
+    let left = to - Date().timeIntervalSince1970
+    Text(timerInterval: Date()...Date(timeIntervalSince1970: max(to, Date().timeIntervalSince1970 + 1)), countsDown: true)
+      .font(Font2.digits(size, bold: bold))
+      .monospacedDigit()
+      .multilineTextAlignment(.leading)
+      .frame(width: size * (left >= 3600 ? 3.7 : left >= 600 ? 2.75 : 2.3), alignment: .leading)
+  }
+}
+
+/// Reloj del fútbol: minuto acumulado corriendo local, anclado al período
+/// («57:12», sin reiniciar en el 2T). El rango termina en el tope nominal +25′:
+/// si el cambio de fase no llegara, se congela ahí (el «196:58» de julio).
+struct FootballClock: View {
+  let state: LAState
+  let startedAt: Double
+  let size: CGFloat
+  var bold: Bool = true
+
+  var body: some View {
+    let offsetMin = state.periodMinuteOffset ?? 0
+    let anchor = startedAt - Double(offsetMin) * 60
+    let cap = offsetMin >= 90 ? 120 : offsetMin >= 45 ? 90 : 45
+    let freezeAt = anchor + Double(cap + 25) * 60
+    let elapsedMin = (Date().timeIntervalSince1970 - anchor) / 60
+    Text(timerInterval: Date(timeIntervalSince1970: anchor)...Date(timeIntervalSince1970: freezeAt),
+         countsDown: false, showsHours: false)
+      .font(Font2.digits(size, bold: bold))
+      .monospacedDigit()
+      .multilineTextAlignment(.leading)
+      .frame(width: size * (elapsedMin >= 90 ? 3.3 : 2.75), alignment: .leading)
+  }
+}
+
+/// «.lah»: liga y estado.
+struct Header: View {
+  let attrs: LAAttrs
+  let state: LAState
+
+  var body: some View {
+    HStack(spacing: 6) {
+      Text(attrs.leagueName)
+        .font(Font2.geist(10))
+        .tracking(0.7)
+        .textCase(.uppercase)
+        .foregroundStyle(.white.opacity(0.72))
+        .lineLimit(1)
+        .truncationMode(.tail)
+        .frame(maxWidth: .infinity, alignment: .leading)
+      StatusPill(attrs: attrs, state: state)
+    }
+    .frame(height: 18)
+  }
+}
+
+/// «.lat»: escudo de 36 con nombre y lugar o récord. El de la derecha va al revés.
+struct TeamSide: View {
+  let attrs: LAAttrs
+  let state: LAState
+  let right: Bool
+
+  var body: some View {
+    let team = right ? attrs.away : attrs.home
+    let bk = attrs.sportKey == "bk"
+    let red = attrs.isFootball && ((right ? state.awayRed : state.homeRed) ?? 0) > 0
+    let crest = ZStack(alignment: right ? .topLeading : .topTrailing) {
+      Crest(attrs: attrs, side: right ? "away" : "home", size: 36)
+      if red { RedCard().offset(x: right ? -3 : 3, y: -2) }
+    }
+    let names = VStack(alignment: right ? .trailing : .leading, spacing: 0) {
+      Text(useCodes(attrs) ? team.shortName : team.name)
+        .font(Font2.geist(bk ? 14.5 : 15))
+        .tracking(-0.15)
+        .lineLimit(1)
+        .frame(height: 18)
+      if let sub = team.sub, !sub.isEmpty {
+        num(sub, 10.5)
+          .foregroundStyle(.white.opacity(0.62))
+          .lineLimit(1)
+          .frame(height: 13)
+      }
+    }
+    .foregroundStyle(.white)
+    HStack(spacing: bk ? 7 : 8) {
+      if right {
+        names
+        crest
+      } else {
+        crest
+        names
+      }
+    }
+    .frame(maxWidth: .infinity, alignment: right ? .trailing : .leading)
+  }
+}
+
+/// Un número del marcador (`.lasc b`): se enciende con el color de quien anota;
+/// al final, el que perdió va apagado.
+struct ScoreNumber: View {
+  let attrs: LAAttrs
+  let state: LAState
+  let right: Bool
+  let size: CGFloat
+  let pad: CGFloat
+  var radius: CGFloat = 9
+
+  var body: some View {
+    let mineScore = right ? state.awayScore : state.homeScore
+    let other = right ? state.homeScore : state.awayScore
+    let hot = state.hot == (right ? 1 : 0)
+    let lost = state.isFinal && mineScore < other
+    let hex = right ? attrs.away.colorHex : attrs.home.colorHex
+    num("\(mineScore)", size)
+      .monospacedDigit()
+      .foregroundStyle(lost && !hot ? Color.white.opacity(0.5) : .white)
+      .padding(.horizontal, pad)
+      .background(
+        RoundedRectangle(cornerRadius: radius)
+          .fill(hot ? RGB(hex: hex).mix(.black, 0.76).color : .clear)
+      )
+  }
+}
+
+/// «.lasc»: el marcador grande, o la hora antes de empezar.
+struct ScoreCenter: View {
+  let attrs: LAAttrs
+  let state: LAState
+
+  var body: some View {
+    if state.isPre {
+      VStack(spacing: 0) {
+        if let ts = state.kickoffAt {
+          num(kickoffClock(ts), 30).frame(height: 30)
+          Text(kickoffDay(attrs, ts))
+            .font(Font2.geist(9.5))
+            .tracking(0.76)
+            .textCase(.uppercase)
+            .foregroundStyle(.white.opacity(0.6))
+            .frame(height: 11)
+        } else {
+          num("VS", 30).foregroundStyle(.white.opacity(0.6))
         }
       }
-    }
-  }
-}
-
-/// Marcador central grande.
-struct ScoreBlock: View {
-  let state: MatchActivityAttributes.ContentState
-  var big: Bool = true
-
-  var body: some View {
-    // Previa: "VS" en lugar de un 0–0 engañoso.
-    Text(state.phase == "pre" ? "VS" : "\(state.homeScore) – \(state.awayScore)")
-      .font(big ? .title.weight(.heavy) : .headline.weight(.heavy))
-      .foregroundStyle(state.phase == "pre" ? .white.opacity(0.6) : .white)
-      .monospacedDigit()
-  }
-}
-
-// ── Piezas del rediseño (contrato v2) ─────────────────────────────────────────
-
-/// Jugadas clave de cada equipo bajo su nombre: goleadores con minuto y
-/// expulsados. Si el servidor no las manda, cae a la línea única de "última
-/// jugada" (la que ya pintaba el widget anterior).
-struct SideEvents: View {
-  let state: MatchActivityAttributes.ContentState
-  /// Un renglón por lado (cuando la franja de estadísticas ocupa el alto).
-  var singleLine: Bool = false
-
-  private func text(_ raw: String?) -> String {
-    let value = raw ?? ""
-    return singleLine ? value.replacingOccurrences(of: "\n", with: "  ") : value
-  }
-
-  var body: some View {
-    let home = text(state.homeEvents)
-    let away = text(state.awayEvents)
-    if !home.isEmpty || !away.isEmpty {
-      HStack(alignment: .top, spacing: 10) {
-        Text(home)
-          .multilineTextAlignment(.leading)
-          .frame(maxWidth: .infinity, alignment: .leading)
-        Text(away)
-          .multilineTextAlignment(.trailing)
-          .frame(maxWidth: .infinity, alignment: .trailing)
+      .foregroundStyle(.white)
+    } else {
+      let small = smallScore(attrs, state)
+      let size: CGFloat = small ? 35 : 40
+      HStack(spacing: small ? 3 : 5) {
+        ScoreNumber(attrs: attrs, state: state, right: false, size: size, pad: small ? 2 : 4)
+        num("–", 22).foregroundStyle(.white.opacity(0.4)).offset(y: -2)
+        ScoreNumber(attrs: attrs, state: state, right: true, size: size, pad: small ? 2 : 4)
       }
-      .font(.system(size: 10.5, weight: .semibold))
-      .foregroundStyle(.white.opacity(0.8))
-      .lineLimit(singleLine ? 1 : 2)
-      .minimumScaleFactor(0.85)
-    } else if let event = state.lastEventText, !event.isEmpty {
-      Text(event)
-        .font(.caption2)
-        .foregroundStyle(.white.opacity(0.65))
-        .lineLimit(1)
-        .frame(maxWidth: .infinity)
+      .frame(height: 42)
     }
   }
 }
 
-/// Un par "etiqueta local · visitante" de la franja de estadísticas.
-struct StatPair: View {
-  let label: String
-  let home: Int?
-  let away: Int?
+/// «.lasd»: lo de cada lado.
+struct Sides: View {
+  let state: LAState
+  let lines: Int
 
   var body: some View {
-    HStack(spacing: 4) {
-      Text(label)
-        .font(.system(size: 10, weight: .semibold))
-        .foregroundStyle(.white.opacity(0.6))
-      Text("\(home ?? 0) · \(away ?? 0)")
-        .font(.system(size: 10, weight: .heavy).monospacedDigit())
-        .foregroundStyle(.white)
-    }
-    .lineLimit(1)
-  }
-}
-
-/// Franja inferior: barra de posesión con los colores de los equipos y tres
-/// pares de números (tiros a puerta, córners, amarillas). Solo se pinta
-/// cuando el servidor manda estadísticas (ligas principales).
-struct StatsStrip: View {
-  let state: MatchActivityAttributes.ContentState
-  let homeHex: String
-  let awayHex: String
-
-  var body: some View {
-    let poss = min(max(state.possHome ?? 50, 0), 100)
-    VStack(spacing: 5) {
-      HStack(spacing: 8) {
-        Text("\(poss)%")
-        GeometryReader { geo in
-          HStack(spacing: 2) {
-            Capsule()
-              .fill(Color.visibleTeamColor(hex: homeHex))
-              .frame(width: max(3, (geo.size.width - 2) * CGFloat(poss) / 100))
-            Capsule()
-              .fill(Color.visibleTeamColor(hex: awayHex))
+    let l = sideLines(state.homeEvents, max: lines)
+    let r = sideLines(state.awayEvents, max: lines)
+    if !l.isEmpty || !r.isEmpty {
+      HStack(alignment: .top, spacing: 10) {
+        VStack(alignment: .leading, spacing: 0) {
+          ForEach(Array(l.enumerated()), id: \.offset) { _, s in
+            num(s, 10.5, bold: false).lineLimit(1).frame(height: 13)
           }
         }
-        .frame(height: 5)
-        Text("\(100 - poss)%")
-      }
-      .font(.system(size: 10.5, weight: .bold).monospacedDigit())
-      .foregroundStyle(.white.opacity(0.92))
-
-      HStack(spacing: 0) {
-        StatPair(label: "Tiros a puerta", home: state.sotHome, away: state.sotAway)
-        Spacer(minLength: 6)
-        StatPair(label: "Córners", home: state.cornersHome, away: state.cornersAway)
-        Spacer(minLength: 6)
-        HStack(spacing: 4) {
-          RoundedRectangle(cornerRadius: 1.5)
-            .fill(Color(red: 1.0, green: 0.84, blue: 0.04))
-            .frame(width: 7, height: 10)
-          Text("\(state.yellowHome ?? 0) · \(state.yellowAway ?? 0)")
-            .font(.system(size: 10, weight: .heavy).monospacedDigit())
-            .foregroundStyle(.white)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        VStack(alignment: .trailing, spacing: 0) {
+          ForEach(Array(r.enumerated()), id: \.offset) { _, s in
+            num(s, 10.5, bold: false).lineLimit(1).frame(height: 13)
+          }
         }
+        .frame(maxWidth: .infinity, alignment: .trailing)
       }
+      .foregroundStyle(.white.opacity(0.84))
+      .padding(.top, 4)
     }
-    .padding(.horizontal, 16)
-    .padding(.top, 7)
-    .padding(.bottom, 9)
-    .frame(maxWidth: .infinity)
-    .background(Color.black.opacity(0.22))
   }
 }
 
-/// Fondo: un velo con el color de cada equipo en su lado, sobre el tinte oscuro.
-struct TeamGlow: View {
-  let homeHex: String
-  let awayHex: String
+/// «.laev»: lo último. Si acaba de anotar alguien, se tiñe con su color.
+struct EventLine: View {
+  let text: String
+  let hotHex: String?
+  var leading: Bool = false
+  var dim: Bool = false
+  var top: CGFloat = 3
 
   var body: some View {
-    LinearGradient(
-      stops: [
-        Gradient.Stop(color: Color.visibleTeamColor(hex: homeHex).opacity(0.42), location: 0),
-        Gradient.Stop(color: Color.clear, location: 0.42),
-        Gradient.Stop(color: Color.clear, location: 0.58),
-        Gradient.Stop(color: Color.visibleTeamColor(hex: awayHex).opacity(0.38), location: 1),
-      ],
-      startPoint: .leading,
-      endPoint: .trailing
+    let hot = hotHex != nil
+    let c = RGB(hex: hotHex)
+    num(text, 11.5, bold: hot)
+      .foregroundStyle(.white.opacity(dim ? 0.7 : 0.9))
+      .lineLimit(1)
+      .frame(height: 16)
+      .padding(.horizontal, hot ? 10 : (leading ? 2 : 0))
+      .background(
+        RoundedRectangle(cornerRadius: 8)
+          .fill(hot ? c.mix(RGB(18 / 255, 18 / 255, 20 / 255), 0.4, alpha: 0.9) : .clear)
+      )
+      .overlay(
+        RoundedRectangle(cornerRadius: 8)
+          .strokeBorder(hot ? c.color.opacity(0.62) : .clear, lineWidth: 1)
+      )
+      .frame(maxWidth: .infinity, alignment: leading ? .leading : .center)
+      .padding(.top, top)
+  }
+}
+
+/// «.lax»: la franja del dato de cada deporte.
+struct Strip: View {
+  let items: [LAAttrs.Stat]
+  let leftHex: String
+  let rightHex: String
+
+  var body: some View {
+    HStack(spacing: 0) {
+      ForEach(Array(items.enumerated()), id: \.offset) { i, it in
+        if i > 0 {
+          Rectangle().fill(Color.white.opacity(0.1)).frame(width: 1)
+        }
+        cell(it)
+          .frame(maxWidth: .infinity)
+          .layoutPriority(it.bar != nil ? 1 : 0)
+      }
+    }
+    .padding(.vertical, 3)
+    .padding(.horizontal, 2)
+    .frame(height: 30)
+    .background(RoundedRectangle(cornerRadius: 11).fill(Color.black.opacity(0.3)))
+    .padding(.top, 5)
+  }
+
+  @ViewBuilder private func cell(_ it: LAAttrs.Stat) -> some View {
+    VStack(spacing: 0) {
+      Text(it.k)
+        .font(Font2.geist(8.5))
+        .tracking(0.6)
+        .textCase(.uppercase)
+        .foregroundStyle(.white.opacity(0.58))
+        .lineLimit(1)
+        .frame(height: 10)
+      if let bar = it.bar {
+        HStack(spacing: 5) {
+          num(it.a, 14).monospacedDigit()
+          PossessionBar(pct: bar, leftHex: leftHex, rightHex: rightHex)
+          num(it.b, 14).monospacedDigit()
+        }
+        .frame(height: 14)
+      } else {
+        HStack(spacing: 2) {
+          num(it.a, 14).monospacedDigit()
+          num("–", 14).foregroundStyle(.white.opacity(0.4))
+          num(it.b, 14).monospacedDigit()
+        }
+        .frame(height: 14)
+      }
+    }
+    .foregroundStyle(.white)
+    .padding(.horizontal, 6)
+    // `.la-w` es 1.7 veces más ancha que las demás (≈ 122 de 352 pt).
+    .frame(minWidth: it.bar != nil ? 122 : 0)
+  }
+}
+
+/// «.laxb»: barra de 4 pt con el color de cada lado y un corte oscuro entre los dos.
+struct PossessionBar: View {
+  let pct: Double
+  let leftHex: String
+  let rightHex: String
+
+  var body: some View {
+    GeometryReader { g in
+      let w = g.size.width * CGFloat(min(max(pct, 0), 100) / 100)
+      ZStack(alignment: .leading) {
+        Rectangle().fill(RGB(hex: rightHex).mix(.white, 0.78).color)
+        Rectangle().fill(LA.card.opacity(0.9)).frame(width: min(w + 1.5, g.size.width))
+        Rectangle().fill(RGB(hex: leftHex).mix(.white, 0.78).color).frame(width: w)
+      }
+    }
+    .frame(height: 4)
+    .clipShape(RoundedRectangle(cornerRadius: 2))
+  }
+}
+
+/// «.lap»: hacia dónde se inclina, antes de empezar.
+struct LeanBar: View {
+  let attrs: LAAttrs
+  let lean: [Double]
+  var top: CGFloat = 9
+
+  var body: some View {
+    let l = lean.count > 0 ? lean[0] : 0
+    let d = lean.count > 2 ? lean[1] : 0
+    let r = lean.count > 2 ? lean[2] : (lean.count > 1 ? lean[1] : 0)
+    let total = max(l + d + r, 1)
+    VStack(spacing: 4) {
+      GeometryReader { g in
+        let gaps: CGFloat = d > 0 ? 4 : 2
+        let w = max(g.size.width - gaps, 0)
+        HStack(spacing: 2) {
+          Rectangle().fill(RGB(hex: attrs.home.colorHex).mix(.white, 0.78).color)
+            .frame(width: w * CGFloat(l / total))
+          if d > 0 {
+            Rectangle().fill(Color.white.opacity(0.3)).frame(width: w * CGFloat(d / total))
+          }
+          Rectangle().fill(RGB(hex: attrs.away.colorHex).mix(.white, 0.78).color)
+            .frame(width: w * CGFloat(r / total))
+        }
+      }
+      .frame(height: 6)
+      .clipShape(RoundedRectangle(cornerRadius: 3))
+      HStack(alignment: .firstTextBaseline, spacing: 8) {
+        (num("\(Int(l.rounded()))%", 14).foregroundColor(.white) + Text(" ") + Text(attrs.home.shortName))
+        Spacer(minLength: 0)
+        if d > 0 {
+          (num("\(Int(d.rounded()))%", 14).foregroundColor(.white) + Text(" ") + Text(attrs.labels?.draw ?? "Empate"))
+        } else {
+          Text(attrs.labels?.lean ?? "Hacia dónde se inclina")
+            .font(Font2.geist(9))
+            .tracking(0.63)
+            .textCase(.uppercase)
+        }
+        Spacer(minLength: 0)
+        (Text(attrs.away.shortName) + Text(" ") + num("\(Int(r.rounded()))%", 14).foregroundColor(.white))
+      }
+      .font(Font2.geist(10.5, bold: false))
+      .foregroundStyle(.white.opacity(0.72))
+      .lineLimit(1)
+      .frame(height: 16)
+    }
+    .padding(.top, top)
+  }
+}
+
+// ── Motor (F1) ────────────────────────────────────────────────────────────────
+
+/// «.lalp»: barra de avance de la carrera.
+struct LapBar: View {
+  let state: LAState
+  var top: CGFloat = 7
+
+  var body: some View {
+    let total = max(state.laps ?? 0, 1)
+    let frac = min(max(Double(state.lap ?? 0) / Double(total), 0), 1)
+    GeometryReader { g in
+      ZStack(alignment: .leading) {
+        Capsule().fill(Color.white.opacity(0.14))
+        Capsule()
+          .fill(LinearGradient(colors: [LA.brandDeep, LA.brand], startPoint: .leading, endPoint: .trailing))
+          .frame(width: g.size.width * CGFloat(frac))
+      }
+    }
+    .frame(height: 4)
+    .padding(.top, top)
+  }
+}
+
+/// «.lapd»: el podio en tres tarjetas (o en renglones bajos, en la isla).
+struct Podium: View {
+  let state: LAState
+  var mini: Bool = false
+
+  var body: some View {
+    let rows = Array((state.podium ?? []).prefix(3))
+    HStack(spacing: 6) {
+      ForEach(Array(rows.enumerated()), id: \.offset) { i, row in
+        cell(i, row).frame(maxWidth: .infinity)
+      }
+    }
+    .padding(.top, mini ? 6 : 7)
+  }
+
+  private func cell(_ i: Int, _ row: LAAttrs.PodiumRow) -> some View {
+    let c = RGB(hex: row.colorHex)
+    let hot = state.hot == i
+    return Group {
+      if mini {
+        HStack(alignment: .firstTextBaseline, spacing: 5) {
+          num("P\(i + 1)", 12).foregroundStyle(.white.opacity(0.6))
+          Text(row.code).font(Font2.geist(15)).tracking(0.3)
+          Spacer(minLength: 0)
+          num(row.gap ?? "", 12).foregroundStyle(.white.opacity(hot ? 1 : 0.72))
+        }
+        .lineLimit(1)
+        .padding(.leading, 11)
+        .padding(.trailing, 8)
+        .frame(height: 24)
+      } else {
+        VStack(alignment: .leading, spacing: 0) {
+          HStack(alignment: .firstTextBaseline, spacing: 6) {
+            num("P\(i + 1)", 12).foregroundStyle(.white.opacity(0.6))
+            Text(row.code).font(Font2.geist(18)).tracking(0.36)
+          }
+          .frame(height: 17)
+          num(row.gap ?? "", 12.5)
+            .monospacedDigit()
+            .foregroundStyle(.white.opacity(hot ? 1 : 0.72))
+            .frame(height: 14)
+        }
+        .lineLimit(1)
+        .padding(.leading, 12)
+        .padding(.trailing, 9)
+        .padding(.vertical, 5)
+        .frame(maxWidth: .infinity, alignment: .leading)
+      }
+    }
+    .foregroundStyle(.white)
+    .background(
+      ZStack(alignment: .leading) {
+        RoundedRectangle(cornerRadius: 11)
+          .fill(hot ? c.mix(.black, 0.42, alpha: 0.4) : Color.black.opacity(0.32))
+        Rectangle().fill(c.color).frame(width: 4)
+      }
+      .clipShape(RoundedRectangle(cornerRadius: 11))
+    )
+    .overlay(
+      RoundedRectangle(cornerRadius: 11).strokeBorder(hot ? c.color.opacity(0.7) : .clear, lineWidth: 1)
     )
   }
 }
 
-// ── Lock screen / banner ──────────────────────────────────────────────────────
-//
-// Rediseño (nov 2026, aprobado por el dueño sobre maqueta):
-//   LIGA · RONDA                                   ● 57:12
-//   [escudo 🟥]            0 – 0                  [escudo]
-//    Monterrey                                     América
-//   🟥 R. Chávez 11'                    ⚽ H. Martín 52'
-//   ─────────────────────────────────────────────────────
-//   33% ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬ 67%
-//   Tiros a puerta 0 · 5      Córners 1 · 10      🟨 0 · 2
-//
-// Alto máximo del sistema: 160 pt. Con la franja de estadísticas las jugadas
-// van a un renglón por lado (≈149 pt en total); sin ella, a dos (≈121 pt).
+/// «.lame»: el renglón del piloto que sigues.
+struct MineRow: View {
+  let mine: LAAttrs.Mine
+
+  var body: some View {
+    let c = RGB(hex: mine.colorHex)
+    HStack(spacing: 7) {
+      Text("★").font(.system(size: 11)).foregroundStyle(c.color)
+      num("P\(mine.pos)", 17, bold: true)
+      Text(mine.name ?? mine.code).font(Font2.geist(12, bold: false)).lineLimit(1)
+        .frame(maxWidth: .infinity, alignment: .leading)
+      if let g = mine.gained, g > 0 {
+        num("▲\(g)", 12.5).foregroundStyle(LA.brand)
+      }
+      num(mine.gap ?? "", 14).monospacedDigit().foregroundStyle(.white.opacity(0.85))
+    }
+    .foregroundStyle(.white)
+    .padding(.leading, 9)
+    .padding(.trailing, 10)
+    .frame(height: 28)
+    .background(RoundedRectangle(cornerRadius: 11).fill(c.mix(.black, 0.26, alpha: 0.3)))
+    .overlay(RoundedRectangle(cornerRadius: 11).strokeBorder(c.color.opacity(0.55), lineWidth: 1))
+    .padding(.top, 6)
+  }
+}
+
+/// Línea de lo último en F1: pegada a la izquierda; si es jugada, con fondo blanco tenue.
+struct F1Event: View {
+  let state: LAState
+
+  var body: some View {
+    if let ev = state.lastEventText, !ev.isEmpty {
+      let hot = state.hot != nil
+      num(ev, 11.5, bold: hot)
+        .foregroundStyle(.white.opacity(0.9))
+        .lineLimit(1)
+        .frame(height: 16)
+        .padding(.leading, hot ? 10 : 2)
+        .padding(.trailing, hot ? 10 : 0)
+        .background(RoundedRectangle(cornerRadius: 8).fill(Color.white.opacity(hot ? 0.12 : 0)))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, 3)
+    }
+  }
+}
+
+// ── Cuerpo común bajo el marcador (tarjeta e isla expandida) ──────────────────
+
+/// Antes: hacia dónde se inclina y el estadio. En juego: lo de cada lado, lo
+/// último y la franja. Cabe en 160 pt: con lo último y la franja, un renglón
+/// por lado; sin una de las dos, dos.
+struct Below: View {
+  let attrs: LAAttrs
+  let state: LAState
+  var island: Bool = false
+
+  var body: some View {
+    let hotHex: String? = state.hot == 0 ? attrs.home.colorHex : state.hot == 1 ? attrs.away.colorHex : nil
+    VStack(spacing: 0) {
+    if state.isPre {
+      if let lean = state.lean, lean.count >= 2 {
+        LeanBar(attrs: attrs, lean: lean)
+      }
+      if let ev = preEvent {
+        EventLine(text: ev, hotHex: nil, dim: state.lean != nil, top: state.lean != nil ? 5 : 8)
+      }
+    } else {
+      let items = stripItems(attrs, state)
+      let ev = eventText
+      let lines = (ev != nil && !items.isEmpty) ? 1 : 2
+      Sides(state: state, lines: lines)
+      if let ev = ev {
+        EventLine(text: ev, hotHex: hotHex)
+      }
+      if !items.isEmpty {
+        Strip(items: items, leftHex: attrs.home.colorHex, rightHex: attrs.away.colorHex)
+      }
+    }
+    }
+  }
+
+  /// En la isla: «Hoy 20:00 · Estadio».
+  private var preEvent: String? {
+    let venue = state.lastEventText.flatMap { $0.isEmpty ? nil : $0 }
+    guard island else { return venue }
+    guard let ts = state.kickoffAt else { return venue }
+    let place = venue.map { " · " + ($0.components(separatedBy: " · ").first ?? $0) } ?? ""
+    return "\(kickoffDay(attrs, ts)) \(kickoffClock(ts))\(place)"
+  }
+
+  /// Fútbol ya pone sus goles por lado: lo último solo va al final, antes, o si
+  /// no hay nada por lado (el servidor v2 repite ahí el último gol).
+  private var eventText: String? {
+    guard let ev = state.lastEventText, !ev.isEmpty else { return nil }
+    if attrs.isFootball {
+      let hasSides = !(state.homeEvents ?? "").isEmpty || !(state.awayEvents ?? "").isEmpty
+      if hasSides && !state.isFinal { return nil }
+    }
+    return ev
+  }
+}
+
+// ── Pantalla de bloqueo (`card()`) ────────────────────────────────────────────
 
 struct LockScreenView: View {
   let context: ActivityViewContext<MatchActivityAttributes>
@@ -567,87 +1095,369 @@ struct LockScreenView: View {
   var body: some View {
     let attrs = context.attributes
     let state = context.state
-    let showStats = state.phase != "pre" && state.possHome != nil
-
+    let glow = glowHexes(attrs, state)
     VStack(spacing: 0) {
-      HStack(alignment: .center, spacing: 8) {
-        Text(attrs.leagueName.uppercased())
-          .font(.system(size: 9.5, weight: .bold))
-          .tracking(0.8)
-          .foregroundStyle(.white.opacity(0.6))
-          .lineLimit(1)
-          .minimumScaleFactor(0.7)
-        Spacer(minLength: 6)
-        PhaseTimeline(state: state)
-      }
-      .padding(.horizontal, 16)
-      .padding(.top, 10)
-
-      HStack(alignment: .center) {
-        TeamBlock(team: attrs.home, matchId: attrs.matchId, side: "home",
-                  fullName: true, redCards: state.homeRed ?? 0)
-        Spacer(minLength: 4)
-        ScoreBlock(state: state)
-        Spacer(minLength: 4)
-        TeamBlock(team: attrs.away, matchId: attrs.matchId, side: "away",
-                  fullName: true, redCards: state.awayRed ?? 0)
-      }
-      .padding(.horizontal, 14)
-      .padding(.top, 4)
-
-      SideEvents(state: state, singleLine: showStats)
-        .padding(.horizontal, 16)
-        .padding(.top, 4)
-
-      if showStats {
-        StatsStrip(state: state, homeHex: attrs.home.colorHex, awayHex: attrs.away.colorHex)
-          .padding(.top, 7)
+      Header(attrs: attrs, state: state)
+      if attrs.isF1 {
+        LapBar(state: state)
+        Podium(state: state)
+        if let mine = state.mine { MineRow(mine: mine) }
+        F1Event(state: state)
+      } else {
+        HStack(spacing: 8) {
+          TeamSide(attrs: attrs, state: state, right: false)
+          ScoreCenter(attrs: attrs, state: state)
+          TeamSide(attrs: attrs, state: state, right: true)
+        }
+        .frame(height: 42)
+        .padding(.top, 6)
+        Below(attrs: attrs, state: state)
       }
     }
-    .padding(.bottom, showStats ? 0 : 12)
+    .padding(.top, 10)
+    .padding(.horizontal, 14)
+    .padding(.bottom, 11)
     .frame(maxWidth: .infinity)
-    .background {
-      TeamGlow(homeHex: attrs.home.colorHex, awayHex: attrs.away.colorHex)
-    }
-    .activityBackgroundTint(Color(red: 0.05, green: 0.05, blue: 0.05).opacity(0.85))
+    .foregroundStyle(.white)
+    .background { CornerGlow(leftHex: glow.0, rightHex: glow.1) }
+    .activityBackgroundTint(LA.card.opacity(0.82))
     .activitySystemActionForegroundColor(.white)
     .widgetURL(deepLinkURL(attrs, state))
   }
 }
 
+// ── Dynamic Island (`island()`) ───────────────────────────────────────────────
+// Siempre negra. Compacta: escudo y marcador a cada lado de la cámara (Motor:
+// tu piloto y la vuelta). Expandida: lo mismo en grande a los lados de la
+// cámara, el estado justo debajo y abajo lo último y la franja. Mínima: solo
+// el marcador (Motor: «P8»). Nada se dibuja sobre la cámara: el sistema pone
+// cada región a su lado o debajo.
+
+/// Piloto de la isla: el tuyo o, si no sigues a nadie, el líder.
+private func islandDriver(_ state: LAState) -> (code: String, name: String, hex: String, pos: Int, gained: Int?) {
+  if let m = state.mine {
+    return (m.code, m.name ?? m.code, m.colorHex ?? "#00E096", m.pos, m.gained)
+  }
+  let lead = state.podium?.first
+  return (lead?.code ?? "", lead?.code ?? "", lead?.colorHex ?? "#00E096", 1, nil)
+}
+
+/// «.la-compact b»: número de 17 en la isla compacta, encendido si acaba de anotar.
+struct CompactScore: View {
+  let attrs: LAAttrs
+  let state: LAState
+  let right: Bool
+
+  var body: some View {
+    let hot = state.hot == (right ? 1 : 0)
+    let hex = right ? attrs.away.colorHex : attrs.home.colorHex
+    num("\(right ? state.awayScore : state.homeScore)", 17, bold: true)
+      .monospacedDigit()
+      .foregroundStyle(.white)
+      .padding(.horizontal, 3)
+      .frame(height: 21)
+      .background(RoundedRectangle(cornerRadius: 6).fill(hot ? RGB(hex: hex).mix(.black, 0.76).color : .clear))
+  }
+}
+
+struct CompactLeading: View {
+  let attrs: LAAttrs
+  let state: LAState
+
+  var body: some View {
+    if attrs.isF1 {
+      let d = islandDriver(state)
+      HStack(spacing: 4) {
+        RoundedRectangle(cornerRadius: 2).fill(Color(hex: d.hex)).frame(width: 4, height: 18)
+        num("P\(d.pos)", 17, bold: true)
+        Text(d.code).font(Font2.geist(11.5)).tracking(0.35).foregroundStyle(.white.opacity(0.62))
+      }
+      .foregroundStyle(.white)
+      .padding(.leading, 2)
+    } else {
+      HStack(spacing: 4) {
+        Crest(attrs: attrs, side: "home", size: 21, mini: true, shadow: false)
+        if state.isPre {
+          Crest(attrs: attrs, side: "away", size: 21, mini: true, shadow: false)
+        } else {
+          CompactScore(attrs: attrs, state: state, right: false)
+        }
+      }
+      .padding(.leading, 2)
+    }
+  }
+}
+
+struct CompactTrailing: View {
+  let attrs: LAAttrs
+  let state: LAState
+
+  var body: some View {
+    if attrs.isF1 {
+      Group {
+        if let lap = state.lap, lap > 0 {
+          num("\(lap)", 17, bold: true).foregroundColor(LA.brand)
+            + num("/\(state.laps ?? 0)", 13, bold: true).foregroundColor(LA.brandDim)
+        } else if let ts = state.kickoffAt, ts > Date().timeIntervalSince1970 {
+          CountdownText(to: ts, size: 17).foregroundStyle(LA.brand)
+        } else {
+          num("\(state.laps ?? 0)", 17, bold: true).foregroundColor(LA.brand)
+        }
+      }
+      .padding(.trailing, 2)
+    } else if state.isPre {
+      num(state.kickoffAt.map(kickoffClock) ?? "VS", 17, bold: true)
+        .foregroundStyle(.white)
+        .padding(.trailing, 2)
+    } else {
+      HStack(spacing: 4) {
+        CompactScore(attrs: attrs, state: state, right: true)
+        Crest(attrs: attrs, side: "away", size: 21, mini: true, shadow: false)
+      }
+      .padding(.trailing, 2)
+    }
+  }
+}
+
+struct MinimalView: View {
+  let attrs: LAAttrs
+  let state: LAState
+
+  var body: some View {
+    if attrs.isF1 {
+      num("P\(islandDriver(state).pos)", 15, bold: true).foregroundStyle(.white)
+    } else if state.isPre {
+      Crest(attrs: attrs, side: "home", size: 22, mini: true, shadow: false)
+    } else {
+      VStack(spacing: -1) {
+        num("\(state.homeScore)", 13.5, bold: true)
+          .foregroundStyle(RGB(hex: attrs.home.colorHex).mix(.white, 0.62).color)
+        num("\(state.awayScore)", 13.5, bold: true)
+          .foregroundStyle(RGB(hex: attrs.away.colorHex).mix(.white, 0.62).color)
+      }
+      .monospacedDigit()
+    }
+  }
+}
+
+/// «.laxs»: un lado de la isla expandida — escudo de 30 con siglas, y el número grande.
+struct ExpandedSide: View {
+  let attrs: LAAttrs
+  let state: LAState
+  let right: Bool
+
+  var body: some View {
+    let team = right ? attrs.away : attrs.home
+    let red = attrs.isFootball && ((right ? state.awayRed : state.homeRed) ?? 0) > 0
+    let small = smallScore(attrs, state)
+    let crest = VStack(spacing: 1) {
+      Crest(attrs: attrs, side: right ? "away" : "home", size: 30, shadow: false)
+      Text(team.shortName)
+        .font(Font2.geist(10.5))
+        .tracking(0.5)
+        .foregroundStyle(.white.opacity(0.8))
+        .lineLimit(1)
+        .frame(height: 13)
+    }
+    let number = Group {
+      if state.isPre {
+        num(team.sub ?? "", 15).foregroundStyle(.white.opacity(0.7))
+      } else {
+        ScoreNumber(attrs: attrs, state: state, right: right, size: small ? 31 : 36, pad: small ? 3 : 4)
+      }
+    }
+    ZStack(alignment: right ? .topTrailing : .topLeading) {
+      HStack(spacing: 6) {
+        if right {
+          number
+          Spacer(minLength: 0)
+          crest
+        } else {
+          crest
+          Spacer(minLength: 0)
+          number
+        }
+      }
+      .frame(height: 46)
+      if red { RedCard().offset(x: right ? -22 : 22, y: 0) }
+    }
+    .foregroundStyle(.white)
+  }
+}
+
+/// F1 expandida: a la izquierda tu piloto (barra de color, «★ Pérez», P9 ▲5); a la derecha la vuelta.
+struct ExpandedF1Left: View {
+  let state: LAState
+
+  var body: some View {
+    let d = islandDriver(state)
+    HStack(spacing: 8) {
+      RoundedRectangle(cornerRadius: 2).fill(Color(hex: d.hex)).frame(width: 4, height: 34)
+      VStack(alignment: .leading, spacing: 0) {
+        Text("★ \(d.name)")
+          .font(Font2.geist(9.5))
+          .tracking(0.57)
+          .textCase(.uppercase)
+          .foregroundStyle(.white.opacity(0.62))
+          .lineLimit(1)
+          .frame(height: 12)
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+          num("P\(d.pos)", 27, bold: true)
+          if let g = d.gained, g > 0 {
+            num("▲\(g)", 13).foregroundStyle(LA.brand)
+          }
+        }
+        .frame(height: 28)
+      }
+      Spacer(minLength: 0)
+    }
+    .foregroundStyle(.white)
+    .frame(height: 46)
+  }
+}
+
+struct ExpandedF1Right: View {
+  let attrs: LAAttrs
+  let state: LAState
+
+  var body: some View {
+    let lap = state.lap ?? 0
+    HStack {
+      Spacer(minLength: 0)
+      VStack(alignment: .trailing, spacing: 0) {
+        Text(lap > 0 ? (attrs.labels?.lap ?? "Vuelta") : (attrs.labels?.laps ?? "Vueltas"))
+          .font(Font2.geist(9.5))
+          .tracking(0.57)
+          .textCase(.uppercase)
+          .foregroundStyle(.white.opacity(0.62))
+          .lineLimit(1)
+          .frame(height: 12)
+        Group {
+          if lap > 0 {
+            num("\(lap)", 27, bold: true).foregroundColor(LA.brand)
+              + num("/\(state.laps ?? 0)", 17, bold: true).foregroundColor(LA.brandDim)
+          } else {
+            num("\(state.laps ?? 0)", 27, bold: true).foregroundColor(.white)
+          }
+        }
+        .frame(height: 28)
+      }
+    }
+    .frame(height: 46)
+  }
+}
+
+func matchDynamicIsland(_ context: ActivityViewContext<MatchActivityAttributes>) -> DynamicIsland {
+  let attrs = context.attributes
+  let state = context.state
+  return DynamicIsland {
+    DynamicIslandExpandedRegion(.leading) {
+      Group {
+        if attrs.isF1 {
+          ExpandedF1Left(state: state)
+        } else {
+          ExpandedSide(attrs: attrs, state: state, right: false)
+        }
+      }
+      .padding(.leading, 6)
+    }
+    DynamicIslandExpandedRegion(.trailing) {
+      Group {
+        if attrs.isF1 {
+          ExpandedF1Right(attrs: attrs, state: state)
+        } else {
+          ExpandedSide(attrs: attrs, state: state, right: true)
+        }
+      }
+      .padding(.trailing, 6)
+    }
+    DynamicIslandExpandedRegion(.center) {
+      // `.laxm`: el estado justo debajo de la cámara.
+      StatusPill(attrs: attrs, state: state, island: true)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+    }
+    DynamicIslandExpandedRegion(.bottom) {
+      VStack(spacing: 0) {
+        if attrs.isF1 {
+          LapBar(state: state, top: 4)
+          Podium(state: state, mini: true)
+          F1Event(state: state)
+        } else {
+          Below(attrs: attrs, state: state, island: true)
+        }
+      }
+      .foregroundStyle(.white)
+      .padding(.horizontal, 6)
+      .padding(.bottom, 4)
+    }
+  } compactLeading: {
+    CompactLeading(attrs: attrs, state: state)
+  } compactTrailing: {
+    CompactTrailing(attrs: attrs, state: state)
+  } minimal: {
+    MinimalView(attrs: attrs, state: state)
+  }
+  .widgetURL(deepLinkURL(attrs, state))
+  .keylineTint(LA.brand)
+}
+
+// ── Toque: abre el partido ────────────────────────────────────────────────────
+/// Fútbol: `analistas://match/{id}?home=..&away=..&hs=..&as=..&phase=..` (como
+/// antes; src/utils/deepLinks.ts lo traduce). Los demás deportes:
+/// `analistas://la/{matchId}` con la clave del contrato ('bk-123', 'f1-<sesión>').
+private func deepLinkURL(_ attrs: LAAttrs, _ state: LAState) -> URL? {
+  var comps = URLComponents()
+  // «Analistas Beta» (identificador terminado en .beta) registra su propio
+  // esquema para que el toque no abra la app de la tienda si las dos conviven.
+  let isBeta = (Bundle.main.bundleIdentifier ?? "").contains(".beta")
+  comps.scheme = isBeta ? "analistasbeta" : "analistas"
+  if attrs.isFootball {
+    comps.host = "match"
+    comps.path = "/\(attrs.matchId)"
+    comps.queryItems = [
+      URLQueryItem(name: "home", value: attrs.home.name),
+      URLQueryItem(name: "away", value: attrs.away.name),
+      URLQueryItem(name: "hs", value: String(state.homeScore)),
+      URLQueryItem(name: "as", value: String(state.awayScore)),
+      URLQueryItem(name: "phase", value: state.phase),
+    ]
+  } else {
+    comps.host = "la"
+    comps.path = "/\(attrs.matchId)"
+  }
+  return comps.url
+}
+
 // ── Familia .small (CarPlay + Apple Watch Smart Stack, iOS 18+) ───────────────
-//
-// Desde iOS 26, CarPlay muestra Live Activities. Sin adopción explícita, el
-// sistema COMPONE las vistas compactas de la Dynamic Island (bandera + gol por
-// lado) — sin minuto (foto del dueño, 13 jul 2026, España-Bélgica). Adoptar
-// `supplementalActivityFamilies([.small])` nos da una tarjeta propia donde SÍ
-// cabe la PhaseTimeline: el mismo timer del minuto (Text(timerInterval:)) con
-// su fallback de minuto estático. Si el renderer del coche no tickea el timer,
-// cada push (~1/min) re-renderiza y el minuto se ve actualizado igual.
-// API iOS 18+ → widget "moderno" gateado; iOS 16.2–17 siguen con el clásico.
+// Sin adopción explícita el sistema compone las vistas compactas de la isla
+// (sin minuto; foto del dueño, 13 jul 2026). Con `.small` hay tarjeta propia:
+// escudos, marcador y la pastilla del estado (con el reloj del fútbol).
 
 @available(iOS 18.0, *)
 struct SmallFamilyView: View {
   let context: ActivityViewContext<MatchActivityAttributes>
 
   var body: some View {
+    let attrs = context.attributes
+    let state = context.state
     VStack(spacing: 5) {
-      HStack(spacing: 8) {
-        CompactBadge(team: context.attributes.home, matchId: context.attributes.matchId, side: "home")
-        ScoreBlock(state: context.state, big: false)
-        CompactBadge(team: context.attributes.away, matchId: context.attributes.matchId, side: "away")
+      HStack(spacing: 6) {
+        CompactLeading(attrs: attrs, state: state)
+        Spacer(minLength: 2)
+        CompactTrailing(attrs: attrs, state: state)
       }
-      PhaseTimeline(state: context.state)
+      StatusPill(attrs: attrs, state: state, island: true)
     }
     .padding(.vertical, 6)
-    .activityBackgroundTint(Color(red: 0.05, green: 0.05, blue: 0.05).opacity(0.85))
+    .padding(.horizontal, 8)
+    .foregroundStyle(.white)
+    .activityBackgroundTint(LA.card.opacity(0.85))
     .activitySystemActionForegroundColor(.white)
-    .widgetURL(deepLinkURL(context.attributes, context.state))
+    .widgetURL(deepLinkURL(attrs, state))
   }
 }
 
-/// Enruta por familia: .small (CarPlay/Watch) → tarjeta compacta con minuto;
-/// resto → lock screen completa de siempre.
+/// .small (CarPlay/Watch) → tarjeta compacta; lo demás → pantalla de bloqueo.
 @available(iOS 18.0, *)
 struct FamilyAwareLockView: View {
   @Environment(\.activityFamily) private var family
@@ -665,67 +1475,6 @@ struct FamilyAwareLockView: View {
 
 // ── Widget (Activity) ─────────────────────────────────────────────────────────
 
-/// DynamicIsland compartida por el widget clásico (iOS 16.2–17) y el moderno
-/// (iOS 18+) — una sola fuente de verdad para la Isla.
-func matchDynamicIsland(_ context: ActivityViewContext<MatchActivityAttributes>) -> DynamicIsland {
-  DynamicIsland {
-        DynamicIslandExpandedRegion(.leading) {
-          // Alineado hacia el CENTRO (junto al marcador) — pegados a los
-          // bordes se veían "muy separados" (feedback dueño).
-          TeamBlock(team: context.attributes.home, matchId: context.attributes.matchId, side: "home",
-                    redCards: context.state.homeRed ?? 0)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
-            .padding(.trailing, 6)
-        }
-        DynamicIslandExpandedRegion(.trailing) {
-          TeamBlock(team: context.attributes.away, matchId: context.attributes.matchId, side: "away",
-                    redCards: context.state.awayRed ?? 0)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-            .padding(.leading, 6)
-        }
-        DynamicIslandExpandedRegion(.center) {
-          VStack(spacing: 3) {
-            ScoreBlock(state: context.state)
-            PhaseTimeline(state: context.state)
-          }
-        }
-        DynamicIslandExpandedRegion(.bottom) {
-          // Jugadas por lado (o la última jugada, si el servidor no las manda).
-          SideEvents(state: context.state, singleLine: true)
-            .padding(.horizontal, 6)
-        }
-      } compactLeading: {
-        HStack(spacing: 4) {
-          CompactBadge(team: context.attributes.home, matchId: context.attributes.matchId, side: "home")
-          if context.state.phase != "pre" {
-            Text("\(context.state.homeScore)")
-              .font(.subheadline.weight(.heavy)).monospacedDigit()
-              .foregroundStyle(.white)
-          }
-        }
-        .padding(.leading, 2)
-      } compactTrailing: {
-        HStack(spacing: 4) {
-          if context.state.phase != "pre" {
-            Text("\(context.state.awayScore)")
-              .font(.subheadline.weight(.heavy)).monospacedDigit()
-              .foregroundStyle(.white)
-          }
-          CompactBadge(team: context.attributes.away, matchId: context.attributes.matchId, side: "away")
-        }
-        .padding(.trailing, 2)
-  } minimal: {
-    if context.state.phase == "pre" {
-      Text("VS").font(.system(size: 10, weight: .heavy))
-    } else {
-      Text("\(context.state.homeScore)-\(context.state.awayScore)")
-        .font(.system(size: 10, weight: .heavy)).monospacedDigit()
-    }
-  }
-  .widgetURL(deepLinkURL(context.attributes, context.state))
-  .keylineTint(Color(red: 0.0, green: 0.88, blue: 0.59)) // accent #00E096
-}
-
 /// Widget clásico — iOS 16.2–17.x (sin familias suplementarias).
 struct MatchLiveActivity: Widget {
   var body: some WidgetConfiguration {
@@ -737,7 +1486,7 @@ struct MatchLiveActivity: Widget {
   }
 }
 
-/// Widget moderno — iOS 18+: misma Isla + familia .small para CarPlay/Watch.
+/// Widget moderno — iOS 18+: misma isla + familia .small para CarPlay/Watch.
 @available(iOS 18.0, *)
 struct MatchLiveActivityModern: Widget {
   var body: some WidgetConfiguration {

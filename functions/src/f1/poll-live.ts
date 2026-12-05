@@ -81,6 +81,8 @@ export interface LiveSession {
   parts?: Record<string, string>;
   /** Unix s when Completed was seen. */
   doneAt?: number;
+  /** Last status text of the provider (Live Activities: red flag). */
+  rs?: string;
 }
 
 const fresh = (): LiveSession => ({ st: 'sched', n: 0, statusAt: 0, outs: [], pits: {} });
@@ -157,7 +159,12 @@ export interface PollResult {
 
 export async function pollF1Live(
   store: F1Store,
-  opts: { onEvents?: (e: F1Event[]) => Promise<void>; sleep?: (ms: number) => Promise<void> } = {},
+  opts: {
+    onEvents?: (e: F1Event[]) => Promise<void>;
+    sleep?: (ms: number) => Promise<void>;
+    /** Live Activities: a race or sprint before the lights (16 min), after each live reading and when it ends. */
+    onSession?: (g: F1GpDoc, s: F1SessionDoc, status: string | null, names: Pick<F1SeasonDoc, 'drivers' | 'teams'>, first: boolean) => Promise<void>;
+  } = {},
 ): Promise<PollResult> {
   const sleep = opts.sleep ?? ((ms: number) => new Promise<void>(r => setTimeout(r, ms)));
   const tickMs = store.now();
@@ -180,6 +187,10 @@ export async function pollF1Live(
   const namesOf = async (g: F1GpDoc) => {
     if (!seasons.has(g.season)) seasons.set(g.season, (await store.get(`${F1_COL.season}/${g.season}`)) as F1SeasonDoc | null);
     return seasons.get(g.season) ?? { drivers: {}, teams: {} };
+  };
+  const laSession = async (g: F1GpDoc | undefined, s: F1SessionDoc | undefined, status: string | null, first: boolean) => {
+    if (!opts.onSession || !g || !s || (s.k !== 'race' && s.k !== 'spr')) return;
+    try { await opts.onSession(g, s, status, await namesOf(g), first); } catch (err) { logger.warn('f1 onSession failed', { err: String(err) }); }
   };
   const push = (evs: F1Event[]) => { for (const e of evs) if (!sent.has(e.dedupId)) { sent.add(e.dedupId); events.push(e); } };
   const dirtyGps = new Set<string>();
@@ -211,7 +222,14 @@ export async function pollF1Live(
     const ls = (live[e.id] ??= fresh());
     if (ls.st === 'over') continue;
     if (ls.st === 'done') { finished.push(e); continue; }
-    if (nowSec < e.start - 60) continue;
+    if (nowSec < e.start - 60) {
+      // Live Activities that start by themselves (15 min before the lights): no provider call.
+      if (opts.onSession && (e.k === 'race' || e.k === 'spr') && nowSec >= e.start - 16 * 60) {
+        const g = await gpOf(e.gpId);
+        await laSession(g, g?.s.find(x => x.id === e.id), null, true);
+      }
+      continue;
+    }
     if (nowSec > e.end + 3 * 3600) { ls.st = 'over'; logger.warn('f1 session never completed live; left to f1Sync', { id: e.id }); continue; }
     out.active.push(e.id);
     const part = currentPart(e, nowSec);
@@ -226,6 +244,7 @@ export async function pollF1Live(
         out.calls++;
         ls.statusAt = nowSec;
         status = r?.status ?? null;
+        if (status) ls.rs = status;
         leaderLaps = r?.laps?.current ?? null;
       } catch (err) {
         logger.warn('f1 status read failed', { id: part, err: String(err) });
@@ -297,6 +316,7 @@ export async function pollF1Live(
       ls.n++;
       dirtyGps.add(e.gpId);
       await flushLive();
+      await laSession(g, s, ls.rs ?? null, i === 0);
     }
   }
   await flushLive();
@@ -324,6 +344,7 @@ export async function pollF1Live(
       const has = s && s.st === 'done' && ((s.R?.length ?? 0) > 0 || (s.Q?.length ?? 0) > 0);
       if (has) {
         push(resultEvents(g, s!, await namesOf(g), ls.outs));
+        await laSession(g, s, ls.rs ?? null, true);
         ls.st = 'over';
         out.finished.push(e.id);
       } else if (nowSec > (ls.doneAt ?? nowSec) + 6 * 3600) {

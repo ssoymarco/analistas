@@ -103,6 +103,8 @@ export interface PollOptions {
   sleep?: (ms: number) => Promise<void>;
   /** Called with the events of each poll (the function sends them; the script prints them). */
   onEvents?: (events: BkEvent[]) => Promise<void> | void;
+  /** Called after each poll with every game it read (Live Activities; `first` = first poll of the minute). */
+  onPoll?: (games: BkGameDoc[], first: boolean) => Promise<void> | void;
 }
 
 export interface PollResult {
@@ -198,9 +200,11 @@ export async function pollBasketballLive(store: BkStore, opts: PollOptions = {})
     const pollEvents: BkEvent[] = [];
     const newFinals: BkGameDoc[] = [];
     const live: BkGameDoc[] = [];
+    const seen: BkGameDoc[] = [];
 
     for (const g of raw) {
       const doc = mapGame(g, phaseOf.get(String(g.id)) ?? 'regular');
+      seen.push(doc);
       const prev = snapshot[doc.id];
       const state: LiveState = {
         ...(prev ?? {}),
@@ -251,6 +255,9 @@ export async function pollBasketballLive(store: BkStore, opts: PollOptions = {})
     if (pollEvents.length) await opts.onEvents?.(pollEvents);
     await saveSnapshot(store, snapshot, nowSec());
     await saveQuota(store, bkQuota);
+    if (opts.onPoll) {
+      try { await opts.onPoll(seen, i === 0); } catch (err) { logger.warn('bk onPoll failed', { err: String(err) }); }
+    }
 
     // Everything in the window finished → stop early.
     if (activeKeys(gate, snapshot, nowSec()).length === 0) break;
