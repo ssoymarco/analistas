@@ -141,7 +141,9 @@ https://claude.ai/artifact/VxL3pzyfZnXYTCb9bqQ2Pu. Código en `docs/prototipos/m
 - **El trato de las fotos de Alineaciones va en todos los perfiles y listas de jugadores, y en los demás deportes**
   (5-dic-2026: «lleva ese mismo trato a los perfiles y listas de jugadores; también llévalo a los demás deportes, si
   es posible. Que se vean mejores las canchas y más grandes las alineaciones o listas»). Hecho en el prototipo;
-  detalle en «La misma cara del jugador en todos los deportes».
+  detalle en «La misma cara del jugador en todos los deportes». **Diseño aprobado por el dueño el 5-dic-2026**
+  («Apruebo el diseño»), con béisbol y Siguiendo incluidos: la app v2 lo copia tal cual.
+- **En NFL, el jugador sin foto va con silueta, no con iniciales** (5-dic-2026, «deja siluetas en NFL»). No reabrir.
 - **Las fotos de los jugadores las entrega el proveedor, tal como llegan** (5-dic-2026): no se recortan ni se guardan
   en nuestro servidor. En Alineaciones van en círculo sobre un fondo suave. Detalle en «Fútbol: pestaña Alineaciones
   rediseñada».
@@ -1447,7 +1449,7 @@ El servidor ya manda calificación, capitán, tarjetas, minuto de cambio, por qu
 Datos: `fb_fotos.py` arma `proto/fbx.json` y hojas de unas 160 fotos (`proto/img/fbx<hoja>.webp`); las fotos salen
 del servidor de imágenes del proveedor, que no gasta consultas.
 
-### La misma cara del jugador en todos los deportes (5-dic-2026, pedido del dueño)
+### La misma cara del jugador en todos los deportes (5-dic-2026, pedido del dueño; **diseño aprobado el 5-dic-2026**)
 
 El trato de las fotos aprobado en Alineaciones se llevó a todo lo que muestra jugadores. En el prototipo es una sola
 pieza: `jfPic` y `JSIL` en `app.js`, clase `.jf` en `f1.css`.
@@ -1495,14 +1497,14 @@ nombre de 11.5 px y segunda línea de 10 px. Cambian con el tema.
 los cuatro deportes (antes 13.5 y 10.5–11). Se corrigió de paso la fila de plantilla de NBA y NFL, que se salía de la
 tarjeta y cortaba la última columna (chocaba con otra clase del mismo nombre).
 
-**Para quien construye la app v2:** una sola pieza `CaraJugador` (foto, tamaño y, opcional, color de escudería o
+**Para quien construye la app v2 (diseño ya aprobado, se puede construir):** una sola pieza `CaraJugador` (foto, tamaño y, opcional, color de escudería o
 iniciales) y usarla en todas partes; el servidor marca las fotos que son el relleno del proveedor para pintar la
 silueta. Lo que cambió en el prototipo: `fb.js` (`pPic`, `mvp`, `leaders`, hoja `pl-`), `fbp.js` (`foto`), `nfl.js`
 (`ph`, `face`, `field`), `../multideporte/app.js` (clase `av jf in`), `app.js` (`dv`, parrilla) y los estilos al
 final de `f1.css`.
 
-**A decidir por el dueño, si quiere:** en NFL la mitad de los jugadores sale con silueta. Si prefiere iniciales en
-ese caso, es un cambio de una línea.
+**Decidido por el dueño (5-dic-2026):** en NFL la mitad de los jugadores no tiene foto y sale con silueta; se queda
+así, sin iniciales.
 
 ### Fútbol: pendientes
 
