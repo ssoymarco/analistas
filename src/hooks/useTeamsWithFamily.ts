@@ -1,19 +1,12 @@
-import { useEffect, useMemo, useState } from 'react';
-import { getTeamFamilies, withYouthTeams } from '../services/football/teamFamilies';
-
 /**
- * The followed teams plus the youth sides of the national teams among them
- * (following Mexico includes Mexico U17). Starts as the plain list and widens
- * once the links are loaded.
+ * The followed teams, as they are.
+ *
+ * Until 6-dic-2026 this widened the list with the youth sides of the national
+ * teams followed (following Mexico included Mexico U17: rule of 25-nov-2026).
+ * H12 (docs/NOTIFICACIONES_REGLAS.md) dropped that inheritance: they are
+ * different teams, and the server no longer sends their pushes either. The
+ * hook stays so the screens that use it don't change.
  */
 export function useTeamsWithFamily(followedTeamIds: string[]): string[] {
-  const [links, setLinks] = useState<Record<string, string>>({});
-  const hasTeams = followedTeamIds.length > 0;
-  useEffect(() => {
-    if (!hasTeams) return;
-    let alive = true;
-    getTeamFamilies().then(l => { if (alive) setLinks(l); }).catch(() => {});
-    return () => { alive = false; };
-  }, [hasTeams]);
-  return useMemo(() => withYouthTeams(followedTeamIds, links), [followedTeamIds, links]);
+  return followedTeamIds;
 }

@@ -202,6 +202,11 @@ franja de estadísticas (posesión, tiros a puerta, córners, amarillas) y fondo
 
 > **Cambió el 3-dic-2026** (para la versión 2; la app en producción sigue como se describe aquí): el dueño decidió que
 > la selección mayor y sus juveniles son equipos distintos. Ver `docs/NOTIFICACIONES_REGLAS.md`, regla C11 y fila H12.
+>
+> **Quitado en la rama el 6-dic-2026 (falta publicarlo):** `dispatchFootballChanges` ya no suma los topics de la mayor
+> (`routeWithFamily` se borró), `fbSyncFixtures` ya no busca selecciones ni publica `fb_meta/teamFamilies` (el último
+> documento se queda como está, para la app de la tienda) y `useTeamsWithFamily` de la app nueva devuelve los equipos
+> seguidos tal cual. `team-family.ts` queda sin uso. Lo que sigue describe cómo era.
 
 **Selecciones menores = selección mayor** (regla del dueño, 25-nov-2026): quien sigue a México recibe
 también los avisos de México Sub-17, Sub-20… y ve esos partidos en "Mis equipos". El proveedor no

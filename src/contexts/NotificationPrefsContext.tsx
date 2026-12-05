@@ -6,6 +6,7 @@ import { auth, db } from '../services/firebase';
 import { captureFirestoreRejection } from '../services/sentry';
 import { cancelAllNotificationsForMatch, PUSH_TOKEN_KEY } from '../services/notifications';
 import { forgetMatchMuteRecord, subscribeMatchMute, unsubscribeMatchMute } from '../services/fcmTopics';
+import { resumeMatchSessionAfterUnmute, scheduleMatchSessionSync } from '../services/matchSession';
 import {
   ESTADIO_DEFAULT_DELAY, forgetEstadio, getLastEstadioDelay, readEstadioSessions, refreshEstadioWants, startEstadio,
   stopEstadio, stopEstadioBecauseMuted, subscribeEstadio,
@@ -425,8 +426,13 @@ export function NotificationPrefsProvider({ children }: { children: ReactNode })
       if (next.has(matchId)) {
         next.delete(matchId);
         // Fase 2 (10 jul 2026): reabrir el grifo — el servidor deja de
-        // excluirnos de los envíos de este partido.
-        unsubscribeMatchMute(matchId).catch(() => {});
+        // excluirnos de los envíos de este partido. Si el partido tiene
+        // ajustes propios, el servidor vuelve a mandarlos (sesión sin
+        // retraso, services/matchSession.ts) y el dispositivo sigue fuera de
+        // los envíos normales (H2/H3).
+        resumeMatchSessionAfterUnmute({ id: matchId })
+          .then(kept => (kept ? forgetMatchMuteRecord(matchId) : unsubscribeMatchMute(matchId)))
+          .catch(() => {});
       } else {
         next.add(matchId);
         // Cancel any scheduled local notifications for this match
@@ -529,6 +535,9 @@ export function NotificationPrefsProvider({ children }: { children: ReactNode })
           [matchId]: { ...matchPrev, [key]: value },
         };
         persistOverrides(next);
+        // Con la app cerrada también (H2/H3): el servidor debe conocer los
+        // ajustes de este partido.
+        scheduleMatchSessionSync({ id: matchId });
         return next;
       });
     },
@@ -548,6 +557,9 @@ export function NotificationPrefsProvider({ children }: { children: ReactNode })
           next[matchId] = rest;
         }
         persistOverrides(next);
+        // Con la app cerrada también (H2/H3): el servidor debe conocer los
+        // ajustes de este partido.
+        scheduleMatchSessionSync({ id: matchId });
         return next;
       });
     },
@@ -561,6 +573,9 @@ export function NotificationPrefsProvider({ children }: { children: ReactNode })
         const next: MatchEventOverrides = { ...prev };
         delete next[matchId];
         persistOverrides(next);
+        // Con la app cerrada también (H2/H3): el servidor debe conocer los
+        // ajustes de este partido.
+        scheduleMatchSessionSync({ id: matchId });
         return next;
       });
     },

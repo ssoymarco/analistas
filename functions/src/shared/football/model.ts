@@ -349,6 +349,13 @@ export const FbTopics = {
   kickoff:   (teamId: string) => `fb_team_${teamId}_kickoff`,
   lineups:   (teamId: string) => `fb_team_${teamId}_lineups`,
   reminders: (teamId: string) => `fb_team_${teamId}_reminders`,
+  /**
+   * «¿Cuánto antes?» of the reminder when it isn't the 15 minutes every build
+   * had: the device holds `fb_lead_5` or `fb_lead_30` (only while reminders are
+   * on). The 15-minute send excludes both, so builds that never heard of them
+   * keep getting it as before (H1, docs/NOTIFICACIONES_REGLAS.md).
+   */
+  lead:      (min: 5 | 30) => `fb_lead_${min}`,
   rivalLoss:       (teamId: string) => `fb_team_${teamId}_rival_loss`,
   rivalBigLoss:    (teamId: string) => `fb_team_${teamId}_rival_bigloss`,
   rivalRedCard:    (teamId: string) => `fb_team_${teamId}_rival_redcard`,

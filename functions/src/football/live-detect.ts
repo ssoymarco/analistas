@@ -23,6 +23,7 @@
  */
 
 import type { FbTeamRef } from '../shared/football/model';
+import { LEAD_BIT, markSent, remindersDue, type ReminderLead } from '../shared/reminders';
 import type { AfEvent, AfFixtureCore } from './apisports-types';
 import {
   countBy, isFinishedShort, isLiveShort, isMissedPenaltyEvent, isPlayingShort,
@@ -33,6 +34,24 @@ import {
  *  is sent. Polls are ≥15 s apart, so 2 polls ≈ 30-120 s — negligible next
  *  to a VAR review, enough to ride out a feed reordering. */
 export const RED_CANCEL_CONFIRM_POLLS = 2;
+
+/** Rival lost by this many goals or more → «Goleada» instead of «perdió» (owner, 3-dic-2026: H7). */
+export const BIG_LOSS_MARGIN = 3;
+
+/**
+ * H18: in a knockout match level at the end of the 90 minutes the provider
+ * says FT and, minutes later, ET or P. The «Final» waits this long and is
+ * dropped if the match goes on. Leverkusen–Leipzig (DFB Pokal, recorded):
+ * FT for 6 minutes before ET appeared.
+ */
+export const KNOCKOUT_FINAL_HOLD_SEC = 8 * 60;
+
+/** A round where a draw can't stand (knockout): cups, play-offs, finals. Pure. */
+export function isKnockoutRound(round: string | null | undefined): boolean {
+  const r = String(round ?? '');
+  if (!r || /regular season|group|league (stage|phase)|apertura - \d|clausura - \d/i.test(r)) return false;
+  return /round of \d|1\/\d|quarter|semi|final|knock.?out|play.?offs?|preliminary|qualifying|replay|\d+(st|nd|rd|th) round/i.test(r);
+}
 
 export type FbChangeType =
   | 'goal' | 'goalCancelled' | 'matchStart' | 'halftime' | 'secondHalfStart'
@@ -80,6 +99,8 @@ export interface FbChange {
   varConfirmed?: boolean;
   /** kickoffDelayed: human delay ("1 h 30 min") or 'postponed'. */
   delay?: string;
+  /** matchReminder: minutes before kickoff this reminder is for (5, 15 or 30). */
+  reminderMin?: ReminderLead;
   /** Corrections (goalCancelled / redCardCancelled): unix seconds when the
    *  event being corrected was announced. Unknown when it predates the snapshot. */
   eventAt?: number;
@@ -119,6 +140,10 @@ export interface SnapEntry {
   ft?: number;
   /** Post-final settle passes already done. */
   se?: number;
+  /** Reminder leads already sent (bitmask of shared/reminders.ts; `f.rem` is the 15-minute one of older snapshots). */
+  rm?: number;
+  /** H18: unix seconds since a knockout match has been FT while level — its «Final» is on hold. */
+  fh?: number;
   /** Unix seconds since the match went missing from the live feed while in play. */
   g?: number;
   /** Last re-check of a missing match (unix seconds). */
@@ -215,6 +240,8 @@ export function snapEntryFor(f: FixtureWithEvents, prev?: SnapEntry): SnapEntry 
   if (prev?.rx) e.rx = [...prev.rx] as [number, number];
   if (prev?.ft) e.ft = prev.ft;
   if (prev?.se) e.se = prev.se;
+  if (prev?.rm) e.rm = prev.rm;
+  if (prev?.fh) e.fh = prev.fh;
   return e;
 }
 
@@ -291,6 +318,7 @@ export function detectChanges(fixtures: FixtureWithEvents[], prev: Snapshot, now
       delete cur.f.rival;
       delete cur.ft;
       delete cur.se;
+      delete cur.fh;                       // the held «Final» of the 90 minutes is dropped (H18)
     }
 
     // ── Goals / disallowed goals ────────────────────────────────────────────
@@ -359,14 +387,14 @@ export function detectChanges(fixtures: FixtureWithEvents[], prev: Snapshot, now
     // ── Full time (+ Modo Rival result) ─────────────────────────────────────
     // Only a real final status counts (FT/AET/PEN/AWD/WO) and only for a match
     // we saw in play — never a "Final del partido" for one that didn't start.
-    if ((isLiveShort(p.st) || p.st === 'SUSP' || p.st === 'INT') && isFinishedShort(cur.st) && !cur.f.end) {
+    const fullTime = () => {
       push({ ...base, type: 'matchEnd', minute: null });
       cur.f.end = true;
-      cur.ft = nowSec;
+      delete cur.fh;
       if (!cur.f.rival && cur.hs !== cur.as && cur.st !== 'AWD' && cur.st !== 'WO') {
         const homeLost = cur.hs < cur.as;
         const margin = Math.abs(cur.hs - cur.as);
-        push({ ...base, type: margin >= 4 ? 'rivalBigLoss' : 'rivalLoss', side: homeLost ? 'home' : 'away', minute: null });
+        push({ ...base, type: margin >= BIG_LOSS_MARGIN ? 'rivalBigLoss' : 'rivalLoss', side: homeLost ? 'home' : 'away', minute: null });
         cur.f.rival = true;
       }
       // Draw on goals decided on penalties → the shootout loser gets the rival push.
@@ -375,6 +403,15 @@ export function detectChanges(fixtures: FixtureWithEvents[], prev: Snapshot, now
         push({ ...base, type: 'rivalLoss', side: row.homePenScore < row.awayPenScore ? 'home' : 'away', minute: null });
         cur.f.rival = true;
       }
+    };
+    if ((isLiveShort(p.st) || p.st === 'SUSP' || p.st === 'INT') && isFinishedShort(cur.st) && !cur.f.end) {
+      cur.ft = nowSec;
+      // H18: a knockout match level after 90 minutes may still go to extra
+      // time or penalties — hold its «Final» (sent below once the hold is over).
+      if (cur.st === 'FT' && cur.hs === cur.as && isKnockoutRound(f.league?.round)) cur.fh = nowSec;
+      else fullTime();
+    } else if (cur.fh && !cur.f.end && isFinishedShort(cur.st)) {
+      if (nowSec - cur.fh >= KNOCKOUT_FINAL_HOLD_SEC) fullTime();
     } else if (isFinishedShort(cur.st) && !cur.ft) {
       cur.ft = nowSec;
     }
@@ -481,25 +518,37 @@ export function emptyEntry(ts: number, pp: number): SnapEntry {
   return { st: 'NS', hs: 0, as: 0, rh: 0, ra: 0, yh: 0, ya: 0, sh: 0, sa: 0, ph: 0, pa: 0, ts, pp, f: {} };
 }
 
+/** How early a reminder may go out (H1: the time the user chose, 30 s either way with the every-minute poll). */
+export const REMINDER_EARLY_SEC = 30;
+/** The poller looks this far ahead for reminders (the 30-minute one plus its margin). */
+export const REMINDER_WINDOW_SEC = 30 * 60 + REMINDER_EARLY_SEC;
+
 /**
- * Pre-match reminders (~15 min before kickoff). Creates/updates snapshot
+ * Pre-match reminders: one per lead the users can choose (5, 15 or 30 min
+ * before kickoff, H1), each when its time comes. Creates/updates snapshot
  * entries for upcoming matches so the later NS → 1H transition is a proper
- * kickoff and the reminder latch survives across polls.
+ * kickoff and the reminder latches survive across polls.
  */
 export function detectReminders(upcoming: UpcomingMatch[], snap: Snapshot, nowSec: number): FbChange[] {
   const out: FbChange[] = [];
   for (const m of upcoming) {
-    const mins = (m.timestamp - nowSec) / 60;
-    if (mins <= 0 || mins > 16) continue;
-    const e = snap[m.id] ?? emptyEntry(m.timestamp, m.popularity);
+    if (m.timestamp - nowSec <= 0 || m.timestamp - nowSec > REMINDER_WINDOW_SEC) continue;
+    const prev = snap[m.id];
+    const sent = (prev?.rm ?? 0) | (prev?.f.rem ? LEAD_BIT[15] : 0);
+    const due = remindersDue(m.timestamp, nowSec, sent, REMINDER_EARLY_SEC);
+    if (!due.length && prev) continue;
+    const e = prev ?? emptyEntry(m.timestamp, m.popularity);
     snap[m.id] = e;
-    if (e.f.rem) continue;
-    e.f.rem = true;
-    out.push({
-      type: 'matchReminder', matchId: m.id, homeTeam: m.homeTeam, awayTeam: m.awayTeam,
-      homeScore: 0, awayScore: 0, league: m.league, leagueId: m.leagueId,
-      leagueCountry: m.leagueCountry, popularity: m.popularity,
-    });
+    if (!due.length) continue;
+    e.rm = markSent(sent, due);
+    if (due.includes(15)) e.f.rem = true;
+    for (const lead of due) {
+      out.push({
+        type: 'matchReminder', matchId: m.id, homeTeam: m.homeTeam, awayTeam: m.awayTeam,
+        homeScore: 0, awayScore: 0, league: m.league, leagueId: m.leagueId,
+        leagueCountry: m.leagueCountry, popularity: m.popularity, reminderMin: lead,
+      });
+    }
   }
   return out;
 }

@@ -7,6 +7,7 @@ import {
   setEstadioTransport, startEstadio, stopEstadio, stopEstadioBecauseMuted, subscribeEstadio, wantsForMatch,
 } from '../../src/services/estadio';
 import { FAVORITES_KEYS } from '../../src/services/football/legacyMigration';
+import * as MS from '../../src/services/matchSession';
 
 let failed = 0;
 const check = (name: string, ok: boolean, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${ok ? '' : ' — ' + extra}`); if (!ok) failed++; };
@@ -31,7 +32,14 @@ async function main() {
   w = await wantsForMatch({ id: '5', homeTeamId: '1', awayTeamId: '2' });
   check('wants: a match of teams the user doesn\'t follow has no team notifications', w.classes.length === 0 && w.rivalTeamIds.length === 0 && w.playerIds.length === 2);
   w = await wantsForMatch({ id: '6', homeTeamId: '21213', awayTeamId: '25551' });
-  check('wants: following Mexico covers Mexico U17', w.classes.join() === 'goals,cards,live,kickoff', w.classes.join());
+  check('wants: following Mexico no longer covers Mexico U17 (H12: different teams)', w.classes.length === 0, w.classes.join());
+  await set('analistas_match_event_overrides', { '5': { yellowCards: true } });
+  w = await wantsForMatch({ id: '5', homeTeamId: '1', awayTeamId: '2' });
+  check('wants: a match with its own settings counts as followed (the bell, H3)', w.classes.includes('goals') && w.classes.includes('yellow'), w.classes.join());
+  await AsyncStorage.removeItem('analistas_match_event_overrides');
+  w = await wantsForMatch({ id: '5' });
+  check('wants: teams unknown → every rival goes, the server keeps those playing', w.rivalTeamIds.join() === '2282,999', JSON.stringify(w));
+  check('wants: the reminder lead goes along (15 by default)', w.reminderMin === 15);
 
   await set('analistas_notif_prefs', { notificationsEnabled: false });
   w = await wantsForMatch(match);
@@ -123,6 +131,28 @@ async function main() {
   reply = new Error('offline');
   check('button: a failed request is reported back (the caller tells the user)', (await handleEstadioAction('on', data, 'notif-4')) === false);
   check('button: a push without a match is ignored', (await handleEstadioAction('on', { type: 'x' }, 'notif-5')) === 'ignored');
+
+  // ── the match's own settings, with the app closed (H2, H3: services/matchSession.ts) ──
+  reply = (req: any) => ({ ok: true, active: req.action !== 'stop', delayMin: req.delayMin ?? 0, endsAt: 99999999999 });
+  calls.length = 0;
+  await set('analistas_match_event_overrides', { '77': { goals: false } });
+  await MS.syncMatchSession(match);
+  check('match settings: a match with its own settings gets a no-delay session', calls.length === 1 && calls[0].action === 'start' && calls[0].delayMin === 0 && !calls[0].classes.includes('goals') && calls[0].classes.includes('cards'), JSON.stringify(calls[0]));
+  await set('analistas_muted_matches', ['77']);
+  await stopEstadioBecauseMuted('77');
+  check('match settings: silencing the match ends it and keeps the device muted', calls[1]?.action === 'stop' && calls[1].keepMuted === true, JSON.stringify(calls[1]));
+  await set('analistas_muted_matches', []);
+  check('match settings: un-silencing brings it back', (await MS.resumeMatchSessionAfterUnmute(match)) === true && calls[2]?.action === 'start' && calls[2].delayMin === 0);
+  await startEstadio(match, 3);
+  calls.length = 0;
+  await stopEstadio('77');
+  check('match settings: turning Modo Estadio off keeps the settings as a no-delay session', calls.length === 1 && calls[0].action === 'start' && calls[0].delayMin === 0 && !(await readEstadioSessions())['77'], JSON.stringify(calls));
+  await AsyncStorage.removeItem('analistas_match_event_overrides');
+  await MS.syncMatchSession(match);
+  check('match settings: without settings left the session ends (device back on the regular pushes)', calls[1]?.action === 'stop' && !calls[1].keepMuted, JSON.stringify(calls[1]));
+  calls.length = 0;
+  await MS.syncMatchSession({ id: '88', homeTeamId: '1', awayTeamId: '2' });
+  check('match settings: a match without settings calls nobody', calls.length === 0);
 
   // ── expiry ────────────────────────────────────────────────────────────────
   await set('analistas_estadio_sessions_v2', { '1': { delayMin: 3, endsAt: 1 }, '2': { delayMin: 5, endsAt: 99999999999 } });

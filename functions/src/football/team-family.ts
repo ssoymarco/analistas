@@ -12,6 +12,11 @@
  * senior team id), which the app reads to show Mexico U17's matches among the
  * matches of whoever follows Mexico. The fixture sync fills it days ahead; the
  * notifications resolve whatever is still missing at send time.
+ *
+ * NO LONGER USED (H12, owner 6-dic-2026): the inheritance was dropped — a
+ * youth side is a team of its own. Neither the notifications nor the fixture
+ * sync call this any more; the module stays for older builds' sake (they read
+ * `fb_meta/teamFamilies`, left as it is) and for the tests.
  */
 
 import * as logger from 'firebase-functions/logger';

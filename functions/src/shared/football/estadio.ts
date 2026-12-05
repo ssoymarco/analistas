@@ -12,6 +12,16 @@
 
 /** Delays the app offers (minutes): cable / antenna, streaming. */
 export const ESTADIO_DELAYS = [3, 5] as const;
+
+/**
+ * A session with no delay: the device has its own settings for this match
+ * («Notificaciones de este partido», or the bell on a match whose teams it
+ * doesn't follow). The server takes it out of the match's topics the same way
+ * and delivers, at once, exactly what those settings ask for — with the app
+ * closed too (H2/H3, docs/NOTIFICACIONES_REGLAS.md). `start` with this delay
+ * on a Modo Estadio session turns the mode off and keeps the settings.
+ */
+export const MATCH_SESSION_DELAY = 0;
 export const ESTADIO_DEFAULT_DELAY = 3;
 /** "Me spoileó" adds this much… */
 export const ESTADIO_BUMP_MIN = 3;
@@ -35,17 +45,19 @@ export interface EstadioRequest {
   matchId: string;
   /** The device's FCM registration token — where the delayed pushes go. */
   fcmToken: string;
-  /** start: minutes of delay (one of ESTADIO_DELAYS). */
+  /** start: minutes of delay (one of ESTADIO_DELAYS, or MATCH_SESSION_DELAY). */
   delayMin?: number;
   /** start / refresh: team notifications this device has on for the match
    *  (empty when it follows neither team). */
   classes?: EstadioClass[];
-  /** start: teams of this match the user marked as rivals, and which of
-   *  their bad news they want. */
+  /** start: teams the user marked as rivals (the server keeps those playing
+   *  this match), and which of their bad news they want. */
   rivalTeamIds?: string[];
   rivalEvents?: EstadioRivalEvent[];
   /** start: players the user follows (their goals and red cards). */
   playerIds?: string[];
+  /** start / refresh: «¿Cuánto antes?» of the reminder (5, 15 or 30; 15 when missing). */
+  reminderMin?: number;
   platform?: 'ios' | 'android';
   /** stop: the user silenced the match — leave the device muted. */
   keepMuted?: boolean;

@@ -22,9 +22,8 @@ import app from './firebase';
 import { fcmReady } from './fcmInit';
 import { rivalEventsFromPrefs, teamEventsFromPrefs } from './fcmTopics';
 import { FAVORITES_KEYS } from './football/legacyMigration';
-import { getTeamFamilies } from './football/teamFamilies';
 import {
-  bumpedDelay, ESTADIO_DEFAULT_DELAY, ESTADIO_DELAYS,
+  bumpedDelay, ESTADIO_DEFAULT_DELAY, ESTADIO_DELAYS, MATCH_SESSION_DELAY,
   type EstadioClass, type EstadioRequest, type EstadioResponse, type EstadioRivalEvent,
 } from '../../functions/src/shared/football/estadio';
 
@@ -36,6 +35,7 @@ const HANDLED_ACTIONS_KEY = 'analistas_estadio_handled_actions';
 const REGION = 'us-central1';
 const CALL_TIMEOUT_MS = 20_000;
 const MAX_PLAYERS = 200;
+const MAX_RIVALS = 50;
 
 /** A match this device has the mode on for. */
 export interface EstadioSessionLocal {
@@ -94,6 +94,11 @@ async function token(): Promise<string> {
   if (!t) throw new EstadioError('no-push');
   return t;
 }
+
+/** The same transport and token, for the no-delay sessions (services/matchSession.ts). */
+export const estadioCall = (req: EstadioRequest): Promise<EstadioResponse> => call(req);
+export const estadioToken = (): Promise<string> => token();
+export const estadioPlatform = (): 'ios' | 'android' => platform();
 
 // ── Local record ─────────────────────────────────────────────────────────────
 
@@ -161,17 +166,21 @@ async function readList(key: string): Promise<string[]> {
   }
 }
 
-interface Wants {
+export interface Wants {
   classes: EstadioClass[];
   rivalTeamIds: string[];
   rivalEvents: EstadioRivalEvent[];
   playerIds: string[];
+  reminderMin: number;
 }
 
 /**
- * The same notifications the device gets for this match today — its toggles
- * (with this match's own overrides), its rivals and its followed players —
- * so that turning the mode on changes WHEN they arrive, not WHICH.
+ * The notifications the device wants from this match — its toggles (with
+ * this match's own settings), its rivals and its followed players — so that
+ * turning the mode on changes WHEN they arrive, not WHICH. A match with its
+ * own settings («Notificaciones de este partido», the bell) counts as
+ * followed even if neither team is (H3). The teams of the match may be
+ * unknown: the server keeps the rivals that play it.
  */
 export async function wantsForMatch(match: EstadioMatchRef): Promise<Wants> {
   // Imported here: the context imports this module.
@@ -184,21 +193,23 @@ export async function wantsForMatch(match: EstadioMatchRef): Promise<Wants> {
   let prefs = { ...DEFAULT_NOTIFICATION_PREFS };
   try { if (rawPrefs) prefs = { ...prefs, ...JSON.parse(rawPrefs) }; } catch { /* defaults */ }
   let effective = prefs;
+  let customized = false;
   try {
     const mine = rawOverrides ? (JSON.parse(rawOverrides) as Record<string, Record<string, boolean>>)[match.id] : null;
-    if (mine) effective = { ...prefs, ...mine };
+    if (mine) { effective = { ...prefs, ...mine }; customized = Object.keys(mine).length > 0; }
   } catch { /* no overrides */ }
 
   const sides = [match.homeTeamId, match.awayTeamId].filter((id): id is string => !!id).map(String);
-  // Following Mexico also means Mexico U17 (see teamFamilies).
-  const senior = await getTeamFamilies().catch(() => ({} as Record<string, string>));
-  const follows = sides.some(id => teams.includes(id) || (!!senior[id] && teams.includes(senior[id])));
+  // A youth side is a team of its own: following Mexico doesn't bring Mexico U17 (H12).
+  const follows = customized || sides.some(id => teams.includes(id));
+  const on = footballNotifsOn(prefs);
 
   return {
     classes: follows ? (teamEventsFromPrefs(effective) as EstadioClass[]) : [],
-    rivalTeamIds: footballNotifsOn(prefs) ? sides.filter(id => rivals.includes(id)) : [],
-    rivalEvents: footballNotifsOn(prefs) ? rivalEventsFromPrefs(prefs) : [],
-    playerIds: footballNotifsOn(prefs) ? players.slice(0, MAX_PLAYERS) : [],
+    rivalTeamIds: on ? (sides.length ? sides.filter(id => rivals.includes(id)) : rivals.slice(0, MAX_RIVALS)) : [],
+    rivalEvents: on ? rivalEventsFromPrefs(prefs) : [],
+    playerIds: on ? players.slice(0, MAX_PLAYERS) : [],
+    reminderMin: [5, 15, 30].includes(Number(prefs.matchReminderMinutes)) ? Number(prefs.matchReminderMinutes) : 15,
   };
 }
 
@@ -226,6 +237,9 @@ export async function startEstadio(
   };
   await setSession(match.id, session);
   await AsyncStorage.setItem(LAST_DELAY_KEY, String(delayMin)).catch(() => {});
+  // Same session on the server: a no-delay one for this match is now this.
+  const { forgetMatchSession } = await import('./matchSession');
+  await forgetMatchSession(match.id);
   return session;
 }
 
@@ -238,6 +252,22 @@ export async function stopEstadio(
   opts: { keepMuted?: boolean; confirm?: boolean } = {},
 ): Promise<void> {
   const fcmToken = await token();
+  // The match has its own notification settings: the session stays on the
+  // server with no delay (services/matchSession.ts) instead of ending — the
+  // device is never put back on the regular pushes in between.
+  if (!opts.keepMuted) {
+    const all = await readEstadioSessions();
+    const s = all[matchId];
+    const { needsMatchSession, keepAsMatchSession } = await import('./matchSession');
+    if (await needsMatchSession(matchId)) {
+      const match = { id: matchId, homeTeamId: s?.homeTeamId ?? null, awayTeamId: s?.awayTeamId ?? null };
+      const wants = await wantsForMatch(match);
+      await call({ action: 'start', matchId, fcmToken, delayMin: MATCH_SESSION_DELAY, platform: platform(), confirm: opts.confirm, ...wants });
+      await setSession(matchId, null);
+      await keepAsMatchSession(match, s?.endsAt);
+      return;
+    }
+  }
   await call({ action: 'stop', matchId, fcmToken, keepMuted: opts.keepMuted, confirm: opts.confirm });
   await setSession(matchId, null);
 }
@@ -262,7 +292,7 @@ export async function bumpEstadio(matchId: string, opts: { confirm?: boolean } =
 /**
  * What the device wants changed (it followed or unfollowed a team, marked a
  * rival, flipped a notification toggle): tell the server for every match that
- * has the mode on. Without this, a team followed mid-match would stay silent —
+ * has the mode on, or its own notification settings (matchSession.ts). Without this, a team followed mid-match would stay silent —
  * the device is out of that match's regular pushes while the session lasts.
  *
  * Safe to call on every such change: with no session it only reads storage.
@@ -274,6 +304,7 @@ export function refreshEstadioWants(delayMs = 600): void {
   refreshTimer = setTimeout(() => {
     refreshTimer = null;
     refreshEstadioWantsNow().catch(() => {});
+    import('./matchSession').then(m => m.refreshMatchSessionsNow()).catch(() => {});
   }, delayMs);
 }
 
@@ -299,7 +330,12 @@ export function nextEstadioDelay(delayMin: number): number {
 /** The user silenced a match: if the mode was on there, end it and stay muted. */
 export async function stopEstadioBecauseMuted(matchId: string): Promise<void> {
   const all = await readEstadioSessions();
-  if (!(matchId in all)) return;
+  if (!(matchId in all)) {
+    // Or the match's own settings were on the server (matchSession.ts).
+    const { stopMatchSessionBecauseMuted } = await import('./matchSession');
+    await stopMatchSessionBecauseMuted(matchId);
+    return;
+  }
   await stopEstadio(matchId, { keepMuted: true }).catch(async () => {
     // Offline: the server session lapses by itself; don't keep showing it.
     await setSession(matchId, null);

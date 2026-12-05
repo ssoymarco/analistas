@@ -6,8 +6,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as mensajeria from '@react-native-firebase/messaging';
 import { reconcileSubscriptions, rivalEventsFromPrefs, teamEventsFromPrefs } from '../../../src/services/fcmTopics';
 import { wantsForMatch } from '../../../src/services/estadio';
+import { needsMatchSession } from '../../../src/services/matchSession';
 import { FAVORITES_KEYS } from '../../../src/services/football/legacyMigration';
-import { DEFAULT_NOTIFICATION_PREFS, OVERRIDES_KEY, PREFS_KEY } from '../../../src/contexts/NotificationPrefsContext';
+import { DEFAULT_NOTIFICATION_PREFS, MUTED_KEY, OVERRIDES_KEY, PREFS_KEY } from '../../../src/contexts/NotificationPrefsContext';
 
 export interface Telefono {
   equipos?: string[];
@@ -36,6 +37,7 @@ export async function temasDe(t: Telefono): Promise<string[]> {
     rivalTeamIds: t.rivales ?? [],
     rivalEvents: rivalEventsFromPrefs(prefs),
     teamEvents: teamEventsFromPrefs(prefs),
+    reminderLead: prefs.matchReminderMinutes,
     enabled: prefs.notificationsEnabled,
     muteMatchIds: t.silenciados ?? [],
   });
@@ -44,8 +46,7 @@ export async function temasDe(t: Telefono): Promise<string[]> {
   return [...temas].sort();
 }
 
-/** Lo que la app le pide al servidor al encender Modo Estadio en un partido. */
-export async function estadioDe(t: Telefono, partido: { id: string; homeTeamId: string; awayTeamId: string }) {
+async function guarda(t: Telefono) {
   await AsyncStorage.clear();
   const pon = (k: string, v: unknown) => AsyncStorage.setItem(k, JSON.stringify(v));
   await pon(FAVORITES_KEYS.teams, t.equipos ?? []);
@@ -53,5 +54,21 @@ export async function estadioDe(t: Telefono, partido: { id: string; homeTeamId: 
   await pon(FAVORITES_KEYS.players, t.jugadores ?? []);
   await pon(PREFS_KEY, { ...DEFAULT_NOTIFICATION_PREFS, ...(t.prefs ?? {}) });
   if (t.ajustesPartido) await pon(OVERRIDES_KEY, t.ajustesPartido);
+  await pon(MUTED_KEY, t.silenciados ?? []);
+}
+
+/** Lo que la app le pide al servidor al encender Modo Estadio en un partido. */
+export async function estadioDe(t: Telefono, partido: { id: string; homeTeamId: string; awayTeamId: string }) {
+  await guarda(t);
+  return wantsForMatch(partido);
+}
+
+/**
+ * «Notificaciones de este partido» (o su campana) sin Modo Estadio: si la app abre una sesión sin retraso en el
+ * servidor (src/services/matchSession.ts), lo que le pide; si no, null.
+ */
+export async function sesionDe(t: Telefono, partido: { id: string; homeTeamId: string; awayTeamId: string }) {
+  await guarda(t);
+  if (!(await needsMatchSession(partido.id))) return null;
   return wantsForMatch(partido);
 }
