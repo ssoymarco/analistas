@@ -1056,8 +1056,11 @@ Código escrito el 5-dic-2026, **sin desplegar** (docs/BEISBOL_SERVIDOR.md).
       suspendidos o pospuestos.
 
 - **Decisiones del dueño sobre el servidor de béisbol (6-dic-2026, «usa tus recomendaciones»):**
-  - LMP: dos vueltas (juegos 1–34 y 35–68), puntos por lugar al cierre de cada una (10, 9.5, 9 … 5.5) y los 8 mejores
-    a playoffs.
+  - LMP (corregido el 5-dic-2026 con los números del prototipo, verificados con la tabla oficial; reemplazan lo que
+    había aquí: juegos 1–34 / 35–68 y 10, 9.5 … 5.5): dos vueltas **por fecha** (la segunda empezó el 24-nov-2026; fecha
+    por temporada en `LMP_HALF2`), puntos por lugar **10, 9, 8, 7, 6, 5.5, 5, 4.5, 4, 3.5**, también los de la vuelta en
+    curso; desempate por porcentaje, juegos entre ellos y carreras anotadas entre permitidas; los 8 con más puntos a
+    playoffs (1-8, 2-7, 3-6, 4-5; Primera ronda, Semifinal, Serie Final, al mejor de 7). Ya está así en el servidor.
   - LMB: 6 por zona a playoffs.
   - Recordatorio (E1) con el visitante primero, como los demás avisos: «⏰ Yankees vs Dodgers empieza en 15 min».
   - «Cambio de ventaja» (E4): cuando el que iba abajo empata o se pone arriba; la primera carrera desde 0-0 no lo manda.

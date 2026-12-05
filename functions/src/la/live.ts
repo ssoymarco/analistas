@@ -245,7 +245,7 @@ export async function laBaseball(rows: BbGameDoc[], opts: { deep: boolean }): Pr
       const autos: AutoGame[] = rows.map(g => ({
         key: bbKey(g.id), sport: 'bb', kickoff: g.timestamp,
         over: g.status === 'finished' || g.status === 'canceled' || g.status === 'postponed',
-        teams: [`bb:${g.home.id}`, `bb:${g.away.id}`],
+        teams: [`bb:${g.home.club ?? g.home.id}`, `bb:${g.away.club ?? g.away.id}`], // el club: Charros vale en sus dos ligas
         title: `⚾ ${g.away.shortName} en ${g.home.shortName}`,
         logos: { home: g.away.logo, away: g.home.logo },
         async build() {

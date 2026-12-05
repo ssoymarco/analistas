@@ -13,6 +13,7 @@
 import {
   BB_LEAGUES,
   bbIsPost,
+  bbSeasonLabel,
   bbSeriesBest,
   encodeIndexGame,
   encodeInnings,
@@ -24,7 +25,7 @@ import {
   type BbStatus,
   type BbTeamRef,
 } from '../shared/baseball/model';
-import { bbTeamInfo } from '../shared/baseball/teams';
+import { bbProfileId, bbTeamInfo } from '../shared/baseball/teams';
 import type { RawGame, RawSide } from './apisports-types';
 import { bbLgOf } from './leagues';
 
@@ -90,9 +91,9 @@ export function statusOf(short: string): BbStatus {
 export const isFinalShort = (s: string) => s === 'FT' || s === 'AWD';
 export const isOverShort = (s: string) => isFinalShort(s) || s === 'CANC' || s === 'ABD';
 
-/** A far-future CANC is the provider's placeholder for a date not scheduled yet (LMP late December). */
-export function isTentative(g: Pick<RawGame, 'timestamp' | 'status'>, nowSec: number): boolean {
-  return g.status?.short === 'CANC' && g.timestamp > nowSec + 36 * 3600;
+/** LMP: a «canceled» game with a future date is a game the provider hasn't activated yet → scheduled (prototype rule). */
+export function isTentative(g: Pick<RawGame, 'timestamp' | 'status' | 'league'>, nowSec: number): boolean {
+  return g.status?.short === 'CANC' && String(g.league?.id) === '22' && g.timestamp > nowSec;
 }
 
 export const utcDate = (tsSec: number) => new Date(tsSec * 1000).toISOString().slice(0, 10);
@@ -100,10 +101,10 @@ export const utcDate = (tsSec: number) => new Date(tsSec * 1000).toISOString().s
 // ── Game row ──────────────────────────────────────────────────────────────────
 
 export function teamRef(lg: BbLg, t: { id: number; name: string; logo: string }): BbTeamRef {
-  const id = String(t.id);
+  const id = bbProfileId(lg === 'mlbst' ? 'mlb' : lg, String(t.id));
   const info = bbTeamInfo(lg === 'mlbst' ? 'mlb' : lg, id, t.name);
   return {
-    id, name: info.name, shortName: info.short, code: info.code, colorHex: info.color, logo: t.logo ?? '',
+    id, ...(info.club ? { club: info.club } : {}), name: info.name, shortName: info.short, code: info.code, colorHex: info.color, logo: t.logo ?? '',
     ...(info.noLogo ? { noLogo: true as const } : {}),
   };
 }
@@ -132,7 +133,7 @@ export function mapGame(g: RawGame, opts: MapOptions = {}): BbGameDoc {
   const nowSec = opts.nowSec ?? Math.floor(Date.now() / 1000);
   let short = x.st >= 0 ? SHORT_OF_ST(x.st) : (g.status?.short ?? 'NS');
   const tentative = isTentative(g, nowSec);
-  if (tentative) short = 'TBD';
+  if (tentative) short = 'NS';
   const status = statusOf(short);
   const started = x.st > 0 || status === 'finished';
   const as = started ? total(x, 'a') : null;
@@ -144,7 +145,8 @@ export function mapGame(g: RawGame, opts: MapOptions = {}): BbGameDoc {
   // «Finished» with no score: a ghost game of the provider.
   const ghost = status === 'finished' && g.scores?.home?.total == null && !opts.snap;
   const doc: BbGameDoc = {
-    id: String(g.id), leagueId, lg, season: String(g.league?.season ?? ''), timestamp: g.timestamp,
+    id: String(g.id), leagueId, lg, season: String(g.league?.season ?? ''),
+    seasonLabel: bbSeasonLabel(leagueId, g.league?.season ?? ''), timestamp: g.timestamp,
     status: ghost ? 'canceled' : status, statusShort: ghost ? 'CANC' : short,
     inning: status === 'live' ? Math.min(10, Math.max(1, x.st)) : null,
     half: status === 'live' ? halfOf(x) : null,
@@ -236,7 +238,7 @@ export function computeSeries(raw: RawGame[], leagueId: string): SeriesResult {
       const playedBefore = (t: string) => groups.some(o => o !== k && o.wk === 'Quarter-finals' && o.pair.split('-').includes(t)
         && o.list[o.list.length - 1].timestamp < k.t0);
       kind = k.wk === 'Semi-finals' ? 'p3' : k.wk === 'Final' ? 'p4' : playedBefore(p0) && playedBefore(p1) ? 'p2' : 'p1';
-    } else kind = k.wk === 'Semi-finals' ? 'sf' : k.wk === 'Final' ? 'f' : 'qf';
+    } else kind = k.wk === 'Semi-finals' ? 'q2' : k.wk === 'Final' ? 'q3' : 'q1';
     out.push({ kind, games: k.list.map(g => String(g.id)), t0: k.t0 });
   }
 
@@ -277,7 +279,7 @@ export function buildSeasonIndex(leagueId: string, season: string, docs: BbGameD
       if (teams.has(t.id)) continue;
       const info = bbTeamInfo(lg === 'mlbst' ? 'mlb' : lg, t.id);
       const group = lg === 'lmb' ? info.conf : info.conf ? `${info.conf} ${info.div}` : '';
-      teams.set(t.id, [t.id, t.code, t.shortName, t.name, group].map(s => String(s).replace(/,/g, ' ')).join(','));
+      teams.set(t.id, [t.id, t.code, t.shortName, t.name, group, t.club ?? ''].map(s => String(s).replace(/,/g, ' ')).join(','));
     }
     return encodeIndexGame({
       id: d.id, ts: d.timestamp, away: d.away.id, home: d.home.id, st: d.statusShort, as: d.awayScore, hs: d.homeScore,
@@ -289,7 +291,7 @@ export function buildSeasonIndex(leagueId: string, season: string, docs: BbGameD
     });
   });
   return {
-    leagueId, season, games,
+    leagueId, season, seasonLabel: bbSeasonLabel(leagueId, season), games,
     series: sr.series.map(s => `${s.kind}:${bbIsPost(s.kind) ? bbSeriesBest(s.kind) : 0}:${s.games.join(' ')}`),
     teams: [...teams.values()],
   };

@@ -31,19 +31,23 @@ estos documentos: las pantallas de béisbol vienen después, copiadas del protot
 - **`bb_games/{id}`**: un juego. Equipos con nuestro nombre (`home` / `away`; la app pone a la visita primero),
   `status` (scheduled, live, finished, postponed, canceled, suspended), `inning` (1–9; 10 = entradas extra, todas
   juntas como en el prototipo), `half` (0 alta, 1 baja, 2 extra), carreras por entrada de cada lado (`null` = no
-  bateó, la «×»), extra, hits, errores, `winner`, `kind` (temporada regular, comodines, Serie del Rey, cuartos de
-  la LMP…), `series` (juego n de m, ganar al mejor de, los juegos de la serie), `venue`, `tentative` (fecha que el
-  proveedor aún no programa), `liveAt`.
+  bateó, la «×»), extra, hits, errores, `winner`, `kind` (temporada regular, comodines, Serie del Rey; en la LMP
+  `q1` Primera ronda, `q2` Semifinal, `q3` Serie Final), `series` (juego n de m, al mejor de, los juegos de la serie),
+  `venue`, `tentative` (LMP: el proveedor aún no lo activa), `seasonLabel` («2026-27»), `liveAt`. Cada equipo lleva
+  `id` del perfil y `club` cuando el perfil es la segunda liga de un club (Charros en la LMP: 100303, club 303).
 - **`bb_game_details/{id}`**: `readings` = **cada lectura aceptada del vivo**, en el mismo formato de fila que usa el
   prototipo (`segundo,entrada,casillas visita,casillas local,H,E,H,E[,extra visita,extra local]`), y `segs` = el
   resumen por media entrada (carreras, hits, errores, cuándo empezó y terminó). Con esto la app dibuja la onda y el
   flujo del juego igual que `bb.js › lvAt`.
 - **`bb_season_index/{liga}_{temporada}`**: toda la temporada en un documento (inicio por día, calendario del equipo,
-  búsqueda): una fila corta por juego con su pizarra al terminar, las series y los equipos con nuestros nombres.
+  búsqueda): una fila corta por juego con su pizarra al terminar, las series y los equipos con nuestros nombres
+  (`id,siglas,apodo,nombre,grupo,club`).
 - **`bb_standings/{liga}_{temporada}`**: tablas calculadas. MLB: seis divisiones y, por liga, los seis sembrados (tres
   campeones de división y tres comodines, «JD» contra el último comodín). LMB: zonas Norte y Sur (seis de cada una
-  a la postemporada, como en el prototipo). LMP: general, primera vuelta, segunda vuelta y puntos (ver 5).
-  Cada fila: G, P, %, JD, carreras a favor y en contra, en casa, de visita, racha y últimos 10.
+  a la postemporada). LMP: `Puntos` (récord total, puntos de cada vuelta y suma, corte en el 8.º), `Primera vuelta` y
+  `Segunda vuelta` (cada una con `from`, `to`, `started`, `over` y los puntos que da cada lugar), `half2From`,
+  `pointsByPlace` y `playoffs` (ver 5). Cada fila: G, P, %, JD, carreras a favor y en contra, en casa, de visita, racha
+  y últimos 10.
 - **`bb_odds/{id}`**: lectura del mercado sin nombrar casas (`read_odds` del prototipo): % del local, total de carreras
   y su reparto, línea de ±1.5, primeras 5 entradas, carrera en la 1.ª, entradas extra. Primera, última e historial.
 - **`bb_h2h/{idMenor}_{idMayor}`** (a pedido): ganados de cada uno, desde qué año y los últimos 10.
@@ -70,19 +74,27 @@ estos documentos: las pantallas de béisbol vienen después, copiadas del protot
 - Guardas: se reservan 400 consultas para lo demás; con menos de 300 restantes, una lectura por minuto; con menos de
   20, nada. A pedido se detiene con menos de 1,500.
 
-## 5. La temporada de la LMP (lo que dice el proveedor)
+## 5. La LMP como liga completa (verificado con la liga; prototipo, commit 3d4e4ee)
 
-- Temporada 2026 del proveedor: del 14-oct-2026 al 31-dic-2026 (temporada regular). 10 equipos (ids 299–307 y 1012).
-  340 juegos, **68 por equipo**; los lunes casi no hay juegos.
-- Los juegos de fin de diciembre llegan como «cancelados» de relleno y pasan a «por empezar» unos 10 días antes:
-  el servidor los marca `tentative` (por confirmar) y no los cuenta como cancelados.
-- Postemporada (vista en la temporada 2025): desde el 2 de enero, con la misma temporada del proveedor. «Quarter-finals»
-  (8 equipos, al mejor de 7), «Semi-finals» y «Final». La final de 2025 trae solo 4 juegos: al proveedor le faltan datos.
-- **El proveedor no da vueltas ni puntos.** El servidor parte la temporada por el número de juego de cada equipo
-  (primera vuelta: juegos 1–34; segunda: 35–68) y, al terminar cada vuelta, da puntos por lugar con una tabla propia
-  (`LMP_POINTS`: 10, 9.5, 9 … 5.5). Los 8 con más puntos van a la postemporada. **Falta que el dueño confirme la tabla
-  de puntos y el corte por vuelta.**
-- Charros de Jalisco (303) juega en la LMB y en la LMP con el mismo id: los mismos temas de avisos en las dos.
+- Temporada **2026-27** (así se escribe: `seasonLabel`; el proveedor la llama 2026). 10 equipos, 68 juegos por equipo.
+- **Dos vueltas por fecha**: la primera del 13-oct al 22-nov, la segunda desde el 24-nov (`LMP_HALF2` en
+  `standings.ts`; **hay que poner la fecha de cada temporada nueva**, el proveedor no da vueltas). Guasave y Mazatlán
+  jugaron 32 juegos en la primera vuelta (una serie cancelada): por eso el corte es por fecha y no por número de juego.
+- Cada vuelta da **puntos por lugar: 10, 9, 8, 7, 6, 5.5, 5, 4.5, 4 y 3.5**. La vuelta en curso también los da (la app
+  los muestra en cursiva, «si terminara hoy»). En la segunda vuelta el récord empieza de cero y los puntos se suman.
+- Desempates dentro de una vuelta: porcentaje, juegos entre ellos, carreras anotadas entre permitidas. Tabla de puntos:
+  puntos y luego lo mismo con toda la temporada regular.
+- **Playoffs**: pasan los ocho con más puntos, 1-8, 2-7, 3-6 y 4-5; «Primera ronda», «Semifinal» y «Serie Final», todas
+  al mejor de 7; el mejor sembrado abre en casa (equipo A). Antes de enero, `bb_standings.playoffs` trae los cruces
+  como quedarían hoy (`projected: true`); cuando el proveedor publica las series («Quarter-finals», «Semi-finals»,
+  «Final»), las series reales con victorias y ganador.
+- Un «cancelado» con fecha futura es un juego que el proveedor todavía no activa: se guarda como programado
+  (`status: 'scheduled'`, `statusShort: 'NS'`, `tentative: true`) y entra a la compuerta del vivo cuando lo activa.
+- **Charros de Jalisco es un solo club en dos ligas**: perfil 303 en la LMB y 100303 en la LMP (`club: '303'`). Los
+  avisos (temas `bb_team_303_*`, `bb_rival_303`), las Live Activities (`bb:303`, escudo `bb-303`) y lo que sigue la app
+  usan el club: se sigue una vez y vale para las dos ligas. El 1013 («Tucson», 2025-26) es la franquicia de Navojoa (304).
+- Comprobado con los datos guardados del prototipo: la primera vuelta da exactamente la tabla oficial (Naranjeros
+  21-14, 10 pts … Mayos 9-26, 3.5 pts).
 
 ## 6. Reglas en vivo (medición del 2-dic-2026, lecturas cada 30 s)
 

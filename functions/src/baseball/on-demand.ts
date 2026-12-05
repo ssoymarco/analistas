@@ -7,8 +7,8 @@
  * Budget guard: stops when fewer than 1,500 calls remain today, so the live poller always has room.
  */
 
-import { BB_COL, bbSeasonKey, type BbH2HDoc } from '../shared/baseball/model';
-import { BB_ALIAS } from '../shared/baseball/teams';
+import { BB_COL, bbProviderId, bbSeasonKey, type BbH2HDoc } from '../shared/baseball/model';
+import { BB_ALIAS, bbProfileId } from '../shared/baseball/teams';
 import { bbGet, bbQuota } from './apisports';
 import type { RawGame } from './apisports-types';
 import { BB_LEAGUE_CONFIG } from './leagues';
@@ -42,7 +42,9 @@ export function validate(req: unknown): BbOnDemandRequest | null {
 /** Previous meetings, newest first (pure). Regular season and postseason finals only. */
 export function h2hDoc(games: RawGame[], a: string, b: string, nowMs: number): BbH2HDoc {
   const [lo, hi] = [a, b].sort((x, y) => Number(x) - Number(y));
-  const norm = (id: number) => BB_ALIAS[String(id)] ?? String(id);
+  // Profile ids of each game's league (LMP Charros → 100303, Tucson 1013 → Navojoa 304), so they match the request.
+  const lgOf: Record<string, 'mlb' | 'lmb' | 'lmp'> = { '1': 'mlb', '21': 'lmb', '22': 'lmp' };
+  const normIn = (g: RawGame) => (id: number) => (lgOf[String(g.league?.id)] ? bbProfileId(lgOf[String(g.league.id)], String(id)) : BB_ALIAS[String(id)] ?? String(id));
   const fin = games.filter(g => g.status?.short === 'FT' && g.scores?.home?.total != null && g.scores?.away?.total != null
     && g.league?.id !== 71).sort((x, y) => y.timestamp - x.timestamp);
   const wins: [number, number] = [0, 0];
@@ -50,13 +52,13 @@ export function h2hDoc(games: RawGame[], a: string, b: string, nowMs: number): B
     const hs = g.scores.home.total!;
     const as = g.scores.away.total!;
     if (hs === as) continue;
-    const w = norm(hs > as ? g.teams.home.id : g.teams.away.id);
+    const w = normIn(g)(hs > as ? g.teams.home.id : g.teams.away.id);
     if (w === lo) wins[0]++; else if (w === hi) wins[1]++;
   }
   return {
     teams: [lo, hi], wins,
     since: fin.length ? new Date(fin[fin.length - 1].timestamp * 1000).getUTCFullYear() : null,
-    last: fin.slice(0, 10).map(g => [g.timestamp, norm(g.teams.away.id), norm(g.teams.home.id), g.scores.away.total, g.scores.home.total, g.league.id].join(',')),
+    last: fin.slice(0, 10).map(g => [g.timestamp, normIn(g)(g.teams.away.id), normIn(g)(g.teams.home.id), g.scores.away.total, g.scores.home.total, g.league.id].join(',')),
     fetchedAt: nowMs,
   };
 }
@@ -70,7 +72,8 @@ export async function handleOnDemand(store: BbStore, req: unknown): Promise<BbOn
     const cur = await store.get(path);
     if (cur && store.now() - Number(cur.fetchedAt ?? 0) < H2H_TTL_MS) return { ok: true, paths: [path], source: 'cache', calls: 0 };
     if ((await remainingToday(store, bbQuota.remainingDay)) < ON_DEMAND_RESERVE) return { ok: !!cur, paths: cur ? [path] : [], source: 'budget', calls: 0 };
-    const games = await bbGet<RawGame[]>('/games/h2h', { h2h: `${lo}-${hi}` });
+    // The provider knows clubs by its own id (100303 → 303).
+    const games = await bbGet<RawGame[]>('/games/h2h', { h2h: `${bbProviderId(lo)}-${bbProviderId(hi)}` });
     await store.set([{ path, data: h2hDoc(games, lo, hi, store.now()) as unknown as DocData, replace: true }]);
     await saveQuota(store, bbQuota);
     return { ok: true, paths: [path], source: 'fetched', calls: 1 };

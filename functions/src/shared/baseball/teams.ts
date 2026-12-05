@@ -5,10 +5,11 @@
  * Copied from the prototype (docs/prototipos/f1/bb_prep.py: MLB, LMB, LMBC, MLBDIV, NOLOGO, ALIAS;
  * bb_live_prep.py: TEAMS of the LMP). Reviewed every year. Dependency-free (shared with the app).
  *
- * Team 303 (Charros de Jalisco) plays in both the LMB (summer) and the LMP (winter): same id, same topics.
+ * Charros de Jalisco is one club in two leagues: profile 303 in the LMB and 100303 in the LMP (`club: '303'`), so
+ * following it once covers both (topics and Live Activities use the club id).
  */
 
-import type { BbLg } from './model';
+import { BB_CLUB, type BbLg } from './model';
 
 export interface BbTeamInfo {
   name: string;
@@ -24,6 +25,8 @@ export interface BbTeamInfo {
   noLogo?: true;
   /** All-Star selections (not a real team: out of the standings). */
   allStar?: true;
+  /** Second-league profile of a club (the club's id). */
+  club?: string;
 }
 
 type Row = [string, string, string, string, string, string, string, string, string];
@@ -92,19 +95,30 @@ export const LMB_TEAMS: Record<string, BbTeamInfo> = {
   '1014': t(['Estrellas de la LMB', 'Estrellas LMB', 'LMB', '#0F766E', '#94A3B8', '', '', '', ''], { allStar: true }),
 };
 
-/** LMP by provider id (bb_live_prep.py; one table, no zones). */
+/** LMP by profile id (prototype bb_prep.py › LMP: name, nickname, code, city, official stadium without sponsor, colors).
+ *  Charros de Jalisco also plays in the LMB, so its LMP profile is 100303 (provider id + BB_CLUB), club 303. */
 export const LMP_TEAMS: Record<string, BbTeamInfo> = {
-  '299': t(['Águilas de Mexicali', 'Águilas', 'MXL', '#B5121B', '#64748b', '', 'Mexicali', '', '']),
-  '300': t(['Algodoneros de Guasave', 'Algodoneros', 'GSV', '#1D4F91', '#64748b', '', 'Guasave', '', '']),
-  '301': t(['Cañeros de Los Mochis', 'Cañeros', 'MOC', '#0B7A3B', '#64748b', '', 'Los Mochis', '', '']),
-  '302': t(['Naranjeros de Hermosillo', 'Naranjeros', 'HMO', '#F26B21', '#64748b', '', 'Hermosillo', '', '']),
-  '303': t(['Charros de Jalisco', 'Charros', 'JAL', '#0A2240', '#D4A017', '', 'Zapopan', '', '']),
-  '304': t(['Mayos de Navojoa', 'Mayos', 'NAV', '#D62828', '#64748b', '', 'Navojoa', '', '']),
-  '305': t(['Venados de Mazatlán', 'Venados', 'MZT', '#C8102E', '#64748b', '', 'Mazatlán', '', '']),
-  '306': t(['Tomateros de Culiacán', 'Tomateros', 'CUL', '#7A1F2B', '#64748b', '', 'Culiacán', '', '']),
-  '307': t(['Yaquis de Obregón', 'Yaquis', 'OBR', '#0B3D91', '#64748b', '', 'Ciudad Obregón', '', '']),
-  '1012': t(['Jaguares de Nayarit', 'Jaguares', 'NAY', '#C99700', '#64748b', '', 'Tepic', '', '']),
+  '299': t(['Águilas de Mexicali', 'Águilas', 'MXL', '#B5121B', '#111827', 'El Nido de los Águilas', 'Mexicali', '', '']),
+  '300': t(['Algodoneros de Guasave', 'Algodoneros', 'GSV', '#1D4F91', '#C9A227', 'Estadio Francisco Carranza Limón', 'Guasave', '', '']),
+  '301': t(['Cañeros de Los Mochis', 'Cañeros', 'MOC', '#0B7A3B', '#F2C200', 'Estadio Emilio Ibarra Almada', 'Los Mochis', '', '']),
+  '302': t(['Naranjeros de Hermosillo', 'Naranjeros', 'HMO', '#F26B21', '#111827', 'Estadio Fernando Valenzuela', 'Hermosillo', '', '']),
+  '100303': t(['Charros de Jalisco', 'Charros', 'JAL', '#0E469A', '#D4A017', 'Estadio Panamericano', 'Zapopan', '', ''], { club: '303' }),
+  '304': t(['Mayos de Navojoa', 'Mayos', 'NAV', '#D62828', '#1E3A8A', 'Estadio Manuel «Ciclón» Echeverría', 'Navojoa', '', '']),
+  '305': t(['Venados de Mazatlán', 'Venados', 'MZT', '#C8102E', '#111827', 'Estadio Teodoro Mariscal', 'Mazatlán', '', '']),
+  '306': t(['Tomateros de Culiacán', 'Tomateros', 'CUL', '#7A1F2B', '#C9A227', 'Estadio Tomateros', 'Culiacán', '', '']),
+  '307': t(['Yaquis de Obregón', 'Yaquis', 'OBR', '#0B3D91', '#D62828', 'Estadio Yaquis', 'Ciudad Obregón', '', '']),
+  '1012': t(['Jaguares de Nayarit', 'Jaguares', 'NAY', '#C99700', '#111827', 'Estadio Coloso del Pacífico', 'Tepic', '', '']),
 };
+
+/** LMP: same franchise under another provider id (2025-26: the Navojoa franchise played as «Tucson», 1013). */
+export const LMP_ALIAS: Record<string, string> = { '1013': '304' };
+
+/** Profile id of a provider team in a league: aliases, then the second-league profile (LMP Charros → 100303). */
+export function bbProfileId(lg: BbLg, providerId: string): string {
+  if (lg !== 'lmp') return BB_ALIAS[providerId] ?? providerId;
+  const id = LMP_ALIAS[providerId] ?? providerId;
+  return LMB_TEAMS[id] ? String(Number(id) + BB_CLUB) : id;
+}
 
 /** Same team under another id in older seasons (Oakland Athletics, Generales de Durango, Bravos de León). */
 export const BB_ALIAS: Record<string, string> = { '26': '963', '284': '933', '286': '844' };
@@ -113,9 +127,10 @@ export function bbTeamTable(lg: BbLg): Record<string, BbTeamInfo> {
   return lg === 'lmb' ? LMB_TEAMS : lg === 'lmp' ? LMP_TEAMS : MLB_TEAMS;
 }
 
-/** Our row for a provider team, or a neutral one built from the provider's name. */
+/** Our row for a team (provider or profile id), or a neutral one built from the provider's name. */
 export function bbTeamInfo(lg: BbLg, id: string, providerName = ''): BbTeamInfo {
-  const own = bbTeamTable(lg)[BB_ALIAS[id] ?? id];
+  const table = bbTeamTable(lg);
+  const own = table[id] ?? table[lg === 'lmp' ? bbProfileId(lg, id) : BB_ALIAS[id] ?? id];
   if (own) return own;
   const code = providerName.replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase() || '???';
   return { name: providerName, short: providerName, code, color: '#64748b', color2: '#94A3B8', city: '', venue: '', conf: '', div: '' };

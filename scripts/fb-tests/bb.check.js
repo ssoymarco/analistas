@@ -207,12 +207,44 @@ async function main() {
   const lmpRaw = api('games_22_2026');
   const now22 = Math.max(...lmpRaw.filter(g => g.status.short === 'FT').map(g => g.timestamp)) + 3600;
   const lmp = mapping.mapSeason(lmpRaw, '22', '2026', now22);
-  const tent = lmp.docs.filter(d => d.tentative).length;
-  check(`LMP: fechas de relleno marcadas por confirmar (${tent})`, tent > 0);
-  const stp = standings.computeStandings(mapping.buildSeasonIndex('22', '2026', lmp.docs, lmp.sr));
-  eq('LMP: general, primera y segunda vuelta, puntos', stp.groups.map(g => g.kind), ['overall', 'half1', 'half2', 'points']);
-  eq('LMP: 68 juegos por equipo → la segunda vuelta empieza en el 35', stp.halfAt, 35);
-  check('LMP: 10 equipos', stp.groups[0].rows.length === 10);
+  const tent = lmp.docs.filter(d => d.tentative);
+  check(`LMP: «cancelado» con fecha futura = programado (${tent.length})`, tent.length > 0 && tent.every(d => d.status === 'scheduled' && d.statusShort === 'NS'));
+  eq('LMP: temporada «2026-27»', [lmp.docs[0].seasonLabel, docs[0].seasonLabel], ['2026-27', '2026']);
+  const charros = lmp.docs.find(d => d.home.code === 'JAL');
+  eq('LMP: Charros es el perfil 100303 del club 303', [charros.home.id, charros.home.club], ['100303', '303']);
+  const lmbCharros = lmb.docs.find(d => d.home.code === 'JAL');
+  eq('LMB: Charros es el club mismo (303, sin club)', [lmbCharros.home.id, lmbCharros.home.club], ['303', undefined]);
+  const chG = { ...charros, status: 'live', statusShort: 'IN3', inning: 3, half: 1 };
+  const chE = detect.detectGameEvents({ ts: 0, lg: '22', st: 'NS', as: null, hs: null }, chG, { ts: 0, lg: '22', st: 'IN3', as: 0, hs: 0 });
+  check('Charros en la LMP avisa por los temas del club (bb_team_303_*)', chE[0].topics.includes('bb_team_303_start') && !chE[0].topics.some(t => t.includes('100303')), JSON.stringify(chE[0].topics));
+  eq('Live Activity: escudo del club (el local va a la derecha = away del contrato)', laBb.bbAttributes(charros, null).away.crest, 'bb-303');
+  const stp = standings.computeStandings(mapping.buildSeasonIndex('22', '2026', lmp.docs, lmp.sr), now22);
+  const nm = id => lmp.docs.flatMap(d => [d.home, d.away]).find(t => t.id === id).shortName;
+  eq('LMP: tabla de puntos, primera y segunda vuelta', stp.groups.map(g => g.kind), ['points', 'half1', 'half2']);
+  eq('LMP: puntos por lugar', stp.pointsByPlace, [10, 9, 8, 7, 6, 5.5, 5, 4.5, 4, 3.5]);
+  eq('LMP: la segunda vuelta empieza el 24-nov (por fecha)', new Date(stp.half2From * 1000).toISOString().slice(0, 10), '2026-11-24');
+  const h1 = stp.groups.find(g => g.kind === 'half1');
+  const row = r => `${nm(r.teamId)} ${r.won}-${r.lost} ${r.points}`;
+  // Tabla oficial de la primera vuelta que cita el prototipo (3d4e4ee): Naranjeros 21-14, 10 pts … Mayos 9-26, 3.5 pts.
+  eq('LMP: primera vuelta = oficial (extremos que cita el prototipo)', [row(h1.rows[0]), row(h1.rows[9])], ['Naranjeros 21-14 10', 'Mayos 9-26 3.5']);
+  eq('LMP: primera vuelta completa (desempates: %, entre ellos, carreras anotadas/permitidas)', h1.rows.map(row), ['Naranjeros 21-14 10', 'Algodoneros 19-13 9',
+    'Águilas 20-15 8', 'Tomateros 19-16 7', 'Cañeros 19-16 6', 'Yaquis 18-17 5.5', 'Charros 18-17 5', 'Venados 14-18 4.5', 'Jaguares 15-20 4', 'Mayos 9-26 3.5']);
+  check('LMP: Guasave y Mazatlán con 32 juegos en la primera vuelta (corte por fecha)', ['Algodoneros', 'Venados'].every(n => { const r = h1.rows.find(x => nm(x.teamId) === n); return r.won + r.lost === 32; }));
+  const h2 = stp.groups.find(g => g.kind === 'half2');
+  check('LMP: la vuelta en curso ya da puntos («si terminara hoy»)', h1.over && h2.started && !h2.over && h2.rows.every(r => typeof r.points === 'number'));
+  const pts = stp.groups[0].rows;
+  check('LMP: puntos = 1.ª + 2.ª y corte en el 8.º', pts.every(r => r.points === r.points1 + r.points2) && stp.groups[0].cut === 8 && pts.filter(r => r.seed).length === 8);
+  const q1 = stp.playoffs.rounds[0];
+  eq('LMP: playoffs proyectados 1-8, 2-7, 3-6, 4-5', [stp.playoffs.projected, q1.label, q1.best, q1.series.map(x => [x.seedA, x.seedB])], [true, 'Primera ronda', 7, [[1, 8], [2, 7], [3, 6], [4, 5]]]);
+  eq('LMP: el mejor sembrado abre en casa (equipo A)', q1.series[0].teamA, pts[0].teamId);
+  // Series reales (enero): una primera ronda ficticia que gana el 8.º 4-3.
+  const idx22 = mapping.buildSeasonIndex('22', '2026', lmp.docs, lmp.sr);
+  const [A, B] = [pts[0].teamId, pts[7].teamId];
+  const fake = [1, 2, 3, 4, 5, 6, 7].map(n => model.encodeIndexGame({ id: `9${n}`, ts: 1798000000 + n * 86400, away: n % 2 ? B : A, home: n % 2 ? A : B, st: 'FT',
+    as: n <= 3 ? (n % 2 ? 1 : 2) : (n % 2 ? 5 : 0), hs: n <= 3 ? (n % 2 ? 2 : 1) : (n % 2 ? 0 : 5), kind: 'q1', series: 999, ai: '', hi: '', ax: null, hx: null, aH: null, aE: null, hH: null, hE: null }));
+  const real = standings.computeStandings({ ...idx22, games: [...idx22.games, ...fake], series: [...idx22.series, 'q1:7:91 92 93 94 95 96 97'] }, now22);
+  const rs = real.playoffs.rounds[0].series[0];
+  eq('LMP: serie real con marcador y ganador', [real.playoffs.projected, rs.teamA, rs.winsA, rs.winsB, rs.winner], [false, A, 3, 4, B]);
 
   // ── Sincronización completa del calendario con el proveedor de mentira ────
   const clock2 = { ms: now22 * 1000 };

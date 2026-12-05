@@ -43,7 +43,7 @@ export function bbAttributes(g: BbGameDoc, standings?: BbStandingsDoc | null): M
   const [cl, cr] = bbColors(g.away, g.home);
   const team = (t: BbGameDoc['home'], c: string) => {
     const sub = rec.get(t.id);
-    return { name: t.shortName || t.name || '', shortName: t.code || t.shortName || '', colorHex: c, ...(sub ? { sub } : {}), crest: `bb-${t.id}` };
+    return { name: t.shortName || t.name || '', shortName: t.code || t.shortName || '', colorHex: c, ...(sub ? { sub } : {}), crest: `bb-${t.club ?? t.id}` };
   };
   const s = g.series;
   const lg = leagueName(g.leagueId);
