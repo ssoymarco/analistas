@@ -552,3 +552,7 @@ button.tab{font-family:inherit}
 .lapl i{position:relative;flex:none;width:30px;height:18px;border-radius:9px;background:color-mix(in srgb,var(--t3) 55%,transparent);transition:background .18s}
 .lapl i::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .18s}
 .lapl.on{border-color:var(--emerald);background:var(--emerald-dim);color:var(--emerald)}.lapl.on i{background:var(--emerald)}.lapl.on i::after{transform:translateX(12px)}
+.lapl.chip{padding:0 6px 0 10px;gap:6px}.lapl.chip b{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--border);font-size:13px;font-weight:800;line-height:1;color:var(--t2)}
+.lapl.chip.on b{border-color:var(--emerald);background:var(--emerald);color:#fff;border-radius:6px;font-size:11px}
+.prow .estp{height:30px;padding-block:0;display:inline-flex;align-items:center}
+.ib.sm[data-lat] svg{width:18px;height:18px}

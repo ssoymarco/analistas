@@ -319,15 +319,19 @@ de isla (compacta, expandida, mínima).
   desde el servidor, más las de anotación. En Android, el aviso fijo usa los mismos datos.
 - **Automática para lo que sigues (decisión del dueño, 5-dic-2026):** la Live Activity arranca sola en los partidos
   de los equipos y pilotos que el usuario tiene en Siguiendo (push-to-start, iOS 17.2+; en Android, el aviso fijo).
-- **Interruptor en el partido (pedido del dueño, 5-dic-2026; diseñado en fútbol, por confirmar antes de llevarlo a los
-  demás deportes):** pastilla «Pantalla de bloqueo» con interruptor, arriba del marcador (`laPill`/`laRow` en
-  `app.js`, estilos `.lapl` y `.prow` en `f1.css`). En la previa va en la misma fila que la fecha y la hora; en vivo,
-  junto a la franja de Modo Estadio. Ya encendida si sigues a alguno de los dos; tocarla la cambia solo para ese
-  partido y un aviso breve dice qué pasó («Aparecerá en tu pantalla de bloqueo cuando empiece», «Apagado solo para
-  este partido»). No sale en partidos terminados. En Android dice «Aviso fijo». Se eligió pastilla con texto y no un
-  cuarto ícono en el encabezado: el encabezado ya lleva campana, Modo Estadio y compartir, y un ícono solo no se
-  entiende.
-- Falta: aprobación del diseño de las tarjetas y del interruptor; llevar el interruptor a NBA, NFL, béisbol y Gran
+- **Botón en el partido (pedido del dueño, 5-dic-2026; tres variantes en fútbol, por elegir con el dueño):** se eligen
+  arriba de la página, en «Botón en el partido» (`laPill`, `laHead`, `laRow` en `app.js`; estilos `.lapl` y `.prow`
+  en `f1.css`). Ya encendido si sigues a alguno de los dos; tocarlo lo cambia solo para ese partido y un aviso breve
+  dice qué pasó. No sale en partidos terminados. En Android dice «Aviso fijo».
+  - **A · Pastilla con interruptor** (la primera propuesta): la más explícita, pero la más pesada; en la previa la
+    fila con la fecha queda de orilla a orilla.
+  - **B · Etiqueta con + / ✓** (la recomendada): misma fila, más ligera; usa el + y la ✓ verde de los botones de
+    seguir, así que no hay que aprender nada nuevo. En la previa comparte fila con la fecha y la hora; en vivo va
+    arriba del marcador, junto a la franja de Modo Estadio (acortada a «Modo Estadio · 3 min»).
+  - **C · Ícono en el encabezado**, junto a la campana: la más limpia y deja el marcador más arriba, pero con cuatro
+    botones el título de la liga se corta en la mitad de las competencias medidas (Premier League, Copa del Rey,
+    Coppa Italia, Copa de Alemania) y un ícono solo no explica qué hace.
+- Falta: aprobación del diseño de las tarjetas y elegir la variante del botón; llevar el botón a NBA, NFL, béisbol y Gran
   Premio; decidir el tope de actividades a la vez cuando coinciden varios partidos seguidos.
 
 ### Tarjeta de partido de fútbol sin campana (6-dic-2026)

@@ -1113,6 +1113,10 @@ button.tab{font-family:inherit}
 .lapl i{position:relative;flex:none;width:30px;height:18px;border-radius:9px;background:color-mix(in srgb,var(--t3) 55%,transparent);transition:background .18s}
 .lapl i::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .18s}
 .lapl.on{border-color:var(--emerald);background:var(--emerald-dim);color:var(--emerald)}.lapl.on i{background:var(--emerald)}.lapl.on i::after{transform:translateX(12px)}
+.lapl.chip{padding:0 6px 0 10px;gap:6px}.lapl.chip b{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--border);font-size:13px;font-weight:800;line-height:1;color:var(--t2)}
+.lapl.chip.on b{border-color:var(--emerald);background:var(--emerald);color:#fff;border-radius:6px;font-size:11px}
+.prow .estp{height:30px;padding-block:0;display:inline-flex;align-items:center}
+.ib.sm[data-lat] svg{width:18px;height:18px}
 
 /* ── NFL ── */
 .nfs .dnv{width:auto;min-width:108px;padding-left:14px;padding-right:14px}.nfs .dnv .n{font-size:14px;white-space:nowrap}
@@ -3722,13 +3726,18 @@ function seasonEnd() {
    Va arriba del marcador, junto a la franja de Modo Estadio, antes y durante el partido; al terminar desaparece.
    key: 'fb123' · auto: si sigue a alguno · live: si ya se juega. En Android es el aviso fijo. */
 const LAT = {}, laOn = (key, auto) => key in LAT ? LAT[key] : !!auto;
-const laIc = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.500" y="2.500" width="11" height="19" rx="3"/><rect x="9" y="12.500" width="6" height="4.500" rx="1.200" fill="currentColor" stroke="none"/></svg>';
+const laIc = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.500" y="2.500" width="11" height="19" rx="3"/><path d="M10.800 5.800h2.400"/><rect x="9" y="12.500" width="6" height="4.500" rx="1.200" fill="currentColor" stroke="none"/></svg>';
+/* Tres maneras de dibujarlo, para comparar (se elige arriba de la página, en «Botón en el partido»):
+   a) pastilla con interruptor · b) etiqueta con + / ✓, como los botones de seguir · c) ícono en el encabezado, junto a la campana. */
+const laVar = () => { try { return LA.state().boton || 'b'; } catch (e) { return 'b'; } }, laAnd = () => !!(window.V2 && V2.state.plat === 'android');
 function laPill(key, auto, live) {
-  const on = laOn(key, auto), and = window.V2 && V2.state.plat === 'android', lbl = and ? 'Aviso fijo' : 'Pantalla de bloqueo';
-  return `<button class="lapl ${on ? 'on' : ''}" role="switch" aria-checked="${on}" data-lat="${key}|${auto ? 1 : 0}|${live ? 1 : 0}" aria-label="${lbl}: ${on ? 'encendido' : 'apagado'}">${laIc}<span>${lbl}</span><i></i></button>`;
+  const on = laOn(key, auto), lbl = laAnd() ? 'Aviso fijo' : 'Pantalla de bloqueo', v = laVar(); if (v === 'c') return '';
+  return `<button class="lapl ${v === 'b' ? 'chip' : ''} ${on ? 'on' : ''}" role="switch" aria-checked="${on}" data-lat="${key}|${auto ? 1 : 0}|${live ? 1 : 0}" aria-label="${lbl}: ${on ? 'encendido' : 'apagado'}">${laIc}<span>${lbl}</span>${v === 'b' ? `<b>${on ? '✓' : '+'}</b>` : '<i></i>'}</button>`;
 }
-/* la fila de modos del partido: Live Activity y, si está encendido, Modo Estadio */
-const laRow = (key, auto, live, estp, when) => `<div class="prow">${when || ''}${laPill(key, auto, live)}${estp || ''}</div>`;          // when: la pastilla de fecha y hora de la previa
+/* variante c: el botón redondo del encabezado, antes de la campana */
+const laHead = (key, auto, live) => laVar() !== 'c' ? '' : `<button class="ib sm ${laOn(key, auto) ? 'on' : ''}" role="switch" aria-checked="${laOn(key, auto)}" data-lat="${key}|${auto ? 1 : 0}|${live ? 1 : 0}" aria-label="${laAnd() ? 'Aviso fijo' : 'Pantalla de bloqueo'}">${laIc}</button>`;
+/* la fila de modos del partido: fecha y hora (en la previa), Live Activity y, si está encendido, Modo Estadio (en corto) */
+const laRow = (key, auto, live, estp, when) => { const h = `${when || ''}${laPill(key, auto, live)}${(estp || '').replace(/ · avisos (\d+) min después/, ' · $1 min')}`; return h ? `<div class="prow">${h}</div>` : ''; };
 document.addEventListener('click', e => { const b = e.target.closest('[data-lat]'); if (!b) return; e.stopPropagation();
   const [key, auto, live] = b.dataset.lat.split('|'), on = !laOn(key, auto === '1'), and = window.V2 && V2.state.plat === 'android'; LAT[key] = on;
   toast(!on ? 'Apagado solo para este partido.' : live === '1' ? (and ? 'El marcador ya está fijo en tus avisos.' : 'El marcador ya está en tu pantalla de bloqueo.') : (and ? 'El aviso fijo aparecerá cuando empiece.' : 'Aparecerá en tu pantalla de bloqueo cuando empiece.'));
@@ -5917,7 +5926,7 @@ const FB = (function () {
     const pane = {resumen:() => pre ? panePrevia(g) : paneResumen(g, c), alin:() => paneAlin(g, c), stats:() => paneStats(g), tabla:() => FBP.isKO(g) ? paneKO(g, c) : paneTabla(g.lg, [g.h, g.a]), h2h:() => paneH2H(g)}[c.tab]();
     const ttl = `<button class="ttl" data-go="fbl:${g.lg}">${lgi(g.lg)}<span>${esc(L.n)} · ${esc(g.rd)}</span></button>`;
     const gt = `<div class="gtabs" role="tablist">${tabs.map(([k, l]) => `<button class="gt" role="tab" data-set="tab=${k}" aria-selected="${c.tab === k}">${l}</button>`).join('')}</div><div class="pane">${pane}</div>`;
-    const btns = `<button class="ib sm ${gfOn(g) ? 'on' : ''}" data-fb="gf:${g.id}" aria-label="Seguir este partido">${bellIc}</button><button class="ib sm ${est ? 'on' : ''}" data-sheet="fbs:est-${g.id}" aria-label="Modo Estadio">🏟️</button><button class="ib sm" data-toast="Se comparte el partido, como hoy en la app.">${shareIc}</button>`;
+    const btns = `${laHead('fb' + g.id, S.fo.has('fb' + g.h) || S.fo.has('fb' + g.a), lv ? 1 : 0)}<button class="ib sm ${gfOn(g) ? 'on' : ''}" data-fb="gf:${g.id}" aria-label="Seguir este partido">${bellIc}</button><button class="ib sm ${est ? 'on' : ''}" data-sheet="fbs:est-${g.id}" aria-label="Modo Estadio">🏟️</button><button class="ib sm" data-toast="Se comparte el partido, como hoy en la app.">${shareIc}</button>`;
     const estp = est ? `<div class="estp">Modo Estadio · avisos ${est} min después</div>` : '', lugar = k => place(g.lg, k).split(' · ')[0];
     if (pre) { const today = dk(g) === todayK(), side = (k, l) => `<button class="side" data-fb="tm:${k}">${lg(k)}<b>${esc(T(k).n)}</b><small>${l}${lugar(k) ? ' · ' + lugar(k) : ''}</small></button>`;
       return `<div class="view" style="${pair(g)}"><div class="top">${backBtn}<div class="tt">${ttl}<div class="mini">${lg(g.h)}<span class="ms"><b>${hm(i)}</b><small>${today ? 'Hoy' : `${DOWL[p.w]} ${p.d} ${MES[p.m]}`}</small></span>${lg(g.a)}</div></div>${btns}</div>
@@ -8101,11 +8110,12 @@ SEAS.mods.bb = BBH;
    vuelta y el podio. Los datos son los que cada deporte ya tiene en vivo en el prototipo; nada que no llegue.
    Las medidas respetan los límites de iOS: tarjeta de 160 pt de alto como máximo e isla expandida de 160 pt. */
 const LA = (function () {
-  const KEY = 'analistas-la', st = {sport:'', fase:'vivo', isla:'compacta'};
+  const KEY = 'analistas-la', st = {sport:'', fase:'vivo', isla:'compacta', boton:'b'};
   try { Object.assign(st, JSON.parse(sessionStorage.getItem(KEY) || '{}')); } catch (e) {}
   const SPORTS = [['', 'Apagado'], ['fb', 'Fútbol'], ['bk', 'NBA'], ['nfl', 'NFL'], ['bb', 'Béisbol'], ['f1', 'Motor']];
   const FASES = [['pre', 'Antes'], ['vivo', 'En vivo'], ['jugada', 'Jugada'], ['desc', 'Descanso'], ['fin', 'Final']];
   const ISLAS = [['compacta', 'Compacta'], ['expandida', 'Expandida'], ['minima', 'Mínima']];
+  const BOTONES = [['a', 'A · Interruptor'], ['b', 'B · Etiqueta con ✓'], ['c', 'C · Ícono arriba']];
   const img = f => `<img src="img/${f}.webp" alt="">`, e = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const fbl = id => { try { return FB.x.lg(id); } catch (x) { return ''; } }, fbi = k => { try { return FB.x.lgi(k); } catch (x) { return ''; } };
   const f1ico = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h13l-2.500 4 2.500 4H5"/></svg>';
@@ -8213,11 +8223,11 @@ const LA = (function () {
         <div>${FASES.map(([v, l]) => `<button data-la="fase:${v}" aria-pressed="${st.fase === v}">${l}</button>`).join('')}</div>
         <div>${ISLAS.map(([v, l]) => `<button data-la="isla:${v}" aria-pressed="${st.isla === v}">Isla ${l.toLowerCase()}</button>`).join('')}</div></div>`;
   }
-  function set(k, v) { st[k] = v; try { sessionStorage.setItem(KEY, JSON.stringify(st)); } catch (x) {} paint(); }
+  function set(k, v) { st[k] = v; try { sessionStorage.setItem(KEY, JSON.stringify(st)); } catch (x) {} paint(); if (k === 'boton') { try { cur() && cur().k === 'nba' ? NB.render() : render(); } catch (x) {} } }
   function mount() {
     const intro = document.querySelector('.intro'), page = document.querySelector('.page'); if (!intro || !page || document.getElementById('la')) return;
     const seg = (k, l) => `<div class="seg" role="group" style="flex-wrap:wrap;margin-bottom:6px">${l.map(([v, t]) => `<button data-la="${k}:${v}" aria-pressed="false">${t}</button>`).join('')}</div>`;
-    intro.insertAdjacentHTML('beforeend', `<div class="seg-label" style="margin-top:14px">Live Activities · pantalla de bloqueo e isla</div>${seg('sport', SPORTS)}<br>${seg('fase', FASES)}<br>${seg('isla', ISLAS.map(([v, t]) => [v, 'Isla ' + t.toLowerCase()]))}`);
+    intro.insertAdjacentHTML('beforeend', `<div class="seg-label" style="margin-top:14px">Live Activities · pantalla de bloqueo e isla</div>${seg('sport', SPORTS)}<br>${seg('fase', FASES)}<br>${seg('isla', ISLAS.map(([v, t]) => [v, 'Isla ' + t.toLowerCase()]))}<div class="seg-label" style="margin-top:10px">Botón en el partido (fútbol)</div>${seg('boton', BOTONES)}`);
     page.insertAdjacentHTML('beforeend', '<div id="la" class="la" hidden aria-label="Pantalla de bloqueo con la Live Activity"></div>');
     document.addEventListener('click', ev => { const b = ev.target.closest('[data-la]'); if (!b) return; const i = b.dataset.la.indexOf(':'); set(b.dataset.la.slice(0, i), b.dataset.la.slice(i + 1)); });
     let t = 0; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(paint, 120); });
