@@ -188,8 +188,9 @@ Cómo quedó en el prototipo (5-dic-2026), para copiarlo 1:1 a la app:
   «Jornada 14 · ATH 8.º · RMA 3.º». Abre en la última ronda. Tocar otra ronda redibuja solo la gráfica (la pantalla
   no se mueve). Los colores son los del partido (si se parecen, el segundo equipo usa su alterno).
 - **Fútbol** (`FBP.duo` en `fbp.js`): jornada por jornada, con el mismo cálculo del perfil (`evo`). Solo si la liga no
-  es copa, la ronda del partido es «Jornada N» y la temporada está completa desde la jornada 1. En copas, Liguilla y
-  eliminatorias no se dibuja. Líneas en el 1.º, la mitad y el último lugar.
+  es copa y la temporada está completa desde la jornada 1. **También sale en la liguilla y en las eliminatorias de
+  una liga** (decisión del dueño, 5-dic-2026), con el camino completo de la fase regular de ese torneo. En copas no
+  se dibuja. Líneas en el 1.º, la mitad y el último lugar.
 - **NFL** (`tablePath` en `nfl.js`): semana por semana (solo semanas completas anteriores al partido), con el **lugar
   en su conferencia** del 1.º al 16.º, en el orden de la pestaña Tabla (los cuatro líderes de división primero).
   Línea en el 7.º (corte de postemporada). Se eligió la conferencia y no la división porque del 1.º al 4.º la
