@@ -299,6 +299,13 @@ de isla (compacta, expandida, mínima).
   sin minuto ni segundos. El reloj de la NFL llega a saltos (lo normal cada 2 minutos, hasta 16 sin cambio) y el de la
   NBA solo trae el minuto; los dos se detienen sin aviso, y la tarjeta se actualiza a lo más una vez por minuto. Un
   reloj ahí sería un dato falso. Fútbol sí lleva minuto: su reloj no se detiene.
+- **NFL sin reloj también dentro de la app (decisión del dueño, 5-dic-2026):** la tarjeta del día y el partido en vivo
+  dicen solo «3.er cuarto» (`ckTxt` en `nfl.js`). El reloj de cada anotación en la lista de anotaciones se queda: es
+  un dato de la jugada, no un reloj que corre.
+- **NBA: el minuto se queda por ahora y se mide.** No hubo NBA el sábado 5; se mide el domingo 6-dic (cuatro partidos
+  desde las 20:30 UTC) con `bk_medir.py` (una consulta cada 15 s para todos los partidos). No hay reloj oficial contra
+  el cual comparar: se mide cada cuánto cambia el minuto en juego, los huecos sin cambio y los saltos de más de un
+  minuto. Si se atrasa más de un minuto con frecuencia, se quita también.
 - **Dynamic Island**: compacta = escudo y marcador a cada lado de la cámara (Motor: tu piloto y la vuelta);
   expandida = escudos y marcador a los lados de la cámara, el estado justo debajo y abajo lo último y la franja;
   mínima = solo el marcador (Motor: «P8»). La isla es siempre negra y nada se dibuja sobre la cámara.

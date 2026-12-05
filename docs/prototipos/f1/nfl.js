@@ -55,7 +55,8 @@ const NF = (function () {
     N.ST = ST;
   }
   const view = g => g.lv ? Object.assign(Object.create(g), {hq:g.lv.hq, aq:g.lv.aq}) : g;          // el partido en juego visto como si acabara ahora, para reusar las piezas del terminado
-  const ckTxt = g => { const r = g.lv.r; return r[1] === 'HT' ? 'Medio tiempo' : r[2] == null ? QS[g.lv.q] : `${QS[g.lv.q]} · ${mmss(r[2])}`; };
+  /* Solo el cuarto, sin reloj (decisión del dueño, 5-dic-2026): el reloj llega a saltos y se detiene sin aviso; mostrarlo sería un dato falso. */
+  const QL = ['1.er cuarto', '2.º cuarto', '3.er cuarto', '4.º cuarto', 'Tiempo extra'], ckTxt = g => g.lv.r[1] === 'HT' ? 'Medio tiempo' : QL[g.lv.q];
   /* Destello de anotación: la misma pieza que el gol de fútbol (scfx, scfp y scfg de ap.css). */
   const FXMS = 8000; let fxT = null, fxSeen = {}, fxOn = {};
   function fxOf(g, as, hs) {         // null, o [lado (0 visita, 1 local), segundos transcurridos]

@@ -25,6 +25,7 @@ incrusta `../multideporte/app.js` como módulo para las pantallas de partido, eq
 | `bb.js`, `bb.css` | Béisbol (MLB y LMB) como módulo dentro del cascarón: día por día, fuera de temporada, previa, juego en vivo, juego terminado, equipo y liga. Todo se calcula a la hora del prototipo. |
 | `bb_prep.py` | Arma `proto/bb.json` y los logos (`img/bb*.webp`): juegos, series, cuadro de postemporada, probabilidad de ganar por entrada e historial. Incluye las tablas propias de equipos. |
 | `bb_fetch.py` | Descarga béisbol (MLB, LMB y, como liga en curso, la LMP) a `api_bb/`: calendario 2026 y 2027, equipos, tablas, estadísticas de equipo, historial y momios. Con `hist`, todas las temporadas desde 2010 (MLB) y 2008 (LMB). |
+| `bk_medir.py` | Mide el reloj de la NBA: consulta todos los partidos de un día cada 15 s (una llamada), guarda cada cambio de estado, minuto y marcador y resume cada cuánto cambia el minuto en juego. |
 | `bb_medir.py` | Consulta todos los juegos de béisbol del día cada 15 s (una llamada) y guarda cada cambio, para medir el vivo. |
 | `bb_live_prep.py` | Convierte una medición (`mediciones/bb_lmp_1202.tar.gz`) en `proto/bb_live.json`: quita las copias viejas del proveedor y reconoce las entradas extra. |
 | `bb_api.tar.gz` | Las respuestas del proveedor usadas para béisbol (2-dic-2026), sin las temporadas anteriores (se bajan con `bb_fetch.py hist`, 36 llamadas). |
