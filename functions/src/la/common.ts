@@ -100,6 +100,11 @@ export function bkColors(left: { id: string; code?: string | null }, right: { id
   return pair(kit(left), kit(right));
 }
 
+/** Béisbol: los colores van en el documento del juego (tabla propia, shared/baseball/teams.ts). */
+export function bbColors(left: { colorHex?: string | null }, right: { colorHex?: string | null }): [string, string] {
+  return pair([left.colorHex || '#64748b', GRAY], [right.colorHex || '#64748b', GRAY]);
+}
+
 export function nflColors(leftId: string, rightId: string): [string, string] {
   const kit = (id: string): readonly [string, string] => NFL_BY_ID[id] ?? ['#64748b', '#6B7280'];
   return pair(kit(leftId), kit(rightId));
@@ -198,6 +203,6 @@ export function followPrio(follows: string[], teams: string[]): number {
 
 /** Deporte de una clave de tarjeta ('bk-123' → 'bk'; sin prefijo → 'fb'). */
 export function sportOfKey(key: string): LiveActivitySport {
-  const m = /^(bk|nfl|f1)-/.exec(key);
+  const m = /^(bk|nfl|f1|bb)-/.exec(key);
   return (m ? m[1] : 'fb') as LiveActivitySport;
 }

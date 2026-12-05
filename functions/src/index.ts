@@ -32,6 +32,11 @@ export {
   nflPollLive, nflSync, nflSyncOdds, nflDaily, nflOnDemand, nflAdmin,
 } from './nfl/functions';
 
+// ── Béisbol: MLB, LMB y LMP (API-Sports, since Dec 2026) ───────────────────
+export {
+  bbPollLive, bbSync, bbSyncOdds, bbDaily, bbOnDemand, bbAdmin,
+} from './baseball/functions';
+
 // ── Fórmula 1 (API-Sports, since Dec 2026) ───────────────────────────────────
 export { f1PollLive, f1Sync, f1Daily, f1Admin } from './f1/functions';
 

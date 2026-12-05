@@ -284,6 +284,16 @@ service cloud.firestore {
     match /nfl_h2h/{id}            { allow read: if true; allow write: if false; }
     // nfl_meta stays server-only (no rule = denied).
 
+    // ── Béisbol (MLB, LMB, LMP): written only by Cloud Functions ──
+    match /bb_games/{id}          { allow read: if true; allow write: if false; }
+    match /bb_game_details/{id}   { allow read: if true; allow write: if false; }
+    match /bb_standings/{id}      { allow read: if true; allow write: if false; }
+    match /bb_season_index/{id}   { allow read: if true; allow write: if false; }
+    match /bb_odds/{id}           { allow read: if true; allow write: if false; }
+    match /bb_h2h/{id}            { allow read: if true; allow write: if false; }
+    match /bb_winprob/{id}        { allow read: if true; allow write: if false; }
+    // bb_meta stays server-only (no rule = denied).
+
     // ── Fórmula 1 (since Dec 2026) ── written only by functions/src/f1.
     match /f1_season/{id}  { allow read: if true; allow write: if false; }
     match /f1_gp/{id}      { allow read: if true; allow write: if false; }

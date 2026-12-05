@@ -1045,12 +1045,13 @@ Código: bloque «En vivo» de `bb.js`, `bb_live_prep.py` (arma `proto/bb_live.j
 - Al terminar, el juego queda como cualquier juego terminado, con la onda y el minuto a minuto guardados.
 
 ### Béisbol: pendientes de servidor (`bb_*`)
-- [ ] Calendario, equipos y tabla calculada una vez al día (la tabla del proveedor llega en ceros; la de LMB no existe).
-- [ ] Lector en vivo: una llamada cada 30 s mientras haya juegos (`games?date=` trae todos); **guardar cada lectura**.
-- [ ] Filtro de copias viejas: ignorar retrocesos de estado, casillas, hits, errores o carreras que duren menos de 5 min.
-- [ ] Armar por media entrada hits, errores, carreras y duración (hit del equipo que no batea → su turno anterior).
-- [ ] Final en entradas extra: no confiar en `FT` (ver la medición); avisos de «Entradas extra» y «Final» con esa regla.
-- [ ] Momios: leerlos el día del juego hasta el primer lanzamiento; después no cambian.
+Código escrito el 5-dic-2026, **sin desplegar** (docs/BEISBOL_SERVIDOR.md).
+- [x] Calendario, equipos y tabla calculada una vez al día (la tabla del proveedor llega en ceros; la de LMB no existe).
+- [x] Lector en vivo: una llamada cada 30 s mientras haya juegos (`games?date=` trae todos); **guardar cada lectura**.
+- [x] Filtro de copias viejas: ignorar retrocesos de estado, casillas, hits, errores o carreras que duren menos de 5 min.
+- [x] Armar por media entrada hits, errores, carreras y duración (hit del equipo que no batea → su turno anterior).
+- [x] Final en entradas extra: no confiar en `FT` (ver la medición); avisos de «Entradas extra» y «Final» con esa regla.
+- [x] Momios: leerlos el día del juego hasta el primer lanzamiento; después no cambian.
 - [ ] Repetir la medición con MLB en la pretemporada (19-feb-2027): confirmar que se comporta igual y ver juegos
       suspendidos o pospuestos.
 

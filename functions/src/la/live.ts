@@ -1,5 +1,5 @@
 /**
- * la/live.ts — lo que cada poller en vivo llama para las Live Activities de NBA, NFL y F1.
+ * la/live.ts — lo que cada poller en vivo llama para las Live Activities de NBA, NFL, béisbol y F1.
  *
  * Sin consultas extra al proveedor: todo sale de lo que el poller acaba de escribir
  * (bk_games + bk_game_details, nfl_games + nfl_game_details, la sesión de f1_gp). Solo se
@@ -27,6 +27,16 @@ import {
   type NflOddsDoc,
   type NflStandingsDoc,
 } from '../shared/nfl/model';
+import {
+  BB_COL,
+  bbSeasonKey as bbSeasonKeyOf,
+  type BbGameDetailDoc,
+  type BbGameDoc,
+  type BbOddsDoc,
+  type BbStandingsDoc,
+} from '../shared/baseball/model';
+import type { SeriesCount } from '../baseball/detect';
+import { bbAttributes, bbKey, buildBbState } from './bb';
 import type { F1GpDoc, F1SeasonDoc, F1SessionDoc } from '../shared/f1/model';
 import type { LiveActivityDevice } from '../live-activity-contract';
 import { autoStartPass, DEVICES_COL, type AutoGame } from './auto';
@@ -61,7 +71,7 @@ const readAll = async <T>(paths: string[]): Promise<Array<T | null>> => {
 const TEN_MIN = 10 * 60_000;
 
 /** Junta los registros del ciclo con los abiertos que ya no salen en el poller (una vez por minuto). */
-async function withOrphans(sport: 'bk' | 'nfl' | 'f1', keys: string[], deep: boolean) {
+async function withOrphans(sport: 'bk' | 'nfl' | 'f1' | 'bb', keys: string[], deep: boolean) {
   const regs = await regsFor(keys);
   const orphans: Reg[] = [];
   if (deep) {
@@ -183,6 +193,70 @@ export async function laNfl(rows: NflGameDoc[], opts: { deep: boolean }): Promis
     }
   } catch (err) {
     logger.warn('la nfl: falló', { err: String(err) });
+  }
+}
+
+// ── Béisbol ───────────────────────────────────────────────────────────────────
+
+export async function laBaseball(rows: BbGameDoc[], opts: { deep: boolean }): Promise<void> {
+  if (!sportsEnabled() && !autoEnabled()) return;
+  try {
+    const nowSec = Math.floor(Date.now() / 1000);
+    const byKey = new Map(rows.map(g => [bbKey(g.id), g]));
+    const standingsOf = (g: BbGameDoc) => cached(`bbs:${g.leagueId}_${g.season}`, TEN_MIN,
+      () => read<BbStandingsDoc>(`${BB_COL.standings}/${bbSeasonKeyOf(g.leagueId, g.season)}`));
+    const oddsOf = (g: BbGameDoc) => (g.status === 'scheduled'
+      ? cached(`bbo:${g.id}`, TEN_MIN, () => read<BbOddsDoc>(`${BB_COL.odds}/${g.id}`)) : Promise.resolve(null));
+    // Cómo queda la serie (solo al final): las filas de los otros juegos de la serie.
+    const seriesOf = async (g: BbGameDoc): Promise<SeriesCount | null> => {
+      if (g.status !== 'finished' || !g.series) return null;
+      const others = await readAll<BbGameDoc>(g.series.games.filter(id => id !== g.id).map(id => `${BB_COL.games}/${id}`));
+      const c: SeriesCount = { away: 0, home: 0 };
+      for (const r of [...others, g]) {
+        if (!r || r.status !== 'finished' || !r.winner) continue;
+        const w = r.winner === 'home' ? r.home.id : r.away.id;
+        if (w === g.away.id) c.away++; else if (w === g.home.id) c.home++;
+      }
+      return c;
+    };
+
+    if (sportsEnabled()) {
+      const { regs, orphanKeys } = await withOrphans('bb', [...byKey.keys()], opts.deep);
+      const lost = orphanKeys.filter(k => !byKey.has(k));
+      (await readAll<BbGameDoc>(lost.map(k => `${BB_COL.games}/${k.slice(3)}`)))
+        .forEach(g => { if (g) byKey.set(bbKey(g.id), g); });
+      const keys = [...byKey.keys()].filter(k => regs.get(k)?.some(r => !r.data.ended));
+      if (keys.length) {
+        const details = await readAll<BbGameDetailDoc>(keys.map(k => `${BB_COL.details}/${k.slice(3)}`));
+        const games: LaGame[] = [];
+        for (let i = 0; i < keys.length; i++) {
+          const g = byKey.get(keys[i])!;
+          const built = buildBbState(g, details[i], await oddsOf(g), nowSec, await seriesOf(g));
+          games.push({
+            key: keys[i], sport: 'bb', build: () => built,
+            attrs: bbAttributes(g, await standingsOf(g)), logos: { home: g.away.logo, away: g.home.logo },
+          });
+        }
+        await sendGames(games, regs);
+      }
+    }
+
+    if (opts.deep && autoEnabled()) {
+      const autos: AutoGame[] = rows.map(g => ({
+        key: bbKey(g.id), sport: 'bb', kickoff: g.timestamp,
+        over: g.status === 'finished' || g.status === 'canceled' || g.status === 'postponed',
+        teams: [`bb:${g.home.id}`, `bb:${g.away.id}`],
+        title: `⚾ ${g.away.shortName} en ${g.home.shortName}`,
+        logos: { home: g.away.logo, away: g.home.logo },
+        async build() {
+          const d = g.status === 'scheduled' ? null : await read<BbGameDetailDoc>(`${BB_COL.details}/${g.id}`);
+          return { attrs: bbAttributes(g, await standingsOf(g)), state: buildBbState(g, d, await oddsOf(g), nowSec).state };
+        },
+      }));
+      await autoStartPass(autos, nowSec);
+    }
+  } catch (err) {
+    logger.warn('la bb: falló', { err: String(err) });
   }
 }
 

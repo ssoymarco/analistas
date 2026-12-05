@@ -1,0 +1,88 @@
+/**
+ * baseball/on-demand.ts — bbOnDemand (callable): data the scheduled jobs don't keep warm.
+ *
+ *   { kind: 'h2h', teamA, teamB }          → bb_h2h/{lo}_{hi}                    1 call   TTL 12 h
+ *   { kind: 'season', leagueId, season }   → bb_season_index + bb_standings of a PAST season   1 call, once
+ *
+ * Budget guard: stops when fewer than 1,500 calls remain today, so the live poller always has room.
+ */
+
+import { BB_COL, bbSeasonKey, type BbH2HDoc } from '../shared/baseball/model';
+import { BB_ALIAS } from '../shared/baseball/teams';
+import { bbGet, bbQuota } from './apisports';
+import type { RawGame } from './apisports-types';
+import { BB_LEAGUE_CONFIG } from './leagues';
+import { syncStandings } from './standings';
+import { remainingToday, saveQuota, type BbStore, type DocData } from './store';
+import { loadSeasons, syncCalendar } from './sync';
+
+export const ON_DEMAND_RESERVE = 1_500;
+const H2H_TTL_MS = 12 * 3_600_000;
+
+export type BbOnDemandRequest =
+  | { kind: 'h2h'; teamA: string; teamB: string }
+  | { kind: 'season'; leagueId: string; season: string };
+
+export interface BbOnDemandResult { ok: boolean; paths: string[]; source: string; calls: number }
+
+const ID = /^\d{1,9}$/;
+
+export function validate(req: unknown): BbOnDemandRequest | null {
+  const r = (req ?? {}) as Record<string, unknown>;
+  const s = (k: string) => (typeof r[k] === 'string' || typeof r[k] === 'number' ? String(r[k]) : '');
+  if (r.kind === 'h2h' && ID.test(s('teamA')) && ID.test(s('teamB')) && s('teamA') !== s('teamB')) {
+    return { kind: 'h2h', teamA: s('teamA'), teamB: s('teamB') };
+  }
+  if (r.kind === 'season' && BB_LEAGUE_CONFIG[s('leagueId')] && /^\d{4}$/.test(s('season'))) {
+    return { kind: 'season', leagueId: s('leagueId'), season: s('season') };
+  }
+  return null;
+}
+
+/** Previous meetings, newest first (pure). Regular season and postseason finals only. */
+export function h2hDoc(games: RawGame[], a: string, b: string, nowMs: number): BbH2HDoc {
+  const [lo, hi] = [a, b].sort((x, y) => Number(x) - Number(y));
+  const norm = (id: number) => BB_ALIAS[String(id)] ?? String(id);
+  const fin = games.filter(g => g.status?.short === 'FT' && g.scores?.home?.total != null && g.scores?.away?.total != null
+    && g.league?.id !== 71).sort((x, y) => y.timestamp - x.timestamp);
+  const wins: [number, number] = [0, 0];
+  for (const g of fin) {
+    const hs = g.scores.home.total!;
+    const as = g.scores.away.total!;
+    if (hs === as) continue;
+    const w = norm(hs > as ? g.teams.home.id : g.teams.away.id);
+    if (w === lo) wins[0]++; else if (w === hi) wins[1]++;
+  }
+  return {
+    teams: [lo, hi], wins,
+    since: fin.length ? new Date(fin[fin.length - 1].timestamp * 1000).getUTCFullYear() : null,
+    last: fin.slice(0, 10).map(g => [g.timestamp, norm(g.teams.away.id), norm(g.teams.home.id), g.scores.away.total, g.scores.home.total, g.league.id].join(',')),
+    fetchedAt: nowMs,
+  };
+}
+
+export async function handleOnDemand(store: BbStore, req: unknown): Promise<BbOnDemandResult> {
+  const r = validate(req);
+  if (!r) return { ok: false, paths: [], source: 'invalid', calls: 0 };
+  if (r.kind === 'h2h') {
+    const [lo, hi] = [r.teamA, r.teamB].sort((x, y) => Number(x) - Number(y));
+    const path = `${BB_COL.h2h}/${lo}_${hi}`;
+    const cur = await store.get(path);
+    if (cur && store.now() - Number(cur.fetchedAt ?? 0) < H2H_TTL_MS) return { ok: true, paths: [path], source: 'cache', calls: 0 };
+    if ((await remainingToday(store, bbQuota.remainingDay)) < ON_DEMAND_RESERVE) return { ok: !!cur, paths: cur ? [path] : [], source: 'budget', calls: 0 };
+    const games = await bbGet<RawGame[]>('/games/h2h', { h2h: `${lo}-${hi}` });
+    await store.set([{ path, data: h2hDoc(games, lo, hi, store.now()) as unknown as DocData, replace: true }]);
+    await saveQuota(store, bbQuota);
+    return { ok: true, paths: [path], source: 'fetched', calls: 1 };
+  }
+  const key = bbSeasonKey(r.leagueId, r.season);
+  const paths = [`${BB_COL.seasonIndex}/${key}`, `${BB_COL.standings}/${key}`];
+  const { seasons } = await loadSeasons(store);
+  if (seasons[r.leagueId]?.season === r.season) return { ok: true, paths, source: 'cache', calls: 0 };
+  if (await store.get(paths[0])) return { ok: true, paths, source: 'cache', calls: 0 };
+  if ((await remainingToday(store, bbQuota.remainingDay)) < ON_DEMAND_RESERVE) return { ok: false, paths: [], source: 'budget', calls: 0 };
+  const res = await syncCalendar(store, { only: [r.leagueId], seasonOverride: { [r.leagueId]: r.season }, rows: false });
+  await syncStandings(store, { keys: [key] });
+  await saveQuota(store, bbQuota);
+  return { ok: true, paths, source: 'fetched', calls: res.calls };
+}
