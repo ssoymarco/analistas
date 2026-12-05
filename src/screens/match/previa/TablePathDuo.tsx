@@ -1,7 +1,7 @@
 // «Su camino en la tabla» de los dos equipos en la previa de fútbol (`FBP.duo`
 // del prototipo, fbp.js): la gráfica del perfil de equipo con dos líneas.
-// Solo en ligas con jornadas y con la temporada a la mano: en copas, liguilla y
-// eliminatorias no sale. Sale del calendario de la temporada en Firestore, el
+// En ligas con jornadas y en su liguilla (el camino de la fase regular de ese
+// torneo; decisión del dueño, 5-dic-2026). En copas no sale. Sale del calendario de la temporada en Firestore, el
 // mismo que usa el perfil de equipo: no gasta consultas al proveedor.
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -17,7 +17,10 @@ import type { Match, Team } from '../../../data/types';
 export function TablePathDuo({ match, home, away, colors }: { match: Match; home: Team; away: Team; colors: MatchColors }) {
   const { t } = useTranslation();
   const r = parseRound(match.roundLabel);
-  const eligible = !!match.seasonId && !isCupLeague(match.leagueId) && r.kind === 'league' && r.number !== null;
+  // Jornadas de liga y también la liguilla (decisión del dueño, 5-dic-2026): en
+  // la liguilla se ve el camino de la fase regular de ese torneo. En copas no.
+  const eligible = !!match.seasonId && !isCupLeague(match.leagueId)
+    && ((r.kind === 'league' && r.number !== null) || r.kind === 'knockout');
   const fixtures = useLeagueFixtures(eligible ? match.seasonId : null);
   const evo = useMemo(() => {
     // Solo el torneo del partido (en Liga MX, el Apertura o el Clausura que se juega).

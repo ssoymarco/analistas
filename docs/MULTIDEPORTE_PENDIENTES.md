@@ -184,6 +184,8 @@ haya tabla y tenga sentido.
 - **NBA:** posible por semana (lugar en su conferencia); hay que revisar que leer toda la temporada no pese.
 - **F1:** no aplica en la previa de un Gran Premio (no son dos equipos); su equivalente sería el camino en el
   campeonato en el perfil del piloto o escudería.
+- **Cambiado por el dueño el 5-dic-2026:** en fútbol también sale en la **liguilla** (y eliminatorias de una liga),
+  con el camino de la fase regular de ese torneo. En copas sigue sin salir. Falta cambiarlo en el prototipo (`FBP.duo`).
 - Pasos: primero se diseña en el prototipo (otra conversación) y después se copia 1:1 a la app.
 
 ### Cuadro de eliminatorias dentro del partido (pedido del dueño, 5-dic-2026; falta diseñarlo en el prototipo)
