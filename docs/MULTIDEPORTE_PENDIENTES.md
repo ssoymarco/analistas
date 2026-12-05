@@ -683,7 +683,34 @@ que no depende de que la conversación despierte.
   20 a 30 s basta**.
 - Igual que en la Práctica 1: sin vuelta actual, sin vuelta rápida de la sesión, sin clima, `grid` y `pits` vacíos.
 
-Faltan: Clasificación (sáb 5-dic) y la carrera (dom 6-dic). Con la carrera se sabrá si llegan la vuelta
+**Clasificación (sáb 5-dic, 14:00 UTC; Q1 2719, Q2 2720, Q3 2721) — medida completa, de 13:50 a 15:25 UTC, una
+lectura cada 20 s, 3,384 llamadas, un solo error del proveedor (14:00:28).**
+- **Cada tramo es una «carrera» aparte con su estado y su tabla.** Horas reales contra las programadas:
+
+  | Tramo | Programado | `Live` | Primeras filas | Primer tiempo | `Completed` | Último cambio |
+  |---|---|---|---|---|---|---|
+  | Q1 | 14:00 | 14:01:28 | 14:01:08 | 14:05:49 | 14:19:48 | 14:20:09 |
+  | Q2 | 14:22 | 14:25:49 | 14:28:09 | 14:31:09 | 14:47:09 | 14:50:29 |
+  | Q3 | 14:42 | 14:54:51 | 14:57:30 | 15:00:37 | 15:07:56 | 15:11:57 |
+
+  **La hora programada de Q2 y Q3 no sirve** (Q3 empezó 13 minutos después): el tramo empieza cuando su estado pasa a
+  `Live`. Entre un tramo y otro pasan de 6 a 8 minutos en los que ninguno está en vivo.
+- **Después de `Completed` la tabla sigue cambiando de 1 a 4 minutos** (vueltas que se estaban terminando). El resultado
+  del tramo hay que leerlo unos 5 minutos después.
+- **Los eliminados no vienen marcados.** Q1 trae a los 22 en su orden final: los eliminados son del 17 al 22. Q2 trae
+  solo a los 16 que pasaron (las filas aparecen conforme salen a pista: 11, luego 15, luego 16) y los eliminados son
+  del 11 al 16; Q3 trae a los 10. Hay que deducirlos por el lugar cuando el tramo termina.
+- **Cambia menos seguido que en práctica.** Q1: 11 cambios en 15 minutos; Q2: 11 en 20; Q3: 7 en 11. Lo más seguido
+  fue cada 40 s, pero hubo huecos de 2 a 4 minutos, incluso al final de Q1 (de 14:13:28 a 14:17:08 sin un solo cambio,
+  justo cuando todos marcan tiempo). **En clasificación la tabla del proveedor va varios minutos atrás de la pista**:
+  no sirve para «quién está en zona de eliminación ahora»; sí para el resultado de cada tramo.
+- Cada fila trae lugar, mejor vuelta, diferencia con el primero y vueltas. Sin vuelta actual, sin clima, `grid` vacío.
+- **La parrilla de salida no se publicó en la medición**: `rankings/startinggrid?race=2622` seguía vacío a las 15:25 UTC,
+  17 minutos después de terminar Q3. Se revisa de nuevo antes de la carrera; mientras, la parrilla se arma con el
+  resultado de Q3, Q2 y Q1 (sin sanciones).
+- Pole: Hadjar 1:23.956; luego Antonelli, Russell, Verstappen y Piastri.
+
+Falta: la carrera (dom 6-dic). Con la carrera se sabrá si llegan la vuelta
 actual, las paradas y las posiciones en pista, que es lo que decide la vista en vivo y el flujo de la carrera.
 
 ### F1: pendientes
