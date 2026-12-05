@@ -136,6 +136,8 @@ https://claude.ai/artifact/VxL3pzyfZnXYTCb9bqQ2Pu. Código en `docs/prototipos/m
 - **Béisbol se lanza ya, con la Liga Mexicana del Pacífico (LMP) como liga completa** además de MLB y LMB (5-dic-2026):
   está en temporada. Quien descargue hoy elige de una vez sus equipos de México y de EUA en la bienvenida. Detalle en
   «Béisbol: Liga Mexicana del Pacífico como liga completa».
+- **Pestaña Alineaciones de fútbol: diseño aprobado** (5-dic-2026, «Apruebo el diseño de Alineaciones»): el del
+  prototipo, con los textos grandes, la cancha a todo el ancho y las fotos en círculo. La app v2 lo copia tal cual.
 - **Las fotos de los jugadores las entrega el proveedor, tal como llegan** (5-dic-2026): no se recortan ni se guardan
   en nuestro servidor. En Alineaciones van en círculo sobre un fondo suave. Detalle en «Fútbol: pestaña Alineaciones
   rediseñada».
@@ -1378,7 +1380,7 @@ Detalle en `docs/REDISENO_V2.md`, «Paso 4 · Fútbol», y lo que hace hoy la ap
   jornada (se calcula con los resultados); mapa de remates o de calor.
 - **Champions 2026/27:** fase de liga de 36 equipos; el proveedor da la tabla única. **Copa del Rey:** sin cuadro fijo.
 
-### Fútbol: pestaña Alineaciones rediseñada (pedido del dueño, 5-dic-2026; **diseñado en el prototipo**, por confirmar)
+### Fútbol: pestaña Alineaciones rediseñada (pedido del dueño, 5-dic-2026; **diseño aprobado por el dueño el 5-dic-2026**)
 
 Pedido: tomar lo mejor de la app publicada. Estructura, de arriba abajo:
 
@@ -1434,7 +1436,7 @@ Decisiones tomadas al construirlo:
 Lo que se encontró en la app publicada (para no perderlo): la cancha con foto y los íconos de gol, cambio y tarjeta
 ya existían; **no** tenía calificaciones, promedio, leyenda ni «Sin actividad», y el cambio no llevaba minuto.
 
-**Para quien construye la app v2:** `panes/AlineacionesPane.tsx` y `alin/*` son copia del diseño anterior; hay que
+**Para quien construye la app v2 (diseño ya aprobado, se puede construir):** `panes/AlineacionesPane.tsx` y `alin/*` son copia del diseño anterior; hay que
 llevarlos al nuevo (`paneAlin`, `pitch`, `xiCard` y la hoja `sh-` en `fb.js`; estilos en `fb.css` desde «.fbxi»).
 El servidor ya manda calificación, capitán, tarjetas, minuto de cambio, por quién, goles, asistencias y foto.
 
