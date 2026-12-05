@@ -19,7 +19,7 @@ Rama de trabajo: `claude/kind-bell-sp4xrr`. La app de la tienda (1.5.0) sale de 
 | 2 | Fútbol rediseñado | En curso (4-dic-2026): pantalla del partido, perfiles de equipo, liga y jugador, hoja «En este partido» y Siguiendo, hechos y comparados con el prototipo; por confirmar en el iPhone |
 | 3 | Pantallas comunes | Hecho, por confirmar en el iPhone (4-dic-2026): Noticias, Perfil, Racha, Hazte Titular, ícono y bienvenida |
 | 4 | Deportes nuevos (NBA y NFL para la 2.0) | En curso (4-dic-2026): NBA, NFL y Fórmula 1 (inicio, partido o Gran Premio y perfiles) hechos y comparados con el prototipo, solo en la Beta; servidores aprobados, se encienden con `scripts/encender-deportes.sh` |
-| 5 | Avisos | En curso (5-dic-2026): avisos de NBA, NFL y Motor en la app y en el servidor (interruptores por deporte, antelación 5/15/30, campana de partido y de GP, tocar un aviso abre su pantalla), **apagados** hasta que el dueño los encienda (`BK_/NFL_/F1_PUSH_ENABLED`). Fútbol: avisos en vivo al límite de la cuenta, en producción. Faltan los pendientes de fútbol H1 a H5, H7, H11, H12, H18 y H19 |
+| 5 | Avisos | En curso (5-dic-2026): avisos de NBA, NFL y Motor en la app y en el servidor (interruptores por deporte, antelación 5/15/30, campana de partido y de GP, tocar un aviso abre su pantalla), **apagados** hasta que el dueño los encienda (`BK_/NFL_/F1_PUSH_ENABLED`). El dueño aprobó encenderlos el 5-dic-2026: `scripts/avisos-deportes.sh` (y `apagar` para volver atrás). Fútbol: avisos en vivo al límite de la cuenta, en producción. Faltan los pendientes de fútbol H1 a H5, H7, H11, H12, H18 y H19 |
 | 6 | Live Activities por deporte | Sin empezar |
 | 7 | Pruebas con personas y publicación | Sin empezar |
 
@@ -293,7 +293,7 @@ oculta. Las rutas conservan su nombre; las pantallas anteriores quedan en el rep
   sigue lo elegido y se abre en Favoritos. Si se omite el paso de avisos, se apagan. No hay «Usar mi correo».
 - **Perfil, Racha, Hazte Titular e ícono** (`src/screens/perfil/`): invitado, con cuenta y Titular, con sus hojas
   (idioma, sobre Analistas, cerrar sesión, eliminar cuenta, privacidad y términos). Se conservan restaurar compras,
-  eliminar cuenta con confirmación y los textos legales. Ocultos: tema «Sistema», «Deportes que ves», redes sociales.
+  eliminar cuenta con confirmación y los textos legales. Oculto: «Deportes que ves» (después de la 2.0). El tema «Sistema» y las redes (Facebook, Instagram, TikTok, YouTube) se agregaron el 6-dic-2026.
   Quien no es Titular ya puede ver los íconos (con candado), como el prototipo.
 
 **Preguntas para el dueño:** ¿abrir en Favoritos o recordar el último deporte? ¿Tema «Sistema»? ¿«Deportes que
@@ -318,8 +318,8 @@ El servidor de Fórmula 1 (`functions/src/f1/`, `docs/F1_SERVIDOR.md`) también 
 - Perfiles de equipo, liga (tabla y playoffs) y jugador, y la hoja de Modo Rival.
 - Ocultos: campana, Modo Estadio y «Seguir solo este partido» (no hay avisos de básquetbol); robos, tapones, rebotes
   por tipo y faltas por jugador (el proveedor no los da); la LNBP, que no tiene diseño.
-- Seguir equipos o jugadores se guarda solo en el teléfono (`analistas_sport_follows`). Guardarlo en la cuenta pide
-  cambiar las reglas de Firestore.
+- Seguir equipos o jugadores se guarda en el teléfono (`analistas_sport_follows`) y, con sesión iniciada, en la cuenta
+  (`users/{uid}.sports`, con los rivales de NBA, NFL y F1; 6-dic-2026). Necesita las reglas nuevas de `firestore.rules`.
 - Arreglo pendiente en el servidor: guarda 0 en tiros de campo de 2 por jugador cuando no hay dato
   (`functions/src/basketball/mapping.ts`).
 

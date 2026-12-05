@@ -46,6 +46,7 @@ import { HistorialPane } from './panes/HistorialPane';
 import { useGameBell } from '../../avisos/GameBell';
 import { Toast, useToast } from '../../noticias/Parts';
 import { PageScrollContext } from '../../../ui/v2/Cuadro';
+import { useSwipeTabs } from '../../../ui/v2/useSwipeTabs';
 
 /** A partir de aquí el título deja su lugar al marcador compacto (`scrollTop > 118`). */
 const COMPACT_AT = 118;
@@ -143,6 +144,7 @@ export function BkMatchScreen({ route }: { route: { params: { gameId: number | s
     setTab(key);
     if (scrollY.current > headH.current) scrollRef.current?.scrollTo({ y: headH.current, animated: false });
   }, []);
+  const swipe = useSwipeTabs(tabs.map(x => x.key), tab, goTab);
 
   // ── Marcador compacto al desplazar ──
   const [compact, setCompact] = useState(false);
@@ -412,7 +414,7 @@ export function BkMatchScreen({ route }: { route: { params: { gameId: number | s
 
         {/* 2 · Contenido */}
         <PageScrollContext.Provider value={pageScroll}>
-          <View style={s.pane}>{pane}</View>
+          <View style={s.pane} {...swipe}>{pane}</View>
         </PageScrollContext.Provider>
       </ScrollView>
     </>,

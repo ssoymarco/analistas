@@ -25,6 +25,14 @@ export const LANGS = [
 export const LEGAL_PRIVACY_URL = 'https://somosanalistas.com/politica-privacidad/';
 export const LEGAL_TERMS_URL = 'https://somosanalistas.com/terminos-y-condiciones/';
 
+/** Redes de Analistas (cuentas que dio el dueño, 6-dic-2026). Facebook toma el lugar de X del prototipo. */
+const SOCIAL = [
+  { abbr: 'FB', name: 'Facebook', url: 'https://www.facebook.com/SomosAnalistas' },
+  { abbr: 'IG', name: 'Instagram', url: 'https://www.instagram.com/somosanalistas' },
+  { abbr: 'TT', name: 'TikTok', url: 'https://www.tiktok.com/@somosanalistas' },
+  { abbr: 'YT', name: 'YouTube', url: 'https://youtube.com/analistas' },
+];
+
 // ── Idioma ────────────────────────────────────────────────────────────────────
 
 export function LangSheet({ visible, onClose, current, onPick }: { visible: boolean; onClose: () => void; current: string; onPick: (id: string) => void }) {
@@ -64,6 +72,21 @@ export function AboutSheet({ visible, onClose, version, site, onSite }: { visibl
   return (
     <Sheet visible={visible} onClose={onClose} title={t('pfx.about')}>
       <SheetText>{t('pfx.aboutBody')}</SheetText>
+      {/* `.apso`: cuatro botones iguales, siglas grandes y el nombre debajo. */}
+      <View style={s.so}>
+        {SOCIAL.map(n => (
+          <Pressable
+            key={n.abbr}
+            onPress={() => Linking.openURL(n.url).catch(() => {})}
+            accessibilityRole="link"
+            accessibilityLabel={t('pfx.openSocial', { name: n.name })}
+            style={({ pressed }) => [s.soB, { backgroundColor: v.surface }, pressed && { opacity: 0.7 }]}
+          >
+            <Text allowFontScaling={false} style={[s.soA, { color: v.t1 }]}>{n.abbr}</Text>
+            <Text allowFontScaling={false} numberOfLines={1} style={[s.soN, { color: v.t3 }]}>{n.name}</Text>
+          </Pressable>
+        ))}
+      </View>
       <View style={[s.kvs, { borderTopColor: v.border2 }]}>
         <View style={[s.kv, { paddingTop: 0 }]}>
           <Text style={[s.kvT, { color: v.t3 }]}>{t('pfx.version')}</Text>
@@ -165,6 +188,10 @@ const s = StyleSheet.create({
   miEmoji: { fontSize: 17, lineHeight: lh(17) },
   miB: { flex: 1, minWidth: 0, fontSize: 14.5, fontWeight: '700', lineHeight: lh(14.5) },
 
+  so: { flexDirection: 'row', gap: 8, marginBottom: 6 },
+  soB: { flex: 1, alignItems: 'center', gap: 3, paddingVertical: 10, paddingHorizontal: 4, borderRadius: 12 },
+  soA: { fontSize: 15, fontWeight: '800', lineHeight: lh(15) },
+  soN: { fontSize: 10.5, fontWeight: '600', lineHeight: lh(10.5) },
   kvs: { marginTop: 0, borderTopWidth: 1, paddingTop: 8 },
   kv: { flexDirection: 'row', justifyContent: 'space-between', gap: 12, paddingVertical: 8 },
   kvT: { fontSize: 13, lineHeight: lh(13) },

@@ -178,13 +178,16 @@ export function resultEvents(g: F1GpDoc, s: F1SessionDoc, names: Names, retired:
   const out: F1Event[] = [ev({ ...common, dedupId: base, body: top, condition: `(${T(F1Topics.all(grp))} || ${T(F1Topics.session(s.id))}) && ${res} && ${NOT(F1Topics.fan)}` })];
   const byD = new Map(rows.map(r => [r.d, r]));
   const who = entrants(s, names);
+  // Quien sigue a un piloto o escudería recibe clasificación, sprint y carrera; las prácticas, solo si las eligió
+  // (todas las prácticas o esa sesión con su campana). Decisión del dueño, 6-dic-2026.
+  const picked = grp === 'fp' ? ` && (${T(F1Topics.all(grp))} || ${T(F1Topics.session(s.id))})` : '';
   for (const d of who.d) {
     const r = byD.get(d);
-    out.push(ev({ ...common, dedupId: `${base}:d${d}`, body: r && rows.indexOf(r) >= 3 ? `${top} · ${lineOf(names, r)}` : top, condition: `${T(F1Topics.driver(d))} && ${res}` }));
+    out.push(ev({ ...common, dedupId: `${base}:d${d}`, body: r && rows.indexOf(r) >= 3 ? `${top} · ${lineOf(names, r)}` : top, condition: `${T(F1Topics.driver(d))} && ${res}${picked}` }));
   }
   for (const t of who.t) {
     const mine = rows.filter(r => r.t === t && rows.indexOf(r) >= 3).slice(0, 2).map(r => lineOf(names, r));
-    out.push(ev({ ...common, dedupId: `${base}:t${t}`, body: mine.length ? `${top} · ${mine.join(' · ')}` : top, condition: `${T(F1Topics.team(t))} && ${res}` }));
+    out.push(ev({ ...common, dedupId: `${base}:t${t}`, body: mine.length ? `${top} · ${mine.join(' · ')}` : top, condition: `${T(F1Topics.team(t))} && ${res}${picked}` }));
   }
   const rival = `${T(F1Topics.on('rival'))} && ${off}`;
   if (s.k === 'race') {

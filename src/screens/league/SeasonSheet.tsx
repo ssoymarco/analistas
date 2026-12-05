@@ -107,7 +107,8 @@ export function SeasonSheet({ visible, title, seasons, selectedId, onSelect, onC
   );
 
   const translateY = anim.interpolate({ inputRange: [0, 1], outputRange: [520, 0] });
-  const maxHeight = height - insets.top - (IOS ? 66 : 48);
+  // `.sheet { max-height: 86% }` del prototipo (en iPhone, 86 % menos los 8 de margen); decisión del dueño, 6-dic-2026.
+  const maxHeight = Math.min(height * 0.86 - (IOS ? 8 : 0), height - insets.top - (IOS ? 66 : 48));
 
   return (
     <Modal visible transparent animationType="none" statusBarTranslucent onRequestClose={onClose}>

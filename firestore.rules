@@ -31,6 +31,15 @@ service cloud.firestore {
           && (!('rivalTeamIds' in fav) || fav.rivalTeamIds is list);
     }
 
+    // users/{uid}.sports: lo que se sigue de NBA, NFL y F1 («bk:team:145»…) y sus
+    // rivales («bk:145», «f1:d106»). Lo escribe FavoritesContext (6-dic-2026).
+    function validSports(sp) {
+      return sp is map
+          && sp.keys().hasOnly(['follows', 'rivals'])
+          && (!('follows' in sp) || (sp.follows is list && sp.follows.size() <= 500))
+          && (!('rivals'  in sp) || (sp.rivals  is list && sp.rivals.size()  <= 200));
+    }
+
     // ── users/{uid} ─────────────────────────────────────────────────────────────
     // Profile + favorites live here.
     match /users/{uid} {
@@ -53,7 +62,10 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys()
                .hasOnly(['displayName', 'username', 'email', 'favorites',
                          'favoritesFb', 'pushToken', 'updatedAt', 'authMethod',
-                         'notificationPrefs'])
+                         'notificationPrefs', 'sports'])
+          // sports: lo que se sigue de NBA, NFL y F1 y sus rivales (6-dic-2026)
+          && (!('sports' in request.resource.data.diff(resource.data).changedKeys())
+              || validSports(request.resource.data.sports))
           // notificationPrefs must be a map if changed
           && (!('notificationPrefs' in request.resource.data.diff(resource.data).changedKeys())
               || request.resource.data.notificationPrefs is map)

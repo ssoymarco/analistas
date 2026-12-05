@@ -51,6 +51,7 @@ import { CampPane } from './panes/CampPane';
 import { F1Bell, F1BellSheet } from '../home/F1BellSheet';
 import { useF1Bells } from '../home/useF1Bells';
 import { Toast, useToast } from '../../noticias/Parts';
+import { useSwipeTabs } from '../../../ui/v2/useSwipeTabs';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const DRV = 'f1:player:';
@@ -107,6 +108,7 @@ export function F1GpScreen({ route }: { route: { params: Params } }) {
     if (scrollY.current > headH.current) scrollRef.current?.scrollTo({ y: headH.current, animated: false });
   }, []);
   const goTab = useCallback((k: GpTabKey) => { haptics.selection(); setTab(k); toTabs(); }, [toTabs]);
+  const swipe = useSwipeTabs(TABS, tab, goTab);
   const onScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
     reportTabBarScroll(e);
     scrollY.current = e.nativeEvent.contentOffset.y;
@@ -263,7 +265,7 @@ export function F1GpScreen({ route }: { route: { params: Params } }) {
           </View>
         )}
 
-        {!canc && <View style={s.pane}>{pane}</View>}
+        {!canc && <View style={s.pane} {...swipe}>{pane}</View>}
       </ScrollView>
 
       <F1Sheet visible={pick} onClose={() => setPick(false)} title={t('f1g.pickTitle')} closeLabel={t('f1g.close')} scroll>

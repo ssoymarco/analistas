@@ -309,6 +309,30 @@ de isla (compacta, expandida, mínima).
 - Falta decidir con el dueño: si aprueba el diseño, y si dentro del partido se agrega un botón «Ver en pantalla de
   bloqueo» en el prototipo.
 
+### Tarjeta de partido de fútbol sin campana (6-dic-2026)
+El dueño vio la hora descentrada en las tarjetas de fútbol. La causa era la campana que la app traía de la versión
+anterior al final de la fila; el prototipo no la tiene (tampoco NBA ni NFL). Se quitó de la tarjeta: la campana del
+partido sigue en su encabezado.
+
+### Respuestas del dueño a las 16 preguntas (6-dic-2026)
+- **Redes en «Sobre Analistas»:** Facebook (facebook.com/SomosAnalistas), Instagram (instagram.com/somosanalistas),
+  TikTok (tiktok.com/@somosanalistas) y YouTube (youtube.com/analistas). No hay X: su lugar lo toma Facebook, con el
+  mismo diseño de cuatro botones del prototipo (falta cambiarlo ahí).
+- **Noticias (WordPress):** el sitio marca la categoría de cada nota; equipos y partido no. El dueño quiere una forma
+  sencilla de poner dentro de la nota un partido (próximo o terminado) y que sus equipos se puedan tocar, en la app y
+  en el sitio. Propuesta por confirmar: pegar en la nota el enlace del partido que da «Compartir» en la app.
+- **Texto al compartir un piloto:** aprobado tal cual: «{nombre} · {equipo} — Sus cifras de la temporada en Analistas:
+  {enlace}».
+- **Planes de datos de NFL y F1 (vencen el 2-ene-2027):** los renueva el dueño; no hay que hacer nada.
+- **El resto, con la recomendación:** 1 diseño del vivo de NFL aprobado por ahora · 2 tema «Sistema» sí · 3 «Deportes
+  que ves» después de la 2.0 · 5 sin entrar con correo · 6 omitir los avisos en la bienvenida los apaga · 8 deslizar
+  entre pestañas del partido sí · 9 guardar en la cuenta lo que se sigue de NBA, NFL y F1 sí (cambia las reglas de
+  Firestore) · 10 estadísticas de equipo de fútbol, 1 consulta por equipo cada 12 h, sí · 11 LNBP con el diseño de la
+  NBA · 12 F1 a quien sigue pilotos: clasificación, sprint y carrera; prácticas solo si las elige · 13 hoja
+  «Temporadas» al 86 % · 16 apagar una sesión de un Gran Premio también apaga los avisos de rival de esa sesión.
+- **Avisos de fútbol pendientes (H1 a H5, H7, H11, H12, H18 y H19):** con las propuestas de
+  `docs/NOTIFICACIONES_REGLAS.md`. En H18, esperar unos minutos antes de mandar el «Final» de una eliminatoria empatada.
+
 ### App
 - [ ] Pasar el prototipo a pantallas reales: menú de deportes, Favoritos combinado, partido de NBA
       (Resumen/En vivo, Jugadores con cancha, Equipos, Tabla, Historial), perfiles de equipo, jugador y liga.

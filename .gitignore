@@ -49,3 +49,6 @@ workers/**/.wrangler/
 
 # Football data-layer tests (scripts/fb-tests)
 scripts/fb-tests/.build/
+
+# Interruptores del servidor que se guardan solo en la Mac del dueño (scripts/avisos-deportes.sh)
+functions/.env.analistas-8ba26
