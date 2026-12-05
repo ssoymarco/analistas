@@ -30,11 +30,11 @@ https://claude.ai/artifact/VxL3pzyfZnXYTCb9bqQ2Pu. Código en `docs/prototipos/m
   quien sigue solo fútbol y luego agrega la NBA pasa a abrir en Favoritos.
 - **Sin «Sigues a Pérez» en Favoritos** (dueño, 5-dic-2026): la tarjeta de un Gran Premio ya no dice «Sigues a …» ni
   «Sigues la Fórmula 1»; solo «Sigues este Gran Premio» cuando entró por su campana (como «Sigues este partido» en
-  los otros deportes). Falta quitarlo también del prototipo (`f1Why` en `f1Card`).
+  los otros deportes). En el prototipo también quedó así (5-dic-2026).
 - **Tarjetas sin estadio** (dueño, 5-dic-2026): se quedan como están; solo el Gran Premio muestra su circuito.
 - **Buscar sin teclado al abrir** (dueño, 5-dic-2026): al abrir la búsqueda no sube el teclado; primero se ven
-  las recientes, lo que sigues y las sugerencias. El teclado sube al tocar la caja. (El prototipo aún lo enfoca
-  solo: hay que quitarlo ahí también.)
+  las recientes, lo que sigues y las sugerencias. El teclado sube al tocar la caja. En el prototipo también quedó así
+  (5-dic-2026): búsqueda global, de fútbol y de béisbol.
 - **Seguir** está disponible en la previa, en vivo y en partidos terminados. La campana del partido sirve para
   **seguir solo ese partido** (sin seguir al equipo): avisa inicio, final y cierre apretado, y el partido
   aparece en Favoritos hasta que termina.
@@ -173,27 +173,82 @@ https://claude.ai/artifact/VxL3pzyfZnXYTCb9bqQ2Pu. Código en `docs/prototipos/m
 - [ ] Avisos: inicio, final, **cierre apretado** (diferencia de 5 o menos en el último cuarto),
       jugador seguido. Modo Estadio aplica igual.
 
-### «Su camino en la tabla» en la previa (pedido del dueño, 5-dic-2026; falta diseñarlo en el prototipo)
-Pedido: en la previa de un partido, una gráfica pequeña con cómo se han movido en la tabla **los dos equipos** que
-se enfrentan (la de «Su camino en la tabla» del perfil de equipo, pero con dos líneas). En todos los deportes donde
-haya tabla y tenga sentido.
-- **Fútbol:** sí. Sale de los mismos datos que la gráfica del perfil (`evolution()` en `src/screens/team/logic.ts`,
-  calendario de la temporada en Firestore): no gasta consultas al proveedor. Solo en ligas con jornadas (en copas
-  y liguilla no; en Liga MX, la fase regular).
-- **NFL:** sí, semana por semana (lugar en su división o conferencia), calculado con los resultados ya guardados.
-- **NBA:** posible por semana (lugar en su conferencia); hay que revisar que leer toda la temporada no pese.
-- **F1:** no aplica en la previa de un Gran Premio (no son dos equipos); su equivalente sería el camino en el
-  campeonato en el perfil del piloto o escudería.
-- **Cambiado por el dueño el 5-dic-2026:** en fútbol también sale en la **liguilla** (y eliminatorias de una liga),
-  con el camino de la fase regular de ese torneo. En copas sigue sin salir. Falta cambiarlo en el prototipo (`FBP.duo`).
-- Pasos: primero se diseña en el prototipo (otra conversación) y después se copia 1:1 a la app.
+### «Su camino en la tabla» en la previa (pedido del dueño, 5-dic-2026; **diseñado en el prototipo**, por confirmar)
+Pedido: en la previa de un partido (fútbol, NFL y NBA), la gráfica «Su camino en la tabla» del perfil de equipo con
+**los dos equipos**: dos líneas, una del color de cada uno; al tocar una jornada o semana se ve el lugar de los dos.
 
-### Cuadro de eliminatorias dentro del partido (pedido del dueño, 5-dic-2026; falta diseñarlo en el prototipo)
-Pedido: en la pestaña Tabla de un partido de eliminatoria (Liguilla, Champions, copas, playoffs de NBA y NFL), el
-cuadro debe verse **igual que la pestaña «Liguilla» / «Cuadro» del perfil de la liga** del prototipo, no con el
-formato anterior. Hoy el prototipo dice «El cuadro de la competencia llega en el siguiente paso» y la app conserva el
-cuadro de la versión anterior (`src/screens/match/tabla/Brackets.tsx`). La app ya tiene el cuadro nuevo del perfil
-de liga (`src/screens/league/Bracket.tsx`, `CuadroPane`): cuando el prototipo lo dibuje en el partido, se reusa.
+Cómo quedó en el prototipo (5-dic-2026), para copiarlo 1:1 a la app:
+- **Una sola pieza común**: `camino()` y `caminoBody()` en `docs/prototipos/f1/app.js` (estilos junto a los de la
+  gráfica del perfil, en `fbp.css`, clases `cams` y `fqev cam`). Cada deporte calcula los lugares y le pasa:
+  rondas, lugares de cada equipo por ronda, cuántos equipos hay en la tabla, en qué lugares va una línea con
+  etiqueta, y siglas, nombre, logo y color de cada equipo.
+- **Dónde va:** en la pestaña Previa, justo después de «Cómo llegan».
+- **Qué se ve:** título, los dos equipos con su color (visitante a la izquierda en NFL y NBA; local a la izquierda
+  en fútbol, como el resto de la pantalla), la gráfica con un punto por ronda y, arriba de la ronda elegida,
+  «Jornada 14 · ATH 8.º · RMA 3.º». Abre en la última ronda. Tocar otra ronda redibuja solo la gráfica (la pantalla
+  no se mueve). Los colores son los del partido (si se parecen, el segundo equipo usa su alterno).
+- **Fútbol** (`FBP.duo` en `fbp.js`): jornada por jornada, con el mismo cálculo del perfil (`evo`). Solo si la liga no
+  es copa y la temporada está completa desde la jornada 1. **También sale en la liguilla y en las eliminatorias de
+  una liga** (decisión del dueño, 5-dic-2026), con el camino completo de la fase regular de ese torneo. En copas no
+  se dibuja. Líneas en el 1.º, la mitad y el último lugar.
+- **NFL** (`tablePath` en `nfl.js`): semana por semana (solo semanas completas anteriores al partido), con el **lugar
+  en su conferencia** del 1.º al 16.º, en el orden de la pestaña Tabla (los cuatro líderes de división primero).
+  Línea en el 7.º (corte de postemporada). Se eligió la conferencia y no la división porque del 1.º al 4.º la
+  gráfica casi no se mueve. Los empates de semanas pasadas se deshacen con marca en la división, en la conferencia
+  y diferencia de puntos (aproximación: el proveedor solo da la tabla de hoy); la última semana usa el orden de
+  la tabla del proveedor, así coincide con «Cómo llegan» y con la Tabla.
+- **NBA** (`tablePath` en `docs/prototipos/multideporte/app.js`): por semana (lunes a domingo; la última es la semana en
+  curso), con el lugar en su conferencia del 1.º al 15.º. Líneas en el 6.º (playoffs directo) y el 10.º (Play-In).
+  Pesa poco: se calcula con los resultados que la pantalla ya tiene.
+- **Pie:** en NFL y NBA, una línea que dice qué lugar es («Lugar en su conferencia al cierre de cada semana…»).
+  En fútbol no lleva.
+- **F1:** no aplica (no son dos equipos).
+- En el prototipo, fútbol solo lo muestra en LaLiga y Premier League porque son las ligas con la temporada completa
+  cargada; en la app sale de los mismos datos que la gráfica del perfil (`evolution()` en
+  `src/screens/team/logic.ts`), sin gastar consultas.
+
+### Cuadro de eliminatorias dentro del partido (pedido del dueño, 5-dic-2026; **diseñado en el prototipo**)
+Pedido: en la pestaña Tabla de un partido de eliminatoria (Liguilla, Champions, copas, playoffs de NBA, NBA Cup y
+NFL), el cuadro se ve **igual que la pestaña «Liguilla» / «Cuadro» del perfil de la liga**, con la llave del partido
+resaltada. Ya está en el prototipo; para copiarlo 1:1:
+
+- **Pieza común `cuadro(o)`** (`docs/prototipos/f1/app.js`; estilos `.fqbr` en `fbp.css`). Mismo marcado que el cuadro
+  del perfil de liga (la app ya lo tiene en `src/screens/league/Bracket.tsx`, `CuadroPane`: se reusa). Lo nuevo:
+  - **Llave resaltada**: borde de 2 px del color de marca (`.tie.cur`) y, dentro, el renglón del partido abierto en
+    negritas (`.legs .on`); ese renglón no se toca (ya estás ahí).
+  - **Orden**: la llave del partido va primera en su columna y sus rondas anteriores quedan a su altura (el camino del
+    partido arriba). Sin partido abierto (perfil de liga) el orden no cambia.
+  - **Al entrar**, el cuadro se desliza solo hasta la columna de esa llave y, si quedó abajo de lo visible (una final
+    junto a ocho octavos), la pantalla baja hasta ella. Al repintar se queda donde lo dejó el usuario (`cuadroInit`).
+  - **La final ya se anuncia** (pedido del dueño, 5-dic-2026): si la última ronda con partidos tiene dos llaves, la
+    columna siguiente dice «Toluca o Cruz Azul» y «Monterrey o Guadalajara» (o el que ya avanzó) en vez de «Por
+    definir». Con más de dos llaves sigue «Por definir»: el cruce depende de la tabla o del sorteo. Pendiente: cuando
+    el torneo tenga cuadro fijo y el dato del cruce (Mundial), hacer lo mismo en todas las rondas; y poner la fecha
+    de la final cuando el partido ya exista en el calendario (hoy el prototipo no la tiene cargada).
+  - Equipo «Por definir» dentro de una llave y series con los juegos a dos columnas (`.legs.g2`).
+- **Fútbol** (`paneKO` en `fb.js`, `FBP.bracket(k, partido)`): aplica si la ronda del partido es una de `KO` (ahora
+  también «Ronda de 128», «Ronda de 64» y «Dieciseisavos de final», además de octavos a final; por eso las copas que
+  van en esas rondas ya tienen pestaña «Cuadro» en su perfil). Si la liga también tiene tabla, arriba va un selector
+  `Liguilla | Clasificación` (Liga MX), `Cuadro | Clasificación` (MLS, Argentina) o `Cuadro | Grupos` (copas con
+  grupos); abre en el cuadro. En una ronda previa de copa sin tabla se ve el cuadro sin resaltar. MLS: los octavos son
+  al mejor de tres, así que ahí el número son los partidos ganados y los renglones dicen «Juego 1, 2, 3».
+  La Champions de esta temporada está en fase de liga (sus partidos muestran la tabla); el cuadro sale igual en cuanto
+  haya octavos.
+- **NBA** (`koOf`, `paneCuadro` en `docs/prototipos/multideporte/app.js`):
+  - *Playoffs*: columnas Primera ronda / Semifinales de conferencia / Finales de conferencia / Finales. El número son
+    los **juegos ganados de la serie**; debajo, cada juego con quién lo ganó («J3 · CLE 126–104»), a dos columnas; se
+    abre el juego si tiene detalle. Campeón arriba. Los partidos de playoffs ganan la pestaña **Tabla** (en el
+    prototipo son los que se abren desde Historial; los datos salen de la temporada anterior, `BKH.po`).
+  - *NBA Cup* (cuartos, semifinales y final, a partido único): el número es el marcador; renglón «Único · 4 dic ·
+    18:00». El selector de la pestaña queda `Cuadro | Oeste | Este | Divisiones` y abre en Cuadro.
+- **NFL** (`poBracket`, `postList` en `nfl.js`): Ronda de comodines / Ronda divisional / Campeonatos de conferencia /
+  Super Bowl, a partido único: el número es el marcador, el de abajo juega en casa y el renglón dice la conferencia y
+  la fecha. El selector queda `Cuadro | AFC | NFC | Divisiones`. **La temporada 2026 todavía no tiene partidos de
+  postemporada**, así que en el prototipo no hay dónde tocarlo; se probó con los playoffs de la temporada 2025.
+- **Perfil de liga de NBA y NFL, pestaña «Playoffs»** (temporadas anteriores; decisión del dueño, 5-dic-2026): usa
+  este mismo cuadro en vez de las listas por ronda (`poCuadro` en NBA, `poBracket` en NFL). Se conserva arriba la
+  tarjeta del campeón de cada deporte; en NBA sigue abajo el bloque de Play-In y en NFL el pie con los equipos que
+  descansaron en la ronda de comodines.
 
 ### Zonas de las tablas de fútbol (corrección pedida por el dueño, 5-dic-2026)
 El dueño vio mal señalada la tabla de la Premier: el descenso salía como «Champions League» porque «Championship»
@@ -210,7 +265,76 @@ la app (`src/screens/match/tabla/zones.ts`). Reglas:
 - Champions/Europa/Conference (fase de liga), MLS y Liga MX: verde «Fase final» y azul «Repechaje».
 - Lo que el proveedor no marca no se inventa: el lugar de Conference League de la Premier depende de quién gane las
   copas y el proveedor no lo señala.
-- Falta copiarlo al prototipo (`fb.js`, nombre y zona de cada lugar), que tiene el mismo error.
+- **Ya está en el prototipo** (5-dic-2026): `zoneInfo` y `zoneCtx` en `fb.js` leen cada renglón con las mismas reglas
+  que `zones.ts`. El prototipo no tiene segundas divisiones cargadas; esas reglas se probaron con las descripciones
+  de la Championship y la 2. Bundesliga.
+
+### Live Activities de cada deporte (pedido del dueño, 5-dic-2026; **diseño aprobado por el dueño el 5-dic-2026**)
+Pedido: «Diseña las Live Activities de cada deporte (fútbol, NBA, NFL, béisbol y Motor): pantalla bloqueada y
+Dynamic Island compacta y expandida, con el marcador, el reloj o la vuelta, el último evento y algún dato
+importante». Están en el prototipo como maqueta (`la.js`, `la.css`): arriba de la página, «Live Activities ·
+pantalla de bloqueo e isla». Cinco momentos por deporte (antes, en vivo, una jugada, descanso, final) y tres formas
+de isla (compacta, expandida, mínima).
+
+- **Una sola anatomía** para fútbol, NBA, NFL y béisbol, que parte de la Live Activity de fútbol que ya tiene la app
+  (contrato v2, `targets/live-activity/index.swift`): liga y estado arriba; los dos escudos con nombre, su lugar o
+  récord y el marcador grande; lo último que pasó; y una franja con el dato del deporte. Fondo oscuro con el color
+  de los dos equipos en las esquinas. Motor cambia el marcador por la vuelta y el podio.
+- **Al anotar**: el número de quien anota se enciende con el color de su equipo y el renglón del último evento se
+  tiñe igual. Sin globo «GOL» (decisión del dueño del 3-dic).
+- **Dato por deporte** (solo lo que el proveedor entrega en vivo):
+  - Fútbol: goleadores y expulsados por lado (roja marcada en el escudo); posesión con barra, tiros a puerta,
+    córners y amarillas. Es lo que ya manda el contrato v2.
+  - NBA: máximo anotador de cada equipo; último evento = racha o cambio de ventaja (se calcula del marcador, no hay
+    jugada a jugada); triples, rebotes y pérdidas. En el descanso, el marcador por cuarto.
+  - NFL: pase del mariscal de cada equipo; último evento = la última anotación; yardas, primeros y diez y pérdidas.
+    No hay oportunidad ni yarda (el proveedor no las da).
+  - Béisbol: pizarra por entradas con C-H-E y la entrada en curso en verde; último evento = las carreras de la
+    entrada. No hay bases, outs ni cuenta.
+  - Motor: «Vuelta 34/58» con barra de avance, podio (siglas, color del equipo, diferencia), renglón del piloto que
+    sigues (posición, lugares ganados, diferencia) y lo último (parada, nuevo líder, bandera roja, vuelta rápida).
+    Si no sigues a nadie, la isla muestra al líder. **Depende de la medición de la carrera del 6-dic**: cada cuánto
+    cambian posiciones y diferencias decide qué tan vivo puede ir.
+- **Sin reloj en NBA y NFL (decisión del dueño, 5-dic-2026):** la Live Activity muestra solo el cuarto («3.er cuarto»),
+  sin minuto ni segundos. El reloj de la NFL llega a saltos (lo normal cada 2 minutos, hasta 16 sin cambio) y el de la
+  NBA solo trae el minuto; los dos se detienen sin aviso, y la tarjeta se actualiza a lo más una vez por minuto. Un
+  reloj ahí sería un dato falso. Fútbol sí lleva minuto: su reloj no se detiene.
+- **NFL sin reloj también dentro de la app (decisión del dueño, 5-dic-2026):** la tarjeta del día y el partido en vivo
+  dicen solo «3.er cuarto» (`ckTxt` en `nfl.js`). El reloj de cada anotación en la lista de anotaciones se queda: es
+  un dato de la jugada, no un reloj que corre.
+- **NBA: el minuto se queda por ahora y se mide.** No hubo NBA el sábado 5; se mide el domingo 6-dic (cuatro partidos
+  desde las 20:30 UTC) con `bk_medir.py` (una consulta cada 15 s para todos los partidos). No hay reloj oficial contra
+  el cual comparar: se mide cada cuánto cambia el minuto en juego, los huecos sin cambio y los saltos de más de un
+  minuto. Si se atrasa más de un minuto con frecuencia, se quita también.
+- **Dynamic Island**: compacta = escudo y marcador a cada lado de la cámara (Motor: tu piloto y la vuelta);
+  expandida = escudos y marcador a los lados de la cámara, el estado justo debajo y abajo lo último y la franja;
+  mínima = solo el marcador (Motor: «P8»). La isla es siempre negra y nada se dibuja sobre la cámara.
+- **Medidas** (límites de iOS): tarjeta ≤ 160 pt (las maquetas miden 139–158) e isla expandida ≤ 160 pt (121–141).
+  Nombres: el corto si cabe en los dos equipos, si no las siglas en ambos (en NBA el marcador llega a tres cifras).
+- **Antes de empezar**: la hora, la cuenta regresiva, «hacia dónde se inclina» con los colores de los equipos (sin
+  nombrar casas de apuestas) y el estadio.
+- **Para construirlas** (versión nueva de la app, junto con lo de «Requieren versión nueva»): el contrato pasa a
+  llevar `deporte` y un bloque por deporte; los escudos de NBA, NFL y béisbol y los colores de equipo llegan por el
+  grupo de apps como en fútbol (respaldo: círculo con las siglas y el color). Máximo una actualización por minuto
+  desde el servidor, más las de anotación. En Android, el aviso fijo usa los mismos datos.
+- **Automática para lo que sigues (decisión del dueño, 5-dic-2026):** la Live Activity arranca sola en los partidos
+  de los equipos y pilotos que el usuario tiene en Siguiendo (push-to-start, iOS 17.2+; en Android, el aviso fijo).
+- **Botón en el partido (decisión del dueño, 5-dic-2026): etiqueta «Pantalla de bloqueo» con + / ✓**, en todos los
+  deportes (`laPill` y `laRow` en `app.js`; estilos `.lapl` y `.prow` en `f1.css`). Usa el + y la ✓ verde de los
+  botones de seguir. Va en la «fila de modos» arriba del marcador: en la previa comparte fila con la fecha y la hora;
+  en vivo va junto a la franja de Modo Estadio (acortada a «Modo Estadio · 3 min»). Ya encendido si sigues a alguno
+  de los dos equipos (en Gran Premio, a cualquier piloto o escudería); tocarlo lo cambia solo para ese partido y un
+  aviso breve dice qué pasó. No sale en partidos terminados. En Android dice «Aviso fijo».
+  - Se compararon tres variantes con capturas y el dueño eligió esta. Descartadas: pastilla con interruptor (más
+    pesada; en la previa la fila quedaba de orilla a orilla) e ícono en el encabezado junto a la campana (cortaba el
+    título de la liga en la mitad de las competencias y un ícono solo no explica qué hace).
+  - Está en fútbol, NFL, NBA, béisbol (también en la muestra del vivo) y Gran Premio. En la NBA del prototipo no hay
+    un partido en vivo para verlo; usa la misma pieza.
+- **Aprobado por el dueño (5-dic-2026):** el diseño de las tarjetas (pantalla de bloqueo e isla) de los cinco
+  deportes y un **tope de tres Live Activities a la vez**. Cuando coinciden más de tres partidos seguidos, propuesta
+  por confirmar al construir: primero las que el usuario encendió a mano en el partido, luego las automáticas en el
+  orden de Siguiendo; al terminar una, entra la siguiente.
+- Falta: construirlas en la app (versión nueva) y, para Motor, lo que diga la medición de la carrera del 6-dic.
 
 ### Tarjeta de partido de fútbol sin campana (6-dic-2026)
 El dueño vio la hora descentrada en las tarjetas de fútbol. La causa era la campana que la app traía de la versión
