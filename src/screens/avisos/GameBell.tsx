@@ -1,4 +1,4 @@
-// La campana de un partido de básquetbol o NFL (`gf` del prototipo) y el botón
+// La campana de un partido de básquetbol, NFL o béisbol (`gf` del prototipo) y el botón
 // «🔔 Seguir solo este partido» / «✓ Sigues este partido» de su Previa.
 //
 // Igual que el prototipo: si sigues a uno de los dos equipos, la campana silencia
@@ -12,9 +12,10 @@ import { Text } from '../../ui/Text';
 import { lh, useV2 } from '../../theme/v2';
 import { haptics } from '../../utils/haptics';
 import { sportFollowKey, useFavorites } from '../../contexts/FavoritesContext';
-import { gameBellOn, toggleGameBell, useSportNotif } from '../../services/sportNotif';
+import { gameBellOn, toggleGameBell, useSportNotif, type GameBellSport } from '../../services/sportNotif';
+import { bbClubOf, type BbGameDoc } from '../../services/baseball/types';
 
-export function useGameBell(sp: 'bk' | 'nfl', game: { id: string | number; timestamp: number; homeTeam: { id: string | number }; awayTeam: { id: string | number } } | null | undefined) {
+export function useGameBell(sp: GameBellSport, game: { id: string | number; timestamp: number; homeTeam: { id: string | number }; awayTeam: { id: string | number } } | null | undefined) {
   const { t } = useTranslation();
   const { isFollowingSport } = useFavorites();
   const state = useSportNotif();
@@ -26,10 +27,22 @@ export function useGameBell(sp: 'bk' | 'nfl', game: { id: string | number; times
     if (!game) return '';
     haptics.light();
     const nowOn = toggleGameBell(sp, id, game.timestamp, teamF);
-    if (!nowOn) return t(teamF ? 'av5.tMuted' : 'av5.tUnfollowed');
+    if (!nowOn) return sp === 'bb' ? t(teamF ? 'av5.tMutedBb' : 'av5.tUnfollowedBb') : t(teamF ? 'av5.tMuted' : 'av5.tUnfollowed');
+    if (sp === 'bb') return t(teamF ? 'av5.tUnmutedBb' : 'av5.tFollowBb');
     return t(teamF ? 'av5.tUnmuted' : sp === 'bk' ? 'av5.tFollowBk' : 'av5.tFollowNfl');
   }, [game, sp, id, teamF, t]);
   return { on, toggle };
+}
+
+/**
+ * La campana de un juego de béisbol: los equipos se siguen por su club (Charros es
+ * uno solo en LMB y LMP) y los avisos dicen «juego» (bb.js › click('gf')).
+ */
+export function useBbGameBell(game: BbGameDoc | null | undefined) {
+  const g = game
+    ? { id: game.id, timestamp: game.timestamp, homeTeam: { id: game.home.club ?? bbClubOf(game.home.id) }, awayTeam: { id: game.away.club ?? bbClubOf(game.away.id) } }
+    : null;
+  return useGameBell('bb', g);
 }
 
 /** `.cta` / `.cta.on` al final de la Previa. */

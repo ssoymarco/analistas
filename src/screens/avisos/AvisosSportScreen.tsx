@@ -1,4 +1,4 @@
-// «Notificaciones de básquetbol», «… de NFL» y «… de motor» (`notif({sp})` del
+// «Notificaciones de básquetbol», «… de NFL», «… de béisbol» y «… de motor» (`notif({sp})` del
 // prototipo, con las secciones de `NPD`): lo que abre la campana del encabezado
 // de cada deporte y su renglón en el índice.
 //
@@ -45,6 +45,17 @@ function sections(sp: NotifSport, t: TFunction): Sec[] {
       ['close', '🔥', t('av5.close'), t('av5.closeNflDesc')],
       ['end', '🏁', t('av5.end')],
       ['player', '⭐', t('av5.player'), t('av5.playerNflDesc')],
+    ]],
+  ];
+  if (sp === 'bb') return [
+    [t('av5.secBeforeBb'), [['rem', '⏰', t('av5.rem'), t('av5.remDescBb')]]],
+    [t('av5.secDuringBb'), [
+      ['start', '▶️', t('av5.startBb')],
+      ['runs', '🏃', t('av5.runs'), t('av5.runsDesc')],
+      ['flip', '🔄', t('av5.flip'), t('av5.flipDesc')],
+      ['close', '🔥', t('av5.close'), t('av5.closeBbDesc')],
+      ['extra', '➕', t('av5.extra')],
+      ['end', '🏁', t('av5.endBb'), t('av5.endBbDesc')],
     ]],
   ];
   return [
@@ -120,7 +131,7 @@ export function AvisosSportScreen({ sport }: { sport: NotifSport }) {
           />
         </Pc>
 
-        <Cap>{t(sport === 'f1' ? 'av5.footF1' : 'av5.footTeams')}</Cap>
+        <Cap>{t(sport === 'f1' ? 'av5.footF1' : sport === 'bb' ? 'av5.footBb' : 'av5.footTeams')}</Cap>
       </ScrollView>
     </SafeAreaView>
   );

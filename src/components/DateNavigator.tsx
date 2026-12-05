@@ -64,6 +64,8 @@ interface DateNavigatorProps {
   onCalendarPress?: () => void;
   /** Match counts keyed by ISO date string */
   matchCounts?: Record<string, number>;
+  /** Claves del texto de la cuenta (béisbol dice «juegos»); por omisión «partidos». */
+  countKeys?: { one: string; many: string };
 }
 
 export const DateNavigator: React.FC<DateNavigatorProps> = ({
@@ -71,6 +73,7 @@ export const DateNavigator: React.FC<DateNavigatorProps> = ({
   onSelectDate,
   onCalendarPress,
   matchCounts,
+  countKeys,
 }) => {
   const flatRef = useRef<FlatList>(null);
   const v = useV2();
@@ -142,12 +145,12 @@ export const DateNavigator: React.FC<DateNavigatorProps> = ({
         {/* Match count */}
         {count !== undefined && count > 0 && (
           <Text style={[s.matchCount, { color: isSelected ? v.emerald : v.t3 }]}>
-            {t(count === 1 ? 'dates.matchCountOne' : 'dates.matchCount', { count })}
+            {t(count === 1 ? countKeys?.one ?? 'dates.matchCountOne' : countKeys?.many ?? 'dates.matchCount', { count })}
           </Text>
         )}
       </TouchableOpacity>
     );
-  }, [safeIndex, v, handleSelect, matchCounts, t]);
+  }, [safeIndex, v, handleSelect, matchCounts, countKeys, t]);
 
   const getItemLayout = useCallback((_: any, index: number) => ({
     length: ITEM_WIDTH,

@@ -15,7 +15,7 @@ import type { SportId } from '../ui/v2/icons';
 import { useFavorites } from '../contexts/FavoritesContext';
 
 const CHOSEN_KEY = 'v2.chosenSport';
-const SPORTS: SportId[] = ['mio', 'fb', 'bk', 'nfl', 'f1'];
+const SPORTS: SportId[] = ['mio', 'fb', 'bk', 'nfl', 'f1', 'bb'];
 
 let current: SportId = 'fb';
 /** ¿Ya se decidió con qué deporte abrir? Antes, la primera pestaña espera en blanco. */
@@ -60,7 +60,7 @@ export function startSportFor(follows: {
 }): SportId {
   const followed: SportId[] = [];
   if (follows.fb) followed.push('fb');
-  for (const sp of ['bk', 'nfl', 'f1'] as const) {
+  for (const sp of ['bk', 'nfl', 'f1', 'bb'] as const) {
     if (follows.sportKeys.some(k => k.startsWith(`${sp}:`))) followed.push(sp);
   }
   if (followed.length >= 2) return 'mio';

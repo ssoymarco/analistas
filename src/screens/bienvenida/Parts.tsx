@@ -276,7 +276,13 @@ export function LevelTrack({ labels, value, onChange }: { labels: string[]; valu
 
 // ── 4 · Un equipo en la cuadrícula (`.apot`) ─────────────────────────────────
 
-export function TeamTile({ item, on, width, onPress }: { item: SigItem; on: boolean; width: number; onPress: () => void }) {
+export function TeamTile({ item, on, width, onPress, icon, tag }: {
+  item: SigItem; on: boolean; width: number; onPress: () => void;
+  /** Escudo propio (las siglas con el color del club en béisbol). */
+  icon?: React.ReactNode;
+  /** La liga debajo del nombre, donde un deporte mezcla varias (béisbol: «MLB», «LMP y LMB»). */
+  tag?: string;
+}) {
   const v = useV2();
   const [failed, setFailed] = React.useState(false);
   return (
@@ -295,17 +301,22 @@ export function TeamTile({ item, on, width, onPress }: { item: SigItem; on: bool
       ]}
     >
       <View style={s.tileIc}>
-        {isImageUri(item.image) && !failed ? (
+        {icon ?? (isImageUri(item.image) && !failed ? (
           <Image source={{ uri: item.image }} style={s.tileImg} contentFit="contain" recyclingKey={item.image} onError={() => setFailed(true)} />
         ) : (
           <Text allowFontScaling={false} style={[s.tileAv, { color: v.t2 }]}>
             {item.emoji || initials(item.name)}
           </Text>
-        )}
+        ))}
       </View>
       <Text numberOfLines={1} style={[s.tileB, { color: v.t1 }]}>
         {item.name}
       </Text>
+      {!!tag && (
+        <Text numberOfLines={1} style={[s.tileTag, { color: v.t3 }]}>
+          {tag}
+        </Text>
+      )}
       {on && (
         <View style={[s.tileCk, { backgroundColor: v.brand }]}>
           <CheckIcon size={11} color={v.onBrand} />
@@ -613,6 +624,7 @@ const s = StyleSheet.create({
   tileImg: { width: 44, height: 44 },
   tileAv: { fontSize: 20, fontWeight: '800', lineHeight: lh(20) },
   tileB: { maxWidth: '100%', fontSize: 12, fontWeight: '700', lineHeight: 14.4, textAlign: 'center' },
+  tileTag: { maxWidth: '100%', marginTop: -5, fontSize: 10, fontWeight: '700', lineHeight: lh(10), letterSpacing: 0.2, textAlign: 'center' },
   tileCk: { position: 'absolute', top: 6, right: 6, width: 18, height: 18, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
 
   sec: { borderRadius: 12, overflow: 'hidden' },

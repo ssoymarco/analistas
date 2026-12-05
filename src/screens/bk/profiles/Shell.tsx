@@ -23,7 +23,7 @@ import { PTabs } from './parts';
 const COMPACT_AT = 150;
 
 export function Shell<K extends string>({
-  miniLogo, miniName, hero, tabs, tab, onTab, children, overlay,
+  miniLogo, miniName, hero, tabs, tab, onTab, children, overlay, tabsAuto,
 }: {
   miniLogo?: string;
   miniName: string;
@@ -33,6 +33,8 @@ export function Shell<K extends string>({
   onTab: (k: K) => void;
   children: React.ReactNode;
   overlay?: React.ReactNode;
+  /** Pestañas con el ancho de su texto (béisbol). */
+  tabsAuto?: boolean;
 }) {
   const v = useV2();
   const { t } = useTranslation();
@@ -92,7 +94,7 @@ export function Shell<K extends string>({
         contentContainerStyle={{ paddingBottom: tabBarSpace }}
       >
         <View style={s.phero} onLayout={e => { heroH.current = e.nativeEvent.layout.height; }}>{hero}</View>
-        {tabs ? <PTabs tabs={tabs} value={tab} onChange={goTab} /> : <View />}
+        {tabs ? <PTabs tabs={tabs} value={tab} onChange={goTab} auto={tabsAuto} /> : <View />}
         <View style={s.pane}>{children}</View>
       </ScrollView>
       {overlay}

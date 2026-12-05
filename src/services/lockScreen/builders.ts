@@ -34,10 +34,12 @@ import {
 import { readScoreSample, type BkGameDetailDoc, type BkPlayerLine } from '../basketball/types';
 import type { NflGameDetailDoc, NflScoringPlay } from '../nfl/types';
 import type { F1GpDoc, F1ResultRow, F1SessionDoc } from '../f1/types';
+import type { BbGameDetailDoc, BbGameDoc, BbOddsReading } from '../baseball/types';
 import type { BkView } from '../../screens/bk/match/model';
 import type { NflView } from '../../screens/nfl/match/model';
 import { readPlay } from '../../screens/nfl/match/model';
 import { startOf, stt, type Book } from '../../screens/f1/gp/model';
+import { lvAt } from '../../screens/bb/match/model';
 
 /** Todo lo que necesita la app para encender, refrescar o apagar una tarjeta. */
 export interface LockSpec {
@@ -422,5 +424,99 @@ export function f1LockSpec(
     },
     finished: fin,
     startsAt: startOf(ses),
+  };
+}
+
+// ── Béisbol ─────────────────────────────────────────────────────────────────
+
+/**
+ * Béisbol (MLB, LMB y LMP), lo mismo que manda el servidor (functions/src/la/bb.ts,
+ * maqueta `D.bb` de `la.js`): el visitante a la IZQUIERDA (`home` del contrato), el
+ * escudo por club (`bb-<club>`), «▲ 7.ª» / «▼ 7.ª» / «Entradas extra», la pizarra por
+ * entradas con hits y errores, el lado que batea, y lo último que pasó: «Carrera de
+ * Yankees en la 7.ª · 2 hits en la entrada», «Dodgers anota 2 en la 8.ª y le da la
+ * vuelta». Antes: hacia dónde se inclina el mercado y el estadio. Al final, la serie.
+ */
+export function bbLockSpec(
+  g: BbGameDoc,
+  detail: BbGameDetailDoc | null | undefined,
+  odds: BbOddsReading | null | undefined,
+  o: { comp: string; colors: [string, string]; recL: string; recR: string; serie: string },
+  t: TFunction,
+): LockSpec {
+  const key = liveActivityKey('bb', String(g.id));
+  const nowSec = Math.floor(Date.now() / 1000);
+  const ext = g.homeExtra != null || g.awayExtra != null;
+  const L = g.away, R = g.home;
+  const team = (x: BbGameDoc['home'], color: string, sub: string): LiveActivityTeam => ({
+    name: x.shortName || x.name, shortName: x.code || x.shortName, colorHex: color, crest: `bb-${x.club ?? x.id}`, ...(sub ? { sub } : {}),
+  });
+  let phase: LiveActivityPhaseV3, status: string | undefined, fin = false;
+  switch (g.status) {
+    case 'scheduled': phase = 'pre'; break;
+    case 'live':
+      phase = 'LIVE';
+      status = g.inning != null && g.inning > 9 ? t('bbm.extras') : t('bbm.laHalf', { a: g.half === 1 ? '▼' : '▲', n: g.inning ?? 1 });
+      break;
+    case 'finished': phase = 'FT'; status = t(ext ? 'bbm.finalEE' : 'bbm.final'); fin = true; break;
+    case 'suspended': phase = 'SUSP'; status = t('bbm.suspended'); break;
+    case 'postponed': phase = 'SUSP'; status = t('bbm.postponed'); fin = nowSec > g.timestamp + 90 * 60; break;
+    default: phase = 'FT'; status = t('bbm.canceled'); fin = true;
+  }
+  const as = g.awayScore ?? 0, hs = g.homeScore ?? 0;
+  const innRow = (cells: Array<number | null>, x: number | null, other: number | null) =>
+    (x != null || other != null ? [...cells, ...Array(Math.max(0, 9 - cells.length)).fill(null), x ?? 0] : cells);
+  const state: SportState & { inn?: [Array<number | null>, Array<number | null>]; hits?: [number, number]; errors?: [number, number]; batting?: number; hot?: number; lean?: [number, number, number] } = {
+    homeScore: as, awayScore: hs, phase,
+  };
+  if (phase === 'pre') {
+    state.kickoffAt = g.timestamp;
+    const pct = odds?.ph;
+    if (typeof pct === 'number' && pct > 0 && pct < 100) state.lean = [100 - Math.round(pct), 0, Math.round(pct)];
+    if (g.venue) state.lastEventText = g.venue;
+  } else {
+    state.status = status;
+    if (g.awayInnings.length || g.homeInnings.length) {
+      state.inn = [innRow(g.awayInnings, g.awayExtra, g.homeExtra), innRow(g.homeInnings, g.homeExtra, g.awayExtra)];
+      state.hits = [g.awayHits ?? 0, g.homeHits ?? 0];
+      state.errors = [g.awayErrors ?? 0, g.homeErrors ?? 0];
+    }
+    if (phase === 'LIVE' && (g.half === 0 || g.half === 1)) state.batting = g.half;
+    if (phase === 'LIVE' && detail?.readings?.length) {
+      const lv = lvAt(detail.readings);
+      const c = lv.cur;
+      const k: 0 | 1 = c && c.half < 2 ? (c.half as 0 | 1) : g.half === 1 ? 1 : 0;
+      const names = [L.shortName || L.name, R.shortName || R.name];
+      if (c && c.C[k] > 0 && lv.runT != null && nowSec - lv.runT <= 180) {
+        const where = c.i === 'x' ? t('bbm.laInExtras') : t('bbm.laInInning', { n: c.i });
+        const diff = k === 0 ? as - hs : hs - as;
+        const flip = diff > 0 && diff - c.C[k] < 0;
+        let ev = c.C[k] === 1 && !flip ? t('bbm.laRun', { team: names[k], where }) : t(flip ? 'bbm.laScoresFlip' : 'bbm.laScores', { team: names[k], n: c.C[k], where });
+        if (c.H[k] > 0 && !flip) ev += ` · ${t('bbm.laHits', { count: c.H[k] })}`;
+        state.lastEventText = ev;
+        if (nowSec - lv.runT <= 75) state.hot = k;
+      }
+    } else if (phase === 'FT' && g.status === 'finished' && o.serie) state.lastEventText = o.serie;
+  }
+  return {
+    key,
+    sport: 'bb',
+    attrs: {
+      matchId: key,
+      home: team(L, o.colors[0], o.recL),
+      away: team(R, o.colors[1], o.recR),
+      leagueName: o.comp,
+      sport: 'bb',
+      labels: { ...lockLabels(t), runs: t('bbm.colR'), hitsShort: t('bbm.colH'), errorsShort: t('bbm.colE') },
+    },
+    state: asState(state),
+    crests: { left: img(L.logo), right: img(R.logo) },
+    android: {
+      matchId: key, sport: 'bb', leagueName: o.comp,
+      home: { name: L.shortName || L.name, shortName: L.code, logo: L.logo },
+      away: { name: R.shortName || R.name, shortName: R.code, logo: R.logo },
+    },
+    finished: fin,
+    startsAt: g.timestamp * 1000,
   };
 }

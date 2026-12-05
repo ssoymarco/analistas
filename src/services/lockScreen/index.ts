@@ -402,6 +402,8 @@ export function lockFollowsOf(followedTeamIds: string[], followedSportKeys: stri
   const BY: Record<string, (id: string) => void> = {
     'bk:team:': id => { follows.push(`bk:${id}`); crests.push({ key: `bk-${id}`, url: `https://media.api-sports.io/basketball/teams/${id}.png` }); },
     'nfl:team:': id => { follows.push(`nfl:${id}`); crests.push({ key: `nfl-${id}`, url: `https://media.api-sports.io/american-football/teams/${id}.png` }); },
+    // Béisbol: la clave ya es del club (Charros vale en LMB y LMP, functions/src/la/live.ts).
+    'bb:team:': id => { follows.push(`bb:${id}`); crests.push({ key: `bb-${id}`, url: `https://media.api-sports.io/baseball/teams/${id}.png` }); },
     'f1:player:': id => { follows.push(`f1d:${id}`); },
     'f1:team:': id => { follows.push(`f1t:${id}`); },
   };

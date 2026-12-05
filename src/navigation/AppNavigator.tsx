@@ -41,6 +41,10 @@ import { F1GpScreen } from '../screens/f1/gp/F1GpScreen';
 import { F1ChampScreen } from '../screens/f1/profiles/F1ChampScreen';
 import { F1DriverScreen } from '../screens/f1/profiles/F1DriverScreen';
 import { F1TeamScreen } from '../screens/f1/profiles/F1TeamScreen';
+import { BbMatchScreen } from '../screens/bb/match/BbMatchScreen';
+import { BbTeamScreen } from '../screens/bb/profiles/BbTeamScreen';
+import { BbLeagueScreen } from '../screens/bb/profiles/BbLeagueScreen';
+import { BbSearchScreen } from '../screens/bb/BbSearchScreen';
 import type { ColorPalette } from '../theme/colors';
 import { fonts } from '../theme/fonts';
 import { SEARCH_IN_TAB_BAR, TabBarSpaceContext, androidTabBarColors, tabBarSpaceFor } from './tabBar';
@@ -79,6 +83,17 @@ export type F1StackParams = {
 };
 
 /**
+ * Pantallas de béisbol (MLB, LMB y LMP), en las mismas pilas. `teamId` es el perfil
+ * (Charros en la LMP: 100303); `lg` la liga de la app.
+ */
+export type BbStackParams = {
+  BbMatch: { gameId: string };
+  BbTeam: { teamId: string };
+  BbLeague: { lg: 'mlb' | 'lmb' | 'lmp'; tab?: 'tabla' | 'post' | 'nums' | 'equipos'; season?: string };
+  BbSearch: undefined;
+};
+
+/**
  * Stack nested inside the Partidos tab.
  * MatchDetail and TeamDetail live here so the bottom tab bar stays visible.
  */
@@ -101,9 +116,9 @@ export type PartidosStackParamList = {
     seasonId?: number;
   };
   GlobalSearch: undefined;
-  NotificationSettings: { sport?: 'fb' | 'bk' | 'nfl' | 'f1' } | undefined;
+  NotificationSettings: { sport?: 'fb' | 'bk' | 'nfl' | 'f1' | 'bb' } | undefined;
   Streak: undefined;
-} & BkStackParams & NflStackParams & F1StackParams;
+} & BkStackParams & NflStackParams & F1StackParams & BbStackParams;
 
 /**
  * Stack nested inside the Favoritos tab.
@@ -127,7 +142,7 @@ export type FavoritosStackParamList = {
     leagueLogo?: string;
     seasonId?: number;
   };
-} & BkStackParams & NflStackParams & F1StackParams;
+} & BkStackParams & NflStackParams & F1StackParams & BbStackParams;
 
 /**
  * Stack nested inside the Noticias tab.
@@ -141,7 +156,7 @@ export type NoticiasStackParamList = {
   TeamDetail: FavoritosStackParamList['TeamDetail'];
   PlayerDetail: FavoritosStackParamList['PlayerDetail'];
   LeagueDetail: FavoritosStackParamList['LeagueDetail'];
-} & BkStackParams & NflStackParams & F1StackParams;
+} & BkStackParams & NflStackParams & F1StackParams & BbStackParams;
 
 /**
  * Stack nested inside the Perfil tab.
@@ -152,7 +167,7 @@ export type PerfilStackParamList = {
   HazteTitular: { source?: 'icon' | 'momios' | 'promo' | 'level_badge' } | undefined;
   AppIcon: undefined;
   Streak: undefined;
-  NotificationSettings: { sport?: 'fb' | 'bk' | 'nfl' | 'f1' } | undefined;
+  NotificationSettings: { sport?: 'fb' | 'bk' | 'nfl' | 'f1' | 'bb' } | undefined;
 };
 
 /**
@@ -161,7 +176,7 @@ export type PerfilStackParamList = {
  */
 export type BuscarStackParamList = Pick<
   PartidosStackParamList,
-  'MatchDetail' | 'TeamDetail' | 'PlayerDetail' | 'LeagueDetail' | keyof BkStackParams | keyof NflStackParams | keyof F1StackParams
+  'MatchDetail' | 'TeamDetail' | 'PlayerDetail' | 'LeagueDetail' | keyof BkStackParams | keyof NflStackParams | keyof F1StackParams | keyof BbStackParams
 > & {
   GlobalSearch: undefined;
 };
@@ -341,6 +356,42 @@ function PartidosNavigator() {
         }}
       />
       <PartidosStack.Screen
+        name="BbMatch"
+        component={BbMatchScreen}
+        options={{
+          animation: 'slide_from_right',
+          gestureEnabled: true,
+          gestureDirection: 'horizontal',
+        }}
+      />
+      <PartidosStack.Screen
+        name="BbTeam"
+        component={BbTeamScreen}
+        options={{
+          animation: 'slide_from_right',
+          gestureEnabled: true,
+          gestureDirection: 'horizontal',
+        }}
+      />
+      <PartidosStack.Screen
+        name="BbLeague"
+        component={BbLeagueScreen}
+        options={{
+          animation: 'slide_from_right',
+          gestureEnabled: true,
+          gestureDirection: 'horizontal',
+        }}
+      />
+      <PartidosStack.Screen
+        name="BbSearch"
+        component={BbSearchScreen}
+        options={{
+          animation: 'slide_from_right',
+          gestureEnabled: true,
+          gestureDirection: 'horizontal',
+        }}
+      />
+      <PartidosStack.Screen
         name="GlobalSearch"
         component={GlobalSearchScreen}
         options={{
@@ -399,6 +450,10 @@ function FavoritosNavigator() {
       <FavoritosStack.Screen name="F1Champ" component={F1ChampScreen} options={detailScreenOpts} />
       <FavoritosStack.Screen name="F1Driver" component={F1DriverScreen} options={detailScreenOpts} />
       <FavoritosStack.Screen name="F1Team" component={F1TeamScreen} options={detailScreenOpts} />
+      <FavoritosStack.Screen name="BbMatch" component={BbMatchScreen} options={detailScreenOpts} />
+      <FavoritosStack.Screen name="BbTeam" component={BbTeamScreen} options={detailScreenOpts} />
+      <FavoritosStack.Screen name="BbLeague" component={BbLeagueScreen} options={detailScreenOpts} />
+      <FavoritosStack.Screen name="BbSearch" component={BbSearchScreen} options={detailScreenOpts} />
     </FavoritosStack.Navigator>
   );
 }
@@ -426,6 +481,10 @@ function NoticiasNavigator() {
       <NoticiasStack.Screen name="F1Champ" component={F1ChampScreen} options={detailScreenOpts} />
       <NoticiasStack.Screen name="F1Driver" component={F1DriverScreen} options={detailScreenOpts} />
       <NoticiasStack.Screen name="F1Team" component={F1TeamScreen} options={detailScreenOpts} />
+      <NoticiasStack.Screen name="BbMatch" component={BbMatchScreen} options={detailScreenOpts} />
+      <NoticiasStack.Screen name="BbTeam" component={BbTeamScreen} options={detailScreenOpts} />
+      <NoticiasStack.Screen name="BbLeague" component={BbLeagueScreen} options={detailScreenOpts} />
+      <NoticiasStack.Screen name="BbSearch" component={BbSearchScreen} options={detailScreenOpts} />
     </NoticiasStack.Navigator>
   );
 }
@@ -482,6 +541,10 @@ function BuscarNavigator() {
       <BuscarStack.Screen name="F1Champ" component={F1ChampScreen} options={detailScreenOpts} />
       <BuscarStack.Screen name="F1Driver" component={F1DriverScreen} options={detailScreenOpts} />
       <BuscarStack.Screen name="F1Team" component={F1TeamScreen} options={detailScreenOpts} />
+      <BuscarStack.Screen name="BbMatch" component={BbMatchScreen} options={detailScreenOpts} />
+      <BuscarStack.Screen name="BbTeam" component={BbTeamScreen} options={detailScreenOpts} />
+      <BuscarStack.Screen name="BbLeague" component={BbLeagueScreen} options={detailScreenOpts} />
+      <BuscarStack.Screen name="BbSearch" component={BbSearchScreen} options={detailScreenOpts} />
     </BuscarStack.Navigator>
   );
 }

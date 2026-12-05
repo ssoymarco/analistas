@@ -1,6 +1,6 @@
 /**
  * deepLinks.ts — maneja las URLs `analistas://match/{id}` del Live Activity
- * (y `analistas://la/{clave}` de las de NBA, NFL y Motor).
+ * (y `analistas://la/{clave}` de las de NBA, NFL, béisbol y Motor).
  *
  * El widget (targets/live-activity/index.swift) SIEMPRE tuvo su widgetURL
  * apuntando aquí, pero nadie del lado JS la escuchaba: el tap abría la app en
@@ -22,14 +22,14 @@ import type { Match } from '../data/types';
 
 /**
  * La tarjeta de los demás deportes (contrato v3): analistas://la/{clave}, con la
- * clave de liveActivityKey ('bk-123', 'nfl-456', 'f1-<sesión>'). Fútbol sigue
+ * clave de liveActivityKey ('bk-123', 'nfl-456', 'bb-789', 'f1-<sesión>'). Fútbol sigue
  * con analistas://match/{id}. Abre el partido como si fuera un aviso.
  */
 async function openLockKey(url: string): Promise<boolean> {
   const m = /^analistas(?:beta)?:\/\/la\/([^/?#]+)/i.exec(url);
   if (!m) return false;
   const key = decodeURIComponent(m[1]);
-  const sp = /^(bk|nfl|f1)-(.+)$/.exec(key);
+  const sp = /^(bk|nfl|bb|f1)-(.+)$/.exec(key);
   if (!sp) {
     // Sin prefijo: un partido de fútbol.
     navigateToMatch(matchFromUrl(`analistas://match/${encodeURIComponent(key)}`) as Match);
@@ -38,6 +38,10 @@ async function openLockKey(url: string): Promise<boolean> {
   const [, sport, id] = sp;
   if (sport === 'bk' || sport === 'nfl') {
     openSportTarget({ sport: sport === 'bk' ? 'basketball' : 'nfl', gameId: id });
+    return true;
+  }
+  if (sport === 'bb') {
+    openSportTarget({ sport: 'baseball', gameId: id });
     return true;
   }
   // Motor: la sesión está dentro de un Gran Premio de la temporada en curso.

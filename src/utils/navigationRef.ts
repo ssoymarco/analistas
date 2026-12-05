@@ -25,6 +25,7 @@ export const navigationRef = createNavigationContainerRef<PartidosStackParamList
 type PushTarget =
   | { key: string; name: 'MatchDetail'; params: { match: Match } }
   | { key: string; name: 'BkMatch' | 'NflMatch'; params: { gameId: number } }
+  | { key: string; name: 'BbMatch'; params: { gameId: string } }
   | { key: string; name: 'F1Gp'; params: { gpId: string; tab?: string } };
 let pendingTarget: PushTarget | null = null;
 
@@ -45,6 +46,7 @@ function navigateToTarget(target: PushTarget): void {
     lastNavAtMs = now;
     if (target.name === 'MatchDetail') navigationRef.navigate('MatchDetail', target.params);
     else if (target.name === 'F1Gp') navigationRef.navigate('F1Gp', target.params);
+    else if (target.name === 'BbMatch') navigationRef.navigate('BbMatch', target.params);
     else navigationRef.navigate(target.name, target.params);
   } else {
     pendingTarget = target;
@@ -69,8 +71,8 @@ export function flushPendingMatchNavigation(): void {
 }
 
 /**
- * Lo que abre tocar un aviso de básquetbol, NFL o Motor (`data.sport`):
- * el partido (BkMatch / NflMatch, `gameId`) o el Gran Premio en la sesión del
+ * Lo que abre tocar un aviso de básquetbol, NFL, béisbol o Motor (`data.sport`):
+ * el partido (BkMatch / NflMatch / BbMatch, `gameId`) o el Gran Premio en la sesión del
  * aviso (F1Gp, `gp` + `k` = tipo de sesión). Null si no es de esos deportes.
  */
 export function sportPushTarget(data: Record<string, unknown> | null | undefined): PushTarget | null {
@@ -80,6 +82,12 @@ export function sportPushTarget(data: Record<string, unknown> | null | undefined
     const gameId = Number(data.gameId);
     if (!Number.isFinite(gameId) || gameId <= 0) return null;
     return { key: `${sport}:${gameId}`, name: sport === 'nfl' ? 'NflMatch' : 'BkMatch', params: { gameId } };
+  }
+  // Béisbol: `gameId` es texto (functions/src/baseball: {sport:'baseball', type:'bb_*', gameId, leagueId}).
+  if (sport === 'baseball') {
+    const gameId = String(data.gameId ?? '');
+    if (!/^\d+$/.test(gameId)) return null;
+    return { key: `baseball:${gameId}`, name: 'BbMatch', params: { gameId } };
   }
   if (sport === 'f1') {
     const gpId = typeof data.gp === 'string' ? data.gp : '';

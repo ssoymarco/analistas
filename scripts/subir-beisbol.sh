@@ -3,11 +3,18 @@
 #   - las reglas de Firestore (lectura pública de bb_games, bb_game_details, bb_standings, bb_season_index,
 #     bb_odds, bb_h2h y bb_winprob);
 #   - las funciones bb* (calendario, en vivo, momios, tablas, a pedido y operador) y bbPollLive.
-# No toca las funciones de los demás deportes. Avisos y Live Activities siguen apagados hasta poner en
-# functions/.env BB_PUSH_ENABLED=true (y LA_SPORTS_ENABLED / LA_AUTOSTART_ENABLED, compartidos).
-# Antes, una sola vez: firebase functions:secrets:set APISPORTS_BASEBALL_KEY --project analistas-8ba26
+# No toca las funciones de los demás deportes. Enciende los avisos de béisbol (BB_PUSH_ENABLED=true en
+# functions/.env.analistas-8ba26, solo en esta Mac); «scripts/subir-beisbol.sh sin-avisos» los deja apagados.
+# Las Live Activities usan LA_SPORTS_ENABLED / LA_AUTOSTART_ENABLED (scripts/live-activities.sh).
+# La clave del proveedor (APISPORTS_BASEBALL_KEY) la pide Firebase la primera vez; es la misma de API-Sports.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+ENV_FILE="functions/.env.analistas-8ba26"
+touch "$ENV_FILE"
+BB=true; [ "${1:-}" = "sin-avisos" ] && BB=false
+grep -v "^BB_PUSH_ENABLED=" "$ENV_FILE" > "$ENV_FILE.tmp" || true
+echo "BB_PUSH_ENABLED=$BB" >> "$ENV_FILE.tmp"
+mv "$ENV_FILE.tmp" "$ENV_FILE"
 (cd functions && npm ci --silent)
 FUNCS="bbPollLive bbSync bbSyncOdds bbDaily bbOnDemand bbAdmin"
 ONLY="firestore:rules"

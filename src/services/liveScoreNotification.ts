@@ -161,8 +161,9 @@ export async function showOrUpdateLiveScore(
           : '';
       body = `${phaseLabel(state.phase)}${pens}`;
     } else {
-      // NBA, NFL y Motor: el mismo dato que la Live Activity (sin reloj en NBA
-      // y NFL; en Motor, la vuelta, el líder y tu piloto).
+      // NBA, NFL, béisbol y Motor: el mismo dato que la Live Activity (sin reloj
+      // en NBA y NFL; en béisbol «▲ 7.ª · Carrera de Yankees en la 7.ª», con el
+      // visitante a la izquierda; en Motor, la vuelta, el líder y tu piloto).
       const ev = state.lastEventText ? ` · ${state.lastEventText}` : '';
       if (sport === 'f1') {
         const lead = state.podium?.[0];
