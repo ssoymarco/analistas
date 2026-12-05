@@ -31,6 +31,7 @@ import { BACKFILL_TOKEN } from '../diagnostics';
 import { rebuildSeason } from './aggregates';
 import { APISPORTS_NFL_KEY, nflQuota } from './apisports';
 import { dispatchNflEvents } from './notify';
+import { sweepSportEstadio } from '../sport-estadio';
 import { handleOnDemand } from './on-demand';
 import { syncOdds } from './odds';
 import { pollNflLive } from './poll-live';
@@ -75,6 +76,8 @@ export const nflPollLive = onSchedule(
         onEvents: async evs => { await dispatchNflEvents(evs); },
         onPoll: (games, first) => laNfl(games, { deep: first }),
       });
+      // Modo Estadio of the three sports: unmute and delete the sessions whose game ended.
+      await sweepSportEstadio();
     } finally {
       await store.releaseLease('poll');
     }

@@ -4484,6 +4484,11 @@ const es = {
 
   // ── Modo Estadio ─────────────────────────────────────────────────────────────
   estadioMode: {
+    // Modo Estadio en básquetbol, NFL y béisbol (components/SportEstadio.tsx)
+    at: 'en',
+    detail_bk: 'Puntos, cierres apretados, final, rival y jugadores que sigues.',
+    detail_nfl: 'Anotaciones, cierres apretados, final, rival y jugadores que sigues.',
+    detail_bb: 'Carreras, cambios de ventaja, cierres, entradas extra, final y rival.',
     // Modo Estadio por partido (hoja del partido, avisos y sus botones)
     matchScope: '{{match}} · solo este partido',
     matchDescription: 'Retrasa los avisos de este partido para que no te lleguen antes de verlo en tu tele. Tus demás partidos siguen llegando al momento.',

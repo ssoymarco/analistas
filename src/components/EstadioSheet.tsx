@@ -31,6 +31,20 @@ interface Props {
   finished: boolean;
   /** Tells the screen to show its toast (true = turned on). */
   onChanged?: (active: boolean, delayMin: number) => void;
+  /**
+   * Basketball, NFL and baseball (services/sportEstadio.ts): the mode of that
+   * game and how to change it, in place of football's. Same sheet.
+   */
+  ctl?: {
+    active: boolean;
+    delayMin: number;
+    start: (delayMin: number) => Promise<void>;
+    stop: () => Promise<void>;
+    /** The device gets pushes of this game (follows a team, a rival or its bell). */
+    getsPushes: boolean;
+    /** «Anotaciones, final, rival…»: what gets delayed in that sport. */
+    detail: string;
+  };
 }
 
 const GREEN = '#00E096';
@@ -41,7 +55,7 @@ const OPTION_LABEL: Record<number, string> = {
   5: 'estadioMode.optionStreaming',
 };
 
-export const EstadioSheet: React.FC<Props> = ({ visible, onClose, match, matchLabel, finished, onChanged }) => {
+export const EstadioSheet: React.FC<Props> = ({ visible, onClose, match, matchLabel, finished, onChanged, ctl }) => {
   const c = useThemeColors();
   const { isDark } = useDarkMode();
   const { t } = useTranslation();
@@ -53,10 +67,10 @@ export const EstadioSheet: React.FC<Props> = ({ visible, onClose, match, matchLa
   const { followedTeamIds, isRivalTeam } = useFavorites();
   const followedWithYouth = useTeamsWithFamily(followedTeamIds);
   const sides = [match.homeTeamId, match.awayTeamId].filter((id): id is string => !!id).map(String);
-  const getsPushes = sides.length === 0 || sides.some(id => followedWithYouth.includes(id) || isRivalTeam(id));
+  const getsPushes = ctl ? ctl.getsPushes : sides.length === 0 || sides.some(id => followedWithYouth.includes(id) || isRivalTeam(id));
 
-  const active = isMatchEstadio(match.id);
-  const currentDelay = getMatchEstadioDelay(match.id);
+  const active = ctl ? ctl.active : isMatchEstadio(match.id);
+  const currentDelay = ctl ? (ctl.active ? ctl.delayMin : ESTADIO_DELAYS[0]) : getMatchEstadioDelay(match.id);
   const [picked, setPicked] = useState<number>(currentDelay);
   const [busy, setBusy] = useState<false | 'start' | 'stop'>(false);
   const [error, setError] = useState<string | null>(null);
@@ -88,7 +102,7 @@ export const EstadioSheet: React.FC<Props> = ({ visible, onClose, match, matchLa
     setBusy('start');
     setError(null);
     try {
-      await startMatchEstadio(match, delayMin);
+      if (ctl) await ctl.start(delayMin); else await startMatchEstadio(match, delayMin);
       logEvent(ANALYTICS_EVENTS.STADIUM_MODE_TOGGLE, { enabled: true, delay_min: delayMin, source: 'match' });
       onChanged?.(true, delayMin);
     } catch (err) {
@@ -104,7 +118,7 @@ export const EstadioSheet: React.FC<Props> = ({ visible, onClose, match, matchLa
     setBusy('stop');
     setError(null);
     try {
-      await stopMatchEstadio(match.id);
+      if (ctl) await ctl.stop(); else await stopMatchEstadio(match.id);
       logEvent(ANALYTICS_EVENTS.STADIUM_MODE_TOGGLE, { enabled: false, source: 'match' });
       onChanged?.(false, 0);
     } catch (err) {
@@ -170,7 +184,7 @@ export const EstadioSheet: React.FC<Props> = ({ visible, onClose, match, matchLa
               {t('estadioMode.activeTitle', { min: currentDelay })}
             </Text>
             <Text style={{ fontSize: 12, lineHeight: 17, color: isDark ? c.textSecondary : '#374151' }}>
-              {t('estadioMode.activeDetail')}
+              {ctl ? ctl.detail : t('estadioMode.activeDetail')}
             </Text>
           </View>
         ) : (

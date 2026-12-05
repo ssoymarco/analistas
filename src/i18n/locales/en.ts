@@ -4447,6 +4447,11 @@ const en: TranslationKeys = {
 
   // ── Modo Estadio ─────────────────────────────────────────────────────────────
   estadioMode: {
+    // Modo Estadio en básquetbol, NFL y béisbol (components/SportEstadio.tsx)
+    at: 'at',
+    detail_bk: 'Scores, close finishes, final, rivals and players you follow.',
+    detail_nfl: 'Scores, close finishes, final, rivals and players you follow.',
+    detail_bb: 'Runs, lead changes, close finishes, extra innings, final and rivals.',
     // Modo Estadio por partido (hoja del partido, avisos y sus botones)
     matchScope: '{{match}} · this match only',
     matchDescription: 'Delays this match’s alerts so they don’t reach you before you see it on your TV. Your other matches keep arriving right away.',

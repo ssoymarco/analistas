@@ -47,7 +47,8 @@ import { useGameBell } from '../../avisos/GameBell';
 import { Toast, useToast } from '../../noticias/Parts';
 import { PageScrollContext } from '../../../ui/v2/Cuadro';
 import { useSwipeTabs } from '../../../ui/v2/useSwipeTabs';
-import { LockPill, ModesRow, WhenChip } from '../../../ui/v2/LockPill';
+import { EstadioChip, LockPill, ModesRow, WhenChip } from '../../../ui/v2/LockPill';
+import { useSportEstadioUi } from '../../../components/SportEstadio';
 import { useLockScreen } from '../../../services/lockScreen';
 import { bkLockSpec } from '../../../services/lockScreen/builders';
 
@@ -57,8 +58,8 @@ const COMPACT_AT = 118;
 /**
  * La campana del partido (mientras no haya terminado) va entre el título y el
  * botón de compartir, y «Seguir solo este partido» al final de la Previa
- * (avisos/GameBell.tsx). El Modo Estadio no aparece: el servidor de básquetbol
- * todavía no retrasa avisos (docs/NBA_SERVIDOR.md §8, «Pendiente»).
+ * (avisos/GameBell.tsx). El Modo Estadio (🏟️) va junto a la campana
+ * (components/SportEstadio.tsx); el retraso lo hace el servidor (sport-estadio.ts).
  */
 
 const NBA_ROUNDS = ['bkm.round1', 'bkm.round2', 'bkm.round3', 'bkm.round4'];
@@ -78,6 +79,11 @@ export function BkMatchScreen({ route }: { route: { params: { gameId: number | s
   const onBell = useCallback(() => showToast(bell.toggle()), [bell, showToast]);
 
   const view = useMemo(() => (game ? toView(game) : null), [game]);
+  // Modo Estadio (`estg` del prototipo): el botón 🏟️ junto a la campana y la franja arriba.
+  const est = useSportEstadioUi('bk', game ? {
+    id: String(game.id), timestamp: game.timestamp, teamIds: [String(game.homeTeam.id), String(game.awayTeam.id)],
+    label: `${game.awayTeam.shortName} ${t('estadioMode.at')} ${game.homeTeam.shortName}`,
+  } : null, { final: view?.status === 'final', bellOn: bell.on, toast: showToast });
 
   // La tabla y el calendario: los de la NBA también para la NBA Cup (son los mismos equipos).
   const tableLeague = game?.leagueId === '422' ? '12' : game?.leagueId;
@@ -198,6 +204,7 @@ export function BkMatchScreen({ route }: { route: { params: { gameId: number | s
     <SafeAreaView style={{ flex: 1, backgroundColor: v.bg }} edges={['top']}>
       <StatusBar style={v.isDark ? 'light' : 'dark'} />
       {children}
+      {est.sheet}
       <Toast message={toast} />
     </SafeAreaView>
   );
@@ -346,6 +353,7 @@ export function BkMatchScreen({ route }: { route: { params: { gameId: number | s
             {color => <BellIcon size={17} color={color} />}
           </RoundButton>
         )}
+        {est.button}
         <RoundButton size={34} onPress={share} accessibilityLabel={t('bkm.shareGame')}>
           {color => <ShareIcon size={17} color={color} />}
         </RoundButton>
@@ -367,12 +375,16 @@ export function BkMatchScreen({ route }: { route: { params: { gameId: number | s
                 <ModesRow>
                   <WhenChip text={when} />
                   <LockPill on={lock.on} onPress={onLock} />
+                  {est.active && <EstadioChip min={est.delayMin} />}
                 </ModesRow>
               ) : !view.dead && (
-                <View style={[s.whenp, { backgroundColor: v.surface }]}>
-                  <ClockIcon size={15} color={v.t2} />
-                  <Text style={[s.whenpText, { color: v.t2 }]}>{when}</Text>
-                </View>
+                <>
+                  <View style={[s.whenp, { backgroundColor: v.surface }]}>
+                    <ClockIcon size={15} color={v.t2} />
+                    <Text style={[s.whenpText, { color: v.t2 }]}>{when}</Text>
+                  </View>
+                  {est.active && <ModesRow><EstadioChip min={est.delayMin} /></ModesRow>}
+                </>
               )}
               <View style={s.heroPre}>
                 {follow(L, false)}
@@ -387,9 +399,10 @@ export function BkMatchScreen({ route }: { route: { params: { gameId: number | s
             </>
           ) : (
             <>
-              {lock.show && live && (
+              {((lock.show && live) || est.active) && (
                 <ModesRow>
-                  <LockPill on={lock.on} onPress={onLock} />
+                  {lock.show && live && <LockPill on={lock.on} onPress={onLock} />}
+                  {est.active && <EstadioChip min={est.delayMin} />}
                 </ModesRow>
               )}
               <View style={s.hero}>

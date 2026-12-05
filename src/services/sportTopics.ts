@@ -44,6 +44,7 @@ import { sportTopics, sportTopicsDiff, type SportTopicsInput } from './sportTopi
 import { getRivals, rivalsLoaded, useRivalsVersion } from './sportRivals';
 import { useFavorites } from '../contexts/FavoritesContext';
 import { useNotificationPrefs } from '../contexts/NotificationPrefsContext';
+import { sportEstadioHeld, sportEstadioLoaded, useSportEstadioVersion } from './sportEstadio';
 
 export { sportTopics, sportTopicsDiff, type SportTopicsInput };
 
@@ -109,6 +110,7 @@ export function SportTopicsSync(): null {
   const { followedSportKeys, sportFollowsLoaded } = useFavorites();
   const state = useSportNotif();
   const rv = useRivalsVersion();
+  const ev = useSportEstadioVersion();
   const [wake, setWake] = useState(0);
 
   // Al volver a la app se quitan los partidos y Grandes Premios que ya terminaron.
@@ -118,7 +120,7 @@ export function SportTopicsSync(): null {
   }, []);
 
   const keys = followedSportKeys.filter(k => k.startsWith('bk:') || k.startsWith('nfl:') || k.startsWith('f1:') || k.startsWith('bb:')).sort().join(',');
-  const ready = isHydrated && sportFollowsLoaded && sportNotifLoaded() && rivalsLoaded();
+  const ready = isHydrated && sportFollowsLoaded && sportNotifLoaded() && rivalsLoaded() && sportEstadioLoaded();
   useEffect(() => {
     if (!ready) return;
     reconcileSportTopics({
@@ -127,8 +129,25 @@ export function SportTopicsSync(): null {
       rivals: { bk: [...getRivals('bk')], nfl: [...getRivals('nfl')], f1: [...getRivals('f1')], bb: [...getRivals('bb')] },
       state: getSportNotif(),
       nowSec: Math.floor(Date.now() / 1000),
+      held: sportEstadioHeld(),
     }).catch(() => {});
-  }, [ready, prefs.notificationsEnabled, keys, state, rv, wake]);
+  }, [ready, prefs.notificationsEnabled, keys, state, rv, ev, wake]);
 
   return null;
+}
+
+/**
+ * Lo que necesita el Modo Estadio de básquetbol, NFL y béisbol para decirle al
+ * servidor qué avisos le tocan a este teléfono (los mismos temas que arriba).
+ */
+export function useSportTopicsInput(): () => SportTopicsInput {
+  const { prefs } = useNotificationPrefs();
+  const { followedSportKeys } = useFavorites();
+  return () => ({
+    enabled: prefs.notificationsEnabled,
+    followedSportKeys: followedSportKeys.filter(k => k.startsWith('bk:') || k.startsWith('nfl:') || k.startsWith('f1:') || k.startsWith('bb:')),
+    rivals: { bk: [...getRivals('bk')], nfl: [...getRivals('nfl')], f1: [...getRivals('f1')], bb: [...getRivals('bb')] },
+    state: getSportNotif(),
+    nowSec: Math.floor(Date.now() / 1000),
+  });
 }

@@ -4375,6 +4375,11 @@ const de: TranslationKeys = {
 
   // ── Modo Estadio ─────────────────────────────────────────────────────────────
   estadioMode: {
+    // Modo Estadio en básquetbol, NFL y béisbol (components/SportEstadio.tsx)
+    at: 'bei',
+    detail_bk: 'Punkte, knappe Schlussphasen, Endstand, Rivalen und Spieler, denen du folgst.',
+    detail_nfl: 'Punkte, knappe Schlussphasen, Endstand, Rivalen und Spieler, denen du folgst.',
+    detail_bb: 'Runs, Führungswechsel, knappe Schlussphasen, Extra-Innings, Endstand und Rivalen.',
     // Modo Estadio por partido (hoja del partido, avisos y sus botones)
     matchScope: '{{match}} · nur dieses Spiel',
     matchDescription: 'Verzögert die Mitteilungen zu diesem Spiel, damit sie nicht ankommen, bevor du es im Fernsehen siehst. Deine anderen Spiele kommen weiterhin sofort.',

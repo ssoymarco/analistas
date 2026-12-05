@@ -29,6 +29,8 @@ export interface SportTopicsInput {
   rivals: { bk: string[]; nfl: string[]; f1: string[]; bb: string[] };
   state: SportNotifState;
   nowSec: number;
+  /** Partidos con Modo Estadio (services/sportEstadio.ts): el servidor puso su tema de silencio y no se quita. */
+  held?: { bk: string[]; nfl: string[]; bb: string[] };
 }
 
 const F1_GROUPS: F1SessionGroup[] = ['fp', 'q', 'spr', 'race'];
@@ -64,6 +66,7 @@ export function sportTopics(x: SportTopicsInput): { wanted: Set<string>; known: 
     for (const id of x.rivals.bk) add(BkTopics.rival(id), p.rival);
     for (const id of games) add(BkTopics.game(id), true);
     for (const id of live(x.state.mutes.bk, GAME_SPAN_SEC.bk)) { const t = BkTopics.mute(id); known.add(t); wanted.add(t); }
+    for (const id of x.held?.bk ?? []) wanted.add(BkTopics.mute(id));
   }
 
   // ── NFL ──
@@ -86,6 +89,7 @@ export function sportTopics(x: SportTopicsInput): { wanted: Set<string>; known: 
     for (const id of x.rivals.nfl) add(NflTopics.rival(id), p.rival);
     for (const id of games) add(NflTopics.game(id), true);
     for (const id of live(x.state.mutes.nfl, GAME_SPAN_SEC.nfl)) { const t = NflTopics.mute(id); known.add(t); wanted.add(t); }
+    for (const id of x.held?.nfl ?? []) wanted.add(NflTopics.mute(id));
   }
 
   // ── Béisbol ── (E1–E8; los equipos se siguen por su club: «bb:team:303» vale para Charros en LMB y LMP)
@@ -108,6 +112,7 @@ export function sportTopics(x: SportTopicsInput): { wanted: Set<string>; known: 
     for (const id of x.rivals.bb) add(BbTopics.rival(id), p.rival);
     for (const id of games) add(BbTopics.game(id), true);
     for (const id of live(x.state.mutes.bb, GAME_SPAN_SEC.bb)) { const t = BbTopics.mute(id); known.add(t); wanted.add(t); }
+    for (const id of x.held?.bb ?? []) wanted.add(BbTopics.mute(id));
   }
 
   // ── Motor ──

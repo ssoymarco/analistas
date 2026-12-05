@@ -4375,6 +4375,11 @@ const it: TranslationKeys = {
 
   // ── Modo Estadio ─────────────────────────────────────────────────────────────
   estadioMode: {
+    // Modo Estadio en básquetbol, NFL y béisbol (components/SportEstadio.tsx)
+    at: 'a',
+    detail_bk: 'Canestri, finali punto a punto, risultato, rivale e giocatori che segui.',
+    detail_nfl: 'Punti, finali punto a punto, risultato, rivale e giocatori che segui.',
+    detail_bb: 'Punti, sorpassi, finali punto a punto, inning supplementari, risultato e rivale.',
     // Modo Estadio por partido (hoja del partido, avisos y sus botones)
     matchScope: '{{match}} · solo questa partita',
     matchDescription: 'Ritarda gli avvisi di questa partita perché non arrivino prima che tu la veda in TV. Le altre partite continuano ad arrivare subito.',

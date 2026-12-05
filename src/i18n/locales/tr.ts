@@ -4372,6 +4372,11 @@ const tr: TranslationKeys = {
 
   // ── Modo Estadio ─────────────────────────────────────────────────────────────
   estadioMode: {
+    // Modo Estadio en básquetbol, NFL y béisbol (components/SportEstadio.tsx)
+    at: '@',
+    detail_bk: 'Sayılar, çekişmeli bitişler, sonuç, rakip ve takip ettiğin oyuncular.',
+    detail_nfl: 'Sayılar, çekişmeli bitişler, sonuç, rakip ve takip ettiğin oyuncular.',
+    detail_bb: 'Sayılar, öne geçişler, çekişmeli bitişler, uzatma devreleri, sonuç ve rakip.',
     // Modo Estadio por partido (hoja del partido, avisos y sus botones)
     matchScope: '{{match}} · yalnızca bu maç',
     matchDescription: 'Bu maçın bildirimlerini, televizyonunuzda görmeden önce size ulaşmaması için geciktirir. Diğer maçlarınız anında gelmeye devam eder.',

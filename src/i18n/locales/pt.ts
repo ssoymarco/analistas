@@ -4376,6 +4376,11 @@ const pt: TranslationKeys = {
 
   // ── Modo Estadio ─────────────────────────────────────────────────────────────
   estadioMode: {
+    // Modo Estadio en básquetbol, NFL y béisbol (components/SportEstadio.tsx)
+    at: 'em',
+    detail_bk: 'Pontos, finais apertados, resultado, rival e jogadores que você segue.',
+    detail_nfl: 'Pontuações, finais apertados, resultado, rival e jogadores que você segue.',
+    detail_bb: 'Corridas, viradas, finais apertados, entradas extras, resultado e rival.',
     // Modo Estadio por partido (hoja del partido, avisos y sus botones)
     matchScope: '{{match}} · só este jogo',
     matchDescription: 'Atrasa os avisos deste jogo para que não cheguem antes de você ver na sua TV. Seus outros jogos continuam chegando na hora.',

@@ -9,8 +9,8 @@
  * environment variable BK_PUSH_ENABLED=true (functions/.env). Until the app
  * subscribes to the bk_* topics there is nobody to send to.
  *
- * Pending (docs/NBA_SERVIDOR.md): Modo Estadio delays (3 / 5 min, Cloud Tasks
- * like football's deliverDelayedPush), B8, and excluding a device that follows
+ * Modo Estadio: sport-estadio.ts (delayed copies by token).
+ * Pending (docs/NBA_SERVIDOR.md): B8, and excluding a device that follows
  * both teams from getting the rival push of the same game.
  */
 
@@ -43,5 +43,9 @@ export async function dispatchBasketballEvents(events: BkEvent[]): Promise<numbe
   const { sendFcm } = require('../football/notify') as typeof import('../football/notify');
   await Promise.all(events.map(e =>
     sendFcm({ condition: conditionFor(e) }, { title: e.title, body: e.body }, e.data, e.dedupId)));
+  // Modo Estadio: the devices muted for a game get their copies by token, a few minutes late.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { dispatchSportEstadio } = require('../sport-estadio') as typeof import('../sport-estadio');
+  await dispatchSportEstadio('bk', events);
   return events.length;
 }
