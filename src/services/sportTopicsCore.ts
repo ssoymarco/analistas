@@ -102,8 +102,9 @@ export function sportTopics(x: SportTopicsInput): { wanted: Set<string>; known: 
     const any = all || drivers.length > 0 || teams.length > 0 || sessions.length > 0 || rivals.length > 0;
     for (const g of F1_GROUPS) add(F1Topics.all(g), all && p[g]);
     for (const id of sessions) add(F1Topics.session(id), true);
-    // Sesiones apagadas en la campana de un Gran Premio: solo hacen falta si algo más las traería (toda la F1, un piloto o escudería).
-    for (const id of offs) add(F1Topics.off(id), all || drivers.length > 0 || teams.length > 0);
+    // Sesiones apagadas en la campana de un Gran Premio: solo hacen falta si algo más las traería (toda la F1, un piloto o
+    // escudería, o un rival: apagar una sesión también apaga sus avisos de rival, decisión del dueño, 6-dic-2026).
+    for (const id of offs) add(F1Topics.off(id), all || drivers.length > 0 || teams.length > 0 || rivals.length > 0);
     for (const id of drivers) add(F1Topics.driver(id), true);
     for (const id of teams) add(F1Topics.team(id), true);
     add(F1Topics.fan, drivers.length + teams.length > 0);
