@@ -263,6 +263,9 @@ export interface RivalRowData {
   id: string;
   name: string;
   logo?: string;
+  /** Otros deportes: su escudo o la cara del piloto, ya armados (como en los renglones). */
+  icon?: (size: number) => React.ReactNode;
+  round?: boolean;
 }
 
 interface RivalsProps {
@@ -282,7 +285,9 @@ export function RivalsSection({ title, sub, removeLabel, rivals, onRemove }: Riv
         <View key={r.id} style={[s.rvr, { borderTopColor: v.border2 }]}>
           <View style={s.rvm}>
             <View style={s.rvi}>
-              {isImageUri(r.logo) ? (
+              {r.icon ? (
+                r.icon(r.round ? 40 : 36)
+              ) : isImageUri(r.logo) ? (
                 <Image source={{ uri: r.logo }} style={s.rviImg} contentFit="contain" recyclingKey={r.logo} />
               ) : (
                 <Text allowFontScaling={false} style={[s.av, { color: v.t2 }]}>

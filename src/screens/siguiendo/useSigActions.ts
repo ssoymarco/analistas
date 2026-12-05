@@ -6,7 +6,10 @@ import { useCallback, useMemo } from 'react';
 import { useNavigation, type NavigationProp, type ParamListBase } from '@react-navigation/native';
 import { useFavorites, type SportFollowSport } from '../../contexts/FavoritesContext';
 import { getRivals, setRival } from '../../services/sportRivals';
+import { setGpBell, toggleGameBell, useSportNotif } from '../../services/sportNotif';
+import { defKinds, stt } from '../f1/home/f1Model';
 import { sigKey, type SigItem } from './useSigCatalog';
+import { evKey } from './sportCatalog';
 
 /** La clave de Modo Rival de un renglón de otro deporte (equipos; en F1 también pilotos). */
 function rivalOf(it: SigItem): { sp: SportFollowSport; key: string } | null {
@@ -24,6 +27,7 @@ export function useSigActions() {
     followedLeagueIds, isFollowingLeague, toggleFollowLeague,
     followedSportKeys, isFollowingSport, toggleFollowSport,
   } = useFavorites();
+  const notif = useSportNotif();
 
   /** Las claves de todo lo que sigues (fútbol con `sigKey`, los demás con su clave). */
   const followedKeys = useMemo(
@@ -33,21 +37,39 @@ export function useSigActions() {
         ...followedPlayerIds.map(id => sigKey('player', id)),
         ...followedLeagueIds.map(id => sigKey('league', id)),
         ...followedSportKeys,
+        ...Object.keys(notif.games.nfl).map(id => evKey('nfl', id)),
+        ...Object.keys(notif.games.bb).map(id => evKey('bb', id)),
+        ...Object.entries(notif.gps).filter(([, b]) => Object.keys(b.s).length).map(([id]) => evKey('f1', id)),
       ]),
-    [followedTeamIds, followedPlayerIds, followedLeagueIds, followedSportKeys],
+    [followedTeamIds, followedPlayerIds, followedLeagueIds, followedSportKeys, notif.games, notif.gps],
   );
 
   const isFol = useCallback(
     (it: SigItem) =>
-      it.fkey
+      it.ev
+        ? it.ev.kind === 'game' ? it.ev.id in notif.games[it.ev.sp] : Object.keys(notif.gps[it.ev.g.id]?.s ?? {}).length > 0
+        : it.fkey
         ? isFollowingSport(it.fkey)
         : it.type === 'team' ? isFollowingTeam(it.id) : it.type === 'player' ? isFollowingPlayer(it.id) : isFollowingLeague(it.id),
-    [isFollowingSport, isFollowingTeam, isFollowingPlayer, isFollowingLeague],
+    [notif, isFollowingSport, isFollowingTeam, isFollowingPlayer, isFollowingLeague],
   );
 
   const toggle = useCallback(
     (it: SigItem) => {
-      if (it.fkey) {
+      if (it.ev?.kind === 'game') {
+        // Seguir solo este partido o dejar de seguirlo (la campana sin equipo seguido, `ngf`).
+        toggleGameBell(it.ev.sp, it.ev.id, it.ev.ts, false);
+      } else if (it.ev?.kind === 'gp') {
+        // `setFol` de un Gran Premio: sus sesiones por omisión que faltan, o ninguna.
+        const g = it.ev.g;
+        const on = Object.keys(notif.gps[g.id]?.s ?? {}).length > 0;
+        const def = defKinds(notif.prefs.f1);
+        const now = Date.now();
+        const sx: Record<string, string> = {};
+        if (!on) for (const x of g.s) if (def.includes(x.k) && stt(x, now) === 'sched') sx[x.k] = x.id;
+        const until = Math.max(...g.s.map(x => x.end || Date.parse(x.d) / 1000)) + 3600;
+        setGpBell(g.id, { s: sx, until });
+      } else if (it.fkey) {
         const rv = rivalOf(it);
         if (rv && !isFollowingSport(it.fkey) && getRivals(rv.sp).has(rv.key)) setRival(rv.sp, rv.key, false);
         toggleFollowSport(it.fkey);
@@ -55,7 +77,7 @@ export function useSigActions() {
       else if (it.type === 'player') toggleFollowPlayer(it.id);
       else toggleFollowLeague(it.id);
     },
-    [isFollowingSport, toggleFollowSport, toggleFollowTeam, toggleFollowPlayer, toggleFollowLeague],
+    [notif, isFollowingSport, toggleFollowSport, toggleFollowTeam, toggleFollowPlayer, toggleFollowLeague],
   );
 
   /** Abre su perfil. Devuelve false si no hay a dónde ir. */

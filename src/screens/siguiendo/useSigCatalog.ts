@@ -12,6 +12,8 @@
 import type React from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import type { SportId } from '../../ui/v2/icons';
+import type { GameBellSport } from '../../services/sportNotif';
+import type { F1GpRow } from '../../services/f1/types';
 import {
   getAllSearchableLeagues,
   getAllSearchableTeams,
@@ -36,7 +38,7 @@ import { translateLeagueCountry } from '../../utils/nationalTeams';
 import { normalize } from '../../utils/normalize';
 import { POPULAR_LEAGUES, POPULAR_PLAYERS, POPULAR_TEAMS, type PopularItem } from './popular';
 
-export type SigType = 'team' | 'player' | 'league';
+export type SigType = 'team' | 'player' | 'league' | 'event';
 
 /** Un renglón de Siguiendo. `key` distingue tipos con el mismo id («t541», «p278», «l262»). */
 export interface SigItem {
@@ -66,6 +68,8 @@ export interface SigItem {
   round?: boolean;
   /** Pantalla que abre. */
   route?: { name: string; params?: object };
+  /** «Solo un evento»: un partido de NFL o béisbol con su campana, o un Gran Premio (se sigue con la campana). */
+  ev?: { kind: 'game'; sp: GameBellSport; id: string; ts: number } | { kind: 'gp'; g: F1GpRow };
 }
 
 export const sigKey = (type: SigType, id: string | number): string => `${type[0]}${id}`;

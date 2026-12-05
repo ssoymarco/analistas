@@ -800,6 +800,11 @@ const es = {
     f1Ctor: '{{pos}} de constructores',
     f1Name: 'Fórmula 1',
     f1Sub: 'Campeonato mundial',
+    events: 'Solo un evento',
+    gps: 'Grandes Premios',
+    gpName: 'GP de {{n}}',
+    evName: '{{a}} en {{h}}',
+    evGone: '{{d}} · se quita solo al terminar',
   },
   // ── v2 · Inicio: día sin partidos y calendario ──
   hx: {

@@ -791,6 +791,11 @@ const pt: TranslationKeys = {
     f1Ctor: '{{pos}} entre os construtores',
     f1Name: 'Fórmula 1',
     f1Sub: 'Campeonato mundial',
+    events: 'Só um evento',
+    gps: 'Grandes Prêmios',
+    gpName: 'GP de {{n}}',
+    evName: '{{a}} em {{h}}',
+    evGone: '{{d}} · sai sozinho ao terminar',
   },
   // ── v2 · Inicio: día sin partidos y calendario ──
   hx: {

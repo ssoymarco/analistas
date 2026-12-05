@@ -47,6 +47,7 @@ import {
 import { useSigCatalog, type SigItem, type SigType } from './useSigCatalog';
 import { SIG_SPORTS, sortByPop, useSportSigItems } from './sportCatalog';
 import { useSigActions } from './useSigActions';
+import { setRival, useRivalSet, type RivalSport } from '../../services/sportRivals';
 
 const spOf = (it: SigItem): SportId => it.sp ?? 'fb';
 
@@ -54,7 +55,7 @@ const spOf = (it: SigItem): SportId => it.sp ?? 'fb';
 const BUILT_SPORTS: SportId[] = SPORTS.filter(sp => sp.built && sp.id !== 'mio').map(sp => sp.id);
 
 /** Orden de las secciones dentro de un deporte (`TYO` en el prototipo). */
-const TYPES: SigType[] = ['team', 'player', 'league'];
+const TYPES: SigType[] = ['team', 'player', 'league', 'event'];
 
 /** Resultados por deporte al buscar y sugeridos por carrusel, como en el prototipo. */
 const MAX_RESULTS = 8;
@@ -163,7 +164,7 @@ export function SiguiendoScreen({ showChips }: Props) {
   const typeTitle = (ty: SigType, sp: SportId) =>
     ty === 'team' ? t(sp === 'f1' ? 'sx.teamsF1' : 'sx.teams')
       : ty === 'player' ? t(sp === 'f1' ? 'sx.playersF1' : 'sx.players')
-        : t(sp === 'fb' ? 'sx.leagues' : 'sx.leaguesShort');
+        : ty === 'league' ? t(sp === 'fb' ? 'sx.leagues' : 'sx.leaguesShort') : t('sx.events');
   const sportsShown = SIG_SPORTS.filter(sp => built.has(sp));
   const countOf = (sp: SportId) => cat.filter(it => spOf(it) === sp && isFol(it)).length;
   const total = sportsShown.reduce((n, sp) => n + countOf(sp), 0);
@@ -191,21 +192,38 @@ export function SiguiendoScreen({ showChips }: Props) {
       );
     });
 
-  const rivals = useMemo<RivalRowData[]>(() => {
-    if (!rivalIds.length) return [];
+  // «Tus rivales» de cada deporte (`rvRows(sp)`): fútbol con sus ids; los demás, con su clave de Modo Rival.
+  const rvBk = useRivalSet('bk'), rvNfl = useRivalSet('nfl'), rvBb = useRivalSet('bb'), rvF1 = useRivalSet('f1');
+  const rivals = useMemo<Array<RivalRowData & { sp: SportId }>>(() => {
+    const out: Array<RivalRowData & { sp: SportId }> = [];
     const byId = new Map(catalog.teams.map(it => [it.id, it]));
-    return rivalIds
-      .map(id => byId.get(String(id)))
-      .filter((it): it is SigItem => !!it)
-      .map(it => ({ id: it.id, name: it.name, logo: it.image }));
-  }, [rivalIds, catalog.teams]);
-  const rivalsBlock = (sport === 'all' || sport === 'fb') && (
+    for (const id of rivalIds) {
+      const it = byId.get(String(id));
+      if (it) out.push({ sp: 'fb', id: it.id, name: it.name, logo: it.image });
+    }
+    const byKey = new Map(sportItems.map(it => [it.key, it]));
+    const add = (sp: RivalSport, set: Set<string>) => {
+      for (const k of set) {
+        const fk = sp === 'f1' ? `f1:${k[0] === 'd' ? 'player' : 'team'}:${k.slice(1)}` : `${sp}:team:${k}`;
+        const it = byKey.get(fk);
+        if (it) out.push({ sp, id: `${sp}|${k}`, name: it.name, icon: it.icon, round: it.round });
+      }
+    };
+    add('bk', rvBk); add('nfl', rvNfl); add('bb', rvBb); add('f1', rvF1);
+    return out;
+  }, [rivalIds, catalog.teams, sportItems, rvBk, rvNfl, rvBb, rvF1]);
+  const removeRival = (r: RivalRowData & { sp: SportId }) => {
+    if (r.sp === 'fb') toggleRivalTeam(r.id);
+    else setRival(r.sp as RivalSport, r.id.slice(r.id.indexOf('|') + 1), false);
+  };
+  const shownRivals = rivals.filter(r => sport === 'all' || r.sp === sport);
+  const rivalsBlock = (
     <RivalsSection
       title={t('sx.rivals')}
       sub={t('sx.rivalSub')}
       removeLabel={t('sx.rivalRemove')}
-      rivals={rivals}
-      onRemove={r => toggleRivalTeam(r.id)}
+      rivals={shownRivals}
+      onRemove={r => removeRival(r as RivalRowData & { sp: SportId })}
     />
   );
 
@@ -245,6 +263,8 @@ export function SiguiendoScreen({ showChips }: Props) {
         {sec(t('sx.leagueF1'), f1s.filter(it => it.type === 'league'))}
         {sec(t('sx.playersF1'), f1s.filter(it => it.type === 'player'))}
         {sec(t('sx.teamsF1'), f1s.filter(it => it.type === 'team'))}
+        {sec(t('sx.gps'), f1s.filter(it => it.type === 'event'))}
+        {rivalsBlock}
       </>
     );
   } else {
@@ -325,7 +345,7 @@ export function SiguiendoScreen({ showChips }: Props) {
         <>
           {carousel(t('sx.sugTeams'), relabel(sug('team')))}
           {carousel(t(all ? 'sx.sugPlayersAll' : 'sx.sugPlayers'), relabel(sug('player')))}
-          {carousel(t('sx.sugLeagues'), relabel(sug('league')))}
+          {carousel(t('sx.sugLeagues'), relabel([...sug('league'), ...sug('event')]))}
         </>
       );
     }

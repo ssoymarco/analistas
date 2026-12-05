@@ -788,6 +788,11 @@ const tr: TranslationKeys = {
     f1Ctor: 'Konstrüktörlerde {{pos}}',
     f1Name: 'Formula 1',
     f1Sub: 'Dünya şampiyonası',
+    events: 'Tek etkinlik',
+    gps: 'Grand Prix’ler',
+    gpName: '{{n}} GP',
+    evName: '{{a}} - {{h}}',
+    evGone: '{{d}} · bitince kendiliğinden kalkar',
   },
   // ── v2 · Inicio: día sin partidos y calendario ──
   hx: {

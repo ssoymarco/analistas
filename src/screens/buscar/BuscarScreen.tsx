@@ -40,8 +40,10 @@ import { clearRecents, loadRecents, pushRecent, type RecentSearch } from './rece
 /** Los deportes que ya existen en la app (sin «Favoritos», que no es un deporte). */
 const BUILT_SPORTS: SportId[] = SPORTS.filter(sp => sp.built && sp.id !== 'mio').map(sp => sp.id);
 
-const TYPES: SigType[] = ['team', 'player', 'league'];
-const TYPE_TITLE: Record<SigType, string> = { team: 'bx.teams', player: 'bx.players', league: 'bx.leagues' };
+/** La búsqueda no lista eventos sueltos (`catalog().filter(it => it.ty !== 'event')`). */
+type FindType = Exclude<SigType, 'event'>;
+const TYPES: FindType[] = ['team', 'player', 'league'];
+const TYPE_TITLE: Record<FindType, string> = { team: 'bx.teams', player: 'bx.players', league: 'bx.leagues' };
 /** Cuántos de cada cosa, como en el prototipo. */
 const PER_TYPE = 4;
 const MAX_NEWS = 4;
@@ -100,10 +102,10 @@ export function BuscarScreen({ showChips }: Props) {
   const open = useCallback(
     (it: SigItem) => {
       Keyboard.dismiss();
-      if (!openItem(it)) return;
+      if (!openItem(it) || it.type === 'event') return;
       // Recientes: solo lo que se busca por nombre (lo mismo que al tocar un resultado).
       setRecents(prev =>
-        pushRecent(prev, { id: `${it.fkey ?? it.type}-${it.id}`, type: it.type, name: it.name, subtitle: it.sub, image: it.image }),
+        pushRecent(prev, { id: `${it.fkey ?? it.type}-${it.id}`, type: it.type as FindType, name: it.name, subtitle: it.sub, image: it.image }),
       );
     },
     [openItem],
@@ -188,7 +190,7 @@ export function BuscarScreen({ showChips }: Props) {
   // Fútbol y los demás deportes juntos; con un deporte elegido, solo lo de ese deporte.
   const inSp = (it: SigItem) => sport === 'all' || (it.sp ?? 'fb') === sport;
   const pick = (l: SigItem[]) => l.filter(it => inSp(it) && BUILT_SPORTS.includes(it.sp ?? 'fb'));
-  const byType: Record<SigType, SigItem[]> = {
+  const byType: Record<FindType, SigItem[]> = {
     team: pick([...catalog.teams, ...sportItems.filter(it => it.type === 'team')]),
     player: pick([...catalog.players, ...sportItems.filter(it => it.type === 'player')]),
     league: pick([...catalog.leagues, ...sportItems.filter(it => it.type === 'league')]),
