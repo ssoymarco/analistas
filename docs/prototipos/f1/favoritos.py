@@ -49,7 +49,7 @@ cat += [['fb541', 'Real Madrid', 'LaLiga · España'], ['fb531', 'Athletic', 'La
 fav = json.load(open(S + '/proto/fav.json'))
 fav['cat'] = {'teams': cat,
   'leagues': [['lg262', 'Liga MX', 'México', '🇲🇽'], ['lg140', 'LaLiga', 'España', '🇪🇸'], ['lg2', 'Champions League', 'Europa', '🏆'], ['lg39', 'Premier League', 'Inglaterra', '🏴󠁧󠁢󠁥󠁮󠁧󠁿'], ['lg1', 'Copa del Mundo', 'Selecciones', '🌎']],
-  'players': [['pl1', 'Santiago Giménez', 'México'], ['pl2', 'Jude Bellingham', 'Inglaterra'], ['pl3', 'Kylian Mbappé', 'Francia'], ['pl4', 'Lamine Yamal', 'España']]}
+  'players': [['pl1', 'Santiago Giménez', 'México'], ['pl2', 'Jude Bellingham', 'Inglaterra', 129718], ['pl3', 'Kylian Mbappé', 'Francia', 278], ['pl4', 'Lamine Yamal', 'España', 386828]]}          # el cuarto dato es el id del jugador (su foto y su perfil); sin él, silueta
 json.dump(fav, open(S + '/proto/fav.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 print('catálogo', len(cat), 'equipos de fútbol')
 

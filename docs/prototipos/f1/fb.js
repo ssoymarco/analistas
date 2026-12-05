@@ -30,7 +30,7 @@ const FB = (function () {
     ALL = d.G.map(a => ({id:a[0], lg:a[1], rd:a[2], ts:a[3], st0:a[4], h:a[5], a:a[6], hs0:a[7], as0:a[8], ht:a[9], pen:a[10], venue:a[11], city:a[12], ref:a[13], det:a[14]}));
     for (const g of ALL) BY[g.id] = g;
     fetch('fbi.json').then(r => r.ok ? r.json() : null).catch(() => null).then(p => { icons(p); render(true); });
-    fetch('fbx.json').then(r => r.ok ? r.json() : null).catch(() => null).then(p => { if (p) { F.FX = p; if (cur() && cur().k === 'fbg') render(true); } });          // fotos de los jugadores de las alineaciones
+    fetch('fbx.json').then(r => r.ok ? r.json() : null).catch(() => null).then(p => { if (p) { F.FX = p; render(true); } });          // fotos de los jugadores (alineaciones, perfiles, listas)
     fetch('fbp.json').then(r => r.ok ? r.json() : null).then(p => { if (p) { more(p); if (S.tab === 'main' && (S.sport === 'fb' || (cur() && /^fb/.test(cur().k)))) render(true); } }).catch(() => {});          // perfiles: llegan después de abrir
   }
   function icons(p) {
@@ -183,7 +183,7 @@ const FB = (function () {
     const d = D(g); if (!d || !d.p.length || !d.p[0][3] || !fin(g)) return '';
     const p = pobj(d.p[0]), tid = p.side ? g.a : g.h, gk = posOf(g, p.id) === 'Portero';
     const tiles = (gk ? [[p.sv, 'atajadas'], [p.pa, 'pases'], [p.m + "'", 'minutos']] : [[p.g, p.g === 1 ? 'gol' : 'goles'], p.as ? [p.as, p.as === 1 ? 'asistencia' : 'asistencias'] : [p.sh, 'remates'], p.kp ? [p.kp, 'pases clave'] : [p.dw, 'duelos ganados']]);
-    return `<div class="blk"><h3>Figura del partido</h3><button class="fbmv" data-sheet="fbs:pl-${g.id}-${p.id}"><span class="fbav" style="--tc:${T(tid).c[0]}">${esc(ini(p.n))}</span><span class="tx"><b>${esc(p.n)}</b><small>${lg(tid)}${esc(T(tid).n)}${posOf(g, p.id) ? ' · ' + posOf(g, p.id) : ''}</small></span>${rtChip(p.rt)}<span class="chv">›</span></button>
+    return `<div class="blk"><h3>Figura del partido</h3><button class="fbmv" data-sheet="fbs:pl-${g.id}-${p.id}">${pPic(p.id, 52)}<span class="tx"><b>${esc(p.n)}</b><small>${lg(tid)}${esc(T(tid).n)}${posOf(g, p.id) ? ' · ' + posOf(g, p.id) : ''}</small></span>${rtChip(p.rt)}<span class="chv">›</span></button>
       <div class="tiles c3">${tiles.map(([v, l]) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`).join('')}</div><div class="cap">Calificación de 1 a 10, según lo que hizo cada jugador en el partido.</div></div>`;
   }
 
@@ -292,11 +292,9 @@ const FB = (function () {
   /* Foto del entrenador: todas van en una sola imagen (img/fbco.webp); si no hay, sus iniciales. */
   const coPic = (id, sz) => { const c = id != null && F.CO ? F.CO[id] : null, [cols] = F.COc || [14, 72];
     return c && c.x != null ? `<i class="fbdp" style="width:${sz}px;height:${sz}px;background-size:${cols * sz}px auto;background-position:-${(c.x % cols) * sz}px -${Math.floor(c.x / cols) * sz}px"></i>` : `<i class="fbdp no" style="width:${sz}px;height:${sz}px">DT</i>`; };
-  /* Foto del jugador: recortada en círculo, sin aro, sobre un fondo suave (así se ven igual las que llegan con cuadro
-     blanco y las recortadas). Van en hojas de unas 160 fotos (img/fbx<hoja>.webp, fb_fotos.py). Sin foto: la silueta. */
-  const SIL = `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="15.500" r="7.400"/><path d="M5 41c.9-9.800 7.200-15 15-15s14.100 5.200 15 15z"/></svg>`;
-  const pPic = (pid, sz) => { const p = F.FX && F.FX.P[pid], [cols] = (F.FX && F.FX.cel) || [8, 64];
-    return p ? `<i class="fbph" style="width:${sz}px;height:${sz}px;background-image:url(img/fbx${p[0]}.webp);background-size:${cols * sz}px auto;background-position:-${(p[1] % cols) * sz}px -${Math.floor(p[1] / cols) * sz}px"></i>` : `<i class="fbph no" style="width:${sz}px;height:${sz}px">${SIL}</i>`; };
+  /* Foto del jugador: la cara común (jfPic, app.js). Van en hojas de unas 160 fotos (img/fbx<hoja>.webp, fb_fotos.py). */
+  const pPic = (pid, sz) => { const p = F && F.FX && F.FX.P[pid], [cols] = (F && F.FX && F.FX.cel) || [16, 64];
+    return jfPic(sz, p ? `background-image:url(img/fbx${p[0]}.webp);background-size:${cols * sz}px auto;background-position:-${(p[1] % cols) * sz}px -${Math.floor(p[1] / cols) * sz}px` : ''); };
   const bootIc = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 5.500h5.700c.3 2.600 1.700 4.300 4.200 5.100l5.600 1.800c2.300.7 3.500 2.100 3.500 4.100v1H2.500z"/><path d="M4.500 19.300h2.200v1.900H4.500zM9.300 19.300h2.200v1.900H9.300zM14.100 19.300h2.200v1.900h-2.200zM18.900 19.300h2.200v1.900h-2.200z"/></svg>`;
   /* Lo que hizo cada jugador, sacado de los eventos: goles y tarjetas por jugador; cambios por nombre (así llegan). */
   const plEv = g => memo('ple' + g.id, () => { const by = {}, out = {}, inn = {}, as = {};
@@ -374,7 +372,7 @@ const FB = (function () {
   /* ── Estadísticas ── */
   function leaders(g) {
     const d = D(g); if (!d || !d.p.length) return '';
-    const ps = d.p.map(pobj), top = (key, l, fmt) => { const r = [...ps].sort((a, b) => (b[key] || 0) - (a[key] || 0))[0]; return r && r[key] ? `<button class="fbld" data-sheet="fbs:pl-${g.id}-${r.id}"><span class="k">${l}</span>${lg(r.side ? g.a : g.h)}<b>${esc(r.n)}</b><em>${fmt ? fmt(r) : r[key]}</em></button>` : ''; };
+    const ps = d.p.map(pobj), top = (key, l, fmt) => { const r = [...ps].sort((a, b) => (b[key] || 0) - (a[key] || 0))[0]; return r && r[key] ? `<button class="fbld" data-sheet="fbs:pl-${g.id}-${r.id}">${pPic(r.id, 40)}<span class="tx"><b>${esc(r.n)}</b><small>${lg(r.side ? g.a : g.h)}${l}</small></span><em>${fmt ? fmt(r) : r[key]}</em></button>` : ''; };
     return `<div class="blk"><h3>Quién hizo más</h3>${top('sh', 'Remates', r => `${r.sh} <small>${r.so} al arco</small>`)}${top('kp', 'Pases clave')}${top('pa', 'Pases')}${top('dw', 'Duelos ganados', r => `${r.dw} <small>de ${r.dt}</small>`)}${top('tk', 'Entradas')}${top('in', 'Intercepciones')}${top('dr', 'Regates')}${top('sv', 'Atajadas')}</div>`;
   }
   function paneStats(g) {
@@ -545,9 +543,9 @@ const FB = (function () {
         : `<div class="note"><b>Sin su ficha en el prototipo.</b> En la app la tendrán todos (edad, país y trayectoria); aquí se cargó solo la de los entrenadores de LaLiga.</div>`}`}; }
     if (a.startsWith('pl-')) { const [, gid, pid] = a.split('-'), g = byId(+gid), d = D(g), r = d.p.find(x => x[0] === +pid), q = d.l.flatMap((l, s) => [...l.xi, ...l.bn].map(x => [x, s])).find(([x]) => x[0] === +pid);
       const side = q ? q[1] : r ? r[2] : 0, tid = side ? g.a : g.h, name = q ? q[0][1] : r[1], num = q ? q[0][2] : null, pos = posOf(g, +pid);
-      if (!r || !fin(g)) return {title:'Jugador', body:`<div class="fbps"><span class="fbav" style="--tc:${T(tid).c[0]}">${num != null ? num : esc(ini(name))}</span><span class="tx"><b>${esc(name)}</b><small>${lg(tid)}${esc(T(tid).n)}${pos ? ' · ' + pos : ''}</small></span></div><div class="note">${fin(g) ? 'No jugó en este partido.' : 'Sus cifras del partido aparecen cuando se juega.'}</div><div class="cap">El perfil completo del jugador llega en el siguiente paso de fútbol.</div>`};
+      if (!r || !fin(g)) return {title:'Jugador', body:`<div class="fbps"><span class="fbpf">${pPic(+pid, 52)}${num != null ? `<b>${num}</b>` : ''}</span><span class="tx"><b>${esc(name)}</b><small>${lg(tid)}${esc(T(tid).n)}${pos ? ' · ' + pos : ''}</small></span></div><div class="note">${fin(g) ? 'No jugó en este partido.' : 'Sus cifras del partido aparecen cuando se juega.'}</div><div class="cap">El perfil completo del jugador llega en el siguiente paso de fútbol.</div>`};
       const p = pobj(r), gk = pos === 'Portero', t = (v, l) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`;
-      return {title:'En este partido', body:`<div class="fbps"><span class="fbav" style="--tc:${T(tid).c[0]}">${num != null ? num : esc(ini(name))}</span><span class="tx"><b>${esc(name)}</b><small>${lg(tid)}${esc(T(tid).n)}${pos ? ' · ' + pos : ''}</small></span>${rtChip(p.rt)}</div>
+      return {title:'En este partido', body:`<div class="fbps"><span class="fbpf">${pPic(+pid, 52)}${num != null ? `<b>${num}</b>` : ''}</span><span class="tx"><b>${esc(name)}</b><small>${lg(tid)}${esc(T(tid).n)}${pos ? ' · ' + pos : ''}</small></span>${rtChip(p.rt)}</div>
         <div class="tiles c4">${t(p.m + "'", 'minutos')}${gk ? t(p.sv, 'atajadas') : t(p.g, 'goles')}${gk ? t(p.pa, 'pases') : t(p.as, 'asistencias')}${gk ? t(p.dw, 'duelos gan.') : t(p.sh, 'remates')}</div>
         <div class="kvs">${gk ? '' : kv('Remates al arco', p.so)}${kv('Pases', `${p.pa}<small>${p.kp} clave</small>`)}${kv('Duelos ganados', `${p.dw}<small>de ${p.dt}</small>`)}${kv('Entradas e intercepciones', p.tk + p.in)}${kv('Regates', p.dr)}${kv('Faltas recibidas', p.fd)}</div>
         ${F.PL && F.PL[pid] ? `<button class="cta ghost" data-go="fbp:${pid}" style="margin-top:10px">Ver su perfil ›</button>` : `<div class="cap">Lo que hizo en este partido, con su calificación de 1 a 10.</div>`}`}; }
@@ -582,7 +580,7 @@ const FB = (function () {
     nav:(k, i) => k === 'fbg' ? {k, id:+i, tab:'resumen', tl:'dest'} : k === 'fbt' ? {k, id:+i, tab:'resumen'} : k === 'fbp' ? {k, id:+i, tab:'resumen'} : k === 'fbq' ? (S.fbq = '', {k}) : {k, lg:String(i).split('@')[0], ss:+String(i).split('@')[1] || null, tab:''},          // liga@clave: una temporada anterior
     can:(k, i) => !!F && (k === 'fbg' ? !!BY[+i] && open(BY[+i]) : k === 'fbt' ? !!F.T[i] : k === 'fbp' ? !!(F.PL && F.PL[i]) : k === 'fbq' ? true : !!F.L[String(i).split('@')[0]]),
     team:c => FBP.team(c), player:c => FBP.player(c), search:c => FBP.search(c),
-    x:{get F() { return F; }, get ico() { return ICOs; }, get ALL() { return ALL; }, BY, HT, addIco:t => { if (ICOs >= 0 && t) icons({t, l:{}}); }, hasIco:id => !!ICO.t[id], T, LGA, lg, lgi, sn, cols, byId, D, card, stt, fin, live, open, score, won, evs, isGoal, sideOf, table, rowOf, paneTabla, standRows, zoneInfo, zoneCtx, dk, dShort, kParts, keyTs, now, pl, f1, iso, rtChip, rtCls, coPic, memo, pshort, ZN, ini},
+    x:{get F() { return F; }, get ico() { return ICOs; }, get ALL() { return ALL; }, BY, HT, addIco:t => { if (ICOs >= 0 && t) icons({t, l:{}}); }, hasIco:id => !!ICO.t[id], T, LGA, lg, lgi, sn, cols, byId, D, card, stt, fin, live, open, score, won, evs, isGoal, sideOf, table, rowOf, paneTabla, standRows, zoneInfo, zoneCtx, dk, dShort, kParts, keyTs, now, pl, f1, iso, rtChip, rtCls, coPic, pPic, memo, pshort, ZN, ini},
     /* Para Noticias: la tarjeta común de un partido y los resultados destacados de las últimas horas. */
     mini:id => F && BY[+id] && open(BY[+id]) ? card(BY[+id], '') : '',
     /* Para la bienvenida: equipos populares que no están en el catálogo de ejemplo, con su liga. */

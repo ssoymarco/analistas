@@ -1,6 +1,11 @@
 let D, G, DR, TM, TR = {}, FL = {}, FAV = {follow:[], teams:{}, ev:[]}, NBA = {teams:{}, G:[]}, M = {};
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s).replace(/&apos;/g, "'").replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* Cara de un jugador, igual en todos los deportes (clase .jf): círculo sin aro sobre un fondo suave; la foto se mezcla
+   con ese fondo, así da igual si llega con cuadro blanco o recortada. Sin foto: silueta propia (jfPic sin imagen).
+   Donde el proveedor no da ninguna foto (NBA) van las iniciales sobre el mismo círculo (clase .jf.in). */
+const JSIL = `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="15.500" r="7.400"/><path d="M5 41c.9-9.800 7.200-15 15-15s14.100 5.200 15 15z"/></svg>`;
+const jfPic = (sz, bg) => bg ? `<i class="jf" style="width:${sz}px;height:${sz}px;${bg}"></i>` : `<i class="jf no" style="width:${sz}px;height:${sz}px">${JSIL}</i>`;
 const MES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 const DOW = ['DOM','LUN','MAR','MIÉ','JUE','VIE','SÁB'], DOWL = ['dom','lun','mar','mié','jue','vie','sáb'];
 const ord = n => n + '.º', orda = n => n + '.ª';
@@ -111,7 +116,7 @@ const gOn = i => gset(i).size > 0;
 
 /* Piezas */
 const tcol = t => (TM[t] || {}).c || '#64748b';
-const dv = (id, team, size) => { const p = DR[id] || {n:'?', a:'?'}; return `<span class="dv" style="--c:${tcol(team)}${size ? `;--s:${size}px` : ''}">${p.img ? `<img class="ph" src="img/d${id}.webp" alt="" loading="lazy">` : esc(p.a.slice(0, 2))}</span>`; };
+const dv = (id, team, size) => { const p = DR[id] || {n:'?', a:'?'}; return `<span class="dv" style="--c:${tcol(team)}${size ? `;--s:${size}px` : ''}">${p.img ? `<img class="ph" src="img/d${id}.webp" alt="" loading="lazy">` : JSIL}</span>`; };          // sin aro, sobre el tono suave de su escudería; sin foto, la silueta común
 const tlogo = t => `<img src="img/t${t}.webp" alt="" loading="lazy">`;
 const tk = t => `<i class="tk" style="--c:${tcol(t)}"></i>`;
 const tname = t => (TM[t] || {}).n || '—';
@@ -218,7 +223,7 @@ function mine(g, full) {
     return full && rr ? `Salió ${rr[6] ? ord(rr[6]) : '—'} · ${out(rr) ? 'no terminó (vuelta ' + rr[5] + ')' : 'terminó ' + ord(rr[2])}${ptsOf(race, rr) ? ' · +' + ptsOf(race, rr) + ' pts' : ''}`
       : full && qr ? `Clasificó ${ord(qr[2])}` : `${tk(e.t)} ${esc(tname(e.t))} · ${ord(e.pos)} del campeonato, ${e.pts} pts`; };
   const drv = [...S.fd].map(id => { const e = tb.d.find(x => x.id === id) || {pts:0, pos:'—', t:null}, r = ld && ld.R.find(x => x[0] === id);
-    return `<button class="my" data-go="drv:${id}">${dv(id, e.t, 38)}<span class="tx"><b>${esc(DR[id].n)}</b><small>${line(id, e)}</small></span>
+    return `<button class="my" data-go="drv:${id}">${dv(id, e.t, 44)}<span class="tx"><b>${esc(DR[id].n)}</b><small>${line(id, e)}</small></span>
       <span class="rs">${r ? `<b>${out(r) ? (r[3] === 'DNS' ? 'NS' : 'AB') : ord(r[2])}</b><small>${lab}</small>` : ld ? `<b>—</b><small>${lab}</small>` : ''}</span></button>`; }).join('');
   const tms = [...S.ft].map(id => { const e = tb.t.find(x => x.id === id), rs = ld ? ld.R.filter(x => x[1] === id).map(x => out(x) ? 'AB' : ord(x[2])) : [];
     return `<button class="my" data-go="team:${id}"><span class="lg">${tlogo(id)}</span><span class="tx"><b>${esc(TM[id].n)}</b><small>${ord(e.pos)} de constructores, ${e.pts} pts</small></span>
@@ -422,19 +427,19 @@ const drvCell = (r, extra) => `<span class="tx"><b>${esc(DR[r[0]].n)}</b><small>
 const meCls = r => S.fd.has(r[0]) || S.ft.has(r[1]) ? 'me' : '';
 function tblRace(s) {
   return `<div class="pc rt">${s.R.map(r => { const o = out(r), mv = !o && r[6] ? r[6] - r[2] : 0, p = ptsOf(s, r);
-    return `<button class="rr ${meCls(r)} ${o ? 'o' : ''}" data-go="drv:${r[0]}"><span class="ps">${o ? '–' : r[2]}</span>${dv(r[0], r[1], 30)}${drvCell(r, ` · salió ${r[6] ? ord(r[6]) : 'de pits'}${mv ? ` <i class="${mv > 0 ? 'up' : 'dn'}">${mv > 0 ? '▲' : '▼'}${Math.abs(mv)}</i>` : ''}`)}
+    return `<button class="rr ${meCls(r)} ${o ? 'o' : ''}" data-go="drv:${r[0]}"><span class="ps">${o ? '–' : r[2]}</span>${dv(r[0], r[1], 40)}${drvCell(r, ` · salió ${r[6] ? ord(r[6]) : 'de pits'}${mv ? ` <i class="${mv > 0 ? 'up' : 'dn'}">${mv > 0 ? '▲' : '▼'}${Math.abs(mv)}</i>` : ''}`)}
       <span class="tm2"><b>${o ? (r[3] === 'DNF' ? 'Abandonó' : r[3] === 'DNS' ? 'No salió' : esc(r[3])) : esc(gapOf(s, r))}</b><small>${o ? 'vuelta ' + r[5] : (r[7] != null ? r[7] + (r[7] === 1 ? ' parada' : ' paradas') : '')}</small></span><span class="pp">${p ? '+' + p : ''}</span></button>`; }).join('')}</div>`;
 }
 function tblGrid(s) {                  // parrilla escalonada, como se forma en la pista
   if (!s.grid || !s.grid.length) return `<div class="note"><b>Sin parrilla.</b> No está disponible para esta sesión.</div>`;
-  return `<div class="blk"><h3>Parrilla de salida</h3><div class="grd">${s.grid.map(x => `<button class="gs ${x[2] % 2 ? '' : 'r'} ${S.fd.has(x[0]) ? 'me' : ''}" data-go="drv:${x[0]}" style="--c:${tcol(x[1])}"><span class="n">${x[2]}</span><span class="b"><b>${esc(DR[x[0]].a)}${DR[x[0]].num != null ? `<i>${DR[x[0]].num}</i>` : ''}</b><small>${esc(x[3] || '—')}</small></span></button>`).join('')}</div>
+  return `<div class="blk"><h3>Parrilla de salida</h3><div class="grd">${s.grid.map(x => `<button class="gs ${x[2] % 2 ? '' : 'r'} ${S.fd.has(x[0]) ? 'me' : ''}" data-go="drv:${x[0]}" style="--c:${tcol(x[1])}"><span class="n">${x[2]}</span>${dv(x[0], x[1], 36)}<span class="b"><b>${esc(DR[x[0]].a)}${DR[x[0]].num != null ? `<i>${DR[x[0]].num}</i>` : ''}</b><small>${esc(x[3] || '—')}</small></span></button>`).join('')}</div>
     <div class="cap">Es la parrilla real, con sanciones aplicadas; por eso puede diferir del orden de la clasificación.</div></div>`;
 }
 function tblFast(s) {
   if (!s.fast || !s.fast.length) return `<div class="note"><b>Sin vueltas rápidas.</b> Solo están disponibles para la carrera.</div>`;
   const best = s.fast[0];
   return `<div class="pc rt">${s.fast.map(x => { const r = s.R.find(y => y[0] === x[0]) || [x[0], null];
-    return `<button class="rr ${meCls(r)}" data-go="drv:${x[0]}"><span class="ps">${x[1]}</span>${dv(x[0], r[1], 30)}${drvCell(r, ` · vuelta ${x[2]}`)}<span class="tm2"><b>${esc(x[3] || '—')}</b><small>${x[4] ? x[4].toFixed(1) + ' km/h' : ''}</small></span></button>`; }).join('')}</div>`;
+    return `<button class="rr ${meCls(r)}" data-go="drv:${x[0]}"><span class="ps">${x[1]}</span>${dv(x[0], r[1], 40)}${drvCell(r, ` · vuelta ${x[2]}`)}<span class="tm2"><b>${esc(x[3] || '—')}</b><small>${x[4] ? x[4].toFixed(1) + ' km/h' : ''}</small></span></button>`; }).join('')}</div>`;
 }
 function tblPits(g, s) {               // estrategia: en qué vuelta paró cada quien (el proveedor no dice con qué neumático)
   if (!s.pits || !s.pits.length) return `<div class="note"><b>Sin paradas.</b> No hay paradas registradas de esta ${s.k === 'race' ? 'carrera' : 'sesión'}.</div>`;
@@ -458,7 +463,7 @@ function tblQuali(s) {
     <div class="cap" style="padding:0 4px">En verde, el mejor tiempo de cada tramo. La parrilla definitiva, con sanciones, está en Carrera › Parrilla.</div>`;
 }
 function tblPractice(s) {
-  return `<div class="pc rt">${s.R.map(r => `<button class="rr ${meCls(r)}" data-go="drv:${r[0]}"><span class="ps">${r[2]}</span>${dv(r[0], r[1], 30)}${drvCell(r, r[5] ? ` · ${r[5]} vueltas` : '')}<span class="tm2"><b>${esc(r[3] || 'Sin tiempo')}</b><small>${r[2] === 1 ? '' : esc(r[4] || '')}</small></span></button>`).join('')}</div>`;
+  return `<div class="pc rt">${s.R.map(r => `<button class="rr ${meCls(r)}" data-go="drv:${r[0]}"><span class="ps">${r[2]}</span>${dv(r[0], r[1], 40)}${drvCell(r, r[5] ? ` · ${r[5]} vueltas` : '')}<span class="tm2"><b>${esc(r[3] || 'Sin tiempo')}</b><small>${r[2] === 1 ? '' : esc(r[4] || '')}</small></span></button>`).join('')}</div>`;
 }
 function gpSes(g, c) {
   const i = G.indexOf(g), s = g.S.find(x => x.k === c.ses) || lastDone(g) || nextSession(g) || g.S[0], st = stt(s);
@@ -751,7 +756,7 @@ function driver(c) {
     else pane = `<div class="note"><b>Sin ficha.</b> No hay datos de trayectoria de este piloto.</div>`;
   }
   return `<div class="view"><div class="top">${backBtn}<button class="ttl" data-go="champ" aria-label="Ver la Fórmula 1">${SPI.f1} Fórmula 1 · Piloto</button><button class="ib" data-toast="Compartir abre la hoja del sistema.">${shareIc}</button></div>
-    <div class="scroll"><div class="phero">${dv(id, e.t, 88)}<h2 class="big">${esc(p.n)}</h2>
+    <div class="scroll"><div class="phero">${dv(id, e.t, 96)}<h2 class="big">${esc(p.n)}</h2>
       <div class="aff"><span>${flagOf(p.cc)} ${CTRY[p.cc] || ''}</span>${p.num != null ? `<span class="cnm lg3" style="--c:${tcol(e.t)}">#${p.num}</span>` : ''}${e.t ? `<button data-go="team:${e.t}">${tlogo(e.t)}${esc(tname(e.t))}</button>` : ''}</div>
       <div class="rvrow"><button class="follow ${on ? 'on' : ''}" data-fd="${id}">${on ? '✓ Siguiendo' : 'Seguir'}</button>${rvBtn('d' + id)}</div>
       ${strip([[typeof e.pos === 'number' ? ord(e.pos) : '—', 'Campeonato'], [e.pts, 'Puntos'], [x.wins, 'Victorias'], [x.pods, 'Podios']])}</div>
@@ -919,7 +924,7 @@ const pop = it => { const i = POP.indexOf(it.n); return i < 0 ? 999 : i; };
 function catalog() {
   const C = FAV.cat || {teams:[], leagues:[], players:[]}, tb = table(), out = [];
   C.teams.forEach(([k, n, sub]) => out.push({key:k, kind:'o', sp:'fb', ty:'team', n, sub, ic:`<img src="img/${k}.webp" alt="">`}));
-  C.players.forEach(([k, n, sub]) => out.push({key:k, kind:'o', sp:'fb', ty:'player', n, sub, ic:`<span class="av">${esc(ini2(n))}</span>`}));
+  C.players.forEach(([k, n, sub, pid]) => out.push({key:k, kind:'o', sp:'fb', ty:'player', n, sub, ic:FB.x.pPic(pid, 44), go:pid && FB.x.F && FB.x.F.PL && FB.x.F.PL[pid] ? `fbp:${pid}` : ''}));
   C.leagues.forEach(([k, n, sub, fl]) => out.push({key:k, kind:'o', sp:'fb', ty:'league', n, sub, ic:`<span class="em">${fl}</span>`}));
   Object.entries(NBA.teams).sort((a, b) => a[1].localeCompare(b[1])).forEach(([k, n]) => out.push({key:k, kind:'o', sp:'bk', ty:'team', n, sub:'NBA', ic:`<img src="img/${k}.webp" alt="">`, nb:`team:${k}`}));
   out.push({key:'lgnba', kind:'o', sp:'bk', ty:'league', n:'NBA', sub:'Estados Unidos', ic:'<img src="img/lg_nba.webp" alt="">', nb:'league'});
@@ -927,7 +932,7 @@ function catalog() {
   (NBA.lnbp || []).forEach(([k, n, has]) => out.push({key:k, kind:'o', sp:'bk', ty:'team', n, sub:'LNBP', ic:has ? `<img src="img/${k}.webp" alt="">` : `<span class="av">${esc(ini2(n))}</span>`}));
   out.push(...NF.catalog(), ...BB.catalog());
   tb.t.forEach(e => out.push({key:'t' + e.id, kind:'t', id:e.id, sp:'f1', ty:'team', n:TM[e.id].n, sub:`${ord(e.pos)} de constructores`, ic:tlogo(e.id), go:`team:${e.id}`}));
-  tb.d.filter(e => e.t).forEach(e => out.push({key:'d' + e.id, kind:'d', id:e.id, sp:'f1', ty:'player', n:DR[e.id].n, sub:tname(e.t), ic:dv(e.id, e.t, 38), go:`drv:${e.id}`}));
+  tb.d.filter(e => e.t).forEach(e => out.push({key:'d' + e.id, kind:'d', id:e.id, sp:'f1', ty:'player', n:DR[e.id].n, sub:tname(e.t), ic:dv(e.id, e.t, 44), go:`drv:${e.id}`}));
   out.push({key:'f1s', kind:'s', sp:'f1', ty:'league', n:'Fórmula 1', sub:'Campeonato mundial', ic:`<span class="em">${SPI.f1}</span>`, go:'champ'});
   rounds().filter(g => gpState(g) !== 'done').forEach(g => { const i = G.indexOf(g); out.push({key:'g' + i, kind:'g', id:i, sp:'f1', ty:'event', n:`GP de ${g.n}`, sub:`${range(g)} · se quita solo al terminar`, ic:`<span class="em">${g.fl}</span>`, go:`gp:${i}`}); });
   return out;
@@ -1038,7 +1043,7 @@ function seasonEnd() {
   const tb = table(), d = tb.d, t = tb.t, ch = d[0], cs = sd(ch.id), tc = t[0], ts = st2(tc.id), all = Object.values(season().d), last = rounds().slice(-1)[0], pend = !hasRes(raceOf(last));
   const winners = new Set(rounds().filter(g => hasRes(raceOf(g))).map(g => raceOf(g).R[0][0])).size, ran = doneRounds().length;
   const pod = n => { const e = d[n]; return `<button class="p p${n + 1}" data-go="drv:${e.id}">${dv(e.id, e.t)}<b>${esc(DR[e.id].s)}</b><small>${e.pts} pts</small><div class="stp">${n + 1}</div></button>`; };
-  const mineRows = [...[...S.fd].map(id => { const e = d.find(x => x.id === id), x = sd(id); return e ? `<button class="my" data-go="drv:${id}">${dv(id, e.t, 38)}<span class="tx"><b>${esc(DR[id].n)}</b><small>${tk(e.t)} ${esc(tname(e.t))} · ${e.pts} pts${x.wins ? ` · ${x.wins} ${x.wins === 1 ? 'victoria' : 'victorias'}` : ''}${x.pods ? ` · ${x.pods} ${x.pods === 1 ? 'podio' : 'podios'}` : ''}</small></span><span class="rs"><b>${ord(e.pos)}</b><small>Final</small></span></button>` : ''; }),
+  const mineRows = [...[...S.fd].map(id => { const e = d.find(x => x.id === id), x = sd(id); return e ? `<button class="my" data-go="drv:${id}">${dv(id, e.t, 44)}<span class="tx"><b>${esc(DR[id].n)}</b><small>${tk(e.t)} ${esc(tname(e.t))} · ${e.pts} pts${x.wins ? ` · ${x.wins} ${x.wins === 1 ? 'victoria' : 'victorias'}` : ''}${x.pods ? ` · ${x.pods} ${x.pods === 1 ? 'podio' : 'podios'}` : ''}</small></span><span class="rs"><b>${ord(e.pos)}</b><small>Final</small></span></button>` : ''; }),
     ...[...S.ft].map(id => { const e = t.find(x => x.id === id); return e ? `<button class="my" data-go="team:${id}"><span class="lg">${tlogo(id)}</span><span class="tx"><b>${esc(TM[id].n)}</b><small>${e.pts} pts</small></span><span class="rs"><b>${ord(e.pos)}</b><small>Final</small></span></button>` : ''; })].join('');
   return `<div class="gpc sov"><div class="gpc-top"><span>TEMPORADA ${D.season}</span><span class="bdg">TERMINADA</span></div>
       <button class="chm" data-go="drv:${ch.id}">${dv(ch.id, ch.t, 76)}<span class="tx"><small>🏆 Campeón del mundo</small><b>${esc(DR[ch.id].n)}</b><span>${esc(tname(ch.t))} · ${ch.pts} pts</span><span>${cs.wins} victorias · ${cs.pods} podios</span></span></button>

@@ -58,10 +58,8 @@ const FBP = (function () {
       <div class="xl">${tk.map(i => `<span style="left:${x(i)}%">J${e.rounds[i]}</span>`).join('')}</div></div>`;
   }
 
-  /* ── Foto de un jugador: van todas las de un equipo en una sola imagen (img/fbs<equipo>.webp) ── */
-  const foto = (pid, sz) => { const p = PL(pid), [cols] = X.F.cel || [8, 64];
-    return p && p.x != null ? `<i class="fqph" style="width:${sz}px;height:${sz}px;background-image:url(img/fbs${p.t}.webp);background-size:${cols * sz}px auto;background-position:-${(p.x % cols) * sz}px -${Math.floor(p.x / cols) * sz}px"></i>`
-      : `<i class="fqph no" style="width:${sz}px;height:${sz}px">${esc(ini(p ? p.n : '?'))}</i>`; };
+  /* ── Foto de un jugador: la misma cara que en Alineaciones (FB.x.pPic → jfPic) ── */
+  const foto = (pid, sz) => X.pPic(pid, sz);
   /* Totales de la temporada de un jugador, de todas sus competencias o de una. Índices de cada fila: ver fb_prep.py. */
   const tot = (p, lgk) => { const one = lgk && lgk !== 'all', rows = p.ss.filter(z => !one || String(z[0]) === String(lgk)), s = i => sum(rows, z => z[i]), ap = s(1);
     const lg2 = plog(p.id).filter(o => o.rt && (!one || String(o.g.lg) === String(lgk))), rt = lg2.length ? sum(lg2, o => o.rt) / lg2.length : null;          // promedio de sus calificaciones partido a partido
@@ -106,7 +104,7 @@ const FBP = (function () {
           <div class="fqwdl"><i class="g" style="flex:${s.w[i]}">${s.w[i] || ''}</i><i class="e" style="flex:${s.d[i]}">${s.d[i] || ''}</i><i class="p" style="flex:${s.l[i]}">${s.l[i] || ''}</i></div>
           <div class="lg"><span><i style="background:var(--emerald)"></i>Ganados</span><span><i style="background:var(--t3)"></i>Empatados</span><span><i style="background:var(--live)"></i>Perdidos</span></div>
           <div class="tiles c4 fqt4"><div class="tile"><b>${pj}</b><span>jugados</span></div><div class="tile"><b>${s.gf[i]}</b><span>goles a favor</span></div><div class="tile"><b>${s.ga[i]}</b><span>en contra</span></div><div class="tile"><b>${s.cs[i]}</b><span>porterías en cero</span></div></div></div>`;
-        const pls = m.sq.map(pid => ({pid, p:PL(pid), s:tot(PL(pid), m.lg)})).filter(o => o.s.ap), best = (f, lab, fmt, un) => { const o = [...pls].sort((a, b) => f(b) - f(a))[0]; return o && f(o) > 0 ? `<button class="fqfg" data-go="fbp:${o.pid}">${foto(o.pid, 44)}<span class="tx"><small>${lab}</small><b>${esc(o.p.n)}</b></span><em>${fmt(o)}<small>${un(o)}</small></em></button>` : ''; };
+        const pls = m.sq.map(pid => ({pid, p:PL(pid), s:tot(PL(pid), m.lg)})).filter(o => o.s.ap), best = (f, lab, fmt, un) => { const o = [...pls].sort((a, b) => f(b) - f(a))[0]; return o && f(o) > 0 ? `<button class="fqfg" data-go="fbp:${o.pid}">${foto(o.pid, 48)}<span class="tx"><small>${lab}</small><b>${esc(o.p.n)}</b></span><em>${fmt(o)}<small>${un(o)}</small></em></button>` : ''; };
         body += `<div class="blk"><h3>Sus figuras</h3>${best(o => o.s.g, 'Goleador', o => o.s.g, o => o.s.g === 1 ? 'gol' : 'goles')}${best(o => o.s.a, 'Más asistencias', o => o.s.a, o => o.s.a === 1 ? 'asistencia' : 'asistencias')}${best(o => o.s.min >= 400 ? o.s.rt || 0 : 0, 'Mejor calificado', o => f1(o.s.rt), () => 'de calificación')}${best(o => o.s.min, 'Más minutos', o => o.s.min.toLocaleString('es-MX'), () => 'minutos')}</div>`; }
       const ld = [...past].reverse().find(g => D(g) && D(g).l.length === 2), ln = ld ? D(ld).l[ld.h === id ? 0 : 1] : null;
       if (ln && ln.co) body += `<div class="blk"><h3>Entrenador</h3><div class="fbdts one"><button data-sheet="fbs:co-${ld.id}-${ld.h === id ? 0 : 1}">${coPic(ln.ci, 40)}<span><small>Desde el banquillo</small><b>${esc(ln.co)}</b></span><span class="chv">›</span></button></div></div>`;
@@ -128,7 +126,7 @@ const FBP = (function () {
     }
     if (c.tab === 'plantilla' && m) {
       const so = c.so || 'pos', rows = m.sq.map(pid => ({pid, p:PL(pid), s:tot(PL(pid), 'all')})), val = {min:o => o.s.min, gol:o => o.s.g * 100 + o.s.a, cal:o => o.s.min >= 200 ? o.s.rt || 0 : 0}[so];
-      const prow = o => `<button class="fqp ${o.s.ap ? '' : 'off'}" data-go="fbp:${o.pid}">${foto(o.pid, 40)}<span class="nu">${o.p.num != null ? o.p.num : ''}</span><span class="tx"><b>${esc(o.p.n)}</b><small>${POSN[o.p.pos]}${o.p.age ? ' · ' + o.p.age + ' años' : ''}${o.p.inj ? ' · <u>lesionado</u>' : ''}</small></span>
+      const prow = o => `<button class="fqp ${o.s.ap ? '' : 'off'}" data-go="fbp:${o.pid}">${foto(o.pid, 44)}<span class="nu">${o.p.num != null ? o.p.num : ''}</span><span class="tx"><b>${esc(o.p.n)}</b><small>${POSN[o.p.pos]}${o.p.age ? ' · ' + o.p.age + ' años' : ''}${o.p.inj ? ' · <u>lesionado</u>' : ''}</small></span>
         <span class="st"><b>${o.s.ap}</b><small>PJ</small></span><span class="st"><b>${o.p.pos === 'G' ? o.s.sv : o.s.g}</b><small>${o.p.pos === 'G' ? 'ataj.' : 'goles'}</small></span><span class="st">${o.s.rt && o.s.ap ? rtChip(o.s.rt) : '<b>—</b>'}<small>calif.</small></span></button>`;
       body += `${seg('so', [['pos', 'Por posición'], ['min', 'Minutos'], ['gol', 'Goles'], ['cal', 'Calificación']], so, 'sm4')}
         ${so === 'pos' ? ['G', 'D', 'M', 'F'].map(k2 => { const l = rows.filter(o => o.p.pos === k2).sort((a, b) => b.s.min - a.s.min || (a.p.num || 99) - (b.p.num || 99)); return l.length ? `<div class="subh">${POSG[k2]} · ${l.length}</div><div class="sec fqps">${l.map(prow).join('')}</div>` : ''; }).join('')
@@ -203,7 +201,7 @@ const FBP = (function () {
       } else body += `<div class="note"><b>Sin su trayectoria en el prototipo.</b> En la app la tendrán todos (equipos anteriores, traspasos, títulos y lesiones); aquí se cargó la de diez jugadores, por ejemplo Mbappé, Bellingham, Lamine Yamal o Henry Martín, para no gastar llamadas.</div>`;
     }
     return `<div class="view" style="--home:${t.c[0]};--away:${t.c[1]}">${top(esc(p.n), 'Se comparte una imagen con sus cifras de la temporada.')}
-      <div class="scroll"><div class="phero fqh fqpl"><div class="pav">${foto(pid, 84)}${p.num != null ? `<b class="nb">${p.num}</b>` : ''}</div><h2>${esc(p.n)}</h2>
+      <div class="scroll"><div class="phero fqh fqpl"><div class="pav">${foto(pid, 96)}${p.num != null ? `<b class="nb">${p.num}</b>` : ''}</div><h2>${esc(p.n)}</h2>
         <div class="psub"><button data-go="fbt:${p.t}">${lg(p.t)}${esc(t.n)}</button> · ${POSN[p.pos]}${p.inj ? ' · <u class="inj">Lesionado</u>' : ''}</div><div class="fqfb">${folBtn('fbp' + pid, fol)}</div>
         <div class="fqtl"><div><b>${all.ap}</b><span>partidos</span></div><div><b>${gk ? all.sv : all.g}</b><span>${gk ? 'atajadas' : 'goles'}</span></div><div><b>${gk ? all.gc : all.a}</b><span>${gk ? 'recibidos' : 'asistencias'}</span></div><div><b>${all.rt ? f1(all.rt) : '—'}</b><span>calificación</span></div></div></div>
       ${tabs(list, c)}<div class="pane">${body}</div></div></div>`;
@@ -276,7 +274,7 @@ const FBP = (function () {
     if (c.tab === 'lideres' && x) { const kd = c.ld && x[c.ld] ? c.ld : LDK.find(v => x[v]), rows = x[kd] || [], mx = Math.max(1, ...rows.map(r => r[3])), UN = {g:'goles', a:'asistencias', y:'amarillas', r:'rojas'};
       const cuando = !past ? 'esta temporada' : info.lxs ? `suma de toda la temporada ${esc(info.lxs)} (Apertura y Clausura juntos)` : esc(lbl.replace(/^Temporada/, 'temporada'));
       body += `${seg('ld', [['g', 'Goles'], ['a', 'Asistencias'], ['y', 'Amarillas'], ['r', 'Rojas']].filter(([v]) => x[v]), kd, 'sm4')}
-        <div class="sec fqld">${rows.slice(0, 15).map((r, i) => `<button ${PL(r[0]) ? `data-go="fbp:${r[0]}"` : `data-fb="tm:${r[2]}"`}><span class="rk">${i + 1}</span>${PL(r[0]) ? foto(r[0], 36) : `<span class="lgw">${lg(r[2])}</span>`}<span class="tx"><b>${esc(r[1])}</b><small>${esc(sn(r[2]))}${r[4] ? ' · ' + pl(r[4], 'partido', 'partidos') : ''}${kd === 'g' && r[6] ? ` · ${r[6]} de penal` : ''}</small><div class="fqb"><i style="width:${100 * r[3] / mx}%;background:${T(r[2]).c[0]}"></i></div></span><em>${r[3]}</em></button>`).join('')}</div>
+        <div class="sec fqld">${rows.slice(0, 15).map((r, i) => `<button ${PL(r[0]) ? `data-go="fbp:${r[0]}"` : `data-fb="tm:${r[2]}"`}><span class="rk">${i + 1}</span>${PL(r[0]) ? foto(r[0], 44) : `<span class="lgw">${lg(r[2])}</span>`}<span class="tx"><b>${esc(r[1])}</b><small>${esc(sn(r[2]))}${r[4] ? ' · ' + pl(r[4], 'partido', 'partidos') : ''}${kd === 'g' && r[6] ? ` · ${r[6]} de penal` : ''}</small><div class="fqb"><i style="width:${100 * r[3] / mx}%;background:${T(r[2]).c[0]}"></i></div></span><em>${r[3]}</em></button>`).join('')}</div>
         <div class="cap" style="padding:0 4px">${cap(UN[kd])} en ${esc(L.n)}, ${cuando}.${past && kb === '262' && !info.lxs ? ' Cuenta la fase regular y la Liguilla.' : ''} Los jugadores con foto tienen perfil en el prototipo.</div>`; }
     if (c.tab === 'equipos') body += `<div class="fqtg">${teams.sort((a, b) => T(a).n.localeCompare(T(b).n)).map(id => `<button data-fb="tm:${id}" class="${S.fo.has('fb' + id) ? 'on' : ''}">${lg(id)}<b>${esc(sn(id))}</b>${S.fo.has('fb' + id) ? '<i>✓</i>' : ''}</button>`).join('')}</div>`;
     return page(`${tabs(list, c)}<div class="pane">${body}</div>`);
@@ -286,7 +284,7 @@ const FBP = (function () {
   function searchBody() {
     const q = norm((S.fbq || '').trim()), F2 = X.F, full = Object.keys(F2.TM || {}).map(Number);
     const trow = id => { const on = S.fo.has('fb' + id), m = TM(id), l0 = m ? m.lg : (teamFx(id).find(g => !LGA(g.lg).cup) || teamFx(id)[0] || {}).lg; return `<div class="fqs"><button class="m" data-fb="tm:${id}">${lg(id)}<span class="tx"><b>${esc(T(id).n)}</b><small>${l0 ? esc(LGA(l0).n) : 'Equipo'}</small></span></button><button class="sgf ${on ? 'on' : ''}" data-fb="fo:fb${id}" aria-pressed="${on}">${on ? '✓ Siguiendo' : '＋ Seguir'}</button></div>`; };
-    const prow = pid => { const p = PL(pid), on = S.fo.has('fbp' + pid); return `<div class="fqs"><button class="m" data-go="fbp:${pid}">${foto(pid, 38)}<span class="tx"><b>${esc(p.n)}</b><small>${esc(sn(p.t))} · ${POSN[p.pos]}</small></span></button><button class="sgf ${on ? 'on' : ''}" data-fb="fo:fbp${pid}" aria-pressed="${on}">${on ? '✓ Siguiendo' : '＋ Seguir'}</button></div>`; };
+    const prow = pid => { const p = PL(pid), on = S.fo.has('fbp' + pid); return `<div class="fqs"><button class="m" data-go="fbp:${pid}">${foto(pid, 44)}<span class="tx"><b>${esc(p.n)}</b><small>${esc(sn(p.t))} · ${POSN[p.pos]}</small></span></button><button class="sgf ${on ? 'on' : ''}" data-fb="fo:fbp${pid}" aria-pressed="${on}">${on ? '✓ Siguiendo' : '＋ Seguir'}</button></div>`; };
     const lrow = k => { const on = S.fo.has('lg' + k); return `<div class="fqs"><button class="m" data-go="fbl:${k}"><span class="lgw">${lgi(k) || '🏆'}</span><span class="tx"><b>${esc(LGA(k).n)}</b><small>${esc(LGA(k).c || 'Competencia')}</small></span></button><button class="sgf ${on ? 'on' : ''}" data-fb="fo:lg${k}" aria-pressed="${on}">${on ? '✓ Siguiendo' : '＋ Seguir'}</button></div>`; };
     const sec = (t, rows, n) => rows.length ? `<div class="aps"><b>${t}</b>${n != null ? `<span>${n}</span>` : ''}</div><div class="sec fqss">${rows.join('')}</div>` : '';
     const lgs = Object.keys(F2.L).filter(k => !F2.L[k].sl && F2.L[k].o < 99).sort((a, b) => F2.L[a].o - F2.L[b].o);

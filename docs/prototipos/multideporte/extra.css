@@ -80,10 +80,11 @@ table.mini tr.me td{background:var(--accent-dim)}
 .tx small{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--t3)}.tx small img{width:13px;height:13px;object-fit:contain}
 .val{min-width:46px;height:32px;border-radius:10px;background:var(--surface);display:grid;place-items:center;font-size:15px;font-weight:900;font-variant-numeric:tabular-nums}
 .lrow .rk{width:18px;font-size:14px;color:var(--t3);text-align:center}
+.lrow .tx b,.prow .tx b{font-size:15px}.lrow .tx small,.prow .tx small{font-size:12px}
 .rk1 .rk{color:#f59e0b;font-weight:900}.rk2 .rk{color:#94a3b8;font-weight:900}.rk3 .rk{color:#d97706;font-weight:900}
 .rk1 .val,.rk2 .val,.rk3 .val{background:var(--accent-dim);color:var(--accent)}
 .lhead{display:flex;font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;padding-bottom:4px}
-.lhead span:first-child{width:18px;text-align:center}.lhead span:nth-child(2){flex:1;margin-left:54px}.lhead span:last-child{width:46px;text-align:center}
+.lhead span:first-child{width:18px;text-align:center}.lhead span:nth-child(2){flex:1;margin-left:64px}.lhead span:last-child{width:46px;text-align:center}
 .prow .c{width:34px;text-align:right;font-size:12.5px;color:var(--t2);font-variant-numeric:tabular-nums}.prow .c.s{color:var(--t1);font-weight:800}
 .sbar{margin-top:12px}.sbar .h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
 .sbar .h span{font-size:13px;font-weight:600}.sbar .h small{font-size:11px;color:var(--t3);font-weight:500;margin-left:4px}.sbar .h b{font-size:14px;font-weight:800}

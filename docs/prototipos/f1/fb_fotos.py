@@ -1,4 +1,4 @@
-"""Fotos de los jugadores de las alineaciones de fútbol: proto/img/fbx<hoja>.webp (hojas de unas 160 fotos, con los
+"""Fotos de los jugadores de fútbol (alineaciones, plantillas, perfiles y líderes): proto/img/fbx<hoja>.webp (hojas de unas 160 fotos, con los
 equipos de una misma liga juntos; celdas de 64 px con transparencia) y proto/fbx.json ({id del jugador: [hoja, casilla, tipo]}).
 Van en pocas hojas y no una por equipo porque el artefacto admite 512 archivos.
 
@@ -26,6 +26,8 @@ for gid, d in F['D'].items():
 for t, x in (F.get('XI') or {}).items():
     for q in x[1]['xi'] + x[1].get('bn', []):
         if q[0]: eq.setdefault(q[0], int(t))
+for p, d in json.load(open(OUT + 'fbp.json'))['PL'].items():                 # y los jugadores con perfil (plantillas, líderes): misma hoja, mismo trato
+    eq.setdefault(int(p), d['t'])
 falta = [p for p in eq if not os.path.exists(f'{RAW}{p}.png') or os.path.getsize(f'{RAW}{p}.png') < 200]
 if falta:
     print('bajando', len(falta), 'fotos')

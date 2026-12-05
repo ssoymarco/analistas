@@ -309,7 +309,7 @@ for t in EQP:
             if str(z['league']['id']) not in L: L[str(z['league']['id'])] = {'n': NLG.get(z['league']['name'], z['league']['name']), 'c': '', 'fl': '', 'cup': 1, 'o': 99, 'sl': 1}          # sl: sin logo
         PLP[str(q['id'])] = {'n': q['name'], 'fn': ' '.join(k for k in (b.get('firstname'), b.get('lastname')) if k) or q['name'], 'age': q.get('age') or b.get('age'), 'num': q.get('number'), 'pos': POSC.get(q.get('position'), 'M'), 't': t, 'x': x,
                              'bd': (b.get('birth') or {}).get('date'), 'bp': (b.get('birth') or {}).get('place'), 'nat': PAIS.get(b.get('nationality'), b.get('nationality')) if b else None, 'h': num(b.get('height')), 'w': num(b.get('weight')), 'inj': 1 if b.get('injured') else 0, 'ss': ss}
-    hoja.save(f'{IMG}fbs{t}.webp', 'WEBP', quality=76)
+    # hoja.save(f'{IMG}fbs{t}.webp', 'WEBP', quality=76)          # ya no se usa: las fotos de perfiles y listas salen de las mismas hojas que las alineaciones (fb_fotos.py → img/fbx<hoja>.webp)
     mov = []
     for e in J(f'trt_{t}') or []:
         for m in e.get('transfers') or []:

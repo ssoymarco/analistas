@@ -86,9 +86,9 @@ const NF = (function () {
   const lum = h => { const [r, g, b] = rgb(h); return (0.299 * r + 0.587 * g + 0.114 * b) / 255; };
   const cols = g => { const a = T(g.a).c; let b = T(g.h).c; if (near(a, b)) b = near(a, T(g.h).c2) ? '#94a3b8' : T(g.h).c2; return [a, b]; };
   const pair = g => { const [a, b] = cols(g), mix = c => `color-mix(in srgb, ${c} 86%, var(--t1))`; return `--away:${mix(a)};--home:${mix(b)}`; };
-  const ph = pid => { const p = P(pid); if (!p.sp) return esc(ini(p.n)); const [t, k] = p.sp, rows = N.SP[t];        // las fotos van en una hoja por equipo, 10 por fila
+  const ph = pid => { const p = P(pid); if (!p.sp) return JSIL; const [t, k] = p.sp, rows = N.SP[t];        // las fotos van en una hoja por equipo, 10 por fila; sin foto, la silueta común
     return `<i class="ph" style="background-image:url(img/afs${t}.webp);background-size:1000% ${rows * 100}%;background-position:${(k % 10) / 9 * 100}% ${rows > 1 ? Math.floor(k / 10) / (rows - 1) * 100 : 0}%"></i>`; };
-  const face = (pid, cls) => `<span class="nfa ${cls || ''}">${ph(pid)}</span>`;
+  const face = (pid, cls) => `<span class="nfa jf ${cls || ''}">${ph(pid)}</span>`;          // la cara común (.jf, app.js)
   const rec = tid => { const s = (N.LT && N.LT.has(+tid) ? N.ST0 : N.ST)[tid]; return s ? `${s.w}-${s.l}${s.t ? '-' + s.t : ''}` : ''; };          // con el partido en juego, la marca con la que llegó
 
   /* ── Semanas ── */
@@ -405,23 +405,23 @@ const NF = (function () {
     const fin = isFin(g), att = c.att === 'R' ? g.h : g.a, dfn = att === g.a ? g.h : g.a, O = lineup(att, g), Dn = lineup(dfn, g), [ca, ch] = cols(g), col = tid => tid === g.a ? ca : ch;
     const val = (tid, pid, grp, f) => (statOf(g, tid, grp, pid) || {})[f] || 0, tkl = id => fin ? val(dfn, id, 'Defensive', 'tackles') : per(id, 'tk'), ydv = (id, grp, f) => fin ? val(att, id, grp, 'yards') : perInt(id, f);
     const dot = (tid, pid, x, y, v, role, mx) => { const p = P(pid), cc = col(tid), dq = (tid === att ? O : Dn).doubt.has(pid);
-      return `<button class="pl nf" data-sheet="nfp:${pid}-${g.id}" style="left:${x}%;top:${y}%;--tc:${cc};--tt:${lum(cc) > .62 ? '#111827' : '#fff'}"><span class="dot">${ph(pid)}${v != null ? `<i class="bdg ${mx ? 'mx' : ''}">${v}</i>` : ''}${dq ? '<i class="qm">?</i>' : ''}</span><span class="lb"><b>${esc(last(p.n))}</b><small>${role}${p.num != null ? ' · ' + p.num : ''}</small></span></button>`; };
+      return `<button class="pl nf" data-sheet="nfp:${pid}-${g.id}" style="left:${x}%;top:${y}%;--tc:${cc};--tt:${lum(cc) > .62 ? '#111827' : '#fff'}"><span class="dot"><span class="jf">${ph(pid)}</span>${v != null ? `<i class="bdg ${mx ? 'mx' : ''}">${v}</i>` : ''}${dq ? '<i class="qm">?</i>' : ''}</span><span class="lb"><b>${esc(last(p.n))}</b><small>${role}${p.num != null ? ' · ' + p.num : ''}</small></span></button>`; };
     // defensiva arriba (de espaldas a su zona), ofensiva abajo; la línea de golpeo queda al centro
     const dmx = Math.max(...Dn.def.map(tkl), 0), dd = (ids, xs, y) => ids.map((id, k) => dot(dfn, id, xs[k], y, tkl(id), P(id).pos, tkl(id) === dmx)).join('');
-    let h = dd(Dn.s, spread(Dn.s.length, 36, 64), 5.5) + dd(Dn.cb, spread(Dn.cb.length, 10, 90), 14.5) + dd(Dn.lb, spread(Dn.lb.length, Dn.lb.length > 3 ? 20 : 28, Dn.lb.length > 3 ? 80 : 72), 24.5) + dd(Dn.dl, spread(Dn.dl.length, 20, 80), 39);
-    const oy = [[O.wr[0], 10, 56], [O.wr[1], 91, 63], [O.wr[2], 25, 63], [O.te, 76, 56]].filter(o => o[0]), omx = Math.max(...oy.map(o => ydv(o[0], 'Receiving', 'cy')), 0);
+    let h = dd(Dn.s, spread(Dn.s.length, 36, 64), 6) + dd(Dn.cb, spread(Dn.cb.length, 12, 88), 15) + dd(Dn.lb, spread(Dn.lb.length, Dn.lb.length > 3 ? 20 : 28, Dn.lb.length > 3 ? 80 : 72), 26) + dd(Dn.dl, spread(Dn.dl.length, 17, 83), 39.5);
+    const oy = [[O.wr[0], 12, 56], [O.wr[1], 88, 64], [O.wr[2], 28, 64], [O.te, 75, 56]].filter(o => o[0]), omx = Math.max(...oy.map(o => ydv(o[0], 'Receiving', 'cy')), 0);
     h += oy.map(([id, x, y]) => dot(att, id, x, y, ydv(id, 'Receiving', 'cy'), P(id).pos || 'WR', ydv(id, 'Receiving', 'cy') === omx)).join('');
     h += ['T', 'G', 'C', 'G', 'T'].map((l, k) => `<span class="nfol" style="left:${36 + k * 7}%;top:56%">${l}</span>`).join('');
-    if (O.qb) h += dot(att, O.qb, 50, 69, ydv(O.qb, 'Passing', 'py'), 'QB', true);
-    if (O.rb) h += dot(att, O.rb, 50, 83.5, ydv(O.rb, 'Rushing', 'ry'), P(O.rb).pos || 'RB', true);
-    const stripes = Array.from({length:8}, (_, n) => `<rect x="0" y="${n * 100}" width="533" height="100" fill="var(${n % 2 ? '--gf-b' : '--gf-a'})"/>`).join('');
+    if (O.qb) h += dot(att, O.qb, 50, 69.5, ydv(O.qb, 'Passing', 'py'), 'QB', true);
+    if (O.rb) h += dot(att, O.rb, 50, 84, ydv(O.rb, 'Rushing', 'ry'), P(O.rb).pos || 'RB', true);
+    const stripes = Array.from({length:8}, (_, n) => `<rect x="0" y="${n * 100}" width="533" height="100" fill="var(${n % 2 ? '--gf-b' : '--gf-a'})"/>`).join('') + '<rect class="sl" x="0" y="0" width="6" height="800"/><rect class="sl" x="527" y="0" width="6" height="800"/>';          // franjas y las dos bandas laterales
     let lines = ''; for (let n = 0; n <= 8; n++) { const yy = n * 100; lines += `<line x1="0" x2="533" y1="${yy}" y2="${yy}"/>`; }
     for (let n = 0; n < 40; n++) { const yy = n * 20; if (n % 5) lines += `<line x1="0" x2="12" y1="${yy}" y2="${yy}"/><line x1="521" x2="533" y1="${yy}" y2="${yy}"/><line x1="188" x2="198" y1="${yy}" y2="${yy}"/><line x1="335" x2="345" y1="${yy}" y2="${yy}"/>`; }
     const nums = [[100, 20], [200, 30], [300, 40], [500, 50], [600, 40], [700, 30]].map(([yy, n]) => `<text x="46" y="${yy}" transform="rotate(90 46 ${yy})">${n}</text><text x="487" y="${yy}" transform="rotate(-90 487 ${yy})">${n}</text>`).join('');
     return `<div class="blk cblk"><h3>${fin ? '' : 'Formación probable · '}Ofensiva de ${esc(T(att).s)} contra defensiva de ${esc(T(dfn).s)}</h3>
       <div class="tseg sm" style="margin:0 4px 10px">${[['L', g.a], ['R', g.h]].map(([s, t]) => `<button data-set="att=${s}" aria-pressed="${(c.att || 'L') === s}">${lg(t)}Ataca ${esc(T(t).s)}</button>`).join('')}</div>
       <div class="court2 gf"><svg viewBox="0 0 533 800" preserveAspectRatio="none" aria-hidden="true">${stripes}<g class="ln">${lines}</g><g class="yn">${nums}</g><line class="los" x1="0" x2="533" y1="400" y2="400"/></svg>
-        <div class="ctag" style="top:10px">${lg(dfn)}${T(dfn).a}</div><div class="ctag" style="bottom:10px">${lg(att)}${T(att).a}</div><span class="nfoll" style="top:60.8%">Línea ofensiva</span>${h}</div>
+        <div class="ctag" style="top:10px">${lg(dfn)}${T(dfn).a}</div><div class="ctag" style="bottom:10px">${lg(att)}${T(att).a}</div><span class="nfoll" style="top:52.7%">Línea ofensiva</span>${h}</div>
       <div class="cap">${fin ? 'Titulares según el organigrama: el primero de cada posición por su uso en los últimos cinco partidos, sin los inactivos. La etiqueta es yardas (ofensiva) o tacleadas (defensiva) en este partido.' : 'El primero de cada posición por su uso en los últimos cinco partidos, sin lesionados ni descartados. La etiqueta es su promedio por partido: yardas (ofensiva) o tacleadas (defensiva). El signo ? marca a los cuestionables.'} No se incluye la línea ofensiva.</div>
       <button class="sharebtn" data-toast="La alineación se comparte como imagen, igual que en fútbol.">${shareIc}Compartir</button></div>`;
   }
@@ -551,7 +551,7 @@ const NF = (function () {
   function market(g) {            // lectura de los momios: nunca se nombra una casa
     const o = N.O[g.id]; if (!o || o.ph == null) return ''; const A = T(g.a), H = T(g.h), fav = o.sp > 0 ? A : H, m = Math.abs(o.sp || 0), sc = o.tot && o.sp != null ? [Math.round((o.tot + o.sp) / 2), Math.round((o.tot - o.sp) / 2)] : null;
     const qb = tid => { const r = (o.qb || []).find(q => findP(tid, q[0])); return r ? `${Math.round(r[1])} <small>${esc(last(r[0]))}</small>` : '—'; }, hasQb = (o.qb || []).length > 0;
-    const td = (l, tid, v) => (l || []).map(([n, p]) => { const pid = findP(tid, n); return `<div class="nfm" style="--c:var(${v})">${pid ? face(pid) : `<span class="nfa">${esc(ini(n))}</span>`}<span class="tx"><b>${esc(n)}</b><span class="mt"><i style="width:${p}%"></i></span></span><span class="v">${p}%</span></div>`; }).join('');
+    const td = (l, tid, v) => (l || []).map(([n, p]) => { const pid = findP(tid, n); return `<div class="nfm" style="--c:var(${v})">${pid ? face(pid) : `<span class="nfa jf">${JSIL}</span>`}<span class="tx"><b>${esc(n)}</b><span class="mt"><i style="width:${p}%"></i></span></span><span class="v">${p}%</span></div>`; }).join('');
     return `<div class="blk"><h3>Hacia dónde se inclina</h3><div class="prob"><div class="nums"><div>${100 - o.ph}%<small>${esc(A.s)}</small></div><div>${o.ph}%<small>${esc(H.s)}</small></div></div><div class="trk"><i style="flex:${100 - o.ph}"></i><i style="flex:${o.ph}"></i></div></div>
       <div class="kvs">${o.sp != null ? kv('Ventaja esperada', m ? `${esc(fav.s)} por ${String(m).replace('.', ',')}` : 'Parejo') : ''}${o.tot ? kv('Puntos esperados', `${String(o.tot).replace('.', ',')} <small>la liga promedia ${String(N.AVG).replace('.', ',')}</small>`) : ''}${sc ? kv('Marcador que sugiere', `${A.a} ${sc[0]} – ${sc[1]} ${H.a}`) : ''}</div>
       ${hasQb ? `<div class="vs nfv2"><b>${qb(g.a)}</b><span>Yardas por pase esperadas</span><b>${qb(g.h)}</b></div>` : ''}
@@ -802,7 +802,7 @@ const NF = (function () {
       pane = `<div class="pc pad"><h4>Temporadas recientes</h4><table class="qt hs"><tr><th>Temporada</th>${K.hc.map(x => `<th>${x}</th>`).join('')}</tr>${ss.gp ? row(N.season, tid, K.hr(K.cur(ss, sx))) : ''}${H.map(h => row(h[0], h[1], K.hr(h.slice(2)))).join('')}</table>
         <div class="cap">Totales de temporada regular.${H.length ? '' : ' No hay temporadas anteriores de este jugador.'}</div></div>`; }
     return `<div class="view">${topP(tid ? lg(tid) : '', p.n)}<div class="scroll">
-      <div class="phero"><div class="ava nfava">${ph(pid)}</div><h2 class="big">${esc(p.n)}</h2>
+      <div class="phero"><div class="ava nfava jf">${ph(pid)}</div><h2 class="big">${esc(p.n)}</h2>
         <div class="aff">${t ? `<button data-go="nflt:${tid}">${lg(tid)}${esc(t.n)}</button>` : ''}${p.num != null ? `<span>· #${p.num}</span>` : ''}</div><div class="lg">${POS[p.pos] ? POS[p.pos] + ' · ' : ''}NFL</div>${folBtn('afp' + pid)}
         ${ss.gp ? strip(K.strip(ss)) : ''}</div>
       ${ptabs(tabs, c)}<div class="pane p2">${pane}</div></div></div>`;

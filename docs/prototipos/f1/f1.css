@@ -42,7 +42,8 @@ button.cal{font-family:inherit}
 
 /* piloto: foto recortada al rostro sobre el color del equipo */
 .dv{--s:34px;width:var(--s);height:var(--s);border-radius:50%;overflow:hidden;flex:none;display:grid;place-items:center;position:relative;
-  background:color-mix(in srgb,var(--c,#64748b) 30%,var(--surface));border:1.5px solid color-mix(in srgb,var(--c,#64748b) 70%,transparent);font-size:calc(var(--s)*.3);font-weight:800;color:var(--t2)}
+  background:color-mix(in srgb,var(--c,#64748b) 30%,var(--surface));border:0;font-size:calc(var(--s)*.3);font-weight:800;color:var(--t2)}
+.dv svg{width:100%;height:100%;fill:color-mix(in srgb,var(--c,#64748b) 55%,var(--surface))}
 .dv img{position:absolute;left:-22%;top:0;width:144%;height:144%;object-fit:cover;object-position:top}
 .tk{display:inline-block;width:3px;height:14px;border-radius:2px;background:var(--c,#64748b);flex:none}
 
@@ -97,7 +98,7 @@ button.cal{font-family:inherit}
 .chr{display:flex;align-items:center;gap:10px;width:100%;padding:8px 14px;border-top:1px solid var(--border2);text-align:left;font-family:inherit;font-variant-numeric:tabular-nums}
 .chr .ps{width:16px;text-align:center;font-size:13px;font-weight:800;color:var(--t3)}
 .chr.l1 .ps{color:#f59e0b}
-.chr .tx b{font-size:13.5px}
+.chr .tx b{font-size:15px}.chr .tx small{font-size:12px}.chr .dv{--s:44px}
 .chr .lg{width:30px;height:30px;display:grid;place-items:center;flex:none}.chr .lg img{width:28px;height:28px;object-fit:contain}
 .chr .pts{font-size:15px;font-weight:900;min-width:38px;text-align:right}
 .chr .df{width:40px;text-align:right;font-size:11.5px;color:var(--t3);font-weight:600}
@@ -223,11 +224,11 @@ div.cr{padding:0;gap:0}
 .rr{display:flex;align-items:center;gap:9px;width:100%;padding:9px 12px;border-top:1px solid var(--border2);text-align:left;font-family:inherit;font-variant-numeric:tabular-nums}
 .rr:first-child{border-top:0}
 .rr .ps{width:18px;text-align:center;font-size:13px;font-weight:800;color:var(--t2);flex:none}
-.rr .tx b{font-size:13.5px}
+.rr .tx b{font-size:15px}.rr .tx small{font-size:12px}
 .rr .tx small i{font-size:10px;font-weight:800;margin-left:2px}
 .rr .tm2{text-align:right;flex:none}
-.rr .tm2 b{display:block;font-size:13px;font-weight:700}
-.rr .tm2 small{font-size:10.5px;color:var(--t3);font-weight:600}
+.rr .tm2 b{display:block;font-size:14px;font-weight:700}
+.rr .tm2 small{font-size:11.5px;color:var(--t3);font-weight:600}
 .rr .pp{width:26px;text-align:right;font-size:12px;font-weight:800;color:var(--emerald);flex:none}
 .rr.o .tx b,.rr.o .tm2 b{color:var(--t3)}
 .rr:nth-child(-n+3):not(.q) .ps{color:#d97706}
@@ -239,10 +240,10 @@ div.cr{padding:0;gap:0}
 .qh{display:flex;gap:6px;padding:9px 10px 6px;font-size:10px;font-weight:700;color:var(--t3)}.qh span:first-child{flex:1}
 .qcut{padding:5px 12px;background:var(--surface);font-size:9.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--t3);border-top:1px solid var(--border2)}
 .grd{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;row-gap:0;padding:4px 6px 0}
-.gs{display:flex;align-items:center;gap:8px;font-family:inherit;text-align:left;padding:7px 8px;border-radius:8px 8px 0 0;border-top:3px solid var(--c);background:var(--surface);margin-bottom:10px;min-width:0}
+.gs{display:flex;align-items:center;gap:7px;font-family:inherit;text-align:left;padding:8px 8px;border-radius:8px 8px 0 0;border-top:3px solid var(--c);background:var(--surface);margin-bottom:10px;min-width:0}
 .gs.r{transform:translateY(22px)}
-.gs .n{font-size:15px;font-weight:900;color:var(--t3);width:22px;text-align:center;font-variant-numeric:tabular-nums}
-.gs .b b{display:block;font-size:13px;font-weight:800;letter-spacing:.02em}.gs .b small{font-size:10.5px;color:var(--t3);font-weight:600;font-variant-numeric:tabular-nums}
+.gs .n{font-size:16px;font-weight:900;color:var(--t3);width:20px;text-align:center;font-variant-numeric:tabular-nums}
+.gs .b{min-width:0}.gs .b b{display:block;font-size:14px;font-weight:800;letter-spacing:.02em;white-space:nowrap}.gs .b small{font-size:11.5px;color:var(--t3);font-weight:600;font-variant-numeric:tabular-nums}
 .gs.me{box-shadow:inset 0 0 0 1.5px var(--emerald)}
 .grd + .cap{margin-top:26px}
 .stgx{display:flex;justify-content:space-between;margin:0 0 4px 40px;font-size:9.5px;color:var(--t3);font-weight:700}
@@ -322,7 +323,7 @@ div.cr{padding:0;gap:0}
 .gs .b b i{font-style:normal;font-size:10px;font-weight:700;color:var(--t3);margin-left:5px}
 .follow{font-family:inherit}
 .follow.on{background:var(--emerald-dim);border-color:transparent;color:var(--emerald)}
-.phero .dv{--s:88px;border-width:2.5px}
+.phero .dv{--s:96px}
 .phero .aff{font-size:13px;gap:10px}
 .spl{display:flex;gap:2px;height:6px;border-radius:3px;overflow:hidden;margin-top:5px;width:100%}
 .spl i{display:block;background:var(--c);min-width:3px}.spl .k1{opacity:.55}.spl .k2{opacity:.3}
@@ -472,7 +473,7 @@ button.tab{font-family:inherit}
 .sgm{flex:1;min-width:0;display:flex;align-items:center;gap:11px;padding:10px 0 10px 14px;font-family:inherit;text-align:left}
 .sgi{width:38px;height:38px;border-radius:10px;background:var(--surface);display:grid;place-items:center;flex:none;overflow:hidden}
 .sgi img{width:28px;height:28px;object-fit:contain}
-.sgi .dv{--s:38px;border-radius:10px;border:0}
+.sgi .dv{--s:38px}.sgi:has(.dv){background:none;border-radius:50%}
 .sgi .dv img{width:144%;height:144%;object-fit:cover}
 .sgi .em{font-size:20px;line-height:1}
 .sgi .av{width:38px;height:38px;border-radius:10px;border:0;font-size:12px}
@@ -484,7 +485,7 @@ button.tab{font-family:inherit}
 .sgs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:0 16px 4px}
 .sgs::-webkit-scrollbar{display:none}
 .sgc{flex:none;width:104px;display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 6px 10px;font-family:inherit;text-align:center}
-.sgc .sgi{width:44px;height:44px;border-radius:12px}.sgc .sgi img{width:32px;height:32px}.sgc .sgi .dv,.sgc .sgi .av{--s:44px;width:44px;height:44px;border-radius:12px}
+.sgc .sgi{width:44px;height:44px;border-radius:12px}.sgc .sgi img{width:32px;height:32px}.sgc .sgi .dv{--s:44px}.sgc .sgi .av{--s:44px;width:44px;height:44px;border-radius:12px}
 .sgc b{font-size:12px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
 .sgc small{font-size:10px;color:var(--t3);font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sgc .add{font-size:11px;font-weight:800;color:var(--emerald);margin-top:4px}
@@ -509,7 +510,7 @@ button.tab{font-family:inherit}
 .ldc button{font-family:inherit;font-size:11.5px;font-weight:700;padding:5px 9px;border-radius:10px;background:var(--surface);color:var(--t2);border:1px solid var(--border)}
 .ldc button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
 .chm{display:flex;align-items:center;gap:14px;width:100%;margin-top:12px;padding:12px;border-radius:14px;background:color-mix(in srgb,#f59e0b 10%,var(--surface));font-family:inherit;text-align:left}
-.chm .dv{--s:76px;border-width:2.5px}
+.chm .dv{--s:76px}
 .chm .lg{width:76px;height:60px;display:grid;place-items:center;flex:none}.chm .lg img{width:56px;height:56px;object-fit:contain}
 .chm .tx small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#d97706}
 .chm .tx b{display:block;font-size:19px;font-weight:800;letter-spacing:-.02em;margin:2px 0;white-space:normal}
@@ -552,3 +553,18 @@ button.tab{font-family:inherit}
 .lapl b{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--border);font-size:13px;font-weight:800;line-height:1;color:var(--t2)}
 .lapl.on{border-color:var(--emerald);background:var(--emerald-dim);color:var(--emerald)}.lapl.on b{border-color:var(--emerald);background:var(--emerald);color:#fff;border-radius:6px;font-size:11px}
 .prow .estp{height:30px;padding-block:0;display:inline-flex;align-items:center}
+
+/* Cara de un jugador, igual en todos los deportes: círculo sin aro sobre un fondo suave; sin foto, la silueta */
+.jf{display:block;flex:none;border:0;border-radius:50%;overflow:hidden;background-repeat:no-repeat;background-color:#e6efe8;background-blend-mode:multiply;font-style:normal}
+.jf svg{display:block;width:100%;height:100%;fill:#b4c0b7}
+.jf.in{display:grid;place-items:center;font-weight:800;color:#5c6b61;letter-spacing:.02em;line-height:1}
+:root[data-theme="dark"] .jf{background-color:#d6dad7;filter:brightness(.93)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .jf{background-color:#d6dad7;filter:brightness(.93)}}
+.sgi:has(.jf){background:none;border-radius:50%}.sgi .jf{zoom:.864}.sgc .sgi .jf{zoom:1}
+.av.jf{width:44px;height:44px;font-size:14px;color:#5c6b61}.ava.jf{width:96px;height:96px;border-radius:50%;font-size:30px;color:#5c6b61}
+/* Canchas (NBA y NFL) a todo el ancho de la tarjeta, como la de fútbol, y con las etiquetas más grandes */
+.blk.cblk .court2{margin:0 -10px;border-radius:0;box-shadow:none}
+.pl .dot{font-size:14px}.pl b{font-size:11.5px}.pl small{font-size:10px}
+.ctag{font-size:11.5px}
+button.prow{margin:0;flex-wrap:nowrap;justify-content:flex-start;gap:8px}          /* fila de plantilla (NBA, NFL): no es la .prow del encabezado de partido */
+.swr .dv{--s:44px}.swr .tx b{font-size:15px}.swr .tx small{font-size:12px}.my .tx b{font-size:15px}.my .tx small{font-size:12px}
