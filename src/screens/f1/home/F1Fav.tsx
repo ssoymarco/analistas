@@ -19,7 +19,7 @@ import { BkLiveBadge } from '../../bk/home/BkCard';
 import { sportEntry } from '../../../config/sports';
 import type { F1GpRow, F1SeasonDoc, F1SessionRef } from '../../../services/f1/types';
 import { currentGP, f1Shown, f1Why, gpState, rounds, seasonOver, startMs, stt, tableAt, winnerOf, type F1Follows } from './f1Model';
-import { gpRange, hm, sesName, tl, whoText, winWord } from './f1Labels';
+import { gpRange, hm, sesName, tl, winWord } from './f1Labels';
 import { Tk } from './F1Bits';
 import { useF1Follows, useF1Gp, useF1Season, useNow } from './useF1Home';
 
@@ -80,7 +80,10 @@ export function F1FavCard({ sd, item, last, onPress }: { sd: F1SeasonDoc; item: 
   const doc = useF1Gp(done ? g.id : null);
   const w = done ? winnerOf(sd, g, s, doc) : null;
   const why = f1Why(sd, f, g.id);
-  const whyText = !why ? '' : why.k === 'all' ? t('f1h.why.all') : why.k === 'gp' ? t('av5.whyGp') : whoText(why.names, t);
+  // Solo «Sigues este Gran Premio» (campana del GP), como «Sigues este partido» en
+  // los otros deportes. «Sigues a Pérez» / «Sigues la Fórmula 1» no se muestran
+  // (decisión del dueño, 5-dic-2026: ya sabes por qué sale).
+  const whyText = why?.k === 'gp' ? t('av5.whyGp') : '';
 
   let ctr: React.ReactNode;
   if (item.rank === 0) ctr = <BkLiveBadge />;
