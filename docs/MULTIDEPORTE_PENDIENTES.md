@@ -1323,6 +1323,61 @@ Detalle en `docs/REDISENO_V2.md`, «Paso 4 · Fútbol», y lo que hace hoy la ap
   jornada (se calcula con los resultados); mapa de remates o de calor.
 - **Champions 2026/27:** fase de liga de 36 equipos; el proveedor da la tabla única. **Copa del Rey:** sin cuadro fijo.
 
+### Fútbol: pestaña Alineaciones rediseñada (pedido del dueño, 5-dic-2026; **diseñado en el prototipo**, por confirmar)
+
+Pedido: tomar lo mejor de la app publicada. Estructura, de arriba abajo:
+
+1. **Tarjeta de la cancha.** Encabezado del local (escudo, nombre, formación y, terminado el partido, «Promedio» con
+   la calificación promedio del equipo, contando a los que entraron), la cancha con los dos equipos y abajo el
+   encabezado del visitante, igual.
+2. **Cada jugador en su lugar:** foto, número, apellido y la «C» del capitán. Sobre la foto, una cosa por esquina:
+   calificación arriba a la derecha (colores de la leyenda de siempre: 8+ Destacado, 7 Bien, 6 Regular, 5 Flojo);
+   flecha roja con el minuto en que salió, arriba a la izquierda; balón por gol y tachón por asistencia abajo a la
+   izquierda (con número si son más de uno); tarjeta amarilla o roja abajo a la derecha. La **estrella** va dentro de
+   la calificación del mejor calificado del partido (la Figura). Tocar a un jugador abre su hoja «En este partido».
+3. **Leyenda** de los íconos bajo la cancha y, terminado el partido, la de los colores de la calificación.
+4. Botón **«Compartir alineación»**.
+5. **Entrenadores**, tocables, con su ficha.
+6. **Banca**, por equipo: solo los que entraron, en orden de minuto, con «▲ 58' por Maldini», sus íconos (gol,
+   asistencia, tarjeta) y su calificación. En vivo, debajo, «En la banca» con los que siguen sentados.
+7. **«Sin actividad»**, al final y solo con el partido terminado: los suplentes que no jugaron (foto, apellido,
+   número y posición), en dos columnas.
+
+Decisiones tomadas al construirlo:
+- **Calificaciones solo al terminar** (como ya estaba): en vivo la cancha lleva goles, asistencias, tarjetas y
+  cambios, sin calificación ni promedio.
+- **Asistencias: salen de los eventos de gol**, no de la estadística del jugador (los eventos traen 242 asistencias
+  en la muestra; la estadística, 186). Así también son correctas en vivo.
+- **Fotos.** De 3,766 jugadores de la muestra: 3,195 llegan con cuadro blanco, 161 con el fondo original, 9 recortadas
+  y 401 son el relleno del proveedor (una silueta gris; se reconoce porque el archivo es siempre el mismo). Se
+  resuelve como propuso el dueño: círculo sin aro sobre un fondo suave del tono de la cancha. La foto se mezcla con
+  ese fondo (multiplicar), así el cuadro blanco toma el tono y no se ve disco blanco, y las tres clases de foto se
+  ven igual. En modo oscuro el fondo baja un poco de brillo. Sin foto (o con el relleno del proveedor): silueta
+  propia. **Para la app:** el servidor debe marcar las fotos que son el relleno (por la huella del archivo) para
+  mandar `imageUrl` vacío; la mezcla se hace en el cliente o se deja lista en el servidor de imágenes.
+- **«Alineación probable».** Antes del partido, si no hay confirmada: la última alineación que usó cada equipo,
+  con el título «Alineación probable · Sin confirmar», la pastilla «Probable» en dos esquinas de la cancha y, en el
+  encabezado de cada equipo, la fecha de esa alineación («Última: sáb 28 nov»). Sin calificaciones ni íconos. La
+  confirmada sale ~1 h antes y dice «Alineaciones confirmadas».
+- **Compartir.** El botón abre una hoja con la vista previa de la imagen y dos botones: **«Guardar en Fotos»** y
+  **«Compartir»**. La imagen es la tarjeta de la cancha (liga y fecha, los dos encabezados, la cancha) con la barra
+  «ANALISTAS · analistasapp.com». **Sin publicidad** (misma decisión del 12-jul-2026 para la app publicada).
+- Sin formación (copas menores) no hay cancha: van en lista por línea, con las mismas fotos e íconos.
+- La cancha creció un poco (proporción 100:194) para que quepan las calificaciones con cinco líneas por equipo.
+- El proveedor manda el apóstrofo de algunos nombres como `&apos;` (O'Shea, M'Bala): el prototipo ya lo corrige;
+  el servidor debe hacerlo al guardar.
+
+Lo que se encontró en la app publicada (para no perderlo): la cancha con foto y los íconos de gol, cambio y tarjeta
+ya existían; **no** tenía calificaciones, promedio, leyenda ni «Sin actividad», y el cambio no llevaba minuto.
+
+**Para quien construye la app v2:** `panes/AlineacionesPane.tsx` y `alin/*` son copia del diseño anterior; hay que
+llevarlos al nuevo (`paneAlin`, `pitch`, `xiCard` y la hoja `sh-` en `fb.js`; estilos en `fb.css` desde «.fbxi»).
+El servidor ya manda calificación, capitán, tarjetas, minuto de cambio, por quién, goles, asistencias y foto.
+
+Pendiente: llevar el mismo trato de las fotos (círculo sin aro, fondo suave, silueta) a los perfiles y listas de
+jugadores; hoy solo está en Alineaciones. Datos: `fb_fotos.py` arma `proto/fbx.json` y hojas de unas 160 fotos
+(`proto/img/fbx<hoja>.webp`); las fotos salen del servidor de imágenes del proveedor, que no gasta consultas.
+
 ### Fútbol: pendientes
 
 - En la app: decidir de cuántos equipos y ligas se guardan los perfiles en el servidor (cada equipo cuesta unas 9

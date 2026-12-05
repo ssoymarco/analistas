@@ -404,8 +404,10 @@ momios y bajas, 9 tablas). El prototipo abre en Fútbol. Lo que la app hace hoy 
     recibe hoy y no usa), índice de presión, minuto a minuto («Destacados / Todo», con la tanda de penales aparte),
     **Cómo se jugó** con gráficas (posesión, de cada remate cuántos al arco, fuera y bloqueados, goles esperados contra
     goles) e Información.
-  - *Alineaciones*: una sola cancha con los dos equipos, calificación de cada jugador, goles, tarjetas y cambios; banca
-    por equipo; entrenadores; «Compartir alineación». En previa: la confirmada o, si aún no sale, la última que usó cada
+  - *Alineaciones* (rediseñada el 5-dic-2026, ver `MULTIDEPORTE_PENDIENTES.md`): por equipo, escudo, nombre, formación
+    y calificación promedio; una sola cancha con los dos equipos y en cada jugador su foto, número, apellido,
+    calificación e íconos (gol, asistencia, tarjeta, minuto en que salió, estrella de la Figura); leyenda; «Compartir
+    alineación» (guardar en Fotos o compartir, sin publicidad); entrenadores; banca por equipo y «Sin actividad». En previa: la confirmada o, si aún no sale, la última que usó cada
     uno, con sus bajas. Si el proveedor no da la formación (copas menores), van en lista.
   - *Estadísticas*: por grupos (Ataque, Pases, Defensa y disciplina) con barras desde el centro y **Quién hizo más**
     (el jugador líder de cada rubro).

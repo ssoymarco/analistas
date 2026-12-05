@@ -14,8 +14,6 @@
 /* calificación del jugador */
 .fbrt{display:inline-grid;place-items:center;min-width:26px;height:17px;padding:0 4px;border-radius:5px;font-style:normal;font-size:10.5px;font-weight:800;font-variant-numeric:tabular-nums;color:#fff;flex:none;line-height:1}
 .fbrt.a{background:#059669}.fbrt.b{background:#2563eb}.fbrt.c{background:#b45309}.fbrt.d{background:#b91c1c}
-.fbrl{margin-top:10px;justify-content:center}
-.fbrl .fbrt{margin-right:5px;min-width:22px;height:15px;font-size:9px;width:auto}
 /* goleadores bajo el marcador */
 .fbgs{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;padding:0 16px 12px;font-size:11.5px;font-weight:600;color:var(--t2);align-items:start}
 .fbgs div{display:grid;gap:2px}.fbgs div:first-child{text-align:right}
@@ -82,33 +80,86 @@
 /* cancha */
 .fbpb{padding-left:10px;padding-right:10px}.fbpb h3{padding-left:4px}
 /* la cancha cambia con el tema, como hoy en la app: césped verde en claro, franjas gris oscuro en oscuro */
-.fbpitch{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:100/180;--gf-a:#2d5f3e;--gf-b:#3a7a4f;--gf-l:rgba(255,255,255,.9);background:repeating-linear-gradient(180deg,var(--gf-a) 0 8.333%,var(--gf-b) 8.333% 16.666%)}
+.fbpitch{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:100/194;--gf-a:#2d5f3e;--gf-b:#3a7a4f;--gf-l:rgba(255,255,255,.9);background:repeating-linear-gradient(180deg,var(--gf-a) 0 8.333%,var(--gf-b) 8.333% 16.666%)}
 :root[data-theme="dark"] .fbpitch{--gf-a:#1a1a1a;--gf-b:#2d2d2d;--gf-l:rgba(255,255,255,.82);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .fbpitch{--gf-a:#1a1a1a;--gf-b:#2d2d2d;--gf-l:rgba(255,255,255,.82);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}}
-.fbpitch svg{position:absolute;inset:0;width:100%;height:100%}
-.fbpitch svg *{fill:none;stroke:var(--gf-l);stroke-width:1.600;vector-effect:non-scaling-stroke}
-.fbpitch svg .f{fill:var(--gf-l);stroke:none}
-.fbpitch .tg{position:absolute;left:8px;display:flex;align-items:center;gap:5px;background:rgba(0,0,0,.5);color:#fff;border-radius:9px;padding:3px 8px 3px 4px;font-size:10px;font-weight:800;z-index:1}
-.fbpitch .tg.t{top:8px}.fbpitch .tg.b{bottom:8px}
-.fbpitch .tg img{width:16px;height:16px;object-fit:contain;filter:none}
-.fbpl{position:absolute;transform:translate(-50%,-50%);width:66px;display:grid;justify-items:center;gap:2px;font-family:inherit;color:#fff;z-index:2}
-.fbpl .dot{position:relative;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--tc);color:var(--tt);font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums;box-shadow:0 0 0 1.5px rgba(255,255,255,.85),0 2px 6px rgba(0,0,0,.35)}
-.fbpl .dot.cap{box-shadow:0 0 0 2px #facc15,0 2px 6px rgba(0,0,0,.35)}
-.fbpl .dot .fbrt{position:absolute;top:-8px;right:-17px;min-width:23px;height:14px;font-size:9px;border-radius:4px;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
-.fbpl .dot .gl{position:absolute;bottom:-5px;left:-12px;font-style:normal;font-size:10px;line-height:1;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}
-.fbpl .dot .fbcd{position:absolute;bottom:-3px;right:-8px;width:7px;height:10px;box-shadow:0 0 0 1px rgba(0,0,0,.3)}
-.fbpl b{font-size:9.5px;font-weight:700;line-height:1.1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.7)}
-.fbpl small{font-size:8.5px;font-weight:700;color:#fecaca;line-height:1;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+.fbpitch>svg{position:absolute;inset:0;width:100%;height:100%}
+.fbpitch>svg *{fill:none;stroke:var(--gf-l);stroke-width:1.600;vector-effect:non-scaling-stroke}
+.fbpitch>svg .f{fill:var(--gf-l);stroke:none}
+/* Tarjeta de la alineación: encabezado del local, cancha, encabezado del visitante (es también la imagen que se comparte) */
+.fbxi{border-radius:14px;overflow:hidden;background:var(--surface)}
+.fbxi .fbpitch{border-radius:0}
+.fbxq{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px 9px 11px;min-height:42px}
+.fbxq .tm{display:flex;align-items:center;gap:7px;min-width:0}
+.fbxq .tm img{width:22px;height:22px;object-fit:contain;flex:none}
+.fbxq .tm b{font-size:13.5px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fbxq .tm small{font-size:11.5px;font-weight:700;color:var(--t3);font-variant-numeric:tabular-nums;flex:none;padding:2px 6px;border-radius:6px;background:var(--elev)}
+.fbxq .pm{display:flex;align-items:center;gap:6px;flex:none}
+.fbxq .pm small{font-size:10px;font-weight:700;color:var(--t3);letter-spacing:.02em}
+.fbxq .pm .fbrt{height:20px;min-width:32px;font-size:12px;border-radius:6px}
+.fbpw.b{left:auto;top:auto;right:9px;bottom:9px}
+.fbpw{position:absolute;left:9px;top:9px;z-index:1;background:rgba(0,0,0,.55);color:#fde68a;font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:99px;white-space:nowrap}
+/* Foto de jugador: círculo sin aro sobre un fondo suave del tono de la cancha; sin foto, la silueta */
+.fbph{display:block;border-radius:50%;background-repeat:no-repeat;background-color:#e6efe8;background-blend-mode:multiply;flex:none}
+.fbph.no{background-image:none;overflow:hidden}.fbph.no svg{display:block;width:100%;height:100%;fill:#b4c0b7}
+:root[data-theme="dark"] .fbph{background-color:#d6dad7;filter:brightness(.93)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .fbph{background-color:#d6dad7;filter:brightness(.93)}}
+.fbpl{position:absolute;transform:translate(-50%,-50%);width:74px;display:grid;justify-items:center;gap:5px;font-family:inherit;color:#fff;z-index:2}
+.fbpl.n5{width:66px}.fbpl.n5 b{max-width:134%}
+.fbpl .ph{position:relative;display:block;width:38px;height:38px}
+.fbpl .fbph{box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.fbpl .ph>.fbrt{position:absolute;top:-6px;right:-13px;min-width:23px;height:14px;padding:0 3px;font-size:9px;border-radius:4px;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.fbrt.st{gap:1px;display:inline-flex;align-items:center;justify-content:center}.fbrt u{text-decoration:none;color:#fde047;font-size:.95em;line-height:1}
+.fbpl .ph>.fbsb{position:absolute;top:-6px;left:-12px}
+.fbsb{display:inline-flex;align-items:center;height:13px;padding:0 3px;border-radius:4px;background:#fff;color:#b91c1c;font-style:normal;font-size:8.5px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1;box-shadow:0 0 0 1px rgba(0,0,0,.18);white-space:nowrap}
+.fbpl .ph>.ks{position:absolute;bottom:-5px;left:-9px;display:flex;gap:1px}
+.fbki{display:inline-flex;align-items:center;justify-content:center;height:14px;min-width:14px;border-radius:99px;font-style:normal;font-size:10.5px;line-height:1}
+.fbki em{font-style:normal;font-size:8.5px;font-weight:800;margin:0 3px 0 1px}
+.fbki.gl em{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7);margin-right:0}
+.fbki.as{background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.18);color:#111}.fbki.as svg{width:10px;height:10px;fill:#111}
+.fbpl .ph>.fbcd{position:absolute;bottom:-3px;right:-5px;width:8px;height:11px;box-shadow:0 0 0 1px rgba(0,0,0,.3)}
+.fbpl b{font-size:9.5px;font-weight:700;line-height:1.1;max-width:122%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.75)}
+.fbpl b em{font-style:normal;font-weight:600;opacity:.72;margin-right:3px;font-variant-numeric:tabular-nums}
+.fbpl b s{text-decoration:none;display:inline-grid;place-items:center;width:10px;height:10px;margin-left:3px;border-radius:50%;background:#facc15;color:#111;font-size:7px;font-weight:900;vertical-align:1px;text-shadow:none}
+/* Leyenda de los íconos, bajo la cancha */
+.fblg{display:flex;flex-wrap:wrap;justify-content:center;gap:7px 13px;margin:12px 2px 0;font-size:11px;font-weight:600;color:var(--t2)}
+.fblg span{display:inline-flex;align-items:center;gap:5px}
+.fblg .fbcd{width:8px;height:11px;margin:0}
+.fblg .fbrt{min-width:16px;height:15px;padding:0 3px;font-size:9.5px}
+.fblg.rt{margin-top:8px;color:var(--t3)}
 .cta.ghost{background:var(--surface);color:var(--t1);margin-top:12px;font-size:13px;font-weight:700}
 .cta.ghost svg{width:16px;height:16px}
 /* banca y bajas */
 .fbbns{display:grid;gap:0;margin-top:8px}
-.fbbn{display:flex;align-items:center;gap:10px;padding:8px 2px;border-top:1px solid var(--border2);width:100%;text-align:left;font-family:inherit;font-size:13px}
-.fbbn:first-child{border-top:0}
-.fbbn .nu{width:24px;text-align:center;font-weight:800;color:var(--t3);font-variant-numeric:tabular-nums;flex:none}
-.fbbn b{flex:1;font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--t2)}
+.fbbn{display:flex;align-items:center;gap:10px;padding:7px 2px;border-top:1px solid var(--border2);width:100%;text-align:left;font-family:inherit;font-size:13px}
+.fbbn:first-child,.fbth.l+.fbbn{border-top:0}
+.fbbn .tx{flex:1;min-width:0;display:grid;gap:1px}
+.fbbn b{font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--t2)}
+.fbbn b em,.fbnx b em{font-style:normal;font-weight:700;color:var(--t3);margin-right:6px;font-variant-numeric:tabular-nums}
 .fbbn.in b{font-weight:700;color:var(--t1)}
-.fbbn small.in{font-size:11px;font-weight:700;color:var(--emerald);white-space:nowrap}
+.fbbn small{font-size:11px;font-weight:600;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fbbn small .in{font-weight:800;color:var(--emerald)}.fbbn small .out{font-weight:800;color:var(--live)}
+.fbbn .ks{display:flex;align-items:center;gap:4px;flex:none}
+.fbbn .ks .fbcd{width:8px;height:11px;margin:0}
+.fbbn .ks .fbki.gl em{color:var(--t1);text-shadow:none}
+/* Sin actividad: los suplentes que no jugaron, en dos columnas */
+.fbna{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin-top:8px}
+.fbnx{display:flex;align-items:center;gap:8px;padding:5px 0;min-width:0;text-align:left;font-family:inherit}
+.fbnx .tx{display:grid;min-width:0}
+.fbnx b{font-size:12.5px;font-weight:600;color:var(--t2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fbnx small{font-size:10.5px;font-weight:600;color:var(--t3)}
+.fbth.l+.fbna{margin-top:2px}
+/* Hoja «Compartir alineación»: la imagen tal como sale (marca de Analistas, sin publicidad) */
+.fbshp{display:grid;justify-items:center;padding:12px 0;border-radius:14px;background:var(--surface)}
+.fbshp .in{width:340px;zoom:.56;pointer-events:none;border-radius:16px;overflow:hidden;background:var(--card);box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.fbshp .fbxi{border-radius:0}
+.fbshh{display:flex;align-items:center;gap:8px;padding:11px 12px;font-size:13px;font-weight:800}
+.fbshh img{width:20px;height:20px;object-fit:contain}.fbshh span:nth-child(2){flex:1}
+.fbsbar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#111827;color:#fff}
+.fbsbar b{font-size:15px;font-weight:900;letter-spacing:.08em}.fbsbar span{font-size:11.5px;font-weight:700;opacity:.8}
+.fbshb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.fbshb .cta{margin-top:0;display:flex;align-items:center;justify-content:center;gap:7px;font-size:13px}
+.fbshb .cta svg{width:16px;height:16px}
 .fbbjs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .fbbjs .h{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;margin-bottom:6px}
 .fbbjs .h img{width:16px;height:16px;object-fit:contain}
