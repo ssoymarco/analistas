@@ -57,7 +57,7 @@ export function useFootballToggles() {
 
 /** Lo que dice el renglón de fútbol en el índice («goles, tarjetas, final» o «Apagadas»). */
 export function footballSummary(prefs: NotificationPrefs, words: { off: string; goals: string; cards: string; end: string }): string {
-  if (!prefs.notificationsEnabled) return words.off;
+  if (prefs.footballEnabled === false) return words.off;
   const cards = prefs.yellowCards || prefs.redCards;
   const flow = prefs.halftime || prefs.matchEnd || prefs.substitutions;
   return [prefs.goals && words.goals, cards && words.cards, flow && words.end].filter(Boolean).join(', ');

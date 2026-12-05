@@ -4,7 +4,7 @@
  * Pure detection of the Motor notifications (docs/NOTIFICACIONES_REGLAS.md, M1–M7). No Firestore, no FCM:
  * notify.ts sends what this returns (when sending is switched on) and the local script prints it.
  *
- *   M1 reminder      30 / 15 / 5 min before each session (the device chooses the lead)     f1_on_rem + f1_lead_{n}
+ *   M1 reminder      30 / 15 / 5 min before each session (the device chooses the lead)     f1_lead_{n}
  *   M2 result        the session ends: top 3 and, in the fan copies, how your driver / team did   f1_on_res
  *   M3 lights out    the race starts                                                       f1_on_live
  *   M4 retirement    one of your drivers (or of your team) retires in the race or sprint   f1_on_live
@@ -17,6 +17,10 @@
  * driver or team that runs (f1_drv_{id} / f1_team_{id}). FCM topics cannot tell a device's own drivers apart, so
  * there is one general copy (for devices without f1_fan) and one copy per driver and per team; they share the
  * collapse id, so a device that gets two shows one.
+ *
+ * Every condition ends with `!f1_off_{session}`: a session switched off in the Grand Prix's bell gets nothing,
+ * even while following the championship or a driver (owner decision, fase 5). To stay within five topics the
+ * reminder no longer asks for f1_on_rem: the device holds f1_lead_{n} only while «Recordatorio» is on.
  */
 
 import {
@@ -58,13 +62,15 @@ const tn = (names: Names, id: string | null) => (id ? names.teams[id]?.n ?? `#${
 const ord = (p: number) => `${p}.º`;
 
 function ev(
-  e: Omit<F1Event, 'data' | 'collapse'> & { collapse?: string },
+  e: Omit<F1Event, 'data' | 'collapse'> & { collapse?: string; k?: string },
   extra: Record<string, string> = {},
 ): F1Event {
+  const { k, ...rest } = e;
   return {
-    ...e,
+    ...rest,
     collapse: e.collapse ?? e.dedupId,
-    data: { sport: 'f1', v: '2', type: e.kind, rule: e.rule, gp: e.gpId, session: e.sessionId, ...extra },
+    // `k`: the session's kind, so a tap opens the Grand Prix on that session (F1Gp `tab`).
+    data: { sport: 'f1', v: '2', type: e.kind, rule: e.rule, gp: e.gpId, session: e.sessionId, ...(k ? { k } : {}), ...extra },
   };
 }
 
@@ -89,8 +95,8 @@ export function reminderEvents(g: F1GpDoc, s: F1SessionDoc, lead: 5 | 15 | 30, n
   const title = `⏰ ${s.k === 'race' ? 'La carrera' : s.k === 'q' ? 'La clasificación' : s.k === 'sq' ? 'La clasificación sprint' : s.k === 'spr' ? 'El sprint' : `La ${F1_SESSION_NAME[s.k].toLowerCase()}`} del ${gpShort(g)} empieza en ${lead} min`;
   const body = `${g.fl} ${g.circ}`;
   const base = `f1:${s.id}:rem${lead}`;
-  const common = { kind: 'reminder' as const, rule: 'M1' as const, gpId: g.id, sessionId: s.id, title, body, collapse: base };
-  const on = `${T(F1Topics.on('rem'))} && ${T(F1Topics.lead(lead))}`;
+  const common = { kind: 'reminder' as const, rule: 'M1' as const, gpId: g.id, sessionId: s.id, k: s.k, title, body, collapse: base };
+  const on = `${T(F1Topics.lead(lead))} && ${NOT(F1Topics.off(s.id))}`;
   const out = [ev({ ...common, dedupId: base, condition: `(${T(F1Topics.all(grp))} || ${T(F1Topics.session(s.id))}) && ${on}` })];
   const fan = `${NOT(F1Topics.all(grp))} && ${NOT(F1Topics.session(s.id))}`;
   // Followers of a driver or team that runs: the race weekend groups switched on by default (qualifying, sprint, race).
@@ -108,10 +114,10 @@ export function startEvents(g: F1GpDoc, s: F1SessionDoc, names: Names): F1Event[
   if (s.k !== 'race') return [];
   const base = `f1:${s.id}:start`;
   const common = {
-    kind: 'start' as const, rule: 'M3' as const, gpId: g.id, sessionId: s.id, collapse: base,
+    kind: 'start' as const, rule: 'M3' as const, gpId: g.id, sessionId: s.id, k: s.k, collapse: base,
     title: `🚦 ¡Luces fuera en el ${gpShort(g)}!`, body: `${g.fl} ${s.laps ? `${s.laps} vueltas` : 'Carrera'} · ${g.circ}`,
   };
-  const on = T(F1Topics.on('live'));
+  const on = `${T(F1Topics.on('live'))} && ${NOT(F1Topics.off(s.id))}`;
   const out = [ev({ ...common, dedupId: base, condition: `(${T(F1Topics.all('race'))} || ${T(F1Topics.session(s.id))}) && ${on} && ${NOT(F1Topics.fan)}` })];
   const who = entrants(s, names);
   for (const d of who.d) out.push(ev({ ...common, dedupId: `${base}:d${d}`, condition: `${T(F1Topics.driver(d))} && ${on}` }));
@@ -127,18 +133,19 @@ export function retireEvents(g: F1GpDoc, s: F1SessionDoc, r: Pick<F1ResultRow, '
   const lap = r.l != null && r.o !== 'DNS' ? ` · vuelta ${r.l + 1}${s.laps ? ` de ${s.laps}` : ''}` : '';
   const where = `${s.k === 'spr' ? 'Sprint · ' : ''}${gpShort(g)}`;
   const base = `f1:${s.id}:out:${r.d}`;
-  const live = T(F1Topics.on('live'));
-  const rival = T(F1Topics.on('rival'));
+  const off = NOT(F1Topics.off(s.id));
+  const live = `${T(F1Topics.on('live'))} && ${off}`;
+  const rival = `${T(F1Topics.on('rival'))} && ${off}`;
   const out: F1Event[] = [];
-  const m4 = { kind: 'retire' as const, rule: 'M4' as const, gpId: g.id, sessionId: s.id, collapse: base, title: `💥 ${dn(names, r.d)} ${what}${lap}`, body: where };
+  const m4 = { kind: 'retire' as const, rule: 'M4' as const, gpId: g.id, sessionId: s.id, k: s.k, collapse: base, title: `💥 ${dn(names, r.d)} ${what}${lap}`, body: where };
   out.push(ev({ ...m4, dedupId: base, condition: `${T(F1Topics.driver(r.d))} && ${live}` }, { driver: r.d }));
   if (r.t) out.push(ev({ ...m4, dedupId: `${base}:t`, condition: `${T(F1Topics.team(r.t))} && ${live}` }, { driver: r.d }));
   out.push(ev({
-    kind: 'rivalDriver', rule: 'M6', gpId: g.id, sessionId: s.id, dedupId: `${base}:rd`, title: `😈 ${dn(names, r.d)} ${what}${lap}`, body: where,
+    kind: 'rivalDriver', rule: 'M6', gpId: g.id, sessionId: s.id, k: s.k, dedupId: `${base}:rd`, title: `😈 ${dn(names, r.d)} ${what}${lap}`, body: where,
     condition: `${T(F1Topics.rivalDriver(r.d))} && ${rival}`,
   }, { driver: r.d }));
   if (r.t) out.push(ev({
-    kind: 'rivalTeam', rule: 'M7', gpId: g.id, sessionId: s.id, dedupId: `${base}:rt`,
+    kind: 'rivalTeam', rule: 'M7', gpId: g.id, sessionId: s.id, k: s.k, dedupId: `${base}:rt`,
     title: `😈 ${tn(names, r.t)} pierde un auto · ${dn(names, r.d)} ${what}${lap}`, body: where,
     condition: `${T(F1Topics.rivalTeam(r.t))} && ${rival}`,
   }, { team: r.t }));
@@ -165,8 +172,9 @@ export function resultEvents(g: F1GpDoc, s: F1SessionDoc, names: Names, retired:
   const top = rows.slice(0, 3).map(r => `${ord(r.p)} ${dn(names, r.d)}`).join(', ');
   const title = `${s.k === 'race' ? '🏆' : s.k === 'q' || s.k === 'sq' ? '⏱️' : '🏁'} ${gpShort(g)}${s.k === 'race' ? '' : ` · ${F1_SESSION_NAME[s.k]}`}`;
   const base = `f1:${s.id}:res`;
-  const res = T(F1Topics.on('res'));
-  const common = { kind: 'result' as const, rule: 'M2' as const, gpId: g.id, sessionId: s.id, title, collapse: base };
+  const off = NOT(F1Topics.off(s.id));
+  const res = `${T(F1Topics.on('res'))} && ${off}`;
+  const common = { kind: 'result' as const, rule: 'M2' as const, gpId: g.id, sessionId: s.id, k: s.k, title, collapse: base };
   const out: F1Event[] = [ev({ ...common, dedupId: base, body: top, condition: `(${T(F1Topics.all(grp))} || ${T(F1Topics.session(s.id))}) && ${res} && ${NOT(F1Topics.fan)}` })];
   const byD = new Map(rows.map(r => [r.d, r]));
   const who = entrants(s, names);
@@ -178,13 +186,13 @@ export function resultEvents(g: F1GpDoc, s: F1SessionDoc, names: Names, retired:
     const mine = rows.filter(r => r.t === t && rows.indexOf(r) >= 3).slice(0, 2).map(r => lineOf(names, r));
     out.push(ev({ ...common, dedupId: `${base}:t${t}`, body: mine.length ? `${top} · ${mine.join(' · ')}` : top, condition: `${T(F1Topics.team(t))} && ${res}` }));
   }
-  const rival = T(F1Topics.on('rival'));
+  const rival = `${T(F1Topics.on('rival'))} && ${off}`;
   if (s.k === 'race') {
     const w = rows[0];
     out.push(ev({
-      kind: 'chequered', rule: 'M5', gpId: g.id, sessionId: s.id, dedupId: `f1:${s.id}:flag`,
+      kind: 'chequered', rule: 'M5', gpId: g.id, sessionId: s.id, k: s.k, dedupId: `f1:${s.id}:flag`,
       title: `🏁 ${dn(names, w.d)} gana el ${gpShort(g)}`, body: rows.slice(1, 3).map(r => `${ord(r.p)} ${dn(names, r.d)}`).join(' · '),
-      condition: `(${T(F1Topics.all('race'))} || ${T(F1Topics.session(s.id))}) && ${T(F1Topics.on('live'))} && ${NOT(F1Topics.on('res'))}`,
+      condition: `(${T(F1Topics.all('race'))} || ${T(F1Topics.session(s.id))}) && ${T(F1Topics.on('live'))} && ${NOT(F1Topics.on('res'))} && ${off}`,
     }));
   }
   if (s.k === 'race' || s.k === 'spr') {
@@ -195,7 +203,7 @@ export function resultEvents(g: F1GpDoc, s: F1SessionDoc, names: Names, retired:
         : (r.pts ?? 0) === 0 && s.k === 'race' ? `termina fuera de los puntos · ${ord(r.p)}` : '';
       if (!outPts) continue;
       out.push(ev({
-        kind: 'rivalDriver', rule: 'M6', gpId: g.id, sessionId: s.id, dedupId: `f1:${s.id}:out:${r.d}:rd`,
+        kind: 'rivalDriver', rule: 'M6', gpId: g.id, sessionId: s.id, k: s.k, dedupId: `f1:${s.id}:out:${r.d}:rd`,
         title: `😈 ${dn(names, r.d)} ${outPts}`, body: `${s.k === 'spr' ? 'Sprint · ' : ''}${gpShort(g)}`,
         condition: `${T(F1Topics.rivalDriver(r.d))} && ${rival}`,
       }, { driver: r.d }));
@@ -209,7 +217,7 @@ export function resultEvents(g: F1GpDoc, s: F1SessionDoc, names: Names, retired:
       const pts = [...(s.R ?? []), ...(sprint?.R ?? [])].filter(r => r.t === t).reduce((a, r) => a + (r.pts ?? 0), 0);
       if (pts > 0) continue;
       out.push(ev({
-        kind: 'rivalTeam', rule: 'M7', gpId: g.id, sessionId: s.id, dedupId: `f1:${s.id}:nopts:${t}`,
+        kind: 'rivalTeam', rule: 'M7', gpId: g.id, sessionId: s.id, k: s.k, dedupId: `f1:${s.id}:nopts:${t}`,
         title: `😈 ${tn(names, t)} se va sin puntos del ${gpShort(g)}`, body: (s.R ?? []).filter(r => r.t === t).map(r => lineOf(names, r)).join(' · '),
         condition: `${T(F1Topics.rivalTeam(t))} && ${rival}`,
       }, { team: t }));
@@ -221,7 +229,7 @@ export function resultEvents(g: F1GpDoc, s: F1SessionDoc, names: Names, retired:
     if (hadQ2) for (const r of s.Q) {
       if (r.q2 || r.q3) continue;
       out.push(ev({
-        kind: 'rivalDriver', rule: 'M6', gpId: g.id, sessionId: s.id, dedupId: `f1:${s.id}:q1:${r.d}`,
+        kind: 'rivalDriver', rule: 'M6', gpId: g.id, sessionId: s.id, k: s.k, dedupId: `f1:${s.id}:q1:${r.d}`,
         title: `😈 ${dn(names, r.d)} cae en la Q1 · ${ord(r.p)}`, body: gpShort(g),
         condition: `${T(F1Topics.rivalDriver(r.d))} && ${rival}`,
       }, { driver: r.d }));

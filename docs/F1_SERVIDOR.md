@@ -279,13 +279,15 @@ Temas propios de Motor, que no chocan con los de fútbol, básquetbol ni NFL:
 | `f1_drv_{id}` / `f1_team_{id}` | Sigue a un piloto / escudería |
 | `f1_fan` | Sigue al menos a un piloto o escudería |
 | `f1_on_{rem\|res\|live\|rival}` | Interruptores: recordatorio, resultado al terminar, momentos de la carrera, avisos de tus rivales |
-| `f1_lead_{5\|15\|30}` | Minutos de anticipación del recordatorio |
+| `f1_lead_{5\|15\|30}` | Minutos de anticipación del recordatorio (el teléfono lo tiene solo con «Recordatorio» encendido) |
+| `f1_off_{sessionId}` | Sesión apagada en la campana de un Gran Premio mientras sigues el campeonato o a un piloto o escudería: no llega nada de esa sesión |
 | `f1_rival_d{id}` / `f1_rival_t{id}` | Modo Rival |
 
 Hechos (detección probada; envío apagado):
 
 - **M1** recordatorio 30, 15 o 5 min antes, según el ajuste: a quien sigue el campeonato (ese grupo), ese GP, o un
-  piloto o escudería que corre (de clasificación, sprint y carrera).
+  piloto o escudería que corre (de clasificación, sprint y carrera). Desde la fase 5 la condición pide `f1_lead_{n}`
+  sin `f1_on_rem` (la app tiene el de antelación solo con el recordatorio encendido), para que quepa `!f1_off_{id}`.
 - **M2** resultado al terminar cada sesión: los tres primeros y, en la copia para quien sigue pilotos o escuderías,
   cómo le fue a su piloto («Pérez, 6.º») o a los autos de su escudería.
 - **M3** «¡Luces fuera!» cuando el líder completa la primera vuelta.
@@ -298,6 +300,14 @@ Hechos (detección probada; envío apagado):
 Cómo se evita el doble aviso: los temas no saben qué pilotos sigue cada teléfono, así que hay una copia general (solo
 para quien no sigue pilotos ni escuderías) y una por piloto y por escudería; todas comparten la marca de colapso, así
 que un teléfono que recibe dos muestra una. Cada condición usa como máximo cinco temas (límite de FCM).
+
+Sesión apagada en la campana del GP (fase 5): todas las condiciones de una sesión (M1–M7) terminan en
+`!f1_off_{sessionId}`. La app se suscribe a ese tema por cada sesión que apagaste en la campana (o todas, si apagaste
+el Gran Premio), solo mientras sigues el campeonato o a un piloto o escudería y hasta que termina el fin de semana. Las
+más largas (M1 de un piloto, M2/M3/M5 generales) quedan justo en cinco temas.
+
+Los datos del aviso llevan `gp`, `session` y `k` (el tipo de sesión): al tocarlo la app abre el Gran Premio en esa
+sesión (F1Gp con `tab`).
 
 Usan el mismo enviador que fútbol (`sendFcm`).
 
@@ -319,4 +329,4 @@ Usan el mismo enviador que fútbol (`sendFcm`).
    prácticas solo a quien las eligió en el campeonato o en el GP. Si el dueño quiere otra cosa, es un tema más.
 6. Al pasar a la temporada siguiente, el historial de la que terminó se arma solo (`f1Daily`, ~50 consultas). La
    temporada vieja queda también en `f1_season/{año}`.
-7. La parte de la app: leer estas colecciones, suscribirse a los temas y la campana del Gran Premio.
+7. Tras la fase 5 hay que volver a desplegar `f1PollLive` (exclusión de sesiones y `k` en los datos).

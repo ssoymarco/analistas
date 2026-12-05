@@ -44,7 +44,7 @@ import { Platform, AppState } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
 import { Sentry, addBreadcrumb, captureError } from './sentry';
-import { navigateToMatch, buildMatchStubFromPayload } from '../utils/navigationRef';
+import { openPushNotification } from '../utils/navigationRef';
 
 const FCM_TOKEN_KEY = 'analistas_fcm_token';
 /** Bump this string whenever a release ships an FCM-init change that
@@ -340,6 +340,10 @@ export function attachFCMHandlers(): () => void {
 
       const prefs: Record<string, unknown> = rawPrefs ? JSON.parse(rawPrefs) : {};
       if (prefs.notificationsEnabled === false) return false;
+      // Básquetbol, NFL y Motor tienen sus propios interruptores (llegan solo si su tema está suscrito).
+      const sport = typeof data?.sport === 'string' ? data.sport : 'football';
+      if (sport !== 'football') return true;
+      if (prefs.footballEnabled === false) return false;
 
       const matchId = typeof data?.matchId === 'string' ? data.matchId : null;
       if (matchId && rawMuted) {
@@ -419,8 +423,7 @@ export function attachFCMHandlers(): () => void {
   // queues until the navigator is ready (cold start).
   const deepLinkFromMessage = (remoteMessage: FirebaseMessagingTypes.RemoteMessage | null): void => {
     if (!remoteMessage?.data) return;
-    const match = buildMatchStubFromPayload(remoteMessage.data as Record<string, unknown>);
-    if (match) navigateToMatch(match);
+    openPushNotification(remoteMessage.data as Record<string, unknown>);
   };
 
   const unsubOpened = messaging().onNotificationOpenedApp(deepLinkFromMessage);

@@ -24,9 +24,10 @@ export function pushEnabled(): boolean {
 
 /** `(a || b || c) && !mute` — FCM allows five topics per condition. */
 export function conditionFor(e: BkEvent): string {
-  const topics = e.topics.slice(0, 4);
+  // Five topics at most: the reminder spends one on its lead (`(a || b || game) && lead && !mute`).
+  const topics = e.topics.slice(0, e.require ? 3 : 4);
   const any = topics.map(t => `'${t}' in topics`).join(' || ');
-  const grouped = topics.length > 1 ? `(${any})` : any;
+  const grouped = (topics.length > 1 ? `(${any})` : any) + (e.require ? ` && '${e.require}' in topics` : '');
   // A followed player's big night is a stronger opt-in: muting the game doesn't stop it.
   return e.kind === 'night' ? grouped : `${grouped} && !('${BkTopics.mute(e.gameId)}' in topics)`;
 }

@@ -405,6 +405,8 @@ export const BkTopics = {
   mute: (gameId: string) => `bk_mute_${gameId}`,
   /** Followed single game (bell on the game): start, close, final. */
   game: (gameId: string) => `bk_game_${gameId}`,
+  /** «¿Cuánto antes?» of the reminder (B1): the device holds the one it chose, only while reminders are on. */
+  lead: (min: 5 | 15 | 30) => `bk_lead_${min}`,
 } as const;
 
 export function parseScoreSample(s: BkScoreSample): BkScoreSampleTuple {

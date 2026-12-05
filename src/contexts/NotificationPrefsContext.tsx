@@ -17,6 +17,10 @@ export interface NotificationPrefs {
    *  regardless of the per-event toggles below. Phrased positively so the
    *  UI label reads naturally ("Recibir notificaciones" ON by default). */
   notificationsEnabled: boolean;
+  /** «Recibir avisos de fútbol» (`S.np.fb.on` del prototipo): solo fútbol. El
+   *  general de arriba apaga todo; este, solo los temas de fútbol. Cada deporte
+   *  tiene el suyo (básquetbol, NFL y Motor en services/sportNotif.ts). */
+  footballEnabled: boolean;
   /** ⏰ Pre-match reminder — fires `matchReminderMinutes` before kickoff
    *  for followed matches. */
   matchReminder: boolean;
@@ -74,6 +78,7 @@ export type MatchEventOverrides = Record<string /* matchId */, Partial<Record<Ma
 // presets shown in the UI: 1 / 2 / 5 / 10).
 export const DEFAULT_NOTIFICATION_PREFS: NotificationPrefs = {
   notificationsEnabled: true,
+  footballEnabled: true,
   matchReminder: false,
   matchReminderMinutes: 15,
   goals: true, matchStart: true, halftime: true,
@@ -88,6 +93,11 @@ export const DEFAULT_NOTIFICATION_PREFS: NotificationPrefs = {
 };
 const DEFAULT_PREFS = DEFAULT_NOTIFICATION_PREFS;
 
+/** Avisos de fútbol encendidos: el general y el de fútbol (prefs viejas sin el campo cuentan como encendido). */
+export function footballNotifsOn(p: Pick<NotificationPrefs, 'notificationsEnabled'> & { footballEnabled?: boolean }): boolean {
+  return p.notificationsEnabled !== false && p.footballEnabled !== false;
+}
+
 interface NotificationPrefsContextType {
   prefs: NotificationPrefs;
   /** True once prefs have been read from AsyncStorage (the multiGet resolved).
@@ -96,7 +106,7 @@ interface NotificationPrefsContextType {
    *  this is true, or it would unsubscribe the user's correct delay-bucket
    *  topics thinking the default 'd0' is the truth. See FavoritesContext. */
   isHydrated: boolean;
-  togglePref: (key: keyof Pick<NotificationPrefs, 'notificationsEnabled' | 'matchReminder' | 'goals' | 'matchStart' | 'halftime' | 'matchEnd' | 'lineups' | 'yellowCards' | 'redCards' | 'substitutions' | 'var' | 'estadioMode' | 'rivalResult' | 'rivalRedCard' | 'rivalPenMiss'>) => void;
+  togglePref: (key: keyof Pick<NotificationPrefs, 'notificationsEnabled' | 'footballEnabled' | 'matchReminder' | 'goals' | 'matchStart' | 'halftime' | 'matchEnd' | 'lineups' | 'yellowCards' | 'redCards' | 'substitutions' | 'var' | 'estadioMode' | 'rivalResult' | 'rivalRedCard' | 'rivalPenMiss'>) => void;
   /** Actualiza varias prefs de un golpe (toggles agrupados de la UI honesta). */
   updatePrefs: (partial: Partial<NotificationPrefs>) => void;
   /** Set the Modo Estadio delay in minutes */

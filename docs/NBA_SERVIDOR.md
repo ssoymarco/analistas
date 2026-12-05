@@ -364,14 +364,19 @@ Temas propios de básquetbol, que no chocan con los `fb_` de fútbol:
 | `bk_team_{id}_start` | Inicio de un partido de un equipo seguido |
 | `bk_team_{id}_close` | Cierre apretado de un equipo seguido |
 | `bk_team_{id}_final` | Final de un equipo seguido |
-| `bk_game_{id}` | Campana en un partido |
+| `bk_game_{id}` | Campana en un partido (recordatorio, inicio, cierre apretado y final) |
+| `bk_lead_{5\|15\|30}` | «¿Cuánto antes?» del recordatorio: el teléfono tiene solo el que eligió, y solo con «Recordatorio» encendido |
 | `bk_player_{id}_night` | Gran noche de un jugador seguido |
 | `bk_rival_{id}` | Modo Rival |
 | `bk_mute_{gameId}` | «Silenciar este partido» |
 
 Hechos (detección probada; envío apagado):
 
-- B1 recordatorio 15 min antes.
+- B1 recordatorio 30, 15 o 5 min antes, según «¿Cuánto antes?» del teléfono (fase 5). El servidor manda los tres,
+  cada uno a `(bk_team_{local}_reminder || bk_team_{visita}_reminder || bk_game_{id}) && bk_lead_{n} && !bk_mute_{id}`
+  (cinco temas), así que cada teléfono recibe solo el suyo. Ventana de 3 min para cada uno (13–16 min para el de 15),
+  y la foto del sondeo guarda cuáles ya salieron (`rem`: 15 → 1, 30 → 2, 5 → 4; el viejo `rem: 1` cuenta como el de
+  15). Sin consultas al proveedor: sale de la puerta (`liveGate`).
 - B2 empieza.
 - B3 cierre apretado: una vez; en el último cuarto con ≤5 minutos y ≤5 puntos, o si se va a tiempo extra.
 - B4 final.
@@ -380,6 +385,11 @@ Hechos (detección probada; envío apagado):
 - B7 paliza de 20+, en lugar de B6.
 
 Textos como en `NOTIFICACIONES_REGLAS.md`, con el visitante primero en la NBA. Usan el mismo enviador que fútbol.
+Los datos del aviso llevan `sport: 'basketball'` y `gameId`: al tocarlo la app abre el partido (BkMatch).
+
+«Seguir solo este partido» (la campana) promete «inicio, final y cierre apretado»: los tres llegan a `bk_game_{id}`
+(revisado en la fase 5; también el recordatorio). Quien sigue al equipo y además tiene la campana recibe uno solo
+(una condición por aviso).
 
 **Pendiente:**
 
@@ -387,4 +397,4 @@ Textos como en `NOTIFICACIONES_REGLAS.md`, con el visitante primero en la NBA. U
   fútbol, con temas por retraso.
 - **B8**: rival eliminado en playoffs. Necesita contar la serie con el índice.
 - Que quien sigue a los dos equipos no reciba también el aviso de rival del mismo partido.
-- La parte de la app: suscribirse a los temas y la campana por deporte.
+- Tras la fase 5 hay que volver a desplegar `bkPollLive` (recordatorios por antelación).

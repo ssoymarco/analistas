@@ -327,18 +327,24 @@ Temas propios de la NFL, que no chocan con los `fb_` de fútbol ni los `bk_` de 
 | `nfl_team_{id}_final` | N6 final |
 | `nfl_player_{id}` | N7 tu jugador anota y N8 gran partido |
 | `nfl_rival_{id}` | N9 Modo Rival |
-| `nfl_game_{id}` | Campana en un partido (recordatorio, inicio, cierre y final) |
+| `nfl_game_{id}` | Campana en un partido (recordatorio, patada inicial, anotaciones, cierre y final) |
+| `nfl_lead_{5\|15\|30}` | «¿Cuánto antes?» del recordatorio: el teléfono tiene solo el que eligió, y solo con «Recordatorio» encendido |
 | `nfl_mute_{gameId}` | «Silenciar este partido»: apaga todo lo del partido, también lo del jugador |
 
 Hechos (detección probada; envío apagado). Textos como en `NOTIFICACIONES_REGLAS.md`, con el visitante primero
 («Chiefs en Rams», «Chiefs 14-7 Rams»):
 
-- N1 recordatorio 15 min antes.
+- N1 recordatorio 30, 15 o 5 min antes, según «¿Cuánto antes?» del teléfono (fase 5). El servidor manda los tres,
+  cada uno a `(nfl_team_{local}_reminder || nfl_team_{visita}_reminder || nfl_game_{id}) && nfl_lead_{n} &&
+  !nfl_mute_{id}` (cinco temas). Ventana de 3 min para cada uno; la foto del sondeo guarda cuáles salieron (`rem`:
+  15 → 1, 30 → 2, 5 → 4).
 - N2 inactivos: cuando el reporte del equipo trae inactivos para el partido (se lee de 120 a 60 min antes), con hasta
   tres nombres.
 - N3 patada inicial.
 - N4 anotación (touchdown, gol de campo o safety, con el punto extra o la conversión en el mismo aviso), con la
-  jugada traducida como en el prototipo.
+  jugada traducida como en el prototipo. Desde la fase 5 llega también a quien sigue solo ese partido con la campana
+  («inicio, anotaciones y final»): `(equipo A || equipo B || nfl_game_{id}) && !mute`, una sola condición, así que
+  quien sigue al equipo y tiene la campana recibe una vez.
 - N5 cierre apretado: una vez, la primera vez que en el último cuarto la diferencia es de 8 o menos, o tiempo extra.
 - N6 final.
 - N7 tu jugador anota (touchdown o gol de campo).
@@ -346,7 +352,8 @@ Hechos (detección probada; envío apagado). Textos como en `NOTIFICACIONES_REGL
   anotaciones; 2+ capturas; 2+ intercepciones; 4+ goles de campo. **Números propuestos: confirmar con el dueño.**
 - N9 rival: un solo aviso, el más fuerte: eliminado en postemporada, paliza (17+) o perdió. Con empate no hay aviso.
 
-Usan el mismo enviador que fútbol (`sendFcm`).
+Usan el mismo enviador que fútbol (`sendFcm`). Los datos llevan `sport: 'nfl'` y `gameId`: al tocar el aviso la app
+abre el partido (NflMatch).
 
 ## 9. Pendientes
 
@@ -366,4 +373,5 @@ Usan el mismo enviador que fútbol (`sendFcm`).
 8. Línea ofensiva: los planteles casi no la traen (0–6 por equipo); la cancha la dibuja sin nombres.
 9. Temporadas anteriores (perfil de liga): `nflOnDemand { kind: 'season' }` arma índice y tabla. Líderes de temporadas
    anteriores: por decidir con el dueño (32 consultas por temporada, desde 2022).
-10. La parte de la app: leer estas colecciones, suscribirse a los temas y la campana del partido.
+10. Tras la fase 5 hay que volver a desplegar `nflPollLive` (recordatorios por antelación y anotaciones al partido
+    seguido).

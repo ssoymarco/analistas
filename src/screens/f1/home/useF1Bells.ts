@@ -27,12 +27,25 @@ export function gpSet(state: SportNotifState, all: boolean, g: Pick<F1GpRow, 'id
   return new Set(g.s.map(s => s.k).filter(k => def.includes(k)));
 }
 
-/** Guarda las sesiones elegidas de un Gran Premio (con su id, para el tema) hasta que termina. */
-function save(g: F1GpRow, kinds: Set<string>) {
+/**
+ * Guarda las sesiones elegidas de un Gran Premio (con su id, para el tema) hasta
+ * que termina, y las que se apagaron a propósito (`off`, tipos): esas no llegan
+ * aunque sigas toda la F1 o a un piloto (services/sportTopicsCore, `f1_off_{id}`).
+ */
+function save(g: F1GpRow, kinds: Set<string>, off: Set<string>) {
   const s: Record<string, string> = {};
-  for (const x of g.s) if (kinds.has(x.k)) s[x.k] = x.id;
+  const o: Record<string, string> = {};
+  for (const x of g.s) {
+    if (kinds.has(x.k)) s[x.k] = x.id;
+    else if (off.has(x.k)) o[x.k] = x.id;
+  }
   const until = Math.max(...g.s.map(x => x.end || Date.parse(x.d) / 1000)) + 3600;
-  setGpBell(g.id, { s, until });
+  setGpBell(g.id, Object.keys(o).length ? { s, o, until } : { s, until });
+}
+
+/** Las sesiones que apagaste en la campana de este Gran Premio (tipos). */
+function offSet(state: SportNotifState, gpId: string): Set<string> {
+  return new Set(Object.keys(state.gps[gpId]?.o ?? {}));
 }
 
 export function useF1Bells() {
@@ -47,9 +60,10 @@ export function useF1Bells() {
   /** `data-sbell`: una sesión. Devuelve el aviso de abajo. */
   const toggleSession = useCallback((g: F1GpRow, k: F1SessionKind): string => {
     const set = new Set(gpSet(state, all, g));
+    const off = offSet(state, g.id);
     const on = !set.has(k);
-    if (on) set.add(k); else set.delete(k);
-    save(g, set);
+    if (on) { set.add(k); off.delete(k); } else { set.delete(k); off.add(k); }
+    save(g, set, off);
     return t(on ? 'av5.tSesOn' : 'av5.tSesOff', { s: sesName(k, t), gp: g.n });
   }, [state, all, t]);
 
@@ -57,7 +71,8 @@ export function useF1Bells() {
   const toggleGp = useCallback((g: F1GpRow, now: number): string => {
     const on = gpSet(state, all, g).size === 0;
     const def = defKinds(state.prefs.f1);
-    save(g, new Set(on ? g.s.filter(s => def.includes(s.k) && stt(s, now) === 'sched').map(s => s.k) : []));
+    // Apagar el Gran Premio apaga todas sus sesiones (también las que llegarían por seguir toda la F1 o a un piloto).
+    save(g, new Set(on ? g.s.filter(s => def.includes(s.k) && stt(s, now) === 'sched').map(s => s.k) : []), new Set(on ? [] : g.s.map(s => s.k)));
     return t(on ? 'av5.tGpOn' : 'av5.tGpOff', { gp: g.full });
   }, [state, all, t]);
 

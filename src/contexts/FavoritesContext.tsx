@@ -22,7 +22,7 @@ import {
   type RivalEvent,
   type TeamEventClass,
 } from '../services/fcmTopics';
-import { useNotificationPrefs } from './NotificationPrefsContext';
+import { footballNotifsOn, useNotificationPrefs } from './NotificationPrefsContext';
 import { refreshEstadioWants } from '../services/estadio';
 import {
   FAVORITES_KEYS, clearPendingPlayers, migrateRemoteFavorites, readLegacyBackup, readLocalFavorites,
@@ -162,11 +162,13 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
   // El enforcement real de los toggles de notificaciones: gatean qué topics
   // FCM se suscriben por equipo. Antes eran decorativos (auditoría 10 jul).
   const teamEvents: TeamEventClass[] = teamEventsFromPrefs(prefs);
-  const teamEventsSig = `${teamEvents.join(',')}|${prefs.notificationsEnabled}`;
+  // Fútbol: el general y «Recibir avisos de fútbol». Los demás deportes no pasan por aquí (sportTopics.ts).
+  const footballOn = footballNotifsOn(prefs);
+  const teamEventsSig = `${teamEvents.join(',')}|${footballOn}`;
   const teamEventsRef = useRef<TeamEventClass[]>(teamEvents);
   useEffect(() => { teamEventsRef.current = teamEvents; }, [teamEventsSig]); // eslint-disable-line react-hooks/exhaustive-deps
-  const notifsEnabledRef = useRef<boolean>(prefs.notificationsEnabled);
-  useEffect(() => { notifsEnabledRef.current = prefs.notificationsEnabled; }, [prefs.notificationsEnabled]);
+  const notifsEnabledRef = useRef<boolean>(footballOn);
+  useEffect(() => { notifsEnabledRef.current = footballOn; }, [footballOn]);
 
   // Partidos silenciados (Fase 2): sus topics mute_{id} viajan en el reconcile
   // para que el sweep no los desuscriba. La suscripción/desuscripción directa

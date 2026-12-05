@@ -41,8 +41,9 @@ import type { RawGame } from './apisports-types';
 import { hasStats, storeBoxes } from './boxes';
 import {
   detectGameEvents,
-  reminderDue,
+  markSent,
   reminderEvent,
+  remindersDue,
   type BkEvent,
   type LiveState,
 } from './detect';
@@ -123,16 +124,18 @@ export async function pollBasketballLive(store: BkStore, opts: PollOptions = {})
   const snapshot: Record<string, LiveState> = { ...((snapDoc?.games as Record<string, LiveState> | undefined) ?? {}) };
   const nowSec = () => Math.floor(store.now() / 1000);
 
-  // B1 reminders: from the gate, no provider call. They need team names → the bk_games rows.
-  const remind = gate.filter(e => e.statusShort === 'NS' && reminderDue(e.ts, nowSec()) && !snapshot[e.gameId]?.rem);
+  // B1 reminders (30 / 15 / 5 min, one per lead): from the gate, no provider call. They need team names → the bk_games rows.
+  const remind = gate.filter(e => e.statusShort === 'NS' && remindersDue(e.ts, nowSec(), snapshot[e.gameId]?.rem).length > 0);
   if (remind.length) {
     const rows = await store.getAll(remind.map(e => `${BK_COL.games}/${e.gameId}`));
     const evs: BkEvent[] = [];
     remind.forEach((e, i) => {
       const row = rows[i] as unknown as BkGameDoc | null;
       if (!row) return;
-      snapshot[e.gameId] = { ...(snapshot[e.gameId] ?? { ts: e.ts, lg: e.leagueId, st: 'NS', h: null, a: null, p: null, m: null }), rem: 1 };
-      evs.push(reminderEvent(row));
+      const prev = snapshot[e.gameId] ?? { ts: e.ts, lg: e.leagueId, st: 'NS', h: null, a: null, p: null, m: null };
+      const due = remindersDue(e.ts, nowSec(), prev.rem);
+      snapshot[e.gameId] = { ...prev, rem: markSent(prev.rem, due) };
+      evs.push(...due.map(m => reminderEvent(row, m)));
     });
     res.events.push(...evs);
     await opts.onEvents?.(evs);

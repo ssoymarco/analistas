@@ -26,7 +26,7 @@ import UpdateModal from './src/components/UpdateModal';
 import { useVersionCheck } from './src/hooks/useVersionCheck';
 import { handleEstadioNotificationResponse, initialize } from './src/services/notifications';
 import { initializeFCM, initializeFCMAtStartup, attachFCMHandlers } from './src/services/fcmInit';
-import { navigateToMatch, buildMatchStubFromPayload } from './src/utils/navigationRef';
+import { openPushNotification } from './src/utils/navigationRef';
 import { requestMatchMuteFromNotification } from './src/contexts/NotificationPrefsContext';
 import { initDeepLinks } from './src/utils/deepLinks';
 import { initializeAdMob } from './src/services/adMobService';
@@ -132,8 +132,7 @@ function App() {
         // Botones de Modo Estadio ("Activar", "Me spoileó", "Apagar"): tampoco
         // abren el partido.
         if (handleEstadioNotificationResponse(response)) return;
-        const match = buildMatchStubFromPayload(data);
-        if (match) navigateToMatch(match);
+        openPushNotification(data);
       },
     );
 

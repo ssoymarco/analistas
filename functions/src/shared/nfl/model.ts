@@ -546,8 +546,10 @@ export const NflTopics = {
   rival: (teamId: string) => `nfl_rival_${teamId}`,
   /** "Silenciar este partido". */
   mute: (gameId: string) => `nfl_mute_${gameId}`,
-  /** Followed single game (bell): start, close, final. */
+  /** Followed single game (bell): reminder, kick-off, scoring plays, close finish, final. */
   game: (gameId: string) => `nfl_game_${gameId}`,
+  /** «¿Cuánto antes?» of the reminder (N1): the device holds the one it chose, only while reminders are on. */
+  lead: (min: 5 | 15 | 30) => `nfl_lead_${min}`,
 } as const;
 
 // ── Parse / encode helpers ──────────────────────────────────────────────────

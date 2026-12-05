@@ -49,7 +49,11 @@ export function sportTopics(x: SportTopicsInput): { wanted: Set<string>; known: 
     const p = prefs.bk;
     const on = x.enabled && p.on;
     const add = (t: string, ok: boolean) => { known.add(t); if (on && ok) wanted.add(t); };
-    for (const id of ids('bk', 'team')) {
+    const teams = ids('bk', 'team');
+    const games = live(x.state.games.bk, GAME_SPAN_SEC.bk);
+    // «¿Cuánto antes?»: el servidor manda un recordatorio por cada antelación y solo llega con la elegida.
+    for (const m of LEADS) add(BkTopics.lead(m), (teams.length > 0 || games.length > 0) && p.rem && p.lead === m);
+    for (const id of teams) {
       add(BkTopics.teamReminder(id), p.rem);
       add(BkTopics.teamStart(id), p.start);
       add(BkTopics.teamClose(id), p.close);
@@ -57,7 +61,7 @@ export function sportTopics(x: SportTopicsInput): { wanted: Set<string>; known: 
     }
     for (const id of ids('bk', 'player')) add(BkTopics.playerNight(id), p.player);
     for (const id of x.rivals.bk) add(BkTopics.rival(id), p.rival);
-    for (const id of live(x.state.games.bk, GAME_SPAN_SEC.bk)) add(BkTopics.game(id), true);
+    for (const id of games) add(BkTopics.game(id), true);
     for (const id of live(x.state.mutes.bk, GAME_SPAN_SEC.bk)) { const t = BkTopics.mute(id); known.add(t); wanted.add(t); }
   }
 
@@ -66,7 +70,10 @@ export function sportTopics(x: SportTopicsInput): { wanted: Set<string>; known: 
     const p = prefs.nfl;
     const on = x.enabled && p.on;
     const add = (t: string, ok: boolean) => { known.add(t); if (on && ok) wanted.add(t); };
-    for (const id of ids('nfl', 'team')) {
+    const teams = ids('nfl', 'team');
+    const games = live(x.state.games.nfl, GAME_SPAN_SEC.nfl);
+    for (const m of LEADS) add(NflTopics.lead(m), (teams.length > 0 || games.length > 0) && p.rem && p.lead === m);
+    for (const id of teams) {
       add(NflTopics.teamReminder(id), p.rem);
       add(NflTopics.teamInactives(id), p.inact);
       add(NflTopics.teamStart(id), p.start);
@@ -76,7 +83,7 @@ export function sportTopics(x: SportTopicsInput): { wanted: Set<string>; known: 
     }
     for (const id of ids('nfl', 'player')) add(NflTopics.player(id), p.player);
     for (const id of x.rivals.nfl) add(NflTopics.rival(id), p.rival);
-    for (const id of live(x.state.games.nfl, GAME_SPAN_SEC.nfl)) add(NflTopics.game(id), true);
+    for (const id of games) add(NflTopics.game(id), true);
     for (const id of live(x.state.mutes.nfl, GAME_SPAN_SEC.nfl)) { const t = NflTopics.mute(id); known.add(t); wanted.add(t); }
   }
 
@@ -88,11 +95,15 @@ export function sportTopics(x: SportTopicsInput): { wanted: Set<string>; known: 
     const all = x.followedSportKeys.includes('f1:league:f1');
     const drivers = ids('f1', 'player');
     const teams = ids('f1', 'team');
-    const sessions = Object.values(x.state.gps).filter(g => g.until > x.nowSec).flatMap(g => Object.values(g.s));
+    const bells = Object.values(x.state.gps).filter(g => g.until > x.nowSec);
+    const sessions = bells.flatMap(g => Object.values(g.s));
+    const offs = bells.flatMap(g => Object.values(g.o ?? {}));
     const rivals = x.rivals.f1;
     const any = all || drivers.length > 0 || teams.length > 0 || sessions.length > 0 || rivals.length > 0;
     for (const g of F1_GROUPS) add(F1Topics.all(g), all && p[g]);
     for (const id of sessions) add(F1Topics.session(id), true);
+    // Sesiones apagadas en la campana de un Gran Premio: solo hacen falta si algo más las traería (toda la F1, un piloto o escudería).
+    for (const id of offs) add(F1Topics.off(id), all || drivers.length > 0 || teams.length > 0);
     for (const id of drivers) add(F1Topics.driver(id), true);
     for (const id of teams) add(F1Topics.team(id), true);
     add(F1Topics.fan, drivers.length + teams.length > 0);

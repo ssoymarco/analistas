@@ -2,8 +2,8 @@
 // campana del encabezado de Fútbol y el renglón Fútbol del índice.
 //
 // Cada interruptor mueve los ajustes que la app ya guarda (NotificationPrefs):
-// el de arriba es el interruptor general (con un solo deporte, «todo lo de
-// fútbol» es todo), y los agrupados mueven juntas las clases que el servidor
+// el de arriba es «Recibir avisos de fútbol» (`footballEnabled`: apaga solo lo
+// de fútbol; el general vive en el índice), y los agrupados mueven juntas las clases que el servidor
 // manda juntas (ver `useFootballToggles`).
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
@@ -28,7 +28,7 @@ export function AvisosDeporteScreen() {
   const { prefs, togglePref, setMatchReminderMinutes, cards, flow, rival, toggleCards, toggleFlow, toggleRival } = useFootballToggles();
   const rivals = useRivalNames();
   const [estadio, setEstadio] = useState(false);
-  const off = !prefs.notificationsEnabled;
+  const off = !prefs.footballEnabled;
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: v.bg }} edges={['top']}>
@@ -43,8 +43,8 @@ export function AvisosDeporteScreen() {
             icon={<SportIcon sport="fb" size={20} color={v.t2} />}
             label={t('ax.fbOn')}
             desc={t('ax.fbOnDesc')}
-            on={prefs.notificationsEnabled}
-            onPress={() => togglePref('notificationsEnabled')}
+            on={prefs.footballEnabled}
+            onPress={() => togglePref('footballEnabled')}
           />
         </Pc>
 

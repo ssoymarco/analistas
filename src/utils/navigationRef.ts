@@ -22,41 +22,89 @@ export const navigationRef = createNavigationContainerRef<PartidosStackParamList
 // A notification tapped while the app is KILLED fires its handler before the
 // NavigationContainer mounts. navigateToMatch() can't navigate yet, so it stashes
 // the target here; flushPendingMatchNavigation() (called from onReady) replays it.
-let pendingMatch: Match | null = null;
+type PushTarget =
+  | { key: string; name: 'MatchDetail'; params: { match: Match } }
+  | { key: string; name: 'BkMatch' | 'NflMatch'; params: { gameId: number } }
+  | { key: string; name: 'F1Gp'; params: { gpId: string; tab?: string } };
+let pendingTarget: PushTarget | null = null;
 
 // On iOS a single tap can surface through BOTH the expo-notifications response
 // listener AND the RNFB onNotificationOpenedApp/getInitialNotification handlers.
-// Dedup by matchId within a short window so we navigate exactly once.
-let lastNavMatchId = '';
+// Dedup by target within a short window so we navigate exactly once.
+let lastNavKey = '';
 let lastNavAtMs = 0;
 const DEDUP_WINDOW_MS = 3000;
+
+function navigateToTarget(target: PushTarget): void {
+  const now = Date.now();
+  if (target.key && target.key === lastNavKey && now - lastNavAtMs < DEDUP_WINDOW_MS) {
+    return; // duplicate tap from a second delivery path — ignore
+  }
+  if (navigationRef.isReady()) {
+    lastNavKey = target.key;
+    lastNavAtMs = now;
+    if (target.name === 'MatchDetail') navigationRef.navigate('MatchDetail', target.params);
+    else if (target.name === 'F1Gp') navigationRef.navigate('F1Gp', target.params);
+    else navigationRef.navigate(target.name, target.params);
+  } else {
+    pendingTarget = target;
+  }
+}
 
 /**
  * Navigate to MatchDetailScreen from outside React. If the navigator isn't
  * mounted yet (cold start), the target is queued and replayed on onReady.
  */
 export function navigateToMatch(match: Match): void {
-  const now = Date.now();
-  if (match.id && match.id === lastNavMatchId && now - lastNavAtMs < DEDUP_WINDOW_MS) {
-    return; // duplicate tap from a second delivery path — ignore
-  }
-
-  if (navigationRef.isReady()) {
-    lastNavMatchId = match.id;
-    lastNavAtMs = now;
-    navigationRef.navigate('MatchDetail', { match });
-  } else {
-    pendingMatch = match;
-  }
+  navigateToTarget({ key: match.id, name: 'MatchDetail', params: { match } });
 }
 
 /** Replay a queued cold-start navigation once the navigator is ready. */
 export function flushPendingMatchNavigation(): void {
-  if (pendingMatch && navigationRef.isReady()) {
-    const m = pendingMatch;
-    pendingMatch = null;
-    navigateToMatch(m);
+  if (pendingTarget && navigationRef.isReady()) {
+    const t = pendingTarget;
+    pendingTarget = null;
+    navigateToTarget(t);
   }
+}
+
+/**
+ * Lo que abre tocar un aviso de básquetbol, NFL o Motor (`data.sport`):
+ * el partido (BkMatch / NflMatch, `gameId`) o el Gran Premio en la sesión del
+ * aviso (F1Gp, `gp` + `k` = tipo de sesión). Null si no es de esos deportes.
+ */
+export function sportPushTarget(data: Record<string, unknown> | null | undefined): PushTarget | null {
+  if (!data || typeof data !== 'object') return null;
+  const sport = typeof data.sport === 'string' ? data.sport : '';
+  if (sport === 'basketball' || sport === 'nfl') {
+    const gameId = Number(data.gameId);
+    if (!Number.isFinite(gameId) || gameId <= 0) return null;
+    return { key: `${sport}:${gameId}`, name: sport === 'nfl' ? 'NflMatch' : 'BkMatch', params: { gameId } };
+  }
+  if (sport === 'f1') {
+    const gpId = typeof data.gp === 'string' ? data.gp : '';
+    if (!gpId) return null;
+    const tab = typeof data.k === 'string' && data.k ? data.k : undefined;
+    return { key: `f1:${gpId}:${typeof data.session === 'string' ? data.session : ''}`, name: 'F1Gp', params: tab ? { gpId, tab } : { gpId } };
+  }
+  return null;
+}
+
+/**
+ * Tocar un aviso: los de básquetbol, NFL y Motor abren su pantalla; los de
+ * fútbol, el partido (buildMatchStubFromPayload). Las tres vías de entrega
+ * (expo-notifications, onNotificationOpenedApp, getInitialNotification) pasan por aquí.
+ */
+export function openPushNotification(data: Record<string, unknown> | null | undefined): void {
+  const target = sportPushTarget(data);
+  if (target) {
+    const type = typeof data?.type === 'string' ? data.type : String(data?.sport ?? '');
+    trackPushOpen(type, target.key);
+    navigateToTarget(target);
+    return;
+  }
+  const match = buildMatchStubFromPayload(data);
+  if (match) navigateToMatch(match);
 }
 
 /**

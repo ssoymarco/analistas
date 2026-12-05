@@ -455,7 +455,9 @@ export interface F1HistorySeasonDoc {
  *   - a single Grand Prix (its bell) or a single session: `session(id)` for each chosen session;
  *   - a driver / team: `driver(id)` / `team(id)`, plus `fan` while it follows at least one;
  *   - the toggles of the Motor settings: `on('rem' | 'res' | 'live' | 'rival')` and the reminder lead `lead(5|15|30)`;
- *   - Modo Rival: `rivalDriver(id)` / `rivalTeam(id)`.
+ *   - Modo Rival: `rivalDriver(id)` / `rivalTeam(id)`;
+ *   - a session switched off in a Grand Prix's bell while following the championship or a driver / team:
+ *     `off(id)` until the weekend ends, and no push of that session reaches the device.
  * The server builds conditions from them (at most five topics each), so a device that follows the championship
  * AND a driver gets the general push only once.
  */
@@ -467,6 +469,8 @@ export const F1Topics = {
   fan: 'f1_fan',
   on: (k: 'rem' | 'res' | 'live' | 'rival') => `f1_on_${k}`,
   lead: (min: 5 | 15 | 30) => `f1_lead_${min}`,
+  /** Session switched off in the Grand Prix's bell: excludes the device from every push of that session. */
+  off: (sessionId: string) => `f1_off_${sessionId}`,
   rivalDriver: (id: string) => `f1_rival_d${id}`,
   rivalTeam: (id: string) => `f1_rival_t${id}`,
 } as const;

@@ -6,7 +6,8 @@
  * FCM: notify.ts sends what this returns (when sending is switched on), and the
  * local script prints it.
  *
- *   B1 reminder      15 min before tip-off                  bk_team_{id}_reminder, bk_game_{id}
+ *   B1 reminder      30, 15 or 5 min before tip-off (the device's «¿Cuánto antes?»)
+ *                                                           (bk_team_{id}_reminder || bk_game_{id}) && bk_lead_{n}
  *   B2 start         scheduled → live                       bk_team_{id}_start,    bk_game_{id}
  *   B3 close finish  once per game: last quarter, ≤5 min left and margin ≤5,
  *                    or the game goes to over time          bk_team_{id}_close,    bk_game_{id}
@@ -25,6 +26,9 @@
  */
 
 import { BkTopics, type BkGameDoc, type BkPlayerLine } from '../shared/basketball/model';
+import type { ReminderLead } from '../shared/reminders';
+
+export { remindersDue, markSent } from '../shared/reminders';
 
 export type BkEventKind = 'reminder' | 'start' | 'close' | 'final' | 'night' | 'rivalLoss' | 'rivalBlowout';
 
@@ -35,6 +39,8 @@ export interface BkEvent {
   body: string;
   /** FCM topics (OR-ed); the mute topic of the game is added by notify.ts except for player nights. */
   topics: string[];
+  /** A topic the device must also hold (the reminder's lead, `bk_lead_{n}`). */
+  require?: string;
   /** Stable id: the same event never goes out twice. */
   dedupId: string;
   data: Record<string, string>;
@@ -51,8 +57,9 @@ export interface LiveState {
   m: number | null;
   /** Last score reading appended to the timeline. */
   last?: string;
+  /** Reminders already sent, a mask of leads (shared/reminders.ts: 15 → 1, 30 → 2, 5 → 4). */
+  rem?: number;
   /** Flags: notification already produced. */
-  rem?: 1;
   start?: 1;
   close?: 1;
   fin?: 1;
@@ -95,14 +102,11 @@ function ev(kind: BkEventKind, g: BkGameDoc, title: string, body: string, topics
   };
 }
 
-/** B1: games tipping off in 13–16 minutes that were not reminded yet. */
-export function reminderDue(tsSec: number, nowSec: number): boolean {
-  const left = tsSec - nowSec;
-  return left > 13 * 60 && left <= 16 * 60;
-}
-
-export function reminderEvent(g: BkGameDoc): BkEvent {
-  return ev('reminder', g, `⏰ ${matchup(g)} empieza en 15 min`, g.league, teamTopics(g, BkTopics.teamReminder));
+/** B1: one per lead (30 / 15 / 5 min); only the devices that chose that lead hold `bk_lead_{n}`. */
+export function reminderEvent(g: BkGameDoc, lead: ReminderLead = 15): BkEvent {
+  const e = ev('reminder', g, `⏰ ${matchup(g)} empieza en ${lead} min`, g.league, teamTopics(g, BkTopics.teamReminder), String(lead));
+  e.require = BkTopics.lead(lead);
+  return e;
 }
 
 /** Margin ≤5 with ≤5 minutes to play in the last quarter, or over time. */

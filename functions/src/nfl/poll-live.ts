@@ -48,8 +48,9 @@ import {
   detectGameEvents,
   inactivesEvent,
   playEvents,
-  reminderDue,
+  markSent,
   reminderEvent,
+  remindersDue,
   type LiveState,
   type NflEvent,
 } from './detect';
@@ -139,7 +140,7 @@ export async function pollNflLive(store: NflStore, opts: PollOptions = {}): Prom
   const remaining = await remainingToday(store, nflQuota.remainingDay);
 
   // N1 reminders and the pre-game injury reads need the rows (names).
-  const remind = gate.filter(e => e.statusShort === 'NS' && reminderDue(e.ts, nowSec()) && !snapshot[e.gameId]?.rem);
+  const remind = gate.filter(e => e.statusShort === 'NS' && remindersDue(e.ts, nowSec(), snapshot[e.gameId]?.rem).length > 0);
   const pregame = minuteOfDay % 10 === 0 && remaining >= 1_500
     ? gate.filter(e => e.statusShort === 'NS' && e.ts - nowSec() > 60 * 60 && e.ts - nowSec() <= 120 * 60 && (snapshot[e.gameId]?.ina ?? 0) < 3)
     : [];
@@ -150,8 +151,10 @@ export async function pollNflLive(store: NflStore, opts: PollOptions = {}): Prom
     for (const e of remind) {
       const row = rows.get(e.gameId);
       if (!row) continue;
-      snapshot[e.gameId] = { ...(snapshot[e.gameId] ?? blank(e)), rem: 1 };
-      await emit([reminderEvent(row)]);
+      const prev = snapshot[e.gameId] ?? blank(e);
+      const due = remindersDue(e.ts, nowSec(), prev.rem);
+      snapshot[e.gameId] = { ...prev, rem: markSent(prev.rem, due) };
+      await emit(due.map(m => reminderEvent(row, m)));
       touched = true;
     }
     if (pregame.length) {

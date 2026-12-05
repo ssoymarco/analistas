@@ -10,8 +10,10 @@
  *              («Seguir solo este partido»): id → hora de inicio (s);
  *   · mutes  — partidos de un equipo que sigues silenciados con su campana;
  *   · gps    — Grandes Premios con su campana: las sesiones elegidas una por una
- *              (tipo → id de la sesión) y hasta cuándo dura el fin de semana (los
- *              temas se sueltan entonces; el registro se queda para «Lo seguiste»).
+ *              (tipo → id de la sesión), las que apagaste a propósito (`o`, para
+ *              no recibirlas aunque sigas toda la F1 o a un piloto) y hasta cuándo
+ *              dura el fin de semana (los temas se sueltan entonces; el registro se
+ *              queda para «Lo seguiste»).
  *
  * Fútbol no vive aquí (NotificationPrefsContext). Con esto y lo que se sigue,
  * services/sportTopics.ts calcula los temas `bk_*`, `nfl_*` y `f1_*`.
@@ -29,8 +31,13 @@ export interface F1NotifPrefs { on: boolean; rem: boolean; lead: Lead; fp: boole
 export interface SportNotifPrefs { bk: BkNotifPrefs; nfl: NflNotifPrefs; f1: F1NotifPrefs }
 export type NotifSport = keyof SportNotifPrefs;
 
-/** Un Gran Premio con su campana. `s` vacío = elegiste ninguna sesión. */
-export interface GpBell { s: Record<string, string>; until: number }
+/**
+ * Un Gran Premio con su campana. `s` vacío = elegiste ninguna sesión. `o`: las
+ * sesiones que apagaste en la campana (tipo → id): mientras sigas toda la F1 o
+ * a un piloto o escudería, el teléfono tiene `f1_off_{id}` y no le llega nada
+ * de esa sesión (decisión del dueño, fase 5).
+ */
+export interface GpBell { s: Record<string, string>; o?: Record<string, string>; until: number }
 
 export interface SportNotifState {
   prefs: SportNotifPrefs;

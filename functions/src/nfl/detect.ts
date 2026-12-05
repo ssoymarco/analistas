@@ -6,12 +6,13 @@
  * FCM: notify.ts sends what this returns (when sending is switched on), and the
  * local script prints it.
  *
- *   N1 reminder      15 min before kick-off                 nfl_team_{id}_reminder,  nfl_game_{id}
+ *   N1 reminder      30, 15 or 5 min before kick-off (the device's «¿Cuánto antes?»)
+ *                                              (nfl_team_{id}_reminder || nfl_game_{id}) && nfl_lead_{n}
  *   N2 inactives     the team's inactives appear in the report (~90 min before)
  *                                                           nfl_team_{id}_inactives
  *   N3 kick-off      scheduled → live                       nfl_team_{id}_start,     nfl_game_{id}
  *   N4 scoring play  each TD / FG / safety (extra point inside the same push)
- *                                                           nfl_team_{id}_scoring
+ *                                                           nfl_team_{id}_scoring,   nfl_game_{id}
  *   N5 close finish  once: the first time in the 4th quarter the margin is 8
  *                    or less, or the game goes to over time nfl_team_{id}_close,     nfl_game_{id}
  *   N6 final         → finished                             nfl_team_{id}_final,     nfl_game_{id}
@@ -27,6 +28,9 @@
  */
 
 import { NflTopics, type NflGameDoc, type NflInjury, type NflPlayerLine, type NflScoringPlay } from '../shared/nfl/model';
+import type { ReminderLead } from '../shared/reminders';
+
+export { remindersDue, markSent } from '../shared/reminders';
 
 export type NflEventKind =
   | 'reminder' | 'inactives' | 'start' | 'score' | 'close' | 'final' | 'playerScore' | 'bigGame'
@@ -39,6 +43,8 @@ export interface NflEvent {
   body: string;
   /** FCM topics (OR-ed); notify.ts adds the game's mute topic. */
   topics: string[];
+  /** A topic the device must also hold (the reminder's lead, `nfl_lead_{n}`). */
+  require?: string;
   /** Stable id: the same event never goes out twice. */
   dedupId: string;
   data: Record<string, string>;
@@ -58,8 +64,9 @@ export interface LiveState {
   np?: number;
   /** Polls left to wait for plays that lag behind the score. */
   ep?: number;
+  /** Reminders already sent, a mask of leads (shared/reminders.ts: 15 → 1, 30 → 2, 5 → 4). */
+  rem?: number;
   /** Flags: notification already produced / work done. */
-  rem?: 1;
   start?: 1;
   close?: 1;
   fin?: 1;
@@ -85,8 +92,9 @@ export function quarterLabel(q: number | null): string {
 /** "NFL · Semana 13" (as Favoritos shows it). */
 const tag = (g: NflGameDoc) => `NFL · ${g.roundLabel}`;
 
-function teamTopics(g: NflGameDoc, f: (id: string) => string, withGame = true): string[] {
-  return [f(g.homeTeam.id), f(g.awayTeam.id), ...(withGame ? [NflTopics.game(g.id)] : [])];
+/** Both teams' topic of the kind, plus the followed single game (its bell gets every team push except inactives). */
+function teamTopics(g: NflGameDoc, f: (id: string) => string): string[] {
+  return [f(g.homeTeam.id), f(g.awayTeam.id), NflTopics.game(g.id)];
 }
 
 function ev(kind: NflEventKind, g: NflGameDoc, title: string, body: string, topics: string[], extra = ''): NflEvent {
@@ -142,14 +150,11 @@ function playTitle(type: string, team: string): string {
   return `🏈 ¡Anotación de ${team}!`;
 }
 
-/** N1: games kicking off in 13–16 minutes that were not reminded yet. */
-export function reminderDue(tsSec: number, nowSec: number): boolean {
-  const left = tsSec - nowSec;
-  return left > 13 * 60 && left <= 16 * 60;
-}
-
-export function reminderEvent(g: NflGameDoc): NflEvent {
-  return ev('reminder', g, `⏰ ${matchup(g)} empieza en 15 min`, tag(g), teamTopics(g, NflTopics.teamReminder));
+/** N1: one per lead (30 / 15 / 5 min); only the devices that chose that lead hold `nfl_lead_{n}`. */
+export function reminderEvent(g: NflGameDoc, lead: ReminderLead = 15): NflEvent {
+  const e = ev('reminder', g, `⏰ ${matchup(g)} empieza en ${lead} min`, tag(g), teamTopics(g, NflTopics.teamReminder), String(lead));
+  e.require = NflTopics.lead(lead);
+  return e;
 }
 
 /** N2 for one team, with the names of up to three inactives. */
@@ -205,7 +210,7 @@ export function playEvents(g: NflGameDoc, plays: NflScoringPlay[], known: number
     const detail = `${who}${t.main}${t.extra ? ` · ${t.extra}` : ''}`;
     const sl = scoreLine(g, p.away, p.home);
     out.push(ev('score', g, playTitle(p.type, team.shortName), `${detail} · ${sl} · ${quarterLabel(p.quarter)}`,
-      teamTopics(g, NflTopics.teamScoring, false), String(n)));
+      teamTopics(g, NflTopics.teamScoring), String(n)));
     if (p.playerId && (p.type === 'TD' || p.type === 'FG')) {
       const what = p.type === 'TD' ? 'Touchdown' : 'Gol de campo';
       const e = ev('playerScore', g, `⭐ ¡${what} de ${shortName(p.playerName)}!`, sl, [NflTopics.player(p.playerId)], `${n}_${p.playerId}`);

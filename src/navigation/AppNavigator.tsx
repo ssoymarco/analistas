@@ -1,7 +1,7 @@
 import React, { useMemo, useRef, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import * as Notifications from 'expo-notifications';
-import { navigationRef, navigateToMatch, buildMatchStubFromPayload, flushPendingMatchNavigation } from '../utils/navigationRef';
+import { navigationRef, openPushNotification, flushPendingMatchNavigation } from '../utils/navigationRef';
 import { requestMatchMuteFromNotification } from '../contexts/NotificationPrefsContext';
 import { handleEstadioNotificationResponse } from '../services/notifications';
 import { logScreenView } from '../services/analytics';
@@ -678,8 +678,7 @@ export const AppNavigator: React.FC = () => {
       // Botones de Modo Estadio: mismo hueco (app muerta al tocar el botón).
       // Cada toque se atiende una sola vez aunque llegue por las dos vías.
       if (handleEstadioNotificationResponse(response)) return;
-      const match = buildMatchStubFromPayload(data);
-      if (match) navigateToMatch(match);
+      openPushNotification(data);
     }).catch(() => {});
 
     flushPendingMatchNavigation();

@@ -175,7 +175,7 @@ interface Wants {
  */
 export async function wantsForMatch(match: EstadioMatchRef): Promise<Wants> {
   // Imported here: the context imports this module.
-  const { PREFS_KEY, OVERRIDES_KEY, DEFAULT_NOTIFICATION_PREFS } = await import('../contexts/NotificationPrefsContext');
+  const { PREFS_KEY, OVERRIDES_KEY, DEFAULT_NOTIFICATION_PREFS, footballNotifsOn } = await import('../contexts/NotificationPrefsContext');
   const [teams, rivals, players, rawPrefs, rawOverrides] = await Promise.all([
     readList(FAVORITES_KEYS.teams), readList(FAVORITES_KEYS.rivals), readList(FAVORITES_KEYS.players),
     AsyncStorage.getItem(PREFS_KEY).catch(() => null), AsyncStorage.getItem(OVERRIDES_KEY).catch(() => null),
@@ -196,9 +196,9 @@ export async function wantsForMatch(match: EstadioMatchRef): Promise<Wants> {
 
   return {
     classes: follows ? (teamEventsFromPrefs(effective) as EstadioClass[]) : [],
-    rivalTeamIds: prefs.notificationsEnabled ? sides.filter(id => rivals.includes(id)) : [],
-    rivalEvents: prefs.notificationsEnabled ? rivalEventsFromPrefs(prefs) : [],
-    playerIds: prefs.notificationsEnabled ? players.slice(0, MAX_PLAYERS) : [],
+    rivalTeamIds: footballNotifsOn(prefs) ? sides.filter(id => rivals.includes(id)) : [],
+    rivalEvents: footballNotifsOn(prefs) ? rivalEventsFromPrefs(prefs) : [],
+    playerIds: footballNotifsOn(prefs) ? players.slice(0, MAX_PLAYERS) : [],
   };
 }
 

@@ -166,11 +166,13 @@ export const ALL_TEAM_EVENT_CLASSES: TeamEventClass[] =
  *  Cada evento del partido llega por el equipo seguido, sea de quien sea. */
 export function teamEventsFromPrefs(p: {
   notificationsEnabled: boolean;
+  /** «Recibir avisos de fútbol»; sin el campo (prefs viejas) cuenta como encendido. */
+  footballEnabled?: boolean;
   goals: boolean; yellowCards: boolean; redCards: boolean;
   matchStart: boolean; halftime: boolean; matchEnd: boolean;
   substitutions: boolean; lineups: boolean; matchReminder: boolean;
 }): TeamEventClass[] {
-  if (!p.notificationsEnabled) return [];
+  if (!p.notificationsEnabled || p.footballEnabled === false) return [];
   const ev: TeamEventClass[] = [];
   if (p.goals)                                        ev.push('goals');
   if (p.redCards)                                     ev.push('cards');

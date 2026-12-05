@@ -156,7 +156,7 @@ gran noche) quedaron como se propusieron.
 
 | N.º | Evento | Aviso | Interruptor | Quién lo recibe | Modo Estadio |
 | --- | --- | --- | --- | --- | --- |
-| B1 | Recordatorio | ⏰ Lakers vs Celtics empieza en 15 min | Recordatorio | Seguidores | No |
+| B1 | Recordatorio, a los 5, 15 o 30 min que elegiste en «¿Cuánto antes?» | ⏰ Lakers vs Celtics empieza en 15 min | Recordatorio | Seguidores y quien sigue solo ese partido | No |
 | B2 | Empieza | 🏀 ¡Empieza! · Lakers vs Celtics | Inicio del partido | Seguidores | No |
 | B3 | Cierre apretado: una vez por partido, la primera vez que en el último cuarto la diferencia es de 5 puntos o menos con 5 minutos o menos por jugar. También si se va a tiempo extra. | 🔥 Cierre apretado · Lakers 98-96 Celtics · 4.º cuarto | Cierre apretado | Seguidores | Sí |
 | B4 | Final | 🏁 Final · Lakers 110-104 Celtics | Final del partido | Seguidores | Sí |
@@ -171,10 +171,10 @@ Sin aviso por cada canasta (serían cientos por partido).
 
 | N.º | Evento | Aviso | Interruptor | Quién lo recibe | Modo Estadio |
 | --- | --- | --- | --- | --- | --- |
-| N1 | Recordatorio | ⏰ Chiefs en Rams empieza en 15 min | Recordatorio | Seguidores | No |
+| N1 | Recordatorio, a los 5, 15 o 30 min que elegiste en «¿Cuánto antes?» | ⏰ Chiefs en Rams empieza en 15 min | Recordatorio | Seguidores y quien sigue solo ese partido | No |
 | N2 | Inactivos confirmados (90 min antes) | 📋 Inactivos de Chiefs en Rams · con los nombres de los más importantes | Inactivos confirmados | Seguidores | No |
 | N3 | Empieza | 🏈 ¡Patada inicial! · Chiefs en Rams | Inicio del partido | Seguidores | No |
-| N4 | Anotación: touchdown, gol de campo o safety (el punto extra va dentro del mismo aviso) | 🏈 ¡Touchdown de Chiefs! · T. Kelce, pase de 12 yardas · Chiefs 14-7 Rams · 2.º cuarto | Anotaciones | Seguidores | Sí |
+| N4 | Anotación: touchdown, gol de campo o safety (el punto extra va dentro del mismo aviso) | 🏈 ¡Touchdown de Chiefs! · T. Kelce, pase de 12 yardas · Chiefs 14-7 Rams · 2.º cuarto | Anotaciones | Seguidores y quien sigue solo ese partido (sin duplicar) | Sí |
 | N5 | Cierre apretado: una vez, la primera vez que en el último cuarto la diferencia es de 8 puntos o menos. También si se va a tiempo extra. | 🔥 Cierre apretado · Chiefs 24-21 Rams · 4.º cuarto | Cierre apretado | Seguidores | Sí |
 | N6 | Final | 🏁 Final · Chiefs 27-24 Rams | Final del partido | Seguidores | Sí |
 | N7 | Tu jugador anota | ⭐ ¡Touchdown de T. Kelce! · Chiefs 14-7 Rams | Jugador seguido | Jugador (no se duplica si sigues al equipo con anotaciones encendidas) | Sí |
@@ -211,6 +211,18 @@ avisos (prácticas, clasificación, sprint, carrera).
 | M5 | Bandera a cuadros | 🏁 Norris gana el GP de México | Momentos de la carrera | Quien sigue el campeonato o ese Gran Premio. Si tienes encendido «Resultado al terminar», llega solo M2. | Sí |
 | M6 | Tu piloto rival abandona · termina fuera de los puntos · cae en la Q1 | 😈 Verstappen abandona · vuelta 23 | Avisos de tus rivales | Rival | Solo si lo activaste |
 | M7 | Tu escudería rival: abandona uno de sus autos · no suma puntos | 😈 Red Bull se va sin puntos del GP de México | Avisos de tus rivales | Rival | Igual |
+
+### Decidido en la fase 5 (5-dic-2026, «Sí a las cinco»)
+
+1. **Interruptores separados.** Fútbol, básquetbol, NFL y Motor tienen cada uno su «Recibir avisos de …», como en el
+   prototipo; el general «Recibir notificaciones» (índice) sigue apagando todo. Apagar fútbol no toca los temas
+   `bk_`/`nfl_`/`f1_`, y apagar uno de esos no toca fútbol (C4).
+2. **«¿Cuánto antes?» lo respeta el servidor** en NBA y NFL: 5, 15 o 30 min (B1, N1), como ya hacía Motor (M1).
+3. **Seguir solo un partido de la NFL** trae también sus anotaciones (N4), sin duplicar si además sigues al equipo.
+   En básquetbol la campana ya traía inicio, cierre apretado y final.
+4. **Sesión apagada en la campana de un Gran Premio:** no llega nada de esa sesión aunque sigas toda la F1 o a un
+   piloto o escudería (M1–M7). Cada condición sigue en cinco temas o menos.
+5. **Al tocar el aviso** (C12) de básquetbol, NFL o Motor se abre el partido o el Gran Premio en esa sesión.
 
 ---
 
