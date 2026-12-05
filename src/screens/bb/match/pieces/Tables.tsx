@@ -16,6 +16,9 @@ import {
   type Season, type Stand,
 } from '../model';
 import { Crest } from './Bits';
+import { BbTablaPane } from '../../profiles/table';
+import { useLoad } from '../../../nfl/profiles/util';
+import { getBbSeasonIndex, getBbStandings, type BbLeagueKey } from '../../../../services/baseball/read';
 
 /** Ancho de una cifra a 12.5 px (números tabulares de Geist). */
 const charW = (c: string, bold: boolean) =>
@@ -122,7 +125,26 @@ function LegendRow({ items }: { items: { color: string; label: string }[] }) {
  * Pestaña Tabla (`paneTabla(k, hi, c)`): MLB por liga (siembra: campeones de división 1–3 y
  * comodines 4–6) o por divisiones; LMB por zona (los seis primeros); LMP con puntos y vueltas.
  */
-export function BbTabla({ S, hi, onTeam, dateShort }: { S: Season; hi: string[]; onTeam: (id: string) => void; dateShort: (ts: number) => string }) {
+/**
+ * La pestaña Tabla del juego y del equipo. Una sola fuente para las tres pantallas: la
+ * tabla que arma el servidor (bb_standings), la misma del perfil de liga (`BbTablaPane`).
+ * Solo mientras llega o si el servidor aún no la tiene, se calcula aquí con los juegos.
+ */
+export function BbTabla(props: { S: Season; hi: string[]; onTeam: (id: string) => void; dateShort: (ts: number) => string }) {
+  const { S, hi, onTeam } = props;
+  const k = S.lg as BbLeagueKey;
+  const data = useLoad(
+    () => Promise.all([getBbStandings(S.leagueId, S.season), getBbSeasonIndex(S.leagueId, S.season)]),
+    [S.leagueId, S.season],
+  );
+  const [st, ix] = data.data ?? [null, null];
+  if (st && ix && (k === 'mlb' || k === 'lmb' || k === 'lmp')) {
+    return <BbTablaPane k={k} st={st} ix={ix} highlight={hi} onPressTeam={onTeam} />;
+  }
+  return <BbTablaLocal {...props} />;
+}
+
+function BbTablaLocal({ S, hi, onTeam, dateShort }: { S: Season; hi: string[]; onTeam: (id: string) => void; dateShort: (ts: number) => string }) {
   const v = useV2();
   const { t } = useTranslation();
   const [cur, setCur] = useState<string | null>(null);
