@@ -3208,6 +3208,16 @@ const tr: TranslationKeys = {
       Bologna: 'Bolonya', London: 'Londra', Monte_Carlo: 'Monte Carlo', Paris: 'Paris', Rouen: 'Rouen',
     },
   },
+  tp: {
+    title: "Puan tablosundaki yolculukları",
+    a11y: "{{name}}, {{pos}} sıra",
+    round: "{{n}}. hafta",
+    roundShort: "H{{n}}",
+    week: "{{n}}. hafta",
+    weekShort: "H{{n}}",
+    nflCap: "Her haftanın sonunda konferanstaki sırası. İlk yedi takım sezon sonrasına kalır.",
+    bkCap: "Her haftanın sonunda konferanstaki sırası. 1-6 arası doğrudan playoff; 7-10 arası Play-In.",
+  },
   av5: {
     bkTitle: "Basketbol bildirimleri",
     nflTitle: "NFL bildirimleri",

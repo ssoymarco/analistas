@@ -34,6 +34,9 @@ import { useInjText } from '../pieces/injText';
 import { InfoBlk, subOf } from './ResumenPane';
 import { FollowGameCta } from '../../../avisos/GameBell';
 import { MeetingLine, useMeetings } from './HistorialPane';
+import { TablePath } from '../../../../ui/v2/TablePath';
+import { TeamLogo } from '../../../../ui/v2/TeamLogo';
+import { nflTablePath } from '../tablePath';
 
 const f1 = (x: number) => (Math.round(x * 10) / 10).toFixed(1);
 
@@ -198,6 +201,17 @@ export function PreviaPane(p: NflPaneProps) {
   const rowL = standingRow(standings, L.id);
   const rowR = standingRow(standings, R.id);
 
+  // ── Su camino en la tabla ──
+  const path = useMemo(() => nflTablePath(rows, standings, view.id, [L.id, R.id]), [rows, standings, view.id, L.id, R.id]);
+  const pathTeam = (team: NflTeamRef, col: string) => ({
+    abbr: team.code,
+    name: team.shortName,
+    logo: <TeamLogo logo={team.logo} size={18} />,
+    color: col,
+    pos: path?.pos[team.id] ?? [],
+    sub: standingRow(standings, team.id)?.conference,
+  });
+
   // ── Ataque contra defensa ──
   const mu = (off: NflTeamRef, def: NflTeamRef, i: number) => {
     const o = ts(off.id);
@@ -293,6 +307,17 @@ export function PreviaPane(p: NflPaneProps) {
         <Vs label={t('nflm.redZone')} left={rz(L.id)} right={rz(R.id)} />
         <Text style={[s.cap, { color: v.t3 }]}>{t('nflm.howCap')}</Text>
       </Blk>
+      {path && (
+        <TablePath
+          teams={[pathTeam(L, p.colL), pathTeam(R, p.colR)]}
+          rounds={path.rounds}
+          n={16}
+          marks={[1, 7, 16]}
+          unit={n => t('tp.week', { n })}
+          short={n => t('tp.weekShort', { n })}
+          caption={t('tp.nflCap')}
+        />
+      )}
       {mus.length > 0 && (
         <Blk title={t('nflm.matchupTitle')}>
           {mus}

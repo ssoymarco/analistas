@@ -40,10 +40,16 @@ const startYear = (s: string) => parseInt(s, 10);
 export function BkLeagueScreen({ route }: { route: { params: { leagueId: number; season?: string } } }) {
   const v = useV2();
   const { t, i18n } = useTranslation();
-  const leagueId = String(route.params.leagueId);
+  // La NBA Cup no tiene perfil propio: como en el prototipo, abre la NBA (mismos
+  // equipos y misma temporada; la Copa lleva el año «2026» y la NBA «2026-2027»).
+  const cup = String(route.params.leagueId) === BK_LEAGUES.nbaCup.id;
+  const leagueId = cup ? BK_LEAGUES.nba.id : String(route.params.leagueId);
+  const startSeason = cup && route.params.season && !route.params.season.includes('-')
+    ? `${route.params.season}-${Number(route.params.season) + 1}`
+    : route.params.season;
   const nba = isNba(leagueId);
   const cur = currentSeason(leagueId);
-  const [season, setSeason] = useState(route.params.season ?? cur);
+  const [season, setSeason] = useState(startSeason ?? cur);
   const [tab, setTab] = useState<Tab>('tabla');
   const [sheet, setSheet] = useState(false);
   const follow = useBkFollow('league', leagueId);

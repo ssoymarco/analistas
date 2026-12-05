@@ -28,6 +28,10 @@ import { H2HLine } from '../pieces/Rows';
 import { asTeam } from './ResumenPane';
 import { playedBetween } from './HistorialPane';
 import { FollowGameCta } from '../../../avisos/GameBell';
+import { TablePath } from '../../../../ui/v2/TablePath';
+import { TeamLogo } from '../../../../ui/v2/TeamLogo';
+import { bkTablePath } from '../tablePath';
+import type { BkTeamRef } from '../../../../services/basketball/types';
 
 const f1 = (x: number) => (Math.round(x * 10) / 10).toFixed(1);
 const LETTERS = { W: 'G', D: 'E', L: 'P' } as const;
@@ -87,6 +91,20 @@ export function PreviaPane(p: BkPaneProps) {
   // ── Cómo llegan ──
   const rowL = standingRow(standings, L.id);
   const rowR = standingRow(standings, R.id);
+
+  // ── Su camino en la tabla ──
+  const path = useMemo(() => bkTablePath(rows, standings, g.timestamp, [L.id, R.id]), [rows, standings, g.timestamp, L.id, R.id]);
+  const pathTeam = (team: BkTeamRef, col: string) => {
+    const conf = confOf(standings, team.id);
+    return {
+      abbr: team.code,
+      name: team.shortName,
+      logo: <TeamLogo logo={team.logo} size={18} />,
+      color: col,
+      pos: path?.pos[team.id] ?? [],
+      sub: conf ? (/west/i.test(conf.name) ? t('bkm.west') : /east/i.test(conf.name) ? t('bkm.east') : undefined) : undefined,
+    };
+  };
   const rec = (r: BkStandingRow | null, id: string) => {
     if (r) return `${r.won}-${r.lost}`;
     const res = results(rows, id);
@@ -210,6 +228,17 @@ export function PreviaPane(p: BkPaneProps) {
           </View>
         )}
       </Blk>
+      {path && (
+        <TablePath
+          teams={[pathTeam(L, p.colL), pathTeam(R, p.colR)]}
+          rounds={path.rounds}
+          n={path.n}
+          marks={[1, 6, 10, path.n]}
+          unit={n => t('tp.week', { n })}
+          short={n => t('tp.weekShort', { n })}
+          caption={t('tp.bkCap')}
+        />
+      )}
       {!!fives && !!lastL && !!lastR && (
         <Court
           title={t('bkm.courtProbable')}

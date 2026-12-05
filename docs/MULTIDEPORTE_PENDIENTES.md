@@ -206,6 +206,13 @@ Cómo quedó en el prototipo (5-dic-2026), para copiarlo 1:1 a la app:
   cargada; en la app sale de los mismos datos que la gráfica del perfil (`evolution()` en
   `src/screens/team/logic.ts`), sin gastar consultas.
 
+### Cuadro de eliminatorias dentro del partido (pedido del dueño, 5-dic-2026; falta diseñarlo en el prototipo)
+Pedido: en la pestaña Tabla de un partido de eliminatoria (Liguilla, Champions, copas, playoffs de NBA y NFL), el
+cuadro debe verse **igual que la pestaña «Liguilla» / «Cuadro» del perfil de la liga** del prototipo, no con el
+formato anterior. Hoy el prototipo dice «El cuadro de la competencia llega en el siguiente paso» y la app conserva el
+cuadro de la versión anterior (`src/screens/match/tabla/Brackets.tsx`). La app ya tiene el cuadro nuevo del perfil
+de liga (`src/screens/league/Bracket.tsx`, `CuadroPane`): cuando el prototipo lo dibuje en el partido, se reusa.
+
 ### App
 - [ ] Pasar el prototipo a pantallas reales: menú de deportes, Favoritos combinado, partido de NBA
       (Resumen/En vivo, Jugadores con cancha, Equipos, Tabla, Historial), perfiles de equipo, jugador y liga.

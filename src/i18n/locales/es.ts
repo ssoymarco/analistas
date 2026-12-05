@@ -3237,6 +3237,16 @@ const es = {
       Bologna: 'Bolonia', London: 'Londres', Monte_Carlo: 'Montecarlo', Paris: 'París', Rouen: 'Ruan',
     },
   },
+  tp: {
+    title: "Su camino en la tabla",
+    a11y: "{{name}}, {{pos}} lugar",
+    round: "Jornada {{n}}",
+    roundShort: "J{{n}}",
+    week: "Semana {{n}}",
+    weekShort: "S{{n}}",
+    nflCap: "Lugar en su conferencia al cierre de cada semana. Los siete primeros van a la postemporada.",
+    bkCap: "Lugar en su conferencia al cierre de cada semana. Del 1.º al 6.º, playoffs directo; del 7.º al 10.º, Play-In.",
+  },
   av5: {
     bkTitle: "Notificaciones de básquetbol",
     nflTitle: "Notificaciones de NFL",
