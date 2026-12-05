@@ -1,6 +1,7 @@
 // Tarjeta de un partido de la NFL, igual a la del prototipo (`card()` de
 // nfl.js): el visitante a la izquierda y el local a la derecha (decisión del
-// dueño), la hora al centro antes del partido, «EN VIVO» mientras se juega y
+// dueño), la hora al centro antes del partido, el marcador con el cuarto (sin
+// reloj) mientras se juega y
 // el marcador con «Final» (o «Final · TE» si hubo tiempo extra) al terminar,
 // el perdedor atenuado y el ganador en negritas. A diferencia de la NBA, el
 // centro no se ensancha con el marcador (`.ctr` de 76). Debajo, la sede solo
@@ -20,6 +21,7 @@ import { formatMatchTime } from '../../../utils/formatMatchTime';
 import { localizeCityName } from '../../../utils/cityI18n';
 import { BkLiveBadge } from '../../bk/home/BkCard';
 import { nflLocalTime } from '../../../services/nfl/read';
+import { nflLiveLabel } from './nflLabels';
 import type { NflGameDoc, NflTeamRef } from '../../../services/nfl/types';
 
 /** «EN VIVO» con su punto que late (`liveB` del prototipo, el mismo de la NBA). */
@@ -84,6 +86,18 @@ export function NflCard({ game, last, meta, why, onPress }: {
         <Text style={[s.stt, { color: halted ? v.amber : v.t3 }, halted && s.sttB]}>
           {halted ? t(haltedKey(String(game.statusShort))) : t(ot ? 'nflh.finalOT' : 'nflh.final')}
         </Text>
+      </>
+    );
+  } else if (live && scored) {
+    // En vivo: el marcador y solo el cuarto, sin reloj (`ckTxt` de nfl.js, decisión del dueño del 5-dic-2026).
+    center = (
+      <>
+        <View style={s.sc}>
+          <Text style={[s.num, { color: v.t1 }]}>{as}</Text>
+          <Text style={[s.dash, { color: v.t3 }]}>—</Text>
+          <Text style={[s.num, { color: v.t1 }]}>{hs}</Text>
+        </View>
+        <Text numberOfLines={1} style={[s.stt, s.sttB, { color: v.live }]}>{nflLiveLabel(game, t)}</Text>
       </>
     );
   } else if (live) {

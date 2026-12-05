@@ -284,6 +284,16 @@ service cloud.firestore {
     match /nfl_h2h/{id}            { allow read: if true; allow write: if false; }
     // nfl_meta stays server-only (no rule = denied).
 
+    // ── Béisbol (MLB, LMB, LMP): written only by Cloud Functions ──
+    match /bb_games/{id}          { allow read: if true; allow write: if false; }
+    match /bb_game_details/{id}   { allow read: if true; allow write: if false; }
+    match /bb_standings/{id}      { allow read: if true; allow write: if false; }
+    match /bb_season_index/{id}   { allow read: if true; allow write: if false; }
+    match /bb_odds/{id}           { allow read: if true; allow write: if false; }
+    match /bb_h2h/{id}            { allow read: if true; allow write: if false; }
+    match /bb_winprob/{id}        { allow read: if true; allow write: if false; }
+    // bb_meta stays server-only (no rule = denied).
+
     // ── Fórmula 1 (since Dec 2026) ── written only by functions/src/f1.
     match /f1_season/{id}  { allow read: if true; allow write: if false; }
     match /f1_gp/{id}      { allow read: if true; allow write: if false; }
@@ -361,8 +371,32 @@ service cloud.firestore {
           && request.resource.data.matchId is string
           && request.resource.data.keys().hasOnly([
                'fcmToken', 'activityPushToken', 'matchId', 'platform',
-               'userId', 'createdAt', 'ended', 'lastState', 'contractVersion'
+               'userId', 'createdAt', 'ended', 'lastState', 'contractVersion',
+               // v3 (todos los deportes): deporte, a mano o automática, y el dispositivo.
+               'sport', 'origin', 'deviceId'
              ]);
+      allow delete: if request.auth != null && resource.data.userId == request.auth.uid;
+    }
+
+    // ── laDevices/{uid_deviceId} ────────────────────────────────────────────────
+    // Lo que el servidor necesita para encender solas las Live Activities (y el
+    // aviso fijo de Android) de lo que sigue la persona: tokens, lo que sigue en
+    // el orden de Siguiendo y lo que encendió o apagó a mano en cada partido.
+    // Solo su dueño escribe; nadie lee desde el cliente.
+    match /laDevices/{devId} {
+      allow read: if false;
+      allow create, update: if request.auth != null
+          && devId.matches(request.auth.uid + '_.+')
+          && request.resource.data.userId == request.auth.uid
+          && request.resource.data.keys().hasOnly([
+               'userId', 'platform', 'fcmToken', 'startToken', 'contractVersion',
+               'follows', 'on', 'off', 'enabled', 'updatedAt'
+             ])
+          && request.resource.data.platform in ['ios', 'android']
+          && request.resource.data.fcmToken is string
+          && request.resource.data.follows is list && request.resource.data.follows.size() <= 100
+          && request.resource.data.on is list && request.resource.data.on.size() <= 100
+          && request.resource.data.off is list && request.resource.data.off.size() <= 100;
       allow delete: if request.auth != null && resource.data.userId == request.auth.uid;
     }
 

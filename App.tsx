@@ -29,6 +29,7 @@ import { initializeFCM, initializeFCMAtStartup, attachFCMHandlers } from './src/
 import { openPushNotification } from './src/utils/navigationRef';
 import { requestMatchMuteFromNotification } from './src/contexts/NotificationPrefsContext';
 import { initDeepLinks } from './src/utils/deepLinks';
+import { LockScreenSync } from './src/components/LockScreenSync';
 import { initializeAdMob } from './src/services/adMobService';
 // ── Sentry user sync ──────────────────────────────────────────────────────────
 // Sits inside AuthProvider so it can read the current user and tag Sentry
@@ -59,6 +60,8 @@ function AppInner() {
       <AppNavigator />
       {/* Avisos de básquetbol, NFL y Motor: suscribe sus temas de FCM. */}
       <SportTopicsSync />
+      {/* Pantalla de bloqueo (Live Activities / aviso fijo): tokens y lo que sigue. */}
+      <LockScreenSync />
       <OfflineBanner />
       <UpdateModal
         visible={status !== 'none' && !updateDismissed}

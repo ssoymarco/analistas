@@ -21,6 +21,7 @@
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { onCall, HttpsError } from 'firebase-functions/v2/https';
 import * as logger from 'firebase-functions/logger';
+import { laBasketball } from '../la/live';
 import { BACKFILL_TOKEN } from '../diagnostics';
 import { APISPORTS_BASKETBALL_KEY, bkQuota } from './apisports';
 import { dispatchBasketballEvents } from './notify';
@@ -47,7 +48,10 @@ export const bkPollLive = onSchedule(
     // A slow run must not overlap the next minute's.
     if (!(await store.acquireLease('poll', 75_000))) return;
     try {
-      await pollBasketballLive(store, { onEvents: async evs => { await dispatchBasketballEvents(evs); } });
+      await pollBasketballLive(store, {
+        onEvents: async evs => { await dispatchBasketballEvents(evs); },
+        onPoll: (games, first) => laBasketball(games, { deep: first }),
+      });
     } finally {
       await store.releaseLease('poll');
     }

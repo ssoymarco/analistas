@@ -68,8 +68,53 @@ export function metaLine(a: NewsArticle, t: TFunction, now?: number): string {
 
 const IMG_RE = /^\[IMG:(.+)\]$/;
 
+// ── Partidos y equipos dentro de la nota (aprobado por el dueño, 6-dic-2026) ──
+// En WordPress se escribe, en su propia línea, `[partido América vs Chivas]` o
+// `[equipo Cruz Azul]`. La línea no se muestra como texto: llena «El partido» y
+// «De quién se habla» (refs.ts busca los equipos y el partido).
+
+/** Lo que la nota pide mostrar: el partido (dos nombres) y los equipos sueltos. */
+export interface NoteRefs {
+  match: [string, string] | null;
+  teams: string[];
+}
+
+const REF_RE = /^\[\s*(partido|equipo)\s+([^\]]+?)\s*\]$/i;
+const REF_ANY = /\[\s*(?:partido|equipo)\s+[^\]]*\]/gi;
+const VS_RE = /\s+(?:vs\.?|v\.?|contra|–|-)\s+/i;
+
+/** El texto sin las líneas `[partido …]` / `[equipo …]` (el extracto de WordPress las trae como texto). */
+export function stripRefs(text: string): string {
+  return text.replace(REF_ANY, ' ').replace(/\s{2,}/g, ' ').trim();
+}
+
+function takeRefs(blocks: NewsBlock[]): { blocks: NewsBlock[]; refs: NoteRefs } {
+  const refs: NoteRefs = { match: null, teams: [] };
+  const out: NewsBlock[] = [];
+  for (const b of blocks) {
+    const m = b.k === 'p' ? REF_RE.exec(b.text.trim()) : null;
+    if (!m) { out.push(b); continue; }
+    if (m[1].toLowerCase() === 'partido') {
+      const two = m[2].split(VS_RE).map(x => x.trim()).filter(Boolean);
+      if (two.length === 2 && !refs.match) refs.match = [two[0], two[1]];
+    } else if (!refs.teams.includes(m[2].trim())) {
+      refs.teams.push(m[2].trim());
+    }
+  }
+  return { blocks: out, refs };
+}
+
 /** El cuerpo en bloques. Las notas guardadas con el texto viejo se parten por párrafos. */
 function blocksOf(a: NewsArticle): NewsBlock[] {
+  return takeRefs(rawBlocksOf(a)).blocks;
+}
+
+/** Lo que la nota pide mostrar con `[partido …]` y `[equipo …]`. */
+export function refsOf(a: NewsArticle): NoteRefs {
+  return takeRefs(rawBlocksOf(a)).refs;
+}
+
+function rawBlocksOf(a: NewsArticle): NewsBlock[] {
   if (a.blocks) return a.blocks;
   return (a.content ?? '')
     .split('\n\n')
@@ -83,7 +128,7 @@ function blocksOf(a: NewsArticle): NewsBlock[] {
 
 /** El extracto de WordPress sin su «[…]»; si llegó cortado, se corta en la última palabra completa. */
 function cleanExcerpt(raw: string): string {
-  let s = (raw ?? '').replace(/\s*\[(…|\.\.\.|&hellip;)\]\s*$/u, '').trim();
+  let s = stripRefs((raw ?? '').replace(/\s*\[(…|\.\.\.|&hellip;)\]\s*$/u, ''));
   if (s.length >= 200 && !/[.!?…»"”)]$/u.test(s)) s = `${s.slice(0, s.lastIndexOf(' ')).replace(/[\s,;:—-]+$/u, '')}…`;
   return s;
 }

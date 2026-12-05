@@ -25,6 +25,7 @@
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { onCall, HttpsError } from 'firebase-functions/v2/https';
 import * as logger from 'firebase-functions/logger';
+import { laNfl } from '../la/live';
 import { NFL_COL } from '../shared/nfl/model';
 import { BACKFILL_TOKEN } from '../diagnostics';
 import { rebuildSeason } from './aggregates';
@@ -70,7 +71,10 @@ export const nflPollLive = onSchedule(
     // A slow run must not overlap the next minute's.
     if (!(await store.acquireLease('poll', 75_000))) return;
     try {
-      await pollNflLive(store, { onEvents: async evs => { await dispatchNflEvents(evs); } });
+      await pollNflLive(store, {
+        onEvents: async evs => { await dispatchNflEvents(evs); },
+        onPoll: (games, first) => laNfl(games, { deep: first }),
+      });
     } finally {
       await store.releaseLease('poll');
     }

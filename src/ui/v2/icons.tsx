@@ -162,3 +162,14 @@ export function ClockIcon({ size = 15, color }: IconProps) {
     </Stroke>
   );
 }
+
+/** Teléfono con la tarjeta abajo: botón «Pantalla de bloqueo» (`laIc` del prototipo). */
+export function LockScreenIcon({ size = 15, color }: IconProps) {
+  return (
+    <Stroke size={size} color={color} width={2}>
+      <Rect x={6.5} y={2.5} width={11} height={19} rx={3} />
+      <Path d="M10.8 5.8h2.4" />
+      <Rect x={9} y={12.5} width={6} height={4.5} rx={1.2} fill={color} stroke="none" />
+    </Stroke>
+  );
+}

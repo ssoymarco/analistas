@@ -7,5 +7,14 @@
       <key>NSExtensionPointIdentifier</key>
       <string>com.apple.widgetkit-extension</string>
     </dict>
+    <!-- Las letras de la app (Geist) y sus cifras (Barlow Condensed), como en el
+         prototipo (la.css: «Geist» y «V2 Cifras A»). Los archivos están junto a este (Xcode los copia a la raíz del widget). -->
+    <key>UIAppFonts</key>
+    <array>
+      <string>Geist_600SemiBold.ttf</string>
+      <string>Geist_700Bold.ttf</string>
+      <string>BarlowCondensed_600SemiBold.ttf</string>
+      <string>BarlowCondensed_700Bold.ttf</string>
+    </array>
   </dict>
 </plist>

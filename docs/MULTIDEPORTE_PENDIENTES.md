@@ -335,6 +335,19 @@ de isla (compacta, expandida, mínima).
   por confirmar al construir: primero las que el usuario encendió a mano en el partido, luego las automáticas en el
   orden de Siguiendo; al terminar una, entra la siguiente.
 - Falta: construirlas en la app (versión nueva) y, para Motor, lo que diga la medición de la carrera del 6-dic.
+- **En la app desde el 6-dic-2026** (falta compilar la versión nueva y encender el servidor). Diferencias con la
+  maqueta y textos nuevos, por confirmar con el dueño:
+  - Fútbol: la pastilla del estado lleva el reloj que corre («57:12»), como la tarjeta de antes, y no «67'»: iOS solo
+    puede correr un reloj con segundos sin que el servidor mande una actualización cada minuto.
+  - Isla compacta: escudos sin la ficha blanca detrás (como el prototipo). En julio se había puesto para que los
+    escudos oscuros no se perdieran en la isla negra.
+  - «Hacia dónde se inclina» solo sale en las que arranca el servidor cuando tiene el dato; la app no lo carga.
+  - Las automáticas arrancan 15 min antes del inicio (para ver la cuenta regresiva de la maqueta).
+  - Textos nuevos: «Ya tienes tres en tu pantalla de bloqueo. Apaga una para sumar esta.» (Android: «Ya tienes tres
+    avisos fijos. Apaga uno para sumar este.»); «No se pudo poner en tu pantalla de bloqueo. Revisa que las
+    Actividades en vivo estén encendidas en Ajustes.» (Android: «No se pudo fijar el aviso. Revisa que las
+    notificaciones de Analistas estén encendidas.»); «🔧 Parada de {piloto} en la vuelta {n}»; «Fin del {cuarto}»;
+    «Sale {n}.º».
 
 ### Tarjeta de partido de fútbol sin campana (6-dic-2026)
 El dueño vio la hora descentrada en las tarjetas de fútbol. La causa era la campana que la app traía de la versión
@@ -360,22 +373,24 @@ partido sigue en su encabezado.
 - **Avisos de fútbol pendientes (H1 a H5, H7, H11, H12, H18 y H19):** con las propuestas de
   `docs/NOTIFICACIONES_REGLAS.md`. En H18, esperar unos minutos antes de mandar el «Final» de una eliminatoria empatada.
 
-### Partidos dentro de las noticias (aprobado por el dueño, 6-dic-2026; falta construirlo)
+### Partidos dentro de las noticias (aprobado por el dueño, 6-dic-2026; en la app desde el 6-dic-2026)
 **Recordárselo al dueño cuando esté listo**, con estas instrucciones.
 
 Cómo se usa (en WordPress, al escribir la nota):
-- `[partido América vs Chivas]` en su propia línea: en la app aparece ahí la tarjeta del partido entre esos dos
-  equipos (el próximo si no se ha jugado; si no hay próximo cercano, el último que jugaron). Sus dos equipos salen en
-  «De quién se habla» y se pueden tocar.
+- `[partido América vs Chivas]` en su propia línea: en la app aparece, debajo de la firma, la tarjeta del partido
+  entre esos dos equipos más cercano a la fecha de la nota (en una previa, el próximo; en una crónica, el que acaba de
+  jugarse). Sus dos equipos salen al final en «De quién se habla»: tocarlos abre su perfil y se pueden seguir.
 - `[equipo Cruz Azul]`: agrega ese equipo a «De quién se habla» sin poner un partido.
 - Se escriben los nombres como se ven en la app («América», «Chivas» o «Guadalajara», «Real Madrid»).
 - La categoría de la nota sigue saliendo de la categoría de WordPress.
 
-Qué falta construir:
-- App: leer esas líneas en la nota (`src/services/wordpressApi.ts`), buscar los equipos y el partido en Firestore
-  (sin gastar consultas al proveedor) y llenar los bloques «El partido» y «De quién se habla» de la nota abierta, que
-  ya están diseñados en el prototipo y hoy están ocultos. La línea `[partido …]` no se muestra como texto.
-- Sitio web: mientras no haya un complemento de WordPress, la línea se ve como texto normal en el sitio. El
+- Por ahora solo fútbol, y solo equipos que la app conoce por nombre (los de las ligas principales y las selecciones).
+  Si un nombre no se reconoce, ese equipo no aparece; la nota se ve normal.
+
+Hecho y pendiente:
+- App: hecho (`src/screens/noticias/format.ts` lee las líneas y no las muestra como texto; `refs.ts` busca los equipos
+  y el partido con lo que ya usan la búsqueda y el perfil de equipo).
+- Sitio web: falta. Mientras no haya un complemento de WordPress, la línea se ve como texto normal en el sitio. El
   complemento (que la convierta en la tarjeta del partido) se prepara después.
 
 ### App
@@ -1135,12 +1150,13 @@ Código: bloque «En vivo» de `bb.js`, `bb_live_prep.py` (arma `proto/bb_live.j
 - Al terminar, el juego queda como cualquier juego terminado, con la onda y el minuto a minuto guardados.
 
 ### Béisbol: pendientes de servidor (`bb_*`)
-- [ ] Calendario, equipos y tabla calculada una vez al día (la tabla del proveedor llega en ceros; la de LMB no existe).
-- [ ] Lector en vivo: una llamada cada 30 s mientras haya juegos (`games?date=` trae todos); **guardar cada lectura**.
-- [ ] Filtro de copias viejas: ignorar retrocesos de estado, casillas, hits, errores o carreras que duren menos de 5 min.
-- [ ] Armar por media entrada hits, errores, carreras y duración (hit del equipo que no batea → su turno anterior).
-- [ ] Final en entradas extra: no confiar en `FT` (ver la medición); avisos de «Entradas extra» y «Final» con esa regla.
-- [ ] Momios: leerlos el día del juego hasta el primer lanzamiento; después no cambian.
+Código escrito el 5-dic-2026, **sin desplegar** (docs/BEISBOL_SERVIDOR.md).
+- [x] Calendario, equipos y tabla calculada una vez al día (la tabla del proveedor llega en ceros; la de LMB no existe).
+- [x] Lector en vivo: una llamada cada 30 s mientras haya juegos (`games?date=` trae todos); **guardar cada lectura**.
+- [x] Filtro de copias viejas: ignorar retrocesos de estado, casillas, hits, errores o carreras que duren menos de 5 min.
+- [x] Armar por media entrada hits, errores, carreras y duración (hit del equipo que no batea → su turno anterior).
+- [x] Final en entradas extra: no confiar en `FT` (ver la medición); avisos de «Entradas extra» y «Final» con esa regla.
+- [x] Momios: leerlos el día del juego hasta el primer lanzamiento; después no cambian.
 - [ ] Repetir la medición con MLB en la pretemporada (19-feb-2027): confirmar que se comporta igual y ver juegos
       suspendidos o pospuestos.
 

@@ -146,6 +146,17 @@ export function stateKey(s: MatchActivityState): string {
   ]);
 }
 
+/** Lado que acaba de anotar respecto a lo último entregado (0 local, 1 visitante), o null. */
+export function scoringSide(prevKey: string | undefined, s: MatchActivityState): number | null {
+  try {
+    const prev = prevKey ? (JSON.parse(prevKey) as unknown[]) : null;
+    if (!Array.isArray(prev)) return null;
+    if (s.homeScore > Number(prev[0])) return 0;
+    if (s.awayScore > Number(prev[1])) return 1;
+  } catch { /* lastState ilegible */ }
+  return null;
+}
+
 /** Hasta aquí la clave es urgente: lo esencial más expulsados y jugadas por lado. */
 const URGENT_KEY_LENGTH = CORE_KEY_LENGTH + 4;
 
@@ -333,9 +344,13 @@ export async function sendLiveActivityUpdates(
       try {
         const open = await db.collection(COLLECTION)
           .where('ended', '==', false)
-          .limit(100)
+          .limit(200)
           .get();
-        const orphans = open.docs.filter(d => !byId.has((d.data() as RegDoc).matchId));
+        // Solo fútbol (ids numéricos): los de NBA, NFL y F1 ('bk-…') los rescata su propio poller (la/live.ts).
+        const orphans = open.docs.filter(d => {
+          const id = (d.data() as RegDoc).matchId;
+          return /^\d+$/.test(id ?? '') && !byId.has(id);
+        });
         const orphanIds = [...new Set(orphans.map(d => (d.data() as RegDoc).matchId))];
         for (let i = 0; i < orphanIds.length; i += 10) {
           const chunk = orphanIds.slice(i, i + 10);
@@ -375,6 +390,12 @@ export async function sendLiveActivityUpdates(
 
         const state = buildStateFromMatchDoc(match, data.contractVersion ?? 1);
         const key = stateKey(state);
+        // Contrato v3 (todos los deportes): el número de quien anota se enciende con el color de su
+        // equipo en el envío del gol; el siguiente envío ya no lo lleva.
+        if ((data.contractVersion ?? 1) >= 3) {
+          const side = scoringSide(data.lastState, state);
+          if (side != null) state.hot = side;
+        }
 
         if (data.ended) {
           // Flapping de SM (FT→live, visto en producción con syncFixtures):

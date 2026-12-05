@@ -1,0 +1,415 @@
+// «Pantalla de bloqueo» (iOS) / «Aviso fijo» (Android) de todos los deportes:
+// el botón + / ✓ de la fila de modos del partido (`laPill` / `laRow` del
+// prototipo, docs/prototipos/f1/app.js) y lo que hace por debajo.
+//
+//  · Encendido de entrada si sigues a alguno de los dos equipos (en Motor, a
+//    cualquier piloto o escudería). Tocarlo lo cambia SOLO para ese partido; se
+//    guarda en el teléfono (`on` / `off`) y en `laDevices/{uid}_{deviceId}`, que
+//    el servidor lee para arrancar solas las de lo que sigues (iOS 17.2+ con
+//    push-to-start; Android, el aviso fijo por FCM).
+//  · Encenderlo en vivo arranca la tarjeta ya. Antes de empezar: si el servidor
+//    puede arrancarla (token push-to-start o Android), solo se anota; si no,
+//    se arranca aquí con la cuenta regresiva cuando faltan 2 h o menos.
+//  · Tope de tres a la vez (decisión del dueño, 5-dic-2026): primero las que se
+//    encendieron a mano, luego las automáticas. Con tres puestas, una nueva a
+//    mano quita la automática más reciente; si las tres son a mano, no entra.
+//  · Al tocar una tarjeta se abre el partido: analistas://la/{clave} (deepLinks).
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { AppState, Platform } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
+import { db } from '../firebase';
+import { getSavedFCMToken } from '../fcmInit';
+import {
+  areActivitiesEnabled,
+  addPushTokenListener,
+  endMatchActivity,
+  getLiveActivityContractVersion,
+  isLiveActivitySupported,
+  prepareTeamCrests,
+  startMatchActivity,
+  updateMatchActivity,
+} from '../../../modules/expo-live-activity';
+import {
+  cancelLiveScore,
+  clearCanceledMarker,
+  isAndroidLiveScoreSupported,
+  listLiveScoreKeys,
+  requestLiveScorePermission,
+  showOrUpdateLiveScore,
+} from '../liveScoreNotification';
+import {
+  LIVE_ACTIVITY_CONTRACT_V3,
+  LIVE_ACTIVITY_MAX,
+  type LiveActivitySport,
+  type MatchActivityState,
+} from '../../data/liveActivityContract';
+import { getDeviceId, getUidEventually, registrationRef, writeRegistration } from '../../hooks/useLiveActivity';
+import {
+  addActivityStartedListener,
+  addPushToStartTokenListener,
+  getActiveActivities,
+  getPushToStartToken,
+  prepareCrest,
+  sportOfKey,
+} from './native';
+import type { LockSpec } from './builders';
+import i18n from '../../i18n';
+
+export type { LockSpec } from './builders';
+
+const IOS = Platform.OS === 'ios';
+const LIST_MAX = 100;
+
+/** iOS con el widget de todos los deportes (build 2.0), o Android con el aviso fijo. */
+export function lockSupported(): boolean {
+  if (Platform.OS === 'android') return isAndroidLiveScoreSupported();
+  return isLiveActivitySupported() && getLiveActivityContractVersion() >= LIVE_ACTIVITY_CONTRACT_V3;
+}
+
+const contractVersion = () => (IOS ? getLiveActivityContractVersion() : LIVE_ACTIVITY_CONTRACT_V3);
+
+// ── Lo que la persona cambió a mano, partido por partido ─────────────────────
+
+const OV_KEY = 'lockScreen.overrides.v1';
+type Overrides = { on: string[]; off: string[] };
+let ov: Overrides = { on: [], off: [] };
+let ovLoaded = false;
+const ovListeners = new Set<() => void>();
+let ovVersion = 0;
+
+function emit() {
+  ovVersion++;
+  ovListeners.forEach(fn => fn());
+}
+
+function loadOverrides(): void {
+  if (ovLoaded) return;
+  ovLoaded = true;
+  AsyncStorage.getItem(OV_KEY).then(raw => {
+    if (!raw) return;
+    try {
+      const v = JSON.parse(raw) as Partial<Overrides>;
+      ov = { on: Array.isArray(v.on) ? v.on : [], off: Array.isArray(v.off) ? v.off : [] };
+      emit();
+    } catch { /* guardado dañado: se empieza de cero */ }
+  }).catch(() => {});
+}
+
+/** true / false si la persona lo cambió en ese partido; undefined si no. */
+export function lockOverride(key: string): boolean | undefined {
+  if (ov.on.includes(key)) return true;
+  if (ov.off.includes(key)) return false;
+  return undefined;
+}
+
+export function isLockOn(key: string, auto: boolean): boolean {
+  return lockOverride(key) ?? auto;
+}
+
+function writeOverride(key: string, value: boolean | undefined): void {
+  const on = ov.on.filter(k => k !== key);
+  const off = ov.off.filter(k => k !== key);
+  if (value === true) on.push(key);
+  if (value === false) off.push(key);
+  ov = { on: on.slice(-LIST_MAX), off: off.slice(-LIST_MAX) };
+  AsyncStorage.setItem(OV_KEY, JSON.stringify(ov)).catch(() => {});
+  emit();
+  scheduleDeviceSync();
+}
+
+function useOverridesVersion(): number {
+  loadOverrides();
+  return useSyncExternalStore(
+    fn => { ovListeners.add(fn); return () => { ovListeners.delete(fn); }; },
+    () => ovVersion,
+  );
+}
+
+// ── Las que se encendieron a mano (las demás que estén puestas son automáticas) ──
+
+const MANUAL_KEY = 'lockScreen.manual.v1';
+let manual: string[] = [];
+AsyncStorage.getItem(MANUAL_KEY).then(raw => {
+  try { if (raw) manual = (JSON.parse(raw) as string[]).filter(k => typeof k === 'string'); } catch { /* nada */ }
+}).catch(() => {});
+
+function setManual(key: string, on: boolean): void {
+  manual = manual.filter(k => k !== key);
+  if (on) manual.push(key);
+  manual = manual.slice(-50);
+  AsyncStorage.setItem(MANUAL_KEY, JSON.stringify(manual)).catch(() => {});
+}
+
+// ── El dispositivo para las automáticas: laDevices/{uid}_{deviceId} ─────────
+
+const device: { follows: string[]; startToken: string | null } = { follows: [], startToken: null };
+let syncTimer: ReturnType<typeof setTimeout> | null = null;
+let lastWritten = '';
+
+export function scheduleDeviceSync(): void {
+  if (!lockSupported()) return;
+  if (syncTimer) clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => { syncTimer = null; writeDevice().catch(() => {}); }, 1500);
+}
+
+async function writeDevice(): Promise<void> {
+  const uid = await getUidEventually();
+  if (!uid) return;
+  const fcmToken = await getSavedFCMToken();
+  if (!fcmToken) return;
+  const deviceId = await getDeviceId();
+  const data = {
+    userId: uid,
+    platform: IOS ? 'ios' : 'android',
+    fcmToken,
+    ...(IOS && device.startToken ? { startToken: device.startToken } : {}),
+    contractVersion: contractVersion(),
+    follows: device.follows.slice(0, LIST_MAX),
+    on: ov.on.slice(-LIST_MAX),
+    off: ov.off.slice(-LIST_MAX),
+    enabled: IOS ? areActivitiesEnabled() : true,
+  };
+  const sig = JSON.stringify(data);
+  if (sig === lastWritten) return;
+  await setDoc(doc(db, 'laDevices', `${uid}_${deviceId}`), { ...data, updatedAt: serverTimestamp() }, { merge: true });
+  lastWritten = sig;
+}
+
+/** Lo que sigue la persona, en el orden de Siguiendo ('fb:123', 'bk:145', 'f1d:…'). */
+export function setLockFollows(follows: string[]): void {
+  if (follows.join('|') === device.follows.join('|')) return;
+  device.follows = follows;
+  scheduleDeviceSync();
+}
+
+/** Escudos de lo que sigues en el grupo de apps (para las que arranca el servidor). */
+const CREST_KEY = 'lockScreen.crests.v1';
+let crestsDone: Set<string> | null = null;
+export async function cacheFollowedCrests(list: Array<{ key: string; url: string }>): Promise<void> {
+  if (!IOS || !lockSupported() || !list.length) return;
+  if (!crestsDone) {
+    try { crestsDone = new Set(JSON.parse((await AsyncStorage.getItem(CREST_KEY)) || '[]') as string[]); } catch { crestsDone = new Set(); }
+  }
+  const todo = list.filter(x => !crestsDone!.has(x.key)).slice(0, 40);
+  if (!todo.length) return;
+  for (const x of todo) {
+    await prepareCrest(x.key, x.url);
+    crestsDone.add(x.key);
+  }
+  AsyncStorage.setItem(CREST_KEY, JSON.stringify([...crestsDone].slice(-300))).catch(() => {});
+}
+
+// ── Registro de cada tarjeta: liveActivities/{clave}_{uid}_{deviceId} ───────
+
+async function register(key: string, extra: Record<string, unknown>): Promise<void> {
+  try {
+    const reg = await registrationRef(key);
+    if (!reg) return;
+    const fcmToken = await getSavedFCMToken();
+    await writeRegistration(reg.ref, {
+      fcmToken: fcmToken ?? null,
+      matchId: key,
+      platform: IOS ? 'ios' : 'android',
+      userId: reg.uid,
+      ended: false,
+      contractVersion: contractVersion(),
+      sport: sportOfKey(key),
+      origin: manual.includes(key) ? 'manual' : 'auto',
+      deviceId: await getDeviceId(),
+      ...extra,
+    });
+  } catch { /* sin registro, la tarjeta sigue viva en el teléfono pero no se actualiza con la app cerrada */ }
+}
+
+async function markEnded(key: string): Promise<void> {
+  try {
+    const reg = await registrationRef(key);
+    if (reg) await setDoc(reg.ref, { ended: true, userId: reg.uid, matchId: key }, { merge: true });
+  } catch { /* nada */ }
+}
+
+// ── Encender y apagar ────────────────────────────────────────────────────────
+
+export async function runningLockKeys(): Promise<string[]> {
+  if (IOS) return getActiveActivities().map(x => x.matchId);
+  return listLiveScoreKeys();
+}
+
+/** Quita la tarjeta del teléfono al instante (sin tocar lo que la persona eligió).
+ *  En Android deja la marca que impide que un aviso en camino la reviva. */
+async function stop(key: string, state?: MatchActivityState, wasRunning = true): Promise<void> {
+  try {
+    if (IOS) { if (wasRunning) await endMatchActivity(key, state, true); }
+    else await cancelLiveScore(key);
+  } catch { /* nada */ }
+  setManual(key, false);
+  if (wasRunning) markEnded(key).catch(() => {});
+}
+
+/** Arranca la tarjeta ahora, a mano. 'full': ya hay tres puestas a mano. */
+export async function startLock(spec: LockSpec): Promise<'ok' | 'full' | 'failed'> {
+  try {
+    if (!IOS && !(await requestLiveScorePermission())) return 'failed';
+    if (IOS && !areActivitiesEnabled()) return 'failed';
+    const running = (await runningLockKeys()).filter(k => k !== spec.key);
+    if (running.length >= LIVE_ACTIVITY_MAX) {
+      const autos = running.filter(k => !manual.includes(k));
+      if (!autos.length) return 'full';
+      await stop(autos[autos.length - 1]);
+    }
+    if (IOS) {
+      if (spec.crests.left || spec.crests.right) await prepareTeamCrests(spec.key, spec.crests.left, spec.crests.right);
+      const id = await startMatchActivity(spec.attrs, spec.state);
+      if (!id) return 'failed';
+    } else {
+      await clearCanceledMarker(spec.key);
+      await showOrUpdateLiveScore(spec.android, spec.state);
+    }
+    setManual(spec.key, true);
+    register(spec.key, { origin: 'manual', createdAt: serverTimestamp() }).catch(() => {});
+    return 'ok';
+  } catch {
+    return 'failed';
+  }
+}
+
+// ── Arranque de la app: tokens y tarjetas que arrancó el servidor ───────────
+
+let inited = false;
+export function initLockScreen(): () => void {
+  if (inited || !lockSupported()) return () => {};
+  inited = true;
+  loadOverrides();
+  const subs: Array<{ remove: () => void }> = [];
+  if (IOS) {
+    // Token de cada tarjeta (también las automáticas): sin él el servidor no puede actualizarla.
+    subs.push(addPushTokenListener(({ matchId, token }) => {
+      register(matchId, { activityPushToken: token, createdAt: serverTimestamp() }).catch(() => {});
+    }));
+    subs.push(addActivityStartedListener(({ matchId }) => {
+      register(matchId, { createdAt: serverTimestamp() }).catch(() => {});
+    }));
+    subs.push(addPushToStartTokenListener(tok => { device.startToken = tok; scheduleDeviceSync(); }));
+    getPushToStartToken().then(tok => { if (tok) { device.startToken = tok; scheduleDeviceSync(); } }).catch(() => {});
+  }
+  // Al volver a la app: pudo apagar las Live Activities en Ajustes, o rotar el token de FCM.
+  const app = AppState.addEventListener('change', s => { if (s === 'active') scheduleDeviceSync(); });
+  scheduleDeviceSync();
+  return () => { subs.forEach(s => s.remove()); app.remove(); inited = false; };
+}
+
+/** El servidor puede arrancarla solo (iOS con push-to-start, o Android). */
+function remoteStart(): boolean {
+  return !IOS || !!device.startToken;
+}
+
+const WINDOW_BEFORE = 2 * 3600e3;
+const inWindow = (startsAt: number | null) => startsAt != null && startsAt - Date.now() < WINDOW_BEFORE;
+
+// ── El botón del partido ─────────────────────────────────────────────────────
+
+export function useLockScreen(spec: LockSpec | null, auto: boolean) {
+  useOverridesVersion();
+  const supported = lockSupported();
+  const key = spec?.key ?? '';
+  const on = !!key && isLockOn(key, auto);
+  const live = !!spec && (spec.state.phase as string) !== 'pre';
+  const [running, setRunning] = useState(false);
+  const specRef = useRef(spec);
+  specRef.current = spec;
+
+  // ¿Ya está puesta? (persiste entre reinicios; las automáticas también cuentan)
+  useEffect(() => {
+    if (!supported || !key) return;
+    let alive = true;
+    const check = () => runningLockKeys().then(ks => { if (alive) setRunning(ks.includes(key)); }).catch(() => {});
+    check();
+    const sub = AppState.addEventListener('change', s => { if (s === 'active') check(); });
+    return () => { alive = false; sub.remove(); };
+  }, [supported, key]);
+
+  // Encendida a mano para más tarde y sin arranque desde el servidor: se pone al abrir el partido ya en su ventana.
+  const tried = useRef('');
+  useEffect(() => {
+    const sp = specRef.current;
+    if (!supported || !sp || running || sp.finished || tried.current === sp.key) return;
+    if (lockOverride(sp.key) !== true) return;
+    if (!live && (remoteStart() || !inWindow(sp.startsAt))) return;
+    tried.current = sp.key;
+    startLock(sp).then(r => { if (r === 'ok') setRunning(true); }).catch(() => {});
+  }, [supported, running, live, key, on]);
+
+  // Con la app abierta, lo que cambia en el partido pasa a la tarjeta; al final se cierra sola.
+  const stateSig = spec ? JSON.stringify(spec.state) : '';
+  useEffect(() => {
+    const sp = specRef.current;
+    if (!supported || !sp || !running) return;
+    if (IOS) {
+      if (sp.finished) endMatchActivity(sp.key, sp.state, false).catch(() => {});
+      else updateMatchActivity(sp.key, sp.state).catch(() => {});
+    } else {
+      showOrUpdateLiveScore(sp.android, sp.state).catch(() => {});
+    }
+  }, [supported, running, stateSig]);
+
+  /** Cambia el botón y devuelve el aviso breve que dice qué pasó. */
+  const toggle = useCallback(async (): Promise<string> => {
+    const sp = specRef.current;
+    if (!sp) return '';
+    const t = i18n.t.bind(i18n);
+    const android = !IOS;
+    const prev = lockOverride(sp.key);
+    const next = !isLockOn(sp.key, auto);
+    if (!next) {
+      writeOverride(sp.key, false);
+      if (running || android) await stop(sp.key, sp.state, running);
+      setRunning(false);
+      return t(sp.sport === 'f1' ? 'liveActivity.offGp' : 'liveActivity.offMatch');
+    }
+    writeOverride(sp.key, true);
+    if (android) await clearCanceledMarker(sp.key);
+    if (live || (!remoteStart() && inWindow(sp.startsAt))) {
+      const r = await startLock(sp);
+      if (r !== 'ok') {
+        writeOverride(sp.key, prev);
+        return t(r === 'full'
+          ? (android ? 'liveActivity.fullAndroid' : 'liveActivity.full')
+          : (android ? 'liveActivity.failedAndroid' : 'liveActivity.failed'));
+      }
+      setRunning(true);
+    }
+    return t(live
+      ? (android ? 'liveActivity.onLiveAndroid' : 'liveActivity.onLive')
+      : (android ? 'liveActivity.onPreAndroid' : 'liveActivity.onPre'));
+  }, [auto, running, live]);
+
+  return { show: supported && !!spec && !spec.finished, on, toggle };
+}
+
+/** Claves de lo que sigues para `laDevices` y los escudos que hay que guardar. */
+export function lockFollowsOf(followedTeamIds: string[], followedSportKeys: string[]): {
+  follows: string[];
+  crests: Array<{ key: string; url: string }>;
+} {
+  const follows: string[] = [];
+  const crests: Array<{ key: string; url: string }> = [];
+  for (const id of followedTeamIds) {
+    follows.push(`fb:${id}`);
+    const n = Number(id);
+    if (Number.isFinite(n)) crests.push({ key: `fb-${id}`, url: `https://cdn.sportmonks.com/images/soccer/teams/${n % 32}/${n}.png` });
+  }
+  const BY: Record<string, (id: string) => void> = {
+    'bk:team:': id => { follows.push(`bk:${id}`); crests.push({ key: `bk-${id}`, url: `https://media.api-sports.io/basketball/teams/${id}.png` }); },
+    'nfl:team:': id => { follows.push(`nfl:${id}`); crests.push({ key: `nfl-${id}`, url: `https://media.api-sports.io/american-football/teams/${id}.png` }); },
+    'f1:player:': id => { follows.push(`f1d:${id}`); },
+    'f1:team:': id => { follows.push(`f1t:${id}`); },
+  };
+  for (const k of followedSportKeys) {
+    const pre = Object.keys(BY).find(p => k.startsWith(p));
+    if (pre) BY[pre](k.slice(pre.length));
+  }
+  return { follows: follows.slice(0, LIST_MAX), crests };
+}
+
+export const lockSportOf = (key: string): LiveActivitySport => sportOfKey(key);

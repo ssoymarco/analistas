@@ -170,7 +170,7 @@ export const SigRow = React.memo(function SigRow({
   );
 });
 
-function FollowButton({ followed, label, onPress, name }: { followed: boolean; label: string; onPress: () => void; name: string }) {
+export function FollowButton({ followed, label, onPress, name }: { followed: boolean; label: string; onPress: () => void; name: string }) {
   const v = useV2();
   return (
     <Pressable

@@ -47,6 +47,9 @@ import { useGameBell } from '../../avisos/GameBell';
 import { Toast, useToast } from '../../noticias/Parts';
 import { PageScrollContext } from '../../../ui/v2/Cuadro';
 import { useSwipeTabs } from '../../../ui/v2/useSwipeTabs';
+import { LockPill, ModesRow, WhenChip } from '../../../ui/v2/LockPill';
+import { useLockScreen } from '../../../services/lockScreen';
+import { bkLockSpec } from '../../../services/lockScreen/builders';
 
 /** A partir de aquí el título deja su lugar al marcador compacto (`scrollTop > 118`). */
 const COMPACT_AT = 118;
@@ -177,6 +180,19 @@ export function BkMatchScreen({ route }: { route: { params: { gameId: number | s
         : t('bkm.shareSched', { match: `${view.L.shortName} vs ${view.R.shortName}`, league: g.league, url: DOWNLOAD_URL });
     try { await Share.share({ message }); } catch { /* se cerró la hoja */ }
   }, [view, t]);
+
+  // ── Pantalla de bloqueo (`laRow` del prototipo): encendida si sigues a alguno de los dos ──
+  const lockSpec = useMemo(() => {
+    if (!view || !game || view.dead || view.past) return null;
+    const rec = (team: BkTeamRef) => { const r = standingRow(standings, team.id); return r ? `${r.won}-${r.lost}` : ''; };
+    const comp = compLabel(view, playoffSeries(gameRows, view), gameRows, t);
+    return bkLockSpec(view, detail, { comp, colors: bkPairColors(view.L, view.R), recL: rec(view.L), recR: rec(view.R) }, t);
+  }, [view, game, detail, gameRows, standings, t]);
+  const lock = useLockScreen(
+    lockSpec,
+    !!view && (isFollowingSport(sportFollowKey('bk', 'team', view.L.id)) || isFollowingSport(sportFollowKey('bk', 'team', view.R.id))),
+  );
+  const onLock = useCallback(() => { lock.toggle().then(msg => { if (msg) showToast(msg); }).catch(() => {}); }, [lock, showToast]);
 
   const safeTop = (children: React.ReactNode) => (
     <SafeAreaView style={{ flex: 1, backgroundColor: v.bg }} edges={['top']}>
@@ -347,7 +363,12 @@ export function BkMatchScreen({ route }: { route: { params: { gameId: number | s
         <View onLayout={e => { headH.current = e.nativeEvent.layout.height; }}>
           {sched ? (
             <>
-              {!view.dead && (
+              {lock.show && !view.dead ? (
+                <ModesRow>
+                  <WhenChip text={when} />
+                  <LockPill on={lock.on} onPress={onLock} />
+                </ModesRow>
+              ) : !view.dead && (
                 <View style={[s.whenp, { backgroundColor: v.surface }]}>
                   <ClockIcon size={15} color={v.t2} />
                   <Text style={[s.whenpText, { color: v.t2 }]}>{when}</Text>
@@ -366,6 +387,11 @@ export function BkMatchScreen({ route }: { route: { params: { gameId: number | s
             </>
           ) : (
             <>
+              {lock.show && live && (
+                <ModesRow>
+                  <LockPill on={lock.on} onPress={onLock} />
+                </ModesRow>
+              )}
               <View style={s.hero}>
                 <View style={s.sidew}>
                   {side(L, 'away')}
