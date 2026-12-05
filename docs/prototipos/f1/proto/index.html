@@ -5670,12 +5670,34 @@ const FB = (function () {
   }
 
   /* ── Tabla ── */
-  const ZN = {1:['var(--emerald)', 'Clasifica'], 2:['var(--accent)', 'Segunda plaza'], 3:['#f59e0b', 'Tercera plaza'], r:['var(--live)', 'Descenso']};
-  function zoneName(k, z) { const t = table(k); for (const gp of t) for (const r of gp.r) if (r[10] === z) { const d = (r[11] || ''); return /Champions/i.test(d) ? 'Champions League' : /Europa League/i.test(d) ? 'Europa League' : /Conference/i.test(d) ? 'Conference League' : /Relegation/i.test(d) ? 'Descenso' : /Libertadores/i.test(d) ? 'Copa Libertadores' : /Sudamericana/i.test(d) ? 'Copa Sudamericana' : /Play.?in|Reclasif/i.test(d) ? 'Repechaje' : /Quarter|Play Offs|1\/8|Knockout|Semi/i.test(d) ? 'Fase final' : ZN[z][1]; } return ZN[z][1]; }
+  /* ── Zonas de la tabla: a qué clasifica cada lugar. Salen de la descripción que trae cada renglón, leída igual que la app
+     (src/screens/match/tabla/zones.ts; reglas del dueño, 5-dic-2026): «Championship» no es «Champions»; en segundas divisiones
+     el ascenso directo va en verde y su liguilla en azul; el repechaje por no descender, en rojo claro; las ligas que se parten
+     en grupos van sin color; el torneo continental lleva su nombre tal cual, y no se marca lo que el dato no marca. ── */
+  const ZN = {1:['var(--emerald)', 'Clasifica'], 2:['var(--accent)', 'Segunda plaza'], 3:['#f59e0b', 'Tercera plaza'], r:['var(--live)', 'Descenso'], rp:['color-mix(in srgb, var(--live) 55%, transparent)', 'Repechaje por no descender']};
+  const CONTI = [[/afc champions league 2/i, 'AFC Champions League 2', 2], [/afc champions league/i, 'AFC Champions League', 1], [/caf champions league/i, 'CAF Champions League', 1], [/concacaf champions/i, 'Concacaf Champions Cup', 1], [/gulf club champions league/i, 'Gulf Club Champions League', 3],
+    [/champions league/i, 'Champions League', 1], [/europa league/i, 'Europa League', 2], [/conference league/i, 'Conference League', 3], [/libertadores|\blibc\b/i, 'Copa Libertadores', 1], [/sudamericana/i, 'Copa Sudamericana', 2], [/confederation cup/i, 'CAF Confederation Cup', 2]];
+  const conti = s => CONTI.find(c => c[0].test(s)) || null, PLAYOFF = /play.?offs?|quadrangular|cuadrangular/i;
+  const directPromo = d => { const m = /^promotion(?: - ([^()]+))?$/i.exec(d.trim()); return !!m && !conti(m[1] || ''); };
+  function zoneCtx(rows) { const count = {}; let second = false; for (const r of rows) { const d = (r[11] || '').trim(); if (!d) continue; count[d] = (count[d] || 0) + 1; if (directPromo(d)) second = true; } return {second, count}; }
+  function zoneInfo(desc, ctx) {          // → [zona, nombre] o null
+    const d = (desc || '').trim(); if (!d) return null; const low = d.toLowerCase();
+    if (/(championship|relegation|conference league|qualifying) (group|round)/.test(low)) return null;          // la liga se parte en grupos: no es una zona
+    if (low.includes('relegation')) return PLAYOFF.test(low) || /\(relegation\)/.test(low) ? ['rp', 'Repechaje por no descender'] : ['r', 'Descenso'];
+    const m = /^promotion(?: - ([^(]+?))?\s*(?:\((.*)\))?$/i.exec(d), how = ((m && m[2]) || '').trim();
+    if (ctx.second && low.startsWith('promotion') && !conti(d)) return PLAYOFF.test(low) || /semi|quarter|final/.test(low) ? [2, 'Liguilla de ascenso'] : [1, 'Ascenso'];
+    if (m && PLAYOFF.test(how) && !conti(how)) return /1\/16/.test(how) ? [2, 'Repechaje'] : [1, 'Fase final'];          // la liguilla por el título de la propia liga o torneo
+    const c = conti(d); if (c) return [c[2], c[1]];
+    if (/play.?in|reclasif/.test(low)) return [2, 'Repechaje'];
+    if (/knockout|quarter|semi|1\/8|final/.test(low)) return [1, 'Fase final'];
+    if (PLAYOFF.test(low) || /qualif/.test(low)) return (ctx.count[d] || 0) >= 3 ? [1, 'Fase final'] : [3, 'Fase previa'];
+    return null;
+  }
   function standRows(k, rows, hi, mini) {          // mini: sin ganados, empatados y perdidos, para que quepan los nombres
+    const zc = zoneCtx(rows), zo = r => { const z = zoneInfo(r[11], zc); return z ? ZN[z[0]][0] : ''; };
     return `<div class="st-t fbst ${rows.some(r => r[14] != null) ? 'lvt' : ''}"><table><colgroup><col class="c1"><col class="c2"><col class="cn">${mini ? '' : '<col class="cn"><col class="cn"><col class="cn">'}<col class="cl"><col class="cl"></colgroup><tr><th>#</th><th>Equipo</th><th>J</th>${mini ? '' : '<th>G</th><th>E</th><th>P</th>'}<th>DG</th><th>Pts</th></tr>${rows.map(r => { const dg = r[7] - r[8];
       const mv = r[15] != null && r[14] != null ? r[15] - r[0] : 0;
-      return `<tr data-fb="tm:${r[1]}" class="${hi.includes(r[1]) ? 'me' : ''} ${r[14] != null ? 'lv' : ''}"><td style="${r[10] ? `box-shadow:inset 3px 0 ${ZN[r[10]][0]}` : ''}">${r[0]}${mv ? `<u class="${mv > 0 ? 'fbmu' : 'fbmd'}">${mv > 0 ? '▲' : '▼'}${Math.abs(mv)}</u>` : ''}</td><td class="tn"><span>${lg(r[1])}<i>${esc(sn(r[1]))}</i></span></td><td>${r[3]}</td>${mini ? '' : `<td>${r[4]}</td><td>${r[5]}</td><td>${r[6]}</td>`}<td class="${dg >= 0 ? 'up' : 'dn'}">${dg > 0 ? '+' : ''}${dg}</td><td class="pts">${r[14] != null ? `<u class="fbtp">+${r[14]}</u>` : ''}${r[2]}</td></tr>`; }).join('')}</table></div>`;
+      return `<tr data-fb="tm:${r[1]}" class="${hi.includes(r[1]) ? 'me' : ''} ${r[14] != null ? 'lv' : ''}"><td style="${zo(r) ? `box-shadow:inset 3px 0 ${zo(r)}` : ''}">${r[0]}${mv ? `<u class="${mv > 0 ? 'fbmu' : 'fbmd'}">${mv > 0 ? '▲' : '▼'}${Math.abs(mv)}</u>` : ''}</td><td class="tn"><span>${lg(r[1])}<i>${esc(sn(r[1]))}</i></span></td><td>${r[3]}</td>${mini ? '' : `<td>${r[4]}</td><td>${r[5]}</td><td>${r[6]}</td>`}<td class="${dg >= 0 ? 'up' : 'dn'}">${dg > 0 ? '+' : ''}${dg}</td><td class="pts">${r[14] != null ? `<u class="fbtp">+${r[14]}</u>` : ''}${r[2]}</td></tr>`; }).join('')}</table></div>`;
   }
   const LVNOTE = `<div class="fblt"><span class="fblv">En vivo</span>La tabla ya cuenta los partidos en juego con su marcador de ahora: 3 puntos al que va ganando, 1 a cada uno si empatan. Cambia con cada gol y queda firme al terminar.</div>`;
   /* En la pestaña En vivo: cómo quedan los dos equipos en la tabla con el marcador de ahora, con sus vecinos. */
@@ -5696,9 +5718,9 @@ const FB = (function () {
   }
   function paneTabla(k, hi) {
     const t = table(k); if (!t) return (LGA(k).cup && FBP.bracket(String(k))) || `<div class="note"><b>${LGA(k).cup ? 'Es eliminatoria: no hay tabla.' : 'Sin tabla.'}</b> ${LGA(k).cup ? 'El cuadro aparece cuando se sortea la fase final.' : 'No está disponible para esta liga.'}</div>`;
-    const zs = [...new Set(t.flatMap(gp => gp.r.map(r => r[10])).filter(Boolean))];
+    const zs = []; for (const gp of t) { const zc = zoneCtx(gp.r); for (const r of gp.r) { const z = zoneInfo(r[11], zc); if (z && !zs.some(x => x[0] === z[0] && x[1] === z[1])) zs.push(z); } }
     return (t.some(gp => gp.live) ? LVNOTE : '') + t.map(gp => (t.length > 1 ? `<div class="subh">${esc((gp.n || '').replace(/^.*?: ?/, '').replace('Eastern Conference', 'Conferencia Este').replace('Western Conference', 'Conferencia Oeste').replace('Group', 'Grupo'))}</div>` : '') + standRows(k, gp.r, hi)).join('')
-      + (zs.length ? `<div class="lg">${zs.map(z => `<span><i style="background:${ZN[z][0]}"></i>${zoneName(k, z)}</span>`).join('')}</div>` : '') + `<div class="cap">J: jugados · G-E-P: ganados, empatados y perdidos · DG: diferencia de goles.</div>`;
+      + (zs.length ? `<div class="lg">${zs.map(z => `<span><i style="background:${ZN[z[0]][0]}"></i>${z[1]}</span>`).join('')}</div>` : '') + `<div class="cap">J: jugados · G-E-P: ganados, empatados y perdidos · DG: diferencia de goles.</div>`;
   }
 
   /* ── Historial ── */
@@ -5834,7 +5856,7 @@ const FB = (function () {
     nav:(k, i) => k === 'fbg' ? {k, id:+i, tab:'resumen', tl:'dest'} : k === 'fbt' ? {k, id:+i, tab:'resumen'} : k === 'fbp' ? {k, id:+i, tab:'resumen'} : k === 'fbq' ? (S.fbq = '', {k}) : {k, lg:String(i).split('@')[0], ss:+String(i).split('@')[1] || null, tab:''},          // liga@clave: una temporada anterior
     can:(k, i) => !!F && (k === 'fbg' ? !!BY[+i] && open(BY[+i]) : k === 'fbt' ? !!F.T[i] : k === 'fbp' ? !!(F.PL && F.PL[i]) : k === 'fbq' ? true : !!F.L[String(i).split('@')[0]]),
     team:c => FBP.team(c), player:c => FBP.player(c), search:c => FBP.search(c),
-    x:{get F() { return F; }, get ico() { return ICOs; }, get ALL() { return ALL; }, BY, HT, addIco:t => { if (ICOs >= 0 && t) icons({t, l:{}}); }, hasIco:id => !!ICO.t[id], T, LGA, lg, lgi, sn, cols, byId, D, card, stt, fin, live, open, score, won, evs, isGoal, sideOf, table, rowOf, paneTabla, standRows, dk, dShort, kParts, keyTs, now, pl, f1, iso, rtChip, rtCls, coPic, memo, pshort, ZN, ini},
+    x:{get F() { return F; }, get ico() { return ICOs; }, get ALL() { return ALL; }, BY, HT, addIco:t => { if (ICOs >= 0 && t) icons({t, l:{}}); }, hasIco:id => !!ICO.t[id], T, LGA, lg, lgi, sn, cols, byId, D, card, stt, fin, live, open, score, won, evs, isGoal, sideOf, table, rowOf, paneTabla, standRows, zoneInfo, zoneCtx, dk, dShort, kParts, keyTs, now, pl, f1, iso, rtChip, rtCls, coPic, memo, pshort, ZN, ini},
     /* Para Noticias: la tarjeta común de un partido y los resultados destacados de las últimas horas. */
     mini:id => F && BY[+id] && open(BY[+id]) ? card(BY[+id], '') : '',
     /* Para la bienvenida: equipos populares que no están en el catálogo de ejemplo, con su liga. */

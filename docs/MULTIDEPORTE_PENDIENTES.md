@@ -265,7 +265,9 @@ la app (`src/screens/match/tabla/zones.ts`). Reglas:
 - Champions/Europa/Conference (fase de liga), MLS y Liga MX: verde «Fase final» y azul «Repechaje».
 - Lo que el proveedor no marca no se inventa: el lugar de Conference League de la Premier depende de quién gane las
   copas y el proveedor no lo señala.
-- Falta copiarlo al prototipo (`fb.js`, nombre y zona de cada lugar), que tiene el mismo error.
+- **Ya está en el prototipo** (5-dic-2026): `zoneInfo` y `zoneCtx` en `fb.js` leen cada renglón con las mismas reglas
+  que `zones.ts`. El prototipo no tiene segundas divisiones cargadas; esas reglas se probaron con las descripciones
+  de la Championship y la 2. Bundesliga.
 
 ### App
 - [ ] Pasar el prototipo a pantallas reales: menú de deportes, Favoritos combinado, partido de NBA
