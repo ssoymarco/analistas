@@ -295,6 +295,10 @@ de isla (compacta, expandida, mínima).
     sigues (posición, lugares ganados, diferencia) y lo último (parada, nuevo líder, bandera roja, vuelta rápida).
     Si no sigues a nadie, la isla muestra al líder. **Depende de la medición de la carrera del 6-dic**: cada cuánto
     cambian posiciones y diferencias decide qué tan vivo puede ir.
+- **Sin reloj en NBA y NFL (decisión del dueño, 5-dic-2026):** la Live Activity muestra solo el cuarto («3.er cuarto»),
+  sin minuto ni segundos. El reloj de la NFL llega a saltos (lo normal cada 2 minutos, hasta 16 sin cambio) y el de la
+  NBA solo trae el minuto; los dos se detienen sin aviso, y la tarjeta se actualiza a lo más una vez por minuto. Un
+  reloj ahí sería un dato falso. Fútbol sí lleva minuto: su reloj no se detiene.
 - **Dynamic Island**: compacta = escudo y marcador a cada lado de la cámara (Motor: tu piloto y la vuelta);
   expandida = escudos y marcador a los lados de la cámara, el estado justo debajo y abajo lo último y la franja;
   mínima = solo el marcador (Motor: «P8»). La isla es siempre negra y nada se dibuja sobre la cámara.
