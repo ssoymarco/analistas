@@ -24,6 +24,7 @@ import {
 } from '../services/fcmTopics';
 import { footballNotifsOn, useNotificationPrefs } from './NotificationPrefsContext';
 import { refreshEstadioWants } from '../services/estadio';
+import { clearRivals, loadRivals, mergeRivals, rivalsAsList, useRivalsVersion } from '../services/sportRivals';
 import {
   FAVORITES_KEYS, clearPendingPlayers, migrateRemoteFavorites, readLegacyBackup, readLocalFavorites,
   resolvePendingPlayers,
@@ -144,6 +145,11 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
   const [followedTeamIds,  setFollowedTeamIds]  = useState<string[]>([]);
   const [followedSportKeys, setFollowedSportKeys] = useState<string[]>([]);
   const [sportFollowsLoaded, setSportFollowsLoaded] = useState(false);
+  // Lo de NBA, NFL y F1 también se guarda en la cuenta (users/{uid}.sports; decisión
+  // del dueño, 6-dic-2026). No se escribe hasta haber juntado lo del teléfono con
+  // lo de la cuenta al entrar, para no pisar la cuenta con un teléfono vacío.
+  const sportsSyncedRef = useRef(false);
+  const rivalsVersion = useRivalsVersion();
   const [followedPlayerIds,setFollowedPlayerIds]= useState<string[]>([]);
   const [followedLeagueIds,setFollowedLeagueIds]= useState<string[]>([]);
   const [rivalTeamIds,     setRivalTeamIds]     = useState<string[]>([]);
@@ -351,6 +357,8 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
         if (prevUid) {
           setFavoriteIds([]); setFollowedTeamIds([]); setFollowedPlayerIds([]);
           setFollowedLeagueIds([]); setRivalTeamIds([]); setFollowedSportKeys([]);
+          sportsSyncedRef.current = false;
+          clearRivals();
           matchRef.current = []; teamRef.current = []; playerRef.current = [];
           leagueRef.current = []; rivalRef.current = [];
           Promise.all([
@@ -380,6 +388,7 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
       try {
         const snap = await getDoc(doc(db, 'users', newUid));
         const cloud = snap.exists() ? snap.data() : null;
+        await mergeSportsFromCloud(newUid, cloud?.sports);
         let remote = (cloud?.[CLOUD_FIELD] ?? null) as FirestoreFavorites | null;
         // First time this account is opened by a build on the current data
         // source: its cloud favorites still carry the previous provider's ids.
@@ -553,6 +562,39 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
       captureFirestoreRejection('favorites.persist', err);
     });
   }
+
+  // ── NBA, NFL y F1 en la cuenta ──────────────────────────────────────────
+  // Al entrar: unión de lo del teléfono con lo de la cuenta (como el fútbol:
+  // un «dejar de seguir» hecho en otro teléfono puede volver, pero nunca se
+  // borra algo en silencio). Después, cada cambio se copia a la cuenta.
+  async function mergeSportsFromCloud(uid: string, remote: unknown) {
+    const r = (remote && typeof remote === 'object' ? remote : {}) as { follows?: unknown; rivals?: unknown };
+    const list = (x: unknown) => (Array.isArray(x) ? x.map(String) : []);
+    let local: string[] = [];
+    try { const v = JSON.parse((await AsyncStorage.getItem(SPORT_FOLLOWS_KEY)) ?? '[]'); if (Array.isArray(v)) local = v.map(String); } catch { /* vacío */ }
+    await loadRivals();
+    const remoteFollows = list(r.follows);
+    const follows = Array.from(new Set([...remoteFollows, ...local]));
+    mergeRivals(list(r.rivals));
+    const rivals = rivalsAsList();
+    setFollowedSportKeys(follows);
+    AsyncStorage.setItem(SPORT_FOLLOWS_KEY, JSON.stringify(follows)).catch(() => {});
+    sportsSyncedRef.current = true;
+    if (follows.length > remoteFollows.length || rivals.length > list(r.rivals).length) {
+      updateDoc(doc(db, 'users', uid), { sports: { follows, rivals } })
+        .catch(err => { if ((err as { code?: string })?.code !== 'not-found') captureFirestoreRejection('sports.heal', err); });
+    }
+  }
+
+  useEffect(() => {
+    const uid = uidRef.current;
+    if (!uid || !sportsSyncedRef.current) return;
+    const timer = setTimeout(() => {
+      updateDoc(doc(db, 'users', uid), { sports: { follows: followedSportKeys, rivals: rivalsAsList() } })
+        .catch(err => { if ((err as { code?: string })?.code !== 'not-found') captureFirestoreRejection('sports.persist', err); });
+    }, 800);
+    return () => clearTimeout(timer);
+  }, [followedSportKeys, rivalsVersion]);
 
   // ── Match favorites ──────────────────────────────────────────────────────────
   const isFavorite = useCallback(

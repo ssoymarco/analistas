@@ -318,8 +318,8 @@ El servidor de Fórmula 1 (`functions/src/f1/`, `docs/F1_SERVIDOR.md`) también 
 - Perfiles de equipo, liga (tabla y playoffs) y jugador, y la hoja de Modo Rival.
 - Ocultos: campana, Modo Estadio y «Seguir solo este partido» (no hay avisos de básquetbol); robos, tapones, rebotes
   por tipo y faltas por jugador (el proveedor no los da); la LNBP, que no tiene diseño.
-- Seguir equipos o jugadores se guarda solo en el teléfono (`analistas_sport_follows`). Guardarlo en la cuenta pide
-  cambiar las reglas de Firestore.
+- Seguir equipos o jugadores se guarda en el teléfono (`analistas_sport_follows`) y, con sesión iniciada, en la cuenta
+  (`users/{uid}.sports`, con los rivales de NBA, NFL y F1; 6-dic-2026). Necesita las reglas nuevas de `firestore.rules`.
 - Arreglo pendiente en el servidor: guarda 0 en tiros de campo de 2 por jugador cuando no hay dato
   (`functions/src/basketball/mapping.ts`).
 

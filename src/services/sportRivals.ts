@@ -77,3 +77,36 @@ export function useRivalsVersion(): number {
   const snap = () => version;
   return useSyncExternalStore(subscribe, snap, snap);
 }
+
+// ── Copia en la cuenta (users/{uid}.sports.rivals, decisión del dueño 6-dic-2026) ──
+// En la cuenta van como «bk:145», «nfl:17», «f1:d106».
+
+const SPORTS: RivalSport[] = ['bk', 'nfl', 'f1'];
+
+/** Todos los rivales en una lista, para guardarla en la cuenta. */
+export function rivalsAsList(): string[] {
+  return SPORTS.flatMap(sp => [...sets[sp]].map(k => `${sp}:${k}`));
+}
+
+/** Suma los rivales que traía la cuenta (al entrar en otro teléfono). Devuelve true si cambió algo. */
+export function mergeRivals(list: string[]): boolean {
+  let changed = false;
+  for (const sp of SPORTS) {
+    const add = list.filter(x => x.startsWith(`${sp}:`)).map(x => x.slice(sp.length + 1)).filter(k => k && !sets[sp].has(k));
+    if (!add.length) continue;
+    sets[sp] = new Set([...sets[sp], ...add]);
+    AsyncStorage.setItem(KEYS[sp], JSON.stringify([...sets[sp]])).catch(() => {});
+    changed = true;
+  }
+  if (changed) emit();
+  return changed;
+}
+
+/** Al cerrar sesión: el siguiente usuario del teléfono no hereda los rivales. */
+export function clearRivals(): void {
+  for (const sp of SPORTS) {
+    sets[sp] = new Set();
+    AsyncStorage.removeItem(KEYS[sp]).catch(() => {});
+  }
+  emit();
+}
