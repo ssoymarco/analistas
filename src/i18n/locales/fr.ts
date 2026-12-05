@@ -3211,6 +3211,16 @@ const fr: TranslationKeys = {
       Bologna: 'Bologne', London: 'Londres', Monte_Carlo: 'Monte-Carlo', Paris: 'Paris', Rouen: 'Rouen',
     },
   },
+  tp: {
+    title: "Leur parcours au classement",
+    a11y: "{{name}}, {{pos}} place",
+    round: "Journée {{n}}",
+    roundShort: "J{{n}}",
+    week: "Semaine {{n}}",
+    weekShort: "S{{n}}",
+    nflCap: "Place dans leur conférence à la fin de chaque semaine. Les sept premiers vont en séries.",
+    bkCap: "Place dans leur conférence à la fin de chaque semaine. Du 1er au 6e, playoffs directs ; du 7e au 10e, Play-In.",
+  },
   av5: {
     bkTitle: "Notifications de basket",
     nflTitle: "Notifications de la NFL",

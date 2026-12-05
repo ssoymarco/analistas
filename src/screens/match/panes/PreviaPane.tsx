@@ -17,6 +17,7 @@ import { Predictions } from '../previa/Predictions';
 import { Market } from '../previa/Market';
 import { readMarket } from '../previa/marketReading';
 import { How } from '../previa/How';
+import { TablePathDuo } from '../previa/TablePathDuo';
 import { Absences } from '../previa/Absences';
 import { H2HRow } from '../previa/H2HRow';
 import { formResults, pastMeetings, shortDate, standingOf } from '../previa/data';
@@ -63,6 +64,7 @@ export function PreviaPane({ match, detail, colors, standings, goTab }: MatchPan
         homeForm={formResults(detail?.homeForm)}
         awayForm={formResults(detail?.awayForm)}
       />
+      <TablePathDuo match={match} home={home} away={away} colors={colors} />
       <Absences home={home} away={away} homeOut={detail?.missingPlayers?.home ?? []} awayOut={detail?.missingPlayers?.away ?? []} />
       {meetings.length > 0 && (
         <Blk title={t('mx.previa.lastMeetings')}>
