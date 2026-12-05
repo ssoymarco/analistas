@@ -225,7 +225,7 @@ export function NoticiasScreen() {
               placeholder={t('nwx.searchPh')}
               placeholderTextColor={v.t3}
               style={[s.input, { color: v.t1 }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]}
-              autoFocus
+              // Sin teclado al abrir (decisión del dueño, 5-dic-2026): sube al tocar la caja.
               autoCorrect={false}
               autoCapitalize="none"
               returnKeyType="search"
