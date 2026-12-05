@@ -4198,13 +4198,13 @@ const NF = (function () {
      Es a partido único: el número es el marcador y el de abajo juega en casa. Como la NFL reacomoda las llaves en cada ronda,
      cada partido queda a la altura del que le sigue al ganador. */
   const PO_RD = ['Ronda de comodines', 'Ronda divisional', 'Campeonatos de conferencia', 'Super Bowl'];
-  function poBracket(l, cid) {
+  function poBracket(l, cid, key, noCh) {          // key y noCh: el perfil de liga de una temporada anterior, que pone su propia tarjeta de campeón
     const rds = [0, 1, 2, 3].filter(r => l.some(g => g.rd === r)); if (!rds.length) return '';
     const cg = l.find(g => g.id === cid), me = g => g.id === cid;
     const cols = rds.map(r => ({t:PO_RD[r], ties:l.filter(g => g.rd === r).sort((x, y) => (T(x.h).conf === 'NFC') - (T(y.h).conf === 'NFC') || x.ts - y.ts).map(g => { const i = iso(g), p = lp(i), pl = g.hs != null;
       return {a:g.a, b:g.h, v:pl ? [g.as, g.hs] : null, w:g.fin ? (g.as > g.hs ? 0 : 1) : null, done:!!g.fin, cur:me(g), legs:[{t:`${r === 3 ? 'Sede neutral' : T(g.h).conf} · ${p.d} ${MES[p.m]}${pl ? '' : ' · ' + hm(i)}`, attr:me(g) ? '' : g.attr || '', cur:me(g)}]}; })}));
     const sb = rds[rds.length - 1] === 3 ? cols[cols.length - 1].ties[0] : null, ch = sb && sb.w != null ? (sb.w ? sb.b : sb.a) : null;
-    return cuadro({key:'nfp' + (cid || ''), cols, hi:cg ? [cg.a, cg.h] : [], miss:PO_RD.slice(rds[rds.length - 1] + 1), side:id => ({img:lg(id), n:T(id).s, attr:`data-go="nflt:${id}"`}), champ:ch != null ? {n:T(ch).n, img:lg(ch)} : null,
+    return cuadro({key:key || 'nfp' + cid, cols, hi:cg ? [cg.a, cg.h] : [], miss:PO_RD.slice(rds[rds.length - 1] + 1), side:id => ({img:lg(id), n:T(id).s, attr:`data-go="nflt:${id}"`}), champ:ch != null && !noCh ? {n:T(ch).n, img:lg(ch)} : null,
       cap:'Desliza hacia los lados. El número es el marcador del partido y el equipo de abajo juega en casa; toca un equipo para ver su perfil o un partido para abrirlo.'});
   }
   const isPost = g => N.R[g.r].st === 'post';
@@ -7054,11 +7054,17 @@ function paneCuadro(i, ko) {
   }
   const d = BKH.po(ko.y); if (!d) return `<div class="note">Cargando el cuadro…</div>`;
   if (d === -1) return `<div class="note"><b>No se pudo cargar el cuadro.</b> Revisa tu conexión y vuelve a abrir el partido.</div>`;
+  return poCuadro(d, i);
+}
+/* El cuadro de playoffs de una temporada (d: la temporada de BKH). i: el partido abierto; sin él es el del perfil de liga, que pone su propia tarjeta de campeón. */
+function poCuadro(d, i) {
+  const side = id => ({img:logo(id), n:T[id].s, attr:`data-go="team:${id}"`}), me = id => !!i && id === i.id, go = id => M.byId[id] && !me(id) ? `data-open="bk:${id}"` : '';
   const rds = [1, 2, 3, 4].filter(r => d.po.some(p => p.rd === r));
   const cols = rds.map(r => ({t:PO_RD[r - 1], ties:d.po.filter(p => p.rd === r).map(p => ({a:p.a, b:p.b, v:[p.wa, p.wb], w:p.wa > p.wb ? 0 : 1, done:true, g2:true, cur:p.gs.some(g => me(g.id)),
     legs:p.gs.slice().sort((x, y) => x.ts - y.ts).map((g, n) => ({t:`J${n + 1} · ${T[g.hs > g.as ? g.h : g.a].a} ${Math.max(g.hs, g.as)}–${Math.min(g.hs, g.as)}`, attr:go(g.id), cur:me(g.id)}))}))}));
   const f = d.po.find(p => p.rd === 4);
-  return cuadro({key:'bkp' + i.id, cols, hi:[i.a, i.h], miss:PO_RD.slice(rds[rds.length - 1]), side, champ:f ? {n:T[f.win].n, img:logo(f.win)} : null, cap:pie('son los juegos ganados de la serie; debajo, quién ganó cada juego')});
+  return cuadro({key:i ? 'bkp' + i.id : 'bkl' + d.s, cols, hi:i ? [i.a, i.h] : [], miss:PO_RD.slice(rds[rds.length - 1]), side, champ:i && f ? {n:T[f.win].n, img:logo(f.win)} : null,
+    cap:'Desliza hacia los lados. El número son los juegos ganados de la serie; debajo, quién ganó cada juego. Toca un equipo para ver su perfil o un partido para abrirlo.'});
 }
 function paneTabla(hi, c, ko) {
   const cur = c.stand || (ko ? 'cuadro' : CONF[D.conf[hi[0]] || 'W']);
@@ -7197,7 +7203,7 @@ function player(c) {
 }
 const LEAD = [['pts','Puntos','PTS'],['reb','Rebotes','REB'],['ast','Asistencias','AST'],['tpm','Triples','3P']];
 function league(c) {
-  if (c.season) return HOST.hist(c, {logo, T, backBtn, strip, follow, ptabs});
+  if (c.season) return HOST.hist(c, {logo, T, backBtn, strip, follow, ptabs, poCuadro});
   const past = c.season && D.past[c.season], SEAS = ['2026-27', ...Object.keys(D.past)];
   const tabs = past ? [['tabla','Clasificación']] : [['tabla','Clasificación'],['partidos','Partidos'],['lideres','Líderes'],['equipos','Equipos']];
   if (past) c.tab = 'tabla';
@@ -7391,9 +7397,9 @@ const BKH = (function () {
         return `<div class="bbsr"><div class="tm2">${tr(s.a, s.wa)}${tr(s.b, s.wb)}</div><div class="bbsg sm bk">${s.gs.map((g, n) => chip(g, n, s)).join('')}</div></div>`; };
       const lose = fin.win === fin.a ? fin.b : fin.a, pi = d.g.filter(g => g.k === K_PI);
       pane = `<div class="gpc sov bbo" style="margin:0;width:100%"><button class="chm t" data-go="team:${ch}" style="margin-top:0"><span class="lg">${logo(ch)}</span><span class="tx"><small>🏆 Campeón ${esc(lbl)}</small><b>${esc(T[ch].n)}</b><span>Finales · ${Math.max(fin.wa, fin.wb)}–${Math.min(fin.wa, fin.wb)} a ${esc(T[lose].n)}</span></span></button></div>`
-        + [4, 3, 2, 1].map(rd => { const l = d.po.filter(p => p.rd === rd).sort((a, b) => (a.cf === 'E') - (b.cf === 'E')); return `<div class="pc"><div class="pch up"><b>${RONDA[rd]}</b><span>al mejor de 7</span></div>${l.map(one).join('')}</div>`; }).join('')
+        + `<div style="height:12px"></div>` + kit.poCuadro(d, null)
         + (pi.length ? `<div class="pc"><div class="pch up"><b>Play-In</b><span>${pl(pi.length, 'partido', 'partidos')}</span></div>${pi.map(row).join('')}</div>` : '')
-        + `<div class="cap">El primer equipo de cada serie es el que la abrió en casa. Las rondas se ordenan por el camino de cada equipo.</div>`;
+        + '';
     } else if (c.tab === 'partidos') {
       const mk = g => { const p = lp(new Date(g.ts * 1000).toISOString()); return {m:`${p.y}-${p.m}`, p}; }, ms = [];
       for (const g of d.g) { const k = mk(g).m; if (ms[ms.length - 1] !== k) ms.push(k); }
@@ -7481,10 +7487,8 @@ const NFH = (function () {
     } else if (c.tab === 'playoffs') {
       const cf = g => T(g.h).conf, bye = cf2 => d.C[cf2].slice(0, d.npo).filter(t => !d.g.some(g => g.w === WC && (g.a === t || g.h === t)));
       pane = `<div class="gpc sov bbo" style="margin:0;width:100%"><button class="chm t" data-go="nflt:${ch}" style="margin-top:0"><span class="lg">${lg(ch)}</span><span class="tx"><small>🏆 Campeón ${y}</small><b>${esc(T(ch).n)}</b><span>${nsb} · ${Math.max(sb.as, sb.hs)}–${Math.min(sb.as, sb.hs)} a ${esc(T(lose).n)}</span></span></button></div>`
-        + [SB, CONF, DIV, WC].map(k => { const l = d.g.filter(g => g.w === k).sort((a, b) => (cf(a) === 'NFC') - (cf(b) === 'NFC') || a.ts - b.ts);
-          return `<div class="pc"><div class="pch up"><b>${k === SB ? nsb : RONDA[k]}</b><span>${k === SB ? dia(l[0]).t + ' ' + lp(new Date(l[0].ts * 1000).toISOString()).y : pl(l.length, 'partido', 'partidos')}</span></div>${l.map(g => row(g, k === SB ? '' : cf(g))).join('')}
-            ${k === WC ? `<div class="cap" style="padding:8px 14px 12px;margin:0">Descansaron en esta ronda: ${['AFC', 'NFC'].flatMap(bye).map(t => `<b>${nm(t)}</b> (${rec(t)})`).join(', ')}.</div>` : ''}</div>`; }).join('')
-        + `<div class="cap">El equipo de abajo en cada partido jugó en casa (el Super Bowl es en sede neutral).${d.g.some(g => g.w > d.nreg && g.ot) ? ' TE: tiempo extra.' : ''}</div>`;
+        + `<div style="height:12px"></div>` + X.poBracket(d.g.filter(g => g.w >= WC).map(g => ({id:g.id, rd:g.w - WC, ts:g.ts, a:g.a, h:g.h, as:g.as, hs:g.hs, fin:true, attr:`data-toast="${AVISO}"`})), null, 'nfl' + y, true)
+        + `<div class="cap" style="padding:0 4px">Descansaron en la ronda de comodines: ${['AFC', 'NFC'].flatMap(bye).map(t => `<b>${nm(t)}</b> (${rec(t)})`).join(', ')}.${d.g.some(g => g.w > d.nreg && g.ot) ? ' Hubo tiempo extra en algún partido.' : ''}</div>`;
     } else if (c.tab === 'partidos') {
       const wks = [...new Set(d.g.map(g => g.w))].sort((a, b) => b - a), sel = wks.includes(+c.wk) ? +c.wk : wks[0], lab = w => w > d.nreg ? CORTA[w] : 'Semana ' + w, days = [];
       for (const g of d.g) { if (g.w !== sel) continue; const x = dia(g); if (!days.length || days[days.length - 1].k !== x.k) days.push({k:x.k, t:x.t, l:[]}); days[days.length - 1].l.push(g); }

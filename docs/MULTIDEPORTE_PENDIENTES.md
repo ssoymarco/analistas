@@ -245,8 +245,10 @@ resaltada. Ya está en el prototipo; para copiarlo 1:1:
   Super Bowl, a partido único: el número es el marcador, el de abajo juega en casa y el renglón dice la conferencia y
   la fecha. El selector queda `Cuadro | AFC | NFC | Divisiones`. **La temporada 2026 todavía no tiene partidos de
   postemporada**, así que en el prototipo no hay dónde tocarlo; se probó con los playoffs de la temporada 2025.
-- **Abierto, a decisión del dueño:** las pestañas «Playoffs» del perfil de liga de NBA y NFL (temporadas anteriores)
-  siguen siendo listas por ronda; podrían usar este mismo cuadro.
+- **Perfil de liga de NBA y NFL, pestaña «Playoffs»** (temporadas anteriores; decisión del dueño, 5-dic-2026): usa
+  este mismo cuadro en vez de las listas por ronda (`poCuadro` en NBA, `poBracket` en NFL). Se conserva arriba la
+  tarjeta del campeón de cada deporte; en NBA sigue abajo el bloque de Play-In y en NFL el pie con los equipos que
+  descansaron en la ronda de comodines.
 
 ### App
 - [ ] Pasar el prototipo a pantallas reales: menú de deportes, Favoritos combinado, partido de NBA

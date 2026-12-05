@@ -504,13 +504,13 @@ const NF = (function () {
      Es a partido único: el número es el marcador y el de abajo juega en casa. Como la NFL reacomoda las llaves en cada ronda,
      cada partido queda a la altura del que le sigue al ganador. */
   const PO_RD = ['Ronda de comodines', 'Ronda divisional', 'Campeonatos de conferencia', 'Super Bowl'];
-  function poBracket(l, cid) {
+  function poBracket(l, cid, key, noCh) {          // key y noCh: el perfil de liga de una temporada anterior, que pone su propia tarjeta de campeón
     const rds = [0, 1, 2, 3].filter(r => l.some(g => g.rd === r)); if (!rds.length) return '';
     const cg = l.find(g => g.id === cid), me = g => g.id === cid;
     const cols = rds.map(r => ({t:PO_RD[r], ties:l.filter(g => g.rd === r).sort((x, y) => (T(x.h).conf === 'NFC') - (T(y.h).conf === 'NFC') || x.ts - y.ts).map(g => { const i = iso(g), p = lp(i), pl = g.hs != null;
       return {a:g.a, b:g.h, v:pl ? [g.as, g.hs] : null, w:g.fin ? (g.as > g.hs ? 0 : 1) : null, done:!!g.fin, cur:me(g), legs:[{t:`${r === 3 ? 'Sede neutral' : T(g.h).conf} · ${p.d} ${MES[p.m]}${pl ? '' : ' · ' + hm(i)}`, attr:me(g) ? '' : g.attr || '', cur:me(g)}]}; })}));
     const sb = rds[rds.length - 1] === 3 ? cols[cols.length - 1].ties[0] : null, ch = sb && sb.w != null ? (sb.w ? sb.b : sb.a) : null;
-    return cuadro({key:'nfp' + (cid || ''), cols, hi:cg ? [cg.a, cg.h] : [], miss:PO_RD.slice(rds[rds.length - 1] + 1), side:id => ({img:lg(id), n:T(id).s, attr:`data-go="nflt:${id}"`}), champ:ch != null ? {n:T(ch).n, img:lg(ch)} : null,
+    return cuadro({key:key || 'nfp' + cid, cols, hi:cg ? [cg.a, cg.h] : [], miss:PO_RD.slice(rds[rds.length - 1] + 1), side:id => ({img:lg(id), n:T(id).s, attr:`data-go="nflt:${id}"`}), champ:ch != null && !noCh ? {n:T(ch).n, img:lg(ch)} : null,
       cap:'Desliza hacia los lados. El número es el marcador del partido y el equipo de abajo juega en casa; toca un equipo para ver su perfil o un partido para abrirlo.'});
   }
   const isPost = g => N.R[g.r].st === 'post';

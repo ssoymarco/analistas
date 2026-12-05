@@ -219,7 +219,7 @@ sw(""": '');\n  if (keepScroll && $('.scroll', ph)) $('.scroll', ph).scrollTop =
 sw("""<button class="ib sm ${c.estadio ? 'on' : ''}" data-set="estadio=${c.estadio ? '' : '1'}" aria-label="Modo Estadio">""", """<button class="ib sm ${HOST.estm(i.id) ? 'on' : ''}" data-hsheet="estg:${i.id}" aria-label="Modo Estadio">""")
 sw("""${c.estadio ? '<div class="estp">Modo Estadio · avisos 3 min después</div>' : ''}""", """${HOST.estm(i.id) ? `<div class="estp">Modo Estadio · avisos ${HOST.estm(i.id)} min después</div>` : ''}""")
 # Selector de temporada (pieza común SEAS): la pastilla del encabezado y, al elegir una temporada anterior, la pantalla de bkh.js
-sw("function league(c) {\n  const past = c.season && D.past[c.season]", "function league(c) {\n  if (c.season) return HOST.hist(c, {logo, T, backBtn, strip, follow, ptabs});\n  const past = c.season && D.past[c.season]")
+sw("function league(c) {\n  const past = c.season && D.past[c.season]", "function league(c) {\n  if (c.season) return HOST.hist(c, {logo, T, backBtn, strip, follow, ptabs, poCuadro});\n  const past = c.season && D.past[c.season]")
 sw("""<button class="season" data-set="smenu=1">${c.season || '2026-27'} ▾</button>""", "${HOST.pill(c)}")
 i0 = nb.index("$('#phone').innerHTML = '<div class=\"empty\"><b>Cargando la temporada")
 nb = nb[:i0] + "fetch('nbafull.json').then(r => r.json()).then(d => { D = d; T = D.teams; S.follow = HOST.fo; build(); render(); }).catch(e => console.error(e));\n"

@@ -472,11 +472,17 @@ function paneCuadro(i, ko) {
   }
   const d = BKH.po(ko.y); if (!d) return `<div class="note">Cargando el cuadro…</div>`;
   if (d === -1) return `<div class="note"><b>No se pudo cargar el cuadro.</b> Revisa tu conexión y vuelve a abrir el partido.</div>`;
+  return poCuadro(d, i);
+}
+/* El cuadro de playoffs de una temporada (d: la temporada de BKH). i: el partido abierto; sin él es el del perfil de liga, que pone su propia tarjeta de campeón. */
+function poCuadro(d, i) {
+  const side = id => ({img:logo(id), n:T[id].s, attr:`data-go="team:${id}"`}), me = id => !!i && id === i.id, go = id => M.byId[id] && !me(id) ? `data-open="bk:${id}"` : '';
   const rds = [1, 2, 3, 4].filter(r => d.po.some(p => p.rd === r));
   const cols = rds.map(r => ({t:PO_RD[r - 1], ties:d.po.filter(p => p.rd === r).map(p => ({a:p.a, b:p.b, v:[p.wa, p.wb], w:p.wa > p.wb ? 0 : 1, done:true, g2:true, cur:p.gs.some(g => me(g.id)),
     legs:p.gs.slice().sort((x, y) => x.ts - y.ts).map((g, n) => ({t:`J${n + 1} · ${T[g.hs > g.as ? g.h : g.a].a} ${Math.max(g.hs, g.as)}–${Math.min(g.hs, g.as)}`, attr:go(g.id), cur:me(g.id)}))}))}));
   const f = d.po.find(p => p.rd === 4);
-  return cuadro({key:'bkp' + i.id, cols, hi:[i.a, i.h], miss:PO_RD.slice(rds[rds.length - 1]), side, champ:f ? {n:T[f.win].n, img:logo(f.win)} : null, cap:pie('son los juegos ganados de la serie; debajo, quién ganó cada juego')});
+  return cuadro({key:i ? 'bkp' + i.id : 'bkl' + d.s, cols, hi:i ? [i.a, i.h] : [], miss:PO_RD.slice(rds[rds.length - 1]), side, champ:i && f ? {n:T[f.win].n, img:logo(f.win)} : null,
+    cap:'Desliza hacia los lados. El número son los juegos ganados de la serie; debajo, quién ganó cada juego. Toca un equipo para ver su perfil o un partido para abrirlo.'});
 }
 function paneTabla(hi, c, ko) {
   const cur = c.stand || (ko ? 'cuadro' : CONF[D.conf[hi[0]] || 'W']);

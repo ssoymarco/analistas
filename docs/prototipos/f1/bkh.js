@@ -74,9 +74,9 @@ const BKH = (function () {
         return `<div class="bbsr"><div class="tm2">${tr(s.a, s.wa)}${tr(s.b, s.wb)}</div><div class="bbsg sm bk">${s.gs.map((g, n) => chip(g, n, s)).join('')}</div></div>`; };
       const lose = fin.win === fin.a ? fin.b : fin.a, pi = d.g.filter(g => g.k === K_PI);
       pane = `<div class="gpc sov bbo" style="margin:0;width:100%"><button class="chm t" data-go="team:${ch}" style="margin-top:0"><span class="lg">${logo(ch)}</span><span class="tx"><small>🏆 Campeón ${esc(lbl)}</small><b>${esc(T[ch].n)}</b><span>Finales · ${Math.max(fin.wa, fin.wb)}–${Math.min(fin.wa, fin.wb)} a ${esc(T[lose].n)}</span></span></button></div>`
-        + [4, 3, 2, 1].map(rd => { const l = d.po.filter(p => p.rd === rd).sort((a, b) => (a.cf === 'E') - (b.cf === 'E')); return `<div class="pc"><div class="pch up"><b>${RONDA[rd]}</b><span>al mejor de 7</span></div>${l.map(one).join('')}</div>`; }).join('')
+        + `<div style="height:12px"></div>` + kit.poCuadro(d, null)
         + (pi.length ? `<div class="pc"><div class="pch up"><b>Play-In</b><span>${pl(pi.length, 'partido', 'partidos')}</span></div>${pi.map(row).join('')}</div>` : '')
-        + `<div class="cap">El primer equipo de cada serie es el que la abrió en casa. Las rondas se ordenan por el camino de cada equipo.</div>`;
+        + '';
     } else if (c.tab === 'partidos') {
       const mk = g => { const p = lp(new Date(g.ts * 1000).toISOString()); return {m:`${p.y}-${p.m}`, p}; }, ms = [];
       for (const g of d.g) { const k = mk(g).m; if (ms[ms.length - 1] !== k) ms.push(k); }

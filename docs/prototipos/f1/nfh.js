@@ -65,10 +65,8 @@ const NFH = (function () {
     } else if (c.tab === 'playoffs') {
       const cf = g => T(g.h).conf, bye = cf2 => d.C[cf2].slice(0, d.npo).filter(t => !d.g.some(g => g.w === WC && (g.a === t || g.h === t)));
       pane = `<div class="gpc sov bbo" style="margin:0;width:100%"><button class="chm t" data-go="nflt:${ch}" style="margin-top:0"><span class="lg">${lg(ch)}</span><span class="tx"><small>🏆 Campeón ${y}</small><b>${esc(T(ch).n)}</b><span>${nsb} · ${Math.max(sb.as, sb.hs)}–${Math.min(sb.as, sb.hs)} a ${esc(T(lose).n)}</span></span></button></div>`
-        + [SB, CONF, DIV, WC].map(k => { const l = d.g.filter(g => g.w === k).sort((a, b) => (cf(a) === 'NFC') - (cf(b) === 'NFC') || a.ts - b.ts);
-          return `<div class="pc"><div class="pch up"><b>${k === SB ? nsb : RONDA[k]}</b><span>${k === SB ? dia(l[0]).t + ' ' + lp(new Date(l[0].ts * 1000).toISOString()).y : pl(l.length, 'partido', 'partidos')}</span></div>${l.map(g => row(g, k === SB ? '' : cf(g))).join('')}
-            ${k === WC ? `<div class="cap" style="padding:8px 14px 12px;margin:0">Descansaron en esta ronda: ${['AFC', 'NFC'].flatMap(bye).map(t => `<b>${nm(t)}</b> (${rec(t)})`).join(', ')}.</div>` : ''}</div>`; }).join('')
-        + `<div class="cap">El equipo de abajo en cada partido jugó en casa (el Super Bowl es en sede neutral).${d.g.some(g => g.w > d.nreg && g.ot) ? ' TE: tiempo extra.' : ''}</div>`;
+        + `<div style="height:12px"></div>` + X.poBracket(d.g.filter(g => g.w >= WC).map(g => ({id:g.id, rd:g.w - WC, ts:g.ts, a:g.a, h:g.h, as:g.as, hs:g.hs, fin:true, attr:`data-toast="${AVISO}"`})), null, 'nfl' + y, true)
+        + `<div class="cap" style="padding:0 4px">Descansaron en la ronda de comodines: ${['AFC', 'NFC'].flatMap(bye).map(t => `<b>${nm(t)}</b> (${rec(t)})`).join(', ')}.${d.g.some(g => g.w > d.nreg && g.ot) ? ' Hubo tiempo extra en algún partido.' : ''}</div>`;
     } else if (c.tab === 'partidos') {
       const wks = [...new Set(d.g.map(g => g.w))].sort((a, b) => b - a), sel = wks.includes(+c.wk) ? +c.wk : wks[0], lab = w => w > d.nreg ? CORTA[w] : 'Semana ' + w, days = [];
       for (const g of d.g) { if (g.w !== sel) continue; const x = dia(g); if (!days.length || days[days.length - 1].k !== x.k) days.push({k:x.k, t:x.t, l:[]}); days[days.length - 1].l.push(g); }
