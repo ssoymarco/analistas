@@ -141,6 +141,21 @@ function setManual(key: string, on: boolean): void {
   AsyncStorage.setItem(MANUAL_KEY, JSON.stringify(manual)).catch(() => {});
 }
 
+// ── Las que ya se pusieron alguna vez en este teléfono ───────────────────────
+// Si la persona quita una automática de su pantalla, abrir el partido no la vuelve a poner.
+
+const STARTED_KEY = 'lockScreen.started.v1';
+let started: string[] = [];
+const startedReady: Promise<void> = AsyncStorage.getItem(STARTED_KEY).then(raw => {
+  try { if (raw) started = (JSON.parse(raw) as string[]).filter(k => typeof k === 'string'); } catch { /* nada */ }
+}).catch(() => {});
+
+function markStarted(key: string): void {
+  if (started.includes(key)) return;
+  started = [...started, key].slice(-LIST_MAX);
+  AsyncStorage.setItem(STARTED_KEY, JSON.stringify(started)).catch(() => {});
+}
+
 // ── El dispositivo para las automáticas: laDevices/{uid}_{deviceId} ─────────
 
 const device: { follows: string[]; startToken: string | null } = { follows: [], startToken: null };
@@ -184,7 +199,8 @@ export function setLockFollows(follows: string[]): void {
 }
 
 /** Escudos de lo que sigues en el grupo de apps (para las que arranca el servidor). */
-const CREST_KEY = 'lockScreen.crests.v1';
+// v2: los de fútbol se guardaban con la dirección del proveedor anterior (otro equipo, o ninguno).
+const CREST_KEY = 'lockScreen.crests.v2';
 let crestsDone: Set<string> | null = null;
 export async function cacheFollowedCrests(list: Array<{ key: string; url: string }>): Promise<void> {
   if (!IOS || !lockSupported() || !list.length) return;
@@ -247,13 +263,15 @@ async function stop(key: string, state?: MatchActivityState, wasRunning = true):
   if (wasRunning) markEnded(key).catch(() => {});
 }
 
-/** Arranca la tarjeta ahora, a mano. 'full': ya hay tres puestas a mano. */
-export async function startLock(spec: LockSpec): Promise<'ok' | 'full' | 'failed'> {
+/** Arranca la tarjeta ahora desde el teléfono. `byHand` false: es de un equipo que sigues y el
+ *  arranque del servidor no llegó. 'full': ya hay tres puestas a mano. */
+export async function startLock(spec: LockSpec, byHand = true): Promise<'ok' | 'full' | 'failed'> {
   try {
     if (!IOS && !(await requestLiveScorePermission())) return 'failed';
     if (IOS && !areActivitiesEnabled()) return 'failed';
     const running = (await runningLockKeys()).filter(k => k !== spec.key);
     if (running.length >= LIVE_ACTIVITY_MAX) {
+      if (!byHand) return 'full'; // una automática no le quita el lugar a otra
       const autos = running.filter(k => !manual.includes(k));
       if (!autos.length) return 'full';
       await stop(autos[autos.length - 1]);
@@ -266,8 +284,9 @@ export async function startLock(spec: LockSpec): Promise<'ok' | 'full' | 'failed
       await clearCanceledMarker(spec.key);
       await showOrUpdateLiveScore(spec.android, spec.state);
     }
-    setManual(spec.key, true);
-    register(spec.key, { origin: 'manual', createdAt: serverTimestamp() }).catch(() => {});
+    if (byHand) setManual(spec.key, true);
+    markStarted(spec.key);
+    register(spec.key, { origin: byHand ? 'manual' : 'auto', createdAt: serverTimestamp() }).catch(() => {});
     return 'ok';
   } catch {
     return 'failed';
@@ -285,9 +304,11 @@ export function initLockScreen(): () => void {
   if (IOS) {
     // Token de cada tarjeta (también las automáticas): sin él el servidor no puede actualizarla.
     subs.push(addPushTokenListener(({ matchId, token }) => {
+      markStarted(matchId);
       register(matchId, { activityPushToken: token, createdAt: serverTimestamp() }).catch(() => {});
     }));
     subs.push(addActivityStartedListener(({ matchId }) => {
+      markStarted(matchId);
       register(matchId, { createdAt: serverTimestamp() }).catch(() => {});
     }));
     subs.push(addPushToStartTokenListener(tok => { device.startToken = tok; scheduleDeviceSync(); }));
@@ -306,6 +327,13 @@ function remoteStart(): boolean {
 
 const WINDOW_BEFORE = 2 * 3600e3;
 const inWindow = (startsAt: number | null) => startsAt != null && startsAt - Date.now() < WINDOW_BEFORE;
+/** El servidor decide a quién se la arranca una sola vez, 15 min antes del inicio (functions/src/la/auto.ts).
+ *  Lo que se enciende a mano después de eso ya no lo ve: lo arranca el teléfono. */
+const SERVER_DECIDED_BEFORE = 16 * 60e3;
+const serverAlreadyDecided = (startsAt: number | null) => startsAt != null && startsAt - Date.now() < SERVER_DECIDED_BEFORE;
+/** Encendida a mano antes de empezar: ¿la pone el teléfono ahora? */
+const startsHereBeforeKickoff = (startsAt: number | null) =>
+  inWindow(startsAt) && (!remoteStart() || serverAlreadyDecided(startsAt));
 
 // ── El botón del partido ─────────────────────────────────────────────────────
 
@@ -329,16 +357,30 @@ export function useLockScreen(spec: LockSpec | null, auto: boolean) {
     return () => { alive = false; sub.remove(); };
   }, [supported, key]);
 
-  // Encendida a mano para más tarde y sin arranque desde el servidor: se pone al abrir el partido ya en su ventana.
+  // Debería estar puesta y no lo está: se pone al abrir el partido.
+  //  · Encendida a mano: en vivo, o antes de empezar si el servidor ya no la va a arrancar.
+  //  · De un equipo que sigues: la arranca el servidor; si el partido ya va en vivo y el arranque
+  //    no llegó, se pone aquí una sola vez (si la persona la quitó, no vuelve).
   const tried = useRef('');
   useEffect(() => {
     const sp = specRef.current;
     if (!supported || !sp || running || sp.finished || tried.current === sp.key) return;
-    if (lockOverride(sp.key) !== true) return;
-    if (!live && (remoteStart() || !inWindow(sp.startsAt))) return;
-    tried.current = sp.key;
-    startLock(sp).then(r => { if (r === 'ok') setRunning(true); }).catch(() => {});
-  }, [supported, running, live, key, on]);
+    if (!isLockOn(sp.key, auto)) return;
+    const byHand = lockOverride(sp.key) === true;
+    if (byHand ? !live && !startsHereBeforeKickoff(sp.startsAt) : !live) return;
+    let alive = true;
+    (async () => {
+      await startedReady;
+      if (!alive || tried.current === sp.key) return;
+      if (!byHand && started.includes(sp.key)) return;
+      if ((await runningLockKeys()).includes(sp.key)) { if (alive) setRunning(true); return; }
+      if (!alive) return;
+      tried.current = sp.key;
+      const r = await startLock(sp, byHand);
+      if (r === 'ok' && alive) setRunning(true);
+    })().catch(() => {});
+    return () => { alive = false; };
+  }, [supported, running, live, key, on, auto]);
 
   // Con la app abierta, lo que cambia en el partido pasa a la tarjeta; al final se cierra sola.
   const stateSig = spec ? JSON.stringify(spec.state) : '';
@@ -369,7 +411,7 @@ export function useLockScreen(spec: LockSpec | null, auto: boolean) {
     }
     writeOverride(sp.key, true);
     if (android) await clearCanceledMarker(sp.key);
-    if (live || (!remoteStart() && inWindow(sp.startsAt))) {
+    if (live || startsHereBeforeKickoff(sp.startsAt)) {
       const r = await startLock(sp);
       if (r !== 'ok') {
         writeOverride(sp.key, prev);
@@ -397,7 +439,7 @@ export function lockFollowsOf(followedTeamIds: string[], followedSportKeys: stri
   for (const id of followedTeamIds) {
     follows.push(`fb:${id}`);
     const n = Number(id);
-    if (Number.isFinite(n)) crests.push({ key: `fb-${id}`, url: `https://cdn.sportmonks.com/images/soccer/teams/${n % 32}/${n}.png` });
+    if (Number.isFinite(n)) crests.push({ key: `fb-${id}`, url: `https://media.api-sports.io/football/teams/${n}.png` });
   }
   const BY: Record<string, (id: string) => void> = {
     'bk:team:': id => { follows.push(`bk:${id}`); crests.push({ key: `bk-${id}`, url: `https://media.api-sports.io/basketball/teams/${id}.png` }); },
