@@ -36,6 +36,7 @@
  *      pick up late events (stoppage-time scorer, post-whistle red card).
  */
 
+import { cleanDetail } from './photo-filler';
 import * as logger from 'firebase-functions/logger';
 import { db } from '../admin-init';
 import type { FbMatchDetailDoc, FbMatchDoc, FbPressure } from '../shared/football/model';
@@ -342,7 +343,7 @@ async function runPoll(
     const unique = new Map(detailSources.map(f => [String(f.fixture.id), f]));
     const prevPressure = await loadPrevPressure([...unique.keys()]);
     for (const [id, f] of unique) {
-      writes.push(detailWrite(mapFixtureToDetail(f, prevPressure.get(id) ?? null)));
+      writes.push(detailWrite(await cleanDetail(mapFixtureToDetail(f, prevPressure.get(id) ?? null))));
       store.enrichedAt[id] = nowSec;
     }
   }

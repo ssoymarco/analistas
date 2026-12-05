@@ -393,6 +393,11 @@ export interface LineupPlayer {
   nationality?: string;
   nationalityFlag?: string;
   imageUrl?: string;
+  /** Titular que salió: apellido de quien entró por él. */
+  replacedByName?: string;
+  /** Suplente que entró: minuto y apellido de quien salió. */
+  subInMinute?: number;
+  replacedName?: string;
 }
 
 export interface MatchLineup {
@@ -407,6 +412,8 @@ export interface MatchLineup {
   coachImageUrl?: string;         // photo from coaches include
   coachId?: number;               // SM coach id — used to fetch extended coach profile
   isExpected?: boolean;           // true when sourced from expectedlineups add-on (AI prediction)
+  /** Alineación probable: fecha (segundos) del partido de donde sale (la última del equipo). */
+  probableFrom?: number;
 }
 
 export interface TVStation {

@@ -21,6 +21,7 @@
  * `resource-exhausted` — live scores and pushes keep working either way.
  */
 
+import { cleanDetail } from './photo-filler';
 import { HttpsError } from 'firebase-functions/v2/https';
 import * as logger from 'firebase-functions/logger';
 import { admin, db } from '../admin-init';
@@ -330,7 +331,7 @@ async function buildMatch(id: number, nowMs: number): Promise<MatchResult> {
   const short = f.fixture.status.short;
   const row = mapFixtureToMatch(f, { nowSec, prevClock: cur.match?.liveClock ?? null });
   const detail: FbMatchDetailDoc = {
-    ...mapFixtureToDetail(f, cur.detail?.pressure ?? null),
+    ...await cleanDetail(mapFixtureToDetail(f, cur.detail?.pressure ?? null)),
     fetchedAt: nowMs,
   };
 

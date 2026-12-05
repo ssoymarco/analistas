@@ -26,7 +26,7 @@ export function Coaches({
   const v = useV2();
   const { t } = useTranslation();
   return (
-    <View style={[s.row, inBlock && { marginTop: 2 }]}>
+    <View style={s.row}>
       {lineups.map((l, i) => {
         const team = i ? away : home;
         const can = !!onPress && !!l.coach;
@@ -46,7 +46,7 @@ export function Coaches({
               </View>
             )}
             <View style={s.txt}>
-              <Text style={[s.small, { color: v.t3 }]}>{t('mx.alin.coach', { team: team.shortName })}</Text>
+              <Text numberOfLines={1} style={[s.small, { color: v.t3 }]}>{team.name}</Text>
               <Text numberOfLines={1} style={[s.name, { color: v.t1 }]}>{l.coach || t('mx.alin.noData')}</Text>
             </View>
             <Text allowFontScaling={false} style={[s.chv, { color: v.t3 }]}>›</Text>
@@ -58,13 +58,13 @@ export function Coaches({
 }
 
 const s = StyleSheet.create({
-  row: { flexDirection: 'row', gap: 8, marginTop: 12, marginBottom: 10 },
+  row: { flexDirection: 'row', gap: 8, marginTop: 2 },
   btn: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 9, paddingVertical: 8, paddingRight: 8, paddingLeft: 9, borderRadius: 12 },
-  pic: { width: 40, height: 40, borderRadius: 20, overflow: 'hidden' },
+  pic: { width: 44, height: 44, borderRadius: 22, overflow: 'hidden' },
   noPic: { alignItems: 'center', justifyContent: 'center' },
   dt: { fontSize: 11, fontWeight: '800', lineHeight: lh(11) },
   txt: { flex: 1, minWidth: 0 },
-  small: { fontSize: 10, fontWeight: '700', letterSpacing: 0.2, lineHeight: lh(10) },
-  name: { fontSize: 12.5, fontWeight: '700', lineHeight: lh(12.5) },
+  small: { fontSize: 11.5, fontWeight: '700', letterSpacing: 0.23, lineHeight: lh(11.5) },
+  name: { fontSize: 14, fontWeight: '700', lineHeight: lh(14) },
   chv: { fontSize: 18, lineHeight: 18 },
 });
