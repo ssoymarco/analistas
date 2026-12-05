@@ -568,3 +568,5 @@ button.tab{font-family:inherit}
 .ctag{font-size:11.5px}
 button.prow{margin:0;flex-wrap:nowrap;justify-content:flex-start;gap:8px}          /* fila de plantilla (NBA, NFL): no es la .prow del encabezado de partido */
 .swr .dv{--s:44px}.swr .tx b{font-size:15px}.swr .tx small{font-size:12px}.my .tx b{font-size:15px}.my .tx small{font-size:12px}
+/* Fila de Siguiendo o de búsqueda con un dato que no se corta nunca (el récord en béisbol): se acorta lo de antes */
+.sgm .tx small.fx{display:flex}.sgm .tx small.fx span{min-width:0;overflow:hidden;text-overflow:ellipsis}.sgm .tx small.fx{gap:.28em}.sgm .tx small.fx em{flex:none;white-space:nowrap;color:inherit;font-weight:inherit}

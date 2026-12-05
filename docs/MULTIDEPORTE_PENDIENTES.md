@@ -144,6 +144,8 @@ https://claude.ai/artifact/VxL3pzyfZnXYTCb9bqQ2Pu. Código en `docs/prototipos/m
   detalle en «La misma cara del jugador en todos los deportes». **Diseño aprobado por el dueño el 5-dic-2026**
   («Apruebo el diseño»), con béisbol y Siguiendo incluidos: la app v2 lo copia tal cual.
 - **En NFL, el jugador sin foto va con silueta, no con iniciales** (5-dic-2026, «deja siluetas en NFL»). No reabrir.
+- **En la búsqueda de béisbol el récord del equipo se ve siempre** (5-dic-2026): si la segunda línea no cabe, se
+  acorta la división o la ciudad, nunca el récord.
 - **Las fotos de los jugadores las entrega el proveedor, tal como llegan** (5-dic-2026): no se recortan ni se guardan
   en nuestro servidor. En Alineaciones van en círculo sobre un fondo suave. Detalle en «Fútbol: pestaña Alineaciones
   rediseñada».
@@ -1489,6 +1491,8 @@ pieza: `jfPic` y `JSIL` en `app.js`, clase `.jf` en `f1.css`.
   equipos en…» y «Su mejor y su peor rival».
 - **Siguiendo y las búsquedas (todos los deportes):** la fila común creció igual: ícono de 44 px (antes 38), nombre
   de 15 px y segunda línea de 12 px. Los jugadores y pilotos van en círculo; equipos y ligas, en su cuadro redondeado.
+  En la búsqueda de béisbol el récord va aparte al final de la segunda línea y no se corta nunca (decisión del
+  dueño): la fila acepta un dato fijo (`fix` en `sigRow`, clase `.fx`) y lo que se acorta con «…» es lo de antes.
 
 **Canchas:** las de NFL y NBA van a todo el ancho de la tarjeta, sin esquinas redondas ni marco, como la de fútbol;
 nombre de 11.5 px y segunda línea de 10 px. Cambian con el tema.

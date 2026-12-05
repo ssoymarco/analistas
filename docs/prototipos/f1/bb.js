@@ -721,9 +721,10 @@ const BB = (function () {
   /* ── Búsqueda: dentro de un deporte busca solo en ese deporte (equipos y ligas; en béisbol no hay jugadores). Lo que sigues sale primero. ── */
   const hay = it => memo('hy' + it.key, () => { if (it.ty === 'league') { const k = LKS.find(x => LGS[x].fo === it.key); return norm(`${LGS[k].n} ${LGS[k].full} ${LGS[k].country} ${{mlb:'major league baseball grandes ligas', lmb:'liga mexicana de beisbol verano', lmp:'liga arco mexicana del pacifico invierno'}[k]}`); }
     const t = T(it.id); return norm(`${t.n} ${t.s} ${t.a} ${t.city} ${t.ven} ${it.sub} ${LGS[t.lg].full} ${t.lg === 'lmp' ? '' : CONF[t.conf]} ${t.div}`); });
-  const qSub = it => { if (it.ty !== 'team') return it.sub; const id = it.id, t = T(id), r = rec(id); return `${it.sub} · ${t.lg === 'mlb' ? `${CONF[t.conf].replace('Liga ', '')} ${t.div}` : t.lg === 'lmp' ? t.city : CONF[t.conf]}${r && r !== '0-0' ? ' · ' + r : ''}`; };
+  const qSub = it => { if (it.ty !== 'team') return it.sub; const id = it.id, t = T(id); return `${it.sub} · ${t.lg === 'mlb' ? `${CONF[t.conf].replace('Liga ', '')} ${t.div}` : t.lg === 'lmp' ? t.city : CONF[t.conf]}`; };
+  const qRec = it => { if (it.ty !== 'team') return ''; const r = rec(it.id); return r && r !== '0-0' ? r : ''; };          // el récord va aparte: nunca se corta (decisión del dueño, 5-dic-2026)
   function searchBody() {
-    const cat = catalog().filter(it => it.ty !== 'event').map(it => ({...it, sub:qSub(it)})), q = norm((S.bbq || '').trim()), fol = it => S.fo.has(it.key), row = it => sigRow(it, fol(it));
+    const cat = catalog().filter(it => it.ty !== 'event').map(it => ({...it, sub:qSub(it), fix:qRec(it)})), q = norm((S.bbq || '').trim()), fol = it => S.fo.has(it.key), row = it => sigRow(it, fol(it));
     const sec = (lab, l) => l.length ? `<div class="sec"><div class="sec-h">${lab}<span class="cnt">${l.length}</span></div>${l.map(row).join('')}</div>` : '';
     if (!q) return sec('Lo que sigues', cat.filter(fol)) + sec('Populares', cat.filter(it => it.ty === 'team' && !fol(it)).slice(0, 6)) + sec('Ligas', cat.filter(it => it.ty === 'league' && !fol(it)));
     const words = q.split(/\s+/), res = cat.filter(it => words.every(w => hay(it).includes(w))).sort((a, b) => fol(b) - fol(a) || hay(a).indexOf(words[0]) - hay(b).indexOf(words[0]));

@@ -948,7 +948,7 @@ function sigRow(it, follow) {
   const mute = S.mute.has(it.key), sub = esc(it.sub);
   const bellB = quiet(it) ? `<span class="pin" title="Fijada arriba en su deporte">📌</span>`
     : `<button class="bl ${mute ? '' : 'on'}" data-smute="${it.key}" aria-pressed="${!mute}" aria-label="Avisos de ${esc(it.n)}"><svg viewBox="0 0 24 24" fill="${mute ? 'none' : 'currentColor'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${bellPath}${mute ? '<path d="M4 4l16 16"/>' : ''}</svg></button>`;
-  return `<div class="sgr ${!follow && S.snap && S.snap.has(it.key) ? 'off' : ''}"><button class="sgm" ${it.go ? `data-go="${it.go}"` : it.nb ? `data-nb="${it.nb}"` : `data-toast="Abre el perfil de ${esc(it.n)}."`}><span class="sgi">${it.ic}</span><span class="tx"><b>${esc(it.n)}</b><small>${sub}</small></span></button>
+  return `<div class="sgr ${!follow && S.snap && S.snap.has(it.key) ? 'off' : ''}"><button class="sgm" ${it.go ? `data-go="${it.go}"` : it.nb ? `data-nb="${it.nb}"` : `data-toast="Abre el perfil de ${esc(it.n)}."`}><span class="sgi">${it.ic}</span><span class="tx"><b>${esc(it.n)}</b>${it.fix ? `<small class="fx"><span>${sub}</span><em>· ${esc(it.fix)}</em></small>` : `<small>${sub}</small>`}</span></button>
     ${follow ? bellB : ''}<button class="sgf ${follow ? 'on' : ''}" data-sfol="${it.key}" aria-pressed="${!!follow}">${follow ? '✓ Siguiendo' : '＋ Seguir'}</button></div>`;
 }
 const sigSnap = () => { S.snap = new Set(catalog().filter(isFol).map(it => it.key)); };       // foto de lo seguido al entrar o cambiar de filtro
