@@ -2,7 +2,8 @@
  * la/bk.ts — Live Activity de básquetbol (NBA, NBA Cup y LNBP), puro.
  *
  * Maqueta: `D.bk` de `la.js`. En la NBA el visitante va a la IZQUIERDA (`home` del contrato
- * = izquierda); en la LNBP, el local, como en fútbol (detect.ts › AWAY_FIRST).
+ * = izquierda), en todas las ligas: así lo dibuja la pantalla del partido en la app
+ * (BkMatchScreen, también en la LNBP).
  *   - Estado sin reloj (decisión del dueño, 5-dic-2026): «3.er cuarto», «Medio tiempo», «Final».
  *   - Por lado: el máximo anotador («Dončić 31 pts»).
  *   - Lo último: racha («🔥 Racha de 9–0 de Lakers») o cambio de ventaja («🔁 Rockets toma la
@@ -29,9 +30,9 @@ import {
 } from '../live-activity-contract';
 import { EVENT_SEC, HOT_SEC, LABELS_ES, bkColors, clean, quarterLine, quarterName, surname } from './common';
 
-/** Ligas donde el visitante va primero (detect.ts › AWAY_FIRST). */
-const AWAY_FIRST = new Set(['12', '422']);
-export const bkAwayLeft = (g: Pick<BkGameDoc, 'leagueId'>) => AWAY_FIRST.has(g.leagueId);
+/** El visitante va a la izquierda en todas las ligas, como en la pantalla del partido de la app. */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export const bkAwayLeft = (_g: Pick<BkGameDoc, 'leagueId'>) => true;
 
 export const bkKey = (id: string) => liveActivityKey('bk', id);
 

@@ -52,6 +52,9 @@ import { F1Bell, F1BellSheet } from '../home/F1BellSheet';
 import { useF1Bells } from '../home/useF1Bells';
 import { Toast, useToast } from '../../noticias/Parts';
 import { useSwipeTabs } from '../../../ui/v2/useSwipeTabs';
+import { LockPill, ModesRow } from '../../../ui/v2/LockPill';
+import { useLockScreen } from '../../../services/lockScreen';
+import { f1LockSession, f1LockSpec } from '../../../services/lockScreen/builders';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const DRV = 'f1:player:';
@@ -151,6 +154,16 @@ export function F1GpScreen({ route }: { route: { params: Params } }) {
     try { await Share.share({ message }); } catch { /* se cerró la hoja */ }
   }, [gp, book, race, t, months]);
 
+  // ── Pantalla de bloqueo de la siguiente carrera o sprint (`laRow('f1' + i, …)` del
+  //    prototipo): encendida si sigues a cualquier piloto o escudería ──
+  const lockSpec = useMemo(() => {
+    if (!gp || !book || gp.x) return null;
+    const ses = f1LockSession(gp, now);
+    return ses ? f1LockSpec(gp, ses, book, { drivers: fd, teams: ft }, now, t) : null;
+  }, [gp, book, fd, ft, minute, t]); // eslint-disable-line react-hooks/exhaustive-deps
+  const lock = useLockScreen(lockSpec, fd.length > 0 || ft.length > 0);
+  const onLock = useCallback(() => { lock.toggle().then(msg => { if (msg) showToast(msg); }).catch(() => {}); }, [lock, showToast]);
+
   const safeTop = (children: React.ReactNode) => (
     <SafeAreaView style={{ flex: 1, backgroundColor: v.bg }} edges={['top']}>
       <StatusBar style={v.isDark ? 'light' : 'dark'} />
@@ -234,12 +247,19 @@ export function F1GpScreen({ route }: { route: { params: Params } }) {
         contentContainerStyle={{ paddingBottom: tabBarSpace }}
       >
         {/* 0 · Encabezado */}
-        <View style={s.gph} onLayout={e => { headH.current = e.nativeEvent.layout.height; }}>
-          <Text allowFontScaling={false} style={s.fl}>{gp.fl}</Text>
-          <Text style={[s.h2, { color: v.t1 }]}>{gp.full}</Text>
-          <Text style={[s.p, { color: v.t3 }]}>{gp.circ} · {rangeText(gp.s, months)}</Text>
-          {!canc && <Badge c={c} />}
-          {!canc && <Mid c={c} />}
+        <View onLayout={e => { headH.current = e.nativeEvent.layout.height; }}>
+          {lock.show && st !== 'done' && !canc && (
+            <ModesRow>
+              <LockPill on={lock.on} onPress={onLock} />
+            </ModesRow>
+          )}
+          <View style={s.gph}>
+            <Text allowFontScaling={false} style={s.fl}>{gp.fl}</Text>
+            <Text style={[s.h2, { color: v.t1 }]}>{gp.full}</Text>
+            <Text style={[s.p, { color: v.t3 }]}>{gp.circ} · {rangeText(gp.s, months)}</Text>
+            {!canc && <Badge c={c} />}
+            {!canc && <Mid c={c} />}
+          </View>
         </View>
 
         {canc ? (

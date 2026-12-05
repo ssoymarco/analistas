@@ -66,3 +66,13 @@ export function nflJoin(list: string[], t: TFunction): string {
   if (list.length < 2) return list.join('');
   return `${list.slice(0, -1).join(', ')} ${t('nflh.and')} ${list[list.length - 1]}`;
 }
+
+/** En vivo, solo el cuarto: «3.er cuarto», «Medio tiempo», «Tiempo extra» (`ckTxt`
+ *  de nfl.js). Sin reloj: el del proveedor llega a saltos y se detiene sin aviso
+ *  (decisión del dueño, 5-dic-2026). El reloj de cada anotación sí se queda. */
+export function nflLiveLabel(game: { statusShort: string; quarter: number | null }, t: TFunction): string {
+  const st = String(game.statusShort);
+  if (st === 'HT') return t('nflm.halfTime');
+  const q = game.quarter ?? 1;
+  return t(`nflm.qName${q > 4 || st === 'OT' ? 5 : Math.max(1, q)}`);
+}

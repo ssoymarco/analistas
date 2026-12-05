@@ -26,6 +26,7 @@ import i18n from '../i18n';
 import { translateTeamName } from '../utils/nationalTeams';
 import type {
   LiveActivityPhase,
+  LiveActivitySport,
   MatchActivityState,
 } from '../data/liveActivityContract';
 
@@ -36,6 +37,9 @@ export interface LiveScoreAttributes {
   home: { name: string; shortName: string; logo?: string };
   away: { name: string; shortName: string; logo?: string };
   leagueName: string;
+  /** v3: deporte (ausente = fútbol). En NBA y NFL `home` es el de la IZQUIERDA
+   *  (el visitante), igual que en la Live Activity. */
+  sport?: LiveActivitySport;
 }
 
 type Notifee = typeof import('@notifee/react-native').default;
@@ -100,7 +104,7 @@ async function ensureChannel(): Promise<void> {
 
 // Etiquetas de fase — MISMO copy hardcodeado es que el widget iOS
 // (targets/live-activity/index.swift · phaseLabel), por paridad visual.
-function phaseLabel(phase: LiveActivityPhase): string {
+function phaseLabel(phase: LiveActivityPhase | string): string {
   switch (phase) {
     case 'pre':  return 'EMPIEZA EN';
     case '1H':   return '1T';
@@ -114,7 +118,7 @@ function phaseLabel(phase: LiveActivityPhase): string {
   }
 }
 
-const TICKING: ReadonlySet<LiveActivityPhase> = new Set(['1H', '2H', 'ET']);
+const TICKING: ReadonlySet<string> = new Set(['1H', '2H', 'ET']);
 
 function safeTranslate(name: string): string {
   try {
@@ -137,29 +141,46 @@ export async function showOrUpdateLiveScore(
   try {
     await ensureChannel();
 
-    const home = safeTranslate(attrs.home.name) || attrs.home.shortName;
-    const away = safeTranslate(attrs.away.name) || attrs.away.shortName;
+    const sport = attrs.sport ?? 'fb';
+    const home = sport === 'fb' ? safeTranslate(attrs.home.name) || attrs.home.shortName : attrs.home.name || attrs.home.shortName;
+    const away = sport === 'fb' ? safeTranslate(attrs.away.name) || attrs.away.shortName : attrs.away.name || attrs.away.shortName;
     const isPre = state.phase === 'pre';
     const isEnd = state.phase === 'FT';
 
-    const title = isPre
-      ? `${home} vs ${away}`
-      : `${home} ${state.homeScore} - ${state.awayScore} ${away}`;
-
-    const pens =
-      typeof state.penHome === 'number' && typeof state.penAway === 'number'
-        ? state.phase === 'FT'
-          ? ` · ${state.penHome}-${state.penAway} pen`
-          : ` · ${state.penHome}-${state.penAway}`
-        : '';
-    const body = `${phaseLabel(state.phase)}${pens}`;
+    let title: string;
+    let body: string;
+    if (sport === 'fb') {
+      title = isPre
+        ? `${home} vs ${away}`
+        : `${home} ${state.homeScore} - ${state.awayScore} ${away}`;
+      const pens =
+        typeof state.penHome === 'number' && typeof state.penAway === 'number'
+          ? state.phase === 'FT'
+            ? ` · ${state.penHome}-${state.penAway} pen`
+            : ` · ${state.penHome}-${state.penAway}`
+          : '';
+      body = `${phaseLabel(state.phase)}${pens}`;
+    } else {
+      // NBA, NFL y Motor: el mismo dato que la Live Activity (sin reloj en NBA
+      // y NFL; en Motor, la vuelta, el líder y tu piloto).
+      const ev = state.lastEventText ? ` · ${state.lastEventText}` : '';
+      if (sport === 'f1') {
+        const lead = state.podium?.[0];
+        title = lead && !isPre ? `P1 ${lead.code} · ${state.status ?? attrs.leagueName}` : attrs.leagueName;
+        const mine = state.mine ? `★ P${state.mine.pos} ${state.mine.name} ${state.mine.gap}` : '';
+        body = isPre ? `${phaseLabel('pre')}` : `${mine || state.status || ''}${ev}`;
+      } else {
+        title = isPre ? `${home} vs ${away}` : `${home} ${state.homeScore} - ${state.awayScore} ${away}`;
+        body = isPre ? phaseLabel('pre') : `${state.status ?? ''}${ev}`;
+      }
+    }
 
     // Cronómetro nativo: acumulado 90'/120' en juego; countdown en la previa.
     // ⚠️ Limitación de plataforma (verificada contra el AAR de notifee): el
     // Chronometer de Android renderiza H:MM:SS pasada la hora ("1:30:00" en
     // el minuto 90), no "90:00" como el widget iOS. Sin alternativa nativa
     // sin pushes por minuto — se acepta la divergencia.
-    const ticks = TICKING.has(state.phase) && !!state.periodStartedAt;
+    const ticks = sport === 'fb' && TICKING.has(state.phase) && !!state.periodStartedAt;
     const preCountdown = isPre && !!state.kickoffAt;
     const timestamp = ticks
       ? (state.periodStartedAt! - (state.periodMinuteOffset ?? 0) * 60) * 1000
@@ -195,7 +216,7 @@ export async function showOrUpdateLiveScore(
         showChronometer: !!timestamp,
         chronometerDirection: preCountdown ? 'down' : 'up',
         timeoutAfter,
-        largeIcon: attrs.home.logo && attrs.home.logo.startsWith('http')
+        largeIcon: sport !== 'f1' && attrs.home.logo && attrs.home.logo.startsWith('http')
           ? attrs.home.logo
           : undefined,
         smallIcon: 'ic_launcher',
@@ -279,5 +300,19 @@ export async function isLiveScoreDisplayed(matchId: string): Promise<boolean> {
     return displayed.some(n => n.id === id);
   } catch {
     return false;
+  }
+}
+
+/** Las claves de las tarjetas con aviso fijo en pantalla (para el tope de tres). */
+export async function listLiveScoreKeys(): Promise<string[]> {
+  if (!notifee) return [];
+  try {
+    const displayed = await notifee.getDisplayedNotifications();
+    return displayed
+      .map(n => n.id ?? n.notification?.id ?? '')
+      .filter(id => id.startsWith('live_'))
+      .map(id => id.slice('live_'.length));
+  } catch {
+    return [];
   }
 }

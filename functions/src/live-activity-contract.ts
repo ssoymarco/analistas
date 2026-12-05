@@ -47,7 +47,8 @@ export type LiveActivityPhase = 'pre' | '1H' | 'HT' | '2H' | 'ET' | 'PEN' | 'SUS
 export interface MatchActivityState {
   homeScore: number;
   awayScore: number;
-  phase: LiveActivityPhase;
+  /** Fútbol: LiveActivityPhase. NBA, NFL y F1 (v3): LiveActivityPhaseV3. */
+  phase: LiveActivityPhase | LiveActivityPhaseV3;
   /** Anchor del minuto — misma semántica que MatchDoc.liveClock
    *  ({periodStartedAt, periodMinuteOffset}, unix seconds). Ausente cuando la
    *  fase no corre (pre/HT/PEN/FT). */

@@ -51,6 +51,10 @@ import { useGameBell } from '../../avisos/GameBell';
 import { Toast, useToast } from '../../noticias/Parts';
 import { PageScrollContext } from '../../../ui/v2/Cuadro';
 import { useSwipeTabs } from '../../../ui/v2/useSwipeTabs';
+import { LockPill, ModesRow, WhenChip } from '../../../ui/v2/LockPill';
+import { nflLiveLabel } from '../home/nflLabels';
+import { useLockScreen } from '../../../services/lockScreen';
+import { nflLockSpec } from '../../../services/lockScreen/builders';
 
 /**
  * La campana del partido (mientras no haya terminado) va entre el título y el
@@ -175,6 +179,19 @@ export function NflMatchScreen({ route }: { route: { params: { gameId: number | 
     () => playerBook([teams?.teams[view?.L.id ?? ''], teams?.teams[view?.R.id ?? '']], detail?.players, [teams?.injuries[view?.L.id ?? ''], teams?.injuries[view?.R.id ?? '']]),
     [teams, detail, view],
   );
+
+  // ── Pantalla de bloqueo (`laRow` del prototipo): encendida si sigues a alguno de los dos ──
+  const lockSpec = useMemo(() => {
+    if (!view || !game || view.dead) return null;
+    return nflLockSpec(view, detail, {
+      comp: `NFL · ${game.roundLabel}`,
+      colors: nflPairColors(view.L.id, view.R.id),
+      recL: recordOf(standings, view.L.id),
+      recR: recordOf(standings, view.R.id),
+    }, t);
+  }, [view, game, detail, standings, t]);
+  const lock = useLockScreen(lockSpec, !!view && (isFollowingSport(followKey(view.L.id)) || isFollowingSport(followKey(view.R.id))));
+  const onLock = useCallback(() => { lock.toggle().then(msg => { if (msg) showToast(msg); }).catch(() => {}); }, [lock, showToast]);
 
   const safeTop = (children: React.ReactNode) => (
     <SafeAreaView style={{ flex: 1, backgroundColor: v.bg }} edges={['top']}>
@@ -334,7 +351,12 @@ export function NflMatchScreen({ route }: { route: { params: { gameId: number | 
         <View onLayout={e => { headH.current = e.nativeEvent.layout.height; }}>
           {sched ? (
             <>
-              {!view.dead && (
+              {lock.show && !view.dead ? (
+                <ModesRow>
+                  <WhenChip text={when} />
+                  <LockPill on={lock.on} onPress={onLock} />
+                </ModesRow>
+              ) : !view.dead && (
                 <View style={[s.whenp, { backgroundColor: v.surface }]}>
                   <ClockIcon size={15} color={v.t2} />
                   <Text style={[s.whenpText, { color: v.t2 }]}>{when}</Text>
@@ -353,6 +375,11 @@ export function NflMatchScreen({ route }: { route: { params: { gameId: number | 
             </>
           ) : (
             <>
+              {lock.show && live && (
+                <ModesRow>
+                  <LockPill on={lock.on} onPress={onLock} />
+                </ModesRow>
+              )}
               <View style={s.hero}>
                 <View style={s.sidew}>
                   {side(L, 'away')}
@@ -407,17 +434,12 @@ export function NflMatchScreen({ route }: { route: { params: { gameId: number | 
   );
 }
 
-/** «Final», «Final · TE», o el cuarto y el reloj en vivo («3C · 11:04», «Descanso»). */
+/** «Final», «Final · TE», o en vivo solo el cuarto (nflLiveLabel). */
 function statusLabel(view: NflView, t: TFunction): string {
   const g = view.game;
-  const st = String(g.statusShort);
   if (view.status === 'final') return view.ot ? t('nflm.finalOT') : t('nflm.final');
   if (g.status === 'interrupted') return t('matchStatus.suspended');
-  if (st === 'HT') return t('nflm.halfTime');
-  const q = g.quarter ?? 1;
-  const clock = g.clock;
-  if (q > 4 || st === 'OT') return clock ? t('nflm.liveOT', { clock }) : t('nflm.ot');
-  return clock ? t('nflm.liveQ', { q, clock }) : t('nflm.liveQNoClock', { q });
+  return nflLiveLabel(g, t);
 }
 
 const s = StyleSheet.create({

@@ -90,6 +90,13 @@ export function sportPushTarget(data: Record<string, unknown> | null | undefined
   return null;
 }
 
+/** Abre el partido de NBA / NFL o el Gran Premio (mismos datos que un aviso), sin contarlo como aviso abierto. */
+export function openSportTarget(data: Record<string, unknown>): boolean {
+  const target = sportPushTarget(data);
+  if (target) navigateToTarget(target);
+  return !!target;
+}
+
 /**
  * Tocar un aviso: los de básquetbol, NFL y Motor abren su pantalla; los de
  * fútbol, el partido (buildMatchStubFromPayload). Las tres vías de entrega

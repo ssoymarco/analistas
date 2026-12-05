@@ -54,6 +54,10 @@ import { TablaPane } from './panes/TablaPane';
 import { HistorialPane } from './panes/HistorialPane';
 import { PageScrollContext } from '../../ui/v2/Cuadro';
 import { useSwipeTabs } from '../../ui/v2/useSwipeTabs';
+import { EstadioChip, LockPill, ModesRow, WhenChip } from '../../ui/v2/LockPill';
+import { useLockScreen } from '../../services/lockScreen';
+import { fbLockSpec } from '../../services/lockScreen/builders';
+import { Toast, useToast } from '../noticias/Parts';
 
 type Props = NativeStackScreenProps<PartidosStackParamList, 'MatchDetail'>;
 
@@ -184,6 +188,16 @@ export const MatchScreen: React.FC<Props> = ({ route }) => {
     const p = place(team);
     return p ? `${t(`mx.shell.${key}`)} · ${p}` : t(`mx.shell.${key}`);
   };
+
+  // ── Pantalla de bloqueo (`laRow` del prototipo): encendida si sigues a alguno ──
+  const lockSpec = useMemo(
+    () => (deadKey ? null : fbLockSpec(m, t, { home: place(m.homeTeam), away: place(m.awayTeam) })),
+    [m, deadKey, t, standings], // eslint-disable-line react-hooks/exhaustive-deps
+  );
+  const lock = useLockScreen(lockSpec, isFollowingTeam(m.homeTeam.id) || isFollowingTeam(m.awayTeam.id));
+  const [toast, showToast] = useToast();
+  const onLock = useCallback(() => { lock.toggle().then(msg => { if (msg) showToast(msg); }).catch(() => {}); }, [lock, showToast]);
+  const showLock = lock.show && !final && !deadKey;
 
   // ── Goleadores bajo el marcador ───────────────────────────────────────────
   const scorers = useMemo(() => (pre ? { home: [], away: [] } : scorerLines(detail?.events ?? [])), [detail?.events, pre]);
@@ -381,14 +395,20 @@ export const MatchScreen: React.FC<Props> = ({ route }) => {
       >
         {/* 0 · Encabezado (se va con el desplazamiento) */}
         <View onLayout={e => { headH.current = e.nativeEvent.layout.height; }}>
-          {estadioOn && (
+          {showLock ? (
+            <ModesRow>
+              {pre && <WhenChip text={`${kickoff} · ${dayLabel}`} />}
+              <LockPill on={lock.on} onPress={onLock} />
+              {estadioOn && <EstadioChip min={estadioDelay} />}
+            </ModesRow>
+          ) : estadioOn && (
             <View style={[s.estp, { borderColor: v.emerald, backgroundColor: v.emeraldDim }]}>
               <Text style={[s.estpText, { color: v.emerald }]}>{t('mx.shell.estadioOn', { min: estadioDelay })}</Text>
             </View>
           )}
           {pre || deadKey ? (
             <>
-              {!deadKey && (
+              {!deadKey && !showLock && (
                 <View style={[s.whenp, { backgroundColor: v.surface }]}>
                   <ClockIcon size={15} color={v.t2} />
                   <Text style={[s.whenpText, { color: v.t2 }]}>{`${kickoff} · ${dayLabel}`}</Text>
@@ -509,6 +529,7 @@ export const MatchScreen: React.FC<Props> = ({ route }) => {
         finished={final}
         onChanged={() => setEstadioSheet(false)}
       />
+      <Toast message={toast} />
     </SafeAreaView>
   );
 };

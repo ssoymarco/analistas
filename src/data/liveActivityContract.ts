@@ -73,7 +73,8 @@ export type LiveActivityPhase = 'pre' | '1H' | 'HT' | '2H' | 'ET' | 'PEN' | 'SUS
 export interface MatchActivityState {
   homeScore: number;
   awayScore: number;
-  phase: LiveActivityPhase;
+  /** Fútbol: LiveActivityPhase. NBA, NFL y F1 (v3): LiveActivityPhaseV3. */
+  phase: LiveActivityPhase | LiveActivityPhaseV3;
   /** Anchor del minuto en vivo — MISMA semántica que Match.liveClock
    *  (src/hooks/useLiveTick.ts · computeLiveMinuteSeconds):
    *  unix SECONDS en que arrancó el período actual. El widget calcula el

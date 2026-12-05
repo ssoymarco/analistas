@@ -135,7 +135,7 @@ async function main() {
   check('NBA final: avisa una vez', !!fin.alert(lv.core) && fin.alert(fin.core) === null && fin.alert(null) === null);
   check('NBA canasta normal no es urgente (una por minuto)', bk.buildBkState({ ...live, homeScore: 93 }, det, null, now).core === lv.core);
   const lnbp = bk.bkAttributes({ ...g, leagueId: '63', league: 'LNBP' }, null);
-  eq('LNBP: el local a la izquierda', lnbp.home.name, 'Rockets');
+  eq('LNBP: también el visitante a la izquierda (como la app)', lnbp.home.name, 'Lakers');
 
   // ── NFL ───────────────────────────────────────────────────────────────────────
   const nt = (id, code, sn) => ({ id, code, shortName: sn, name: sn, conference: null, division: null, logo: '' });

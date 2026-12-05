@@ -83,7 +83,7 @@ const TICKING: ReadonlySet<LiveActivityPhase> = new Set(['1H', '2H', 'ET']);
  *  haya sesión (anónima o real) — sin esto, un tap temprano en "Seguir"
  *  mostraba el marcador pero jamás creaba el registro remoto (UI viva pero
  *  congelada con la app cerrada). */
-function getUidEventually(timeoutMs = 8000): Promise<string | null> {
+export function getUidEventually(timeoutMs = 8000): Promise<string | null> {
   const now = auth.currentUser?.uid;
   if (now) return Promise.resolve(now);
   return new Promise(resolve => {
@@ -99,7 +99,7 @@ function getUidEventually(timeoutMs = 8000): Promise<string | null> {
  *  partido se robaban los tokens entre sí (el último write ganaba y el otro
  *  dispositivo dejaba de recibir updates). */
 let cachedDeviceId: string | null = null;
-async function getDeviceId(): Promise<string> {
+export async function getDeviceId(): Promise<string> {
   if (cachedDeviceId) return cachedDeviceId;
   const KEY = 'liveActivity.deviceId';
   try {
@@ -117,7 +117,7 @@ async function getDeviceId(): Promise<string> {
 }
 
 /** Ruta del doc de registro para este usuario+dispositivo. null sin sesión. */
-async function registrationRef(matchId: string) {
+export async function registrationRef(matchId: string) {
   const uid = await getUidEventually();
   if (!uid) return null;
   const deviceId = await getDeviceId();
@@ -129,7 +129,7 @@ async function registrationRef(matchId: string) {
  *  servidor: si esta escritura se pierde en silencio, el marcador queda vivo
  *  pero congelado con la app cerrada — nunca llega el FINAL (incidente
  *  España-Bélgica, 10 jul 2026: el reloj siguió hasta 104' tras el FT). */
-async function writeRegistration(
+export async function writeRegistration(
   ref: DocumentReference,
   payload: Record<string, unknown>,
 ): Promise<void> {
