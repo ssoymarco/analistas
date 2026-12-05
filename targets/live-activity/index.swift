@@ -1384,7 +1384,11 @@ struct ExpandedSide: View {
           number
         }
       }
-      .frame(height: 46)
+      // Ancho fijo: las regiones de los lados de la isla expandida se miden por su
+      // contenido, y con el Spacer el sistema las encogía al escudo (el marcador no
+      // salía y las siglas quedaban en «W…»; iPhone del dueño, 5-dic-2026).
+      // `.laxt` del prototipo: 1fr · 122 · 1fr sobre ~371 pt → ~110 pt por lado.
+      .frame(width: 110, height: 46)
       if red { RedCard().offset(x: right ? -22 : 22, y: 0) }
     }
     .foregroundStyle(.white)
@@ -1418,7 +1422,7 @@ struct ExpandedF1Left: View {
       Spacer(minLength: 0)
     }
     .foregroundStyle(.white)
-    .frame(height: 46)
+    .frame(width: 110, height: 46)
   }
 }
 
@@ -1449,7 +1453,7 @@ struct ExpandedF1Right: View {
         .frame(height: 28)
       }
     }
-    .frame(height: 46)
+    .frame(width: 110, height: 46)
   }
 }
 
