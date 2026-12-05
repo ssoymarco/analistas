@@ -807,6 +807,8 @@ const en: TranslationKeys = {
     share: 'Share',
     video: 'Watch the video',
     videoSub: 'Opens in {{host}}',
+    matchL: 'The match',
+    whoT: 'Who it\'s about',
     reactT: 'What did you think?',
     reactNone: 'Pick a reaction.',
     reacted: 'You reacted with {{e}}. Tap another to change it.',

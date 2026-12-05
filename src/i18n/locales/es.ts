@@ -815,6 +815,8 @@ const es = {
     share: 'Compartir',
     video: 'Ver el video',
     videoSub: 'Se abre en {{host}}',
+    matchL: 'El partido',
+    whoT: 'De quién se habla',
     reactT: '¿Qué te pareció?',
     reactNone: 'Elige una reacción.',
     reacted: 'Reaccionaste con {{e}}. Toca otra para cambiarla.',

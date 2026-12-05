@@ -236,22 +236,24 @@ partido sigue en su encabezado.
 - **Avisos de fútbol pendientes (H1 a H5, H7, H11, H12, H18 y H19):** con las propuestas de
   `docs/NOTIFICACIONES_REGLAS.md`. En H18, esperar unos minutos antes de mandar el «Final» de una eliminatoria empatada.
 
-### Partidos dentro de las noticias (aprobado por el dueño, 6-dic-2026; falta construirlo)
+### Partidos dentro de las noticias (aprobado por el dueño, 6-dic-2026; en la app desde el 6-dic-2026)
 **Recordárselo al dueño cuando esté listo**, con estas instrucciones.
 
 Cómo se usa (en WordPress, al escribir la nota):
-- `[partido América vs Chivas]` en su propia línea: en la app aparece ahí la tarjeta del partido entre esos dos
-  equipos (el próximo si no se ha jugado; si no hay próximo cercano, el último que jugaron). Sus dos equipos salen en
-  «De quién se habla» y se pueden tocar.
+- `[partido América vs Chivas]` en su propia línea: en la app aparece, debajo de la firma, la tarjeta del partido
+  entre esos dos equipos más cercano a la fecha de la nota (en una previa, el próximo; en una crónica, el que acaba de
+  jugarse). Sus dos equipos salen al final en «De quién se habla»: tocarlos abre su perfil y se pueden seguir.
 - `[equipo Cruz Azul]`: agrega ese equipo a «De quién se habla» sin poner un partido.
 - Se escriben los nombres como se ven en la app («América», «Chivas» o «Guadalajara», «Real Madrid»).
 - La categoría de la nota sigue saliendo de la categoría de WordPress.
 
-Qué falta construir:
-- App: leer esas líneas en la nota (`src/services/wordpressApi.ts`), buscar los equipos y el partido en Firestore
-  (sin gastar consultas al proveedor) y llenar los bloques «El partido» y «De quién se habla» de la nota abierta, que
-  ya están diseñados en el prototipo y hoy están ocultos. La línea `[partido …]` no se muestra como texto.
-- Sitio web: mientras no haya un complemento de WordPress, la línea se ve como texto normal en el sitio. El
+- Por ahora solo fútbol, y solo equipos que la app conoce por nombre (los de las ligas principales y las selecciones).
+  Si un nombre no se reconoce, ese equipo no aparece; la nota se ve normal.
+
+Hecho y pendiente:
+- App: hecho (`src/screens/noticias/format.ts` lee las líneas y no las muestra como texto; `refs.ts` busca los equipos
+  y el partido con lo que ya usan la búsqueda y el perfil de equipo).
+- Sitio web: falta. Mientras no haya un complemento de WordPress, la línea se ve como texto normal en el sitio. El
   complemento (que la convierta en la tarjeta del partido) se prepara después.
 
 ### App

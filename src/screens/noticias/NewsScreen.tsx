@@ -6,9 +6,10 @@
 // «Ver el video»), las etiquetas, «¿Qué te pareció?», «Ver en
 // somosanalistas.com» y «Sigue leyendo».
 //
-// Lo que el prototipo tiene y el sitio todavía no manda se oculta:
-// «El partido» (la nota no dice de qué partido habla), «De quién se habla»
-// (no trae equipos) y el tipo de nota (Previa, Crónica…).
+// «El partido» y «De quién se habla» salen de las líneas `[partido América vs
+// Chivas]` y `[equipo Cruz Azul]` que el dueño escribe en la nota (refs.ts;
+// aprobado el 6-dic-2026). Sin esas líneas no aparecen. El tipo de nota
+// (Previa, Crónica…) sigue oculto: el sitio no lo manda.
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Linking, Platform, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -30,6 +31,12 @@ import { isImageUri } from '../../utils/imageUri';
 import type { NewsBlock } from '../../data/types';
 import { byline, isFresh, kickerOf, metaLine, noteParts, publishedMs, summaryOf } from './format';
 import { readReaction, toggleSaved, useFeed, useSavedNews, writeReaction } from './store';
+import { useNoteRefs } from './refs';
+import { MatchCard } from '../../components/MatchCard';
+import { TeamLogo } from '../../ui/v2/TeamLogo';
+import { FollowButton } from '../siguiendo/Parts';
+import { useFavorites } from '../../contexts/FavoritesContext';
+import type { Match } from '../../data/types';
 import { Cover, Kicker, MarkIcon, NewsList, PlayIcon, SectionHead, Toast, useToast, type NewsItem } from './Parts';
 
 const REACT = ['🔥', '❤️', '😮', '👏', '😂', '😤'];
@@ -166,6 +173,9 @@ export function NewsScreen() {
 
   const kicker = kickerOf(article);
   const { summary, blocks } = useMemo(() => noteParts(article), [article]);
+  const refs = useNoteRefs(article);
+  const { isFollowingTeam, toggleFollowTeam } = useFavorites();
+  const openMatch = useCallback((m: Match) => { haptics.light(); navigation.navigate('MatchDetail', { match: m }); }, [navigation]);
 
   return (
     <SafeAreaView style={[s.safe, { backgroundColor: v.bg }]} edges={['top']}>
@@ -205,6 +215,16 @@ export function NewsScreen() {
             </View>
           </View>
 
+          {/* ── El partido (`.aprel`) ── */}
+          {!!refs.match && (
+            <View style={s.aprel}>
+              <Text allowFontScaling={false} style={[s.aprelL, { color: v.t3 }]}>{t('nwx.matchL')}</Text>
+              <View style={[s.aprelCard, { backgroundColor: v.card }]}>
+                <MatchCard match={refs.match} onPress={openMatch} last />
+              </View>
+            </View>
+          )}
+
           <View style={s.body}>
             {blocks.map((b, i) => <Block key={i} b={b} />)}
           </View>
@@ -216,6 +236,30 @@ export function NewsScreen() {
                   <Text style={[s.tagT, { color: v.t2 }]}>{tag}</Text>
                 </View>
               ))}
+            </View>
+          )}
+
+          {/* ── De quién se habla (`.apsec` con `.apt`): tocar el equipo abre su perfil ── */}
+          {refs.teams.length > 0 && (
+            <View style={[s.apsec, { borderTopColor: v.border }]}>
+              <Text style={[s.h4, { color: v.t1 }]}>{t('nwx.whoT')}</Text>
+              {refs.teams.map(tm => {
+                const on = isFollowingTeam(String(tm.id));
+                return (
+                  <View key={tm.id} style={s.apt}>
+                    <Pressable
+                      onPress={() => { haptics.light(); navigation.navigate('TeamDetail', { teamId: tm.id, teamName: tm.name, teamLogo: tm.logo, seasonId: tm.seasonId }); }}
+                      accessibilityRole="button"
+                      accessibilityLabel={tm.name}
+                      style={({ pressed }) => [s.aptGo, pressed && { opacity: 0.7 }]}
+                    >
+                      <View style={s.aptLg}><TeamLogo logo={tm.logo} size={28} /></View>
+                      <Text numberOfLines={1} style={[s.aptB, { color: v.t1 }]}>{tm.name}</Text>
+                    </Pressable>
+                    <FollowButton followed={on} label={on ? t('sx.following') : t('sx.follow')} onPress={() => toggleFollowTeam(String(tm.id))} name={tm.name} />
+                  </View>
+                );
+              })}
             </View>
           )}
 
@@ -311,6 +355,13 @@ const s = StyleSheet.create({
   tagT: { fontSize: 12, fontWeight: '600', lineHeight: lh(12) },
 
   apsec: { gap: 8, borderTopWidth: 1, paddingTop: 14 },
+  aprel: { gap: 6 },
+  aprelL: { fontSize: 10.5, fontWeight: '800', letterSpacing: 0.07 * 10.5, textTransform: 'uppercase', lineHeight: lh(10.5) },
+  aprelCard: { borderRadius: 12, overflow: 'hidden' },
+  apt: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  aptGo: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  aptLg: { width: 30, alignItems: 'center' },
+  aptB: { flex: 1, fontSize: 14, fontWeight: '700', lineHeight: lh(14) },
   h4: { fontSize: 13.5, fontWeight: '800', lineHeight: lh(13.5) },
   rxs: { flexDirection: 'row', gap: 8 },
   rx: { flex: 1, height: 44, borderRadius: 12, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },

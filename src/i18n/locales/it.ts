@@ -806,6 +806,8 @@ const it: TranslationKeys = {
     share: 'Condividi',
     video: 'Guarda il video',
     videoSub: 'Si apre su {{host}}',
+    matchL: 'La partita',
+    whoT: 'Di chi si parla',
     reactT: 'Cosa ne pensi?',
     reactNone: 'Scegli una reazione.',
     reacted: 'Hai reagito con {{e}}. Toccane un’altra per cambiarla.',

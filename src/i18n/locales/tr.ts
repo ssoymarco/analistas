@@ -803,6 +803,8 @@ const tr: TranslationKeys = {
     share: 'Paylaş',
     video: 'Videoyu izle',
     videoSub: '{{host}} üzerinde açılır',
+    matchL: 'Maç',
+    whoT: 'Kimden bahsediliyor',
     reactT: 'Nasıl buldun?',
     reactNone: 'Bir tepki seç.',
     reacted: '{{e}} ile tepki verdin. Değiştirmek için başka birine dokun.',
