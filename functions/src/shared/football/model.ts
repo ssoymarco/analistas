@@ -140,7 +140,7 @@ export interface FbEvent {
   team: 'home' | 'away';
   player: string;
   playerId?: number;
-  /** Assist for goals; player coming ON for substitutions. */
+  /** Assist for goals; player going OFF for substitutions (`player` is the one coming ON). */
   relatedPlayer?: string;
   relatedPlayerId?: number;
   /** Raw API detail/comments, e.g. "Goal cancelled", "Foul". */
@@ -187,6 +187,16 @@ export interface FbLineupPlayer {
   goals?: number;
   assists?: number;
   imageUrl?: string;
+  /** Starters: stoppage minutes of `substituteMinute` (90+3 → 3). */
+  substituteAddedTime?: number;
+  /** Starters taken off: who came on for them (display surname). */
+  replacedByName?: string;
+  /** Bench players who came on: minute (+ stoppage) and whom they replaced. */
+  subInMinute?: number;
+  subInAddedTime?: number;
+  replacedId?: string;
+  /** Display surname of the player taken off ("B. González" when two share it). */
+  replacedName?: string;
 }
 
 export interface FbLineup {
@@ -212,7 +222,11 @@ export interface FbPlayerRating {
   keyPasses?: number;
   tackles?: number;
   saves?: number;
+  /** Accurate passes as a percentage 0-100 (0 when no passes). */
   passAccuracy: number;
+  /** Passes attempted / completed (API-Sports' `passes.accuracy` is this COUNT, not a %). */
+  passes?: number;
+  passesAccurate?: number;
   duelsWon?: number;
   isMOTM?: boolean;
 }
@@ -367,6 +381,9 @@ export const FbTopics = {
 //   fb_team_fixtures/{teamId}_{season}     FbTeamFixturesDoc
 //   fb_team_stats/{teamId}_{league}_{season} FbTeamStatsDoc
 //   fb_players/{playerId}                  FbPlayerDoc
+//   fb_player_extras/{playerId}            FbPlayerExtrasDoc
+//   fb_player_career/{playerId}            FbPlayerCareerDoc
+//   fb_team_details/{teamId}_{season}      FbTeamDetailsDoc
 //   fb_coaches/{coachId}                   FbCoachDoc
 //   fb_venues/{venueId}                    FbVenueDoc
 //   fb_leagues/{leagueId}                  FbLeagueDoc
@@ -386,7 +403,7 @@ export interface FbCached {
 export type FbOnDemandKind =
   | 'match' | 'matchPreview' | 'day'
   | 'team' | 'teamFixtures' | 'teamStats'
-  | 'player' | 'coach' | 'venue'
+  | 'player' | 'playerExtras' | 'playerCareer' | 'teamDetails' | 'coach' | 'venue'
   | 'league' | 'leagueFixtures' | 'standings' | 'topPlayers'
   | 'search' | 'legacyPlayers';
 
@@ -493,6 +510,53 @@ export interface FbPrediction {
   } | null;
 }
 
+/**
+ * Our own "probable lineup" (API-Sports has none): the confirmed XI of the
+ * team's previous match, shown until the real lineup is published. Lives in
+ * `fb_match_previews/{id}.probable`. Only built before kick-off and only when
+ * that previous match is at most PROBABLE_MAX_AGE_DAYS before this one.
+ */
+export interface FbProbablePlayer {
+  id: string;
+  name: string;
+  shortName: string;
+  number: number;
+  position: string;
+  positionShort: string;
+  x: number;
+  y: number;
+  formationRow?: number;
+  formationCol?: number;
+  formationRowSize?: number;
+  isCaptain?: boolean;
+  imageUrl?: string;
+  /**
+   * Likely unavailable: on the provider's absence list for this match
+   * (`source: 'provider'`), or sent off in that previous match
+   * (`source: 'redCard'`, type 'suspension', reason 'Red Card').
+   */
+  unavailable?: { type: FbAbsenceType; reason: string; source: 'provider' | 'redCard' };
+}
+
+export interface FbProbableLineup {
+  teamId: string;
+  formation: string;
+  starters: FbProbablePlayer[];
+  coach: string;
+  coachId?: number;
+  coachImageUrl?: string;
+  /** The previous match the XI comes from. */
+  source: {
+    matchId: string;
+    timestamp: number;
+    opponent: FbTeamRef;
+    isHome: boolean;
+    goalsFor: number;
+    goalsAgainst: number;
+    league: string;
+  };
+}
+
 export interface FbFormRow {
   matchId: string;
   timestamp: number;
@@ -524,6 +588,8 @@ export interface FbMatchPreviewDoc extends FbCached {
   /** Previous meetings, newest first. */
   h2h: FbH2HRow[];
   absences: { home: FbAbsence[]; away: FbAbsence[] };
+  /** Our probable XIs (see FbProbableLineup). Absent on previews built before kick-off was near / after it. */
+  probable?: { home: FbProbableLineup | null; away: FbProbableLineup | null };
   prediction: FbPrediction | null;
   /** Last finished matches per side, newest first (max 5). */
   form: { home: FbFormRow[]; away: FbFormRow[] };
@@ -693,6 +759,87 @@ export interface FbPlayerDoc extends FbCached {
   stats: FbPlayerSeasonStat[];
   seasonsLoaded: number[];
   career: FbPlayerCareerEntry[];
+}
+
+/** One competition of one closed season in a player's career (slim: the career table's numbers). */
+export interface FbCareerRow {
+  /** Provider id, or "x-<name>" for the old seasons' rows that come without one. */
+  leagueId: string;
+  league: string;
+  teamId: string;
+  team: string;
+  apps: number;
+  starts: number;
+  minutes: number;
+  goals: number;
+  assists: number;
+  yellow: number;
+  red: number;
+  rating: number | null;
+}
+
+/**
+ * fb_player_career/{playerId} — closed seasons (older than the two in
+ * fb_players), one provider call each, kept for good (kind `playerCareer`,
+ * also filled at night for popular players). `pending` > 0: more to load.
+ */
+export interface FbPlayerCareerDoc extends FbCached {
+  playerId: string;
+  /** Season → rows ({} for a season the provider has nothing on). */
+  seasons: Record<string, FbCareerRow[]>;
+  /** Every season the player has (from his teams), newest first. */
+  known: number[];
+  pending: number;
+}
+
+/** Titles and final places (rows without a season are dropped: they repeat others). */
+export interface FbTrophy {
+  /** Provider name, e.g. "UEFA Champions League", "Super Cup" (the country tells which). */
+  competition: string;
+  country: string;
+  /** "2016/2017" or "2017". */
+  season: string;
+  place: 'winner' | 'runnerUp';
+}
+
+/** Club move as the provider has it (incomplete: some moves are missing). */
+export interface FbTransfer {
+  date: string;
+  /** Fee or kind: "€ 100M", "Loan", "Free"… (null when unknown). */
+  type: string | null;
+  fromId: string | null;
+  from: string;
+  toId: string | null;
+  to: string;
+}
+
+export interface FbSidelined {
+  /** Provider wording, e.g. "Knee Injury" (the app translates it). */
+  type: string;
+  start: string;
+  end: string | null;
+}
+
+/** fb_player_extras/{playerId} — honours, transfers and injuries (kind `playerExtras`, monthly). */
+export interface FbPlayerExtrasDoc extends FbCached {
+  playerId: string;
+  trophies: FbTrophy[];
+  transfers: FbTransfer[];
+  sidelined: FbSidelined[];
+}
+
+/**
+ * fb_team_details/{teamId}_{season} — marker of the `teamDetails` kind: every
+ * finished fixture of the team's season has its final `fb_match_details` (with
+ * players' lines) and its `fb_matches` row. Feeds the player page's match list.
+ */
+export interface FbTeamDetailsDoc extends FbCached {
+  teamId: string;
+  season: number;
+  /** Fixture ids whose final detail is stored. */
+  done: string[];
+  /** Finished fixtures still to fetch (more than one build's cap): ask again. */
+  pending: number;
 }
 
 export interface FbCoachDoc extends FbCached {

@@ -8,15 +8,16 @@
 
 import { getLeaguePopularity } from '../shared/football/leagues';
 import type {
-  FbAbsence, FbAbsenceType, FbCoachDoc, FbCoachRef, FbFixtureLite, FbFormRow, FbH2HRow,
+  FbAbsence, FbAbsenceType, FbCareerRow, FbCoachDoc, FbCoachRef, FbFixtureLite, FbFormRow, FbH2HRow,
   FbHomeAwayTotal, FbLeagueDoc, FbMinuteBucket, FbPlayerCareerEntry, FbPlayerDoc,
   FbPlayerSeasonStat, FbPositionShort, FbPrediction, FbSearchPlayer, FbSearchTeam,
-  FbSquadPlayer, FbTeamDoc, FbTeamLeagueRef, FbTeamRef, FbTeamStatsDoc, FbVenue,
+  FbSidelined, FbSquadPlayer, FbTeamDoc, FbTeamLeagueRef, FbTeamRef, FbTeamStatsDoc, FbTransfer, FbTrophy, FbVenue,
 } from '../shared/football/model';
 import type {
   AfCoachEntry, AfFixtureCore, AfHomeAwayTotal, AfInjuryEntry, AfLeagueEntry, AfLeagueFull,
   AfMinuteMap, AfPlayerProfile, AfPlayerProfileEntry, AfPlayerSeasonBlock, AfPlayerSeasonEntry,
-  AfPlayerTeamsEntry, AfPredictionEntry, AfSquadEntry, AfTeamEntry, AfTeamSeasonStats, AfVenue,
+  AfPlayerTeamsEntry, AfPredictionEntry, AfSidelinedEntry, AfSquadEntry, AfTeamEntry, AfTeamSeasonStats,
+  AfTransferEntry, AfTrophyEntry, AfVenue,
 } from './apisports-types';
 import { deriveShortName, isFinishedShort } from './mapping';
 
@@ -465,6 +466,154 @@ export function mapPlayer(
     seasonsLoaded: [...seasonsLoaded].sort((a, b) => b - a),
     career,
   };
+}
+
+// ── Player career (closed seasons) ──────────────────────────────────────────
+
+/** Names the provider uses for the same competition in old seasons, after `basicName`. */
+const COMPETITION_ALIASES: Record<string, string> = {
+  'european championship': 'euro',
+  'euro championship': 'euro',
+  'friendly international': 'friendlies',
+  'world cup qualifiers': 'world cup qualification',
+  'world cup qualification europe': 'world cup qualification',
+  'euro qualification': 'euro qualification',
+  'fa community shield': 'community shield',
+};
+
+const basicName = (name: string) => name.toLowerCase()
+  .replace(/[^a-z0-9 ]+/g, ' ').replace(/\b(uefa|fifa|the)\b/g, ' ').replace(/\s+/g, ' ').trim();
+
+/**
+ * One key per competition whatever the spelling: "UEFA European Championship"
+ * and "Euro" (2004), "FIFA Intercontinental Cup" and "FIFA Club World Cup"
+ * (the Club World Cup until 2023). Pure — exported for tests.
+ */
+export function canonicalCompetition(name: string, season: number): string {
+  const b = basicName(name);
+  if (b === 'intercontinental cup' && season < 2024) return 'club world cup';
+  return COMPETITION_ALIASES[b] ?? b;
+}
+
+/**
+ * A closed season's rows. Old seasons mostly come without a competition id and
+ * often twice under two names (one copy with minutes, the other with assists);
+ * some ids-less rows are plainly wrong (a "King's Cup" with 16 PJ/14 G repeated
+ * every year next to the real one). Per team and competition:
+ *  - with a row that has an id, that row wins; a row without id only fills its
+ *    empty fields, and only when both count the same matches;
+ *  - with none, the rows are merged field by field (largest value).
+ * A super cup with more than a handful of matches is another competition's
+ * numbers under the wrong name (Cristiano's "Super Cup 2022": 31 PJ/35 G, a
+ * copy of his Pro League 2023/24) and is dropped.
+ * Pure — exported for tests.
+ */
+export function mapCareerSeason(blocks: AfPlayerSeasonBlock[], season: number): FbCareerRow[] {
+  interface Cand { row: FbCareerRow; hasId: boolean }
+  const groups = new Map<string, Cand[]>();
+  for (const b of blocks) {
+    const name = (b.league?.name ?? '').trim();
+    if (!b.team?.id || !name) continue;
+    const rating = b.games?.rating ? parseFloat(b.games.rating) : NaN;
+    const row: FbCareerRow = {
+      leagueId: b.league?.id ? String(b.league.id) : `x-${basicName(name).replace(/ /g, '-')}`,
+      league: name,
+      teamId: String(b.team.id),
+      team: b.team.name ?? '',
+      apps: b.games?.appearences ?? 0,
+      starts: b.games?.lineups ?? 0,
+      minutes: b.games?.minutes ?? 0,
+      goals: b.goals?.total ?? 0,
+      assists: b.goals?.assists ?? 0,
+      yellow: b.cards?.yellow ?? 0,
+      red: (b.cards?.red ?? 0) + (b.cards?.yellowred ?? 0),
+      rating: Number.isFinite(rating) && rating > 0 ? Math.round(rating * 100) / 100 : null,
+    };
+    const key = `${row.teamId}|${canonicalCompetition(name, season)}`;
+    groups.set(key, [...(groups.get(key) ?? []), { row, hasId: !!b.league?.id }]);
+  }
+  const NUM: Array<'apps' | 'starts' | 'minutes' | 'goals' | 'assists' | 'yellow' | 'red'> =
+    ['apps', 'starts', 'minutes', 'goals', 'assists', 'yellow', 'red'];
+  const out: FbCareerRow[] = [];
+  for (const cands of groups.values()) {
+    const withId = cands.filter(c => c.hasId).sort((a, b) => b.row.apps - a.row.apps);
+    let row: FbCareerRow;
+    if (withId.length) {
+      row = { ...withId[0].row };
+      for (const c of cands) {
+        if (c.hasId || c.row.apps !== row.apps) continue;
+        for (const k of NUM) if (!row[k] && c.row[k]) row[k] = c.row[k];
+        if (row.rating == null) row.rating = c.row.rating;
+      }
+    } else {
+      row = { ...cands[0].row };
+      for (const c of cands.slice(1)) {
+        for (const k of NUM) row[k] = Math.max(row[k], c.row[k]);
+        if (row.rating == null) row.rating = c.row.rating;
+      }
+    }
+    if (row.apps <= 0) continue;
+    if (SUPER_CUP_RE.test(row.league) && row.apps > MAX_SUPER_CUP_APPS) continue;
+    out.push(row);
+  }
+  return out.sort((a, b) => b.apps - a.apps);
+}
+
+/** One-off finals between champions: a player can't play more than a few in a season. */
+const SUPER_CUP_RE = /super ?cup|supercopa|supercoppa|supercoupe|community shield|campe[oó]n de campeones/i;
+const MAX_SUPER_CUP_APPS = 4;
+
+// ── Player extras: honours, transfers, injuries ─────────────────────────────
+
+/**
+ * Titles and runner-up places, cleaned: the provider repeats competitions in
+ * rows without a season (Cristiano: 94 rows = 61 with a season + 33 repeats),
+ * and may list the same row twice. Other places (3rd…) are left out.
+ */
+export function mapTrophies(rows: AfTrophyEntry[]): FbTrophy[] {
+  const seen = new Set<string>();
+  const out: FbTrophy[] = [];
+  for (const r of rows) {
+    const season = (r.season ?? '').trim();
+    const competition = (r.league ?? '').trim();
+    if (!season || !competition) continue;
+    const place = /^winner$/i.test(r.place) ? 'winner' : /^2nd/i.test(r.place) ? 'runnerUp' : null;
+    if (!place) continue;
+    const country = (r.country ?? '').trim();
+    const key = `${competition}|${country}|${season}|${place}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ competition, country, season, place });
+  }
+  // Newest first: "2024/2026" and "2025" both sort by their first year.
+  return out.sort((a, b) => Number(b.season.slice(0, 4)) - Number(a.season.slice(0, 4)));
+}
+
+export function mapTransfers(entries: AfTransferEntry[]): FbTransfer[] {
+  const seen = new Set<string>();
+  const out: FbTransfer[] = [];
+  for (const t of entries.flatMap(e => e.transfers ?? [])) {
+    if (!t.date || !t.teams?.in?.name) continue;
+    const key = `${t.date}|${t.teams.in.id}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({
+      date: t.date,
+      type: t.type && t.type !== 'N/A' && t.type !== '-' ? t.type : null,
+      fromId: t.teams.out?.id ? String(t.teams.out.id) : null,
+      from: t.teams.out?.name ?? '',
+      toId: t.teams.in.id ? String(t.teams.in.id) : null,
+      to: t.teams.in.name,
+    });
+  }
+  return out.sort((a, b) => b.date.localeCompare(a.date));
+}
+
+export function mapSidelined(rows: AfSidelinedEntry[]): FbSidelined[] {
+  return rows
+    .filter(r => r.type && r.start)
+    .map(r => ({ type: r.type as string, start: r.start as string, end: r.end || null }))
+    .sort((a, b) => b.start.localeCompare(a.start));
 }
 
 export function mapCoach(c: AfCoachEntry): Cacheless<FbCoachDoc> {

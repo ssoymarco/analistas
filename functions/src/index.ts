@@ -19,7 +19,7 @@ import './admin-init';
 
 // ── Football (API-Sports) ───────────────────────────────────────────────────
 export {
-  fbPollLive, fbSyncFixtures, fbSyncStandings, fbDailyLeagues, fbAdmin, fbOnDemand, fbEstadio,
+  fbPollLive, fbSyncFixtures, fbSyncStandings, fbDailyLeagues, fbPlayerCareers, fbAdmin, fbOnDemand, fbEstadio,
 } from './football/functions';
 
 // ── Basketball: NBA y LNBP (API-Sports, since Dec 2026) ────────────────────
