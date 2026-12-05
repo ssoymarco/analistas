@@ -6,6 +6,14 @@ copia de cada respuesta del proveedor en el momento en que cambió.
 Sirven para dos cosas: saber cada cuánto actualiza el proveedor, y **reproducir la sesión** contra el servidor para
 probar las notificaciones cuando no hay carreras (la temporada 2026 termina el 6 de diciembre).
 
+## Fórmula 1
+
+`../medir.py <minutos> <carpeta> <id de la sesión> [id…]` consulta cada 10 s el estado y la clasificación, y cada 30 s
+vueltas rápidas, paradas y parrilla. Guarda `cambios.log` y cada respuesta que cambió.
+
+`abudabi-fp1.tar.gz`: Práctica 1 del Gran Premio de Abu Dabi (id 2619), viernes 4-dic-2026, de 09:21 a 10:46 UTC.
+El resultado está en `docs/MULTIDEPORTE_PENDIENTES.md`, «F1: medición del vivo».
+
 ## NFL
 
 `../nfl_medir.py <minutos> <carpeta> <id del partido>` guarda `cambios.log`, cada respuesta que cambió y

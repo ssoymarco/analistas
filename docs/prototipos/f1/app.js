@@ -653,6 +653,36 @@ function champ(c) {
 const ptabs = (tabs, c) => `<div class="ptabs" role="tablist">${tabs.map(([k, l]) => `<button class="pt" role="tab" data-set="tab=${k}" aria-selected="${c.tab === k}">${l}</button>`).join('')}</div>`;
 const strip = arr => `<div class="strip">${arr.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>`;
 const kv = (l, v) => `<div class="kv"><span>${l}</span><b>${v}</b></div>`;
+
+/* ── «Su camino en la tabla» de los dos equipos de un partido: pieza común de la previa de fútbol, NFL y NBA ──
+   Es la gráfica del perfil de equipo (fbp.js, clases «fqev») con dos líneas, una del color de cada equipo. Al tocar una
+   jornada o semana se lee el lugar de los dos. Cada deporte calcula sus lugares y llama a camino() con:
+   {key, unit:'Jornada'|'Semana', pre:'J'|'S', rounds:[números], n:equipos en la tabla, marks:[lugares con línea y etiqueta],
+    teams:[{a:siglas, name, logo, c:color, pos:[lugar por ronda], sub}], cap}. La ronda tocada se guarda por partido. */
+const CAM = {sel:{}, d:{}};
+function caminoBody(o) {
+  const R = o.rounds.length, W = 100, H = 50, x = i => 2 + i * 96 / Math.max(1, R - 1), y = p => 3 + (p - 1) * 44 / Math.max(1, o.n - 1), yp = p => y(p) / H * 100;
+  const sel = CAM.sel[o.key] != null && CAM.sel[o.key] < R ? CAM.sel[o.key] : R - 1, xs = x(sel);
+  const step = Math.ceil(R / 7), tk = []; for (let i = 0; i < R; i += step) tk.push(i);          // marcas del eje: unas siete, y siempre la última
+  if (tk[tk.length - 1] !== R - 1) { if (R - 1 - tk[tk.length - 1] < step * .6 && tk.length > 1) tk.pop(); tk.push(R - 1); }
+  return `<div class="fqev cam"><div class="ch"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${o.marks.map(p => `<path d="M2 ${y(p)}H98" class="gr"/>`).join('')}${tk.map(i => `<path d="M${x(i)} 2V48" class="gv"/>`).join('')}${o.teams.map(t => `<polyline points="${t.pos.map((p, i) => `${x(i).toFixed(2)},${y(p).toFixed(2)}`).join(' ')}" class="on" style="stroke:${t.c}"/>`).join('')}</svg>
+      ${o.teams.map(t => t.pos.map((p, i) => `<i class="fqdt" style="left:${x(i)}%;top:${yp(p)}%;background:${t.c}"></i>`).join('')).join('')}
+      <i class="fqgl" style="left:${xs}%"></i>${o.teams.map(t => `<b class="fqd" style="left:${xs}%;top:${yp(t.pos[sel])}%;background:${t.c}"></b>`).join('')}
+      <span class="fqtip ${xs > 60 ? 'r' : xs < 40 ? 'l' : ''}" style="left:${xs}%">${o.unit} ${o.rounds[sel]}${o.teams.map(t => ` · <i style="background:${t.c}"></i>${esc(t.a)} <b>${ord(t.pos[sel])}</b>`).join('')}</span>
+      ${o.rounds.map((r, i) => `<button class="fqcol" data-cam="${o.key}:${i}" style="left:${x(i)}%;width:${96 / Math.max(1, R - 1)}%" aria-label="${o.unit} ${r}: ${o.teams.map(t => `${esc(t.name)}, ${ord(t.pos[i])} lugar`).join('; ')}"></button>`).join('')}
+      ${o.marks.map(p => `<span class="yl" style="top:${yp(p)}%">${ord(p)}</span>`).join('')}</div>
+    <div class="xl">${tk.map(i => `<span style="left:${x(i)}%">${o.pre}${o.rounds[i]}</span>`).join('')}</div></div>`;
+}
+function camino(o) {
+  if (o.rounds.length < 3 || o.teams.some(t => !t.pos || t.pos.length !== o.rounds.length)) return '';
+  CAM.d[o.key] = o; const [a, b] = o.teams, sub = t => t.sub ? `<small>${esc(t.sub)}</small>` : '';
+  return `<div class="blk"><h3>Su camino en la tabla</h3><div class="sides cams"><span><i style="background:${a.c}"></i>${a.logo}${esc(a.name)}${sub(a)}</span><span>${esc(b.name)}${sub(b)}${b.logo}<i style="background:${b.c}"></i></span></div>${caminoBody(o)}${o.cap ? `<div class="cap">${o.cap}</div>` : ''}</div>`;
+}
+document.addEventListener('click', e => {          // tocar una jornada o semana: se redibuja solo la gráfica, sin mover la pantalla
+  const b = e.target.closest('[data-cam]'); if (!b) return;
+  const j = b.dataset.cam.lastIndexOf(':'), key = b.dataset.cam.slice(0, j), el = b.closest('.cam');
+  CAM.sel[key] = +b.dataset.cam.slice(j + 1); if (el && CAM.d[key]) el.outerHTML = caminoBody(CAM.d[key]);
+});
 const tile = (v, l) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`;
 const flagOf = cc => cc ? String.fromCodePoint(...[...cc].map(ch => 127397 + ch.charCodeAt(0))) : '';
 const CTRY = {MX:'México',AR:'Argentina',ES:'España',FI:'Finlandia',DE:'Alemania',GB:'Reino Unido',NL:'Países Bajos',FR:'Francia',CA:'Canadá',MC:'Mónaco',TH:'Tailandia',JP:'Japón',NZ:'Nueva Zelanda',AU:'Australia',IT:'Italia',BR:'Brasil',US:'Estados Unidos',DK:'Dinamarca',SE:'Suecia',EE:'Estonia',BG:'Bulgaria'};

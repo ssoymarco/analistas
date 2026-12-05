@@ -564,9 +564,29 @@ const NF = (function () {
     const all = [...(N.H[g.id] || []).filter(x => x[0] < iso(g).slice(0, 10))]; for (const x of season) if (!all.some(y => Math.abs(Date.parse(y[0]) - Date.parse(x[0])) < 2 * 864e5)) all.push(x);
     return all.sort((a, b) => a[0] < b[0] ? 1 : -1);
   }
+  /* «Su camino en la tabla»: el lugar de los dos en su conferencia al cierre de cada semana jugada (pieza común camino()).
+     Mismo orden que la pestaña Tabla: primero los cuatro líderes de división y después el resto. Los empates de las semanas
+     pasadas se deshacen con la marca en la división, en la conferencia y la diferencia de puntos (el proveedor solo da la
+     tabla de hoy); la última semana usa el orden de la Tabla para que el lugar sea el mismo en toda la pantalla. */
+  function tablePath(g) {
+    const reg = N.G.filter(x => N.R[x.r].st === 'reg'), wks = [...new Set(reg.map(x => x.r))].sort((a, b) => a - b).filter(w => w < g.r && reg.filter(x => x.r === w).every(x => x.hq && !x.lv));
+    const ids = Object.keys(N.T).map(Number), rc = {}, pos = {[g.a]:[], [g.h]:[]}, Z = () => ({w:0, l:0, t:0}); for (const t of ids) rc[t] = {...Z(), pf:0, pa:0, d:Z(), c:Z()};
+    const by = (a, b) => pctOf(rc[b]) - pctOf(rc[a]) || pctOf(rc[b].d) - pctOf(rc[a].d) || pctOf(rc[b].c) - pctOf(rc[a].c) || (rc[b].pf - rc[b].pa) - (rc[a].pf - rc[a].pa);
+    const now = (a, b) => pctOf(N.ST[b]) - pctOf(N.ST[a]) || (N.ST[b].pf - N.ST[b].pa) - (N.ST[a].pf - N.ST[a].pa);
+    wks.forEach((w, n) => {
+      for (const x of reg) if (x.r === w) { const hp = tot(x.hq), ap = tot(x.aq), H = rc[x.h], A = rc[x.a]; if (!H || !A) continue;
+        const add = (R, k) => { R[k]++; }, same = T(x.h).conf === T(x.a).conf, dv = same && T(x.h).div === T(x.a).div, rs = hp > ap ? ['w', 'l'] : ap > hp ? ['l', 'w'] : ['t', 't'];
+        H.pf += hp; H.pa += ap; A.pf += ap; A.pa += hp; add(H, rs[0]); add(A, rs[1]); if (same) { add(H.c, rs[0]); add(A.c, rs[1]); } if (dv) { add(H.d, rs[0]); add(A.d, rs[1]); } }
+      const hoy = n === wks.length - 1 && ids.every(t => N.ST[t] && N.ST[t].w === rc[t].w && N.ST[t].l === rc[t].l && N.ST[t].t === rc[t].t);          // la tabla de hoy es justo la de esta semana
+      for (const t of [g.a, g.h]) { const cf = ids.filter(k => T(k).conf === T(t).conf).sort(hoy ? now : by), lead = new Set(hoy ? cf.filter(k => N.ST[k].pos === 1) : ['Este', 'Norte', 'Sur', 'Oeste'].map(d => cf.find(k => T(k).div === d)));
+        pos[t].push([...cf.filter(k => lead.has(k)), ...cf.filter(k => !lead.has(k))].indexOf(t) + 1); }
+    });
+    const cs = cols(g), tm = (t, i) => ({a:T(t).a, name:T(t).s, logo:lg(t), c:`color-mix(in srgb, ${cs[i]} 86%, var(--t1))`, pos:pos[t], sub:T(t).conf});
+    return camino({key:'nf' + g.id, unit:'Semana', pre:'S', rounds:wks.map(w => +N.R[w].lab.replace(/\D/g, '')), n:16, marks:[1, 7, 16], teams:[tm(g.a, 0), tm(g.h, 1)], cap:'Lugar en su conferencia al cierre de cada semana. Los siete primeros van a la postemporada.'});
+  }
   function panePrevia(g) {
     const hh = meetings(g), i = iso(g), p = lp(i);
-    return `${predictions(g)}${market(g)}${how(g)}${matchup(g)}${absences(g)}
+    return `${predictions(g)}${market(g)}${how(g)}${tablePath(g)}${matchup(g)}${absences(g)}
       ${hh.length ? `<div class="blk"><h3>Últimos enfrentamientos</h3>${hh.slice(0, 3).map(h2row).join('')}<button class="more" data-set="tab=h2h" style="display:block;width:100%;text-align:center;margin-top:8px;padding-bottom:0">Ver historial ›</button></div>` : ''}
       <div class="blk"><h3>Información</h3>${kv('Estadio', esc(g.venue || '—'))}${kv('Ciudad', esc(tl(g.city || '—')))}${kv('Inicio', `${DOWL[p.w]} ${p.d} ${MES[p.m]} ${p.y} · ${hm(i)}`)}${kv('Competencia', `NFL · ${N.R[g.r].lab}`)}</div>
       <button class="cta ${gfOn(g) ? 'on' : ''}" data-nf="gf:${g.id}">${gfOn(g) ? '✓ Sigues este partido' : '🔔 Seguir solo este partido'}</button>`;

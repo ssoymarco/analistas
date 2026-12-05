@@ -1,4 +1,5 @@
 # Mide cada cuánto cambia API-Sports F1 durante una sesión. Uso: medir.py <minutos> <carpeta> <id> [id...]
+# Consulta cada 10 s; con la variable MEDIR_CADA=<segundos> se espacia (la clasificación cambia cada 40 s o más) para no gastar la cuenta.
 import sys,json,time,hashlib,subprocess,os,datetime
 mins=float(sys.argv[1]); out=sys.argv[2]; ids=sys.argv[3:]; os.makedirs(out,exist_ok=True)
 B='https://v1.formula-1.api-sports.io/'; last={}; log=open(out+'/cambios.log','a'); n=0; calls=0
@@ -27,5 +28,5 @@ while time.time()<end:
                 log.write(f"{ts:%H:%M:%S} {'CAMBIO' if p in last else 'inicial'} {p} :: {resumen(p,r)}\n"); log.flush()
                 json.dump(r,open(f"{out}/{ts:%d_%H%M%S}_{p.replace('/','_').replace('?','_')}.json",'w'))
             last[p]=h
-    n+=1; time.sleep(max(0,10-(time.time()-t0)))
+    n+=1; time.sleep(max(0,float(os.environ.get('MEDIR_CADA','10'))-(time.time()-t0)))
 log.write(f"FIN llamadas={calls}\n"); log.close()

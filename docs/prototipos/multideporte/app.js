@@ -356,6 +356,22 @@ function predictions(i) {      // same carousel as football; percentages only, n
   return `<div class="prh"><i></i><b>Predicciones</b><span>· NBA</span><span class="sp1"></span><em>${done}/${cards.length}</em></div><div class="prc">${cards.map(c => `<div class="prd"><h4>${c.t}</h4><div class="pro">${c.o.map(([k, big, sub, pct]) =>
     `<button class="po ${v[c.q] === k ? 'sel' : ''} ${v[c.q] ? 'done' : ''}" data-vote="${i.id}:${c.q}:${k}"><b>${esc(big)}</b><span>${esc(sub)}</span>${v[c.q] ? `<em>${pct}%</em>` : ''}</button>`).join('')}</div></div>`).join('')}</div>`;
 }
+/* «Su camino en la tabla»: el lugar de los dos en su conferencia al cierre de cada semana (lunes a domingo); la última es la
+   semana en curso. Usa la pieza común camino() del cascarón (docs/prototipos/f1/app.js); sin ella no se dibuja. */
+function tablePath(i) {
+  if (typeof camino !== 'function') return '';
+  const wk = d => Math.floor((Math.floor(Date.parse(d + 'T12:00:00Z') / 864e5) + 3) / 7), fin = M.fin.filter(g => g.date < i.date).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+  if (!fin.length) return '';
+  const rc = {}, pos = {[i.L]:[], [i.R]:[]}, rounds = [], w0 = wk(fin[0].date), wN = wk(fin[fin.length - 1].date), pct = k => rc[k].w + rc[k].l ? rc[k].w / (rc[k].w + rc[k].l) : 0;
+  for (const k in M.rec) rc[k] = {w:0, l:0};
+  for (let w = w0, j = 0; w <= wN; w++) {
+    for (; j < fin.length && wk(fin[j].date) <= w; j++) { const g = fin[j], hw = g.hs > g.as; rc[g.h][hw ? 'w' : 'l']++; rc[g.a][hw ? 'l' : 'w']++; }
+    for (const t of [i.L, i.R]) pos[t].push(D.order.conf[CONF[D.conf[t]]].slice().sort((a, b) => pct(b) - pct(a) || rc[b].w - rc[a].w).indexOf(t) + 1);
+    rounds.push(w - w0 + 1);
+  }
+  const cs = colors(i), tm = (k, n) => ({a:T[k].a, name:T[k].s, logo:logo(k), c:`color-mix(in srgb, ${cs[n]} 82%, var(--t1))`, pos:pos[k], sub:CONF_ES[D.conf[k]]});
+  return camino({key:'bk' + i.id, unit:'Semana', pre:'S', rounds, n:15, marks:[1, 6, 10, 15], teams:[tm(i.L, 0), tm(i.R, 1)], cap:'Lugar en su conferencia al cierre de cada semana. Del 1.º al 6.º, playoffs directo; del 7.º al 10.º, Play-In.'});
+}
 function panePrevia(i) {
   const o = D.odds[i.id], hh = D.h2h[i.id], A = M.rec[i.L], H = M.rec[i.R];
   let h = predictions(i);
@@ -368,7 +384,7 @@ function panePrevia(i) {
     ${row('Últimos 5', formDots(A.seq), formDots(H.seq))}${row('De visitante / En casa', `${A.aw}-${A.al}`, `${H.hw}-${H.hl}`)}
     ${row('Descanso', rest(i.L), rest(i.R))}${row('Puntos por partido', f1(A.pf / A.n), f1(H.pf / H.n))}${row('Puntos que recibe', f1(A.pa / A.n), f1(H.pa / H.n))}
     ${trends(i).length ? `<ul class="tr">${trends(i).map(t => `<li>${t}</li>`).join('')}</ul>` : ''}</div>`;
-  h += court(i, 'prob');
+  h += tablePath(i) + court(i, 'prob');
   if (hh && hh.played.length) h += `<div class="blk"><h3>Últimos enfrentamientos</h3>${hh.played.slice(-3).reverse().map(h2row).join('')}</div>`;
   const on = ((S.follow.has(i.L) || S.follow.has(i.R)) && !S.gmute.has(i.id)) || S.gfollow.has(i.id);
   return h + infoBlk(i) + `<button class="cta ${on ? 'on' : ''}" data-gf="${i.id}">${on ? '✓ Sigues este partido' : '🔔 Seguir solo este partido'}</button>`;

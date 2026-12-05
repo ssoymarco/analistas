@@ -51,6 +51,14 @@ head = head[:i0] + '''<header class="intro">
   </header>''' + head[i1:]
 n0 = head.index('<section class="notes">'); n1 = head.index('</section>') + len('</section>')
 notes = '''<section class="notes">
+    <h2>Lo nuevo: «Su camino en la tabla» en la previa (fútbol, NFL y NBA)</h2>
+    <ul>
+      <li><b>Qué es:</b> la gráfica del perfil de equipo, ahora en la previa y con los dos equipos del partido: una línea del color de cada uno. Toca una jornada o una semana y se lee el lugar de los dos.</li>
+      <li><b>Fútbol:</b> entra a Fútbol y abre un partido por jugar de LaLiga o de la Premier League (por ejemplo, Athletic – Real Madrid, el domingo 6). Solo sale en ligas con jornadas: en copas y en Liguilla no aparece. En el prototipo solo esas dos ligas tienen la temporada completa cargada; en la app saldría en todas las ligas con jornadas.</li>
+      <li><b>NFL:</b> cualquier partido de la Semana 13. Va semana por semana con el lugar de cada uno en su conferencia (del 1.º al 16.º); la línea del 7.º es el corte de la postemporada.</li>
+      <li><b>NBA:</b> cualquier partido de hoy. Va por semana con el lugar en su conferencia; las líneas del 6.º y del 10.º son los cortes de playoffs directo y de Play-In.</li>
+      <li>El último punto siempre es el mismo lugar que muestran «Cómo llegan» y la pestaña Tabla.</li>
+    </ul>
     <h2>Béisbol · paso 5: en vivo (muestra con juegos reales)</h2>
     <ul>
       <li><b>Cómo verlo:</b> arriba, elige el momento <b>«Mié 2 dic, 21:10 · béisbol en vivo (muestra)»</b>. Abre en Béisbol con cinco juegos reales de la Liga Mexicana del Pacífico, leídos del proveedor esa noche. Con <b>«+5 min», «+20 min» y «+1 hora»</b> adelantas el reloj para ver cómo avanza cada juego hasta el final; si lo dejas abierto, también avanza solo.</li>

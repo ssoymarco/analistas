@@ -1685,6 +1685,11 @@ button.tr{width:100%;font-family:inherit;text-align:left}
 .fqev .fqtip{position:absolute;top:-25px;transform:translateX(-50%);white-space:nowrap;font-size:10.500px;font-weight:600;color:var(--t2);background:var(--elev);border-radius:7px;padding:3px 7px;font-variant-numeric:tabular-nums}.fqev .fqtip b{color:var(--t1);font-weight:800}
 .fqev .fqtip.r{transform:translateX(-100%);margin-left:14px}.fqev .fqtip.l{transform:none;margin-left:-14px}
 .fqev .fqcol{position:absolute;top:-6px;bottom:-22px;transform:translateX(-50%);padding:0;background:none;border:0;min-width:10px}
+/* «Su camino en la tabla» con los dos equipos de un partido (pieza común camino() de app.js, previa de fútbol, NFL y NBA) */
+.cams{margin-bottom:2px}.cams i{border-radius:50%}.cams small{font-size:11px;font-weight:600;color:var(--t3)}
+.fqev.cam polyline.on{stroke-width:2.600}
+.fqev.cam .fqtip i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px}
+.fqev.cam + .cap{margin-top:8px}
 .fqhl{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
 .fqhl button{font-family:inherit;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--t2);padding:5px 10px;border-radius:14px;background:var(--surface);border:1px solid var(--border)}
 .fqhl i{width:8px;height:8px;border-radius:50%;background:var(--tc)}.fqhl [aria-pressed="true"]{color:var(--t1);border-color:var(--t1)}
@@ -2387,6 +2392,14 @@ button.tr{width:100%;font-family:inherit;text-align:left}
   <div class="phone" id="phone" aria-label="Prototipo de la app"></div>
 
   <section class="notes">
+    <h2>Lo nuevo: «Su camino en la tabla» en la previa (fútbol, NFL y NBA)</h2>
+    <ul>
+      <li><b>Qué es:</b> la gráfica del perfil de equipo, ahora en la previa y con los dos equipos del partido: una línea del color de cada uno. Toca una jornada o una semana y se lee el lugar de los dos.</li>
+      <li><b>Fútbol:</b> entra a Fútbol y abre un partido por jugar de LaLiga o de la Premier League (por ejemplo, Athletic – Real Madrid, el domingo 6). Solo sale en ligas con jornadas: en copas y en Liguilla no aparece. En el prototipo solo esas dos ligas tienen la temporada completa cargada; en la app saldría en todas las ligas con jornadas.</li>
+      <li><b>NFL:</b> cualquier partido de la Semana 13. Va semana por semana con el lugar de cada uno en su conferencia (del 1.º al 16.º); la línea del 7.º es el corte de la postemporada.</li>
+      <li><b>NBA:</b> cualquier partido de hoy. Va por semana con el lugar en su conferencia; las líneas del 6.º y del 10.º son los cortes de playoffs directo y de Play-In.</li>
+      <li>El último punto siempre es el mismo lugar que muestran «Cómo llegan» y la pestaña Tabla.</li>
+    </ul>
     <h2>Béisbol · paso 5: en vivo (muestra con juegos reales)</h2>
     <ul>
       <li><b>Cómo verlo:</b> arriba, elige el momento <b>«Mié 2 dic, 21:10 · béisbol en vivo (muestra)»</b>. Abre en Béisbol con cinco juegos reales de la Liga Mexicana del Pacífico, leídos del proveedor esa noche. Con <b>«+5 min», «+20 min» y «+1 hora»</b> adelantas el reloj para ver cómo avanza cada juego hasta el final; si lo dejas abierto, también avanza solo.</li>
@@ -3172,6 +3185,36 @@ function champ(c) {
 const ptabs = (tabs, c) => `<div class="ptabs" role="tablist">${tabs.map(([k, l]) => `<button class="pt" role="tab" data-set="tab=${k}" aria-selected="${c.tab === k}">${l}</button>`).join('')}</div>`;
 const strip = arr => `<div class="strip">${arr.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>`;
 const kv = (l, v) => `<div class="kv"><span>${l}</span><b>${v}</b></div>`;
+
+/* ── «Su camino en la tabla» de los dos equipos de un partido: pieza común de la previa de fútbol, NFL y NBA ──
+   Es la gráfica del perfil de equipo (fbp.js, clases «fqev») con dos líneas, una del color de cada equipo. Al tocar una
+   jornada o semana se lee el lugar de los dos. Cada deporte calcula sus lugares y llama a camino() con:
+   {key, unit:'Jornada'|'Semana', pre:'J'|'S', rounds:[números], n:equipos en la tabla, marks:[lugares con línea y etiqueta],
+    teams:[{a:siglas, name, logo, c:color, pos:[lugar por ronda], sub}], cap}. La ronda tocada se guarda por partido. */
+const CAM = {sel:{}, d:{}};
+function caminoBody(o) {
+  const R = o.rounds.length, W = 100, H = 50, x = i => 2 + i * 96 / Math.max(1, R - 1), y = p => 3 + (p - 1) * 44 / Math.max(1, o.n - 1), yp = p => y(p) / H * 100;
+  const sel = CAM.sel[o.key] != null && CAM.sel[o.key] < R ? CAM.sel[o.key] : R - 1, xs = x(sel);
+  const step = Math.ceil(R / 7), tk = []; for (let i = 0; i < R; i += step) tk.push(i);          // marcas del eje: unas siete, y siempre la última
+  if (tk[tk.length - 1] !== R - 1) { if (R - 1 - tk[tk.length - 1] < step * .6 && tk.length > 1) tk.pop(); tk.push(R - 1); }
+  return `<div class="fqev cam"><div class="ch"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${o.marks.map(p => `<path d="M2 ${y(p)}H98" class="gr"/>`).join('')}${tk.map(i => `<path d="M${x(i)} 2V48" class="gv"/>`).join('')}${o.teams.map(t => `<polyline points="${t.pos.map((p, i) => `${x(i).toFixed(2)},${y(p).toFixed(2)}`).join(' ')}" class="on" style="stroke:${t.c}"/>`).join('')}</svg>
+      ${o.teams.map(t => t.pos.map((p, i) => `<i class="fqdt" style="left:${x(i)}%;top:${yp(p)}%;background:${t.c}"></i>`).join('')).join('')}
+      <i class="fqgl" style="left:${xs}%"></i>${o.teams.map(t => `<b class="fqd" style="left:${xs}%;top:${yp(t.pos[sel])}%;background:${t.c}"></b>`).join('')}
+      <span class="fqtip ${xs > 60 ? 'r' : xs < 40 ? 'l' : ''}" style="left:${xs}%">${o.unit} ${o.rounds[sel]}${o.teams.map(t => ` · <i style="background:${t.c}"></i>${esc(t.a)} <b>${ord(t.pos[sel])}</b>`).join('')}</span>
+      ${o.rounds.map((r, i) => `<button class="fqcol" data-cam="${o.key}:${i}" style="left:${x(i)}%;width:${96 / Math.max(1, R - 1)}%" aria-label="${o.unit} ${r}: ${o.teams.map(t => `${esc(t.name)}, ${ord(t.pos[i])} lugar`).join('; ')}"></button>`).join('')}
+      ${o.marks.map(p => `<span class="yl" style="top:${yp(p)}%">${ord(p)}</span>`).join('')}</div>
+    <div class="xl">${tk.map(i => `<span style="left:${x(i)}%">${o.pre}${o.rounds[i]}</span>`).join('')}</div></div>`;
+}
+function camino(o) {
+  if (o.rounds.length < 3 || o.teams.some(t => !t.pos || t.pos.length !== o.rounds.length)) return '';
+  CAM.d[o.key] = o; const [a, b] = o.teams, sub = t => t.sub ? `<small>${esc(t.sub)}</small>` : '';
+  return `<div class="blk"><h3>Su camino en la tabla</h3><div class="sides cams"><span><i style="background:${a.c}"></i>${a.logo}${esc(a.name)}${sub(a)}</span><span>${esc(b.name)}${sub(b)}${b.logo}<i style="background:${b.c}"></i></span></div>${caminoBody(o)}${o.cap ? `<div class="cap">${o.cap}</div>` : ''}</div>`;
+}
+document.addEventListener('click', e => {          // tocar una jornada o semana: se redibuja solo la gráfica, sin mover la pantalla
+  const b = e.target.closest('[data-cam]'); if (!b) return;
+  const j = b.dataset.cam.lastIndexOf(':'), key = b.dataset.cam.slice(0, j), el = b.closest('.cam');
+  CAM.sel[key] = +b.dataset.cam.slice(j + 1); if (el && CAM.d[key]) el.outerHTML = caminoBody(CAM.d[key]);
+});
 const tile = (v, l) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`;
 const flagOf = cc => cc ? String.fromCodePoint(...[...cc].map(ch => 127397 + ch.charCodeAt(0))) : '';
 const CTRY = {MX:'México',AR:'Argentina',ES:'España',FI:'Finlandia',DE:'Alemania',GB:'Reino Unido',NL:'Países Bajos',FR:'Francia',CA:'Canadá',MC:'Mónaco',TH:'Tailandia',JP:'Japón',NZ:'Nueva Zelanda',AU:'Australia',IT:'Italia',BR:'Brasil',US:'Estados Unidos',DK:'Dinamarca',SE:'Suecia',EE:'Estonia',BG:'Bulgaria'};
@@ -4170,9 +4213,29 @@ const NF = (function () {
     const all = [...(N.H[g.id] || []).filter(x => x[0] < iso(g).slice(0, 10))]; for (const x of season) if (!all.some(y => Math.abs(Date.parse(y[0]) - Date.parse(x[0])) < 2 * 864e5)) all.push(x);
     return all.sort((a, b) => a[0] < b[0] ? 1 : -1);
   }
+  /* «Su camino en la tabla»: el lugar de los dos en su conferencia al cierre de cada semana jugada (pieza común camino()).
+     Mismo orden que la pestaña Tabla: primero los cuatro líderes de división y después el resto. Los empates de las semanas
+     pasadas se deshacen con la marca en la división, en la conferencia y la diferencia de puntos (el proveedor solo da la
+     tabla de hoy); la última semana usa el orden de la Tabla para que el lugar sea el mismo en toda la pantalla. */
+  function tablePath(g) {
+    const reg = N.G.filter(x => N.R[x.r].st === 'reg'), wks = [...new Set(reg.map(x => x.r))].sort((a, b) => a - b).filter(w => w < g.r && reg.filter(x => x.r === w).every(x => x.hq && !x.lv));
+    const ids = Object.keys(N.T).map(Number), rc = {}, pos = {[g.a]:[], [g.h]:[]}, Z = () => ({w:0, l:0, t:0}); for (const t of ids) rc[t] = {...Z(), pf:0, pa:0, d:Z(), c:Z()};
+    const by = (a, b) => pctOf(rc[b]) - pctOf(rc[a]) || pctOf(rc[b].d) - pctOf(rc[a].d) || pctOf(rc[b].c) - pctOf(rc[a].c) || (rc[b].pf - rc[b].pa) - (rc[a].pf - rc[a].pa);
+    const now = (a, b) => pctOf(N.ST[b]) - pctOf(N.ST[a]) || (N.ST[b].pf - N.ST[b].pa) - (N.ST[a].pf - N.ST[a].pa);
+    wks.forEach((w, n) => {
+      for (const x of reg) if (x.r === w) { const hp = tot(x.hq), ap = tot(x.aq), H = rc[x.h], A = rc[x.a]; if (!H || !A) continue;
+        const add = (R, k) => { R[k]++; }, same = T(x.h).conf === T(x.a).conf, dv = same && T(x.h).div === T(x.a).div, rs = hp > ap ? ['w', 'l'] : ap > hp ? ['l', 'w'] : ['t', 't'];
+        H.pf += hp; H.pa += ap; A.pf += ap; A.pa += hp; add(H, rs[0]); add(A, rs[1]); if (same) { add(H.c, rs[0]); add(A.c, rs[1]); } if (dv) { add(H.d, rs[0]); add(A.d, rs[1]); } }
+      const hoy = n === wks.length - 1 && ids.every(t => N.ST[t] && N.ST[t].w === rc[t].w && N.ST[t].l === rc[t].l && N.ST[t].t === rc[t].t);          // la tabla de hoy es justo la de esta semana
+      for (const t of [g.a, g.h]) { const cf = ids.filter(k => T(k).conf === T(t).conf).sort(hoy ? now : by), lead = new Set(hoy ? cf.filter(k => N.ST[k].pos === 1) : ['Este', 'Norte', 'Sur', 'Oeste'].map(d => cf.find(k => T(k).div === d)));
+        pos[t].push([...cf.filter(k => lead.has(k)), ...cf.filter(k => !lead.has(k))].indexOf(t) + 1); }
+    });
+    const cs = cols(g), tm = (t, i) => ({a:T(t).a, name:T(t).s, logo:lg(t), c:`color-mix(in srgb, ${cs[i]} 86%, var(--t1))`, pos:pos[t], sub:T(t).conf});
+    return camino({key:'nf' + g.id, unit:'Semana', pre:'S', rounds:wks.map(w => +N.R[w].lab.replace(/\D/g, '')), n:16, marks:[1, 7, 16], teams:[tm(g.a, 0), tm(g.h, 1)], cap:'Lugar en su conferencia al cierre de cada semana. Los siete primeros van a la postemporada.'});
+  }
   function panePrevia(g) {
     const hh = meetings(g), i = iso(g), p = lp(i);
-    return `${predictions(g)}${market(g)}${how(g)}${matchup(g)}${absences(g)}
+    return `${predictions(g)}${market(g)}${how(g)}${tablePath(g)}${matchup(g)}${absences(g)}
       ${hh.length ? `<div class="blk"><h3>Últimos enfrentamientos</h3>${hh.slice(0, 3).map(h2row).join('')}<button class="more" data-set="tab=h2h" style="display:block;width:100%;text-align:center;margin-top:8px;padding-bottom:0">Ver historial ›</button></div>` : ''}
       <div class="blk"><h3>Información</h3>${kv('Estadio', esc(g.venue || '—'))}${kv('Ciudad', esc(tl(g.city || '—')))}${kv('Inicio', `${DOWL[p.w]} ${p.d} ${MES[p.m]} ${p.y} · ${hm(i)}`)}${kv('Competencia', `NFL · ${N.R[g.r].lab}`)}</div>
       <button class="cta ${gfOn(g) ? 'on' : ''}" data-nf="gf:${g.id}">${gfOn(g) ? '✓ Sigues este partido' : '🔔 Seguir solo este partido'}</button>`;
@@ -5607,7 +5670,7 @@ const FB = (function () {
   const gfOn = g => S.fo.has('fbg' + g.id);
   function panePrevia(g) {
     const l = (h2list(g) || []).filter(x => x[0] <= now());
-    return `${predictions(g)}${market(g)}${how(g)}${absences(g)}${l.length ? `<div class="blk"><h3>Últimos enfrentamientos</h3>${l.slice(0, 3).map(x => h2row(x, g)).join('')}<button class="more" data-set="tab=h2h" style="display:block;width:100%;text-align:center;margin-top:8px;padding-bottom:0">Ver historial ›</button></div>` : ''}${info(g)}
+    return `${predictions(g)}${market(g)}${how(g)}${FBP.duo(g)}${absences(g)}${l.length ? `<div class="blk"><h3>Últimos enfrentamientos</h3>${l.slice(0, 3).map(x => h2row(x, g)).join('')}<button class="more" data-set="tab=h2h" style="display:block;width:100%;text-align:center;margin-top:8px;padding-bottom:0">Ver historial ›</button></div>` : ''}${info(g)}
       <button class="cta ${gfOn(g) ? 'on' : ''}" data-fb="gf:${g.id}">${gfOn(g) ? '✓ Sigues este partido' : '🔔 Seguir solo este partido'}</button>`;
   }
 
@@ -5701,7 +5764,7 @@ const FB = (function () {
     nav:(k, i) => k === 'fbg' ? {k, id:+i, tab:'resumen', tl:'dest'} : k === 'fbt' ? {k, id:+i, tab:'resumen'} : k === 'fbp' ? {k, id:+i, tab:'resumen'} : k === 'fbq' ? (S.fbq = '', {k}) : {k, lg:String(i).split('@')[0], ss:+String(i).split('@')[1] || null, tab:''},          // liga@clave: una temporada anterior
     can:(k, i) => !!F && (k === 'fbg' ? !!BY[+i] && open(BY[+i]) : k === 'fbt' ? !!F.T[i] : k === 'fbp' ? !!(F.PL && F.PL[i]) : k === 'fbq' ? true : !!F.L[String(i).split('@')[0]]),
     team:c => FBP.team(c), player:c => FBP.player(c), search:c => FBP.search(c),
-    x:{get F() { return F; }, get ico() { return ICOs; }, get ALL() { return ALL; }, BY, HT, addIco:t => { if (ICOs >= 0 && t) icons({t, l:{}}); }, hasIco:id => !!ICO.t[id], T, LGA, lg, lgi, sn, byId, D, card, stt, fin, live, open, score, won, evs, isGoal, sideOf, table, rowOf, paneTabla, standRows, dk, dShort, kParts, keyTs, now, pl, f1, iso, rtChip, rtCls, coPic, memo, pshort, ZN, ini},
+    x:{get F() { return F; }, get ico() { return ICOs; }, get ALL() { return ALL; }, BY, HT, addIco:t => { if (ICOs >= 0 && t) icons({t, l:{}}); }, hasIco:id => !!ICO.t[id], T, LGA, lg, lgi, sn, cols, byId, D, card, stt, fin, live, open, score, won, evs, isGoal, sideOf, table, rowOf, paneTabla, standRows, dk, dShort, kParts, keyTs, now, pl, f1, iso, rtChip, rtCls, coPic, memo, pshort, ZN, ini},
     /* Para Noticias: la tarjeta común de un partido y los resultados destacados de las últimas horas. */
     mini:id => F && BY[+id] && open(BY[+id]) ? card(BY[+id], '') : '',
     /* Para la bienvenida: equipos populares que no están en el catálogo de ejemplo, con su liga. */
@@ -5784,6 +5847,15 @@ const FBP = (function () {
   const plog = pid => memo('fqlog' + pid, () => { const p = PL(pid), out = []; if (!p) return out;
     for (const g of teamFx(p.t)) { if (!fin(g)) continue; const d = D(g); if (!d || !d.p) continue; const r = d.p.find(z => z[0] === pid); if (r && r[4]) out.push({g, rt:r[3], m:r[4], gl:r[5], as:r[6], sh:r[7], kp:r[9]}); }
     return out; });
+
+  /* La misma gráfica con los dos equipos del partido, para la previa (pieza común camino() de app.js).
+     Solo en ligas con jornadas y con la temporada completa a la mano: en copas, Liguilla y eliminatorias no sale. */
+  function duo(g) {
+    const L = LGA(g.lg); if (!L || L.cup || !/^Jornada \d+$/.test(g.rd)) return '';
+    const e = evo(g.lg); if (e.rounds[0] !== 1 || !e.pos[g.h] || !e.pos[g.a]) return '';
+    const cs = X.cols(g), mid = Math.ceil(e.n / 2), tm = (id, i) => ({a:T(id).a, name:sn(id), logo:lg(id), c:`color-mix(in srgb, ${cs[i]} 86%, var(--t1))`, pos:e.pos[id]});
+    return camino({key:'fb' + g.id, unit:'Jornada', pre:'J', rounds:e.rounds, n:e.n, marks:[1, mid, e.n], teams:[tm(g.h, 0), tm(g.a, 1)]});
+  }
 
   /* ════ Equipo ════ */
   function teamHdr(id, c, tabsHtml, body) {
@@ -6010,7 +6082,7 @@ const FBP = (function () {
   }
   document.addEventListener('input', e => { if (e.target.id === 'fbqi') { S.fbq = e.target.value; const r = $('#fbqr'); if (r) r.innerHTML = searchBody(); } });
   new MutationObserver(() => { const c = S.nav[S.nav.length - 1], q = $('#fbqi'); if (q && c && c.k === 'fbq' && !c.fx) { c.fx = 1; q.focus(); } }).observe($('#phone'), {childList:true});
-  return {team, player, league, search};
+  return {team, player, league, search, duo};
 })();
 /* ── Selector de temporada ──
    Pieza común a todos los deportes (SEAS) y, debajo, las temporadas anteriores de fútbol (FBH). Las de la NBA: bkh.js.
@@ -6796,6 +6868,22 @@ function predictions(i) {      // same carousel as football; percentages only, n
   return `<div class="prh"><i></i><b>Predicciones</b><span>· NBA</span><span class="sp1"></span><em>${done}/${cards.length}</em></div><div class="prc">${cards.map(c => `<div class="prd"><h4>${c.t}</h4><div class="pro">${c.o.map(([k, big, sub, pct]) =>
     `<button class="po ${v[c.q] === k ? 'sel' : ''} ${v[c.q] ? 'done' : ''}" data-vote="${i.id}:${c.q}:${k}"><b>${esc(big)}</b><span>${esc(sub)}</span>${v[c.q] ? `<em>${pct}%</em>` : ''}</button>`).join('')}</div></div>`).join('')}</div>`;
 }
+/* «Su camino en la tabla»: el lugar de los dos en su conferencia al cierre de cada semana (lunes a domingo); la última es la
+   semana en curso. Usa la pieza común camino() del cascarón (docs/prototipos/f1/app.js); sin ella no se dibuja. */
+function tablePath(i) {
+  if (typeof camino !== 'function') return '';
+  const wk = d => Math.floor((Math.floor(Date.parse(d + 'T12:00:00Z') / 864e5) + 3) / 7), fin = M.fin.filter(g => g.date < i.date).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+  if (!fin.length) return '';
+  const rc = {}, pos = {[i.L]:[], [i.R]:[]}, rounds = [], w0 = wk(fin[0].date), wN = wk(fin[fin.length - 1].date), pct = k => rc[k].w + rc[k].l ? rc[k].w / (rc[k].w + rc[k].l) : 0;
+  for (const k in M.rec) rc[k] = {w:0, l:0};
+  for (let w = w0, j = 0; w <= wN; w++) {
+    for (; j < fin.length && wk(fin[j].date) <= w; j++) { const g = fin[j], hw = g.hs > g.as; rc[g.h][hw ? 'w' : 'l']++; rc[g.a][hw ? 'l' : 'w']++; }
+    for (const t of [i.L, i.R]) pos[t].push(D.order.conf[CONF[D.conf[t]]].slice().sort((a, b) => pct(b) - pct(a) || rc[b].w - rc[a].w).indexOf(t) + 1);
+    rounds.push(w - w0 + 1);
+  }
+  const cs = colors(i), tm = (k, n) => ({a:T[k].a, name:T[k].s, logo:logo(k), c:`color-mix(in srgb, ${cs[n]} 82%, var(--t1))`, pos:pos[k], sub:CONF_ES[D.conf[k]]});
+  return camino({key:'bk' + i.id, unit:'Semana', pre:'S', rounds, n:15, marks:[1, 6, 10, 15], teams:[tm(i.L, 0), tm(i.R, 1)], cap:'Lugar en su conferencia al cierre de cada semana. Del 1.º al 6.º, playoffs directo; del 7.º al 10.º, Play-In.'});
+}
 function panePrevia(i) {
   const o = D.odds[i.id], hh = D.h2h[i.id], A = M.rec[i.L], H = M.rec[i.R];
   let h = predictions(i);
@@ -6808,7 +6896,7 @@ function panePrevia(i) {
     ${row('Últimos 5', formDots(A.seq), formDots(H.seq))}${row('De visitante / En casa', `${A.aw}-${A.al}`, `${H.hw}-${H.hl}`)}
     ${row('Descanso', rest(i.L), rest(i.R))}${row('Puntos por partido', f1(A.pf / A.n), f1(H.pf / H.n))}${row('Puntos que recibe', f1(A.pa / A.n), f1(H.pa / H.n))}
     ${trends(i).length ? `<ul class="tr">${trends(i).map(t => `<li>${t}</li>`).join('')}</ul>` : ''}</div>`;
-  h += court(i, 'prob');
+  h += tablePath(i) + court(i, 'prob');
   if (hh && hh.played.length) h += `<div class="blk"><h3>Últimos enfrentamientos</h3>${hh.played.slice(-3).reverse().map(h2row).join('')}</div>`;
   const on = ((S.follow.has(i.L) || S.follow.has(i.R)) && !S.gmute.has(i.id)) || S.gfollow.has(i.id);
   return h + infoBlk(i) + `<button class="cta ${on ? 'on' : ''}" data-gf="${i.id}">${on ? '✓ Sigues este partido' : '🔔 Seguir solo este partido'}</button>`;

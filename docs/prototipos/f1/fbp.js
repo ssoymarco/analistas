@@ -72,6 +72,15 @@ const FBP = (function () {
     for (const g of teamFx(p.t)) { if (!fin(g)) continue; const d = D(g); if (!d || !d.p) continue; const r = d.p.find(z => z[0] === pid); if (r && r[4]) out.push({g, rt:r[3], m:r[4], gl:r[5], as:r[6], sh:r[7], kp:r[9]}); }
     return out; });
 
+  /* La misma gráfica con los dos equipos del partido, para la previa (pieza común camino() de app.js).
+     Solo en ligas con jornadas y con la temporada completa a la mano: en copas, Liguilla y eliminatorias no sale. */
+  function duo(g) {
+    const L = LGA(g.lg); if (!L || L.cup || !/^Jornada \d+$/.test(g.rd)) return '';
+    const e = evo(g.lg); if (e.rounds[0] !== 1 || !e.pos[g.h] || !e.pos[g.a]) return '';
+    const cs = X.cols(g), mid = Math.ceil(e.n / 2), tm = (id, i) => ({a:T(id).a, name:sn(id), logo:lg(id), c:`color-mix(in srgb, ${cs[i]} 86%, var(--t1))`, pos:e.pos[id]});
+    return camino({key:'fb' + g.id, unit:'Jornada', pre:'J', rounds:e.rounds, n:e.n, marks:[1, mid, e.n], teams:[tm(g.h, 0), tm(g.a, 1)]});
+  }
+
   /* ════ Equipo ════ */
   function teamHdr(id, c, tabsHtml, body) {
     const t = T(id), m = TM(id), k = m ? m.lg : (teamFx(id).map(g => g.lg).find(l => table(l)) || (teamFx(id)[0] || {}).lg), r = k ? rowOf(k, id) : null, fol = S.fo.has('fb' + id);
@@ -297,5 +306,5 @@ const FBP = (function () {
   }
   document.addEventListener('input', e => { if (e.target.id === 'fbqi') { S.fbq = e.target.value; const r = $('#fbqr'); if (r) r.innerHTML = searchBody(); } });
   new MutationObserver(() => { const c = S.nav[S.nav.length - 1], q = $('#fbqi'); if (q && c && c.k === 'fbq' && !c.fx) { c.fx = 1; q.focus(); } }).observe($('#phone'), {childList:true});
-  return {team, player, league, search};
+  return {team, player, league, search, duo};
 })();

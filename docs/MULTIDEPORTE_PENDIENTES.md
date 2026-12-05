@@ -173,18 +173,38 @@ https://claude.ai/artifact/VxL3pzyfZnXYTCb9bqQ2Pu. Código en `docs/prototipos/m
 - [ ] Avisos: inicio, final, **cierre apretado** (diferencia de 5 o menos en el último cuarto),
       jugador seguido. Modo Estadio aplica igual.
 
-### «Su camino en la tabla» en la previa (pedido del dueño, 5-dic-2026; falta diseñarlo en el prototipo)
-Pedido: en la previa de un partido, una gráfica pequeña con cómo se han movido en la tabla **los dos equipos** que
-se enfrentan (la de «Su camino en la tabla» del perfil de equipo, pero con dos líneas). En todos los deportes donde
-haya tabla y tenga sentido.
-- **Fútbol:** sí. Sale de los mismos datos que la gráfica del perfil (`evolution()` en `src/screens/team/logic.ts`,
-  calendario de la temporada en Firestore): no gasta consultas al proveedor. Solo en ligas con jornadas (en copas
-  y liguilla no; en Liga MX, la fase regular).
-- **NFL:** sí, semana por semana (lugar en su división o conferencia), calculado con los resultados ya guardados.
-- **NBA:** posible por semana (lugar en su conferencia); hay que revisar que leer toda la temporada no pese.
-- **F1:** no aplica en la previa de un Gran Premio (no son dos equipos); su equivalente sería el camino en el
-  campeonato en el perfil del piloto o escudería.
-- Pasos: primero se diseña en el prototipo (otra conversación) y después se copia 1:1 a la app.
+### «Su camino en la tabla» en la previa (pedido del dueño, 5-dic-2026; **diseñado en el prototipo**, por confirmar)
+Pedido: en la previa de un partido (fútbol, NFL y NBA), la gráfica «Su camino en la tabla» del perfil de equipo con
+**los dos equipos**: dos líneas, una del color de cada uno; al tocar una jornada o semana se ve el lugar de los dos.
+
+Cómo quedó en el prototipo (5-dic-2026), para copiarlo 1:1 a la app:
+- **Una sola pieza común**: `camino()` y `caminoBody()` en `docs/prototipos/f1/app.js` (estilos junto a los de la
+  gráfica del perfil, en `fbp.css`, clases `cams` y `fqev cam`). Cada deporte calcula los lugares y le pasa:
+  rondas, lugares de cada equipo por ronda, cuántos equipos hay en la tabla, en qué lugares va una línea con
+  etiqueta, y siglas, nombre, logo y color de cada equipo.
+- **Dónde va:** en la pestaña Previa, justo después de «Cómo llegan».
+- **Qué se ve:** título, los dos equipos con su color (visitante a la izquierda en NFL y NBA; local a la izquierda
+  en fútbol, como el resto de la pantalla), la gráfica con un punto por ronda y, arriba de la ronda elegida,
+  «Jornada 14 · ATH 8.º · RMA 3.º». Abre en la última ronda. Tocar otra ronda redibuja solo la gráfica (la pantalla
+  no se mueve). Los colores son los del partido (si se parecen, el segundo equipo usa su alterno).
+- **Fútbol** (`FBP.duo` en `fbp.js`): jornada por jornada, con el mismo cálculo del perfil (`evo`). Solo si la liga no
+  es copa, la ronda del partido es «Jornada N» y la temporada está completa desde la jornada 1. En copas, Liguilla y
+  eliminatorias no se dibuja. Líneas en el 1.º, la mitad y el último lugar.
+- **NFL** (`tablePath` en `nfl.js`): semana por semana (solo semanas completas anteriores al partido), con el **lugar
+  en su conferencia** del 1.º al 16.º, en el orden de la pestaña Tabla (los cuatro líderes de división primero).
+  Línea en el 7.º (corte de postemporada). Se eligió la conferencia y no la división porque del 1.º al 4.º la
+  gráfica casi no se mueve. Los empates de semanas pasadas se deshacen con marca en la división, en la conferencia
+  y diferencia de puntos (aproximación: el proveedor solo da la tabla de hoy); la última semana usa el orden de
+  la tabla del proveedor, así coincide con «Cómo llegan» y con la Tabla.
+- **NBA** (`tablePath` en `docs/prototipos/multideporte/app.js`): por semana (lunes a domingo; la última es la semana en
+  curso), con el lugar en su conferencia del 1.º al 15.º. Líneas en el 6.º (playoffs directo) y el 10.º (Play-In).
+  Pesa poco: se calcula con los resultados que la pantalla ya tiene.
+- **Pie:** en NFL y NBA, una línea que dice qué lugar es («Lugar en su conferencia al cierre de cada semana…»).
+  En fútbol no lleva.
+- **F1:** no aplica (no son dos equipos).
+- En el prototipo, fútbol solo lo muestra en LaLiga y Premier League porque son las ligas con la temporada completa
+  cargada; en la app sale de los mismos datos que la gráfica del perfil (`evolution()` en
+  `src/screens/team/logic.ts`), sin gastar consultas.
 
 ### App
 - [ ] Pasar el prototipo a pantallas reales: menú de deportes, Favoritos combinado, partido de NBA
@@ -429,8 +449,38 @@ con OTA): menú de deportes, vista Favoritos, pestaña Siguiendo, primera pesta�
 y las Live Activities de NBA. Va como 2.0. Orden sugerido: 2.0 con la navegación nueva + NBA (+ F1 si su backend
 está listo); NFL y béisbol en 2.1 y 2.2.
 
+### F1: medición del vivo (Abu Dabi, 4 al 6-dic-2026)
+Con `docs/prototipos/f1/medir.py` (una consulta cada 10 s a `races?id=` y `rankings/races?race=`, y cada 30 s a vueltas
+rápidas, paradas y parrilla). Cada sesión queda en `docs/prototipos/f1/mediciones/abudabi-<sesión>.tar.gz`.
+
+**Práctica 1 (vie 4-dic, 09:30 UTC, id 2619) — medida completa, de 09:21 a 10:46 UTC, 1,530 llamadas, sin errores.**
+- **Estados:** `Scheduled` → `Live` → `Completed`. Pasó a `Live` entre las 09:30:16 y las 09:30:26: con la hora
+  programada, en segundos. Pasó a `Completed` a las 10:30:36, justo a la hora de reloj de la sesión.
+- **Después de `Completed` la clasificación siguió cambiando 7 minutos** (hasta las 10:37:46: vueltas que se
+  terminaron de contar). El resultado final hay que leerlo unos 10 minutos después del cambio de estado, no al momento.
+- **La clasificación llega durante la sesión.** Las 22 filas aparecieron a los 40 s de empezar (sin tiempos) y el
+  primer tiempo, a los 4 minutos. Cada fila trae lugar, **mejor vuelta**, **diferencia con el primero** (`gap`) y
+  **vueltas dadas**. `grid` y `pits` llegan vacíos en práctica.
+- **Cada cuánto cambia:** 67 cambios en 67 minutos. Lo normal son **40 a 50 segundos** entre un cambio y el
+  siguiente (47 de 66 veces); a veces 90 a 100 s (18 veces) y una vez 130 s. Nunca cambió más seguido que cada
+  40 s. En cada cambio se mueven unas 11 de las 22 filas. **Consultar cada 10 o 15 s no trae nada nuevo: con una
+  lectura cada 20 a 30 s no se pierde ningún cambio** (dato para `f1PollLive`, que hoy lee 4 veces por minuto en
+  práctica y 6 en carrera).
+- **Lo que no llega en práctica:** `laps.current` y `laps.total` (vacíos toda la sesión), `fastest_lap` de la
+  sesión, clima, vueltas rápidas, paradas y parrilla (esos tres servicios no devolvieron nada).
+- Los pilotos de prueba (Vesti, Câmara) llegan sin siglas: hay que tener las propias.
+- No se puede saber con esto cuánto retraso lleva el dato contra la pista (no hay otra fuente con la que comparar
+  dentro de lo permitido); solo cada cuánto cambia.
+
+**Práctica 2 (vie 4-dic, 13:00 UTC): no se midió.** La tarea programada salió a tiempo, pero la conversación que mide
+estaba dormida y la recibió 15 horas después. Para las sesiones siguientes se dejó además un medidor de respaldo
+que no depende de que la conversación despierte.
+
+Faltan: Práctica 3 y Clasificación (sáb 5-dic) y la carrera (dom 6-dic). Con la carrera se sabrá si llegan la vuelta
+actual, las paradas y las posiciones en pista, que es lo que decide la vista en vivo y el flujo de la carrera.
+
 ### F1: pendientes
-- [ ] Medir el vivo en Abu Dabi y diseñar la vista en vivo (y los avisos durante la carrera).
+- [ ] Medir el vivo en Abu Dabi (Práctica 1 ya medida, ver arriba) y diseñar la vista en vivo (y los avisos durante la carrera).
 - [ ] Cargar el resultado de Abu Dabi en el prototipo (cierra la tabla final de «temporada terminada»).
 - [ ] Decidir la fuente del flujo de la carrera para la app (ver arriba).
 - [ ] Trazados para la app: marcar a mano meta, sentido, sectores y números de curva sobre la forma con licencia

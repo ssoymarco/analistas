@@ -31,6 +31,7 @@ escribirse directo en `docs/prototipos/f1/app.js` o como módulo aparte con el m
 | Notificaciones | La campana del encabezado abre los ajustes del deporte (en Favoritos, el índice). Recordatorio con 5/15/30 min. Un solo aviso por evento aunque sigas varias cosas. |
 | Modo Estadio | En todos los deportes, mismo nombre y misma hoja: cable o antena 3 min, streaming 5 min, por partido o por Gran Premio. Se abre desde el ícono 🏟️ del partido, desde su campana y desde los ajustes del deporte. Nunca retrasa el recordatorio. |
 | Encuestas | «Predicciones» con el formato de la app en fútbol: encabezado con contador, carrusel de tarjetas y botones grandes en fila. Solo porcentajes; cierran al empezar el evento y se resuelven solas. |
+| Previa | Después de «Cómo llegan» va «Su camino en la tabla» con los dos equipos (pieza común `camino()`): jornada por jornada en fútbol (solo ligas con jornadas), semana por semana en NFL y NBA con el lugar en su conferencia. No aplica en Motor. |
 | Perfiles | Misma estructura que fútbol: encabezado, seguir, cifras, pestañas Resumen / Resultados / datos. |
 | Textos | Español con i18n. Nunca nombrar casas de apuestas. **Nunca nombrar ni aludir al proveedor de datos en pantalla** («el proveedor no entrega…», «datos del proveedor»): si algo falta, se dice «no está disponible» o no se dice nada. Sin frase automática que resuma el partido («El partido en una línea»). Sin textos explicativos largos en pantalla. |
 | Legalidad | Solo datos del proveedor contratado (API-Sports) y dibujos propios. Lo que no se pueda usar, no se hace. |
