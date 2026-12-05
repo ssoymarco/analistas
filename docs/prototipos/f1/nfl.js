@@ -9,7 +9,62 @@ const NF = (function () {
   const LGI = '<svg class="lgi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20c-1-7 5-16 16-16 1 7-5 16-16 16z"/><path d="m9 15 6-6M10.5 11.500l2 2M12.500 9.500l2 2"/></svg>';
   const iso = g => new Date(g.ts * 1000).toISOString(), tot = q => q.reduce((s, v) => s + (v || 0), 0);
   const byId = id => N.G.find(g => g.id === id);
-  const stOf = g => g.hq ? 'final' : /^(Q[1-4]|OT|HT)$/.test(g.st) ? 'live' : 'sched';
+  const stOf = g => g.lv ? 'live' : g.hq ? 'final' : 'sched';
+
+  /* ── Partido medido en vivo (nfl_medir.py → nfl_vivo.py → N.L) ──
+     Cada lectura es [hora, estado, segundos que quedan en el cuarto, puntos visita, puntos local, cuartos visita,
+     cuartos local, cifras visita, cifras local]. sync() deja el partido como estaba a la hora del prototipo: antes de
+     la primera lectura es una previa, durante el juego lleva g.lv (la lectura de ahora) y al final queda terminado con
+     su detalle. Así el partido se vuelve a jugar tal como lo fue dando el proveedor, con sus pausas y correcciones. */
+  const LQ = {Q1:0, Q2:1, HT:1, Q3:2, Q4:3, OT:4, FT:3, AOT:4}, nowS = () => nowMs() / 1000, LV = g => (N.L && N.L[g.id]) || null;
+  const elap = r => r[1] === 'HT' ? 1800 : r[1] === 'FT' ? 3600 : LQ[r[1]] * 900 + ((LQ[r[1]] > 3 ? 600 : 900) - (r[2] == null ? (LQ[r[1]] > 3 ? 600 : 900) : r[2]));      // segundos jugados
+  const seen = g => { const L = LV(g), t = nowS(), o = []; if (L) for (const r of L.R) { if (r[0] <= t) o.push(r); else break; } return o; };
+  const lk = (L, r, side, k) => r[7 + side][L.KI[k]];
+  function tsOf(L, v) {              // las cifras compactas, de vuelta a la forma en que las da el proveedor
+    const o = {}; L.K.forEach((k, i) => { o[k] = v[i]; }); const f1 = x => (+x || 0).toFixed(1);
+    return {first_downs:{total:o.fd, passing:o.fdp, rushing:o.fdr, from_penalties:o.fdx, third_down_efficiency:`${o.c3}-${o.a3}`, fourth_down_efficiency:`${o.c4}-${o.a4}`}, plays:{total:o.pl}, yards:{total:o.yd, yards_per_play:f1(o.ypp), total_drives:String(o.dr)},
+      passing:{total:o.py, comp_att:`${o.pc}/${o.pa}`, yards_per_pass:f1(o.ypa), interceptions_thrown:o.itn, sacks_yards_lost:`${o.skr}-${o.sky}`}, rushings:{total:o.ry, attempts:o.rn, yards_per_rush:f1(o.ypr)}, red_zone:{made_att:`${o.rzm}-${o.rza}`}, penalties:{total:`${o.pn}-${o.pny}`},
+      turnovers:{total:o.to, lost_fumbles:o.fl, interceptions:o.toi}, posession:{total:mmss(o.pos)}, interceptions:{total:o.int}, fumbles_recovered:{total:o.fr}, sacks:{total:o.sk}, safeties:{total:o.sf}, int_touchdowns:{total:o.itd}};
+  }
+  const psOf = (L, k) => L.pc[k] || (L.pc[k] = Object.fromEntries(Object.entries(L.PS[k][1]).map(([tid, grp]) => [tid, Object.fromEntries(Object.entries(grp).map(([name, rows]) => [name, rows.map(r => [r[0], Object.fromEntries(L.PK[name].map((key, i) => [key, r[i + 1]]).filter(e => e[1] != null))])]))])));
+  const wl = (s, k) => { const [w, l] = String(s || '0-0').split('-').map(Number); return k === 'w' ? `${w + 1}-${l}` : k === 'l' ? `${w}-${l + 1}` : `${w}-${l}`; };
+  function sync() {
+    if (!N || !N.L) return; const t = nowS(); let sig = '';
+    for (const id in N.L) { const L = N.L[id], g = byId(+id); if (!L.KI) { L.KI = Object.fromEntries(L.K.map((k, i) => [k, i])); L.pc = {}; }
+      let r = null; for (const x of L.R) { if (x[0] <= t) r = x; else break; }
+      let e = null; for (const x of L.E) { if (x[0] <= t) e = x; else break; }
+      let p = -1; L.PS.forEach((x, i) => { if (x[0] <= t) p = i; });
+      const key = `${r ? r[0] : 0}.${e ? e[0] : 0}.${p}`; sig += key + (r ? r[1] + r[3] + '-' + r[4] + (r[1] === 'FT' || r[1] === 'AOT' ? '' : '.' + Math.floor((t - r[0]) / 60)) : '') + '|'; if (L.cur === key) continue; L.cur = key;
+      if (!r) { g.st = 'NS'; g.hq = g.aq = g.lv = null; delete N.X[id]; continue; }
+      const fin = r[1] === 'FT' || r[1] === 'AOT'; let ev = e ? e[1] : [], aq = r[5], hq = r[6]; const le = ev[ev.length - 1], ea = le ? le[7] : 0, eh = le ? le[6] : 0;
+      if (ea > r[3] || eh > r[4]) { aq = aq.slice(); hq = hq.slice(); aq[aq.length - 1] += Math.max(0, ea - r[3]); hq[hq.length - 1] += Math.max(0, eh - r[4]); }          // la anotación ya trae su punto extra y el total todavía no: manda la anotación
+      else if (r[3] - ea >= 2 || r[4] - eh >= 2) { const sd = r[3] - ea >= 2 ? 0 : 1, df = sd ? r[4] - eh : r[3] - ea, f = L.R.find(x => x[3] === r[3] && x[4] === r[4]) || r;          // el total subió y la anotación aún no llega a la lista (un touchdown espera a su conversión): se anota sin detalle
+        ev = ev.concat([[['First', 'Second', 'Third', 'Fourth', 'Overtime'][LQ[f[1]]], mmss(f[2] || 0), sd ? g.h : g.a, null, df === 3 ? 'FG' : df === 2 ? 'Safety' : 'TD', (df === 3 ? 'Gol de campo' : df === 2 ? 'Safety' : 'Touchdown') + ' · detalle en camino', r[4], r[3]]]); }
+      g.st = r[1]; g.hq = fin ? hq : null; g.aq = fin ? aq : null; g.lv = fin ? null : {r, q:LQ[r[1]], hq, aq, el:elap(r)};
+      N.X[id] = {ev, ts:{[g.a]:tsOf(L, r[7]), [g.h]:tsOf(L, r[8])}, ps:p < 0 ? {} : psOf(L, p)};
+    }
+    if (sig === N.Lsig) return; N.Lsig = sig;
+    // la tabla cuenta el partido medido con su marcador de ahora (y ya firme cuando terminó)
+    if (!N.ST0) N.ST0 = JSON.parse(JSON.stringify(N.ST)); const ST = JSON.parse(JSON.stringify(N.ST0)); N.LT = new Set();
+    for (const id in N.L) { const g = byId(+id), q = g.lv || (g.hq ? g : null); if (!q) continue; const as = tot(q.aq), hs = tot(q.hq); if (g.lv) { N.LT.add(g.a); N.LT.add(g.h); if (as === hs) continue; }          // empatados en pleno juego, la tabla no se mueve
+      for (const [tid, m, o, home] of [[g.a, as, hs, 0], [g.h, hs, as, 1]]) { const s = ST[tid]; if (!s) continue; const k = m > o ? 'w' : m < o ? 'l' : 't', c = {w:'W', l:'L', t:'T'}[k];
+        s[k]++; s.pf += m; s.pa += o; s[home ? 'home' : 'road'] = wl(s[home ? 'home' : 'road'], k); s.stk = (s.stk || '')[0] === c ? c + (+s.stk.slice(1) + 1) : c + 1; } }
+    const pc = s => (s.w + s.l + s.t) ? (s.w + s.t / 2) / (s.w + s.l + s.t) : 0, by = {};
+    for (const t in ST) if (N.T[t]) (by[N.T[t].conf + N.T[t].div] = by[N.T[t].conf + N.T[t].div] || []).push(t);
+    for (const k in by) by[k].sort((a, b) => pc(ST[b]) - pc(ST[a]) || N.ST0[a].pos - N.ST0[b].pos).forEach((t, i) => { ST[t].pos = i + 1; });
+    N.ST = ST;
+  }
+  const view = g => g.lv ? Object.assign(Object.create(g), {hq:g.lv.hq, aq:g.lv.aq}) : g;          // el partido en juego visto como si acabara ahora, para reusar las piezas del terminado
+  const ckTxt = g => { const r = g.lv.r; return r[1] === 'HT' ? 'Medio tiempo' : r[2] == null ? QS[g.lv.q] : `${QS[g.lv.q]} · ${mmss(r[2])}`; };
+  /* Destello de anotación: la misma pieza que el gol de fútbol (scfx, scfp y scfg de ap.css). */
+  const FXMS = 8000; let fxT = null, fxSeen = {}, fxOn = {};
+  function fxOf(g, as, hs) {         // null, o [lado (0 visita, 1 local), segundos transcurridos]
+    if (window.__t) return null; if (fxT !== S.t0) { fxT = S.t0; fxSeen = {}; fxOn = {}; }
+    const p = fxSeen[g.id], t = Date.now(); fxSeen[g.id] = [as, hs];
+    if (p && as >= p[0] && hs >= p[1] && as + hs > p[0] + p[1]) fxOn[g.id] = [as > p[0] ? 0 : 1, t];
+    const f = fxOn[g.id]; return f && t - f[1] < FXMS ? [f[0], (t - f[1]) / 1000] : null; }
+  const fxNum = (g, fx, side, n, big) => { if (!fx || fx[0] !== side) return `<span>${n}</span>`; const c = cols(g)[side];
+    return `<span class="scfx scfp ${big ? 'scfg' : ''}" style="--fxc:${c};--fxt:${lum(c) > .62 ? '#111' : '#fff'};--fxd:-${fx[1].toFixed(2)}s">${n}</span>`; };
   const pl = (n, one, many) => `${n} ${n === 1 ? one : many}`, yd = n => pl(n, 'yarda', 'yardas');
   const ini = n => { const p = n.replace(/\./g, '').split(' ').filter(Boolean); return ((p[0] || '')[0] || '') + ((p[p.length - 1] || '')[0] || ''); };
   const last = n => { const p = n.replace(/ (Jr\.?|Sr\.?|II|III|IV)$/, '').split(' '); return p.length > 1 ? p.slice(1).join(' ') : p[0]; };
@@ -33,15 +88,16 @@ const NF = (function () {
   const ph = pid => { const p = P(pid); if (!p.sp) return esc(ini(p.n)); const [t, k] = p.sp, rows = N.SP[t];        // las fotos van en una hoja por equipo, 10 por fila
     return `<i class="ph" style="background-image:url(img/afs${t}.webp);background-size:1000% ${rows * 100}%;background-position:${(k % 10) / 9 * 100}% ${rows > 1 ? Math.floor(k / 10) / (rows - 1) * 100 : 0}%"></i>`; };
   const face = (pid, cls) => `<span class="nfa ${cls || ''}">${ph(pid)}</span>`;
-  const rec = tid => { const s = N.ST[tid]; return s ? `${s.w}-${s.l}${s.t ? '-' + s.t : ''}` : ''; };
+  const rec = tid => { const s = (N.LT && N.LT.has(+tid) ? N.ST0 : N.ST)[tid]; return s ? `${s.w}-${s.l}${s.t ? '-' + s.t : ''}` : ''; };          // con el partido en juego, la marca con la que llegó
 
   /* ── Semanas ── */
   const weeks = () => N.R.map((_, i) => i), ofWeek = w => N.G.filter(g => g.r === w), STAGE = {pre:'Pretemporada', reg:'Temporada regular', post:'Postemporada'};
   const curWeek = () => { const t = nowMs() / 1000, w = weeks(), k = w.find(k => Math.max(...ofWeek(k).map(g => g.ts)) + 30 * 3600 > t); return k == null ? w[w.length - 1] : k; };
   const rangeTxt = gs => { const a = lp(iso(gs[0])), b = lp(iso(gs[gs.length - 1])); return a.m === b.m ? (a.d === b.d ? `${a.d} ${MES[a.m]}` : `${a.d}–${b.d} ${MES[a.m]}`) : `${a.d} ${MES[a.m]} – ${b.d} ${MES[b.m]}`; };
   function card(g, meta) {
-    const st = stOf(g), fin = st === 'final', as = fin ? tot(g.aq) : null, hs = fin ? tot(g.hq) : null, lw = fin && as > hs, rw = fin && hs > as, det = !!N.X[g.id];
-    const ctr = fin ? `<span class="sc"><span class="${lw ? '' : 'lo'}">${as}</span><span class="d">—</span><span class="${rw ? '' : 'lo'}">${hs}</span></span><span class="stt">Final${g.hq.length > 4 ? ' · TE' : ''}</span>` : st === 'live' ? liveB : `<span class="tp">${hm(iso(g))}</span>`;
+    const st = stOf(g), fin = st === 'final', lv = st === 'live', as = fin ? tot(g.aq) : lv ? tot(g.lv.aq) : null, hs = fin ? tot(g.hq) : lv ? tot(g.lv.hq) : null, lw = fin && as > hs, rw = fin && hs > as, det = !!N.X[g.id];
+    const ctr = fin ? `<span class="sc"><span class="${lw ? '' : 'lo'}">${as}</span><span class="d">—</span><span class="${rw ? '' : 'lo'}">${hs}</span></span><span class="stt">Final${g.hq.length > 4 ? ' · TE' : ''}</span>`
+      : lv ? (fx => `<span class="sc">${fxNum(g, fx, 0, as)}<span class="d">—</span>${fxNum(g, fx, 1, hs)}</span><span class="stt lv">${ckTxt(g)}</span>`)(fxOf(g, as, hs)) : `<span class="tp">${hm(iso(g))}</span>`;
     const act = det || !fin ? `data-go="nflg:${g.id}"` : 'data-toast="En el prototipo, el detalle está cargado para los 16 partidos de la semana 12."';
     return `<button class="mc" ${act}>${meta || ''}<div class="mc-row"><div class="tm ${lw ? 'w' : ''}">${lg(g.a)}<span>${esc(T(g.a).s)}</span></div><div class="ctr">${ctr}</div><div class="tm r ${rw ? 'w' : ''}"><span>${esc(T(g.h).s)}</span>${lg(g.h)}</div></div>
       ${g.nv ? `<div class="vn"><span>🏟️</span>${esc(g.venue)}, ${esc(tl(g.city))}</div>` : ''}${S.estm[g.id] && !meta ? `<div class="vn"><span class="estc">🏟️ ${S.estm[g.id]} min</span></div>` : ''}</button>`;
@@ -61,14 +117,14 @@ const NF = (function () {
 
   /* ── Lo que se deduce de las anotaciones: marcador minuto a minuto, quién mandó y cuánto tiempo ── */
   function timeline(g) {
-    const x = N.X[g.id], ot = g.hq.length > 4;
+    const x = N.X[g.id], ot = g.hq.length > 4 || (g.lv && g.lv.q > 3);
     const ev = (x.ev || []).map(e => { const q = QI[e[0]] ?? 0, [m, s] = String(e[1] || '0:00').split(':').map(Number), rem = m + (s || 0) / 60; return {q, clock:e[1], t:Math.min(ot ? 70 : 60, q * 15 + ((q > 3 ? 10 : 15) - rem)), team:e[2], pid:e[3], type:e[4], c:e[5] || '', hs:e[6], as:e[7], lead:e[7] - e[6]}; }).sort((a, b) => a.t - b.t);
     const lastOT = ev.filter(e => e.q > 3).slice(-1)[0], len = !ot ? 60 : lastOT && lastOT.hs !== lastOT.as ? Math.max(62, lastOT.t) : 70;      // el tiempo extra termina con la anotación que lo decide
     let pv = 0, pt = 0, up = 0, dn = 0, tie = 0, mx = 0, mn = 0, leader = 0, chg = 0;
     const add = (t, v) => { const d = t - pt; if (pv > 0) up += d; else if (pv < 0) dn += d; else tie += d; pt = t; };
     for (const e of ev) { add(e.t); pv = e.lead; mx = Math.max(mx, pv); mn = Math.min(mn, pv); const l = Math.sign(pv); if (l && l !== leader) { if (leader) chg++; leader = l; } }
-    add(len);
-    return {ev, len, up, dn, tie, mx, mn, chg};
+    const end = g.lv ? Math.min(len, g.lv.el / 60) : len; add(end);
+    return {ev, len, end, up, dn, tie, mx, mn, chg};
   }
   function playTxt(e) {             // el proveedor describe la jugada en inglés: «Chuba Hubbard 3 Yd Rush (Ryan Fitzgerald Kick)»
     const pm = /\(([^)]*)\)\s*$/.exec(e.c), body = e.c.replace(/\s*\([^)]*\)\s*$/, ''); let m, main, extra = '';
@@ -150,8 +206,8 @@ const NF = (function () {
   function flowChart(g, tl) {
     const W = 340, H = 196, L = 28, R = 46, Tp = 16, B = 24, mid = Tp + (H - Tp - B) / 2, amp = (H - Tp - B) / 2 - 4, [A, Hm] = [T(g.a), T(g.h)];
     const mxv = Math.max(7, Math.ceil(Math.max(tl.mx, -tl.mn) / 7) * 7), step = mxv > 21 ? 14 : 7, x = t => L + (W - L - R) * t / tl.len, y = v => mid - v / mxv * amp;
-    let pts = [[x(0), y(0)]], pv = 0; for (const e of tl.ev) { pts.push([x(e.t), y(pv)], [x(e.t), y(e.lead)]); pv = e.lead; } pts.push([x(tl.len), y(pv)]);
-    const line = pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' '), area = `${x(0)},${mid} ${line} ${x(tl.len)},${mid}`, id = 'nf' + g.id;
+    let pts = [[x(0), y(0)]], pv = 0; for (const e of tl.ev) { pts.push([x(e.t), y(pv)], [x(e.t), y(e.lead)]); pv = e.lead; } pts.push([x(tl.end), y(pv)]);
+    const line = pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' '), area = `${x(0)},${mid} ${line} ${x(tl.end)},${mid}`, id = 'nf' + g.id;
     let grid = ''; for (let v = step; v <= mxv; v += step) for (const sgn of [1, -1]) grid += `<line class="gl" x1="${L}" x2="${W - R}" y1="${y(v * sgn)}" y2="${y(v * sgn)}"/><text class="ax" x="${L - 5}" y="${y(v * sgn) + 3}" text-anchor="end">+${v}</text>`;
     const nq = tl.len > 60 ? 5 : 4; for (let q = 0; q < nq; q++) { const a = q * 15, b = q < 4 ? a + 15 : tl.len; if (q) grid += `<line class="gl" x1="${x(a)}" x2="${x(a)}" y1="${Tp - 4}" y2="${H - B + 4}"/>`; grid += `<text class="ax" x="${(x(a) + x(b)) / 2}" y="${H - 7}" text-anchor="middle">${QS[q]}</text>`; }
     const marks = tl.ev.map(e => { const c = e.team === g.a ? 'var(--away)' : 'var(--home)', cx = x(e.t), cy = y(e.lead);
@@ -190,13 +246,49 @@ const NF = (function () {
     const idx = Math.round(F.reduce((s, f) => s + f[1] * f[2], 0));
     return {F, a:idx, b:100 - idx, wonA:F.filter(f => f[2] > .5).length, wonB:F.filter(f => f[2] < .5).length};
   }
+  /* Índice de presión: la onda en el tiempo, como en fútbol, solo para partidos medidos en vivo. Cada minuto de reloj
+     suma lo que hizo cada equipo en él, según cambian sus cifras entre dos lecturas: yardas (1 punto cada 10), primeros
+     y diez (1.5), llegadas a zona roja (3), capturas (2) y balones recuperados (4). La onda es la diferencia entre los
+     dos, suavizada con los minutos vecinos: arriba aprieta la visita, abajo el local. */
+  function waveData(g) {
+    const L = LV(g), R = seen(g); if (!L || R.length < 3) return null;
+    const play = R.filter(r => !['HT', 'FT', 'AOT'].includes(r[1])), lastEl = play.length ? elap(play[play.length - 1]) : 0, ot = play.some(r => r[1] === 'OT');
+    const n = ot ? 70 : 60, A = new Array(n).fill(0), H = new Array(n).fill(0), pos = v => Math.max(0, v);
+    let pe = 0;          // hasta dónde llegaba el reloj la última vez que cambiaron las cifras: las estadísticas llegan unos segundos después que el reloj
+    for (let i = 1; i < R.length; i++) { const p = R[i - 1], r = R[i], d = (sd, k) => lk(L, r, sd, k) - lk(L, p, sd, k); if (String(r[7]) === String(p[7]) && String(r[8]) === String(p[8])) continue;          // lo que cambió se reparte en los minutos de reloj que pasaron desde el cambio anterior
+      const el = Math.min(elap(r), lastEl), w1 = Math.max(0, Math.min(n - 1, Math.ceil(el / 60) - 1)), w0 = Math.max(0, Math.min(w1, Math.floor(pe / 60))); pe = Math.max(pe, el);
+      const f = sd => d(sd, 'yd') / 10 + 1.5 * pos(d(sd, 'fd')) + 3 * pos(d(sd, 'rza')) + 2 * pos(d(sd, 'sk')) + 4 * pos(d(1 - sd, 'to')), fa = f(0) / (w1 - w0 + 1), fh = f(1) / (w1 - w0 + 1);
+      for (let w = w0; w <= w1; w++) { A[w] += fa; H[w] += fh; } }
+    const nw = Math.max(1, Math.min(n, Math.ceil(lastEl / 60))), net = A.map((v, k) => pos(v) - pos(H[k])), KR = [1, 2, 3, 2, 1];
+    const sm = net.slice(0, nw).map((_, k) => { let a = 0, ws = 0; KR.forEach((kv2, m) => { const x = k + m - 2; if (x >= 0 && x < nw) { a += kv2 * net[x]; ws += kv2; } }); return a / ws; });
+    const mx = Math.max(2.5, ...sm.map(Math.abs)), lastN = sm.slice(-5);
+    return {n, nw, v:sm.map(x => x / mx), now:lastEl / 60, ot, live:!!g.lv, last:lastN.reduce((a, x) => a + x, 0) / lastN.length / mx};
+  }
+  function wave(g, d) {
+    const W = 100, H = 44, mid = H / 2, amp = mid - 3, X = k => (k + .5) / d.n * 100, tl = timeline(view(g)), xnow = Math.min(100, d.now / d.n * 100);
+    const path = sign => { let q = `M${X(0).toFixed(2)} ${mid}`; d.v.forEach((v, k) => { q += `L${X(k).toFixed(2)} ${(mid - sign * Math.max(0, sign * v) * amp).toFixed(2)}`; }); return q + `L${X(d.nw - 1).toFixed(2)} ${mid}Z`; };
+    const marks = tl.ev.map(e => `<i class="mk ${e.team === g.a ? 'up' : 'dn'} ${e.type === 'TD' ? '' : 'fg'}" style="left:${Math.min(100, e.t / d.n * 100).toFixed(1)}%;--tc:var(${e.team === g.a ? '--away' : '--home'})" title="${esc(e.clock)} ${esc(e.type)}">${e.type === 'TD' ? '🏈' : ''}</i>`).join('');
+    const ql = Array.from({length:d.ot ? 5 : 4}, (_, q) => `<span style="left:${((q * 15 + (q < 4 ? 7.5 : 5)) / d.n * 100).toFixed(1)}%">${QS[q]}</span>`).join('');
+    const lines = [15, 30, 45, ...(d.ot ? [60] : [])].map(m => `<path d="M${(m / d.n * 100).toFixed(2)} 2V${H - 2}" class="${m === 30 ? 'ht' : 'qt'}"/>`).join('');
+    return `<div class="fbwv nfwv ${d.live ? 'lv' : ''}"><div class="ch">${marks}<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${path(1)}" class="up"/><path d="${path(-1)}" class="dn"/><path d="M0 ${mid}H${W}" class="ax"/>${lines}
+        ${d.live ? `<path d="M${xnow.toFixed(2)} 1V${H - 1}" class="nw"/>` : ''}</svg>${d.live ? `<b class="dot" style="left:${xnow.toFixed(1)}%"></b>` : ''}</div><div class="axl">${ql}<span style="left:50%" class="mt">MT</span></div>
+      <div class="lg nflg"><span>🏈 Touchdown</span><span><i class="dia" style="background:var(--t3)"></i>Gol de campo</span></div></div>`;
+  }
   function pressureBlock(g) {
-    const p = pressure(g); if (!p) return ''; const A = T(g.a), H = T(g.h), top = p.a >= p.b ? [A, p.wonA] : [H, p.wonB], hs = tot(g.hq), as = tot(g.aq), even = Math.abs(p.a - p.b) <= 4, lost = (p.a > p.b) !== (as > hs) && hs !== as;
+    const p = pressure(g), d = waveData(g), A = T(g.a), H = T(g.h), live = !!g.lv; if (!p && !d) return '';
+    const fronts = p ? `<div class="nfpf">${p.F.map(f => `<div class="r"><div class="h"><b class="${f[2] >= .5 ? '' : 'dim'}">${f[3]}</b><span>${f[0]}</span><b class="${f[2] <= .5 ? '' : 'dim'}">${f[4]}</b></div><div class="t"><i class="a ${f[2] >= .5 ? '' : 'dimb'}" style="flex:${Math.round(f[2] * 100)}"></i><i class="b ${f[2] <= .5 ? '' : 'dimb'}" style="flex:${100 - Math.round(f[2] * 100)}"></i></div></div>`).join('')}</div>` : '';
+    const top = p && (p.a >= p.b ? [A, p.wonA] : [H, p.wonB]), hs = tot(g.hq), as = tot(g.aq), even = p && Math.abs(p.a - p.b) <= 4, lost = p && !live && (p.a > p.b) !== (as > hs) && hs !== as;
+    const said = !p ? '' : even ? 'Partido parejo: ningún equipo impuso condiciones.' : `${esc(top[0].s)} ${live ? 'impone' : 'impuso'} condiciones${top[1] >= 4 ? ` en ${top[1]} de ${p.F.length} frentes` : ''}${lost ? ', pero perdió el partido' : ''}.`;
+    if (d) { const who = d.last > .12 ? A : d.last < -.12 ? H : null;
+      return `<div class="blk nfpi"><h3>Índice de presión${live ? '<span class="fblv">En vivo</span>' : ''}</h3><div class="sides"><span><i style="background:var(--away)"></i>${lg(g.a)}${esc(A.s)}</span><span>${esc(H.s)}${lg(g.h)}<i style="background:var(--home)"></i></span></div>${wave(g, d)}
+        ${p ? `<div class="prob fbdm"><div class="nums"><div>${p.a}%</div><small>Dominio del partido</small><div>${p.b}%</div></div><div class="trk"><i style="flex:${p.a}"></i><i style="flex:${p.b}"></i></div></div>` : ''}
+        <div class="story sm">${live ? (who ? `<em>${esc(who.s)}</em> aprieta en los últimos minutos.` : 'Partido parejo en los últimos minutos.') : said}</div>${fronts ? `<h4 class="nfh4">Frente por frente</h4>${fronts}` : ''}
+        <div class="cap">Arriba, ${esc(A.s)}; abajo, ${esc(H.s)}. Cada minuto de juego suma las yardas, los primeros y diez, las llegadas a zona roja, las capturas y los balones recuperados de cada equipo; la onda muestra quién apretó más. El dominio reparte siete frentes y no usa el marcador.</div></div>`; }
     return `<div class="blk nfpi"><h3>Dominio del partido</h3>
       <div class="prob"><div class="nums"><div>${p.a}%<small>${esc(A.s)}</small></div><div>${p.b}%<small>${esc(H.s)}</small></div></div><div class="trk"><i style="flex:${p.a}"></i><i style="flex:${p.b}"></i></div></div>
-      <div class="nfpl">${even ? 'Partido parejo: ningún equipo impuso condiciones.' : `${esc(top[0].s)} impuso condiciones${top[1] >= 4 ? ` en ${top[1]} de ${p.F.length} frentes` : ''}${lost ? ', pero perdió el partido' : ''}.`}</div>
-      <div class="nfpf">${p.F.map(f => `<div class="r"><div class="h"><b class="${f[2] >= .5 ? '' : 'dim'}">${f[3]}</b><span>${f[0]}</span><b class="${f[2] <= .5 ? '' : 'dim'}">${f[4]}</b></div><div class="t"><i class="a ${f[2] >= .5 ? '' : 'dimb'}" style="flex:${Math.round(f[2] * 100)}"></i><i class="b ${f[2] <= .5 ? '' : 'dimb'}" style="flex:${100 - Math.round(f[2] * 100)}"></i></div></div>`).join('')}</div>
-      <div class="cap">Cálculo propio con las estadísticas del partido. No usa el marcador: mide quién movió el balón, sostuvo sus series, llegó a zona roja, cuidó el balón, presionó al mariscal y tuvo la posesión.</div></div>`;
+      <div class="nfpl">${said}</div>${fronts}
+      <div class="cap">Cálculo propio con las estadísticas del partido. No usa el marcador: mide quién movió el balón, sostuvo sus series, llegó a zona roja, cuidó el balón, presionó al mariscal y tuvo la posesión.</div>
+      <div class="note" style="margin-top:10px"><b>Sin la onda minuto a minuto.</b> El índice de presión se dibuja con lecturas en vivo y este partido no se siguió así.</div></div>`;
   }
   function scoring(g, tl) {
     if (!tl.ev.length) return ''; let h = '';
@@ -213,10 +305,35 @@ const NF = (function () {
       ['Recepción', 'Receiving', 'yards', v => `${v['total receptions']} de ${v.targets}${v['receiving touch downs'] ? ` · ${v['receiving touch downs']} TD` : ''}`, 'yd'],
       ['Defensa', 'Defensive', 'tackles', v => [v.sacks && pl(v.sacks, 'captura', 'capturas'), v.tfl && `${v.tfl} para pérdida`, v['passes defended'] && `${v['passes defended']} ${v['passes defended'] === 1 ? 'pase def.' : 'pases def.'}`].filter(Boolean).slice(0, 2).join(' · ') || 'tacleadas', 'tacl.']];
     const side = (r, f, sub, u, best, rgt) => r ? `<button class="p ${rgt ? 'r' : ''} ${best ? 'best' : ''}" data-sheet="nfp:${r[0]}-${g.id}">${face(r[0])}<span class="v">${r[1][f]}<i>${u}</i></span><b>${esc(last(P(r[0]).n))}</b><small>${esc(sub(r[1]))}</small></button>` : '<span></span>';
-    return `<div class="blk"><h3>Figuras</h3><div class="sides"><span>${lg(g.a)}${esc(T(g.a).s)}</span><span>${esc(T(g.h).s)}${lg(g.h)}</span></div>${cats.map(([l, grp, f, sub, u]) => { const a = top(g.a, grp, f), b = top(g.h, grp, f), av = a ? a[1][f] : -1, bv = b ? b[1][f] : -1;
-      return `<div class="nfd"><div class="k">${l}</div><div class="pp">${side(a, f, sub, u, av >= bv, false)}${side(b, f, sub, u, bv >= av, true)}</div></div>`; }).join('')}</div>`;
+    const rows = cats.map(([l, grp, f, sub, u]) => { const a = top(g.a, grp, f), b = top(g.h, grp, f), av = a ? a[1][f] : -1, bv = b ? b[1][f] : -1; if (!a && !b) return '';
+      return `<div class="nfd"><div class="k">${l}</div><div class="pp">${side(a, f, sub, u, av >= bv, false)}${side(b, f, sub, u, bv >= av, true)}</div></div>`; }).join('');
+    return rows ? `<div class="blk"><h3>Figuras${g.lv ? ' hasta ahora' : ''}</h3><div class="sides"><span>${lg(g.a)}${esc(T(g.a).s)}</span><span>${esc(T(g.h).s)}${lg(g.h)}</span></div>${rows}</div>` : '';
   }
   const info = g => { const i = iso(g), p = lp(i); return `<div class="blk"><h3>Información</h3>${kv('Estadio', esc(g.venue))}${kv('Ciudad', esc(g.city))}${kv('Inicio', `${DOWL[p.w]} ${p.d} ${MES[p.m]} ${p.y} · ${hm(i)}`)}${kv('Competencia', `NFL · ${N.R[g.r].lab}`)}</div>`; };
+  /* Serie en curso: quién tiene el balón y qué lleva en esta serie. Sale de cómo cambian las jugadas, las yardas, la
+     posesión y el número de series entre lecturas: no hay yarda ni oportunidad de cada jugada. */
+  function serie(g) {
+    const L = LV(g), R = seen(g), r = R[R.length - 1]; if (!L || !g.lv || R.length < 2) return '';
+    if (r[1] === 'HT') return `<div class="blk"><h3>Medio tiempo</h3><div class="story sm">Los equipos están en el vestidor. El segundo tiempo empieza en unos minutos.</div></div>`;
+    const start = sd => { for (let i = R.length - 1; i > 0; i--) if (lk(L, R[i], sd, 'dr') > lk(L, R[i - 1], sd, 'dr')) return i; return lk(L, R[0], sd, 'dr') ? 0 : -1; }, sa = start(0), sh = start(1); if (sa < 0 && sh < 0) return '';
+    const sd = sa >= sh ? 0 : 1, j = Math.max(sa, sh), base = j > 0 ? R[j - 1] : null, dv = k => lk(L, r, sd, k) - (base ? lk(L, base, sd, k) : 0), tid = sd ? g.h : g.a, rz = dv('rza') > 0, ago = Math.floor((nowS() - r[0]) / 60), pts = r[3 + sd] - (base ? base[3 + sd] : 0);          // si ya anotó, la serie terminó y el rival aún no arranca la suya
+    return `<div class="blk nfsr" style="--tc:var(${sd ? '--home' : '--away'})"><h3>${pts > 0 ? 'Última serie' : 'Serie en curso'}<span class="fblv">En vivo</span></h3><div class="who">${lg(tid)}<b>${esc(T(tid).s)}</b><span>${pts > 0 ? `terminó en ${pts === 3 ? 'gol de campo' : 'touchdown'}` : `tiene el balón${rz ? ' · en zona roja' : ''}`}</span></div>
+      <div class="tiles c4"><div class="tile"><b>${Math.max(0, dv('pl'))}</b><span>Jugadas</span></div><div class="tile"><b>${dv('yd')}</b><span>Yardas</span></div><div class="tile"><b>${Math.max(0, dv('fd'))}</b><span>1.º y 10</span></div><div class="tile"><b>${mmss(Math.max(0, dv('pos')))}</b><span>Tiempo</span></div></div>
+      <div class="cap">Lo que ${pts > 0 ? 'hizo' : 'lleva'} ${esc(T(tid).s)} desde que tomó el balón. Última actualización: ${ago < 1 ? 'hace menos de un minuto' : `hace ${ago} min`}. Las cifras llegan cada pocos minutos, no jugada por jugada; no está disponible la yarda ni la oportunidad de cada jugada.</div></div>`;
+  }
+  /* En la pestaña En vivo: cómo quedan los dos equipos en su división con el marcador de ahora. */
+  function liveTable(g) {
+    const as = tot(g.lv.aq), hs = tot(g.lv.hq), ids = Object.keys(N.ST).filter(t => N.T[t]), dv = tid => ids.filter(t => T(t).conf === T(tid).conf && T(t).div === T(tid).div).sort((a, b) => N.ST[a].pos - N.ST[b].pos);
+    const say = tid => `${esc(T(tid).s)} ${N.ST[tid].pos === N.ST0[tid].pos ? 'sigue' : N.ST[tid].pos < N.ST0[tid].pos ? 'sube a' : 'baja a'} ${ord(N.ST[tid].pos)} del ${T(tid).div} de la ${T(tid).conf}`;
+    const same = T(g.a).conf === T(g.h).conf && T(g.a).div === T(g.h).div;
+    return `<div class="blk"><h3>Tabla en vivo<span class="fblv">En vivo</span></h3>${(same ? [g.a] : [g.a, g.h]).map(tid => `<div class="subh">${T(tid).conf} ${T(tid).div}</div>${standRows(dv(tid), [g.a, g.h], false)}`).join('')}
+      <div class="story sm">${as === hs ? `Empatados, la tabla no se mueve: ${say(g.a)} y ${say(g.h)}.` : `Con este marcador, <em>${esc(T(as > hs ? g.a : g.h).s)}</em> suma una victoria: ${say(g.a)}; ${say(g.h)}.`}</div>
+      <div class="cap">Se mueve con cada anotación y queda firme cuando termina el partido.</div><button class="more" data-set="tab=tabla" style="display:block;width:100%;text-align:center;margin-top:10px;padding-bottom:0">Tabla completa ›</button></div>`;
+  }
+  function paneVivo(g) {
+    const v = view(g), tl = timeline(v);
+    return `${pressureBlock(v)}${serie(g)}${tl.ev.length ? scoring(v, tl) + flowChart(v, tl) : `<div class="blk nfsc"><h3>Anotaciones</h3><div class="nfe0">Aún sin anotaciones</div></div>`}${figures(v)}${liveTable(g)}${info(g)}`;
+  }
   function paneResumen(g) {
     const tl = timeline(g);
     return `${mvp(g)}${flowChart(g, tl)}${pressureBlock(g)}${scoring(g, tl)}${figures(g)}${info(g)}`;
@@ -335,7 +452,7 @@ const NF = (function () {
     const s = N.X[g.id].ts[tid], n = +s.yards.total_drives, ev = tl.ev.filter(e => e.team === tid && !isRet(e)), td = ev.filter(e => e.type === 'TD').length, fg = ev.filter(e => e.type === 'FG').length;
     const miss = rowsOf(g, tid, 'Kicking').reduce((a, r) => { const [m, at] = frac(r[1]['field goals']); return a + at - m; }, 0), punt = rowsOf(g, tid, 'Punting').reduce((a, r) => a + (r[1].total || 0), 0), [m4, a4] = frac(s.first_downs.fourth_down_efficiency);
     const parts = [['Touchdown', td, 'td'], ['Gol de campo', fg, 'fg'], ['Gol de campo fallado', miss, 'ms'], ['Despeje', punt, 'pu'], ['Balón perdido', s.turnovers.total, 'to'], ['4.ª fallada', a4 - m4, 'dn']];
-    const rest = n - parts.reduce((a, p) => a + p[1], 0); if (rest > 0) parts.push(['Fin de mitad o de partido', rest, 'ot']);
+    const rest = n - parts.reduce((a, p) => a + p[1], 0); if (rest > 0) parts.push([g.lv ? 'En curso o fin de mitad' : 'Fin de mitad o de partido', rest, 'ot']);
     return {n, parts:parts.filter(p => p[1] > 0)};
   }
   function paneStats(g) {
@@ -352,11 +469,16 @@ const NF = (function () {
     const order = ['td', 'fg', 'ms', 'pu', 'to', 'dn', 'ot'];
     const cmp = rows => `<div class="cmp">${rows.filter(Boolean).map(r => { const [l, av, bv, an, bn, low, sa, sb] = r, mx = Math.max(an, bn, .0001), aB = low ? an <= bn : an >= bn, bB = low ? bn <= an : bn >= an;
       return `<div class="r"><div class="h"><b class="${aB ? '' : 'dim'}">${av}${sa ? ` <small>${sa}</small>` : ''}</b><span>${l}</span><b class="${bB ? '' : 'dim'}">${sb ? `<small>${sb}</small> ` : ''}${bv}</b></div><div class="t"><div><i class="a ${aB ? '' : 'dimb'}" style="width:${an / mx * 100}%"></i></div><div><i class="b ${bB ? '' : 'dimb'}" style="width:${bn / mx * 100}%"></i></div></div></div>`; }).join('')}</div>`;
+    const qblk = (() => { const L = LV(g), R = seen(g); if (!L || R.length < 3) return '';          // solo con lecturas en vivo: lo que cambió entre el final de un cuarto y el del anterior
+      const endOf = q => { let x = null; for (const r of R) if (LQ[r[1]] === q) x = r; return x; }, rows = []; let pv = null;
+      for (let q = 0; q < 5; q++) { const e = endOf(q); if (!e) continue; const dv = (sd, k) => lk(L, e, sd, k) - (pv ? lk(L, pv, sd, k) : 0), ya = dv(0, 'yd'), yh = dv(1, 'yd'), pts = (sd, l) => `${l[q] || 0} ${(l[q] || 0) === 1 ? 'pt' : 'pts'}`;
+        rows.push([QN[q] + (g.lv && g.lv.q === q ? ' · en juego' : ''), ya, yh, Math.max(0, ya), Math.max(0, yh), false, pts(0, g.aq), pts(1, g.hq)]); pv = e; }
+      return rows.length ? `<div class="blk"><h3>Yardas por cuarto</h3>${head}${cmp(rows)}<div class="cap">Sale de las lecturas en vivo: lo que cada equipo sumó en cada cuarto, con sus puntos.</div></div>` : ''; })();
     const ca = frac(a.passing.comp_att), cb = frac(b.passing.comp_att), sa = frac(a.passing.sacks_yards_lost), sb = frac(b.passing.sacks_yards_lost), pna = frac(a.penalties.total), pnb = frac(b.penalties.total);
     const fd = s => `${s.first_downs.passing} pase · ${s.first_downs.rushing} carrera${s.first_downs.from_penalties ? ` · ${s.first_downs.from_penalties} castigo` : ''}`;
     return `<div class="blk">${head}<h3>De dónde vinieron las yardas</h3>${yrow(g.a, a, '--away', c1)}${yrow(g.h, b, '--home', c2)}
         <div class="vs nfv"><b>${a.yards.yards_per_play}</b><span>Yardas por jugada</span><b>${b.yards.yards_per_play}</b></div><div class="vs nfv"><b>${a.plays.total}</b><span>Jugadas</span><b>${b.plays.total}</b></div></div>
-      <div class="blk"><h3>Oportunidades</h3>${head}<div class="cmp nfo">${opp('3.ª oportunidad', a.first_downs.third_down_efficiency, b.first_downs.third_down_efficiency)}${opp('4.ª oportunidad', a.first_downs.fourth_down_efficiency, b.first_downs.fourth_down_efficiency)}${opp('Zona roja', a.red_zone.made_att, b.red_zone.made_att)}</div>
+      ${qblk}<div class="blk"><h3>Oportunidades</h3>${head}<div class="cmp nfo">${opp('3.ª oportunidad', a.first_downs.third_down_efficiency, b.first_downs.third_down_efficiency)}${opp('4.ª oportunidad', a.first_downs.fourth_down_efficiency, b.first_downs.fourth_down_efficiency)}${opp('Zona roja', a.red_zone.made_att, b.red_zone.made_att)}</div>
         <div class="cap">Cada punto es un intento; los rellenos, los que se convirtieron.</div></div>
       <div class="blk"><h3>Posesión del balón</h3><div class="prob"><div class="nums"><div>${a.posession.total}<small>${esc(A.s)} · ${pct(pa, pa + pb)}%</small></div><div>${b.posession.total}<small>${pct(pb, pa + pb)}% · ${esc(H.s)}</small></div></div><div class="trk"><i style="flex:${pa}"></i><i style="flex:${pb}"></i></div></div></div>
       <div class="blk"><h3>Cómo terminaron sus series</h3>${dr(g.a)}${dr(g.h)}<div class="lg nfdl">${order.map(k => dl.find(p => p[2] === k)).filter(Boolean).map(p => `<span><i class="${p[2]}"></i>${p[0]}</span>`).join('')}</div>
@@ -375,11 +497,11 @@ const NF = (function () {
   function standRows(ids, hi, seeds) {
     const stk = s => { const k = {W:'G', L:'P', T:'E'}[(s || '')[0]]; return k ? `<span class="${k === 'G' ? 'up' : k === 'P' ? 'dn' : ''}">${k}${s.slice(1)}</span>` : '—'; };
     return `<div class="st-t nft"><table><colgroup><col class="c1"><col class="c2"><col class="cn"><col class="cn"><col class="cn"><col class="cpc"><col class="cl"><col class="cr"></colgroup><tr><th>#</th><th>Equipo</th><th>G</th><th>P</th><th>E</th><th>%</th><th>DIF</th><th>Racha</th></tr>${ids.map((t, n) => { const s = N.ST[t], df = s.pf - s.pa;
-      return `<tr data-go="nflt:${t}" class="${seeds ? (n < 4 ? 'z1' : n < 7 ? 'z2' : '') : ''} ${seeds && n === 6 ? 'cut' : ''} ${hi.includes(+t) ? 'me' : ''}"><td>${n + 1}</td><td class="tn"><span>${lg(t)}<i>${esc(T(t).s)}</i></span></td><td>${s.w}</td><td>${s.l}</td><td>${s.t}</td><td>${pctOf(s).toFixed(3).replace(/^0/, '')}</td><td class="${df >= 0 ? 'up' : 'dn'}">${df > 0 ? '+' : ''}${df}</td><td>${stk(s.stk)}</td></tr>`; }).join('')}</table></div>`;
+      return `<tr data-go="nflt:${t}" class="${seeds ? (n < 4 ? 'z1' : n < 7 ? 'z2' : '') : ''} ${seeds && n === 6 ? 'cut' : ''} ${hi.includes(+t) ? 'me' : ''}"><td>${n + 1}</td><td class="tn"><span>${lg(t)}<i>${esc(T(t).s)}</i>${N.LT && N.LT.has(+t) ? '<u class="nflvd" aria-label="En juego"></u>' : ''}</span></td><td>${s.w}</td><td>${s.l}</td><td>${s.t}</td><td>${pctOf(s).toFixed(3).replace(/^0/, '')}</td><td class="${df >= 0 ? 'up' : 'dn'}">${df > 0 ? '+' : ''}${df}</td><td>${stk(s.stk)}</td></tr>`; }).join('')}</table></div>`;
   }
   function paneTabla(hi, c, conf, extra) {
     const cur = c.stand || conf, ids = Object.keys(N.ST).filter(t => N.T[t]), byPct = (a, b) => pctOf(N.ST[b]) - pctOf(N.ST[a]) || (N.ST[b].pf - N.ST[b].pa) - (N.ST[a].pf - N.ST[a].pa);
-    let h = `<div class="tseg">${[['AFC', 'AFC'], ['NFC', 'NFC'], ['div', 'Divisiones']].map(([k, l]) => `<button data-set="stand=${k}" aria-pressed="${cur === k}">${l}</button>`).join('')}</div>`;
+    let h = (N.LT && N.LT.size ? `<div class="fblt"><span class="fblv">En vivo</span>La tabla ya cuenta el partido en juego con su marcador de ahora: una victoria para el que va ganando y, si van empatados, nada cambia. Se mueve con cada anotación y queda firme al terminar.</div>` : '') + `<div class="tseg">${[['AFC', 'AFC'], ['NFC', 'NFC'], ['div', 'Divisiones']].map(([k, l]) => `<button data-set="stand=${k}" aria-pressed="${cur === k}">${l}</button>`).join('')}</div>`;
     if (cur === 'div') { const order = [conf, conf === 'AFC' ? 'NFC' : 'AFC'].flatMap(cf => ['Este', 'Norte', 'Sur', 'Oeste'].map(d => [cf, d])).sort((x, y) => hi.some(t => T(t).conf === y[0] && T(t).div === y[1]) - hi.some(t => T(t).conf === x[0] && T(t).div === x[1]));
       h += order.map(([cf, d]) => `<div class="subh">${cf} ${d}</div>${standRows(ids.filter(t => T(t).conf === cf && T(t).div === d).sort((a, b) => N.ST[a].pos - N.ST[b].pos), hi, false)}`).join(''); }
     else { const cf = ids.filter(t => T(t).conf === cur), champs = cf.filter(t => N.ST[t].pos === 1).sort(byPct), rest = cf.filter(t => N.ST[t].pos !== 1).sort(byPct);
@@ -461,25 +583,26 @@ const NF = (function () {
 
   /* ── Pantalla del partido ── */
   function game(c) {
-    const g = byId(c.id), fin = isFin(g), tabs = fin ? [['resumen', 'Resumen'], ['alin', 'Alineaciones'], ['stats', 'Estadísticas'], ['tabla', 'Tabla'], ['h2h', 'Historial']] : [['resumen', 'Previa'], ['alin', 'Alineaciones'], ['tabla', 'Tabla'], ['h2h', 'Historial']];
+    const g = byId(c.id), fin = isFin(g), lv = !!g.lv, v = view(g), tabs = fin || lv ? [['resumen', lv ? 'En vivo' : 'Resumen'], ['alin', 'Alineaciones'], ['stats', 'Estadísticas'], ['tabla', 'Tabla'], ['h2h', 'Historial']] : [['resumen', 'Previa'], ['alin', 'Alineaciones'], ['tabla', 'Tabla'], ['h2h', 'Historial']];
     if (!tabs.some(t => t[0] === c.tab)) c.tab = 'resumen';
     const i = iso(g), p = lp(i), fol = (k, cls) => `<button class="fol ${cls} ${S.fo.has('af' + k) ? 'on' : ''}" data-nf="fol:${k}" aria-label="Seguir a ${esc(T(k).s)}">${S.fo.has('af' + k) ? '✓' : '+'}</button>`;
-    const pane = {resumen:() => fin ? paneResumen(g) : panePrevia(g), alin:() => paneAlin(g, c), stats:() => paneStats(g), tabla:() => paneTabla([g.a, g.h], c, T(g.h).conf), h2h:() => paneH2H(g)}[c.tab]();
+    const pane = {resumen:() => lv ? paneVivo(g) : fin ? paneResumen(g) : panePrevia(g), alin:() => paneAlin(v, c), stats:() => paneStats(v), tabla:() => paneTabla([g.a, g.h], c, T(g.h).conf), h2h:() => paneH2H(g)}[c.tab]();
     const prof = k => `data-go="nflt:${k}"`, ttl = `<button class="ttl" data-go="nfll">${LGI}<span>NFL · ${N.R[g.r].lab}</span></button>`;
     const gt = `<div class="gtabs" role="tablist">${tabs.map(([k, l]) => `<button class="gt" role="tab" data-set="tab=${k}" aria-selected="${c.tab === k}">${l}</button>`).join('')}</div><div class="pane">${pane}</div>`;
-    if (!fin) {
-      const today = dkey(g.ts * 1000) === dkey(nowMs()), when = `${hm(i)} · ${DOWL[p.w]} ${p.d} ${MES[p.m]}`, side = (k, l) => `<button class="side" ${prof(k)}>${lg(k)}<b>${esc(T(k).s)}</b><small>${l}<br>${rec(k)}</small></button>`, est = S.estm[g.id];
+    const est = S.estm[g.id], btns = `<button class="ib sm ${gfOn(g) ? 'on' : ''}" data-nf="gf:${g.id}" aria-label="Seguir este partido">${bellIc}</button><button class="ib sm ${est ? 'on' : ''}" data-sheet="nfe:${g.id}" aria-label="Modo Estadio">🏟️</button><button class="ib sm" data-toast="Se comparte el partido como imagen.">${shareIc}</button>`, estp = est ? `<div class="estp">Modo Estadio · avisos ${est} min después</div>` : '';
+    if (!fin && !lv) {
+      const today = dkey(g.ts * 1000) === dkey(nowMs()), when = `${hm(i)} · ${DOWL[p.w]} ${p.d} ${MES[p.m]}`, side = (k, l) => `<button class="side" ${prof(k)}>${lg(k)}<b>${esc(T(k).s)}</b><small>${l}<br>${rec(k)}</small></button>`;
       return `<div class="view" style="${pair(g)}"><div class="top">${backBtn}<div class="tt">${ttl}<div class="mini">${lg(g.a)}<span class="ms"><b>${hm(i)}</b><small>${today ? 'Hoy' : `${DOWL[p.w]} ${p.d} ${MES[p.m]}`}</small></span>${lg(g.h)}</div></div>
-          <button class="ib sm ${gfOn(g) ? 'on' : ''}" data-nf="gf:${g.id}" aria-label="Seguir este partido">${bellIc}</button><button class="ib sm ${est ? 'on' : ''}" data-sheet="nfe:${g.id}" aria-label="Modo Estadio">🏟️</button><button class="ib sm" data-toast="Se comparte el partido como imagen.">${shareIc}</button></div>
-        <div class="scroll">${est ? `<div class="estp">Modo Estadio · avisos ${est} min después</div>` : ''}<div class="whenp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${when}</div>
+          ${btns}</div>
+        <div class="scroll">${estp}<div class="whenp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${when}</div>
           <div class="hero pre nfh">${fol(g.a, '')}${side(g.a, 'Visitante')}<div class="mid"><div class="vsx">VS</div><div class="cd" data-cd="${g.ts * 1000}">${cdText(g.ts * 1000 - nowMs())}</div></div>${side(g.h, 'Local')}${fol(g.h, '')}</div>${gt}</div></div>`;
     }
-    const as = tot(g.aq), hs = tot(g.hq), lw = as > hs, rw = hs > as, cols4 = Math.max(4, g.hq.length);
-    const row = (tid, q, oq, win) => `<tr class="${win ? '' : 'lose'}"><td class="tn">${lg(tid)}${T(tid).a}</td>${Array.from({length:cols4}, (_, k) => `<td class="${q[k] > oq[k] ? 'hi' : ''}">${q[k]}</td>`).join('')}<td class="tot">${tot(q)}</td></tr>`;
-    const ls = `<div class="ls"><table><tr><th class="tn"></th>${Array.from({length:cols4}, (_, k) => `<th>${k < 4 ? k + 1 : 'TE'}</th>`).join('')}<th>T</th></tr>${row(g.a, g.aq, g.hq, lw)}${row(g.h, g.hq, g.aq, rw)}</table></div>`;
+    const as = tot(v.aq), hs = tot(v.hq), lw = fin && as > hs, rw = fin && hs > as, cols4 = Math.max(4, v.hq.length), fx = lv ? fxOf(g, as, hs) : null;
+    const row = (tid, q, oq, win) => `<tr class="${win || lv ? '' : 'lose'}"><td class="tn">${lg(tid)}${T(tid).a}</td>${Array.from({length:cols4}, (_, k) => q[k] == null ? '<td></td>' : `<td class="${q[k] > oq[k] ? 'hi' : ''} ${lv && k === g.lv.q ? 'now' : ''}">${q[k]}</td>`).join('')}<td class="tot">${tot(q)}</td></tr>`;
+    const ls = `<div class="ls"><table><tr><th class="tn"></th>${Array.from({length:cols4}, (_, k) => `<th>${k < 4 ? k + 1 : 'TE'}</th>`).join('')}<th>T</th></tr>${row(g.a, v.aq, v.hq, lw)}${row(g.h, v.hq, v.aq, rw)}</table></div>`;
     const sidew = (k, l) => `<div class="sidew"><button class="side" ${prof(k)}>${lg(k)}<b>${esc(T(k).n)}</b><small>${l}${rec(k) ? ' · ' + rec(k) : ''}</small></button>${fol(k, 'bdg')}</div>`;
-    return `<div class="view" style="${pair(g)}"><div class="top">${backBtn}<div class="tt">${ttl}<div class="mini">${lg(g.a)}<span class="ms"><b>${as} – ${hs}</b><small>Final</small></span>${lg(g.h)}</div></div><button class="ib sm" data-toast="Se comparte el resultado como imagen.">${shareIc}</button></div>
-      <div class="scroll"><div class="hero">${sidew(g.a, 'Visitante')}<div class="mid"><div class="big"><span class="${lw ? '' : 'lo'}">${as}</span><span class="d">–</span><span class="${rw ? '' : 'lo'}">${hs}</span></div><div class="st">Final${g.hq.length > 4 ? ' · TE' : ''} · ${p.d} ${MES[p.m]}</div></div>${sidew(g.h, 'Local')}</div>${ls}${gt}</div></div>`;
+    return `<div class="view" style="${pair(g)}"><div class="top">${backBtn}<div class="tt">${ttl}<div class="mini">${lg(g.a)}<span class="ms"><b>${as} – ${hs}</b><small class="${lv ? 'lv' : ''}">${lv ? ckTxt(g) : 'Final'}</small></span>${lg(g.h)}</div></div>${lv ? btns : `<button class="ib sm" data-toast="Se comparte el resultado como imagen.">${shareIc}</button>`}</div>
+      <div class="scroll">${lv ? estp : ''}<div class="hero">${sidew(g.a, 'Visitante')}<div class="mid"><div class="big">${lv ? fxNum(g, fx, 0, as, 1) : `<span class="${lw ? '' : 'lo'}">${as}</span>`}<span class="d">–</span>${lv ? fxNum(g, fx, 1, hs, 1) : `<span class="${rw ? '' : 'lo'}">${hs}</span>`}</div><div class="st ${lv ? 'lv' : ''}">${lv ? `EN VIVO · ${ckTxt(g)}` : `Final${g.hq.length > 4 ? ' · TE' : ''} · ${p.d} ${MES[p.m]}`}</div></div>${sidew(g.h, 'Local')}</div>${ls}${gt}</div></div>`;
   }
   /* Hojas: ficha del jugador (lo que da el proveedor de la persona, su temporada y lo que hizo en el partido) y Modo Estadio */
   function seasonLines(pid) {
@@ -498,12 +621,12 @@ const NF = (function () {
       return {title:'🏟️ Modo Estadio', body:`<div class="estm"><div class="estt">${lg(g.a)}<b>${esc(T(g.a).s)} en ${esc(T(g.h).s)}</b>${lg(g.h)}</div><small>NFL · ${dwl(i)} ${dm(i)} · ${hm(i)}</small>
         <div class="estw">${[[3, 'Cable o antena', '3 minutos'], [5, 'Streaming', '5 minutos']].map(([m, l, d]) => `<button class="esto" data-estm="${g.id}:${m}" aria-pressed="${S.estm[g.id] === m}"><b>${l}</b><span>${d}</span></button>`).join('')}</div></div>
         <div class="cap">Retrasa los avisos de este partido para que no te cuenten una jugada antes de verla. Se apaga solo al terminar.</div>`}; }
-    const [pid, gid] = arg.split('-').map(Number), g = byId(gid), p = P(pid), tid = teamOf(g, pid), fin = isFin(g), ls = tid && fin ? lines(g, tid, pid) : [], qb = tid && fin && statOf(g, tid, 'Passing', pid), sl = seasonLines(pid);
+    const [pid, gid] = arg.split('-').map(Number), g = view(byId(gid)), p = P(pid), tid = teamOf(g, pid), fin = isFin(g), ls = tid && fin ? lines(g, tid, pid) : [], qb = tid && fin && statOf(g, tid, 'Passing', pid), sl = seasonLines(pid);
     const tiles = [[p.age, 'años'], [p.h ? (p.h / 100).toFixed(2).replace('.', ',') + ' m' : null, 'estatura'], [p.w ? p.w + ' kg' : null, 'peso'], [p.exp === null && p.g ? 'Novato' : p.exp != null ? p.exp : null, p.exp === null ? 'primer año' : p.exp === 1 ? 'año en la liga' : 'años en la liga']].filter(t => t[0] != null);
     const body = `<div class="nfph">${face(pid, 'xl')}<span class="tx"><b>${esc(p.n)}</b><small>${tid ? lg(tid) + esc(T(tid).n) : ''}</small><small>${esc(subOf(pid))}</small></span></div>
       ${tiles.length ? `<div class="tiles c4">${tiles.map(([v, l]) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`).join('')}</div>` : ''}
       ${p.col ? `<div class="kv" style="margin-top:10px"><span>Universidad</span><b>${esc(p.col)}</b></div>` : ''}
-      ${fin ? `<div class="k2">En este partido</div>${ls.length ? ls.map(l => kv(l[0], esc(l[1]))).join('') + (qb ? kv('Rating de pasador', rating(qb)) : '') : `<div class="cap">No jugó.</div>`}` : ''}
+      ${fin ? `<div class="k2">En este partido${g.lv ? '<span class="fblv">En vivo</span>' : ''}</div>${ls.length ? ls.map(l => kv(l[0], esc(l[1]))).join('') + (qb ? kv('Rating de pasador', rating(qb)) : '') : `<div class="cap">${g.lv ? 'Aún sin estadísticas en este partido.' : 'No jugó.'}</div>`}` : ''}
       ${sl.length ? `<div class="k2">Temporada ${N.season} · ${pl((p.ss || {}).gp || 0, 'partido', 'partidos')}</div>${sl.map(l => kv(l[0], esc(l[1]))).join('')}` : ''}
       <button class="more" data-go="nflp:${pid}" style="display:block;width:100%;text-align:center;margin-top:10px;padding-bottom:0">Ver perfil ›</button>`;
     return {title:'Jugador', body};
@@ -701,9 +824,13 @@ const NF = (function () {
       if (gfOn(g)) { if (teamF) S.ngm.add(g.id); S.ngf.delete(g.id); return toast(teamF ? 'Silenciaste este partido. Sigues a tu equipo en los demás.' : 'Dejaste de seguir este partido.'); }
       S.ngm.delete(g.id); if (!teamF) S.ngf.add(g.id); return toast(teamF ? 'Avisos de este partido activados.' : 'Sigues solo este partido: inicio, anotaciones y final. Aparecerá en Favoritos hasta que termine.'); }
   }
+  let tick = 0;
   function init() {                 // encabezado compacto al desplazar y lectura del flujo al tocar la gráfica
     const ph = $('#phone'), sc = $('.scroll', ph), top = $('.top', ph), c = cur();
-    if (c && /^nfl[gtpl]$/.test(c.k) && sc && top) { const lim = c.k === 'nflg' && isFin(byId(c.id)) ? 118 : 150, f = () => top.classList.toggle('compact', sc.scrollTop > lim); sc.addEventListener('scroll', f, {passive:true}); f(); }
+    if (!/^nfl[vaf]$/.test(S.moment)) S.nfm = 0; else if (!S.nfm && N && N.L) { S.nfm = 1; if (S.sport !== 'nfl' || S.tab !== 'main' || S.nav.length) { S.sport = 'nfl'; S.tab = 'main'; S.nav = []; S.nwk = null; return render(); } }      // los momentos «NFL en vivo» abren en NFL
+    if (!tick) tick = setInterval(() => { if (window.__t || document.hidden || !N || !N.L || S.sheet || S.menu || S.toast) return; const pv = N.Lsig; sync(); if (N.Lsig === pv) return;          // en vivo, la pantalla se vuelve a dibujar sola con cada lectura
+      const k = cur(); if ((k && /^nfl/.test(k.k)) || (!k && S.tab === 'main' && (S.sport === 'nfl' || S.sport === 'mio'))) render(true); }, 5000);
+    if (c && /^nfl[gtpl]$/.test(c.k) && sc && top) { const lim = c.k === 'nflg' && (isFin(byId(c.id)) || byId(c.id).lv) ? 118 : 150, f = () => top.classList.toggle('compact', sc.scrollTop > lim); sc.addEventListener('scroll', f, {passive:true}); f(); }
     const el = $('#nfw'); if (!el || !FLOW) return; const {g, tl, x, W, L, R} = FLOW, tip = $('#nft'), ch = $('#nfc');
     const move = e => { const r = el.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * W; let t = Math.max(0, Math.min(tl.len, (px - L) / (W - L - R) * tl.len));
       const nearEv = tl.ev.map(v => [Math.abs(v.t - t), v]).sort((a, b) => a[0] - b[0])[0]; if (nearEv && nearEv[0] < 1.6) t = nearEv[1].t;
@@ -714,6 +841,7 @@ const NF = (function () {
     el.addEventListener('pointermove', move); el.addEventListener('pointerdown', move);
     el.addEventListener('pointerleave', () => { tip.hidden = true; ch.setAttribute('x1', -9); ch.setAttribute('x2', -9); });
   }
-  return {x:{T, lg, LGI, topP, folBtn, season:() => N ? N.season : ''}, load:d => { N = d; }, ready:() => !!N, home, game, team, player, league, sheet, click, init, fav, favCard, catalog, can:(k, id) => !!N && (k === 'nfll' || (k === 'nflt' ? !!N.T[id] : !!N.P[id])), has:id => { const g = N && byId(id); return !!(g && (N.X[id] || !g.hq)); },
-    menu:() => { if (!N) return ''; const w = curWeek(); return ofWeek(w).some(g => stOf(g) === 'live') ? '● En vivo' : N.R[w].lab; }};
+  const sy = f => (...a) => { sync(); return f(...a); };          // antes de dibujar, el partido medido se pone a la hora del prototipo
+  return {x:{T, lg, LGI, topP, folBtn, season:() => N ? N.season : ''}, load:d => { N = d; }, ready:() => !!N, home:sy(home), game:sy(game), team:sy(team), player:sy(player), league:sy(league), sheet:sy(sheet), click, init, fav:sy(fav), favCard:sy(favCard), catalog:sy(catalog), can:(k, id) => !!N && (k === 'nfll' || (k === 'nflt' ? !!N.T[id] : !!N.P[id])), has:sy(id => { const g = N && byId(id); return !!(g && (N.X[id] || !g.hq)); }),
+    menu:sy(() => { if (!N) return ''; const w = curWeek(); return ofWeek(w).some(g => stOf(g) === 'live') ? '● En vivo' : N.R[w].lab; })};
 })();

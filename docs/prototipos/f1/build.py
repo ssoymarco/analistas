@@ -11,7 +11,7 @@ head = head.replace('<title>Analistas multideporte</title>', '<title>Analistas �
 i0 = head.index('<header class="intro">'); i1 = head.index('</header>') + len('</header>')
 head = head[:i0] + '''<header class="intro">
     <h1>Analistas · Multideporte</h1>
-    <p class="lede">Cascarón común de todos los deportes: Favoritos, Siguiendo, básquetbol, Motor NFL, béisbol y, lo nuevo, <b>fútbol rediseñado</b>: el inicio por día y el partido (previa, en juego y terminado) con datos reales. Abre en Fútbol; el título de arriba cambia de deporte. Para ver fútbol en vivo con su índice de presión, elige el momento «Mié 2 dic · 13:12 · fútbol en vivo» y abre Real Sociedad–Real Madrid. <b>Béisbol</b> en plena temporada: momento «Sáb 15 ago»; para ver un juego de béisbol <b>en vivo</b>, «Mié 2 dic, 21:10».</p>
+    <p class="lede">Cascarón común de todos los deportes: Favoritos, Siguiendo, básquetbol, Motor, NFL, béisbol y, lo nuevo, <b>fútbol rediseñado</b>: el inicio por día y el partido (previa, en juego y terminado) con datos reales. Abre en Fútbol; el título de arriba cambia de deporte. Para ver fútbol en vivo con su índice de presión, elige el momento «Mié 2 dic · 13:12 · fútbol en vivo» y abre Real Sociedad–Real Madrid. <b>Béisbol</b> en plena temporada: momento «Sáb 15 ago»; para ver un juego de béisbol <b>en vivo</b>, «Mié 2 dic, 21:10». <b>NFL en vivo</b> con su índice de presión: momento «Jue 3 dic · NFL en vivo» y abre Chiefs en Rams.</p>
     <div class="seg-label">Momento</div>
     <div class="seg" id="moment" role="group" aria-label="Momento" style="flex-wrap:wrap">
       <button data-moment="hoy" aria-pressed="true">Hoy · mié 2 dic</button>
@@ -23,6 +23,9 @@ head = head[:i0] + '''<header class="intro">
       <button data-moment="fin" aria-pressed="false">Lun 14 dic · temporada terminada</button>
       <button data-moment="bb" aria-pressed="false">Sáb 15 ago · béisbol en temporada</button>
       <button data-moment="bbv" aria-pressed="false">Mié 2 dic, 21:10 · béisbol en vivo (muestra)</button>
+      <button data-moment="nflv" aria-pressed="false">Jue 3 dic · NFL en vivo</button>
+      <button data-moment="nfla" aria-pressed="false">Jue 3 dic · NFL, a segundos de una anotación</button>
+      <button data-moment="nflf" aria-pressed="false">Jue 3 dic · NFL, al terminar</button>
     </div>
     <div class="seg-label" style="margin-top:14px">Béisbol en vivo: adelantar el reloj · <span id="bbclk"></span></div>
     <div class="seg" role="group" aria-label="Adelantar el reloj de la muestra" style="flex-wrap:wrap">
@@ -90,6 +93,16 @@ notes = '''<section class="notes">
     <ul>
       <li><b>La barra de abajo está siempre:</b> en partidos, Grandes Premios, perfiles y notificaciones. Dentro de una de esas pantallas, la primera pestaña te regresa al inicio del deporte.</li>
       <li><b>El título del detalle abre la liga:</b> «🏎️ Fórmula 1 · Ronda 23 de 23» lleva al campeonato, igual que «NFL · Semana 13» y «NBA · Temporada regular» llevan a su liga.</li>
+    </ul>
+    <h2>NFL · paso 5: en vivo (partido real medido)</h2>
+    <ul>
+      <li><b>Cómo verlo:</b> elige el momento <b>«Jue 3 dic · NFL en vivo»</b> y abre Chiefs en Rams. Es el partido del jueves 3 de diciembre, seguido lectura por lectura y vuelto a jugar tal como fueron llegando los datos. El reloj del prototipo corre: deja la pantalla abierta y verás moverse el reloj, las cifras y la onda.</li>
+      <li><b>Índice de presión verdadero:</b> la onda en el tiempo, como en fútbol. Arriba aprieta la visita y abajo el local; cada minuto suma yardas, primeros y diez, llegadas a zona roja, capturas y balones recuperados. Debajo queda el «Dominio del partido» con sus siete frentes.</li>
+      <li><b>Serie en curso:</b> quién tiene el balón y qué lleva (jugadas, yardas, primeros y diez y tiempo), con hace cuánto llegó el último dato.</li>
+      <li><b>Destello de anotación:</b> momento <b>«NFL, a segundos de una anotación»</b>. A los pocos segundos cae el touchdown de los Chiefs (15–10); se anota sin detalle y unos minutos después llega la jugada con su conversión de 2 puntos (17–10).</li>
+      <li><b>Al terminar:</b> momento <b>«NFL, al terminar»</b>. En unos segundos pasa a Final y queda como cualquier partido terminado, ahora con su onda guardada.</li>
+      <li><b>También en vivo:</b> el inicio (marcador y reloj en la tarjeta), Favoritos, la tabla («Tabla en vivo» con punto rojo), las estadísticas con «Yardas por cuarto» y las alineaciones con lo que lleva cada jugador.</li>
+      <li><b>Lo que se midió:</b> el marcador llega con la anotación, pero entre anotaciones los datos avanzan a saltos de 2 a 3 minutos y a veces de 9 a 16. Por eso se dice en pantalla hace cuánto llegó el último dato.</li>
     </ul>
     <h2>NFL · paso 4: igual que los demás deportes</h2>
     <ul>

@@ -97,16 +97,16 @@ revisa esta lista completa; lo que el deporte no pueda tener se anota con su mot
 
 Plan de pago activo desde el 2-dic-2026 (vence el 2-ene-2027). El inventario del proveedor, las decisiones de diseño y
 los pendientes están en `MULTIDEPORTE_PENDIENTES.md`, sección NFL. Código: `docs/prototipos/f1/nfl.js`, `nfl.css`,
-`nfl_fetch.py` y `nfl_prep.py`.
+`nfl_fetch.py`, `nfl_prep.py`, `nfl_medir.py` y `nfl_vivo.py`.
 
-- **Lista de comprobación:** cumplida salvo el vivo, la búsqueda y la vista de fuera de temporada (ver pendientes).
+- **Lista de comprobación:** cumplida salvo la búsqueda y la vista de fuera de temporada (ver pendientes).
 - **Hecho (por revisar con el dueño):** inicio por semana; partido terminado (Resumen con flujo y dominio del partido,
   Alineaciones como organigrama sobre la cancha, Estadísticas, Tabla, Historial) con los 16 partidos de la semana 12;
   previa de los partidos de la semana 13 (Predicciones, lectura de momios, cómo llegan, formación probable con el
   reporte de lesiones); perfiles de equipo, jugador y liga; y su entrada en Favoritos, Siguiendo, notificaciones y
-  Modo Estadio.
-- **Sigue:** medir el vivo (programado para el jueves 3-dic) y con eso el índice de presión por tramos y la pestaña
-  En vivo; postemporada y fuera de temporada.
+  Modo Estadio; y el **partido en vivo** con un partido real medido (Chiefs en Rams, 3-dic-2026): pestaña En vivo
+  con el índice de presión como onda, serie en curso, tabla en vivo y destello de anotación.
+- **Sigue:** postemporada y fuera de temporada; búsqueda; decidir el aviso de inactivos (el proveedor no los entregó).
 - Decisiones previas que se respetan: visitante primero, navegación por semana, cancha con figuras, línea de
   anotaciones, primera pestaña «Partidos» con balón de americano.
 
