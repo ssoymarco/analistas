@@ -216,6 +216,7 @@
 .apot{font-family:inherit;position:relative;display:grid;justify-items:center;gap:8px;padding:14px 6px 12px;border-radius:14px;background:var(--card);border:1.500px solid var(--border);min-width:0}
 .apot .ic{width:44px;height:44px;display:grid;place-items:center}.apot .ic img{width:44px;height:44px;object-fit:contain}.apot .ic .bbi,.apot .ic .av,.apot .ic .em{font-size:20px}
 .apot b{font-size:12px;font-weight:700;line-height:1.2;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.apot small{font-size:10px;font-weight:700;color:var(--t3);margin-top:-5px;letter-spacing:.02em}
 .apot.on{border-color:var(--emerald);background:color-mix(in srgb,var(--brand) 9%,var(--card))}
 .apot i{position:absolute;top:6px;right:6px;width:18px;height:18px;border-radius:50%;background:var(--brand);color:var(--on-brand);font-style:normal;font-size:11px;font-weight:900;display:grid;place-items:center}
 .apomo{font-family:inherit;font-size:13.500px;font-weight:700;color:var(--accent);padding:8px;justify-self:center}

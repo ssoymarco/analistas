@@ -22,13 +22,13 @@ head = head[:i0] + '''<header class="intro">
       <button data-moment="dom" aria-pressed="false">Dom 29 nov · tras la carrera</button>
       <button data-moment="fin" aria-pressed="false">Lun 14 dic · temporada terminada</button>
       <button data-moment="bb" aria-pressed="false">Sáb 15 ago · béisbol en temporada</button>
-      <button data-moment="bbv" aria-pressed="false">Mié 2 dic, 21:10 · béisbol en vivo (muestra)</button>
+      <button data-moment="bbv" aria-pressed="false">Mié 2 dic, 21:10 · béisbol en vivo (LMP)</button>
       <button data-moment="nflv" aria-pressed="false">Jue 3 dic · NFL en vivo</button>
       <button data-moment="nfla" aria-pressed="false">Jue 3 dic · NFL, a segundos de una anotación</button>
       <button data-moment="nflf" aria-pressed="false">Jue 3 dic · NFL, al terminar</button>
     </div>
     <div class="seg-label" style="margin-top:14px">Béisbol en vivo: adelantar el reloj · <span id="bbclk"></span></div>
-    <div class="seg" role="group" aria-label="Adelantar el reloj de la muestra" style="flex-wrap:wrap">
+    <div class="seg" role="group" aria-label="Adelantar el reloj del béisbol en vivo" style="flex-wrap:wrap">
       <button data-bb="clk:300">+5 min</button>
       <button data-bb="clk:1200">+20 min</button>
       <button data-bb="clk:3600">+1 hora</button>
@@ -51,7 +51,18 @@ head = head[:i0] + '''<header class="intro">
   </header>''' + head[i1:]
 n0 = head.index('<section class="notes">'); n1 = head.index('</section>') + len('</section>')
 notes = '''<section class="notes">
-    <h2>Lo nuevo: Live Activities de cada deporte (pantalla de bloqueo y Dynamic Island)</h2>
+    <h2>Lo nuevo: la Liga Mexicana del Pacífico como liga completa (béisbol listo para lanzar)</h2>
+    <ul>
+      <li><b>Cómo verla:</b> abre Béisbol. Hoy (mié 2 dic) el inicio trae los cinco juegos de la LMP, que es la liga en temporada; abajo, en «Fuera de temporada», la MLB y la LMB con su campeón y cuándo vuelven.</li>
+      <li><b>Tabla con vueltas y puntos:</b> toca «Tabla ›». «Puntos» es la que decide: los puntos de la 1.ª vuelta, los que cada equipo tendría hoy en la 2.ª y la suma; pasan a playoffs los ocho primeros. «1.ª vuelta» y «2.ª vuelta» son la tabla de cada mitad con los puntos que da cada lugar (10 al primero, 3.5 al décimo). La primera vuelta coincide con la oficial, incluidos los desempates.</li>
+      <li><b>Playoffs:</b> la pestaña «Playoffs» enseña los cruces si la temporada terminara hoy (1.º contra 8.º, 2.º contra 7.º…), al mejor de 7. Cuando empiecen en enero, ahí va el cuadro.</li>
+      <li><b>Equipos:</b> los diez tienen perfil completo (resumen, juegos, números y tabla), con su lugar y sus puntos arriba. <b>Charros de Jalisco</b> juega en la LMP y en la LMB: es un solo club para seguir, y su perfil cambia de liga con un toque.</li>
+      <li><b>En vivo como juego de verdad:</b> elige arriba «Mié 2 dic, 21:10 · béisbol en vivo (LMP)». Los juegos de esa noche ya no son una muestra aparte: llevan campana, Modo Estadio, la etiqueta «Pantalla de bloqueo», Tabla e Historial, y aparecen en Favoritos si sigues a uno de los equipos (de ejemplo, se sigue a Tomateros).</li>
+      <li><b>Búsqueda, Siguiendo y bienvenida:</b> los equipos y la liga aparecen en la búsqueda de Béisbol y en Siguiendo. En la bienvenida, la tarjeta de Béisbol dice «MLB, LMB y LMP» y cada equipo lleva su liga bajo el nombre (hay dos Algodoneros: el de Guasave y el de Unión Laguna).</li>
+      <li><b>Live Activity:</b> la de béisbol ahora es un juego real de la LMP (Yaquis en Tomateros). Probada con los nombres más largos de la liga: caben, y si uno pasa de 10 letras (Algodoneros) los dos van con siglas.</li>
+      <li><b>Lo que falta:</b> las temporadas anteriores de la LMP en el selector de temporadas (los datos ya están bajados) y el cuadro real de playoffs, que se arma cuando el proveedor publique los juegos de enero.</li>
+    </ul>
+    <h2>Live Activities de cada deporte (pantalla de bloqueo y Dynamic Island)</h2>
     <ul>
       <li><b>Cómo verlas:</b> arriba, en «Live Activities · pantalla de bloqueo e isla», elige un deporte. Sobre el teléfono aparece la pantalla de bloqueo con su tarjeta y la isla; ahí mismo se cambia de deporte, de momento (Antes, En vivo, Jugada, Descanso, Final) y de forma de la isla (compacta, expandida, mínima). Tocar la isla la expande y la contrae. La ✕ regresa a la app.</li>
       <li><b>Una sola anatomía:</b> liga y estado arriba (minuto, cuarto y reloj, entrada o vuelta), los dos escudos con el marcador grande, lo último que pasó y una franja con el dato del deporte. El color sale de los dos equipos. Al anotar, el número de quien anota se enciende con su color unos segundos, sin globos.</li>
@@ -79,10 +90,10 @@ notes = '''<section class="notes">
       <li><b>NBA:</b> cualquier partido de hoy. Va por semana con el lugar en su conferencia; las líneas del 6.º y del 10.º son los cortes de playoffs directo y de Play-In.</li>
       <li>El último punto siempre es el mismo lugar que muestran «Cómo llegan» y la pestaña Tabla.</li>
     </ul>
-    <h2>Béisbol · paso 5: en vivo (muestra con juegos reales)</h2>
+    <h2>Béisbol · paso 5: en vivo (juegos reales de la LMP)</h2>
     <ul>
-      <li><b>Cómo verlo:</b> arriba, elige el momento <b>«Mié 2 dic, 21:10 · béisbol en vivo (muestra)»</b>. Abre en Béisbol con cinco juegos reales de la Liga Mexicana del Pacífico, leídos del proveedor esa noche. Con <b>«+5 min», «+20 min» y «+1 hora»</b> adelantas el reloj para ver cómo avanza cada juego hasta el final; si lo dejas abierto, también avanza solo.</li>
-      <li><b>Por qué la LMP:</b> la MLB y la LMB están fuera de temporada hasta 2027. La LMP no está en la app: solo presta sus juegos para enseñar el vivo con datos reales.</li>
+      <li><b>Cómo verlo:</b> arriba, elige el momento <b>«Mié 2 dic, 21:10 · béisbol en vivo (LMP)»</b>. Abre en Béisbol con cinco juegos reales de la Liga Mexicana del Pacífico, leídos del proveedor esa noche. Con <b>«+5 min», «+20 min» y «+1 hora»</b> adelantas el reloj para ver cómo avanza cada juego hasta el final; si lo dejas abierto, también avanza solo.</li>
+      <li><b>Por qué la LMP:</b> es la liga en temporada; la MLB y la LMB vuelven en 2027 y usan la misma consulta y el mismo formato.</li>
       <li><b>En la tarjeta y arriba del juego:</b> marcador, «Alta 4.ª» o «Baja 4.ª», quién batea, y los hits y carreras de la entrada en curso. Cuando cae una carrera, el marcador destella.</li>
       <li><b>Ofensiva por entrada (la onda):</b> en cada media entrada, lo que produjo el equipo al bat: hits, errores del rival y carreras. Visitante arriba, local abajo. Toca la gráfica para ver el detalle y cuánto duró cada media entrada. Es lo que en los otros deportes se llama índice de presión; el nombre está por decidir.</li>
       <li><b>Probabilidad de ganar, ahora:</b> el mismo «Flujo del juego» de los partidos terminados, pero al momento.</li>

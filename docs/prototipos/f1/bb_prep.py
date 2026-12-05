@@ -6,11 +6,21 @@ bb.js con esos juegos:
   se deduce de las etiquetas del proveedor y de las fechas (llegan mal: comodines y Serie Mundial son las dos «Final»).
 - Probabilidad de ganar por entrada: con todas las temporadas del proveedor (bb_fetch.py hist), cuántas veces ganó el
   local según la entrada y la ventaja. Sin historial se conserva la tabla ya guardada en proto/bb.json.
-- Historial entre equipos desde 2010 (MLB) y 2009 (LMB).
+- Historial entre equipos desde 2010 (MLB), 2009 (LMB) y 2013 (LMP).
 Tablas propias: abreviatura, apodo, colores, ciudad y estadio de cada equipo de MLB; nombre completo, apodo, zona y
-ciudad de cada equipo de LMB (el proveedor los trae por ciudad: «Mexico», «Jalisco», «Laguna»). Se revisan cada año.
+ciudad de cada equipo de LMB (el proveedor los trae por ciudad: «Mexico», «Jalisco», «Laguna»); nombre completo, apodo,
+siglas, ciudad, estadio y colores de cada equipo de la LMP. Se revisan cada año.
+
+Liga Mexicana del Pacífico (22), liga de invierno: la temporada «2026» va de octubre de 2026 a enero de 2027.
+- Charros de Jalisco juega en las dos ligas mexicanas con el mismo id del proveedor (303). Aquí son dos equipos (uno por
+  liga, cada uno con su tabla y sus números) unidos por «club»: se siguen juntos y cada perfil enlaza al otro.
+- La temporada regular se juega en dos vueltas y cada una reparte puntos por lugar. El proveedor no da vueltas ni puntos:
+  bb.js los calcula con los juegos y con la fecha en que empieza la segunda vuelta (HV).
+- El proveedor marca como «cancelados» los juegos a más de unos 12 días (los va pasando a «por jugar» conforme se acercan):
+  un cancelado con fecha futura se trata como programado.
+- Su historial (bbh_fetch.py, api_bbh/) alimenta su propia probabilidad de ganar por entrada y el historial entre equipos.
 """
-import collections, datetime, glob, io, json, os, subprocess, sys, tarfile
+import collections, datetime, glob, io, json, os, subprocess, sys, tarfile, time
 from PIL import Image
 S = os.path.dirname(os.path.abspath(__file__)); A = S + '/api_bb/'; OUT = S + '/proto/'; IMG = OUT + 'img/'; SEASON = 2026
 if not os.path.exists(A + f'games_1_{SEASON}.json'): tarfile.open(S + '/bb_api.tar.gz').extractall(S)
@@ -52,7 +62,17 @@ LMBC = {281: ('#14306B', '#B91C1C'), 844: ('#9F1D35', '#1E3A8A'), 933: ('#DC2626
         293: ('#1B1464', '#E8531D'), 294: ('#0E6B62', '#C9A227'), 296: ('#2E7D5B', '#7E0E0E'), 297: ('#B62A2A', '#111827'), 457: ('#C8102E', '#111827'), 298: ('#0E5A2A', '#EE620E')}
 NOLOGO = {844, 291, 933, 914, 287}
 ALIAS = {26: 963, 284: 933, 286: 844}          # mismo equipo con otro id en temporadas anteriores: Oakland Athletics, Generales de Durango y Bravos de León
-LG = {1: 'mlb', 21: 'lmb'}
+LG = {1: 'mlb', 21: 'lmb', 22: 'lmp'}
+LMP = {  # id del proveedor: nombre completo, apodo, siglas, ciudad, estadio, color, color alterno
+ 299: ('Águilas de Mexicali', 'Águilas', 'MXL', 'Mexicali', 'El Nido de los Águilas', '#B5121B', '#111827'), 300: ('Algodoneros de Guasave', 'Algodoneros', 'GSV', 'Guasave', 'Estadio Francisco Carranza Limón', '#1D4F91', '#C9A227'),
+ 301: ('Cañeros de Los Mochis', 'Cañeros', 'MOC', 'Los Mochis', 'Estadio Emilio Ibarra Almada', '#0B7A3B', '#F2C200'), 302: ('Naranjeros de Hermosillo', 'Naranjeros', 'HMO', 'Hermosillo', 'Estadio Fernando Valenzuela', '#F26B21', '#111827'),
+ 303: ('Charros de Jalisco', 'Charros', 'JAL', 'Zapopan', 'Estadio Panamericano', '#0E469A', '#D4A017'), 304: ('Mayos de Navojoa', 'Mayos', 'NAV', 'Navojoa', 'Estadio Manuel «Ciclón» Echeverría', '#D62828', '#1E3A8A'),
+ 305: ('Venados de Mazatlán', 'Venados', 'MZT', 'Mazatlán', 'Estadio Teodoro Mariscal', '#C8102E', '#111827'), 306: ('Tomateros de Culiacán', 'Tomateros', 'CUL', 'Culiacán', 'Estadio Tomateros', '#7A1F2B', '#C9A227'),
+ 307: ('Yaquis de Obregón', 'Yaquis', 'OBR', 'Ciudad Obregón', 'Estadio Yaquis', '#0B3D91', '#D62828'), 1012: ('Jaguares de Nayarit', 'Jaguares', 'NAY', 'Tepic', 'Estadio Coloso del Pacífico', '#C99700', '#111827')}
+CLUB = 100000                                  # un club que juega en dos ligas: su equipo de la LMP lleva el id del proveedor + CLUB
+LMPID = lambda i: i + CLUB if i in LMB else i
+LMP_ALIAS = {1013: 304}                        # 2025-26: la franquicia de Navojoa jugó en Tucson
+LMP_V2 = '2026-11-24T12:00:00+00:00'           # empieza la segunda vuelta (la primera cerró el 22-nov)
 
 # ── Logos: del proveedor, a 96 px ──
 os.makedirs(IMG, exist_ok=True); os.makedirs(A + 'img', exist_ok=True)
@@ -80,7 +100,12 @@ for t in L(f'teams_21_{SEASON}'):
         n, sh, ab, zone, city = LMB[t['id']]; c, c2 = LMBC[t['id']]; T[t['id']] = {'n': n, 's': sh, 'a': ab, 'c': c, 'c2': c2, 'lg': 'lmb', 'city': city, 'ven': '', 'conf': zone, 'div': '', 'as': 0}
         if t['id'] in NOLOGO or logo(t['logo'], f"bb{t['id']}") is None: T[t['id']]['nl'] = 1          # se dibujan sus iniciales con su color
     else: logo(t['logo'], f"bb{t['id']}"); T[t['id']] = {'n': 'Estrellas de la LMB', 's': 'Estrellas LMB', 'a': 'LMB', 'c': '#0F766E', 'c2': '#94A3B8', 'lg': 'lmb', 'city': '', 'ven': '', 'conf': '', 'div': '', 'as': 1}
-for lid in (1, 21): logo(f'https://media.api-sports.io/baseball/leagues/{lid}.png', f'bbl{lid}')
+for t in L(f'teams_22_{SEASON}'):
+    n, sh, ab, city, ven, c, c2 = LMP[t['id']]; k = LMPID(t['id'])
+    T[k] = {'n': n, 's': sh, 'a': ab, 'c': c, 'c2': c2, 'lg': 'lmp', 'city': city, 'ven': ven, 'conf': 'G', 'div': '', 'as': 0}
+    if k != t['id']: T[k].update(im=t['id'], club=t['id'], alt=t['id']); T[t['id']].update(club=t['id'], alt=k)
+    if logo(t['logo'], f"bb{t['id']}") is None: T[k]['nl'] = 1
+for lid in (1, 21, 22): logo(f'https://media.api-sports.io/baseball/leagues/{lid}.png', f'bbl{lid}')
 
 # ── Juegos de la temporada ──
 ST = {'FT': 0, 'NS': 1, 'POST': 2, 'CANC': 3, 'ABD': 4}
@@ -89,11 +114,13 @@ def inn(s):
     while v and v[-1] is None: v.pop()
     return v
 raw = {}; G = []
-for lid in (1, 21):
+for lid in (1, 21, 22):
     for g in L(f'games_{lid}_{SEASON}'):
         a, h = g['teams']['away']['id'], g['teams']['home']['id']
+        if lid == 22: a, h = LMPID(a), LMPID(h)
         if a not in T or h not in T: print('equipo desconocido', g['teams'], file=sys.stderr); continue
         sa, sh = g['scores']['away'], g['scores']['home']; st = ST.get(g['status']['short'], 3)
+        if lid == 22 and st == 3 and g['timestamp'] > time.time(): st = 1           # «cancelado» con fecha futura: el proveedor aún no lo activa
         if st == 0 and sh['total'] is None: st = 5                                  # «terminado» sin marcador: juego fantasma
         row = [g['id'], g['timestamp'], a, h, st] + ([inn(sa), inn(sh), sa['innings']['extra'], sh['innings']['extra'], sa['hits'], sa['errors'], sh['hits'], sh['errors']] if st == 0 else [])
         if st == 0: assert sum(v or 0 for v in row[5]) + (row[7] or 0) == sa['total'] and sum(v or 0 for v in row[6]) + (row[8] or 0) == sh['total'], g['id']
@@ -127,8 +154,9 @@ for r in post:
     if k is None: k = (wk, pair, r[1]); groups[k] = []
     groups[k].append(r)
 for (wk, pair, t0), l in groups.items():
-    lid = 'mlb' if T[pair[0]]['lg'] == 'mlb' else 'lmb'
+    lid = T[pair[0]]['lg']
     if T[pair[0]]['as'] or T[pair[1]]['as']: kind = 'asg'
+    elif lid == 'lmp': kind = {'Quarter-finals': 'q1', 'Semi-finals': 'q2', 'Final': 'q3'}.get(wk, 'q1')
     elif lid == 'mlb':
         firstq = min((k[2] for k in groups if k[0] == 'Quarter-finals' and T[k[1][0]]['lg'] == 'mlb'), default=1e12)
         kind = {'Quarter-finals': 'ds', 'Semi-finals': 'cs'}.get(wk) or ('wc' if t0 < firstq else 'ws')
@@ -146,20 +174,25 @@ N27 = sorted([[g['id'], g['timestamp'], g['teams']['away']['id'], g['teams']['ho
 pre = sorted(g['timestamp'] for g in L(f'games_71_{SEASON + 1}')) if has(f'games_71_{SEASON + 1}') else []
 
 # ── Historial: todas las temporadas del proveedor ──
+AH = S + '/api_bbh/'                                       # temporadas anteriores (bbh_fetch.py): de ahí sale el historial de la LMP
+hfile = lambda lid, y: A + f'games_{lid}_{y}.json' if has(f'games_{lid}_{y}') else AH + f'games_{lid}_{y}.json'
+if not os.path.exists(AH + 'games_22_2025.json') and os.path.exists(S + '/bbh_api.tar.gz'):
+    with tarfile.open(S + '/bbh_api.tar.gz') as tf: tf.extractall(S, members=[m for m in tf.getmembers() if '/games_22_' in m.name])
 def season_games(lid, y):                                  # temporada regular y postemporada; antes de 2025 la pretemporada de MLB venía mezclada
-    gs = [g for g in L(f'games_{lid}_{y}') if g['status']['short'] == 'FT' and g['scores']['home']['total'] is not None]
+    gs = [g for g in json.load(open(hfile(lid, y)))['response'] if g['status']['short'] == 'FT' and g['scores']['home']['total'] is not None]
     if lid == 1 and y < 2025:                              # el día inaugural es la fecha desde la que quedan ~2,430 juegos de temporada regular
         regs = sorted(g['timestamp'] for g in gs if not g['week']); n = 900 if y == 2020 else 2430
         cut = regs[max(0, len(regs) - n)]; gs = [g for g in gs if g['week'] or g['timestamp'] >= cut]
     return gs
-WP = {}; H = {}; hist = False
-for lid, y0 in ((1, 2010), (21, 2009)):
-    N = collections.Counter(); W = collections.Counter(); meet = collections.defaultdict(list); n = 0
+WP = {}; H = {}; nohist = []
+for lid, y0 in ((1, 2010), (21, 2009), (22, 2013)):
+    N = collections.Counter(); W = collections.Counter(); meet = collections.defaultdict(list); n = 0; hist = False
+    tid = (lambda i: LMPID(LMP_ALIAS.get(i, i))) if lid == 22 else (lambda i: ALIAS.get(i, i))
     for y in range(y0, SEASON + 1):
-        if not has(f'games_{lid}_{y}'): continue
+        if not os.path.exists(hfile(lid, y)): continue
         hist = hist or y < SEASON
         for g in season_games(lid, y):
-            ai, hi = (ALIAS.get(g['teams'][k]['id'], g['teams'][k]['id']) for k in ('away', 'home')); sa, sh = g['scores']['away'], g['scores']['home']
+            ai, hi = (tid(g['teams'][k]['id']) for k in ('away', 'home')); sa, sh = g['scores']['away'], g['scores']['home']
             if ai in T and hi in T and not T[ai]['as'] and not T[hi]['as'] and y < SEASON:
                 meet[tuple(sorted((ai, hi)))].append([g['timestamp'], ai, hi, sa['total'], sh['total']])
             if sa['innings']['1'] is None or sh['total'] == sa['total'] or sa['innings']['7'] is None: continue
@@ -170,6 +203,7 @@ for lid, y0 in ((1, 2010), (21, 2009)):
                     v = side['innings'][str(i)]
                     if v is None: continue
                     lead += v if half else -v; k = (i + 2 if seven else i, half, max(-8, min(8, lead))); N[k] += 1; W[k] += hw
+    if not hist: nohist.append(LG[lid]); continue
     if n > 3000:
         tb = {}
         for i in range(1, 10):
@@ -182,12 +216,14 @@ for lid, y0 in ((1, 2010), (21, 2009)):
                     row.append(round(num / den, 3) if den else (1 if d > 0 else 0))
                 for k in range(1, 17): row[k] = max(row[k], row[k - 1])               # más ventaja nunca da menos probabilidad
                 tb[f'{i}{half}'] = row
-        WP[LG[lid]] = {'n': n, 'y0': y0 if lid == 21 else 2010, 't': tb}
+        WP[LG[lid]] = {'n': n, 'y0': y0, 't': tb}
     for pair, l in meet.items():
         l.sort(); wa = sum((x[3] > x[4]) == (x[1] == pair[0]) for x in l)
         H[f'{pair[0]}-{pair[1]}'] = [wa, len(l) - wa, datetime.datetime.fromtimestamp(l[0][0], datetime.timezone.utc).year, l[-6:][::-1]]
-if not hist and os.path.exists(OUT + 'bb.json'):           # sin historial descargado se conserva lo ya calculado
-    old = json.load(open(OUT + 'bb.json')); WP, H = old['WP'], old['H']; print('sin historial: se conservan WP y H de proto/bb.json')
+if nohist and os.path.exists(OUT + 'bb.json'):             # sin historial descargado de una liga se conserva lo ya calculado para ella
+    old = json.load(open(OUT + 'bb.json')); lgof = lambda k: T[int(k.split('-')[0])]['lg'] if int(k.split('-')[0]) in T else ''
+    WP.update({k: v for k, v in old['WP'].items() if k in nohist}); H.update({k: v for k, v in old['H'].items() if lgof(k) in nohist})
+    print('sin historial de', nohist, ': se conservan su WP y su H de proto/bb.json')
 
 # ── Momios: lectura del mercado, sin nombres de casas. El proveedor solo los publica el día del juego y los borra a la semana. ──
 def read_odds(o):
@@ -219,16 +255,14 @@ def read_odds(o):
     if xi is not None: r['xi'] = round(xi * 100)
     return r
 O = {}
-for lid in (1, 21):
-    for y in (SEASON, SEASON + 1):
-        if has(f'odds_{lid}_{y}'):
-            for o in L(f'odds_{lid}_{y}'):
-                r = read_odds(o)
-                if r: O[o['game']['id']] = r
-if 'odds' in sys.argv and has(f'odds_22_{SEASON}'):         # comprobación con una liga que sí tiene momios hoy (no entra al prototipo)
-    for o in L(f'odds_22_{SEASON}')[:3]: print(o['game']['teams']['away']['name'], '@', o['game']['teams']['home']['name'], read_odds(o))
+gids = {r[0] for r in G}
+for f in sorted(glob.glob(A + 'odds_*.json')):               # el proveedor borra los momios a la semana: cada descarga se guarda con su fecha (odds_22_2026_1202.json)
+    for o in json.load(open(f))['response']:
+        r = read_odds(o)
+        if r and o['game']['id'] in gids: O[o['game']['id']] = r
 
-out = {'season': SEASON, 'T': T, 'G': G, 'SR': SR, 'N27': N27, 'pre': [pre[0], len(pre)] if pre else None, 'WP': WP, 'H': H, 'O': O}
+out = {'season': SEASON, 'T': T, 'G': G, 'SR': SR, 'N27': N27, 'pre': [pre[0], len(pre)] if pre else None, 'WP': WP, 'H': H, 'O': O,
+       'HV': {'lmp': int(datetime.datetime.fromisoformat(LMP_V2).timestamp())}}
 json.dump(out, open(OUT + 'bb.json', 'w'), separators=(',', ':'), ensure_ascii=False)
 kinds = collections.Counter(s[0] for s in SR)
 print('equipos', len(T), 'juegos', len(G), 'series', dict(kinds), '2027', len(N27), 'pares con historial', len(H), 'WP', {k: v['n'] for k, v in WP.items()}, 'bb.json', os.path.getsize(OUT + 'bb.json'))

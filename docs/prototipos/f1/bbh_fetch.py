@@ -14,7 +14,7 @@ La cuenta de béisbol es aparte de la de fútbol (7,500 llamadas al día); la pr
 import json, os, subprocess, sys, time
 A = os.path.dirname(os.path.abspath(__file__)) + '/api_bbh/'; B = 'https://v1.baseball.api-sports.io/'; TZ = 'America/Mexico_City'
 ACTUAL = 2026
-LIGAS = [1, 21]                                # MLB y LMB
+LIGAS = [1, 21, 22]                            # MLB, LMB y LMP
 os.makedirs(A, exist_ok=True)
 N = [0]; SOLO_CONTAR = 'cuenta' in sys.argv
 

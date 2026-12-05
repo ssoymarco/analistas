@@ -1,28 +1,22 @@
-"""Arma proto/bb_live.json: la muestra del vivo de béisbol, con las lecturas reales de una medición (bb_medir.py).
+"""Arma proto/bb_live.json: el vivo de béisbol del prototipo, con las lecturas reales de una medición (bb_medir.py).
 
 Uso: bb_live_prep.py [carpeta o .tar.gz de la medición]      (por omisión, mediciones/bb_lmp_1202)
 - Solo entran los juegos de la Liga Mexicana del Pacífico (22): MLB y LMB están fuera de temporada hasta 2027.
+  Las lecturas van por id de juego: bb.js las cuelga del juego de la LMP (bb.json) y ese juego se ve en vivo a su hora.
 - Limpia las lecturas igual que tendrá que hacerlo el servidor: el proveedor a veces sirve durante un minuto una copia
   vieja (los hits o una casilla retroceden y luego vuelven). Un retroceso solo se acepta si dura más de 5 minutos
   (entonces es una corrección del anotador).
 - Cada lectura queda como [segundo, entrada (0 = por empezar, 10 = entradas extra, 99 = final), casillas visita, casillas local,
   H, E, H, E (, extra visita, extra local)].
-- Récord de cada equipo antes del juego: se calcula con el calendario de la LMP (api_bb/games_22_2026.json).
 """
-import io, json, os, subprocess, sys, tarfile, datetime
-from PIL import Image
-S = os.path.dirname(os.path.abspath(__file__)) + '/'; A = S + 'api_bb/'; IMG = S + 'proto/img/'; OUT = S + 'proto/bb_live.json'
+import json, os, sys, tarfile, datetime
+S = os.path.dirname(os.path.abspath(__file__)) + '/'; OUT = S + 'proto/bb_live.json'
 src = sys.argv[1] if len(sys.argv) > 1 else S + 'mediciones/bb_lmp_1202'
 if os.path.isdir(src): lines = open(src.rstrip('/') + '/lecturas.jsonl').read().splitlines()
 else:
     with tarfile.open(src if os.path.exists(src) else src + '.tar.gz') as tf:
         m = next(x for x in tf.getmembers() if x.name.endswith('lecturas.jsonl')); lines = tf.extractfile(m).read().decode().splitlines()
 LMP = 22
-# Tabla propia (el proveedor solo da un nombre corto sin acentos): nombre, apodo, siglas y color.
-TEAMS = {299: ('Águilas de Mexicali', 'Águilas', 'MXL', '#B5121B'), 300: ('Algodoneros de Guasave', 'Algodoneros', 'GSV', '#1D4F91'), 301: ('Cañeros de Los Mochis', 'Cañeros', 'MOC', '#0B7A3B'),
-         302: ('Naranjeros de Hermosillo', 'Naranjeros', 'HMO', '#F26B21'), 303: ('Charros de Jalisco', 'Charros', 'JAL', '#0A2240'), 304: ('Mayos de Navojoa', 'Mayos', 'NAV', '#D62828'),
-         305: ('Venados de Mazatlán', 'Venados', 'MZT', '#C8102E'), 306: ('Tomateros de Culiacán', 'Tomateros', 'CUL', '#7A1F2B'), 307: ('Yaquis de Obregón', 'Yaquis', 'OBR', '#0B3D91'),
-         1012: ('Jaguares de Nayarit', 'Jaguares', 'NAY', '#C99700')}
 ts = lambda s: int(datetime.datetime.strptime(s, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=datetime.timezone.utc).timestamp())
 by = {}
 for l in lines:
@@ -60,25 +54,6 @@ for gid, L in sorted(by.items(), key=lambda x: (x[1][0][1]['timestamp'], x[0])):
         if not R or R[-1][1:] != row[1:]: R.append(row)
     G.append(dict(id=gid, ts=g0['timestamp'], a=g0['teams']['away']['id'], h=g0['teams']['home']['id'], R=R))
 
-# Récord antes de cada juego, con el calendario de la liga
-rec = {}; prev = json.load(open(OUT)) if os.path.exists(OUT) else None
-if os.path.exists(A + f'games_{LMP}_2026.json'):
-    cal = json.load(open(A + f'games_{LMP}_2026.json'))['response']; t0 = min(g['ts'] for g in G)
-    for g in cal:
-        if g['status']['short'] != 'FT' or g['timestamp'] >= t0 - 6 * 3600: continue
-        a, h = g['scores']['away']['total'], g['scores']['home']['total']
-        if a is None or h is None or a == h: continue
-        for side, w in (('away', a > h), ('home', h > a)): r = rec.setdefault(g['teams'][side]['id'], [0, 0]); r[0 if w else 1] += 1
-elif prev: rec = {int(k): v['r'] for k, v in prev['T'].items() if v.get('r')}
-
-os.makedirs(IMG, exist_ok=True); os.makedirs(A + 'img', exist_ok=True); T = {}
-for tid in sorted({t for g in G for t in (g['a'], g['h'])}):
-    n, s, a, c = TEAMS[tid]; T[tid] = dict(n=n, s=s, a=a, c=c); f = A + f'img/bb{tid}.png'
-    if rec.get(tid): T[tid]['r'] = rec[tid]
-    if not os.path.exists(IMG + f'bb{tid}.webp'):
-        if not os.path.exists(f) or os.path.getsize(f) < 200: subprocess.run(['curl', '-s', '-m', '25', '-o', f, f'https://media.api-sports.io/baseball/teams/{tid}.png'])
-        try: im = Image.open(f).convert('RGBA'); im.thumbnail((96, 96)); im.save(IMG + f'bb{tid}.webp', 'WEBP', quality=85)
-        except Exception: T[tid]['nl'] = 1; print('sin logo:', tid, n, file=sys.stderr)
-json.dump(dict(lg='Liga Mexicana del Pacífico', lga='LMP', T=T, G=G), open(OUT, 'w'), ensure_ascii=False, separators=(',', ':'))
+json.dump(dict(G=[dict(id=g['id'], R=g['R']) for g in G]), open(OUT, 'w'), ensure_ascii=False, separators=(',', ':'))
 print(f"{len(G)} juegos, {sum(len(g['R']) for g in G)} lecturas ({stale} copias viejas ignoradas), {os.path.getsize(OUT) / 1024:.1f} KB")
-for g in G: print(' ', g['id'], T[g['a']]['a'], '@', T[g['h']]['a'], len(g['R']), 'lecturas · última', g['R'][-1][1:4] if g['R'] else '—')
+for g in G: print(' ', g['id'], g['a'], '@', g['h'], len(g['R']), 'lecturas · última', g['R'][-1][1:4] if g['R'] else '—')

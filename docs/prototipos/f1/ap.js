@@ -210,7 +210,7 @@ const AP = (function () {
      1 hola · 2 deportes (nueva) · 3 nivel · 4 equipos · 5 jugadores y pilotos · 6 ligas · 7 vista previa · 8 avisos · 9 nombre y cuenta · 10 listo.
      Lo elegido se aplica de verdad al terminar: se sigue a esos equipos y ligas y se abre Favoritos o el único deporte elegido. */
   const OBS = ['hola', 'deportes', 'nivel', 'equipos', 'figuras', 'ligas', 'vista', 'avisos', 'cuenta', 'listo'];
-  const OSP = {fb:[SPI.fb, 'Fútbol', 'Liga MX, LaLiga, Premier y más'], bk:[SPI.bk, 'Básquetbol', 'NBA y LNBP'], nfl:[SPI.nfl, 'NFL', 'Temporada y playoffs'], bb:[SPI.bb, 'Béisbol', 'MLB y LMB'], f1:[SPI.f1, 'Motor', 'Fórmula 1']};
+  const OSP = {fb:[SPI.fb, 'Fútbol', 'Liga MX, LaLiga, Premier y más'], bk:[SPI.bk, 'Básquetbol', 'NBA y LNBP'], nfl:[SPI.nfl, 'NFL', 'Temporada y playoffs'], bb:[SPI.bb, 'Béisbol', 'MLB, LMB y LMP'], f1:[SPI.f1, 'Motor', 'Fórmula 1']};
   const LVL = [['👀', 'Espectador', 'Solo los clásicos y las grandes finales', ['fin']], ['🙂', 'Casual', 'Sigo a mi equipo cuando puedo', ['fin']], ['🙌', 'Fan', 'Cada partido, cada resultado', ['ini', 'ano', 'fin', 'ali']], ['🔥', 'Analista', 'El deporte es mi segundo idioma', ['ini', 'ano', 'fin', 'ali', 'cie', 'not']]];
   const AVI = [['ini', '▶️', 'Inicio del partido', 'Cuando arranca lo que sigues.'], ['ano', '🎯', 'Anotaciones', ''], ['fin', '🏁', 'Resultado final', 'El marcador al terminar.'], ['ali', '📋', 'Alineaciones', 'En fútbol, cuando se confirman.'], ['cie', '🔥', 'Cierre apretado', 'Si el final viene parejo.'], ['not', '📰', 'Noticias de tus equipos', 'Las notas de lo que sigues.']];
   const ANO = {fb:'goles', bk:'canastas clave', nfl:'touchdowns', bb:'carreras', f1:'cambios de líder'};
@@ -230,7 +230,7 @@ const AP = (function () {
       <text x="100" y="74" text-anchor="middle" font-size="${name.length > 11 ? 15 : 19}" font-weight="800" fill="#06281c" letter-spacing="1">${esc((name || 'TU NOMBRE').toUpperCase())}</text><text x="100" y="136" text-anchor="middle" font-size="62" font-weight="800" fill="#06281c">10</text></svg>`;
   function onboard(c) {
     const o = O() || (obStart(), O()), k = OBS[c.i], n = o.sports.size, ios = !window.V2 || V2.state.plat === 'ios';
-    const tile = (it, on, attr) => `<button class="apot ${on ? 'on' : ''}" data-ap="${attr}" aria-pressed="${on}"><span class="ic">${it.ic}</span><b>${esc(it.n)}</b>${on ? '<i>✓</i>' : ''}</button>`;
+    const tile = (it, on, attr) => `<button class="apot ${on ? 'on' : ''}" data-ap="${attr}" aria-pressed="${on}"><span class="ic">${it.ic}</span><b>${esc(it.n)}</b>${it.tag ? `<small>${esc(it.tag)}</small>` : ''}${on ? '<i>✓</i>' : ''}</button>`;          // «tag»: la liga, donde un deporte mezcla varias (béisbol)
     const lrow = (it, on, attr, tag) => `<button class="apor ${on ? 'on' : ''}" data-ap="${attr}" aria-pressed="${on}"><span class="sgi">${it.ic}</span><span class="tx"><b>${esc(it.n)}</b><small>${esc(it.sub)}</small></span>${tag ? `<em>${tag}</em>` : ''}<span class="ck">${on ? '✓' : ''}</span></button>`;
     const shell = (title, sub, body, cta, opt = {}) => `<div class="view nobar apo"><div class="apoh"><button class="ib bk" data-ap="ob:back" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>
         <div class="apop" role="progressbar" aria-valuemin="1" aria-valuemax="8" aria-valuenow="${c.i}" aria-label="Paso ${c.i} de 8">${[...Array(8)].map((_, j) => `<i class="${j < c.i ? 'on' : ''}"></i>`).join('')}</div>

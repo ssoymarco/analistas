@@ -24,7 +24,7 @@ const SPI = {
   nfl:spi('<path d="M4.5 19.500C3.5 11 11 3.5 19.5 4.5 20.5 13 13 20.5 4.5 19.500z"/><path d="M9.6 14.400l4.8-4.800M10 12.200l1.8 1.800M11.1 11.100l1.8 1.800M12.2 10l1.8 1.8"/>'),
   f1:spi('<path d="M5 21V4.5"/><path d="M5 4.500c2.5-1.2 4.5-1.2 7 0s4.5 1.2 7 0v9c-2.5 1.2-4.5 1.2-7 0s-4.5-1.2-7 0"/><path fill="currentColor" stroke="none" d="M5 4.500c2.5-1.2 4.5-1.2 7 0V9c-2.5-1.2-4.5-1.2-7 0zM12 9c2.5 1.2 4.5 1.2 7 0v4.500c-2.5 1.2-4.5 1.2-7 0z"/>'),
   bb:spi('<circle cx="12" cy="12" r="9"/><path d="M6.2 5.100c2.4 2 3.6 4.4 3.6 6.900s-1.2 4.9-3.6 6.900M17.8 5.100c-2.4 2-3.6 4.4-3.6 6.900s1.2 4.9 3.6 6.9"/><path d="M8.2 8.900l1.6-.6M8.8 12h1.700M8.2 15.100l1.6.6M15.8 8.900l-1.6-.6M15.2 12h-1.700M15.8 15.100l-1.6.6" stroke-width="1.3"/>')};
-const SPORTS = [['mio',SPI.mio,'Favoritos','Tus equipos de todos los deportes'],['fb',SPI.fb,'Fútbol',''],['bk',SPI.bk,'Básquetbol','NBA y LNBP'],['nfl',SPI.nfl,'NFL',''],['f1',SPI.f1,'Motor','Fórmula 1'],['bb',SPI.bb,'Béisbol','MLB y LMB']];
+const SPORTS = [['mio',SPI.mio,'Favoritos','Tus equipos de todos los deportes'],['fb',SPI.fb,'Fútbol',''],['bk',SPI.bk,'Básquetbol','NBA y LNBP'],['nfl',SPI.nfl,'NFL',''],['f1',SPI.f1,'Motor','Fórmula 1'],['bb',SPI.bb,'Béisbol','MLB, LMB y LMP']];
 
 /* Horas: el proveedor da UTC y la app las muestra en la zona del teléfono (aquí se puede cambiar arriba para probar). */
 const fmtc = {}, WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];

@@ -30,7 +30,7 @@ const BBH = (function () {
     if (!WAIT[id]) WAIT[id] = fetch(`bbh_${k}_${y}.json`).then(r => r.ok ? r.json() : Promise.reject()).then(d => { DATA[id] = prep(d); }).catch(() => { DATA[id] = -1; }).then(() => { const c = here(); if (c && c.lg === k && String(c.ss) === String(y)) render(true); });
     return WAIT[id];
   }
-  const pill = c => { const s = seasons(c.lg), e = entry(c.lg, c.ss); if (!s) return `<span>Temporada ${X.season()}</span>`;
+  const pill = c => { const s = seasons(c.lg), e = entry(c.lg, c.ss); if (!s) return `<span>Temporada ${X.sl(c.lg)}</span>`;
     return SEAS.pill(SEAS.word(e ? e[1] : s[0][1]), 'seas:bb-' + c.lg, c.ss ? 'data-set="ss="' : ''); };
   function sheet(k) {
     const c = here(), sel = c && c.ss ? String(c.ss) : '', s = seasons(k) || [];

@@ -133,6 +133,9 @@ https://claude.ai/artifact/VxL3pzyfZnXYTCb9bqQ2Pu. Código en `docs/prototipos/m
   - **Decidido por el dueño (3-dic-2026): en la Liga MX los líderes van por torneo** («Apertura y Clausura tienen
     goleadores individuales»). El proveedor los da de la temporada entera; se suman con los goles de cada partido
     (hecho en el prototipo para los 20 torneos desde 2016; detalle en `REDISENO_V2.md`).
+- **Béisbol se lanza ya, con la Liga Mexicana del Pacífico (LMP) como liga completa** además de MLB y LMB (5-dic-2026):
+  está en temporada. Quien descargue hoy elige de una vez sus equipos de México y de EUA en la bienvenida. Detalle en
+  «Béisbol: Liga Mexicana del Pacífico como liga completa».
 
 ## Lo que el proveedor da y no da (básquetbol, verificado)
 
@@ -911,7 +914,8 @@ guardadas). Revisados 62 mil juegos: MLB 2010-2027 y LMB 2008-2026.
   `games/h2h` y `odds`. Todo lo demás responde «This endpoint do not exist»: jugadores, planteles, alineaciones,
   estadísticas por juego, jugadas, lesiones, estadios.
 - **Ligas**: MLB = 1, LMB = 21, pretemporada de MLB = 71 (liga aparte desde 2025; antes venía mezclada con la temporada).
-  La Liga Mexicana del Pacífico (22) está en curso y sirve para medir el vivo. En total, 77 ligas.
+  La Liga Mexicana del Pacífico (22) está en curso: sirvió para medir el vivo y desde el 5-dic-2026 es liga completa
+  en la app (ver «Béisbol: Liga Mexicana del Pacífico como liga completa»). En total, 77 ligas.
 - **Juego** (`games?league=&season=`, una llamada trae la temporada: 2,471 de MLB, 1,003 de LMB; `games?date=` trae
   todas las ligas del día): fecha y hora, estado, equipos con logo, **carreras por entrada (1 a 9)**, **hits**,
   **errores** y total de cada equipo. Nada más. El juego de la captura de la competencia (Diamondbacks 5, Rockies 3,
@@ -1067,6 +1071,10 @@ Código: `docs/prototipos/f1/bb.js`, `bb.css`, `bb_prep.py`. En el prototipo se 
 - [x] Paso 4: Favoritos, Siguiendo, notificaciones y Modo Estadio desde los ajustes (ver abajo).
 - [x] Búsqueda dentro de béisbol (ver abajo).
 - [x] Paso 5: En vivo, con la muestra de la medición (ver abajo).
+- [x] LMP como liga completa en el prototipo (5-dic-2026; ver su sección abajo).
+- [ ] LMP: temporadas anteriores en el selector de temporada (datos ya bajados, 2013-14 a 2025-26; falta armarlas:
+      el formato de puntos cambió entre años y hay que comprobar cada una).
+- [ ] LMP: cuadro real de playoffs cuando el proveedor publique los juegos de enero (hoy se ven los cruces proyectados).
 - [ ] Servidor `bb_*` (lista abajo). Sin él no hay onda: el proveedor no guarda hits por entrada.
 - [ ] Ver la lectura de momios con un juego real de MLB o LMB en cuanto el proveedor los publique (temporada 2027).
 - [ ] Revisar en la pretemporada (19-feb-2027) si los momios de MLB traen mercados de jugador.
@@ -1132,7 +1140,8 @@ proveedor). Datos en `docs/prototipos/f1/mediciones/bb_lmp_1202.tar.gz`. MLB y L
 Código: bloque «En vivo» de `bb.js`, `bb_live_prep.py` (arma `proto/bb_live.json` con la medición) y `bb.css`.
 - **Muestra con juegos reales**: en el prototipo, momento «Mié 2 dic, 21:10 · béisbol en vivo (muestra)», con los cinco
   juegos de la LMP reproducidos lectura por lectura y botones para adelantar el reloj. La LMP no está en la app: solo
-  sirve de muestra y se dice en pantalla.
+  sirve de muestra y se dice en pantalla. **(Cambió el 5-dic-2026: la LMP es liga completa y esos cinco juegos son
+  juegos reales de su calendario; el momento se llama «béisbol en vivo (LMP)».)**
 - **En el inicio**: tarjeta con el marcador, «Alta 5.ª» o «Baja 5.ª», las carreras de la media entrada en curso y el
   destello cuando cae una carrera.
 - **En el juego** (pestaña En vivo): franja «Ahora» (media entrada, quién batea y cuánto lleva), pizarra con la casilla
@@ -1149,6 +1158,74 @@ Código: bloque «En vivo» de `bb.js`, `bb_live_prep.py` (arma `proto/bb_live.j
   pocos minutos.
 - Al terminar, el juego queda como cualquier juego terminado, con la onda y el minuto a minuto guardados.
 
+### Béisbol: Liga Mexicana del Pacífico como liga completa (pedido del dueño, 5-dic-2026; **diseñado en el prototipo**, por confirmar)
+Pedido: «Quiero lanzar béisbol en la app ya, con la Liga Mexicana del Pacífico como liga completa (está en temporada),
+además de MLB y LMB». Código: `bb_prep.py` (tabla `LMP`), `bb.js` (vueltas, puntos y playoffs), `bb_live_prep.py`,
+`ap.js` (bienvenida) y `la.js` (Live Activity). Datos bajados el 5-dic-2026 (unas 35 llamadas de la cuenta de béisbol).
+
+**Cómo se juega la LMP 2026-27 (verificado con la liga):**
+- 10 equipos, 68 juegos, **dos vueltas**: la primera del 13-oct al 22-nov y la segunda del 24-nov al 30-dic.
+- Cada vuelta **reparte puntos por lugar**: 10, 9, 8, 7, 6, 5.5, 5, 4.5, 4 y 3.5. En la segunda vuelta el récord
+  empieza de cero y los puntos se suman.
+- **Clasifican los ocho con más puntos** (1 vs 8, 2 vs 7, 3 vs 6, 4 vs 5). Primera ronda, semifinal y Serie Final, todas
+  a ganar 4 de 7; el mejor sembrado abre en casa. El campeón va a la Serie del Caribe.
+- Desempates dentro de una vuelta: porcentaje, juegos entre ellos y carreras anotadas contra permitidas. En la tabla
+  general: puntos y luego lo mismo.
+- La tabla de la primera vuelta calculada por el prototipo **coincide con la oficial** (Naranjeros 21-14, 10 pts …
+  Mayos 9-26, 3.5 pts).
+
+**Lo que da y no da el proveedor para la LMP:**
+- Juegos, marcador por entrada, hits y errores, igual que MLB y LMB. **No da las vueltas ni los puntos**: se calculan
+  con los juegos y la fecha de corte de la segunda vuelta (`LMP_V2` en `bb_prep.py`; hay que ponerla cada temporada).
+- Los playoffs llegan como `Quarter-finals`, `Semi-finals` y `Final` (así vienen de 2013 a 2025).
+- **Marca «cancelado» lo que falta más de unos 12 días** y lo pasa a «por jugar» al acercarse la fecha (el 2-dic eran
+  75 juegos; el 5-dic, 70). Regla: un cancelado con fecha futura se trata como programado.
+- **El número 303 es Charros de Jalisco en la LMB y también en la LMP.** En el prototipo son dos perfiles (303 y
+  100303) de un mismo club. El 1013 («Tucson», 2025-26) es la franquicia de Navojoa.
+- Borra los momios una semana después del juego: hay que guardarlos el día del juego.
+- Historial: 13 temporadas (2013-14 a 2025-26), 4,386 juegos. Con ellos la LMP tiene su propia tabla de probabilidad
+  de ganar para el flujo del juego.
+
+**Decisiones de diseño (por confirmar con el dueño):**
+- **Tercera liga del módulo de béisbol**, no un deporte aparte. La tarjeta de Béisbol dice «MLB, LMB y LMP».
+- **Inicio**: primero las ligas que sigues; luego MLB, LMB y LMP. Hoy la LMP sale primera sola porque las otras
+  descansan; ellas quedan abajo en una fila compacta «Fuera de temporada» (campeón y cuándo vuelven). El encabezado de
+  la sección dice la vuelta: «LMP · Segunda vuelta».
+- **Tabla**: tres vistas, `Puntos · 1.ª vuelta · 2.ª vuelta`. Abre en **Puntos**, que es lo que decide quién pasa: récord
+  total, puntos de cada vuelta y suma, con la línea de corte en el octavo lugar. Los puntos de una vuelta en curso van
+  en cursiva («si terminara hoy»). Cada tabla de vuelta muestra los puntos que da cada lugar.
+- **Pestaña «Playoffs»** (en MLB y LMB se sigue llamando «Postemporada»): antes de enero, los cruces como quedarían hoy
+  con los puntos de cada uno; después, las series reales. Rondas: «Primera ronda», «Semifinal» y «Serie Final».
+- **La temporada se escribe «2026-27»** (invierno), en liga, equipos e historial.
+- **Perfil de equipo**: tira con Récord, Tabla general y Puntos; los Números se parten en primera y segunda vuelta.
+  Estadios con su nombre oficial, sin patrocinador.
+- **Charros de Jalisco, un solo club**: se sigue una vez y vale para sus dos ligas (Favoritos, campana, Modo Estadio y
+  Modo Rival). El perfil tiene un selector «LMP · LMB» y en la búsqueda sale una sola vez («LMP y LMB»).
+- **Juegos en vivo de la LMP = juegos de verdad**: la medición del 2-dic ya no es una «muestra» aparte. Tienen campana,
+  Modo Estadio, botón «Pantalla de bloqueo», Tabla e Historial, y entran en Favoritos.
+- **Búsqueda**: equipos de las tres ligas por nombre, apodo, ciudad, siglas o estadio («culiacán», «hmo», «charros»).
+- **Bienvenida**: en béisbol, cada equipo lleva su liga debajo del nombre (hay Algodoneros en la LMB y en la LMP) y los
+  sugeridos mezclan México y EUA. En el ejemplo del prototipo se sigue a Dodgers, Diablos Rojos y Tomateros.
+- **Notificaciones**: las mismas de béisbol (E1 a E8); no hay avisos propios de la LMP.
+- **Live Activity**: la muestra de béisbol es ahora un juego real de la LMP (Yaquis en Tomateros, juego 2 de 3). Los
+  nombres caben en la tarjeta y en la isla; cuando un nombre pasa de 10 letras (Algodoneros), los dos van con siglas.
+- **Antes de que empiece la temporada** (agosto): la tabla no sale en ceros; dice cuándo arranca y cómo se juega.
+
+**Lo que falta:** temporadas anteriores de la LMP en el selector (datos ya bajados) y el cuadro real de playoffs en
+enero.
+
+**Para quien construye la app (corregir en el servidor de béisbol, `docs/BEISBOL_SERVIDOR.md` sección 5 y
+`functions/src/baseball/standings.ts`):**
+- **Puntos por lugar**: son 10, 9, 8, 7, 6, 5.5, 5, 4.5, 4 y 3.5 (el servidor tiene 10, 9.5, 9 … 5.5). Con los reales,
+  la primera vuelta da exactamente la tabla oficial.
+- **Corte de la vuelta**: es por **fecha** (la segunda vuelta empezó el 24-nov-2026), no por número de juego. Guasave y
+  Mazatlán jugaron 32 juegos en la primera vuelta (una serie cancelada), así que partir en 1–34 y 35–68 les pasa tres
+  juegos de la segunda vuelta a la primera.
+- **Desempate dentro de una vuelta**: porcentaje, juegos entre ellos y carreras anotadas contra permitidas.
+- **Los puntos de una vuelta en curso se muestran** en cursiva («si terminara hoy»); no hay que esperar a que acabe.
+- Rondas en pantalla: «Primera ronda», «Semifinal» y «Serie Final»; la pestaña se llama «Playoffs»; la temporada,
+  «2026-27».
+
 ### Béisbol: pendientes de servidor (`bb_*`)
 Código escrito el 5-dic-2026, **sin desplegar** (docs/BEISBOL_SERVIDOR.md).
 - [x] Calendario, equipos y tabla calculada una vez al día (la tabla del proveedor llega en ceros; la de LMB no existe).
@@ -1159,6 +1236,9 @@ Código escrito el 5-dic-2026, **sin desplegar** (docs/BEISBOL_SERVIDOR.md).
 - [x] Momios: leerlos el día del juego hasta el primer lanzamiento; después no cambian.
 - [ ] Repetir la medición con MLB en la pretemporada (19-feb-2027): confirmar que se comporta igual y ver juegos
       suspendidos o pospuestos.
+- [ ] **LMP (liga 22), para lanzar**: calendario y equipos; tabla por vuelta y de puntos calculadas (fecha de corte de
+      la segunda vuelta por temporada); cancelado con fecha futura = programado; Charros (303) como un solo club en dos
+      ligas; guardar los momios el día del juego; nombres de ronda de playoffs.
 
 ### Fútbol: lo que entrega el proveedor (verificado el 2-dic-2026 con la temporada 2026, plan Pro)
 

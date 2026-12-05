@@ -1,8 +1,10 @@
-"""Descarga béisbol (MLB y LMB) del proveedor a api_bb/ (la carpeta no va al repositorio; va comprimida en bb_api.tar.gz).
+"""Descarga béisbol (MLB, LMB y LMP) del proveedor a api_bb/ (la carpeta no va al repositorio; va comprimida en bb_api.tar.gz).
 
 Uso: bb_fetch.py [hist] [force]
 - Sin argumentos: ligas, calendario 2026 y 2027 de MLB (más pretemporada), LMB 2026, equipos, tablas, estadísticas de
-  cada equipo, historial de los cruces de postemporada y, como muestra de momios y de liga en curso, la LMP.
+  cada equipo, historial de los cruces de postemporada y la LMP 2026-27 (calendario, equipos, tabla y momios). Los
+  momios se guardan además con la fecha del día (odds_22_2026_MMDD.json): el proveedor los borra a la semana.
+  Las temporadas anteriores de la LMP las baja bbh_fetch.py.
 - «hist»: además, todas las temporadas anteriores (MLB desde 2010, LMB desde 2008). Sirven para la probabilidad de
   ganar por entrada y para la trayectoria de cada equipo.
 - «force»: vuelve a pedir lo que cambia (temporada en curso, tablas, momios).
@@ -43,6 +45,7 @@ if __name__ == '__main__':
         pairs = sorted({tuple(sorted((g['teams']['home']['id'], g['teams']['away']['id']))) for g in gs if g['week'] and g['status']['short'] == 'FT'})
         many([(f'games/h2h?h2h={a}-{b}', f'h2h_{a}-{b}') for a, b in pairs])
     get(f'odds?league={LMP}&season={SEASON}', f'odds_{LMP}_{SEASON}', True)          # el proveedor solo conserva los momios de la última semana
+    import shutil; shutil.copy(A + f'odds_{LMP}_{SEASON}.json', A + f'odds_{LMP}_{SEASON}_{time.strftime("%m%d", time.gmtime())}.json')
     if 'hist' in sys.argv:
         many([(f'games?league={MLB}&season={y}', f'games_{MLB}_{y}') for y in range(2010, SEASON)] + [(f'games?league={LMB}&season={y}', f'games_{LMB}_{y}') for y in range(2008, SEASON)])
     print('archivos', len(os.listdir(A)))

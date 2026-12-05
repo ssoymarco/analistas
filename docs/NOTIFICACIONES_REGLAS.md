@@ -181,7 +181,7 @@ Sin aviso por cada canasta (serían cientos por partido).
 | N8 | Gran partido de tu jugador, al terminar | ⭐ P. Mahomes: 342 yardas, 3 touchdowns | Jugador seguido | Quien sigue al jugador | Sí |
 | N9 | Tu rival pierde · paliza (17 puntos o más) · eliminado en playoffs. Un solo aviso: el más fuerte | 😈 Rams perdió · Chiefs 27-24 Rams | Avisos de tus rivales | Rival | Solo si lo activaste |
 
-### Béisbol (MLB y LMB)
+### Béisbol (MLB, LMB y LMP)
 
 | N.º | Evento | Aviso | Interruptor | Quién lo recibe | Modo Estadio |
 | --- | --- | --- | --- | --- | --- |

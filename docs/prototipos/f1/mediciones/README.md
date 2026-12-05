@@ -28,10 +28,11 @@ imprime cada cuánto cambió cada cosa. El resultado está en `docs/MULTIDEPORTE
 `../bb_medir.py <minutos> <carpeta> [liga ...]` consulta todos los juegos del día cada 15 s con una sola llamada y
 guarda `cambios.log` y `lecturas.jsonl` (la respuesta completa de cada juego cada vez que cambia). Sirve para saber
 si el proveedor distingue la parte alta de la baja, si los hits llegan durante la entrada y con cuánto retraso.
-MLB y LMB no juegan hasta 2027: se mide con la Liga Mexicana del Pacífico (liga 22).
+MLB y LMB no juegan hasta 2027: se midió con la Liga Mexicana del Pacífico (liga 22).
 
 `bb_lmp_1202.tar.gz`: primera medición, 2-dic-2026 (del 3-dic 01:56 al 06:56 UTC). Cinco juegos de la LMP completos
 (186405 a 186409; el 186408 se fue a entradas extra) y el cierre de varios juegos de Venezuela, Dominicana y Puerto
 Rico. Trae también los momios de cada juego (`DD_HHMMSS_odds_ID.json`, uno por cada vez que cambiaron). El resultado
-está en `docs/MULTIDEPORTE_PENDIENTES.md`, «Béisbol: medición del vivo». `../bb_live_prep.py` la convierte en la muestra
-del vivo del prototipo (`proto/bb_live.json`), ya sin las copias viejas que a veces sirve el proveedor.
+está en `docs/MULTIDEPORTE_PENDIENTES.md`, «Béisbol: medición del vivo». `../bb_live_prep.py` la convierte en las lecturas
+en vivo del prototipo (`proto/bb_live.json`), ya sin las copias viejas que a veces sirve el proveedor. Desde el 5-dic-2026
+la LMP es liga completa en el prototipo y esos cinco juegos se reproducen como juegos reales de su calendario.

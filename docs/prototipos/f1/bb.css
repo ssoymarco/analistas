@@ -142,3 +142,8 @@ button.tr{width:100%;font-family:inherit;text-align:left}
 .bbfb{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:800;color:#fff;justify-self:center}
 .bbfb.h{background:none;border:2px solid;color:var(--t1);font-size:9px}.bbfb.e{background:var(--border);color:var(--t2);font-size:9px}.bbfb.s{background:none;color:var(--t3);font-size:11px}
 .bbmore{display:block;width:100%;margin-top:8px;padding:9px;border-radius:10px;background:var(--surface);font-size:12.5px;font-weight:700;color:var(--accent)}
+/* ── LMP: tabla de puntos por vuelta, fila de ligas fuera de temporada y club en dos ligas ── */
+.st-t.bbpt td.pt{font-weight:800;color:var(--t1)}.st-t.bbpt td.bbpv{color:var(--t3);font-style:italic}.st-t.bbpt td.pt.bbpv{color:var(--t2)}
+.sec.bboff .mrw{background:var(--card);padding:12px 14px}.sec.bboff .mrw .n{text-align:right}.sec.bboff .mrw:first-of-type{border-radius:14px 14px 0 0}.sec.bboff .mrw:last-child{border-radius:0 0 14px 14px}.sec.bboff .mrw:first-of-type:last-child{border-radius:14px}
+.tseg.bbclub{margin:10px auto 2px;max-width:290px}
+table.mini td b{color:var(--t1);font-weight:800}
