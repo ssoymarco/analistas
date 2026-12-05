@@ -26,7 +26,8 @@ const ALL: SportEntry[] = [
   { id: 'nfl', nameKey: 'nfl', built: IS_BETA },
   // Motor (Fórmula 1): por ahora solo en la Beta (fase 4).
   { id: 'f1', nameKey: 'motor', subKey: 'motorSub', built: IS_BETA },
-  { id: 'bb', nameKey: 'baseball', subKey: 'baseballSub', built: false },
+  // Béisbol (MLB, LMB y LMP): por ahora solo en la Beta (fase 4).
+  { id: 'bb', nameKey: 'baseball', subKey: 'baseballSub', built: IS_BETA },
 ];
 
 /** Los deportes que salen en el menú. */

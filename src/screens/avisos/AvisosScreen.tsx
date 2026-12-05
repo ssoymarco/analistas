@@ -4,8 +4,8 @@
 //     deporte con lo que tiene encendido;
 //   - con `{ sport: 'fb' }` (la campana de Fútbol, o el renglón del índice),
 //     «Notificaciones de fútbol» (AvisosDeporteScreen);
-//   - con `{ sport: 'bk' | 'nfl' | 'f1' }`, «Notificaciones de básquetbol / NFL /
-//     motor» (AvisosSportScreen).
+//   - con `{ sport: 'bk' | 'nfl' | 'f1' | 'bb' }`, «Notificaciones de básquetbol /
+//     NFL / motor / béisbol» (AvisosSportScreen).
 // El índice lista solo los deportes que ya existen en la app (config/sports.ts).
 import React from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
@@ -27,20 +27,21 @@ import { sportEntry } from '../../config/sports';
 import { useSportNotif } from '../../services/sportNotif';
 
 /** Parámetros de la ruta `NotificationSettings`. */
-export type AvisosParams = { sport?: 'fb' | 'bk' | 'nfl' | 'f1' } | undefined;
+export type AvisosParams = { sport?: 'fb' | 'bk' | 'nfl' | 'f1' | 'bb' } | undefined;
 
 export function AvisosScreen() {
   const route = useRoute();
   const sport = (route.params as AvisosParams)?.sport;
   if (sport === 'fb') return <AvisosDeporteScreen />;
-  if (sport === 'bk' || sport === 'nfl' || sport === 'f1') return <AvisosSportScreen sport={sport} />;
+  if (sport === 'bk' || sport === 'nfl' || sport === 'f1' || sport === 'bb') return <AvisosSportScreen sport={sport} />;
   return <AvisosIndex />;
 }
 
 /** Los renglones del índice después de Fútbol, en el orden del prototipo. */
-const OTHER: Array<{ id: 'bk' | 'nfl' | 'f1'; nameKey: string }> = [
+const OTHER: Array<{ id: 'bk' | 'nfl' | 'f1' | 'bb'; nameKey: string }> = [
   { id: 'bk', nameKey: 'sports.basketball' },
   { id: 'nfl', nameKey: 'sports.nfl' },
+  { id: 'bb', nameKey: 'sports.baseball' },
   { id: 'f1', nameKey: 'sports.motor' },
 ];
 

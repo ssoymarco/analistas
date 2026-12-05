@@ -1,17 +1,18 @@
 /**
  * services/sportTopicsCore.ts
  *
- * La parte pura de los avisos de básquetbol, NFL y Motor (services/sportTopics.ts):
+ * La parte pura de los avisos de básquetbol, NFL, Motor y béisbol (services/sportTopics.ts):
  * de lo que se sigue, los rivales, las campanas y los ajustes, a los temas de FCM
  * que espera el servidor. Sin React ni FCM, para poder probarla sola.
  */
 import { BkTopics } from '../../functions/src/shared/basketball/model';
 import { NflTopics } from '../../functions/src/shared/nfl/model';
 import { F1Topics, type F1SessionGroup } from '../../functions/src/shared/f1/model';
+import { BbTopics } from '../../functions/src/shared/baseball/model';
 import type { SportNotifState } from './sportNotif';
 
 /** Cuánto dura un partido para dejar de seguirlo o silenciarlo solo (el `DUR` del prototipo, con margen). */
-export const GAME_SPAN_SEC = { bk: 4 * 3600, nfl: 5 * 3600 } as const;
+export const GAME_SPAN_SEC = { bk: 4 * 3600, nfl: 5 * 3600, bb: 5 * 3600 } as const;
 
 /** Los ids de las claves «bk:team:145» (lo mismo que `sportFollowIds` de FavoritesContext). */
 function followIds(keys: string[], sport: string, kind: string): string[] {
@@ -24,8 +25,8 @@ export interface SportTopicsInput {
   enabled: boolean;
   /** `FavoritesContext.followedSportKeys` («bk:team:145», «nfl:player:9», «f1:league:f1»…). */
   followedSportKeys: string[];
-  /** Modo Rival: ids de equipo (bk, nfl) y «d106» / «t5» (f1). */
-  rivals: { bk: string[]; nfl: string[]; f1: string[] };
+  /** Modo Rival: ids de equipo (bk, nfl), de club (bb) y «d106» / «t5» (f1). */
+  rivals: { bk: string[]; nfl: string[]; f1: string[]; bb: string[] };
   state: SportNotifState;
   nowSec: number;
 }
@@ -40,7 +41,7 @@ const LEADS = [5, 15, 30] as const;
 export function sportTopics(x: SportTopicsInput): { wanted: Set<string>; known: Set<string> } {
   const wanted = new Set<string>();
   const known = new Set<string>();
-  const ids = (sp: 'bk' | 'nfl' | 'f1', kind: 'team' | 'player' | 'league') => followIds(x.followedSportKeys, sp, kind);
+  const ids = (sp: 'bk' | 'nfl' | 'f1' | 'bb', kind: 'team' | 'player' | 'league') => followIds(x.followedSportKeys, sp, kind);
   const live = (m: Record<string, number>, span: number) => Object.entries(m).filter(([, ts]) => ts + span > x.nowSec).map(([id]) => id);
   const { prefs } = x.state;
 
@@ -85,6 +86,28 @@ export function sportTopics(x: SportTopicsInput): { wanted: Set<string>; known: 
     for (const id of x.rivals.nfl) add(NflTopics.rival(id), p.rival);
     for (const id of games) add(NflTopics.game(id), true);
     for (const id of live(x.state.mutes.nfl, GAME_SPAN_SEC.nfl)) { const t = NflTopics.mute(id); known.add(t); wanted.add(t); }
+  }
+
+  // ── Béisbol ── (E1–E8; los equipos se siguen por su club: «bb:team:303» vale para Charros en LMB y LMP)
+  {
+    const p = prefs.bb;
+    const on = x.enabled && p.on;
+    const add = (t: string, ok: boolean) => { known.add(t); if (on && ok) wanted.add(t); };
+    const teams = ids('bb', 'team');
+    const games = live(x.state.games.bb, GAME_SPAN_SEC.bb);
+    for (const m of LEADS) add(BbTopics.lead(m), (teams.length > 0 || games.length > 0) && p.rem && p.lead === m);
+    for (const id of teams) {
+      add(BbTopics.teamReminder(id), p.rem);
+      add(BbTopics.teamStart(id), p.start);
+      add(BbTopics.teamRuns(id), p.runs);
+      add(BbTopics.teamFlip(id), p.flip);
+      add(BbTopics.teamClose(id), p.close);
+      add(BbTopics.teamExtra(id), p.extra);
+      add(BbTopics.teamFinal(id), p.end);
+    }
+    for (const id of x.rivals.bb) add(BbTopics.rival(id), p.rival);
+    for (const id of games) add(BbTopics.game(id), true);
+    for (const id of live(x.state.mutes.bb, GAME_SPAN_SEC.bb)) { const t = BbTopics.mute(id); known.add(t); wanted.add(t); }
   }
 
   // ── Motor ──

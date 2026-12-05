@@ -57,7 +57,7 @@ const SPORT_FOLLOWS_KEY = 'analistas_sport_follows';
 
 export type SportFollowKind = 'team' | 'player' | 'league';
 /** Deportes que se siguen en el teléfono con «deporte:tipo:id». */
-export type SportFollowSport = 'bk' | 'nfl' | 'f1';
+export type SportFollowSport = 'bk' | 'nfl' | 'f1' | 'bb';
 export function sportFollowKey(sport: SportFollowSport, kind: SportFollowKind, id: string | number): string {
   return `${sport}:${kind}:${id}`;
 }
@@ -145,7 +145,7 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
   const [followedTeamIds,  setFollowedTeamIds]  = useState<string[]>([]);
   const [followedSportKeys, setFollowedSportKeys] = useState<string[]>([]);
   const [sportFollowsLoaded, setSportFollowsLoaded] = useState(false);
-  // Lo de NBA, NFL y F1 también se guarda en la cuenta (users/{uid}.sports; decisión
+  // Lo de NBA, NFL, F1 y béisbol también se guarda en la cuenta (users/{uid}.sports; decisión
   // del dueño, 6-dic-2026). No se escribe hasta haber juntado lo del teléfono con
   // lo de la cuenta al entrar, para no pisar la cuenta con un teléfono vacío.
   const sportsSyncedRef = useRef(false);

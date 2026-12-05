@@ -1,7 +1,7 @@
 // Piezas de Siguiendo, iguales a las del prototipo (app.js: `sigRow`, `sigBody`,
 // `rvRows`; v2.css: `.sec`, `.sgr`, `.sgc`, `.sch`, `.rvr`, `.empty.fe`).
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Image } from 'expo-image';
 import Svg, { Path } from 'react-native-svg';
 import { Text } from '../../ui/Text';
@@ -345,15 +345,17 @@ interface ChipsProps {
   chips: SportChip[];
   activeKey: string;
   onChange: (key: string) => void;
-  /** «＋ Más deportes», la pastilla punteada del final. */
-  moreLabel: string;
+  /** «＋ Más deportes», la pastilla punteada del final (sin ella, no va). */
+  moreLabel?: string;
+  /** Relleno de la fila (la bienvenida la pone sin relleno: `.apoc`). */
+  contentStyle?: StyleProp<ViewStyle>;
 }
 
-export function SportChips({ chips, activeKey, onChange, moreLabel }: ChipsProps) {
+export function SportChips({ chips, activeKey, onChange, moreLabel, contentStyle }: ChipsProps) {
   const v = useV2();
   return (
     <View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={s.schs}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={[s.schs, contentStyle]}>
         {chips.map(c => {
           const on = c.key === activeKey;
           const color = on ? v.onBrand : v.t2;
@@ -380,11 +382,13 @@ export function SportChips({ chips, activeKey, onChange, moreLabel }: ChipsProps
             </Pressable>
           );
         })}
-        <View style={[s.sch, s.schDim, { borderColor: v.border }]}>
-          <Text numberOfLines={1} style={[s.schT, { color: v.t3 }]}>
-            {moreLabel}
-          </Text>
-        </View>
+        {!!moreLabel && (
+          <View style={[s.sch, s.schDim, { borderColor: v.border }]}>
+            <Text numberOfLines={1} style={[s.schT, { color: v.t3 }]}>
+              {moreLabel}
+            </Text>
+          </View>
+        )}
       </ScrollView>
     </View>
   );

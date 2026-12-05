@@ -1,12 +1,12 @@
 /**
  * services/sportNotif.ts
  *
- * Lo que la persona eligió de avisos en básquetbol, NFL y Motor, guardado en el
+ * Lo que la persona eligió de avisos en básquetbol, NFL, Motor y béisbol, guardado en el
  * teléfono (`analistas_sport_notif`):
  *
  *   · prefs  — los interruptores de cada «Notificaciones de …» (`S.np` del
  *              prototipo, con sus mismos valores por omisión);
- *   · games  — partidos de NBA/LNBP o NFL seguidos uno por uno con su campana
+ *   · games  — partidos de NBA/LNBP, NFL o béisbol seguidos uno por uno con su campana
  *              («Seguir solo este partido»): id → hora de inicio (s);
  *   · mutes  — partidos de un equipo que sigues silenciados con su campana;
  *   · gps    — Grandes Premios con su campana: las sesiones elegidas una por una
@@ -16,7 +16,7 @@
  *              queda para «Lo seguiste»).
  *
  * Fútbol no vive aquí (NotificationPrefsContext). Con esto y lo que se sigue,
- * services/sportTopics.ts calcula los temas `bk_*`, `nfl_*` y `f1_*`.
+ * services/sportTopics.ts calcula los temas `bk_*`, `nfl_*`, `f1_*` y `bb_*`.
  */
 import { useSyncExternalStore } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -26,9 +26,13 @@ export type Lead = 5 | 15 | 30;
 
 export interface BkNotifPrefs { on: boolean; rem: boolean; lead: Lead; start: boolean; close: boolean; end: boolean; player: boolean; rival: boolean }
 export interface NflNotifPrefs { on: boolean; rem: boolean; lead: Lead; inact: boolean; start: boolean; score: boolean; close: boolean; end: boolean; player: boolean; rival: boolean }
+/** Béisbol (`S.np.bb` del prototipo): E1–E8 de docs/NOTIFICACIONES_REGLAS.md. `runs` empieza apagado. */
+export interface BbNotifPrefs { on: boolean; rem: boolean; lead: Lead; start: boolean; runs: boolean; flip: boolean; close: boolean; extra: boolean; end: boolean; rival: boolean }
 export interface F1NotifPrefs { on: boolean; rem: boolean; lead: Lead; fp: boolean; q: boolean; spr: boolean; race: boolean; res: boolean; live: boolean; rival: boolean }
 
-export interface SportNotifPrefs { bk: BkNotifPrefs; nfl: NflNotifPrefs; f1: F1NotifPrefs }
+export interface SportNotifPrefs { bk: BkNotifPrefs; nfl: NflNotifPrefs; f1: F1NotifPrefs; bb: BbNotifPrefs }
+/** Deportes con campana de partido (seguir solo ese partido o silenciarlo). */
+export type GameBellSport = 'bk' | 'nfl' | 'bb';
 export type NotifSport = keyof SportNotifPrefs;
 
 /**
@@ -41,8 +45,8 @@ export interface GpBell { s: Record<string, string>; o?: Record<string, string>;
 
 export interface SportNotifState {
   prefs: SportNotifPrefs;
-  games: { bk: Record<string, number>; nfl: Record<string, number> };
-  mutes: { bk: Record<string, number>; nfl: Record<string, number> };
+  games: Record<GameBellSport, Record<string, number>>;
+  mutes: Record<GameBellSport, Record<string, number>>;
   gps: Record<string, GpBell>;
 }
 
@@ -51,12 +55,13 @@ export const DEFAULT_PREFS: SportNotifPrefs = {
   bk: { on: true, rem: true, lead: 15, start: true, close: true, end: true, player: true, rival: true },
   nfl: { on: true, rem: true, lead: 15, inact: true, start: true, score: true, close: true, end: true, player: true, rival: true },
   f1: { on: true, rem: true, lead: 15, fp: false, q: true, spr: true, race: true, res: true, live: true, rival: true },
+  bb: { on: true, rem: true, lead: 15, start: true, runs: false, flip: true, close: true, extra: true, end: true, rival: true },
 };
 
 export const EMPTY_STATE: SportNotifState = {
   prefs: DEFAULT_PREFS,
-  games: { bk: {}, nfl: {} },
-  mutes: { bk: {}, nfl: {} },
+  games: { bk: {}, nfl: {}, bb: {} },
+  mutes: { bk: {}, nfl: {}, bb: {} },
   gps: {},
 };
 
@@ -74,8 +79,8 @@ export function pruneState(s: SportNotifState, nowSec: number): SportNotifState 
     Object.fromEntries(Object.entries(m).filter(([, ts]) => ts + span > nowSec));
   return {
     ...s,
-    games: { bk: keep(s.games.bk, GAME_SPAN_SEC.bk), nfl: keep(s.games.nfl, GAME_SPAN_SEC.nfl) },
-    mutes: { bk: keep(s.mutes.bk, GAME_SPAN_SEC.bk), nfl: keep(s.mutes.nfl, GAME_SPAN_SEC.nfl) },
+    games: { bk: keep(s.games.bk, GAME_SPAN_SEC.bk), nfl: keep(s.games.nfl, GAME_SPAN_SEC.nfl), bb: keep(s.games.bb, GAME_SPAN_SEC.bb) },
+    mutes: { bk: keep(s.mutes.bk, GAME_SPAN_SEC.bk), nfl: keep(s.mutes.nfl, GAME_SPAN_SEC.nfl), bb: keep(s.mutes.bb, GAME_SPAN_SEC.bb) },
     // Los Grandes Premios se recuerdan medio año más: el calendario dice «🔔 Lo seguiste» (sin temas: ver sportTopicsCore).
     gps: Object.fromEntries(Object.entries(s.gps).filter(([, g]) => g.until + GP_MEMORY_SEC > nowSec)),
   };
@@ -88,9 +93,10 @@ function merge(raw: Partial<SportNotifState> | null): SportNotifState {
       bk: { ...DEFAULT_PREFS.bk, ...(p?.bk ?? {}) },
       nfl: { ...DEFAULT_PREFS.nfl, ...(p?.nfl ?? {}) },
       f1: { ...DEFAULT_PREFS.f1, ...(p?.f1 ?? {}) },
+      bb: { ...DEFAULT_PREFS.bb, ...(p?.bb ?? {}) },
     },
-    games: { bk: { ...(raw?.games?.bk ?? {}) }, nfl: { ...(raw?.games?.nfl ?? {}) } },
-    mutes: { bk: { ...(raw?.mutes?.bk ?? {}) }, nfl: { ...(raw?.mutes?.nfl ?? {}) } },
+    games: { bk: { ...(raw?.games?.bk ?? {}) }, nfl: { ...(raw?.games?.nfl ?? {}) }, bb: { ...(raw?.games?.bb ?? {}) } },
+    mutes: { bk: { ...(raw?.mutes?.bk ?? {}) }, nfl: { ...(raw?.mutes?.nfl ?? {}) }, bb: { ...(raw?.mutes?.bb ?? {}) } },
     gps: { ...(raw?.gps ?? {}) },
   };
 }
@@ -135,14 +141,14 @@ export function toggleSportPref<S extends NotifSport>(sp: S, k: keyof SportNotif
   if (typeof cur === 'boolean') setSportPref(sp, k, !cur as SportNotifPrefs[S][typeof k]);
 }
 
-// ── Campana de un partido (NBA / LNBP / NFL) ────────────────────────────────
+// ── Campana de un partido (NBA / LNBP / NFL / béisbol) ────────────────────────────────
 
 /**
  * La campana de un partido, como el prototipo (`data-gf` / `gf:`): si sigues a
  * uno de los equipos, silencia o reactiva ese partido; si no, lo sigue solo a
  * él o deja de seguirlo. Devuelve si quedó encendida.
  */
-export function toggleGameBell(sp: 'bk' | 'nfl', gameId: string, ts: number, teamFollowed: boolean): boolean {
+export function toggleGameBell(sp: GameBellSport, gameId: string, ts: number, teamFollowed: boolean): boolean {
   const on = gameBellOn(state, sp, gameId, teamFollowed);
   update(s => {
     const games = { ...s.games[sp] };
@@ -160,7 +166,7 @@ export function toggleGameBell(sp: 'bk' | 'nfl', gameId: string, ts: number, tea
 }
 
 /** `gfOn` del prototipo: sigues a un equipo y no lo silenciaste, o lo sigues solo a él. */
-export function gameBellOn(s: SportNotifState, sp: 'bk' | 'nfl', gameId: string, teamFollowed: boolean): boolean {
+export function gameBellOn(s: SportNotifState, sp: GameBellSport, gameId: string, teamFollowed: boolean): boolean {
   return (teamFollowed && !(gameId in s.mutes[sp])) || gameId in s.games[sp];
 }
 

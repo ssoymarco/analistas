@@ -45,6 +45,10 @@ import { isPreKickoffStateId } from '../../utils/deadState';
 import type { Match } from '../../data/types';
 import { POPULAR_LEAGUES } from '../siguiendo/popular';
 import { useSigCatalog, type SigItem } from '../siguiendo/useSigCatalog';
+import { SportChips } from '../siguiendo/Parts';
+import { bbCatalogLeagues, bbCatalogTeams, type BbCatTeam } from '../bb/catalog';
+import { BbCrest } from '../bb/Crest';
+import { bbLeagueLogo } from '../../services/baseball/read';
 import {
   Card,
   Confetti,
@@ -114,7 +118,7 @@ export function BienvenidaScreen() {
   const { width } = useWindowDimensions();
   const { country, language } = useUserCountry();
   const { completeOnboarding, setFanLevel } = useOnboarding();
-  const { replaceFollowedTeams, replaceFollowedPlayers, replaceFollowedLeagues } = useFavorites();
+  const { replaceFollowedTeams, replaceFollowedPlayers, replaceFollowedLeagues, isFollowingSport, toggleFollowSport } = useFavorites();
   const { login } = useAuth();
   const { updatePrefs } = useNotificationPrefs();
   const { signInWithGoogle } = useGoogleAuth();
@@ -125,6 +129,9 @@ export function BienvenidaScreen() {
   const [sports, setSports] = useState<SportId[]>([]);
   const [lvl, setLvl] = useState(2);
   const [teams, setTeams] = useState<string[]>([]);
+  // Béisbol: lo que se sigue por club («bb:team:303»); la pestaña de deporte del paso Equipos (`o.tsp`).
+  const [bbTeams, setBbTeams] = useState<string[]>([]);
+  const [tsp, setTsp] = useState<SportId>('fb');
   const [figs, setFigs] = useState<string[]>([]);
   const [ligas, setLigas] = useState<string[] | null>(null);
   const [av, setAv] = useState<Set<AlertId> | null>(null);
@@ -179,6 +186,17 @@ export function BienvenidaScreen() {
     return gridIds.map(id => byId.get(id)).filter((it): it is SigItem => !!it);
   }, [sports, nq, q, catalog.teams, gridIds]);
 
+  // Los equipos de béisbol (`catalog()` de bb.js): uno por club, con su liga debajo del nombre y los
+  // sugeridos mezclando México y EUA.
+  const bbTeamList = useMemo(() => {
+    if (!sports.includes('bb')) return [];
+    const all = bbCatalogTeams();
+    return nq ? all.filter(it => normalize(`${it.name} ${it.tag}`).includes(nq) || it.hay.includes(nq)) : all;
+  }, [sports, nq]);
+  /** Deportes con equipos en este paso (`.schs` cuando hay más de uno). */
+  const teamSports = useMemo(() => (['fb', 'bb'] as SportId[]).filter(x => sports.includes(x)), [sports]);
+  const tspOn: SportId = teamSports.includes(tsp) ? tsp : teamSports[0] ?? 'fb';
+
   const teamNames = useMemo(() => {
     const byId = new Map(catalog.teams.map(it => [it.id, it.name]));
     return teams.map(id => normalize(byId.get(id) ?? '')).filter(Boolean);
@@ -193,22 +211,27 @@ export function BienvenidaScreen() {
   const preset = useMemo(() => getCountryPreset(country, language), [country, language]);
   // «Sugerida» lleva lo que ya va elegido al llegar (`SUG` del prototipo): las primeras ligas del país.
   const suggested = useMemo(() => new Set(preset.suggestedLeagueIds.slice(0, PRESELECT_LEAGUES).map(String)), [preset]);
+  const bbLeagueList = useMemo<SigItem[]>(() => (sports.includes('bb') ? bbCatalogLeagues().map(l => ({
+    key: l.key, id: l.key, type: 'league' as const, name: l.name, sub: t(l.k === 'mlb' ? 'bb.country.us' : 'bb.country.mx'), image: bbLeagueLogo(l.k),
+  })) : []), [sports, t]);
   const leagueList = useMemo(() => {
-    if (!sports.includes('fb')) return [];
+    if (!sports.includes('fb')) return bbLeagueList;
     const ids = [...preset.suggestedLeagueIds, ...preset.secondaryLeagueIds].map(String).concat(POPULAR_LEAGUES.map(l => l.id));
     const byId = new Map(catalog.leagues.map(it => [it.id, it]));
     const seen = new Set<string>();
     return ids
       .filter(id => (seen.has(id) ? false : (seen.add(id), true)))
       .map(id => byId.get(id))
-      .filter((it): it is SigItem => !!it);
-  }, [sports, preset, catalog.leagues]);
+      .filter((it): it is SigItem => !!it)
+      .concat(bbLeagueList);
+  }, [sports, preset, catalog.leagues, bbLeagueList]);
   // Al llegar a Ligas por primera vez (o después de cambiar de deportes), las sugeridas ya van elegidas.
   useEffect(() => {
     if (step === 'ligas' && ligas === null) {
-      setLigas([...suggested].filter(id => leagueList.some(it => it.id === id)));
+      // Las de los otros deportes también van sugeridas (`it.sp !== 'fb'`).
+      setLigas([...[...suggested].filter(id => leagueList.some(it => it.id === id)), ...bbLeagueList.map(it => it.id)]);
     }
-  }, [step, ligas, suggested, leagueList]);
+  }, [step, ligas, suggested, leagueList, bbLeagueList]);
 
   // Avisos: los del nivel, hasta que se tocan.
   const alerts = av ?? new Set(LEVEL_ALERTS[lvl]);
@@ -281,7 +304,11 @@ export function BienvenidaScreen() {
     setFanLevel(LEVELS[lvl]);
     replaceFollowedTeams(teams);
     replaceFollowedPlayers(figs);
-    replaceFollowedLeagues(ligas ?? []);
+    replaceFollowedLeagues((ligas ?? []).filter(id => !id.startsWith('bb:')));
+    // Béisbol se sigue con las claves por deporte (equipos por club y las ligas).
+    for (const key of [...bbTeams, ...(ligas ?? []).filter(id => id.startsWith('bb:'))]) {
+      if (!isFollowingSport(key)) toggleFollowSport(key);
+    }
     updatePrefs({
       matchStart: alerts.has('ini'),
       goals: alerts.has('ano'),
@@ -292,7 +319,7 @@ export function BienvenidaScreen() {
     login(method, name.trim() || 'Analista').catch(() => {});
     setCurrentSport(sports.length === 1 ? sports[0] : 'mio');
     completeOnboarding();
-  }, [lvl, teams, figs, ligas, alerts, via, name, sports, setFanLevel, replaceFollowedTeams, replaceFollowedPlayers, replaceFollowedLeagues, updatePrefs, login, completeOnboarding]);
+  }, [lvl, teams, bbTeams, figs, ligas, alerts, via, name, sports, setFanLevel, replaceFollowedTeams, replaceFollowedPlayers, replaceFollowedLeagues, isFollowingSport, toggleFollowSport, updatePrefs, login, completeOnboarding]);
 
   // ── Textos que se repiten ──
   const skipLabel = t('bx.obSkip');
@@ -413,12 +440,27 @@ export function BienvenidaScreen() {
     }
 
     case 'equipos': {
-      const shown = more || nq ? teamList : teamList.slice(0, TEAMS_FIRST);
+      const isBb = tspOn === 'bb';
+      const all: (SigItem | BbCatTeam)[] = isBb ? bbTeamList : teamList;
+      const shown = more || nq ? all : all.slice(0, TEAMS_FIRST);
       const tileW = Math.floor((width - 40 - 16) / 3);
+      const nTeams = teams.length + bbTeams.length;
       content = shell(
         t('bx.obTeamsTitle'),
         t('bx.obTeamsSub'),
         <>
+          {teamSports.length > 1 && (
+            <View style={s.apoc}>
+              <SportChips
+                contentStyle={s.apocIn}
+                chips={teamSports.map(id => ({
+                  key: id, label: sportName(id), sport: id, count: id === 'bb' ? bbTeams.length : teams.length,
+                }))}
+                activeKey={tspOn}
+                onChange={k => { setTsp(k as SportId); setMore(false); }}
+              />
+            </View>
+          )}
           <View style={[s.sq, { backgroundColor: v.surface, borderColor: v.border }]}>
             <SearchIcon size={16} color={v.t3} />
             <TextInput
@@ -440,7 +482,17 @@ export function BienvenidaScreen() {
           </View>
           <View style={gridStyle}>
             {shown.length ? (
-              shown.map(it => (
+              isBb ? (shown as BbCatTeam[]).map(it => (
+                <TeamTile
+                  key={it.key}
+                  item={{ key: it.key, id: it.key, type: 'team', name: it.name, sub: it.tag, image: it.noLogo ? undefined : it.logo }}
+                  icon={it.noLogo ? <BbCrest team={it} size={44} /> : undefined}
+                  tag={it.tag}
+                  width={tileW}
+                  on={bbTeams.includes(it.key)}
+                  onPress={() => setBbTeams(prev => toggle(prev, it.key))}
+                />
+              )) : (shown as SigItem[]).map(it => (
                 <TeamTile key={it.key} item={it} width={tileW} on={teams.includes(it.id)} onPress={() => setTeams(prev => toggle(prev, it.id))} />
               ))
             ) : (
@@ -449,13 +501,13 @@ export function BienvenidaScreen() {
               </View>
             )}
           </View>
-          {!more && !nq && teamList.length > TEAMS_FIRST && (
+          {!more && !nq && all.length > TEAMS_FIRST && (
             <Pressable onPress={() => setMore(true)} accessibilityRole="button" style={s.more}>
-              <Text style={[s.moreT, { color: v.accent }]}>{t('bx.obTeamsMore', { count: teamList.length - TEAMS_FIRST })}</Text>
+              <Text style={[s.moreT, { color: v.accent }]}>{t('bx.obTeamsMore', { count: all.length - TEAMS_FIRST })}</Text>
             </Pressable>
           )}
         </>,
-        <Cta label={contN(teams.length)} onPress={next} />,
+        <Cta label={contN(nTeams)} onPress={next} />,
         { skip: next },
       );
       break;
@@ -517,7 +569,7 @@ export function BienvenidaScreen() {
           {preview.length ? (
             <View style={s.gap10}>{preview.map(previewCard)}</View>
           ) : (
-            <Note strong={t('bx.obViewNoneStrong')}>{t(teams.length ? 'bx.obViewNone' : 'bx.obViewNoneTeams')}</Note>
+            <Note strong={t('bx.obViewNoneStrong')}>{t(teams.length + bbTeams.length ? 'bx.obViewNone' : 'bx.obViewNoneTeams')}</Note>
           )}
           <View style={s.gap8}>
             <Feature emoji="📊" title={t('bx.obViewTables')} sub={t('bx.obViewTablesSub')} />
@@ -709,6 +761,9 @@ const s = StyleSheet.create({
   flex: { flex: 1 },
   gap8: { gap: 8 },
   gap10: { gap: 10 },
+  // `.schs.apf.apoc`: la fila de deportes del paso Equipos, sin relleno (6 abajo) y 2 hacia afuera.
+  apoc: { marginHorizontal: -2 },
+  apocIn: { paddingTop: 0, paddingHorizontal: 0, paddingBottom: 6 },
   full: { width: '100%' },
   stretch: { alignSelf: 'stretch' },
 

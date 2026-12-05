@@ -1,12 +1,12 @@
 /**
  * services/sportTopics.ts
  *
- * Avisos de básquetbol, NFL y Motor: a qué temas de FCM se suscribe el teléfono.
+ * Avisos de básquetbol, NFL, Motor y béisbol: a qué temas de FCM se suscribe el teléfono.
  * El servidor ya detecta los avisos y los manda a estos temas (envío apagado con
- * BK_PUSH_ENABLED / NFL_PUSH_ENABLED / F1_PUSH_ENABLED): la app solo se suscribe.
+ * BK_PUSH_ENABLED / NFL_PUSH_ENABLED / F1_PUSH_ENABLED / BB_PUSH_ENABLED): la app solo se suscribe.
  * Los nombres salen de los ayudantes del servidor (`BkTopics`, `NflTopics`,
- * `F1Topics`), así que no pueden desviarse. Ver docs/NBA_SERVIDOR.md,
- * docs/NFL_SERVIDOR.md y docs/F1_SERVIDOR.md (§8) y docs/NOTIFICACIONES_REGLAS.md.
+ * `F1Topics`, `BbTopics`), así que no pueden desviarse. Ver docs/NBA_SERVIDOR.md,
+ * docs/NFL_SERVIDOR.md, docs/F1_SERVIDOR.md (§8), docs/BEISBOL_SERVIDOR.md (§7) y docs/NOTIFICACIONES_REGLAS.md.
  *
  * Qué se suscribe (todo apagado si el interruptor general o el del deporte están
  * apagados; los partidos silenciados se conservan siempre):
@@ -25,6 +25,9 @@
  *               piloto/escudería f1_drv_{id} / f1_team_{id}, y f1_fan mientras sigas a alguno
  *               interruptores    f1_on_rem + f1_lead_{5|15|30}, f1_on_res, f1_on_live, f1_on_rival
  *               rival            f1_rival_d{id} / f1_rival_t{id}
+ *   Béisbol     equipo seguido   bb_team_{club}_reminder | _start | _runs | _flip | _close | _extra | _final
+ *               rival            bb_rival_{club}
+ *               campana          bb_game_{id}   ·   bb_mute_{id}   ·   bb_lead_{5|15|30}
  *
  * Fútbol tiene su propio registro (`analistas_fcm_subscribed_topics`, fcmTopics.ts),
  * que borra lo que no reconoce: por eso estos temas se apuntan aparte, en
@@ -114,14 +117,14 @@ export function SportTopicsSync(): null {
     return () => sub.remove();
   }, []);
 
-  const keys = followedSportKeys.filter(k => k.startsWith('bk:') || k.startsWith('nfl:') || k.startsWith('f1:')).sort().join(',');
+  const keys = followedSportKeys.filter(k => k.startsWith('bk:') || k.startsWith('nfl:') || k.startsWith('f1:') || k.startsWith('bb:')).sort().join(',');
   const ready = isHydrated && sportFollowsLoaded && sportNotifLoaded() && rivalsLoaded();
   useEffect(() => {
     if (!ready) return;
     reconcileSportTopics({
       enabled: prefs.notificationsEnabled,
       followedSportKeys: keys ? keys.split(',') : [],
-      rivals: { bk: [...getRivals('bk')], nfl: [...getRivals('nfl')], f1: [...getRivals('f1')] },
+      rivals: { bk: [...getRivals('bk')], nfl: [...getRivals('nfl')], f1: [...getRivals('f1')], bb: [...getRivals('bb')] },
       state: getSportNotif(),
       nowSec: Math.floor(Date.now() / 1000),
     }).catch(() => {});

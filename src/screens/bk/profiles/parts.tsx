@@ -106,10 +106,14 @@ export function FormDots({ seq, n = 5, labels }: { seq: boolean[]; n?: number; l
 
 // ── Pestañas ────────────────────────────────────────────────────────────────
 
-export function PTabs<K extends string>({ tabs, value, onChange }: { tabs: { key: K; label: string }[]; value: K; onChange: (k: K) => void }) {
+export function PTabs<K extends string>({ tabs, value, onChange, auto }: {
+  tabs: { key: K; label: string }[]; value: K; onChange: (k: K) => void;
+  /** Cada pestaña con el ancho de su texto (`.ptabs.bbtabs` de béisbol). */
+  auto?: boolean;
+}) {
   const v = useV2();
   return (
-    <View style={[s.ptabs, { backgroundColor: v.bg, borderBottomColor: v.border }]} accessibilityRole="tablist">
+    <View style={[s.ptabs, auto && s.ptabsAuto, { backgroundColor: v.bg, borderBottomColor: v.border }]} accessibilityRole="tablist">
       {tabs.map(x => {
         const on = x.key === value;
         return (
@@ -118,7 +122,7 @@ export function PTabs<K extends string>({ tabs, value, onChange }: { tabs: { key
             onPress={() => onChange(x.key)}
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
-            style={[s.pt, { borderBottomColor: on ? v.accent : 'transparent' }]}
+            style={[s.pt, auto && s.ptAuto, { borderBottomColor: on ? v.accent : 'transparent' }]}
           >
             <Text numberOfLines={1} style={[s.ptText, { color: on ? v.accent : v.t3, fontWeight: on ? '700' : '600' }]}>{x.label}</Text>
           </Pressable>
@@ -491,6 +495,8 @@ const s = StyleSheet.create({
 
   ptabs: { flexDirection: 'row', paddingHorizontal: 6, borderBottomWidth: 1 },
   pt: { flex: 1, alignItems: 'center', paddingTop: 12, paddingHorizontal: 4, paddingBottom: 10, borderBottomWidth: 2.5 },
+  ptabsAuto: { paddingHorizontal: 10 },
+  ptAuto: { flexGrow: 1, flexShrink: 1, flexBasis: 'auto', paddingHorizontal: 8 },
   ptText: { fontSize: 13, lineHeight: lh(13) },
 
   pc: { borderWidth: 1, borderRadius: 14, overflow: 'hidden' },

@@ -1,5 +1,5 @@
 // El inicio de la primera pestaña: el deporte que se está viendo (Fútbol,
-// Básquetbol, NFL, Motor o Favoritos), que se cambia desde el menú del título o
+// Básquetbol, NFL, Motor, Béisbol o Favoritos), que se cambia desde el menú del título o
 // desde la hoja «Cambiar de deporte». La pestaña toma el nombre y el ícono de
 // ese deporte, como `TAB1` en el prototipo: «Partidos» con la pelota (o con el
 // balón de básquetbol o el de americano), «Carreras» con el casco en Motor,
@@ -12,6 +12,7 @@ import { MioScreen } from '../mio/MioScreen';
 import { BkHomeScreen } from '../bk/home/BkHomeScreen';
 import { NflHomeScreen, nflMenuText } from '../nfl/home/NflHomeScreen';
 import { F1HomeScreen } from '../f1/home/F1HomeScreen';
+import { BbHomeScreen, bbMenuText } from '../bb/home/BbHomeScreen';
 import { f1MenuText } from '../f1/home/useF1Home';
 import { View } from 'react-native';
 import { useCurrentSport, useStartSport, useStartSportDecided } from '../../navigation/currentSport';
@@ -21,12 +22,14 @@ import { sportEntry } from '../../config/sports';
 import { countBkGamesByDay } from '../../services/basketball/read';
 import { getNflCurrentIndex } from '../../services/nfl/read';
 import { getF1CurrentSeason } from '../../services/f1/read';
+import { bbInSeason, getBbLeaguesNow, subscribeBbGamesByDay } from '../../services/baseball/read';
 
 const ICON_MATCHES = require('../../../assets/tabs/partidos.png');
 const ICON_FAVORITES = require('../../../assets/tabs/favoritos.png');
 const ICON_BASKETBALL = require('../../../assets/tabs/basquetbol.png');
 const ICON_NFL = require('../../../assets/tabs/nfl.png');
 const ICON_MOTOR = require('../../../assets/tabs/motor.png');
+const ICON_BASEBALL = require('../../../assets/tabs/beisbol.png');
 
 function todayISO(): string {
   const d = new Date();
@@ -96,6 +99,34 @@ function useF1MenuStatus() {
   }, [built, known, t]);
 }
 
+/**
+ * Lo que dice el menú de deportes junto a Béisbol («● En vivo», «5 juegos hoy»,
+ * «Sin juegos hoy» o «Fuera de temporada», `BB.menu()` del prototipo) aunque su
+ * inicio no se haya abierto: los juegos de hoy y si alguna liga está en temporada.
+ */
+function useBbMenuStatus() {
+  const { t } = useTranslation();
+  const known = !!useSportStatus().bb;
+  const built = sportEntry('bb').built;
+  useEffect(() => {
+    if (!built || known) return;
+    let alive = true;
+    let unsub: (() => void) | null = null;
+    getBbLeaguesNow()
+      .then(list => {
+        if (!alive) return;
+        const anyIn = list.some(l => bbInSeason(l.cur) || bbInSeason(l.next));
+        unsub = subscribeBbGamesByDay(todayISO(), games => {
+          if (alive) setSportStatus('bb', { text: bbMenuText(games, anyIn, t) });
+          unsub?.();
+          unsub = null;
+        });
+      })
+      .catch(() => {});
+    return () => { alive = false; unsub?.(); };
+  }, [built, known, t]);
+}
+
 export function SportHome() {
   const sport = useCurrentSport();
   const decided = useStartSportDecided();
@@ -106,12 +137,13 @@ export function SportHome() {
   useBkMenuStatus();
   useNflMenuStatus();
   useF1MenuStatus();
+  useBbMenuStatus();
 
   useLayoutEffect(() => {
     const mio = sport === 'mio';
     navigation.getParent()?.setOptions({
       tabBarLabel: mio ? t('sports.favorites') : sport === 'f1' ? t('f1h.tabLabel') : t('nav.matches'),
-      tabBarIcon: () => (mio ? ICON_FAVORITES : sport === 'bk' ? ICON_BASKETBALL : sport === 'nfl' ? ICON_NFL : sport === 'f1' ? ICON_MOTOR : ICON_MATCHES),
+      tabBarIcon: () => (mio ? ICON_FAVORITES : sport === 'bk' ? ICON_BASKETBALL : sport === 'nfl' ? ICON_NFL : sport === 'f1' ? ICON_MOTOR : sport === 'bb' ? ICON_BASEBALL : ICON_MATCHES),
     });
   }, [navigation, sport, t]);
 
@@ -121,5 +153,6 @@ export function SportHome() {
   if (sport === 'bk' && sportEntry('bk').built) return <BkHomeScreen />;
   if (sport === 'nfl' && sportEntry('nfl').built) return <NflHomeScreen />;
   if (sport === 'f1' && sportEntry('f1').built) return <F1HomeScreen />;
+  if (sport === 'bb' && sportEntry('bb').built) return <BbHomeScreen />;
   return <PartidosScreen />;
 }
