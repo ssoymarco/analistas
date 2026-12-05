@@ -220,6 +220,11 @@ resaltada. Ya está en el prototipo; para copiarlo 1:1:
     partido arriba). Sin partido abierto (perfil de liga) el orden no cambia.
   - **Al entrar**, el cuadro se desliza solo hasta la columna de esa llave y, si quedó abajo de lo visible (una final
     junto a ocho octavos), la pantalla baja hasta ella. Al repintar se queda donde lo dejó el usuario (`cuadroInit`).
+  - **La final ya se anuncia** (pedido del dueño, 5-dic-2026): si la última ronda con partidos tiene dos llaves, la
+    columna siguiente dice «Toluca o Cruz Azul» y «Monterrey o Guadalajara» (o el que ya avanzó) en vez de «Por
+    definir». Con más de dos llaves sigue «Por definir»: el cruce depende de la tabla o del sorteo. Pendiente: cuando
+    el torneo tenga cuadro fijo y el dato del cruce (Mundial), hacer lo mismo en todas las rondas; y poner la fecha
+    de la final cuando el partido ya exista en el calendario (hoy el prototipo no la tiene cargada).
   - Equipo «Por definir» dentro de una llave y series con los juegos a dos columnas (`.legs.g2`).
 - **Fútbol** (`paneKO` en `fb.js`, `FBP.bracket(k, partido)`): aplica si la ronda del partido es una de `KO` (ahora
   también «Ronda de 128», «Ronda de 64» y «Dieciseisavos de final», además de octavos a final; por eso las copas que

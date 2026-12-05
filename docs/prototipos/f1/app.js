@@ -673,9 +673,13 @@ function cuadro(o) {
     cols[i].ties.sort((x, y) => pos(x) - pos(y) || (y.cur ? 2 : has(y)) - (x.cur ? 2 : has(x))); }          // cada llave queda a la altura de la que le sigue
   const side = (t, i) => { const id = i ? t.b : t.a; if (id == null) return `<button disabled><span>Por definir</span><b></b></button>`;
     const s = o.side(id), w = t.w === i, l = t.w != null && !w; return `<button class="${w ? 'w' : l ? 'l' : ''}" ${s.attr}>${s.img}<span>${esc(s.n)}</span><b>${t.v ? t.v[i] : ''}</b></button>`; };
+  /* Si la última ronda con partidos tiene dos llaves, la que sigue es la final y no hay misterio: el ganador de una contra el de la otra.
+     En vez de «Por definir» va «Toluca o Cruz Azul» (o el que ya avanzó). Con más llaves el cruce depende del sorteo o de la tabla. */
+  const lastT = cols[cols.length - 1].ties, fut = i => { const t = lastT.length === 2 ? lastT[i] : null; if (!t || t.a == null || t.b == null) return 'Por definir';
+    return esc(t.w != null ? o.side(t.w ? t.b : t.a).n : `${o.side(t.a).n} o ${o.side(t.b).n}`); };
   const tie = t => `<div class="tie${t.cur ? ' cur' : ''}">${side(t, 0)}${side(t, 1)}<div class="legs${t.g2 ? ' g2' : ''}">${t.legs.map(l => `<button ${l.cur ? 'class="on"' : ''} ${l.attr || ''}>${l.t}</button>`).join('')}</div></div>`;
   return `${o.champ ? `<div class="fqcham">🏆<span><small>Campeón</small><b>${esc(o.champ.n)}</b></span>${o.champ.img}</div>` : ''}
-      <div class="fqbr" data-k="${o.key}">${cols.map(c => `<div class="col"><h4>${c.t}</h4><div class="ts">${c.ties.map(tie).join('')}</div></div>`).join('')}${(o.miss || []).map(r => `<div class="col"><h4>${r}</h4><div class="ts"><div class="tie tbd"><span>Por definir</span><span>Por definir</span></div></div></div>`).join('')}</div>
+      <div class="fqbr" data-k="${o.key}">${cols.map(c => `<div class="col"><h4>${c.t}</h4><div class="ts">${c.ties.map(tie).join('')}</div></div>`).join('')}${(o.miss || []).map((r, n) => `<div class="col"><h4>${r}</h4><div class="ts"><div class="tie tbd"><span>${n ? 'Por definir' : fut(0)}</span><span>${n ? 'Por definir' : fut(1)}</span></div></div></div>`).join('')}</div>
       <div class="cap" style="padding:0 4px">${o.cap}</div>`;
 }
 /* Al abrir un cuadro con llave resaltada, se desliza solo hasta su ronda; al repintar la misma pantalla se queda donde lo dejó el usuario. */
