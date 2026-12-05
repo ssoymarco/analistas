@@ -8,9 +8,9 @@
 // primero, y «y N más…»), y al final Noticias (4). Sin nada: «Sin resultados».
 // Seguir o dejar de seguir se ve al momento, sin avisos, como en el prototipo.
 //
-// Los renglones son los de Siguiendo (sin la campana, igual que allá). La app
-// hoy solo tiene fútbol: los filtros por deporte están construidos, pero solo
-// se muestran cuando hay más de un deporte, como en Siguiendo.
+// Los renglones son los de Siguiendo (sin la campana, igual que allá) y cubren
+// todos los deportes (`catalog()` sin los eventos sueltos); los filtros por
+// deporte salen cuando hay más de un deporte. Las notas son de fútbol.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Keyboard, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -32,6 +32,8 @@ import type { NewsArticle } from '../../data/types';
 import { normalize } from '../../utils/normalize';
 import { SigEmpty, SigRow } from '../siguiendo/Parts';
 import { useSigCatalog, type SigItem, type SigType } from '../siguiendo/useSigCatalog';
+import { useSportSigItems } from '../siguiendo/sportCatalog';
+import { useSigActions } from '../siguiendo/useSigActions';
 import { NewsRow, RecentChips, SearchCard, SearchChips, SearchHead, SearchMore, type NewsRowData, type SearchChip } from './Parts';
 import { clearRecents, loadRecents, pushRecent, type RecentSearch } from './recents';
 
@@ -58,17 +60,8 @@ export function BuscarScreen({ showChips }: Props) {
   const { t, i18n } = useTranslation();
   const navigation = useNavigation<NativeStackNavigationProp<PartidosStackParamList>>();
   const tabBarScroll = useTabBarScrollProps();
-  const {
-    followedTeamIds,
-    isFollowingTeam,
-    toggleFollowTeam,
-    followedPlayerIds,
-    isFollowingPlayer,
-    toggleFollowPlayer,
-    followedLeagueIds,
-    isFollowingLeague,
-    toggleFollowLeague,
-  } = useFavorites();
+  const { followedTeamIds, followedPlayerIds, followedLeagueIds } = useFavorites();
+  const { isFol, toggle, open: openItem } = useSigActions();
 
   const chips = showChips ?? BUILT_SPORTS.length > 1;
   const [sport, setSport] = useState<'all' | SportId>('all');
@@ -87,6 +80,8 @@ export function BuscarScreen({ showChips }: Props) {
     query: remoteQuery,
   });
 
+  const sportItems = useSportSigItems();
+
   // ── Recientes y noticias ──
   const [recents, setRecents] = useState<RecentSearch[]>([]);
   const [news, setNews] = useState<NewsArticle[]>([]);
@@ -102,45 +97,16 @@ export function BuscarScreen({ showChips }: Props) {
     };
   }, []);
 
-  const isFol = useCallback(
-    (it: SigItem) =>
-      it.type === 'team' ? isFollowingTeam(it.id) : it.type === 'player' ? isFollowingPlayer(it.id) : isFollowingLeague(it.id),
-    [isFollowingTeam, isFollowingPlayer, isFollowingLeague],
-  );
-
-  const toggle = useCallback(
-    (it: SigItem) => {
-      if (it.type === 'team') toggleFollowTeam(it.id);
-      else if (it.type === 'player') toggleFollowPlayer(it.id);
-      else toggleFollowLeague(it.id);
-    },
-    [toggleFollowTeam, toggleFollowPlayer, toggleFollowLeague],
-  );
-
   const open = useCallback(
     (it: SigItem) => {
-      const id = Number(it.id);
-      if (!id) return;
       Keyboard.dismiss();
+      if (!openItem(it)) return;
+      // Recientes: solo lo que se busca por nombre (lo mismo que al tocar un resultado).
       setRecents(prev =>
-        pushRecent(prev, { id: `${it.type}-${it.id}`, type: it.type, name: it.name, subtitle: it.sub, image: it.image }),
+        pushRecent(prev, { id: `${it.fkey ?? it.type}-${it.id}`, type: it.type, name: it.name, subtitle: it.sub, image: it.image }),
       );
-      if (it.type === 'team') {
-        navigation.navigate('TeamDetail', { teamId: id, teamName: it.name, teamLogo: it.image, seasonId: it.seasonId });
-      } else if (it.type === 'league') {
-        navigation.navigate('LeagueDetail', { leagueId: id, leagueName: it.name, leagueLogo: it.emoji, seasonId: it.seasonId });
-      } else {
-        navigation.navigate('PlayerDetail', {
-          playerId: id,
-          playerName: it.name,
-          playerImage: it.image,
-          teamName: it.teamName,
-          teamLogo: it.teamLogo,
-          jerseyNumber: it.jerseyNumber,
-        });
-      }
     },
-    [navigation],
+    [openItem],
   );
 
   const openNews = useCallback(
@@ -219,11 +185,15 @@ export function BuscarScreen({ showChips }: Props) {
     ));
 
   // ── Cuerpo ──
-  // Todo lo de la app es de fútbol: con otro deporte elegido no hay nada que mostrar.
+  // Fútbol y los demás deportes juntos; con un deporte elegido, solo lo de ese deporte.
+  const inSp = (it: SigItem) => sport === 'all' || (it.sp ?? 'fb') === sport;
+  const pick = (l: SigItem[]) => l.filter(it => inSp(it) && BUILT_SPORTS.includes(it.sp ?? 'fb'));
+  const byType: Record<SigType, SigItem[]> = {
+    team: pick([...catalog.teams, ...sportItems.filter(it => it.type === 'team')]),
+    player: pick([...catalog.players, ...sportItems.filter(it => it.type === 'player')]),
+    league: pick([...catalog.leagues, ...sportItems.filter(it => it.type === 'league')]),
+  };
   const inSport = sport === 'all' || sport === 'fb';
-  const byType: Record<SigType, SigItem[]> = inSport
-    ? { team: catalog.teams, player: catalog.players, league: catalog.leagues }
-    : { team: [], player: [], league: [] };
   const q = normalize(query.trim());
 
   let body: React.ReactNode;

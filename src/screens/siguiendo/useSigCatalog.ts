@@ -9,7 +9,9 @@
 //   - lo que sigues y no está en esas listas (un club de otra liga, un jugador
 //     seguido desde su perfil) se resuelve por id;
 //   - al buscar tres letras o más, la búsqueda del servidor suma sus respuestas.
+import type React from 'react';
 import { useEffect, useMemo, useState } from 'react';
+import type { SportId } from '../../ui/v2/icons';
 import {
   getAllSearchableLeagues,
   getAllSearchableTeams,
@@ -54,6 +56,16 @@ export interface SigItem {
   teamName?: string;
   teamLogo?: string;
   jerseyNumber?: number;
+  /** Deporte (sin él, fútbol). */
+  sp?: SportId;
+  /** Los demás deportes se siguen con «deporte:tipo:id» (`FavoritesContext`); en ellos `key` es esa misma clave. */
+  fkey?: string;
+  /** Su imagen ya armada (escudo, cara del piloto, ícono de la liga) para la caja de `size`. */
+  icon?: (size: number) => React.ReactNode;
+  /** La imagen va sola, en círculo, sin la caja (pilotos). */
+  round?: boolean;
+  /** Pantalla que abre. */
+  route?: { name: string; params?: object };
 }
 
 export const sigKey = (type: SigType, id: string | number): string => `${type[0]}${id}`;

@@ -6,6 +6,7 @@ import { Image } from 'expo-image';
 import Svg, { Path } from 'react-native-svg';
 import { Text } from '../../ui/Text';
 import { lh, useV2 } from '../../theme/v2';
+import { SportAvatarBox } from './sportCatalog';
 import { CaraJugador } from '../../ui/v2/CaraJugador';
 import { SportIcon, type SportId } from '../../ui/v2/icons';
 import { haptics } from '../../utils/haptics';
@@ -29,6 +30,8 @@ export function SigAvatar({ item, big }: { item: SigItem; big?: boolean }) {
   const radius = 12;
   const [failed, setFailed] = React.useState(false);
   const hasImage = isImageUri(item.image) && !failed;
+  // Otros deportes: su escudo, la cara del piloto o el ícono de la liga, ya armados.
+  if (item.icon) return <SportAvatarBox item={item} box={box} radius={radius} />;
   // Jugador: la cara común, en círculo y sin el cuadro (`.sgi:has(.jf)`); sin foto, la silueta.
   if (item.type === 'player') return <CaraJugador uri={hasImage ? item.image : null} size={box} />;
   let inner: React.ReactNode;

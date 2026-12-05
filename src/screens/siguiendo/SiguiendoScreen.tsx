@@ -11,10 +11,11 @@
 //   - seguir o dejar de seguir no levanta avisos: el botón ya muestra el cambio;
 //   - las ligas no mandan avisos: seguirlas solo las fija arriba (📌).
 //
-// La app hoy solo tiene fútbol. Los filtros por deporte del prototipo («Todo»,
-// un deporte cada uno y «＋ Más deportes») y la vista «Todo» agrupada por
-// deporte están construidos, pero solo se muestran cuando hay más de un
-// deporte; con uno solo se ve directo la vista de ese deporte.
+// Todos los deportes: filtros «Todo», uno por deporte y «＋ Más deportes»; en
+// «Todo» lo seguido va agrupado por deporte con «Ver ›». Fútbol usa sus listas
+// (equipos, jugadores y ligas por id); los demás, «deporte:tipo:id»
+// (sportCatalog.tsx). En F1 se listan todos, sin sugeridos; básquetbol y béisbol
+// sugieren por liga. Con un solo deporte se ve directo la vista de ese deporte.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -43,14 +44,17 @@ import {
   type RivalRowData,
   type SportChip,
 } from './Parts';
-import { sigKey, useSigCatalog, type SigItem, type SigType } from './useSigCatalog';
+import { useSigCatalog, type SigItem, type SigType } from './useSigCatalog';
+import { SIG_SPORTS, sortByPop, useSportSigItems } from './sportCatalog';
+import { useSigActions } from './useSigActions';
+
+const spOf = (it: SigItem): SportId => it.sp ?? 'fb';
 
 /** Los deportes que ya existen en la app (sin «Favoritos», que no es un deporte). */
 const BUILT_SPORTS: SportId[] = SPORTS.filter(sp => sp.built && sp.id !== 'mio').map(sp => sp.id);
 
 /** Orden de las secciones dentro de un deporte (`TYO` en el prototipo). */
 const TYPES: SigType[] = ['team', 'player', 'league'];
-const TYPE_TITLE: Record<SigType, string> = { team: 'sx.teams', player: 'sx.players', league: 'sx.leagues' };
 
 /** Resultados por deporte al buscar y sugeridos por carrusel, como en el prototipo. */
 const MAX_RESULTS = 8;
@@ -68,19 +72,8 @@ export function SiguiendoScreen({ showChips }: Props) {
   const { t } = useTranslation();
   const navigation = useNavigation<NativeStackNavigationProp<FavoritosStackParamList>>();
   const tabBarScroll = useTabBarScrollProps();
-  const {
-    followedTeamIds,
-    isFollowingTeam,
-    toggleFollowTeam,
-    followedPlayerIds,
-    isFollowingPlayer,
-    toggleFollowPlayer,
-    followedLeagueIds,
-    isFollowingLeague,
-    toggleFollowLeague,
-    rivalTeamIds,
-    toggleRivalTeam,
-  } = useFavorites();
+  const { followedTeamIds, followedPlayerIds, followedLeagueIds, rivalTeamIds, toggleRivalTeam } = useFavorites();
+  const { followedKeys, isFol, toggle: toggleItem, open: openItem } = useSigActions();
 
   const chips = showChips ?? BUILT_SPORTS.length > 1;
   const [sport, setSport] = useState<'all' | SportId>(chips ? 'all' : BUILT_SPORTS[0] ?? 'fb');
@@ -100,21 +93,12 @@ export function SiguiendoScreen({ showChips }: Props) {
     leagueIds: followedLeagueIds,
     query: remoteQuery,
   });
-
-  // ── Qué sigues ahora ──
-  const followedKeys = useMemo(
-    () =>
-      new Set<string>([
-        ...followedTeamIds.map(id => sigKey('team', id)),
-        ...followedPlayerIds.map(id => sigKey('player', id)),
-        ...followedLeagueIds.map(id => sigKey('league', id)),
-      ]),
-    [followedTeamIds, followedPlayerIds, followedLeagueIds],
-  );
-  const isFol = useCallback(
-    (it: SigItem) =>
-      it.type === 'team' ? isFollowingTeam(it.id) : it.type === 'player' ? isFollowingPlayer(it.id) : isFollowingLeague(it.id),
-    [isFollowingTeam, isFollowingPlayer, isFollowingLeague],
+  const sportItems = useSportSigItems();
+  const built = useMemo(() => new Set<SportId>(BUILT_SPORTS), []);
+  /** Todo lo que se puede seguir, de los deportes que ya están en la app. */
+  const cat = useMemo(
+    () => [...catalog.teams, ...catalog.players, ...catalog.leagues, ...sportItems.filter(it => built.has(spOf(it)))],
+    [catalog.teams, catalog.players, catalog.leagues, sportItems, built],
   );
 
   // ── La foto de lo seguido (`S.snap`): decide qué va en la lista y qué en los sugeridos ──
@@ -146,34 +130,11 @@ export function SiguiendoScreen({ showChips }: Props) {
   const toggle = useCallback(
     (it: SigItem) => {
       touched.current.add(it.key);
-      if (it.type === 'team') toggleFollowTeam(it.id);
-      else if (it.type === 'player') toggleFollowPlayer(it.id);
-      else toggleFollowLeague(it.id);
+      toggleItem(it);
     },
-    [toggleFollowTeam, toggleFollowPlayer, toggleFollowLeague],
+    [toggleItem],
   );
-
-  const open = useCallback(
-    (it: SigItem) => {
-      const id = Number(it.id);
-      if (!id) return;
-      if (it.type === 'team') {
-        navigation.navigate('TeamDetail', { teamId: id, teamName: it.name, teamLogo: it.image, seasonId: it.seasonId });
-      } else if (it.type === 'league') {
-        navigation.navigate('LeagueDetail', { leagueId: id, leagueName: it.name, leagueLogo: it.emoji, seasonId: it.seasonId });
-      } else {
-        navigation.navigate('PlayerDetail', {
-          playerId: id,
-          playerName: it.name,
-          playerImage: it.image,
-          teamName: it.teamName,
-          teamLogo: it.teamLogo,
-          jerseyNumber: it.jerseyNumber,
-        });
-      }
-    },
-    [navigation],
-  );
+  const open = useCallback((it: SigItem) => void openItem(it), [openItem]);
 
   const onChangeQuery = useCallback(
     (text: string) => {
@@ -198,11 +159,18 @@ export function SiguiendoScreen({ showChips }: Props) {
   const followLabel = t('sx.follow');
   const pinnedLabel = t('sx.pinned');
   const sportName = (id: SportId) => t(`sports.${sportEntry(id).nameKey}`);
-  const total = followedKeys.size;
+  /** Título de cada tipo dentro de un deporte (`TYN`). */
+  const typeTitle = (ty: SigType, sp: SportId) =>
+    ty === 'team' ? t(sp === 'f1' ? 'sx.teamsF1' : 'sx.teams')
+      : ty === 'player' ? t(sp === 'f1' ? 'sx.playersF1' : 'sx.players')
+        : t(sp === 'fb' ? 'sx.leagues' : 'sx.leaguesShort');
+  const sportsShown = SIG_SPORTS.filter(sp => built.has(sp));
+  const countOf = (sp: SportId) => cat.filter(it => spOf(it) === sp && isFol(it)).length;
+  const total = sportsShown.reduce((n, sp) => n + countOf(sp), 0);
 
-  const byType: Record<SigType, SigItem[]> = { team: catalog.teams, player: catalog.players, league: catalog.leagues };
   const was = (it: SigItem) => snap.has(it.key);
   const nfol = (l: SigItem[]) => l.filter(isFol).length;
+  const inSp = (it: SigItem) => sport === 'all' || spOf(it) === sport;
 
   const rows = (items: SigItem[]) =>
     items.map((it, i) => {
@@ -231,31 +199,61 @@ export function SiguiendoScreen({ showChips }: Props) {
       .filter((it): it is SigItem => !!it)
       .map(it => ({ id: it.id, name: it.name, logo: it.image }));
   }, [rivalIds, catalog.teams]);
+  const rivalsBlock = (sport === 'all' || sport === 'fb') && (
+    <RivalsSection
+      title={t('sx.rivals')}
+      sub={t('sx.rivalSub')}
+      removeLabel={t('sx.rivalRemove')}
+      rivals={rivals}
+      onRemove={r => toggleRivalTeam(r.id)}
+    />
+  );
 
   // ── Cuerpo ──
   const q = normalize(query.trim());
   let body: React.ReactNode;
   if (q) {
-    // La búsqueda cubre todo; lo que ya seguías sale primero.
-    const pool = [...catalog.teams, ...catalog.players, ...catalog.leagues].filter(it =>
-      normalize([it.name, it.sub, ...(it.aliases ?? [])].join(' ')).includes(q),
-    );
-    const ranked = rankByQuery(pool, query, it => [it.name, ...(it.aliases ?? [])].join(' '));
-    const res = [...ranked.filter(was), ...ranked.filter(it => !was(it))].slice(0, MAX_RESULTS);
-    body = res.length ? (
-      <SigSection title={sportName('fb')} sport="fb">
-        {rows(res)}
-      </SigSection>
+    // La búsqueda cubre todos los deportes; lo que ya seguías sale primero.
+    const hits = cat.filter(it => inSp(it) && normalize([it.name, it.sub, ...(it.aliases ?? [])].join(' ')).includes(q));
+    const groups = sportsShown
+      .map(sp => {
+        const ranked = rankByQuery(hits.filter(it => spOf(it) === sp), query, it => [it.name, ...(it.aliases ?? [])].join(' '));
+        return { sp, items: [...ranked.filter(was), ...ranked.filter(it => !was(it))].slice(0, MAX_RESULTS) };
+      })
+      .filter(g => g.items.length);
+    body = groups.length ? (
+      groups.map(g => (
+        <SigSection key={g.sp} title={sportName(g.sp)} sport={g.sp}>
+          {rows(g.items)}
+        </SigSection>
+      ))
     ) : (
       <SigEmpty emoji="🔎" title={t('sx.noResults')} body={t(chips ? 'sx.noResultsBodySports' : 'sx.noResultsBody')} />
     );
+  } else if (sport === 'f1') {
+    // En F1 son pocos: se listan todos, sin sugeridos; lo que ya seguías primero y el resto en orden de campeonato.
+    const f1 = cat.filter(it => it.sp === 'f1');
+    const f1s = [...f1.filter(was), ...f1.filter(it => !was(it))];
+    const sec = (label: string, l: SigItem[]) =>
+      l.length ? (
+        <SigSection key={label} title={label} count={nfol(l) || null}>
+          {rows(l)}
+        </SigSection>
+      ) : null;
+    body = (
+      <>
+        {sec(t('sx.leagueF1'), f1s.filter(it => it.type === 'league'))}
+        {sec(t('sx.playersF1'), f1s.filter(it => it.type === 'player'))}
+        {sec(t('sx.teamsF1'), f1s.filter(it => it.type === 'team'))}
+      </>
+    );
   } else {
-    const followed = TYPES.map(ty => ({ ty, items: byType[ty].filter(was) })).filter(g => g.items.length);
-    const any = followed.length > 0;
-    const sug = (ty: SigType, max: number) =>
-      (ty === 'player' ? catalog.popularPlayers : byType[ty]).filter(it => !was(it)).slice(0, max);
+    const sorted = sortByPop(cat);
+    const fol = sorted.filter(was);
+    const all = sport === 'all';
     const carousel = (label: string, items: SigItem[]) => (
       <SuggestCarousel
+        key={label}
         label={label}
         items={items}
         isFollowed={isFol}
@@ -264,52 +262,91 @@ export function SiguiendoScreen({ showChips }: Props) {
         onToggle={toggle}
       />
     );
-    const all = sport === 'all';
-    // En «Todo» el renglón chico de un sugerido dice su deporte; dentro de un deporte, su liga o país.
-    const max = all ? MAX_SUGGESTED_ALL : MAX_SUGGESTED;
-    const relabel = (items: SigItem[]) => (all ? items.map(it => ({ ...it, sub: sportName('fb') })) : items);
+    // En «Todo» el renglón chico de un sugerido dice su deporte (menos en F1); dentro de un deporte, su liga o país.
+    const relabel = (items: SigItem[]) => (all ? items.map(it => (it.sp === 'f1' ? it : { ...it, sub: sportName(spOf(it)) })) : items);
+    const pool = (ty: SigType, sp?: SportId) =>
+      (ty === 'player' && (sp ?? 'fb') === 'fb' ? sortByPop(catalog.popularPlayers) : sorted).filter(
+        it => !was(it) && it.type === ty && (sp ? spOf(it) === sp : inSp(it)),
+      );
+    const sug = (ty: SigType) =>
+      all
+        ? sportsShown.flatMap(sp => {
+            if (sp === 'bk' && ty === 'team') {
+              const bk = pool(ty, 'bk');
+              return [...bk.filter(it => it.sub === 'NBA').slice(0, 3), ...bk.filter(it => it.sub === 'LNBP').slice(0, 2)];
+            }
+            return pool(ty, sp).slice(0, MAX_SUGGESTED_ALL);
+          })
+        : pool(ty).slice(0, MAX_SUGGESTED);
+    const any = fol.some(inSp);
+    const followedBlock = all
+      ? sportsShown
+          .map(sp => ({ sp, items: fol.filter(it => spOf(it) === sp).sort((a, b) => TYPES.indexOf(a.type) - TYPES.indexOf(b.type)) }))
+          .filter(g => g.items.length)
+          .map(g => (
+            <SigSection
+              key={g.sp}
+              title={sportName(g.sp)}
+              sport={g.sp}
+              count={nfol(g.items)}
+              moreLabel={t('sx.see')}
+              onMore={() => onChangeSport(g.sp)}
+            >
+              {rows(g.items)}
+            </SigSection>
+          ))
+      : TYPES.map(ty => ({ ty, items: fol.filter(it => spOf(it) === sport && it.type === ty) }))
+          .filter(g => g.items.length)
+          .map(g => (
+            <SigSection key={g.ty} title={typeTitle(g.ty, sport as SportId)} count={nfol(g.items)}>
+              {rows(g.items)}
+            </SigSection>
+          ));
+    const teamsOf = (sp: SportId, lg: string) => pool('team', sp).filter(it => it.sub === lg);
+    let carousels: React.ReactNode;
+    if (sport === 'bb') {
+      carousels = (
+        <>
+          {carousel(t('sx.sugTeamsOf', { lg: 'MLB' }), teamsOf('bb', 'MLB').slice(0, MAX_SUGGESTED))}
+          {carousel(t('sx.sugTeamsOf', { lg: 'LMB' }), teamsOf('bb', 'LMB').slice(0, MAX_SUGGESTED))}
+          {carousel(t('sx.sugLeaguesShort'), sug('league'))}
+        </>
+      );
+    } else if (sport === 'bk') {
+      carousels = (
+        <>
+          {carousel(t('sx.sugTeamsOf', { lg: 'NBA' }), sug('team').filter(it => it.sub === 'NBA'))}
+          {carousel(t('sx.sugTeamsOf', { lg: 'LNBP' }), teamsOf('bk', 'LNBP'))}
+          {carousel(t('sx.sugLeaguesShort'), sug('league'))}
+        </>
+      );
+    } else {
+      carousels = (
+        <>
+          {carousel(t('sx.sugTeams'), relabel(sug('team')))}
+          {carousel(t(all ? 'sx.sugPlayersAll' : 'sx.sugPlayers'), relabel(sug('player')))}
+          {carousel(t('sx.sugLeagues'), relabel(sug('league')))}
+        </>
+      );
+    }
     body = (
       <>
-        {all
-          ? any && (
-              <SigSection
-                title={sportName('fb')}
-                sport="fb"
-                count={nfol(followed.flatMap(g => g.items))}
-                moreLabel={t('sx.see')}
-                onMore={() => onChangeSport('fb')}
-              >
-                {rows(followed.flatMap(g => g.items))}
-              </SigSection>
-            )
-          : followed.map(g => (
-              <SigSection key={g.ty} title={t(TYPE_TITLE[g.ty])} count={nfol(g.items)}>
-                {rows(g.items)}
-              </SigSection>
-            ))}
+        {followedBlock}
         {!any &&
-          (chips && !all ? (
+          (!all ? (
             <SigEmpty sport={sport as SportId} title={t('sx.emptyTitleSport', { sport: sportName(sport as SportId) })} body={t('sx.emptyBody')} />
           ) : (
             <SigEmpty emoji="🤍" title={t('sx.emptyTitle')} body={t('sx.emptyBody')} />
           ))}
-        <RivalsSection
-          title={t('sx.rivals')}
-          sub={t('sx.rivalSub')}
-          removeLabel={t('sx.rivalRemove')}
-          rivals={rivals}
-          onRemove={r => toggleRivalTeam(r.id)}
-        />
-        {carousel(t('sx.sugTeams'), relabel(sug('team', max)))}
-        {carousel(t('sx.sugPlayers'), relabel(sug('player', max)))}
-        {carousel(t('sx.sugLeagues'), relabel(sug('league', max)))}
+        {rivalsBlock}
+        {carousels}
       </>
     );
   }
 
   const sportChips: SportChip[] = [
     { key: 'all', label: t('sx.all'), count: total },
-    ...BUILT_SPORTS.map<SportChip>(id => ({ key: id, label: sportName(id), sport: id, count: id === 'fb' ? total : 0 })),
+    ...sportsShown.map<SportChip>(id => ({ key: id, label: sportName(id), sport: id, count: countOf(id) })),
   ];
 
   return (
