@@ -269,7 +269,7 @@ la app (`src/screens/match/tabla/zones.ts`). Reglas:
   que `zones.ts`. El prototipo no tiene segundas divisiones cargadas; esas reglas se probaron con las descripciones
   de la Championship y la 2. Bundesliga.
 
-### Live Activities de cada deporte (pedido del dueño, 5-dic-2026; **diseñadas en el prototipo**, por confirmar)
+### Live Activities de cada deporte (pedido del dueño, 5-dic-2026; **diseño aprobado por el dueño el 5-dic-2026**)
 Pedido: «Diseña las Live Activities de cada deporte (fútbol, NBA, NFL, béisbol y Motor): pantalla bloqueada y
 Dynamic Island compacta y expandida, con el marcador, el reloj o la vuelta, el último evento y algún dato
 importante». Están en el prototipo como maqueta (`la.js`, `la.css`): arriba de la página, «Live Activities ·
@@ -330,8 +330,11 @@ de isla (compacta, expandida, mínima).
     título de la liga en la mitad de las competencias y un ícono solo no explica qué hace).
   - Está en fútbol, NFL, NBA, béisbol (también en la muestra del vivo) y Gran Premio. En la NBA del prototipo no hay
     un partido en vivo para verlo; usa la misma pieza.
-- Falta: aprobación del diseño de las tarjetas; decidir el tope de actividades a la vez cuando coinciden varios
-  partidos seguidos (propuesta: tres).
+- **Aprobado por el dueño (5-dic-2026):** el diseño de las tarjetas (pantalla de bloqueo e isla) de los cinco
+  deportes y un **tope de tres Live Activities a la vez**. Cuando coinciden más de tres partidos seguidos, propuesta
+  por confirmar al construir: primero las que el usuario encendió a mano en el partido, luego las automáticas en el
+  orden de Siguiendo; al terminar una, entra la siguiente.
+- Falta: construirlas en la app (versión nueva) y, para Motor, lo que diga la medición de la carrera del 6-dic.
 
 ### Tarjeta de partido de fútbol sin campana (6-dic-2026)
 El dueño vio la hora descentrada en las tarjetas de fútbol. La causa era la campana que la app traía de la versión
