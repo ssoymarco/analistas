@@ -3,7 +3,7 @@ import os
 S = os.path.dirname(os.path.abspath(__file__)); B = S + '/../multideporte/'
 t = open(B + 'template.html').read()
 head = t[:t.index('<script>')]
-head = head.replace('</style>', open(B + 'extra.css').read() + open(S + '/f1.css').read() + open(S + '/nfl.css').read() + open(S + '/bb.css').read() + open(S + '/fb.css').read() + open(S + '/fbp.css').read() + open(S + '/fbh.css').read() + open(S + '/ap.css').read() + open(S + '/v2.css').read() + '</style>', 1)
+head = head.replace('</style>', open(B + 'extra.css').read() + open(S + '/f1.css').read() + open(S + '/nfl.css').read() + open(S + '/bb.css').read() + open(S + '/fb.css').read() + open(S + '/fbp.css').read() + open(S + '/fbh.css').read() + open(S + '/ap.css').read() + open(S + '/v2.css').read() + open(S + '/la.css').read() + '</style>', 1)
 for a, b in [("--logo-fx:none;", "--logo-fx:none; --hbox:rgba(0,0,0,.05); --hborder:rgba(0,0,0,.2); --ct-a:#c8935a; --ct-b:#d09d66; --ct-line:rgba(255,255,255,.95); --ct-edge:rgba(0,0,0,.1);"),
              ("--court:#12141f;", "--court:#12141f; --hbox:rgba(255,255,255,.1); --hborder:rgba(255,255,255,.4); --ct-a:#1a1a1a; --ct-b:#242424; --ct-line:rgba(255,255,255,.82); --ct-edge:rgba(255,255,255,.07);")]:
     assert a in head; head = head.replace(a, b)
@@ -51,7 +51,18 @@ head = head[:i0] + '''<header class="intro">
   </header>''' + head[i1:]
 n0 = head.index('<section class="notes">'); n1 = head.index('</section>') + len('</section>')
 notes = '''<section class="notes">
-    <h2>Lo nuevo: el cuadro de eliminatorias dentro del partido (pestaña Tabla)</h2>
+    <h2>Lo nuevo: Live Activities de cada deporte (pantalla de bloqueo y Dynamic Island)</h2>
+    <ul>
+      <li><b>Cómo verlas:</b> arriba, en «Live Activities · pantalla de bloqueo e isla», elige un deporte. Sobre el teléfono aparece la pantalla de bloqueo con su tarjeta y la isla; ahí mismo se cambia de deporte, de momento (Antes, En vivo, Jugada, Descanso, Final) y de forma de la isla (compacta, expandida, mínima). Tocar la isla la expande y la contrae. La ✕ regresa a la app.</li>
+      <li><b>Una sola anatomía:</b> liga y estado arriba (minuto, cuarto y reloj, entrada o vuelta), los dos escudos con el marcador grande, lo último que pasó y una franja con el dato del deporte. El color sale de los dos equipos. Al anotar, el número de quien anota se enciende con su color unos segundos, sin globos.</li>
+      <li><b>Fútbol:</b> goleadores y expulsados por lado; franja con posesión, tiros a puerta, córners y amarillas. La tarjeta roja se marca en el escudo.</li>
+      <li><b>NBA:</b> el máximo anotador de cada equipo, la racha o el cambio de ventaja, y triples, rebotes y pérdidas.</li>
+      <li><b>NFL:</b> los números de cada mariscal, la última anotación, y yardas, primeros y diez y pérdidas de balón.</li>
+      <li><b>Béisbol:</b> la pizarra por entradas con carreras, hits y errores; la entrada en curso va en verde.</li>
+      <li><b>Motor:</b> la vuelta con su avance, el podio con el color de cada equipo, el renglón del piloto que sigues (posición, lugares ganados y diferencia) y lo último de la carrera. En la isla compacta: tu piloto a la izquierda y la vuelta a la derecha.</li>
+      <li><b>Medidas reales:</b> todas las tarjetas y la isla expandida caben en el límite de iOS (160 puntos de alto) y la isla nunca dibuja sobre la cámara.</li>
+    </ul>
+    <h2>El cuadro de eliminatorias dentro del partido (pestaña Tabla)</h2>
     <ul>
       <li><b>Qué es:</b> en un partido de eliminatoria, la pestaña Tabla muestra el mismo cuadro de la pestaña «Liguilla» del perfil de la liga: columnas por ronda, el global, ida y vuelta, y se toca un equipo o un partido. La llave del partido abierto va con borde verde y arriba de su columna; el cuadro se desliza solo hasta su ronda.</li>
       <li><b>Fútbol:</b> abre Toluca – Cruz Azul (semifinal de la Liguilla, hoy). Si la liga también tiene tabla, arriba hay un selector «Liguilla / Clasificación» (en copas con grupos, «Cuadro / Grupos»). También sale en las copas (Copa del Rey, Copa de Alemania, Coppa Italia, FA Cup, Copa de Francia), en la Libertadores y en los playoffs de la MLS y de Argentina. La Champions está en fase de liga: su cuadro saldrá igual cuando lleguen los octavos.</li>
@@ -234,5 +245,5 @@ module = ("\n/* ── Módulo NBA (generado desde ../multideporte/app.js) ─�
           + "  hist:(c, kit) => BKH.league(c, kit), pill:c => BKH.pill(c),\n"
           + "  rival:k => rvBtn(k), estm:id => S.estm[id] || 0, sheet:v => { S.sheet = v; NB.render(true); },\n"
           + "  overlay:() => bottomTabs() + (S.sheet ? sheet() : '') + (S.toast ? `<div class=\"toast\" role=\"status\">${esc(S.toast)}</div>` : '')});\n")
-open(S + '/proto/index.html', 'w').write(head + '<script>\n' + open(S + '/app.js').read() + open(S + '/nfl.js').read() + open(S + '/bb.js').read() + open(S + '/fb.js').read() + open(S + '/fbp.js').read() + open(S + '/fbh.js').read() + open(S + '/ap.js').read() + module + open(S + '/bkh.js').read() + open(S + '/nfh.js').read() + open(S + '/f1h.js').read() + open(S + '/bbh.js').read() + open(S + '/v2.js').read() + '</script>\n')
+open(S + '/proto/index.html', 'w').write(head + '<script>\n' + open(S + '/app.js').read() + open(S + '/nfl.js').read() + open(S + '/bb.js').read() + open(S + '/fb.js').read() + open(S + '/fbp.js').read() + open(S + '/fbh.js').read() + open(S + '/ap.js').read() + module + open(S + '/bkh.js').read() + open(S + '/nfh.js').read() + open(S + '/f1h.js').read() + open(S + '/bbh.js').read() + open(S + '/v2.js').read() + open(S + '/la.js').read() + '</script>\n')
 print('built', os.path.getsize(S + '/proto/index.html'))

@@ -269,6 +269,46 @@ la app (`src/screens/match/tabla/zones.ts`). Reglas:
   que `zones.ts`. El prototipo no tiene segundas divisiones cargadas; esas reglas se probaron con las descripciones
   de la Championship y la 2. Bundesliga.
 
+### Live Activities de cada deporte (pedido del dueño, 5-dic-2026; **diseñadas en el prototipo**, por confirmar)
+Pedido: «Diseña las Live Activities de cada deporte (fútbol, NBA, NFL, béisbol y Motor): pantalla bloqueada y
+Dynamic Island compacta y expandida, con el marcador, el reloj o la vuelta, el último evento y algún dato
+importante». Están en el prototipo como maqueta (`la.js`, `la.css`): arriba de la página, «Live Activities ·
+pantalla de bloqueo e isla». Cinco momentos por deporte (antes, en vivo, una jugada, descanso, final) y tres formas
+de isla (compacta, expandida, mínima).
+
+- **Una sola anatomía** para fútbol, NBA, NFL y béisbol, que parte de la Live Activity de fútbol que ya tiene la app
+  (contrato v2, `targets/live-activity/index.swift`): liga y estado arriba; los dos escudos con nombre, su lugar o
+  récord y el marcador grande; lo último que pasó; y una franja con el dato del deporte. Fondo oscuro con el color
+  de los dos equipos en las esquinas. Motor cambia el marcador por la vuelta y el podio.
+- **Al anotar**: el número de quien anota se enciende con el color de su equipo y el renglón del último evento se
+  tiñe igual. Sin globo «GOL» (decisión del dueño del 3-dic).
+- **Dato por deporte** (solo lo que el proveedor entrega en vivo):
+  - Fútbol: goleadores y expulsados por lado (roja marcada en el escudo); posesión con barra, tiros a puerta,
+    córners y amarillas. Es lo que ya manda el contrato v2.
+  - NBA: máximo anotador de cada equipo; último evento = racha o cambio de ventaja (se calcula del marcador, no hay
+    jugada a jugada); triples, rebotes y pérdidas. En el descanso, el marcador por cuarto.
+  - NFL: pase del mariscal de cada equipo; último evento = la última anotación; yardas, primeros y diez y pérdidas.
+    No hay oportunidad ni yarda (el proveedor no las da).
+  - Béisbol: pizarra por entradas con C-H-E y la entrada en curso en verde; último evento = las carreras de la
+    entrada. No hay bases, outs ni cuenta.
+  - Motor: «Vuelta 34/58» con barra de avance, podio (siglas, color del equipo, diferencia), renglón del piloto que
+    sigues (posición, lugares ganados, diferencia) y lo último (parada, nuevo líder, bandera roja, vuelta rápida).
+    Si no sigues a nadie, la isla muestra al líder. **Depende de la medición de la carrera del 6-dic**: cada cuánto
+    cambian posiciones y diferencias decide qué tan vivo puede ir.
+- **Dynamic Island**: compacta = escudo y marcador a cada lado de la cámara (Motor: tu piloto y la vuelta);
+  expandida = escudos y marcador a los lados de la cámara, el estado justo debajo y abajo lo último y la franja;
+  mínima = solo el marcador (Motor: «P8»). La isla es siempre negra y nada se dibuja sobre la cámara.
+- **Medidas** (límites de iOS): tarjeta ≤ 160 pt (las maquetas miden 139–158) e isla expandida ≤ 160 pt (121–141).
+  Nombres: el corto si cabe en los dos equipos, si no las siglas en ambos (en NBA el marcador llega a tres cifras).
+- **Antes de empezar**: la hora, la cuenta regresiva, «hacia dónde se inclina» con los colores de los equipos (sin
+  nombrar casas de apuestas) y el estadio.
+- **Para construirlas** (versión nueva de la app, junto con lo de «Requieren versión nueva»): el contrato pasa a
+  llevar `deporte` y un bloque por deporte; los escudos de NBA, NFL y béisbol y los colores de equipo llegan por el
+  grupo de apps como en fútbol (respaldo: círculo con las siglas y el color). Máximo una actualización por minuto
+  desde el servidor, más las de anotación. En Android, el aviso fijo usa los mismos datos.
+- Falta decidir con el dueño: si aprueba el diseño, y si dentro del partido se agrega un botón «Ver en pantalla de
+  bloqueo» en el prototipo.
+
 ### App
 - [ ] Pasar el prototipo a pantallas reales: menú de deportes, Favoritos combinado, partido de NBA
       (Resumen/En vivo, Jugadores con cancha, Equipos, Tabla, Historial), perfiles de equipo, jugador y liga.

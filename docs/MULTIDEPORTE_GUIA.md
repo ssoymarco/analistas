@@ -33,6 +33,7 @@ escribirse directo en `docs/prototipos/f1/app.js` o como módulo aparte con el m
 | Encuestas | «Predicciones» con el formato de la app en fútbol: encabezado con contador, carrusel de tarjetas y botones grandes en fila. Solo porcentajes; cierran al empezar el evento y se resuelven solas. |
 | Previa | Después de «Cómo llegan» va «Su camino en la tabla» con los dos equipos (pieza común `camino()`): jornada por jornada en fútbol (solo ligas con jornadas), semana por semana en NFL y NBA con el lugar en su conferencia. No aplica en Motor. |
 | Cuadro de eliminatorias | Una sola pieza (`cuadro()`) para todos los deportes: columnas por ronda, los dos equipos con su número (global en fútbol, juegos ganados en una serie, marcador si es a partido único), debajo cada partido, «Por definir» en las rondas que faltan y el campeón arriba. Va en el perfil de liga y en la **pestaña Tabla de todo partido de eliminatoria**, con la llave del partido resaltada, arriba de su columna y el cuadro deslizado hasta su ronda. Si la liga también tiene tabla, un selector deja cambiar entre el cuadro y la tabla. |
+| Live Activity | Una sola anatomía para todos (`la.js` en el prototipo): liga y estado arriba, los dos escudos con el marcador grande, lo último que pasó y una franja con el dato propio del deporte; fondo oscuro con el color de los dos equipos. Isla compacta con escudo y marcador a cada lado de la cámara; expandida con el estado bajo la cámara; mínima con el marcador. Tarjeta e isla expandida ≤ 160 pt de alto. Motor cambia el marcador por la vuelta, el podio y el piloto seguido. Al anotar se enciende el número, sin globos. |
 | Perfiles | Misma estructura que fútbol: encabezado, seguir, cifras, pestañas Resumen / Resultados / datos. |
 | Textos | Español con i18n. Nunca nombrar casas de apuestas. **Nunca nombrar ni aludir al proveedor de datos en pantalla** («el proveedor no entrega…», «datos del proveedor»): si algo falta, se dice «no está disponible» o no se dice nada. Sin frase automática que resuma el partido («El partido en una línea»). Sin textos explicativos largos en pantalla. |
 | Legalidad | Solo datos del proveedor contratado (API-Sports) y dibujos propios. Lo que no se pueda usar, no se hace. |
@@ -77,6 +78,7 @@ revisa esta lista completa; lo que el deporte no pueda tener se anota con su mot
 - [ ] Siguiendo: chip del deporte, equipos, jugadores, liga (con pin, sin campana) y «solo un evento»; sugeridos por popularidad.
 - [ ] Notificaciones: ajustes propios del deporte, su fila en el índice, recordatorio de 5, 15 o 30 minutos y la fila de Modo Estadio.
 - [ ] Modo Estadio por partido (3 o 5 minutos) desde el partido, su campana y los ajustes.
+- [ ] Su Live Activity en `la.js` con la anatomía común (pantalla de bloqueo e isla compacta, expandida y mínima; antes, en vivo, jugada, descanso y final), dentro de 160 pt de alto y solo con datos que el proveedor da en vivo.
 
 **Datos y revisión**
 - [ ] Inventario del proveedor anotado, medición en vivo hecha y respuestas guardadas.
