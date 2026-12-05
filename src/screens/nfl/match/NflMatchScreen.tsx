@@ -50,6 +50,7 @@ import { HistorialPane } from './panes/HistorialPane';
 import { useGameBell } from '../../avisos/GameBell';
 import { Toast, useToast } from '../../noticias/Parts';
 import { PageScrollContext } from '../../../ui/v2/Cuadro';
+import { useSwipeTabs } from '../../../ui/v2/useSwipeTabs';
 
 /**
  * La campana del partido (mientras no haya terminado) va entre el título y el
@@ -130,6 +131,7 @@ export function NflMatchScreen({ route }: { route: { params: { gameId: number | 
     setTab(key);
     if (scrollY.current > headH.current) scrollRef.current?.scrollTo({ y: headH.current, animated: false });
   }, []);
+  const swipe = useSwipeTabs(tabs.map(x => x.key), tab, goTab);
 
   // Plantel y reporte de lesiones: la previa y Alineaciones los usan; el resumen, para el puesto y número de la figura.
   const teams = useNflTeams(view ? [view.L.id, view.R.id] : [], !!view);
@@ -398,7 +400,7 @@ export function NflMatchScreen({ route }: { route: { params: { gameId: number | 
 
         {/* 2 · Contenido */}
         <PageScrollContext.Provider value={pageScroll}>
-          <View style={s.pane}>{pane}</View>
+          <View style={s.pane} {...swipe}>{pane}</View>
         </PageScrollContext.Provider>
       </ScrollView>
     </>,

@@ -53,6 +53,7 @@ import { EstadisticasPane } from './panes/EstadisticasPane';
 import { TablaPane } from './panes/TablaPane';
 import { HistorialPane } from './panes/HistorialPane';
 import { PageScrollContext } from '../../ui/v2/Cuadro';
+import { useSwipeTabs } from '../../ui/v2/useSwipeTabs';
 
 type Props = NativeStackScreenProps<PartidosStackParamList, 'MatchDetail'>;
 
@@ -218,6 +219,7 @@ export const MatchScreen: React.FC<Props> = ({ route }) => {
     // Si las pestañas ya están pegadas arriba, la nueva empieza desde su principio.
     if (scrollY.current > headH.current) scrollRef.current?.scrollTo({ y: headH.current, animated: false });
   }, []);
+  const swipe = useSwipeTabs(tabs.map(x => x.key), tab, goTab);
 
   // ── Marcador compacto al desplazar ────────────────────────────────────────
   const [compact, setCompact] = useState(false);
@@ -475,7 +477,7 @@ export const MatchScreen: React.FC<Props> = ({ route }) => {
 
         {/* 2 · Contenido de la pestaña */}
         <PageScrollContext.Provider value={pageScroll}>
-        <View style={s.pane}>
+        <View style={s.pane} {...swipe}>
           {loading && !detail ? (
             <SkeletonMatchDetail />
           ) : tab === 'resumen' ? (
