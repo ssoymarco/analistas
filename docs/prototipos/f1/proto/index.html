@@ -8163,7 +8163,8 @@ const LA = (function () {
     if (m === 'minima') return `<div class="lai la-other"><span class="la-o">⏱</span><span class="la-o2">4:12</span></div>${cam}<div class="laim" style="${col}">${f1 ? `<b class="la-one">P${s.mine[0]}</b>` : s.sc ? `<b class="la-l">${s.sc[0]}</b><b class="la-r">${s.sc[1]}</b>` : crest(d.L)}</div>`;
     if (m === 'compacta') return `<button class="lai la-compact" data-la="isla:expandida" aria-label="Expandir la isla" style="${col}">${f1
       ? `<span class="la-a"><i class="lacb"></i><b>P${s.mine[0]}</b><em>${d.me}</em></span><span class="la-b"><b class="la-lap">${s.lap[0] ? s.lap[0] + '<em>/' + s.lap[1] + '</em>' : '12:34'}</b></span>`
-      : `<span class="la-a">${crest(d.L)}<b class="${hotc(s, 0)}">${s.sc ? s.sc[0] : ''}</b></span><span class="la-b"><b class="${hotc(s, 1)}">${s.sc ? s.sc[1] : e(s.when)}</b>${crest(d.R)}</span>`}</button>${cam}`;
+      : s.sc ? `<span class="la-a">${crest(d.L)}<b class="${hotc(s, 0)}">${s.sc[0]}</b></span><span class="la-b"><b class="${hotc(s, 1)}">${s.sc[1]}</b>${crest(d.R)}</span>`
+      : `<span class="la-a">${crest(d.L)}${crest(d.R)}</span><span class="la-b"><b>${e(s.when)}</b></span>`}</button>${cam}`;
     const side = (t, i) => { const c = `<span class="laxc">${crest(t)}<b>${e(t.a)}</b></span>`, n = s.sc ? `<b class="laxn${Math.max(...s.sc) > 99 ? ' la-3' : ''}${hotc(s, i)}${loc(s, i)}">${s.sc[i]}</b>` : `<small class="laxp">${e(t.sub)}</small>`;
       return `<div class="laxs la-${i ? 'r' : 'l'}">${i ? n + c : c + n}${s.red && s.red[i] ? '<u></u>' : ''}</div>`; };
     return `<button class="lai la-exp la-${k}" data-la="isla:compacta" aria-label="Contraer la isla" style="${col}">${f1
