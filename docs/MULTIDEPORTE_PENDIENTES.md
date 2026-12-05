@@ -31,6 +31,8 @@ https://claude.ai/artifact/VxL3pzyfZnXYTCb9bqQ2Pu. Código en `docs/prototipos/m
 - **Búsqueda**: dentro de un deporte busca solo en ese deporte; desde Favoritos busca en todos, agrupada por
   Equipos, Jugadores y Ligas, con tope por grupo y filtros por deporte. Lo que sigues sale primero.
 - Sondeo del marcador de NBA cada **15 s**; reloj sin segundos (el proveedor solo da el minuto del cuarto).
+  **Cambiado por el dueño el 5-dic-2026:** usar la cuenta hasta el límite; el sondeo lee hasta cada **5 s** según el
+  saldo del día (NBA y NFL; F1 cada 10–15 s). Ver `docs/NBA_SERVIDOR.md`, sección 4.
 - **Destello en el marcador** (+2, +3, +5 con el color del equipo) al actualizarse, en todos los deportes. El 3-dic-2026
   se dibujó por primera vez, en fútbol; en los demás deportes falta: entra cuando se arme su vivo en el prototipo.
   El dueño lo pidió **más discreto** (3-dic-2026): sin el globo «GOL», solo el número que salta poco y la pastilla con

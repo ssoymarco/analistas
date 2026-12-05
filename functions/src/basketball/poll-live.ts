@@ -2,25 +2,28 @@
  * basketball/poll-live.ts
  *
  * Live poller (bkPollLive): Cloud Scheduler fires it every minute and it reads
- * the provider up to 4 times, 15 s apart (owner decision: every 15 s).
+ * the provider up to 12 times, evenly spread over the minute (every 5 s). How
+ * many depends on the day's remaining calls and the game time still left today
+ * (shared/pace.ts; owner decision of 5-dic-2026: use the account to the limit).
  *
  * Each tick:
  *  1. Reads bk_meta/liveGate (written by bkSync) and bk_meta/liveSnapshot.
- *     Games "in the window" = tip-off ≤ 10 min from now, ≥ 5 h ago, not final
- *     in the snapshot. None → returns without calling the provider.
+ *     Games "in the window" = tip-off ≤ 20 min from now, ≥ 5 h ago, not final
+ *     in the snapshot (a game marked postponed stays 90 min after its time). None → returns without calling the provider.
  *  2. Each poll: `/games?league=&season=&date=` per (league, UTC date) in the
  *     window — 1 call for a whole NBA night. Rows that changed go to bk_games,
  *     a score reading is appended to bk_game_details.timeline (the «impulso»),
  *     and the events of detect.ts are collected.
- *  3. Once a minute (first poll of the tick): team + player statistics of the
- *     games in play, `ids=` up to 20 games per call (2 calls).
+ *  3. Every 30 s: team + player statistics of the games in play, `ids=` up to
+ *     20 games per call (2 calls).
  *  4. When a game turns final: its final box score right away (2 calls for all
  *     the finals of that poll), season lines, `hasBox`, the season index row
  *     patched and the standings marked dirty.
  *  5. B1 reminders from the gate (no provider call).
  *
- * Quota guard (separate account, 7,500/day): fewer polls as the day's
- * remaining calls run low, nothing below 20; statistics stop below 300.
+ * Quota guard (separate account, 7,500/day): the pace keeps BK_PACE.reserve
+ * calls for the rest of the day; below 800 remaining at most 2 polls, nothing
+ * below 20; statistics stop below 300.
  */
 
 import * as logger from 'firebase-functions/logger';
@@ -45,6 +48,10 @@ import {
 } from './detect';
 import { isFinalShort, mapGame, scoreSample, utcDate } from './mapping';
 import { markStandingsDirty, meta, remainingToday, saveQuota, type BkStore, type BkWrite, type DocData } from './store';
+import { pacePolls, windowMinutesLeft } from '../shared/pace';
+
+/** Live pace: window before tip-off, game length for the budget, calls kept for the rest, polls a minute. */
+export const BK_PACE = { beforeSec: 20 * 60, spanSec: 150 * 60, reserve: 600, statsPerMin: 4, min: 1, max: 12 };
 
 export interface GateEntry {
   ts: number;
@@ -62,8 +69,8 @@ export function decodeGate(entries: unknown): GateEntry[] {
   });
 }
 
-/** How many polls this minute, given today's remaining calls (pure). */
-export function decidePolls(remaining: number, minuteOfDay: number, wanted = 4): number {
+/** Ceiling of polls this minute, given today's remaining calls (pure). */
+export function decidePolls(remaining: number, minuteOfDay: number, wanted = BK_PACE.max): number {
   if (remaining < 20) return 0;
   if (remaining < 100) return minuteOfDay % 2 === 0 ? 1 : 0;
   if (remaining < 300) return 1;
@@ -77,12 +84,12 @@ export function activeKeys(gate: GateEntry[], snapshot: Record<string, LiveState
 }> {
   const keys = new Map<string, { leagueId: string; season: string; date: string }>();
   for (const e of gate) {
-    if (e.ts > nowSec + 10 * 60 || e.ts < nowSec - 5 * 3600) continue;
+    if (e.ts > nowSec + BK_PACE.beforeSec || e.ts < nowSec - 5 * 3600) continue;
     const st = snapshot[e.gameId]?.st ?? e.statusShort;
     if (isFinalShort(st) || ['CANC', 'ABD', 'AWD'].includes(st)) continue;
     // «Aplazado» puede ser un error pasajero del proveedor (pasó el 4-dic-2026 con un cuarto de final de la NBA
-    // Cup que sí se jugó): se sigue consultando hasta 30 min después de la hora; si empieza, deja de ser POST.
-    if (st === 'POST' && nowSec > e.ts + 30 * 60) continue;
+    // Cup que sí se jugó): se sigue consultando hasta 90 min después de la hora; si empieza, deja de ser POST.
+    if (st === 'POST' && nowSec > e.ts + 90 * 60) continue;
     const date = utcDate(e.ts);
     keys.set(`${e.leagueId}|${e.season}|${date}`, { leagueId: e.leagueId, season: e.season, date });
   }
@@ -139,9 +146,25 @@ export async function pollBasketballLive(store: BkStore, opts: PollOptions = {})
 
   const remaining = await remainingToday(store, bkQuota.remainingDay);
   const minuteOfDay = Math.floor(store.now() / 60_000) % 1440;
-  const polls = Math.min(opts.polls ?? 4, decidePolls(remaining, minuteOfDay, opts.polls ?? 4));
+  const max = opts.polls ?? BK_PACE.max;
+  const pending = gate.filter(e => {
+    const st = snapshot[e.gameId]?.st ?? e.statusShort;
+    return !isFinalShort(st) && !['CANC', 'ABD', 'AWD', 'POST'].includes(st);
+  });
+  const pace = pacePolls({
+    remaining,
+    reserve: BK_PACE.reserve,
+    minutesLeft: windowMinutesLeft(pending.map(e => e.ts), nowSec(), BK_PACE.beforeSec, BK_PACE.spanSec),
+    callsPerPoll: keys.length,
+    extraPerMin: BK_PACE.statsPerMin,
+    min: BK_PACE.min,
+    max,
+  });
+  const polls = Math.min(pace, decidePolls(remaining, minuteOfDay, max));
   const sleep = opts.sleep ?? defaultSleep;
-  const intervalMs = opts.intervalMs ?? 15_000;
+  // Spread over the minute; statistics every 30 s.
+  const intervalMs = opts.intervalMs ?? Math.floor(60_000 / Math.max(1, polls));
+  const statsEvery = Math.max(1, Math.round(30_000 / intervalMs));
 
   // Phase of each game, from the season index (one read per league-season).
   const seasonKeys = [...new Set(keys.map(k => bkSeasonKey(k.leagueId, k.season)))];
@@ -157,7 +180,7 @@ export async function pollBasketballLive(store: BkStore, opts: PollOptions = {})
   const startMs = store.now();
   for (let i = 0; i < polls; i++) {
     if (i > 0) {
-      // Keep the 15 s rhythm from the start of the tick, whatever the calls took.
+      // Keep the rhythm from the start of the tick, whatever the calls took.
       const wait = startMs + i * intervalMs - store.now();
       if (wait > 0) await sleep(wait);
     }
@@ -203,9 +226,9 @@ export async function pollBasketballLive(store: BkStore, opts: PollOptions = {})
     for (const a of appends) await store.appendToArray(`${BK_COL.details}/${a.id}`, 'timeline', [a.sample]);
     res.samples += appends.length;
 
-    // Statistics: live games once a minute; finals right away.
+    // Statistics: live games every 30 s; finals right away.
     const statsGames = [
-      ...(i === 0 && remaining >= 300 ? live.filter(g => hasStats(g.leagueId)) : []),
+      ...(i % statsEvery === 0 && remaining >= 300 ? live.filter(g => hasStats(g.leagueId)) : []),
       ...newFinals.filter(g => hasStats(g.leagueId)),
     ];
     if (statsGames.length) {
@@ -229,7 +252,7 @@ export async function pollBasketballLive(store: BkStore, opts: PollOptions = {})
     // Everything in the window finished → stop early.
     if (activeKeys(gate, snapshot, nowSec()).length === 0) break;
   }
-  logger.info('bk poll', { polls: res.polls, calls: res.calls, changed: res.changedRows, finals: res.finals.length });
+  logger.info('bk poll', { pace: polls, polls: res.polls, calls: res.calls, changed: res.changedRows, finals: res.finals.length });
   return res;
 }
 

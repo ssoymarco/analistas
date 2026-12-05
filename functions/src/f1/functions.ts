@@ -4,7 +4,7 @@
  * Cloud Functions of the Formula 1 (Motor) backend. NOT exported from index.ts yet: nothing here deploys until the
  * owner adds the line documented in docs/F1_SERVIDOR.md («Cómo encenderlo»).
  *
- *   f1PollLive   every 1 min    reminders; live classification of the session that runs (1–2 readings a minute),
+ *   f1PollLive   every 1 min    reminders; live classification of the session that runs (4–6 readings a minute),
  *                               flow of the race, retirements; at the end the final tables and the result pushes.
  *                               No session in the next 31 min → no call.
  *   f1Sync       every 30 min   season calendar (1 call: every run during a Grand Prix weekend, every 6 h otherwise),

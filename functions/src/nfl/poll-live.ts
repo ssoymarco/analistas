@@ -2,12 +2,13 @@
  * nfl/poll-live.ts
  *
  * Live poller (nflPollLive): Cloud Scheduler fires it every minute and it reads
- * the scores up to 4 times, 15 s apart (as the prototype's live measurement:
- * docs/prototipos/f1/nfl_medir.py; to confirm with the first measured game).
+ * the scores up to 12 times, evenly spread over the minute (every 5 s). How
+ * many depends on the day's remaining calls and the game time still left today
+ * (shared/pace.ts; owner decision of 5-dic-2026: use the account to the limit).
  *
  * Each tick:
  *  1. Reads nfl_meta/liveGate (written by nflSync) and nfl_meta/liveSnapshot.
- *     Games "in the window" = kick-off ≤ 10 min from now, ≥ 5 h 30 min ago, not
+ *     Games "in the window" = kick-off ≤ 20 min from now, ≥ 5 h 30 min ago, not
  *     final in the snapshot. None → no score call.
  *  2. Before kick-off (no call unless due): N1 reminders from the gate; between
  *     120 and 60 min before kick-off, the injury report of both teams every
@@ -17,15 +18,17 @@
  *     reading is appended to nfl_game_details.timeline, and the status events
  *     of detect.ts are collected.
  *  4. When a game's score changed: its scoring plays (1 call) → N4 / N7. The
- *     plays can lag the score: up to 8 more polls wait for them.
+ *     plays can lag the score: up to 8 more reads, 15 s apart, wait for them.
  *  5. Live statistics, on the first poll of the minute: team statistics every
- *     2 minutes (1 call per game, also a reading for the pressure index) and
- *     player statistics every 4 minutes (1 call per game).
+ *     minute (1 call per game, also a reading for the pressure index) and
+ *     player statistics every 2 minutes (1 call per game); every 2 and 4
+ *     minutes when the day's budget can't pay that and 4 score polls a minute.
  *  6. When a game turns final: its final detail (3 calls), season lines, N8,
  *     the season index row patched, standings and aggregates marked dirty.
  *
- * Quota guard (NFL account, 7,500/day): fewer polls as the day's remaining
- * calls run low, nothing below 20; team statistics stop below 600 remaining,
+ * Quota guard (NFL account, 7,500/day, also used by the prototype's scripts):
+ * the pace keeps NFL_PACE.reserve calls for the rest of the day; below 800
+ * remaining at most 2 polls, nothing below 20; team statistics stop below 600 remaining,
  * player statistics below 1,200, the pre-game injury reads below 1,500.
  */
 
@@ -53,6 +56,10 @@ import {
 import { inactivesOf, isFinalShort, mapGame, playableGames, scoreSample, utcDate, type VenueMap } from './mapping';
 import { markDirty, meta, remainingToday, saveQuota, type DocData, type NflStore, type NflWrite } from './store';
 import { currentRoundKey, syncInjuries } from './sync';
+import { pacePolls, windowMinutesLeft } from '../shared/pace';
+
+/** Live pace: window before kick-off, game length for the budget, calls kept for the rest, polls a minute. */
+export const NFL_PACE = { beforeSec: 20 * 60, spanSec: 210 * 60, reserve: 1_000, playsPerGameMin: 0.3, min: 1, max: 12 };
 
 export interface GateEntry {
   ts: number;
@@ -71,8 +78,8 @@ export function decodeGate(entries: unknown): GateEntry[] {
   });
 }
 
-/** How many polls this minute, given today's remaining calls (pure). */
-export function decidePolls(remaining: number, minuteOfDay: number, wanted = 4): number {
+/** Ceiling of polls this minute, given today's remaining calls (pure). */
+export function decidePolls(remaining: number, minuteOfDay: number, wanted = NFL_PACE.max): number {
   if (remaining < 20) return 0;
   if (remaining < 100) return minuteOfDay % 2 === 0 ? 1 : 0;
   if (remaining < 300) return 1;
@@ -86,7 +93,7 @@ const GAME_WINDOW_SEC = 5.5 * 3600;
 export function activeDates(gate: GateEntry[], snapshot: Record<string, LiveState>, nowSec: number): string[] {
   const dates = new Set<string>();
   for (const e of gate) {
-    if (e.ts > nowSec + 10 * 60 || e.ts < nowSec - GAME_WINDOW_SEC) continue;
+    if (e.ts > nowSec + NFL_PACE.beforeSec || e.ts < nowSec - GAME_WINDOW_SEC) continue;
     const st = snapshot[e.gameId]?.st ?? e.statusShort;
     if (isFinalShort(st) || ['PST', 'CANC', 'SUSP'].includes(st)) continue;
     dates.add(utcDate(e.ts));
@@ -177,9 +184,31 @@ export async function pollNflLive(store: NflStore, opts: PollOptions = {}): Prom
     return res;
   }
 
-  const polls = Math.min(opts.polls ?? 4, decidePolls(remaining, minuteOfDay, opts.polls ?? 4));
+  // Pace: games still to play today, and the ones in play now (each with its statistics and plays).
+  const max = opts.polls ?? NFL_PACE.max;
+  const pending = gate.filter(e => {
+    const st = snapshot[e.gameId]?.st ?? e.statusShort;
+    return !isFinalShort(st) && !['PST', 'CANC', 'SUSP'].includes(st);
+  });
+  const inPlay = pending.filter(e => e.ts <= nowSec() && e.ts > nowSec() - GAME_WINDOW_SEC).length;
+  const paceWith = (teamEvery: number, playerEvery: number) => pacePolls({
+    remaining,
+    reserve: NFL_PACE.reserve,
+    minutesLeft: windowMinutesLeft(pending.map(e => e.ts), nowSec(), NFL_PACE.beforeSec, NFL_PACE.spanSec),
+    callsPerPoll: dates.length,
+    extraPerMin: inPlay * (1 / teamEvery + 1 / playerEvery + NFL_PACE.playsPerGameMin),
+    min: NFL_PACE.min,
+    max,
+  });
+  // Statistics every 1 and 2 minutes if the day still pays 4 score polls a minute with them; if not, 2 and 4.
+  const fastStats = paceWith(1, 2) >= 4;
+  const teamEvery = fastStats ? 1 : 2;
+  const playerEvery = fastStats ? 2 : 4;
+  const polls = Math.min(paceWith(teamEvery, playerEvery), decidePolls(remaining, minuteOfDay, max));
   const sleep = opts.sleep ?? defaultSleep;
-  const intervalMs = opts.intervalMs ?? 15_000;
+  // Spread over the minute; the scoring plays of a game that scored, every 15 s.
+  const intervalMs = opts.intervalMs ?? Math.floor(60_000 / Math.max(1, polls));
+  const playsEvery = Math.max(1, Math.round(15_000 / intervalMs));
 
   // Usual venues (neutral-site flag) from the season index: one read per season.
   const seasons = [...new Set(gate.map(e => e.season))];
@@ -235,7 +264,7 @@ export async function pollNflLive(store: NflStore, opts: PollOptions = {}): Prom
       if (prev && prev.st === 'NS' && doc.status === 'live') state.np = 0;
       const scoreChanged = !!prev && (prev.h !== state.h || prev.a !== state.a) && (state.h ?? 0) + (state.a ?? 0) > 0;
       if (scoreChanged) state.ep = 8;
-      if ((state.ep ?? 0) > 0 && doc.status === 'live') scored.push(doc);
+      if ((state.ep ?? 0) > 0 && doc.status === 'live' && (scoreChanged || i % playsEvery === 0)) scored.push(doc);
       if (doc.status === 'live') live.push(doc);
       snapshot[doc.id] = state;
     }
@@ -262,11 +291,11 @@ export async function pollNflLive(store: NflStore, opts: PollOptions = {}): Prom
     // Live statistics on the first poll of the minute.
     if (i === 0) {
       for (const g of live) {
-        if (minuteOfDay % 2 === 0 && remaining >= 600) {
+        if (minuteOfDay % teamEvery === 0 && remaining >= 600) {
           await fetchTeamStats(store, g, true);
           res.calls++;
         }
-        if (minuteOfDay % 4 === 0 && remaining >= 1_200) {
+        if (minuteOfDay % playerEvery === 0 && remaining >= 1_200) {
           await fetchPlayers(store, g);
           res.calls++;
         }
@@ -298,7 +327,7 @@ export async function pollNflLive(store: NflStore, opts: PollOptions = {}): Prom
     // Everything in the window finished → stop early.
     if (activeDates(gate, snapshot, nowSec()).length === 0) break;
   }
-  logger.info('nfl poll', { polls: res.polls, calls: res.calls, changed: res.changedRows, finals: res.finals.length });
+  logger.info('nfl poll', { pace: polls, fastStats, polls: res.polls, calls: res.calls, changed: res.changedRows, finals: res.finals.length });
   return res;
 }
 

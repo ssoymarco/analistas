@@ -28,7 +28,7 @@ prototipo.
 | `functions/src/nfl/sync.ts` | Calendario, índice, compuerta del sondeo, reparación, tabla, lesiones, planteles, totales de temporada y relleno. |
 | `functions/src/nfl/details.ts` | Anotaciones, estadísticas de equipo y de jugador de un partido (una consulta cada una). |
 | `functions/src/nfl/aggregates.ts` | Cifras de temporada sin consultar: totales y lugares de equipo, totales y lugares de jugador, líderes y organigrama. |
-| `functions/src/nfl/poll-live.ts` | Sondeo en vivo cada 15 s. |
+| `functions/src/nfl/poll-live.ts` | Sondeo en vivo, hasta cada 5 s (el ritmo lo pone `functions/src/shared/pace.ts`). |
 | `functions/src/nfl/odds.ts` | Lectura del mercado de los partidos de los próximos 7 días. |
 | `functions/src/nfl/on-demand.ts` | Consulta a pedido (`nflOnDemand`), como `fbOnDemand` y `bkOnDemand`. |
 | `functions/src/nfl/detect.ts` | Detección de avisos N1–N9 (pura). |
@@ -146,8 +146,8 @@ A pedido se detiene si quedan menos de 1,500 consultas del día, para que el son
 
 | Función | Cuándo | Qué hace | Consultas |
 | --- | --- | --- | --- |
-| `nflPollLive` | Cada minuto | Si hay partidos en juego o por empezar (10 min antes), lee el marcador **4 veces, cada 15 s** (una consulta por día UTC para todos los partidos de ese día); anotaciones cuando cambia el marcador; estadísticas de equipo cada 2 min y de jugadores cada 4 min; detalle final; recordatorios; reporte de lesiones de 120 a 60 min antes (inactivos). Si no hay nada, no consulta | ver sección 4 |
-| `nflSync` | Cada 30 min | Calendario de toda la temporada (1 consulta), índice, compuerta del sondeo, reparación de finales sin detalle (3 días), tabla si terminó un partido, cifras de temporada si hay finales nuevos. Fuera de temporada, una vez al día | 1–2 |
+| `nflPollLive` | Cada minuto | Si hay partidos en juego o por empezar (20 min antes), lee el marcador **hasta 12 veces por minuto, cada 5 s**, según el saldo del día (una consulta por día UTC para todos los partidos de ese día; ver sección 4); anotaciones cuando cambia el marcador (reintentos cada 15 s); estadísticas de equipo cada minuto y de jugadores cada 2 min (cada 2 y 4 min si el saldo no alcanza); detalle final; recordatorios; reporte de lesiones de 120 a 60 min antes (inactivos). Si no hay nada, no consulta | ver sección 4 |
+| `nflSync` | Cada 10 min | Calendario de toda la temporada (1 consulta), índice, compuerta del sondeo, reparación de finales sin detalle (3 días), tabla si terminó un partido, cifras de temporada si hay finales nuevos. Fuera de temporada, una vez al día | 1–2 |
 | `nflSyncOdds` | 13:07 y 21:07 UTC | Mercado de los partidos de los próximos 7 días | 1 por partido |
 | `nflDaily` | 10:17 UTC | Lesiones de los 32 equipos y tabla; **los martes** también planteles y totales del proveedor; cifras de temporada | 33 (martes 97) |
 | `nflOnDemand` | Al abrir una pantalla | Sección 2, «A pedido» | 0–3 |
@@ -158,39 +158,48 @@ A pedido se detiene si quedan menos de 1,500 consultas del día, para que el son
 El día del proveedor termina a las 00:00 UTC, así que un domingo se reparte en dos días. Cálculo con la semana 14
 de 2026 (7 partidos a las 18:00 UTC, 4 a las 21:05/21:25 y el de la noche a las 01:20 UTC del lunes):
 
+Decisión del dueño (5-dic-2026): **usar la cuenta hasta el límite**. El marcador ya no se lee un número fijo de veces:
+cada minuto el sondeo reparte lo que queda del día entre los minutos de partido que faltan hasta las 00:00 UTC y lee
+hasta **12 veces por minuto (cada 5 s)**. Guarda 1,000 consultas para lo demás (calendario, lesiones, mercado, pedidos
+de la app y los guiones del prototipo, que usan la misma cuenta). Cuenta las estadísticas y anotaciones de los partidos
+en juego antes de repartir: si con estadísticas cada 1 y 2 min no alcanzan 4 lecturas del marcador por minuto, las
+estadísticas vuelven a cada 2 y 4 min. Cada partido cuenta desde 20 min antes hasta 3.5 h después de su hora
+(`NFL_PACE` en `poll-live.ts`).
+
 | Concepto | Domingo (UTC) | Lunes (UTC) |
 | --- | --- | --- |
-| Marcador (4 por minuto × ~370 / ~245 min con partidos) | ~1,480 | ~980 |
-| Estadísticas de equipo (cada 2 min por partido en juego) | ~1,050 | ~190 |
-| Estadísticas de jugadores (cada 4 min por partido en juego) | ~525 | ~95 |
-| Anotaciones (cuando cambia el marcador, con reintentos) | ~150 | ~40 |
+| Marcador (5–12 por minuto × ~380 / ~245 min con partidos) | ~2,300 | ~2,900 |
+| Estadísticas de equipo (cada 2 min con 7–11 partidos; cada minuto con pocos) | ~1,300 | ~380 |
+| Estadísticas de jugadores (cada 4 min con muchos partidos; cada 2 con pocos) | ~650 | ~190 |
+| Anotaciones (cuando cambia el marcador, reintentos cada 15 s) | ~150 | ~40 |
 | Detalle final (3 por partido) | ~21 | ~15 |
 | Inactivos antes del partido (2 equipos cada 10 min, de 120 a 60 min antes) | ~132 | ~12 |
-| Calendario, tabla, lesiones diarias, mercado | ~125 | ~125 |
+| Calendario cada 10 min, tabla, lesiones diarias, mercado | ~300 | ~300 |
 | A pedido (equipos, historial, fichas) | ~50 | ~50 |
-| **Total** | **≈ 3,500** | **≈ 1,500** |
+| **Total** | **≈ 4,900** | **≈ 3,900** |
 
-Una semana de 13 partidos a la misma hora llega a unas 4,000. Jueves y lunes con un partido: unas 1,100. Un día sin
-partidos: unas 110 (martes, 175). El sondeo se frena solo si el saldo baja:
+El reparto se ajusta solo cada minuto: si los guiones del prototipo gastan, el marcador lee menos veces; si quedan
+pocos partidos en juego, lee más. Un día sin partidos: unas 250 (martes, 320). Además del reparto, el sondeo se frena
+solo si el saldo baja:
 
 | Saldo del día | Lecturas del marcador por minuto | Estadísticas en vivo | Inactivos |
 | --- | --- | --- | --- |
-| Menos de 1,500 | 4 | Sí | No |
-| Menos de 1,200 | 4 | Solo de equipo | No |
+| Menos de 1,500 | Según el reparto | Sí | No |
+| Menos de 1,200 | Según el reparto | Solo de equipo | No |
 | Menos de 800 | 2 | Solo de equipo | No |
 | Menos de 600 | 2 | No | No |
 | Menos de 300 | 1 | No | No |
 | Menos de 100 | 1 cada 2 minutos | No | No |
 | Menos de 20 | Nada | No | No |
 
-El ritmo (15 s el marcador, 2 y 4 min las estadísticas) es una propuesta: **falta medir el vivo** (pendiente 1).
+Cada cuánto actualiza el proveedor la NFL **falta medirlo** (pendiente 1); en básquetbol lo hace cada ~30 s.
 
 Relleno inicial (una sola vez, sección 7): unas 800 consultas.
 
 **Cuidado:** la cuenta se comparte con los guiones del prototipo (`nfl_fetch.py`, `nfl_medir.py`). Hoy, 4-dic a las
 19:30 UTC, ya iban unas 1,780 consultas del día antes de esta prueba (63).
 
-Escrituras en Firestore en un domingo: unas 40,000 (filas y lecturas en vivo cada 15 s, y cada reconstrucción de
+Escrituras en Firestore en un domingo: unas 40,000 (solo lo que cambió: leer más seguido no escribe más; y cada reconstrucción de
 cifras de temporada reescribe hasta ~3,500 documentos). Son centavos al día.
 
 ## 5. Lo que el proveedor no da y cómo se resolvió

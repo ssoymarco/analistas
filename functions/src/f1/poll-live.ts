@@ -9,10 +9,10 @@
  *  2. M1 reminders 30 / 15 / 5 min before each session (no call).
  *  3. Sessions running (from 1 min before the start to 3 h after the estimated end, until the provider says
  *     Completed):
- *       - the status (`races?id=` of the session, or of the qualifying part that runs), every 5 min and every
- *         minute from 5 min before the estimated end;
- *       - the classification (`rankings/races?race=`): twice a minute (25 s apart) in the race and the sprint,
- *         once a minute in practice and qualifying, until 30 min after the estimated end.
+ *       - the status (`races?id=` of the session, or of the qualifying part that runs), every minute;
+ *       - the classification (`rankings/races?race=`): 6 times a minute (every 10 s) in the race and the sprint,
+ *         4 times (every 15 s) in practice and qualifying, until 30 min after the estimated end (owner decision of
+ *         5-dic-2026: use the account to the limit). Each reading is written at once.
  *     The rows go to the session of f1_gp/{gpId} (st 'live'), the race positions to f1_flow/{gpId} («Flujo de la
  *     carrera»: the position of each driver when his lap count reaches each lap; pit stops when his count grows).
  *     M3 when the race leader completes a lap; M4 / M6 / M7 when a driver's time turns DNF / DNS / DSQ.
@@ -22,8 +22,9 @@
  * What the provider gives while a session runs has NOT been measured yet (no session ran while this was written):
  * the status values and whether `rankings/races` fills during the session. See docs/F1_SERVIDOR.md.
  *
- * Budget: a race weekend ≈ 3 practices × ~75 + qualifying ~80 + race ~280 ≈ 600 calls; nothing out of season.
- * Quota guard: below 300 remaining calls one reading a minute, below 60 none (only the final read).
+ * Budget: practice ≈ 90 min × 5 = 450, qualifying ≈ 450, race ≈ 150 min × 7 ≈ 1,050 calls; the busiest day
+ * (sprint + qualifying, or the race) stays under 1,300 of the 7,500. Nothing out of season.
+ * Quota guard: below 1,000 remaining calls one reading a minute, below 60 none (only the final read).
  */
 
 import * as logger from 'firebase-functions/logger';
@@ -96,8 +97,8 @@ export function currentPart(e: GateEntry, nowSec: number): string {
 export function readingsWanted(k: F1SessionKind, remaining: number, inside: boolean): number {
   if (remaining < 60) return 0;
   if (!inside) return 1;
-  const want = k === 'race' || k === 'spr' ? 2 : 1;
-  return remaining < 300 ? 1 : want;
+  const want = k === 'race' || k === 'spr' ? 6 : 4;
+  return remaining < 1_000 ? 1 : want;
 }
 
 /** Positions lap by lap from a reading (pure). Returns true when something changed. */
@@ -159,6 +160,7 @@ export async function pollF1Live(
   opts: { onEvents?: (e: F1Event[]) => Promise<void>; sleep?: (ms: number) => Promise<void> } = {},
 ): Promise<PollResult> {
   const sleep = opts.sleep ?? ((ms: number) => new Promise<void>(r => setTimeout(r, ms)));
+  const tickMs = store.now();
   const out: PollResult = { calls: 0, active: [], finished: [], events: 0 };
   const gate = decodeGate((await store.get(meta('gate')))?.entries);
   const nowSec = Math.floor(store.now() / 1000);
@@ -182,6 +184,16 @@ export async function pollF1Live(
   const push = (evs: F1Event[]) => { for (const e of evs) if (!sent.has(e.dedupId)) { sent.add(e.dedupId); events.push(e); } };
   const dirtyGps = new Set<string>();
   const flows = new Map<string, F1FlowDoc>();
+  const dirtyFlows = new Set<string>();
+  // The live rows go out after each reading, not at the end of the minute.
+  const flushLive = async () => {
+    const w: F1Write[] = [];
+    for (const id of dirtyGps) w.push({ path: `${F1_COL.gp}/${id}`, data: { s: gps.get(id)!.s } as unknown as DocData });
+    for (const id of dirtyFlows) w.push({ path: `${F1_COL.flow}/${id}`, data: fillFlowGaps(flows.get(id)!) as unknown as DocData, replace: true });
+    dirtyGps.clear();
+    dirtyFlows.clear();
+    if (w.length) await store.set(w);
+  };
 
   // M1 reminders.
   for (const e of near) {
@@ -208,7 +220,7 @@ export async function pollF1Live(
     // Status.
     let status: string | null = null;
     let leaderLaps: number | null = null;
-    if (remaining >= 20 && (nowSec >= e.end - 300 || nowSec - ls.statusAt >= 300)) {
+    if (remaining >= 20 && nowSec - ls.statusAt >= 50) {
       try {
         const [r] = await f1Get<RawRace[]>('/races', { id: part });
         out.calls++;
@@ -229,8 +241,13 @@ export async function pollF1Live(
     // Classification.
     const inside = nowSec >= e.start && nowSec <= e.end + 30 * 60;
     const n = nowSec <= e.end + 30 * 60 ? readingsWanted(e.k, remaining, inside) : 0;
+    const every = Math.floor(60_000 / Math.max(1, n));
     for (let i = 0; i < n; i++) {
-      if (i > 0) await sleep(25_000);
+      if (i > 0) {
+        // Keep the rhythm from the start of the tick, whatever the calls took.
+        const wait = tickMs + i * every - store.now();
+        if (wait > 0) await sleep(wait);
+      }
       let rows: RawRanking[];
       try {
         rows = await f1Get<RawRanking[]>('/rankings/races', { race: part });
@@ -274,24 +291,19 @@ export async function pollF1Live(
           }
           addFlowReading(flow, rows, ls.pits);
           flow.n++;
+          dirtyFlows.add(e.gpId);
         }
       }
       ls.n++;
       dirtyGps.add(e.gpId);
+      await flushLive();
     }
   }
-
-  // Writes of the live rows.
+  await flushLive();
   const writes: F1Write[] = [];
-  for (const id of dirtyGps) {
-    const g = gps.get(id)!;
-    writes.push({ path: `${F1_COL.gp}/${id}`, data: { s: g.s } as unknown as DocData });
-  }
-  for (const [id, f] of flows) writes.push({ path: `${F1_COL.flow}/${id}`, data: fillFlowGaps(f) as unknown as DocData, replace: true });
 
   // Finished sessions: final tables, standings, M2 / M5 / M6 / M7.
   if (finished.length) {
-    if (writes.length) { await store.set(writes); writes.length = 0; }
     const justDone = finished.filter(e => live[e.id].doneAt === nowSec);
     if (justDone.length) {
       const r = await syncSeason(store, { force: true, limit: 40 });

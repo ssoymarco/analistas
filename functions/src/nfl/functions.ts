@@ -5,10 +5,11 @@
  * here deploys until the owner adds the line documented in
  * docs/NFL_SERVIDOR.md («Cómo encenderlo»).
  *
- *   nflPollLive      every 1 min    4 score polls 15 s apart while games are in play; plays when the score
- *                                   moves; team stats every 2 min, player stats every 4 min; final detail;
+ *   nflPollLive      every 1 min    up to 12 score polls a minute (paced by the day's budget) while games are in
+ *                                   play; plays when the score moves; team stats every minute, player stats
+ *                                   every 2 min (2 and 4 when the budget is short); final detail;
  *                                   N1 reminders and pre-game injury reads (inactives)
- *   nflSync          every 30 min   whole-season calendar (1 call), season index, live gate, detail repair,
+ *   nflSync          every 10 min   whole-season calendar (1 call), season index, live gate, detail repair,
  *                                   standings of the dirty seasons, aggregates of the dirty seasons (no calls)
  *   nflSyncOdds      2 times a day  market reading of the games of the next 7 days (1 call per game)
  *   nflDaily         daily 10:17    injury reports of the 32 teams + standings; on Tuesdays also rosters
@@ -78,7 +79,7 @@ export const nflPollLive = onSchedule(
 
 export const nflSync = onSchedule(
   {
-    schedule: 'every 30 minutes',
+    schedule: 'every 10 minutes', // a moved kick-off or a wrong status reaches the live gate within 10 min
     timeoutSeconds: 300,
     memory: '1GiB', // the season payload (~330 games) plus the aggregates rebuild
     region: REGION,

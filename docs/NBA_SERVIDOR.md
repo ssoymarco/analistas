@@ -22,7 +22,7 @@ anteriores vienen dentro de la NBA y cuentan para el récord) y **LNBP** (id 63,
 | `functions/src/basketball/mapping.ts` | Traducción pura del proveedor a documentos (sin red ni Firestore). |
 | `functions/src/basketball/store.ts` | Lectura y escritura. Firestore en las funciones; archivos JSON en la prueba local. |
 | `functions/src/basketball/sync.ts` | Calendario de la temporada, índice, compuerta del sondeo, reparación y relleno de estadísticas. |
-| `functions/src/basketball/poll-live.ts` | Sondeo en vivo cada 15 s. |
+| `functions/src/basketball/poll-live.ts` | Sondeo en vivo, hasta cada 5 s (el ritmo lo pone `functions/src/shared/pace.ts`). |
 | `functions/src/basketball/boxes.ts` | Estadísticas de equipo y jugador (hasta 20 partidos por consulta). |
 | `functions/src/basketball/standings.ts` | Clasificación y líderes. |
 | `functions/src/basketball/odds.ts` | Lectura del mercado (probabilidad, línea y total). |
@@ -155,8 +155,8 @@ Prueba con un partido real: 65.3 %, −5, 227.5, 9 casas.
 
 | Función | Cuándo | Qué hace | Consultas |
 | --- | --- | --- | --- |
-| `bkPollLive` | Cada minuto | Si hay partidos en juego o por empezar (10 min antes), lee **4 veces, cada 15 s**; si no, no consulta | ver sección 4 |
-| `bkSync` | Cada 30 min | Ver detalle abajo | 1 por liga en temporada |
+| `bkPollLive` | Cada minuto | Si hay partidos en juego o por empezar (20 min antes), lee **hasta 12 veces, cada 5 s**, según el saldo del día (ver sección 4); si no, no consulta | ver sección 4 |
+| `bkSync` | Cada 10 min | Ver detalle abajo | 1 por liga en temporada |
 | `bkSyncStandings` | Cada 10 min | Solo las tablas donde acaba de terminar un partido | 1 por tabla |
 | `bkSyncOdds` | 12:07, 17:07, 21:07 y 23:07 UTC | Lectura de mercado de los partidos NBA que no han empezado (antes de los partidos de la noche) | 1 |
 | `bkDaily` | 09:23 UTC | Fechas de temporada de las 3 ligas y líderes | 3 |
@@ -167,7 +167,7 @@ En cada vuelta, **`bkPollLive`**:
 
 - escribe la fila si cambió;
 - agrega una lectura al impulso;
-- una vez por minuto, trae las estadísticas de los partidos en juego (2 consultas);
+- cada 30 s, trae las estadísticas de los partidos en juego (2 consultas);
 - al final:
   - trae las estadísticas finales;
   - guarda el registro de cada jugador y equipo;
@@ -195,19 +195,31 @@ Una liga fuera de temporada (más de 3 días fuera de sus fechas) no se consulta
 
 ## 4. Presupuesto diario de consultas (cuenta de básquetbol, tope 7,500)
 
+Decisión del dueño (5-dic-2026): **usar la cuenta hasta el límite** para que el marcador llegue lo antes posible.
+El sondeo ya no lee un número fijo de veces: cada minuto reparte lo que queda del día entre los minutos de partido que
+faltan **hasta las 00:00 UTC** (a esa hora el proveedor reinicia la cuenta) y lee hasta **12 veces por minuto (cada
+5 s)**. Guarda 600 consultas para lo demás (calendario, tablas, mercado, pedidos de la app). La cuenta de los minutos
+de partido toma cada partido desde 20 min antes hasta 2.5 h después de su hora (`BK_PACE` en `poll-live.ts`,
+cálculo en `functions/src/shared/pace.ts`).
+
 | Concepto | Noche NBA llena | Noche NBA con LNBP (oct–nov) |
 | --- | --- | --- |
-| Sondeo (4 por minuto × ~6.5 h de partidos) | ~1,560 | ~2,280 |
-| Estadísticas en vivo (2 por minuto con partidos en juego) | ~720 | ~1,080 |
+| Sondeo (hasta 12 por minuto × ~6 h de partidos) | ~4,300 | ~4,800 (dos consultas por lectura: baja a ~6–8 por minuto) |
+| Estadísticas en vivo (2 cada 30 s con partidos en juego) | ~1,300 | ~1,300 |
 | Estadísticas finales | ~20 | ~30 |
-| Calendario cada 30 min | 48 | 96 |
+| Calendario cada 10 min | 288 | 432 |
 | Tablas | ≤40 | ≤50 |
 | Mercado | 4 | 4 |
 | Fechas de temporada | 3 | 3 |
 | A pedido (equipos, H2H) | ~30 | ~40 |
-| **Total** | **≈ 2,400** | **≈ 3,600** |
+| **Total** | **≈ 6,000** | **≈ 6,700** |
 
-Un día sin partidos gasta unas 90. El sondeo se frena solo si el saldo baja:
+Un domingo con partidos desde la tarde (más horas de partido) lee unas 10–11 veces por minuto: el reparto lo ajusta
+solo. Medición del 5-dic-2026 (76ers–Hawks, NBA Cup, leído cada 3–4 s): el proveedor cambió el marcador **cada ~30
+s** (88, 28, 32 y 32 s). Leer cada 5 s no hace que el proveedor actualice más seguido, pero el cambio llega a la app
+a los ~2.5 s de publicarse en lugar de ~7.5 s.
+
+Un día sin partidos gasta unas 300 (el calendario). Además del reparto, el sondeo se frena solo si el saldo baja:
 
 | Saldo del día | Lecturas por minuto | Estadísticas en vivo |
 | --- | --- | --- |
@@ -218,7 +230,8 @@ Un día sin partidos gasta unas 90. El sondeo se frena solo si el saldo baja:
 
 El relleno inicial de la temporada (`boxes`) cuesta unas 40 consultas, una sola vez.
 
-Escrituras en Firestore en una noche NBA de 8 partidos: unas 25,000, porque las filas cambian cada 15 s. Son centavos al día.
+Escrituras en Firestore en una noche NBA de 8 partidos: unas 25,000 (solo se escribe lo que cambió: leer más seguido no
+escribe más). Son centavos al día.
 
 ## 5. Lo que el proveedor no da y cómo se resolvió
 

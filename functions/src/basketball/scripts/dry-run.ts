@@ -19,7 +19,7 @@
  *   odds       odds snapshot of upcoming NBA games (1 call)
  *   ondemand   team 140 + roster (1), head-to-head 142-155 (1), past LNBP season 2025-2026 (2)
  *   selftest   notification detection on synthetic readings (no calls)
- *   live       one poller tick (4 polls, 15 s apart) on BK_LIVE_LEAGUE / BK_LIVE_SEASON
+ *   live       one poller tick (paced polls, up to 12) on BK_LIVE_LEAGUE / BK_LIVE_SEASON
  *              (default EuroLeague 120 / 2026, which plays in the European afternoon)
  *              + one box-score call pair on its games in play (BK_LIVE_STATS=1)
  *

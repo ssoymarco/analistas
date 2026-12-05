@@ -122,14 +122,18 @@ rápidas, paradas).
 
 | Momento | Consultas aproximadas |
 | --- | --- |
-| Día de carrera (domingo) | calendario 48 + carrera en vivo ~250 + lectura final ~6 + tabla 2 + repasos ~10 ≈ **320** |
-| Sábado | calendario 48 + práctica 3 ~80 + clasificación ~90 + finales ~6 ≈ **230** |
-| Viernes | calendario 48 + 2 prácticas ~160 ≈ **210** |
+| Día de carrera (domingo) | calendario 48 + carrera en vivo ~1,050 + lectura final ~6 + tabla 2 + repasos ~10 ≈ **1,120** |
+| Sábado | calendario 48 + práctica 3 ~450 + clasificación ~450 + finales ~6 ≈ **950** |
+| Viernes | calendario 48 + 2 prácticas ~900 ≈ **950** |
 | Semana sin GP (temporada) | calendario 4 + tabla 2 al día; lunes perfiles ~40 |
 | Fuera de temporada | **1 al día** (calendario del año siguiente); el sondeo no consulta |
 | Llenado inicial (una vez) | ~250 temporada + 2 tabla + ~40 perfiles + ~640 historial ≈ **930** |
 
-Freno: con menos de 300 consultas restantes en el día el sondeo lee una vez por minuto, con menos de 60 deja de leer
+Ritmo en vivo (decisión del dueño del 5-dic-2026: usar la cuenta hasta el límite): la clasificación se lee **6 veces
+por minuto (cada 10 s) en carrera y sprint** y **4 veces (cada 15 s) en prácticas y clasificación**; el estado de la
+sesión, cada minuto. Cada lectura se escribe al momento (antes se escribían todas al final del minuto).
+
+Freno: con menos de 1,000 consultas restantes en el día el sondeo lee una vez por minuto, con menos de 60 deja de leer
 en vivo (la lectura final la hace `f1Sync`). El cliente espera cuando quedan menos de 15 en el minuto (tope 300).
 
 Ojo: la cuenta de F1 ya tenía uso de otros el 4-dic-2026 (a las 23:05 UTC quedaban 5,879 de 7,500).

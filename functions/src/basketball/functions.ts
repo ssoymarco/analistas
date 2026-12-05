@@ -5,8 +5,9 @@
  * NOT exported from index.ts yet: nothing here deploys until the owner adds
  * the line documented in docs/NBA_SERVIDOR.md («Cómo encenderlo»).
  *
- *   bkPollLive        every 1 min    4 polls 15 s apart while games are in play; box scores every 60 s
- *   bkSync            every 30 min   whole-season calendar (1 call per league), season index, live gate, box repair
+ *   bkPollLive        every 1 min    up to 12 polls a minute (paced by the day's budget) while games are in play;
+ *                                    box scores every 30 s
+ *   bkSync            every 10 min   whole-season calendar (1 call per league), season index, live gate, box repair
  *   bkSyncStandings   every 10 min   standings of the league-seasons where a game just ended
  *   bkSyncOdds        4 times a day  market reading of upcoming NBA games (1 call)
  *   bkDaily           daily 09:23    season windows (3 calls) + leaders (no calls)
@@ -55,7 +56,7 @@ export const bkPollLive = onSchedule(
 
 export const bkSync = onSchedule(
   {
-    schedule: 'every 30 minutes',
+    schedule: 'every 10 minutes', // a moved tip-off or a wrong status reaches the live gate within 10 min
     timeoutSeconds: 300,
     memory: '1GiB', // the NBA season payload is ~1.2 MB of JSON
     region: REGION,
