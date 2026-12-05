@@ -2399,7 +2399,7 @@ button.tr{width:100%;font-family:inherit;text-align:left}
       <li><b>Qué es:</b> en un partido de eliminatoria, la pestaña Tabla muestra el mismo cuadro de la pestaña «Liguilla» del perfil de la liga: columnas por ronda, el global, ida y vuelta, y se toca un equipo o un partido. La llave del partido abierto va con borde verde y arriba de su columna; el cuadro se desliza solo hasta su ronda.</li>
       <li><b>Fútbol:</b> abre Toluca – Cruz Azul (semifinal de la Liguilla, hoy). Si la liga también tiene tabla, arriba hay un selector «Liguilla / Clasificación» (en copas con grupos, «Cuadro / Grupos»). También sale en las copas (Copa del Rey, Copa de Alemania, Coppa Italia, FA Cup, Copa de Francia), en la Libertadores y en los playoffs de la MLS y de Argentina. La Champions está en fase de liga: su cuadro saldrá igual cuando lleguen los octavos.</li>
       <li><b>NBA Cup:</b> en Básquetbol, pasa al viernes 4 y abre un cuarto de final (76ers en Hawks). El selector queda «Cuadro / Oeste / Este / Divisiones».</li>
-      <li><b>Playoffs de la NBA:</b> el número son los juegos ganados de la serie y debajo va quién ganó cada juego. En el prototipo se ve en los partidos de playoffs que se abren desde Historial: por ejemplo, abre Lakers – Rockets o Cavaliers – Pacers, pestaña Historial, y toca un juego de playoffs.</li>
+      <li><b>Playoffs de la NBA:</b> el número son los juegos ganados de la serie y debajo va quién ganó cada juego. En el prototipo se ve en los juegos de playoffs que se abren desde Historial: en Básquetbol ve al lunes 30 de noviembre, abre Lakers en Rockets (o Celtics en Mavericks), pestaña Historial, toca un juego de playoffs y entra a su pestaña Tabla.</li>
       <li><b>NFL:</b> la regla ya está (Comodines, Divisional, Campeonatos de conferencia y Super Bowl, a partido único), pero esta temporada todavía no tiene partidos de postemporada: se verá cuando lleguen en enero.</li>
     </ul>
     <h2>«Su camino en la tabla» en la previa (fútbol, NFL y NBA)</h2>
@@ -5915,9 +5915,9 @@ const FBP = (function () {
     return out; });
 
   /* La misma gráfica con los dos equipos del partido, para la previa (pieza común camino() de app.js).
-     Solo en ligas con jornadas y con la temporada completa a la mano: en copas, Liguilla y eliminatorias no sale. */
+     Solo en ligas (no en copas) y con la temporada completa a la mano. En su liguilla o eliminatorias también sale, con la fase regular. */
   function duo(g) {
-    const L = LGA(g.lg); if (!L || L.cup || !/^Jornada \d+$/.test(g.rd)) return '';
+    const L = LGA(g.lg); if (!L || L.cup || !(/^Jornada \d+$/.test(g.rd) || isKO(g))) return '';          // también en la liguilla y las eliminatorias de una liga, con el camino de su fase regular (decisión del dueño, 5-dic-2026); en copas no
     const e = evo(g.lg); if (e.rounds[0] !== 1 || !e.pos[g.h] || !e.pos[g.a]) return '';
     const cs = X.cols(g), mid = Math.ceil(e.n / 2), tm = (id, i) => ({a:T(id).a, name:sn(id), logo:lg(id), c:`color-mix(in srgb, ${cs[i]} 86%, var(--t1))`, pos:e.pos[id]});
     return camino({key:'fb' + g.id, unit:'Jornada', pre:'J', rounds:e.rounds, n:e.n, marks:[1, mid, e.n], teams:[tm(g.h, 0), tm(g.a, 1)]});
