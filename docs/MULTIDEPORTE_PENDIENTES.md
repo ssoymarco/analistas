@@ -169,6 +169,19 @@ https://claude.ai/artifact/VxL3pzyfZnXYTCb9bqQ2Pu. Código en `docs/prototipos/m
 - [ ] Avisos: inicio, final, **cierre apretado** (diferencia de 5 o menos en el último cuarto),
       jugador seguido. Modo Estadio aplica igual.
 
+### «Su camino en la tabla» en la previa (pedido del dueño, 5-dic-2026; falta diseñarlo en el prototipo)
+Pedido: en la previa de un partido, una gráfica pequeña con cómo se han movido en la tabla **los dos equipos** que
+se enfrentan (la de «Su camino en la tabla» del perfil de equipo, pero con dos líneas). En todos los deportes donde
+haya tabla y tenga sentido.
+- **Fútbol:** sí. Sale de los mismos datos que la gráfica del perfil (`evolution()` en `src/screens/team/logic.ts`,
+  calendario de la temporada en Firestore): no gasta consultas al proveedor. Solo en ligas con jornadas (en copas
+  y liguilla no; en Liga MX, la fase regular).
+- **NFL:** sí, semana por semana (lugar en su división o conferencia), calculado con los resultados ya guardados.
+- **NBA:** posible por semana (lugar en su conferencia); hay que revisar que leer toda la temporada no pese.
+- **F1:** no aplica en la previa de un Gran Premio (no son dos equipos); su equivalente sería el camino en el
+  campeonato en el perfil del piloto o escudería.
+- Pasos: primero se diseña en el prototipo (otra conversación) y después se copia 1:1 a la app.
+
 ### App
 - [ ] Pasar el prototipo a pantallas reales: menú de deportes, Favoritos combinado, partido de NBA
       (Resumen/En vivo, Jugadores con cancha, Equipos, Tabla, Historial), perfiles de equipo, jugador y liga.
