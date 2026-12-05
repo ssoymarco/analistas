@@ -63,3 +63,13 @@ export function CaraJugador({ uri, size, initials, bg, silColor, style }: CaraJu
     </View>
   );
 }
+
+/** La silueta común (`JSIL`), sola: la usan las caras de F1 sin foto, del tono de su escudería. */
+export function Silueta({ size, color }: { size: number; color: string }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 40 40">
+      <Circle cx={20} cy={15.5} r={7.4} fill={color} />
+      <Path d="M5 41c.9-9.8 7.2-15 15-15s14.1 5.2 15 15z" fill={color} />
+    </Svg>
+  );
+}

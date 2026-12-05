@@ -12,6 +12,7 @@ import { lh, useV2 } from '../../../theme/v2';
 import { scoreFont } from '../../../theme/fonts';
 import { Glass } from '../../../ui/v2/Glass';
 import { Kv, Note } from '../../../ui/v2/Blk';
+import { CaraJugador } from '../../../ui/v2/CaraJugador';
 import { TeamLogo } from '../../../ui/v2/TeamLogo';
 import { TEAM_KIT_COLORS } from '../../../config/teamKitColors';
 import { DEFAULT_AWAY, DEFAULT_HOME, teamColor } from '../../../utils/teamColors';
@@ -100,8 +101,13 @@ export function PlayerMatchSheet({
 
       {/* Quién es (`.fbps`) */}
       <View style={s.ps}>
-        <View style={[s.av, { backgroundColor: mixColor(tc, 30, v.surface), borderColor: alphaColor(tc, 0.7) }]}>
-          <Text style={[s.avText, { color: v.t1 }]}>{p.number != null ? p.number : initials(p.name)}</Text>
+        <View style={s.pf}>
+          <CaraJugador uri={p.imageUrl} size={52} />
+          {p.number != null && (
+            <View style={[s.pfNum, { backgroundColor: v.t1, boxShadow: `0px 0px 0px 2px ${v.surface}` }]}>
+              <Text allowFontScaling={false} style={[s.pfNumText, { color: v.bg }]}>{p.number}</Text>
+            </View>
+          )}
         </View>
         <View style={s.tx}>
           <Text numberOfLines={1} style={[s.name, { color: v.t1 }]}>{p.name}</Text>
@@ -190,12 +196,15 @@ const s = StyleSheet.create({
 
   // Quién es (`.fbps`)
   ps: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 12 },
+  pf: { position: 'relative', flexShrink: 0 },
+  pfNum: { position: 'absolute', right: -5, bottom: -3, minWidth: 20, height: 20, paddingHorizontal: 4, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  pfNumText: { fontSize: 11.5, fontWeight: '800', lineHeight: 14, fontVariant: ['tabular-nums'] },
   av: { width: 46, height: 46, borderRadius: 23, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   avText: { fontSize: 15, fontWeight: '800', lineHeight: lh(15) },
   tx: { flex: 1, minWidth: 0, gap: 2 },
   name: { fontSize: 17, fontWeight: '800', lineHeight: lh(17) },
   sub: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  subText: { fontSize: 12, fontWeight: '600', lineHeight: lh(12), flexShrink: 1 },
+  subText: { fontSize: 12.5, fontWeight: '600', lineHeight: lh(12.5), flexShrink: 1 },
 
   // Cuatro cifras (`.sheet .tiles.c4`): 10/4 de relleno, cifra de 15 y rótulo de 10 asentado en un renglón de 20.3.
   tiles: { flexDirection: 'row', gap: 8 },

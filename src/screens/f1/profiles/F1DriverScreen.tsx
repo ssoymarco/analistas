@@ -66,7 +66,7 @@ export function F1DriverScreen({ route }: { route: { params: { driverId: string 
     );
   }
 
-  const face = <Dv img={dr.img} text={dr.a} color={color} size={88} border={2.5} />;
+  const face = <Dv img={dr.img} text={dr.a} color={color} size={96} />;
   const head = (
     <View style={s.phero}>
       {face}
@@ -119,7 +119,7 @@ export function F1DriverScreen({ route }: { route: { params: { driverId: string 
           visible={rvSheet}
           kind="d"
           name={dr.n}
-          icon={<Dv img={dr.img} text={dr.a} color={color} size={38} />}
+          icon={<Dv img={dr.img} text={dr.a} color={color} size={44} />}
           following={follow.on}
           onClose={() => setRvSheet(false)}
           onActivate={() => { setRvSheet(false); if (!rival.on) rival.toggle(); }}

@@ -13,6 +13,7 @@ import { Image } from 'expo-image';
 import { Pressable, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { Text } from '../../../ui/Text';
+import { CaraJugador } from '../../../ui/v2/CaraJugador';
 import { lh, useV2 } from '../../../theme/v2';
 import { scoreFont } from '../../../theme/fonts';
 import { TeamLogo } from '../../../ui/v2/TeamLogo';
@@ -60,32 +61,14 @@ export function LeagueBox() {
 
 // ── Caras ───────────────────────────────────────────────────────────────────
 
-/** Cara del jugador: su foto o sus iniciales en un círculo (`.nfa`). */
-export function Face({ name, photo, size = 34, dim }: { name: string; photo?: string | null; size?: number; dim?: boolean }) {
-  const v = useV2();
-  const [broken, setBroken] = useState(false);
-  return (
-    <View style={[s.nfa, { width: size, height: size, borderRadius: size / 2, backgroundColor: v.surface, borderColor: v.border }, dim && { opacity: 0.6 }]}>
-      <Text allowFontScaling={false} style={[s.nfaText, { color: v.t2 }]}>{initials(name)}</Text>
-      {!!photo && !broken && (
-        <Image source={{ uri: photo }} style={StyleSheet.absoluteFill} contentFit="cover" onError={() => setBroken(true)} />
-      )}
-    </View>
-  );
+/** Cara del jugador: la cara común (`.nfa.jf`); sin foto, la silueta. */
+export function Face({ photo, size = 44, dim }: { name: string; photo?: string | null; size?: number; dim?: boolean }) {
+  return <CaraJugador uri={photo} size={size} style={dim ? { opacity: 0.6 } : undefined} />;
 }
 
-/** Foto grande del encabezado del jugador (`.ava.nfava`). */
-export function BigAva({ name, photo }: { name: string; photo?: string | null }) {
-  const v = useV2();
-  const [broken, setBroken] = useState(false);
-  return (
-    <View style={[s.ava, { backgroundColor: hbox(v) }]}>
-      <Text allowFontScaling={false} style={[s.avaText, { color: v.t2 }]}>{initials(name)}</Text>
-      {!!photo && !broken && (
-        <Image source={{ uri: photo }} style={StyleSheet.absoluteFill} contentFit="cover" onError={() => setBroken(true)} />
-      )}
-    </View>
-  );
+/** Foto grande del encabezado del jugador (`.ava.nfava.jf`): círculo de 96. */
+export function BigAva({ photo }: { name: string; photo?: string | null }) {
+  return <CaraJugador uri={photo} size={96} />;
 }
 
 // ── Partidos ────────────────────────────────────────────────────────────────

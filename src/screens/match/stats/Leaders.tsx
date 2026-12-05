@@ -1,12 +1,14 @@
 // «Quién hizo más» (`.fbld` del prototipo): el jugador que más hizo en cada
 // rubro, con el escudo de su equipo y su cifra. El rubro sin datos no sale.
 import React from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Text } from '../../../ui/Text';
 import { Blk } from '../../../ui/v2/Blk';
+import { CaraJugador } from '../../../ui/v2/CaraJugador';
+import { fbPlayerPhoto } from '../../../../functions/src/shared/football/model';
 import { TeamLogo } from '../../../ui/v2/TeamLogo';
 import { lh, useV2 } from '../../../theme/v2';
 import type { Match, MatchDetail, PlayerRating } from '../../../data/types';
@@ -59,9 +61,14 @@ export function Leaders({ match, detail }: { match: Match; detail: MatchDetail |
           accessibilityRole="button"
           style={[s.fbld, i === 0 ? { paddingTop: 0 } : { borderTopWidth: 1, borderTopColor: v.border2 }]}
         >
-          <Text numberOfLines={1} style={[s.k, { color: v.t3 }]}>{r.label}</Text>
-          <TeamLogo logo={(r.side === 'home' ? match.homeTeam : match.awayTeam).logo} size={17} />
-          <Text numberOfLines={1} style={[s.name, { color: v.t1 }]}>{r.player.name}</Text>
+          <CaraJugador uri={r.player.playerId ? fbPlayerPhoto(r.player.playerId) : null} size={40} />
+          <View style={s.tx}>
+            <Text numberOfLines={1} style={[s.name, { color: v.t1 }]}>{r.player.name}</Text>
+            <View style={s.sub}>
+              <TeamLogo logo={(r.side === 'home' ? match.homeTeam : match.awayTeam).logo} size={15} />
+              <Text numberOfLines={1} style={[s.k, { color: v.t3 }]}>{r.label}</Text>
+            </View>
+          </View>
           <Text style={[s.value, { color: v.t1 }]}>{r.value}</Text>
         </Pressable>
       ))}
@@ -70,8 +77,10 @@ export function Leaders({ match, detail }: { match: Match; detail: MatchDetail |
 }
 
 const s = StyleSheet.create({
-  fbld: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 9 },
-  k: { width: 104, fontSize: 11.5, fontWeight: '600', lineHeight: lh(11.5) },
-  name: { flex: 1, fontSize: 13, fontWeight: '600', lineHeight: lh(13) },
-  value: { fontSize: 13, fontWeight: '800', lineHeight: lh(13), fontVariant: ['tabular-nums'] },
+  fbld: { flexDirection: 'row', alignItems: 'center', gap: 11, paddingVertical: 8 },
+  tx: { flex: 1, minWidth: 0, gap: 1 },
+  sub: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  k: { flexShrink: 1, fontSize: 12.5, fontWeight: '600', lineHeight: lh(12.5) },
+  name: { fontSize: 15, fontWeight: '700', lineHeight: lh(15) },
+  value: { fontSize: 16, fontWeight: '800', lineHeight: lh(16), fontVariant: ['tabular-nums'] },
 });

@@ -5,6 +5,8 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../../ui/Text';
 import { Blk } from '../../../ui/v2/Blk';
+import { CaraJugador } from '../../../ui/v2/CaraJugador';
+import { fbPlayerPhoto } from '../../../../functions/src/shared/football/model';
 import { TeamLogo } from '../../../ui/v2/TeamLogo';
 import { lh, useV2 } from '../../../theme/v2';
 import { scoreFont } from '../../../theme/fonts';
@@ -62,9 +64,7 @@ export function MvpBlock({
 
   const row = (
     <>
-      <View style={[s.av, { backgroundColor: mixColor(tc, 30, v.surface), borderColor: alphaColor(tc, 0.7) }]}>
-        <Text style={[s.avText, { color: v.t1 }]}>{initials(best.name)}</Text>
-      </View>
+      <CaraJugador uri={best.playerId ? fbPlayerPhoto(best.playerId) : null} size={52} />
       <View style={s.tx}>
         <Text numberOfLines={1} style={[s.name, { color: v.t1 }]}>{best.name}</Text>
         <View style={s.sub}>
@@ -110,7 +110,7 @@ const s = StyleSheet.create({
   tx: { flex: 1, minWidth: 0, gap: 2 },
   name: { fontSize: 17, fontWeight: '800', lineHeight: lh(17) },
   sub: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  subText: { fontSize: 12, fontWeight: '600', lineHeight: lh(12), flexShrink: 1 },
+  subText: { fontSize: 12.5, fontWeight: '600', lineHeight: lh(12.5), flexShrink: 1 },
   chv: { fontSize: 18, lineHeight: 18 },
   tiles: { flexDirection: 'row', gap: 8 },
   tile: { flex: 1, minWidth: 0, borderWidth: 1, borderRadius: 12, paddingVertical: 12, paddingHorizontal: 6, alignItems: 'center' },

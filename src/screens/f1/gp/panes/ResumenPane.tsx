@@ -313,7 +313,7 @@ function Mine({ c }: { c: GpCtx }) {
           const ln = line(id, e);
           return (
             <Pressable key={`d${id}`} onPress={() => c.openDriver(id)} accessibilityRole="button" style={[s.my, i > 0 && { borderTopWidth: 1, borderTopColor: v.border2 }]}>
-              <Dv driver={book.driver(id)} color={book.color(e.t)} size={38} />
+              <Dv driver={book.driver(id)} color={book.color(e.t)} size={44} />
               <View style={s.tx}>
                 <Text numberOfLines={1} style={[s.txB, { color: v.t1 }]}>{book.driver(id).n}</Text>
                 <View style={s.txSmallRow}>
@@ -469,9 +469,9 @@ const s = StyleSheet.create({
   my: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 14 },
   myLg: { width: 34, height: 34, alignItems: 'center', justifyContent: 'center' },
   tx: { flex: 1, minWidth: 0 },
-  txB: { fontSize: 14, fontWeight: '700', lineHeight: lh(14) },
+  txB: { fontSize: 15, fontWeight: '700', lineHeight: lh(15) },
   txSmallRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  txSmall: { fontSize: 11, lineHeight: lh(11), flexShrink: 1 },
+  txSmall: { fontSize: 12, lineHeight: lh(12), flexShrink: 1 },
   rs: { alignItems: 'flex-end' },
   rsB: { fontSize: 17, fontWeight: '900', lineHeight: 18.7, fontVariant: ['tabular-nums'] },
   rsSmall: { fontSize: 10, fontWeight: '600', lineHeight: lh(14) },

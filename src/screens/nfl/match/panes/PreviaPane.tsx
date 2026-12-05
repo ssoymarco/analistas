@@ -28,6 +28,7 @@ import {
   type InjRow,
 } from '../model';
 import { useNflDoc, useNflPlayerSeasons } from '../useNflGame';
+import { CaraJugador } from '../../../../ui/v2/CaraJugador';
 import { Face, GroupHead, Pc, Prob, Rank, Reason, TeamSides } from '../pieces/Bits';
 import { NflPredictions } from '../pieces/NflPredictions';
 import { useInjText } from '../pieces/injText';
@@ -128,11 +129,9 @@ export function PreviaPane(p: NflPaneProps) {
         return (
           <Pressable key={name} disabled={!pid} onPress={() => pid && p.openPlayer(pid)} style={s.nfm}>
             {pid ? (
-              <Face info={p.info(pid)} size={32} />
+              <Face info={p.info(pid)} size={40} />
             ) : (
-              <View style={[s.nfa32, { backgroundColor: v.surface, borderColor: v.border }]}>
-                <Text style={[s.nfaText, { color: v.t2 }]}>{initials(name)}</Text>
-              </View>
+              <CaraJugador size={40} />
             )}
             <View style={s.tx}>
               <Text numberOfLines={1} style={[s.nfmName, { color: v.t1 }]}>{name}</Text>
@@ -367,8 +366,8 @@ const s = StyleSheet.create({
   cap: { fontSize: 11, lineHeight: lh(11), marginTop: 8 },
   nfmu2: { marginTop: 14, paddingTop: 14, borderTopWidth: 1 },
   nfr: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 9, paddingHorizontal: 14, borderTopWidth: 1 },
-  nfrName: { fontSize: 13.5, fontWeight: '700', lineHeight: lh(13.5) },
-  nfrSub: { fontSize: 11, lineHeight: lh(11) },
+  nfrName: { fontSize: 15, fontWeight: '700', lineHeight: lh(15) },
+  nfrSub: { fontSize: 12, lineHeight: lh(12) },
   nfe0: { fontSize: 12, lineHeight: lh(12), paddingVertical: 8, paddingHorizontal: 14 },
   more: { marginTop: 8, paddingTop: 10, paddingHorizontal: 14, borderTopWidth: 1, alignItems: 'center' },
   moreText: { fontSize: 12, fontWeight: '600', lineHeight: lh(12), textAlign: 'center' },

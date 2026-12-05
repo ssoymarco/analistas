@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { Text } from '../../../../ui/Text';
 import { BlkTitle } from '../../../../ui/v2/Blk';
 import { ShareIcon } from '../../../../ui/v2/icons';
+import { CaraJugador } from '../../../../ui/v2/CaraJugador';
 import { TeamLogo } from '../../../../ui/v2/TeamLogo';
 import { lh, useV2 } from '../../../../theme/v2';
 import { nflLum } from '../../../../config/nflTeamColors';
@@ -141,11 +142,8 @@ export function Field({
         accessibilityLabel={p.name}
         style={[s.pl, { left: `${d.x}%`, top: `${d.y}%` }]}
       >
-        <View style={[s.dot, { backgroundColor: col }]}>
-          <View style={s.face}>
-            <Text allowFontScaling={false} style={[s.ini, { color: tt }]}>{initials(p.name)}</Text>
-            {!!p.photo && <Image source={{ uri: p.photo }} style={StyleSheet.absoluteFill} contentFit="cover" />}
-          </View>
+        <View style={s.dot}>
+          <CaraJugador uri={p.photo} size={44} style={s.face} />
           {d.value != null && (
             <View style={[s.bdg, d.mx && { backgroundColor: v.brand }]}>
               <Text allowFontScaling={false} style={[s.bdgText, d.mx && { color: v.onBrand }]}>{d.value}</Text>
@@ -168,7 +166,7 @@ export function Field({
   const field = (
     <View collapsable={false} style={capturing && s.shot}>
       {capturing && <ShareBanner />}
-      <View style={[s.field, { backgroundColor: c.a, boxShadow: `0px 0px 0px 3px ${c.edge}` }]}>
+      <View style={[s.field, { backgroundColor: c.a }]}>
         <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" viewBox="0 0 533 800" preserveAspectRatio="none">
           {Array.from({ length: 8 }, (_, n) => (
             <Rect key={n} x={0} y={n * 100} width={533} height={100} fill={n % 2 ? c.b : c.a} />
@@ -176,6 +174,8 @@ export function Field({
           <G fill="none" stroke="rgba(255,255,255,0.55)" strokeWidth={2.5}>{lines}</G>
           <G fill="rgba(255,255,255,0.4)" fontSize={36} fontWeight="800" textAnchor="middle">{nums}</G>
           <Line x1={0} x2={533} y1={400} y2={400} stroke="#7cc0ff" strokeWidth={5} opacity={0.9} />
+          <Rect x={0} y={0} width={6} height={800} fill="rgba(255,255,255,0.8)" />
+          <Rect x={527} y={0} width={6} height={800} fill="rgba(255,255,255,0.8)" />
         </Svg>
         <View style={[s.ctag, { top: 10 }]}>
           <TeamLogo logo={def.logo} size={18} />
@@ -185,7 +185,7 @@ export function Field({
           <TeamLogo logo={att.logo} size={18} />
           <Text allowFontScaling={false} style={s.ctagText}>{att.code}</Text>
         </View>
-        <Text allowFontScaling={false} style={[s.nfoll, { top: '60.8%' }]}>{t('nflm.offLine')}</Text>
+        <Text allowFontScaling={false} style={[s.nfoll, { top: '52.7%' }]}>{t('nflm.offLine')}</Text>
         {['T', 'G', 'C', 'G', 'T'].map((l, k) => (
           <View key={k} style={[s.nfol, { left: `${36 + k * 7}%`, top: '56%' }]}>
             <Text allowFontScaling={false} style={s.nfolText}>{t(`nflm.ol.${l}`)}</Text>
@@ -222,46 +222,45 @@ const s = StyleSheet.create({
   seg: { flexDirection: 'row', gap: 3, padding: 3, borderRadius: 12, marginHorizontal: 4, marginBottom: 10 },
   segBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, paddingVertical: 8, paddingHorizontal: 4, borderRadius: 9 },
   segText: { fontSize: 12, fontWeight: '700', lineHeight: lh(12), flexShrink: 1 },
-  field: { position: 'relative', aspectRatio: 533 / 800, borderRadius: 16, overflow: 'hidden' },
+  field: { position: 'relative', aspectRatio: 533 / 920, marginHorizontal: -10, overflow: 'hidden' },
   shot: { borderRadius: 12, overflow: 'hidden' },
   ctag: {
     position: 'absolute', left: 10, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(0,0,0,0.55)',
     borderRadius: 10, paddingTop: 4, paddingRight: 9, paddingBottom: 4, paddingLeft: 5,
   },
-  ctagText: { color: '#fff', fontSize: 10.5, fontWeight: '800', lineHeight: lh(10.5), letterSpacing: 0.42 },
+  ctagText: { color: '#fff', fontSize: 11.5, fontWeight: '800', lineHeight: lh(11.5), letterSpacing: 0.42 },
   nfol: {
-    position: 'absolute', width: 23, height: 23, marginLeft: -11.5, marginTop: -11.5, borderRadius: 11.5,
+    position: 'absolute', width: 24, height: 24, marginLeft: -12, marginTop: -12, borderRadius: 12,
     backgroundColor: 'rgba(255,255,255,0.2)', borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.75)',
     alignItems: 'center', justifyContent: 'center',
   },
-  nfolText: { color: '#fff', fontSize: 9.5, fontWeight: '800', lineHeight: 12 },
+  nfolText: { color: '#fff', fontSize: 10.5, fontWeight: '800', lineHeight: 13 },
   nfoll: {
     position: 'absolute', left: 0, right: 0, marginTop: -6, textAlign: 'center', color: 'rgba(255,255,255,0.85)',
-    fontSize: 8.5, fontWeight: '700', lineHeight: 12, letterSpacing: 0.51, textTransform: 'uppercase',
+    fontSize: 10, fontWeight: '700', lineHeight: 13, letterSpacing: 0.6, textTransform: 'uppercase',
   },
-  pl: { position: 'absolute', width: 70, marginLeft: -35, marginTop: -19, alignItems: 'center' },
+  pl: { position: 'absolute', width: 78, marginLeft: -39, marginTop: -22, alignItems: 'center' },
   dot: {
-    width: 38, height: 38, borderRadius: 19, borderWidth: 2, borderColor: 'rgba(255,255,255,0.92)',
-    alignItems: 'center', justifyContent: 'center', boxShadow: '0px 3px 8px rgba(0,0,0,0.45)',
+    width: 44, height: 44, alignItems: 'center', justifyContent: 'center',
   },
-  face: { width: 34, height: 34, borderRadius: 17, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  face: { boxShadow: '0px 2px 6px rgba(0,0,0,0.4)' },
   ini: { fontSize: 11.5, fontWeight: '900', lineHeight: lh(11.5), letterSpacing: 0.23 },
   bdg: {
-    position: 'absolute', top: -9, right: -17, minWidth: 24, height: 17, paddingHorizontal: 5, borderRadius: 10,
+    position: 'absolute', top: -7, right: -15, minWidth: 26, height: 18, paddingHorizontal: 5, borderRadius: 10,
     backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', boxShadow: '0px 1px 4px rgba(0,0,0,0.45)',
   },
-  bdgText: { color: '#111827', fontSize: 10, fontWeight: '900', lineHeight: 17, fontVariant: ['tabular-nums'] },
+  bdgText: { color: '#111827', fontSize: 11.5, fontWeight: '900', lineHeight: 18, fontVariant: ['tabular-nums'] },
   qm: {
     position: 'absolute', top: -9, left: -12, width: 17, height: 17, borderRadius: 8.5, backgroundColor: '#f59e0b',
     alignItems: 'center', justifyContent: 'center', boxShadow: '0px 1px 4px rgba(0,0,0,0.45)',
   },
   qmText: { color: '#111827', fontSize: 11, fontWeight: '900', lineHeight: 17 },
   lb: {
-    marginTop: 3, maxWidth: '100%', alignItems: 'center', backgroundColor: 'rgba(12,14,20,0.52)', borderRadius: 7,
-    paddingTop: 1, paddingHorizontal: 5, paddingBottom: 2,
+    marginTop: 4, maxWidth: '100%', alignItems: 'center', backgroundColor: 'rgba(12,14,20,0.52)', borderRadius: 7,
+    paddingTop: 2, paddingHorizontal: 6, paddingBottom: 3,
   },
-  lbName: { color: '#fff', fontSize: 10, fontWeight: '800', lineHeight: lh(10), textShadow: SHADOW } as any,
-  lbSub: { color: 'rgba(255,255,255,0.92)', fontSize: 8.5, fontWeight: '700', lineHeight: lh(8.5), textShadow: SHADOW } as any,
+  lbName: { color: '#fff', fontSize: 11.5, fontWeight: '800', lineHeight: lh(11.5), textShadow: SHADOW } as any,
+  lbSub: { color: 'rgba(255,255,255,0.92)', fontSize: 10, fontWeight: '700', lineHeight: lh(10), textShadow: SHADOW } as any,
   cap: { fontSize: 11, lineHeight: lh(11), marginTop: 8, paddingHorizontal: 4 },
   share: {
     alignSelf: 'center', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,

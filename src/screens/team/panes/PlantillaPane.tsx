@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { Text } from '../../../ui/Text';
 import { lh, useV2 } from '../../../theme/v2';
 import { Note } from '../../../ui/v2/Blk';
+import { CaraJugador } from '../../../ui/v2/CaraJugador';
 import { isImageUri } from '../../../utils/imageUri';
 import type { PartidosStackParamList } from '../../../navigation/AppNavigator';
 import type { SquadPlayer } from '../../../hooks/useTeamDetail';
@@ -48,13 +49,7 @@ export function PlantillaPane({ data }: TeamPaneProps) {
       accessibilityRole="button"
       style={[s.fqp, i > 0 && { borderTopWidth: 1, borderTopColor: v.border2 }]}
     >
-      {isImageUri(p.image) ? (
-        <Image source={{ uri: p.image }} style={[s.ph, { backgroundColor: v.elev }]} contentFit="cover" />
-      ) : (
-        <View style={[s.ph, s.phNo, { backgroundColor: v.elev }]}>
-          <Text allowFontScaling={false} style={[s.phText, { color: v.t3 }]}>{initials(p.displayName || p.name)}</Text>
-        </View>
-      )}
+      <CaraJugador uri={isImageUri(p.image) ? p.image : null} size={44} />
       <Text allowFontScaling={false} style={[s.nu, { color: v.t3 }]}>{p.number ? p.number : ''}</Text>
       <View style={s.tx}>
         <Text numberOfLines={1} style={[s.txB, { color: v.t1 }]}>{p.displayName || p.name}</Text>
@@ -91,8 +86,8 @@ const s = StyleSheet.create({
   ph: { width: 40, height: 40, borderRadius: 20, overflow: 'hidden' },
   phNo: { alignItems: 'center', justifyContent: 'center' },
   phText: { fontSize: 12, fontWeight: '800', lineHeight: lh(12) },
-  nu: { width: 20, textAlign: 'center', fontSize: 12, fontWeight: '800', lineHeight: lh(12), fontVariant: ['tabular-nums'] },
+  nu: { width: 20, textAlign: 'center', fontSize: 13, fontWeight: '800', lineHeight: lh(13), fontVariant: ['tabular-nums'] },
   tx: { flex: 1, minWidth: 0 },
-  txB: { fontSize: 13.5, fontWeight: '700', lineHeight: lh(13.5) },
-  txSmall: { fontSize: 10.5, lineHeight: lh(10.5) },
+  txB: { fontSize: 15, fontWeight: '700', lineHeight: lh(15) },
+  txSmall: { fontSize: 12, lineHeight: lh(12) },
 });

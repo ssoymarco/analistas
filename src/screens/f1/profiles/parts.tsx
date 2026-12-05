@@ -8,6 +8,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { Image } from 'expo-image';
+import { Silueta } from '../../../ui/v2/CaraJugador';
 import { Text } from '../../../ui/Text';
 import { lh, useV2, type V2Tokens } from '../../../theme/v2';
 import { scoreFont } from '../../../theme/fonts';
@@ -54,7 +55,7 @@ export function Dv({ img, text, color, size = 34, border = 1.5 }: {
       style={{
         width: size, height: size, borderRadius: size / 2, overflow: 'hidden', flexShrink: 0,
         alignItems: 'center', justifyContent: 'center',
-        backgroundColor: mix(c, 0.3, v.surface), borderWidth: border, borderColor: alpha(c, 0.7),
+        backgroundColor: mix(c, 0.3, v.surface), borderWidth: 0,
       }}
     >
       {img ? (
@@ -65,9 +66,7 @@ export function Dv({ img, text, color, size = 34, border = 1.5 }: {
           style={{ position: 'absolute', left: -(size - 2 * border) * 0.22, top: 0, width: (size - 2 * border) * 1.44, height: (size - 2 * border) * 1.44 }}
         />
       ) : (
-        <Text allowFontScaling={false} style={{ fontSize: size * 0.3, fontWeight: '800', lineHeight: size * 0.3 * 1.2, color: v.t2 }}>
-          {text.slice(0, 2)}
-        </Text>
+        <Silueta size={size} color={mix(c, 0.55, v.surface)} />
       )}
     </View>
   );

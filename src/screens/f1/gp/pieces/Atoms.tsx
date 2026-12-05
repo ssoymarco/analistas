@@ -12,6 +12,7 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { Image } from 'expo-image';
+import { Silueta } from '../../../../ui/v2/CaraJugador';
 import { Text } from '../../../../ui/Text';
 import { lh, useV2 } from '../../../../theme/v2';
 import { alphaColor, mixColor } from '../../../match/resumen/calc';
@@ -29,7 +30,6 @@ export function Dv({ driver, color, size = 34 }: { driver: F1Driver; color: stri
           height: size,
           borderRadius: size / 2,
           backgroundColor: mixColor(color, 30, v.surface),
-          borderColor: alphaColor(color, 0.7),
         },
       ]}
     >
@@ -41,9 +41,7 @@ export function Dv({ driver, color, size = 34 }: { driver: F1Driver; color: stri
           contentPosition="top"
         />
       ) : (
-        <Text allowFontScaling={false} style={{ fontSize: size * 0.3, fontWeight: '800', lineHeight: lh(size * 0.3), color: v.t2 }}>
-          {driver.a.slice(0, 2)}
-        </Text>
+        <Silueta size={size} color={mixColor(color, 55, v.surface)} />
       )}
     </View>
   );
@@ -115,7 +113,7 @@ export function Wait({ big, title, cdTo, body, children }: { big: string; title:
 export const meBg = (on: boolean, emeraldDim: string) => (on ? { backgroundColor: emeraldDim } : null);
 
 const s = StyleSheet.create({
-  dv: { overflow: 'hidden', alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, flexShrink: 0 },
+  dv: { overflow: 'hidden', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   slabel: { fontSize: 11, fontWeight: '700', lineHeight: lh(11), letterSpacing: 1, textTransform: 'uppercase', marginTop: 4, marginHorizontal: 2, marginBottom: -4 },
   cap: { fontSize: 11, lineHeight: lh(11), marginTop: 8 },
   more: { paddingVertical: 10, paddingHorizontal: 14, borderTopWidth: 1, alignItems: 'center' },

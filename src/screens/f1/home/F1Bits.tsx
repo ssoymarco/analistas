@@ -5,6 +5,7 @@
 import React from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Image } from 'expo-image';
+import { Silueta } from '../../../ui/v2/CaraJugador';
 import { Text } from '../../../ui/Text';
 import { lh, useV2 } from '../../../theme/v2';
 import type { F1SeasonDoc } from '../../../services/f1/types';
@@ -46,7 +47,7 @@ export function Dv({ sd, id, team, size = 34, ring = 1.5 }: { sd: F1SeasonDoc; i
     <View
       style={{
         width: size, height: size, borderRadius: size / 2, overflow: 'hidden', alignItems: 'center', justifyContent: 'center',
-        backgroundColor: mix(c, 0.3, v.surface), borderWidth: ring, borderColor: alpha(c, 0.7), flexShrink: 0,
+        backgroundColor: mix(c, 0.3, v.surface), borderWidth: 0, flexShrink: 0,
       }}
     >
       {p?.img ? (
@@ -57,9 +58,7 @@ export function Dv({ sd, id, team, size = 34, ring = 1.5 }: { sd: F1SeasonDoc; i
           contentPosition="top"
         />
       ) : (
-        <Text style={{ fontSize: size * 0.3, fontWeight: '800', lineHeight: lh(size * 0.3), color: v.t2 }}>
-          {(p?.a ?? '?').slice(0, 2)}
-        </Text>
+        <Silueta size={size} color={mix(c, 0.55, v.surface)} />
       )}
     </View>
   );
