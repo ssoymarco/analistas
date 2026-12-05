@@ -308,13 +308,15 @@ const FB = (function () {
   const avgRt = l => { const v = [...l.xi, ...l.bn].map(q => q[6]).filter(Boolean); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
   const POSA = {G:'POR', D:'DEF', M:'MED', F:'DEL'};
   /* opt.plain: sin eventos (antes del partido) · opt.noRt: sin calificaciones (en vivo) · opt.prob: alineación probable */
+  /* El dibujo de la cancha mide 100×180 y se estira a 100:194 (fb.css): los radios verticales van × 180/194 para que el
+     círculo central, la media luna y las esquinas se vean redondos. Si cambia la proporción, cambian esos radios. */
   function pitch(g, lus, opt = {}) {
     const E = opt.plain ? {by:{}, out:{}, inn:{}, as:{}} : plEv(g), d = D(g), best = !opt.plain && !opt.noRt && d && d.p && d.p[0] ? d.p[0][0] : null;
     const dotsOf = (l, side) => { const rows = {}; for (const q of l.xi) (rows[q[4]] = rows[q[4]] || []).push(q); const nR = Math.max(...Object.keys(rows).map(Number), 1);
       return Object.entries(rows).map(([r, qs]) => qs.sort((a, b) => a[5] - b[5]).map((q, i) => { const n = qs.length, y0 = 5.5 + (r - 1) * ((nR > 5 ? 41 : 39.5) / Math.max(nR - 1, 1)), y = side ? 100 - y0 : y0, x = n >= 5 ? (n - i - .5) * 100 / n : (n - i) * 100 / (n + 1), xx = side ? 100 - x : x, ev = E.by[q[0]] || {}, off = E.out[q[1]], rt = !opt.plain && !opt.noRt && q[6];
         return `<button class="fbpl ${n >= 5 ? 'n5' : ''}" style="left:${xx}%;top:${y}%" ${opt.prob ? (F.PL && F.PL[q[0]] ? `data-go="fbp:${q[0]}"` : '') : `data-sheet="fbs:pl-${g.id}-${q[0]}"`}><span class="ph">${pPic(q[0], 38)}${rt ? `<i class="fbrt ${rtCls(q[6])} ${q[0] === best ? 'st' : ''}">${q[0] === best ? '<u>★</u>' : ''}${f1(q[6])}</i>` : ''}${off ? `<i class="fbsb">▼${off}'</i>` : ''}${ev.g || E.as[q[1]] ? `<span class="ks">${kGl(ev.g)}${kAs(E.as[q[1]])}</span>` : ''}${kCd(ev)}</span><b>${q[2] != null ? `<em>${q[2]}</em>` : ''}${esc(pshort(q[1]))}${q[10] ? '<s>C</s>' : ''}</b></button>`; }).join('')).join(''); };
-    const mitad = `<path d="M20.950 1v27.970h58.100V1M36.800 1v9.320h26.400V1"/><path d="M39.490 28.970A13.190 15.500 0 0 0 60.510 28.970"/><circle cx="50" cy="19.640" r=".700" class="f"/><path d="M1 3.500A2.200 2.500 0 0 0 3.200 1M96.800 1A2.200 2.500 0 0 0 99 3.500"/>`;
-    return `<div class="fbpitch"><svg viewBox="0 0 100 180" preserveAspectRatio="none" aria-hidden="true"><rect x="1" y="1" width="98" height="178"/><path d="M1 90h98"/><ellipse cx="50" cy="90" rx="13.190" ry="15.500"/><circle cx="50" cy="90" r=".900" class="f"/>${mitad}<g transform="translate(0,180) scale(1,-1)">${mitad}</g></svg>
+    const mitad = `<path d="M20.950 1v27.970h58.100V1M36.800 1v9.320h26.400V1"/><path d="M39.490 28.970A13.190 12.238 0 0 0 60.510 28.970"/><ellipse cx="50" cy="19.640" rx=".700" ry="0.649" class="f"/><path d="M1 3.041A2.200 2.041 0 0 0 3.200 1M96.800 1A2.200 2.041 0 0 0 99 3.041"/>`;
+    return `<div class="fbpitch"><svg viewBox="0 0 100 180" preserveAspectRatio="none" aria-hidden="true"><rect x="1" y="1" width="98" height="178"/><path d="M1 90h98"/><ellipse cx="50" cy="90" rx="13.190" ry="12.238"/><ellipse cx="50" cy="90" rx=".900" ry="0.835" class="f"/>${mitad}<g transform="translate(0,180) scale(1,-1)">${mitad}</g></svg>
       ${opt.prob ? '<span class="fbpw">Probable</span><span class="fbpw b">Probable</span>' : ''}${dotsOf(lus[0], 0)}${dotsOf(lus[1], 1)}</div>`;
   }
   /* La tarjeta completa (lo que también se comparte como imagen): encabezado del local, cancha y encabezado del visitante. */

@@ -1375,6 +1375,8 @@ Decisiones tomadas al construirlo:
   «ANALISTAS · analistasapp.com». **Sin publicidad** (misma decisión del 12-jul-2026 para la app publicada).
 - Sin formación (copas menores) no hay cancha: van en lista por línea, con las mismas fotos e íconos.
 - La cancha creció un poco (proporción 100:194) para que quepan las calificaciones con cinco líneas por equipo.
+- **El círculo central es un círculo** (corrección pedida por el dueño, 5-dic-2026: se veía ovalado). También la media
+  luna de cada área y las esquinas. En la app v2 hay que cuidar lo mismo: si la cancha se estira, los radios se ajustan.
 - El proveedor manda el apóstrofo de algunos nombres como `&apos;` (O'Shea, M'Bala): el prototipo ya lo corrige;
   el servidor debe hacerlo al guardar.
 
