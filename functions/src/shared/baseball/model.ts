@@ -50,8 +50,27 @@ export const BB_COL = {
 
 export const bbSeasonKey = (leagueId: string, season: string | number) => `${leagueId}_${season}`;
 
+/** Winter league: its season crosses the year and is written «2026-27» (provider season 2026). */
+export const BB_WINTER = new Set(['22']);
+export function bbSeasonLabel(leagueId: string, season: string | number): string {
+  const y = Number(season);
+  return BB_WINTER.has(leagueId) && Number.isFinite(y) ? `${y}-${String(y + 1).slice(2)}` : String(season);
+}
+
+/** Second-league profile ids: provider id + BB_CLUB (Charros de Jalisco in the LMP = 100303). */
+export const BB_CLUB = 100_000;
+/** The club of a profile id: what following, topics and Live Activities use. */
+export const bbClubOf = (teamId: string) => (Number(teamId) >= BB_CLUB ? String(Number(teamId) - BB_CLUB) : teamId);
+/** The provider's id of a profile (for provider calls such as head-to-head). */
+export const bbProviderId = bbClubOf;
+
 export interface BbTeamRef {
+  /** Profile id. A club that plays in two leagues has one profile per league: Charros de Jalisco is 303 in the LMB
+   *  and 100303 in the LMP (provider id + BB_CLUB, like the prototype). */
   id: string;
+  /** The club behind a second-league profile ('303' for 100303). Following, topics, Live Activities and Rival use
+   *  `club ?? id`, so following Charros once covers both leagues. Absent when the profile is the club itself. */
+  club?: string;
   /** Full name from our own table: «Naranjeros de Hermosillo», «New York Yankees». */
   name: string;
   /** Nickname: «Naranjeros», «Yankees». */
@@ -70,15 +89,15 @@ export type BbStatus = 'scheduled' | 'live' | 'finished' | 'postponed' | 'cancel
  * Kind of game. r regular season · pre spring training · asg All-Star.
  * MLB postseason: wc Serie de Comodines · ds Serie Divisional · cs Serie de Campeonato · ws Serie Mundial.
  * LMB postseason: p1 Primer Playoff · p2 Serie de Zona · p3 Serie de Campeonato · p4 Serie del Rey.
- * LMP postseason: qf Cuartos de final · sf Semifinal · f Final.
+ * LMP playoffs: q1 Primera ronda · q2 Semifinal · q3 Serie Final (all best of 7).
  */
-export type BbKind = 'r' | 'pre' | 'asg' | 'wc' | 'ds' | 'cs' | 'ws' | 'p1' | 'p2' | 'p3' | 'p4' | 'qf' | 'sf' | 'f';
+export type BbKind = 'r' | 'pre' | 'asg' | 'wc' | 'ds' | 'cs' | 'ws' | 'p1' | 'p2' | 'p3' | 'p4' | 'q1' | 'q2' | 'q3';
 
 export const BB_KIND_LABEL: Record<BbKind, string> = {
   r: 'Temporada regular', pre: 'Pretemporada', asg: 'Juego de Estrellas',
   wc: 'Serie de Comodines', ds: 'Serie Divisional', cs: 'Serie de Campeonato', ws: 'Serie Mundial',
   p1: 'Primer Playoff', p2: 'Serie de Zona', p3: 'Serie de Campeonato', p4: 'Serie del Rey',
-  qf: 'Cuartos de final', sf: 'Semifinal', f: 'Final',
+  q1: 'Primera ronda', q2: 'Semifinal', q3: 'Serie Final',
 };
 
 /** Games to win a postseason series (best of 3 / 5 / 7). */
@@ -93,13 +112,16 @@ export interface BbGameDoc {
   leagueId: string;
   lg: BbLg;
   season: string;
+  /** «2026-27» for the LMP, «2026» otherwise. */
+  seasonLabel: string;
   /** Unix seconds of the first pitch. */
   timestamp: number;
   status: BbStatus;
   /** Provider status (NS, IN1…IN9, FT, POST, CANC, INTR, ABD) after the server's rules
    *  (a tied «FT» stays live as IN10: extra innings). */
   statusShort: string;
-  /** A far-future CANC the provider uses as a placeholder for an unscheduled date (LMP late December). */
+  /** LMP: the provider marks «canceled» every game more than ~12 days away and activates it as the date nears.
+   *  A canceled game with a future date is treated as scheduled (status 'scheduled', statusShort 'NS') and flagged. */
   tentative?: true;
   /** Inning in play (1–9; 10 = extra innings, all extra innings together like the prototype); null before / after. */
   inning: number | null;
@@ -231,33 +253,76 @@ export interface BbStandingRow {
   seed?: number;
   /** MLB: division champion if it ended today. */
   divLeader?: true;
-  /** LMP: points of each half (null while the half hasn't been played) and their sum. */
+  /** LMP. In a half table: the points its place gives (provisional while the half is played: the app shows
+   *  them in italics, «si terminara hoy»). In the points table: points of each half (null = half not started) and the sum. */
   points1?: number | null;
   points2?: number | null;
   points?: number;
 }
 
 export interface BbStandingsGroup {
-  /** «LA Este», «Zona Norte», «General», «Primera vuelta», «Comodines LA». */
+  /** «LA Este», «Zona Norte», «Puntos», «Primera vuelta», «Segunda vuelta». */
   name: string;
-  kind: 'division' | 'league' | 'zone' | 'overall' | 'half1' | 'half2' | 'wildcard' | 'points';
+  kind: 'division' | 'league' | 'zone' | 'points' | 'half1' | 'half2';
   rows: BbStandingRow[];
   /** Rows above this line make the postseason if it ended today (0 = no line). */
   cut?: number;
+  /** LMP halves: from / to (unix s, `to` exclusive), whether a game has been played, whether every game is done. */
+  from?: number;
+  to?: number | null;
+  started?: boolean;
+  over?: boolean;
+}
+
+/** One series of the playoffs bracket (projected or real). Seed 1 is the better one and opens at home. */
+export interface BbBracketSeries {
+  /** Seeds by the points table (projected: today's places). */
+  seedA: number;
+  teamA: string;
+  seedB: number;
+  teamB: string;
+  /** Points of each in the points table (LMP). */
+  pointsA?: number;
+  pointsB?: number;
+  /** Real series: wins and game ids; the winner once decided. */
+  winsA?: number;
+  winsB?: number;
+  games?: string[];
+  winner?: string;
+}
+
+export interface BbBracketRound {
+  kind: BbKind;
+  /** «Primera ronda», «Semifinal», «Serie Final». */
+  label: string;
+  /** Games to win the series: best of 7 → 4. */
+  best: number;
+  series: BbBracketSeries[];
+}
+
+/** LMP «Playoffs» tab: before January the matchups as they would be today (1-8, 2-7, 3-6, 4-5); then the real series. */
+export interface BbPlayoffs {
+  projected: boolean;
+  rounds: BbBracketRound[];
+  /** Champion once the Serie Final is decided. */
+  champion?: string;
 }
 
 /** bb_standings/{leagueId}_{season} — computed from the games (the provider's standings come in zeros). */
 export interface BbStandingsDoc {
   leagueId: string;
   season: string;
+  seasonLabel: string;
   groups: BbStandingsGroup[];
   /** Regular-season games played by the league so far / scheduled. */
   played: number;
   scheduled: number;
-  /** LMP: each team's game number where the second half starts (35 of 68). */
-  halfAt?: number;
-  /** LMP: the half-points table is our own config and must be confirmed by the owner. */
-  pointsTable?: number[] | null;
+  /** LMP: unix s when the second half starts (per-season cut date, LMP_HALF2); null if the season has no cut date yet. */
+  half2From?: number | null;
+  /** LMP: points per place of each half (10, 9, 8, 7, 6, 5.5, 5, 4.5, 4, 3.5). */
+  pointsByPlace?: number[];
+  /** LMP: «Playoffs» tab. */
+  playoffs?: BbPlayoffs;
 }
 
 /**
@@ -308,10 +373,12 @@ export function parseIndexGame(raw: BbIndexGame): BbIndexGameTuple {
 export interface BbSeasonIndexDoc {
   leagueId: string;
   season: string;
+  seasonLabel: string;
   games: BbIndexGame[];
   /** Series: "kind:best:gameId gameId …" (best 0 in the regular season). Index = BbIndexGameTuple.series. */
   series: string[];
-  /** Teams of the season with our own names (search, team profile, table): "id,code,shortName,name,group". */
+  /** Teams of the season with our own names (search, team profile, table): "id,code,shortName,name,group,club"
+   *  (club empty unless the profile is a club's second league: "100303,…,303"). */
   teams: string[];
 }
 

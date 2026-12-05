@@ -71,11 +71,13 @@ function ev(kind: BbEventKind, g: BbGameDoc, title: string, body: string, topics
   };
 }
 
+/** Topics go to the club: following Charros once covers its LMB (303) and LMP (100303) profiles. */
+const club = (t: BbGameDoc['home']) => t.club ?? t.id;
 const teams = (g: BbGameDoc, f: (id: string) => string, game = true) =>
-  [f(g.away.id), f(g.home.id), ...(game ? [BbTopics.game(g.id)] : [])];
+  [f(club(g.away)), f(club(g.home)), ...(game ? [BbTopics.game(g.id)] : [])];
 
 export function reminderEvent(g: BbGameDoc, lead: ReminderLead = 15): BbEvent {
-  const e = ev('reminder', g, `⏰ ${g.home.shortName} vs ${g.away.shortName} empieza en ${lead} min`, leagueName(g.leagueId),
+  const e = ev('reminder', g, `⏰ ${g.away.shortName} vs ${g.home.shortName} empieza en ${lead} min`, leagueName(g.leagueId),
     teams(g, BbTopics.teamReminder), String(lead));
   e.require = BbTopics.lead(lead);
   return e;
@@ -140,7 +142,7 @@ export function detectGameEvents(prev: LiveMem | undefined, g: BbGameDoc, mem: L
       const team = side === 0 ? g.away.shortName : g.home.shortName;
       const title = d === 1 ? `⚾ Carrera de ${team}` : `⚾ ${d} carreras de ${team}`;
       const e = ev('runs', g, title, `${scoreLine(g)} · ${halfText(side)}`, teams(g, BbTopics.teamRuns, false), `${as}-${hs}`);
-      if (flipSide === side) e.exclude = [BbTopics.teamFlip(g.away.id), BbTopics.teamFlip(g.home.id)];
+      if (flipSide === side) e.exclude = [BbTopics.teamFlip(club(g.away)), BbTopics.teamFlip(club(g.home))];
       out.push(e);
     }
   }
@@ -169,7 +171,7 @@ export function detectGameEvents(prev: LiveMem | undefined, g: BbGameDoc, mem: L
       const title = eliminated(g, series) ? `😈 ${loser.shortName} queda eliminado`
         : lost === 0 ? `😈 A ${loser.shortName} lo blanquearon` : `😈 ${loser.shortName} perdió`;
       const body = eliminated(g, series) && st ? `${scoreLine(g)} · ${st}` : scoreLine(g);
-      out.push(ev('rival', g, title, body, [BbTopics.rival(loser.id)]));
+      out.push(ev('rival', g, title, body, [BbTopics.rival(club(loser))]));
     }
   }
   return out;

@@ -1233,7 +1233,7 @@ además de MLB y LMB». Código: `bb_prep.py` (tabla `LMP`), `bb.js` (vueltas, p
 
 **Lo que falta:** el cuadro real de playoffs de 2026-27, en enero.
 
-**Para quien construye la app (corregir en el servidor de béisbol, `docs/BEISBOL_SERVIDOR.md` sección 5 y
+**Para quien construye la app (corregido en el servidor el 5-dic-2026, commit «LMP como el prototipo»; era: corregir en el servidor de béisbol, `docs/BEISBOL_SERVIDOR.md` sección 5 y
 `functions/src/baseball/standings.ts`):**
 - **Puntos por lugar**: son 10, 9, 8, 7, 6, 5.5, 5, 4.5, 4 y 3.5 (el servidor tiene 10, 9.5, 9 … 5.5). Con los reales,
   la primera vuelta da exactamente la tabla oficial.
@@ -1259,6 +1259,17 @@ Código escrito el 5-dic-2026, **sin desplegar** (docs/BEISBOL_SERVIDOR.md).
 - [ ] **LMP (liga 22), para lanzar**: calendario y equipos; tabla por vuelta y de puntos calculadas (fecha de corte de
       la segunda vuelta por temporada); cancelado con fecha futura = programado; Charros (303) como un solo club en dos
       ligas; guardar los momios el día del juego; nombres de ronda de playoffs.
+
+- **Decisiones del dueño sobre el servidor de béisbol (6-dic-2026, «usa tus recomendaciones»):**
+  - LMP (corregido el 5-dic-2026 con los números del prototipo, verificados con la tabla oficial; reemplazan lo que
+    había aquí: juegos 1–34 / 35–68 y 10, 9.5 … 5.5): dos vueltas **por fecha** (la segunda empezó el 24-nov-2026; fecha
+    por temporada en `LMP_HALF2`), puntos por lugar **10, 9, 8, 7, 6, 5.5, 5, 4.5, 4, 3.5**, también los de la vuelta en
+    curso; desempate por porcentaje, juegos entre ellos y carreras anotadas entre permitidas; los 8 con más puntos a
+    playoffs (1-8, 2-7, 3-6, 4-5; Primera ronda, Semifinal, Serie Final, al mejor de 7). Ya está así en el servidor.
+  - LMB: 6 por zona a playoffs.
+  - Recordatorio (E1) con el visitante primero, como los demás avisos: «⏰ Yankees vs Dodgers empieza en 15 min».
+  - «Cambio de ventaja» (E4): cuando el que iba abajo empata o se pone arriba; la primera carrera desde 0-0 no lo manda.
+  - Entradas extra con el visitante arriba tras un «FT» del proveedor: el final espera 20 minutos sin cambios.
 
 ### Fútbol: lo que entrega el proveedor (verificado el 2-dic-2026 con la temporada 2026, plan Pro)
 
