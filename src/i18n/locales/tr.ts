@@ -845,6 +845,7 @@ const tr: TranslationKeys = {
     estadioSub: 'Maçı gecikmeli izliyorsan bildirimlerini geciktirir',
     appearance: 'Görünüm',
     themeSystem: 'Sistem',
+    themeSystem: 'Sistem',
     themeLight: 'Açık',
     themeDark: 'Koyu',
     hourFormat: 'Saat biçimi',

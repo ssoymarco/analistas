@@ -849,6 +849,7 @@ const en: TranslationKeys = {
     estadioSub: 'Delays your alerts if you watch the match on a delay',
     appearance: 'Appearance',
     themeSystem: 'System',
+    themeSystem: 'System',
     themeLight: 'Light',
     themeDark: 'Dark',
     hourFormat: 'Time format',

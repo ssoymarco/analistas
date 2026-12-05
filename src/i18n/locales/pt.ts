@@ -848,6 +848,7 @@ const pt: TranslationKeys = {
     estadioSub: 'Atrasa seus alertas se você vê o jogo com atraso',
     appearance: 'Aparência',
     themeSystem: 'Sistema',
+    themeSystem: 'Sistema',
     themeLight: 'Claro',
     themeDark: 'Escuro',
     hourFormat: 'Formato de hora',

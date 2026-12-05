@@ -848,6 +848,7 @@ const de: TranslationKeys = {
     estadioSub: 'Verzögert deine Hinweise, wenn du das Spiel zeitversetzt siehst',
     appearance: 'Darstellung',
     themeSystem: 'System',
+    themeSystem: 'System',
     themeLight: 'Hell',
     themeDark: 'Dunkel',
     hourFormat: 'Zeitformat',

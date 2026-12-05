@@ -848,6 +848,7 @@ const it: TranslationKeys = {
     estadioSub: 'Ritarda i tuoi avvisi se guardi la partita in differita',
     appearance: 'Aspetto',
     themeSystem: 'Sistema',
+    themeSystem: 'Sistema',
     themeLight: 'Chiaro',
     themeDark: 'Scuro',
     hourFormat: 'Formato ora',

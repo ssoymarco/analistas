@@ -293,7 +293,7 @@ oculta. Las rutas conservan su nombre; las pantallas anteriores quedan en el rep
   sigue lo elegido y se abre en Favoritos. Si se omite el paso de avisos, se apagan. No hay «Usar mi correo».
 - **Perfil, Racha, Hazte Titular e ícono** (`src/screens/perfil/`): invitado, con cuenta y Titular, con sus hojas
   (idioma, sobre Analistas, cerrar sesión, eliminar cuenta, privacidad y términos). Se conservan restaurar compras,
-  eliminar cuenta con confirmación y los textos legales. Ocultos: tema «Sistema», «Deportes que ves», redes sociales.
+  eliminar cuenta con confirmación y los textos legales. Oculto: «Deportes que ves» (después de la 2.0). El tema «Sistema» y las redes (Facebook, Instagram, TikTok, YouTube) se agregaron el 6-dic-2026.
   Quien no es Titular ya puede ver los íconos (con candado), como el prototipo.
 
 **Preguntas para el dueño:** ¿abrir en Favoritos o recordar el último deporte? ¿Tema «Sistema»? ¿«Deportes que

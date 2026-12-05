@@ -9,10 +9,8 @@
 // la cuenta (con la palabra de confirmación).
 //
 // Lo que el prototipo muestra y la app no puede hacer se oculta:
-//   - «Sistema» en Apariencia (el tema de la app es claro u oscuro);
-//   - «Deportes que ves» (la app solo tiene fútbol y no hay dónde elegirlos);
-//   - «Usar mi correo» (no hay registro con correo);
-//   - las redes sociales de «Sobre Analistas» (la app no tiene sus enlaces).
+//   - «Deportes que ves» (después de la 2.0, decisión del dueño del 6-dic-2026);
+//   - «Usar mi correo» (no hay registro con correo).
 // Lo de Titular solo aparece cuando la tienda está lista (o ya eres Titular).
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Alert, Linking, Platform, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
@@ -30,7 +28,7 @@ import { RoundButton } from '../../ui/v2/RoundButton';
 import { BellIcon } from '../../ui/v2/icons';
 import { useTabBarScrollProps } from '../../navigation/tabBar';
 import type { PerfilStackParamList } from '../../navigation/AppNavigator';
-import { useDarkMode } from '../../contexts/DarkModeContext';
+import { useDarkMode, type ThemeMode } from '../../contexts/DarkModeContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { useGoogleAuth } from '../../services/authGoogle';
 import { upgradeWithApple, isAppleAuthAvailable } from '../../services/authApple';
@@ -66,7 +64,7 @@ export function PerfilScreen() {
   const { t } = useTranslation();
   const navigation = useNavigation<Nav>();
   const tabBarScroll = useTabBarScrollProps();
-  const { isDark, toggleDark } = useDarkMode();
+  const { mode: themeMode, setMode: setThemeMode } = useDarkMode();
   const { user, logout, deleteAccount } = useAuth();
   const { upgradeWithGoogle, googleAuthReady } = useGoogleAuth();
   const { resetOnboarding } = useOnboarding();
@@ -157,13 +155,13 @@ export function PerfilScreen() {
   }, []);
 
   const setTheme = useCallback(
-    (k: 'light' | 'dark') => {
-      if ((k === 'dark') !== isDark) {
+    (k: ThemeMode) => {
+      if (k !== themeMode) {
         haptics.selection();
-        toggleDark();
+        setThemeMode(k);
       }
     },
-    [isDark, toggleDark],
+    [themeMode, setThemeMode],
   );
 
   const share = useCallback(async () => {
@@ -409,10 +407,11 @@ export function PerfilScreen() {
             right={
               <Ldc
                 options={[
+                  { key: 'system', label: t('pfx.themeSystem') },
                   { key: 'light', label: t('pfx.themeLight') },
                   { key: 'dark', label: t('pfx.themeDark') },
                 ]}
-                value={isDark ? 'dark' : 'light'}
+                value={themeMode}
                 onChange={setTheme}
               />
             }

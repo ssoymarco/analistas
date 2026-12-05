@@ -857,6 +857,7 @@ const es = {
     estadioSub: 'Retrasa tus avisos si ves el partido con retraso',
     appearance: 'Apariencia',
     themeSystem: 'Sistema',
+    themeSystem: 'Sistema',
     themeLight: 'Claro',
     themeDark: 'Oscuro',
     hourFormat: 'Formato de hora',
