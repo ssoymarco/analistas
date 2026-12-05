@@ -6,7 +6,7 @@
 // primero y sobre fondo negro quedaba casi invisible.
 // Android: barra nativa de Material 3 (react-native-bottom-tabs).
 import { createContext, useContext, useMemo, useSyncExternalStore } from 'react';
-import { LayoutAnimation, Platform } from 'react-native';
+import { Platform } from 'react-native';
 import type { NativeScrollEvent, NativeSyntheticEvent, ScrollViewProps } from 'react-native';
 import { isLiquidGlassAvailable } from 'expo-glass-effect';
 
@@ -87,12 +87,11 @@ const listeners = new Set<() => void>();
 export function setTabBarMinimized(next: boolean): void {
   if (next === minimized) return;
   minimized = next;
-  // El cambio de ancho lo anima el sistema, fuera del hilo de JavaScript: no
-  // se traba aunque la lista esté ocupada dibujando renglones.
-  LayoutAnimation.configureNext({
-    duration: TAB_BAR_ANIM_MS,
-    update: { type: LayoutAnimation.Types.easeOut },
-  });
+  // El ancho lo anima la propia barra (GlassTabBar). Antes lo animaba el
+  // sistema con LayoutAnimation, que se aplica a TODO lo que cambie en el
+  // siguiente dibujo: si coincidía con abrir o cerrar una pantalla, iOS dejaba
+  // las pestañas con ancho 0 y la barra mostraba solo la actual, sin poder
+  // tocar las demás.
   listeners.forEach(l => l());
 }
 

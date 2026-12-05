@@ -71,29 +71,32 @@ export function GlassTabBar({ state, descriptors, navigation, icons }: Props) {
     setTabBarMinimized(false);
   }, [state]);
 
-  // Las pestañas que se van se desvanecen (opacity .2s en el prototipo); el
-  // ancho de la cápsula lo anima el sistema (ver setTabBarMinimized).
-  //
-  // Al terminar, la opacidad se fija con un número y no con el valor animado:
-  // si la barra se abría al mismo tiempo que se cambiaba de pantalla, iOS se
-  // quedaba con la opacidad 0 y solo se veía la pestaña actual.
-  const fade = useRef(new Animated.Value(minimized ? 0 : 1)).current;
+  // Recoger y abrir (.32s en el prototipo; las pestañas que se van se
+  // desvanecen). Un solo valor `open` (1 completa, 0 recogida) mueve el ancho
+  // de la cápsula, el de cada pestaña que se va y su opacidad. Lo calcula
+  // JavaScript (los anchos no pueden ir por el hilo nativo) y, al terminar,
+  // la barra se dibuja con números fijos: así ningún corte de animación de
+  // iOS puede dejarla a medias.
+  const open = useRef(new Animated.Value(minimized ? 0 : 1)).current;
   // `settledFor`: el estado (recogida o completa) cuya animación ya terminó.
   const [settledFor, setSettledFor] = useState(minimized);
   useEffect(() => {
-    const ms = minimized ? 200 : TAB_BAR_ANIM_MS;
-    Animated.timing(fade, {
+    Animated.timing(open, {
       toValue: minimized ? 0 : 1,
-      duration: ms,
+      duration: TAB_BAR_ANIM_MS,
       easing: Easing.out(Easing.cubic),
-      useNativeDriver: true,
+      useNativeDriver: false,
     }).start();
     // Con un reloj y no con el aviso de fin: si iOS corta la animación, el
     // aviso puede no llegar y la barra se quedaría a medias.
-    const timer = setTimeout(() => setSettledFor(minimized), ms + 40);
+    const timer = setTimeout(() => setSettledFor(minimized), TAB_BAR_ANIM_MS + 40);
     return () => clearTimeout(timer);
-  }, [fade, minimized]);
-  const restOpacity = settledFor === minimized ? (minimized ? 0 : 1) : fade;
+  }, [open, minimized]);
+  const settled = settledFor === minimized;
+  const openNow: number | Animated.Value = settled ? (minimized ? 0 : 1) : open;
+  const closedNow: number | Animated.AnimatedInterpolation<number> = settled
+    ? (minimized ? 1 : 0)
+    : open.interpolate({ inputRange: [0, 1], outputRange: [1, 0] });
 
   if (keyboardVisible) return null;
 
@@ -147,20 +150,20 @@ export function GlassTabBar({ state, descriptors, navigation, icons }: Props) {
       pointerEvents="box-none"
       style={[s.container, { paddingBottom: tabBarBottomOffset(insets.bottom) }]}
     >
-      <Glass radius={RADIUS} style={[s.glass, minimized ? s.pillMin : s.pill]}>
+      <Animated.View style={[s.pill, { flexGrow: openNow }]}>
+      <Glass radius={RADIUS} style={[s.glass, s.pillGlass]}>
         <View style={s.tabs}>
           {mainRoutes.map(route => {
             const isFocused = route.key === focusedRoute.key;
             const color = isFocused ? p.active : p.inactive;
             const label = labelOf(route.key, route.name);
-            const gone = minimized && !isFocused;
             // «▴»: la primera pestaña avisa que, tocándola, cambia de deporte.
             const hint = isFocused && route.key === mainRoutes[0]?.key && !isDeep(route);
             return (
               <Animated.View
                 key={route.key}
-                style={[gone ? s.tabGone : s.tab, !isFocused && { opacity: restOpacity }]}
-                pointerEvents={gone ? 'none' : 'auto'}
+                style={[s.tab, !isFocused && { flexGrow: openNow, opacity: openNow }]}
+                pointerEvents={minimized && !isFocused ? 'none' : 'auto'}
               >
                 <Pressable
                   onPress={() => press(route)}
@@ -183,7 +186,9 @@ export function GlassTabBar({ state, descriptors, navigation, icons }: Props) {
           })}
         </View>
       </Glass>
-      {minimized && <View style={s.spacer} pointerEvents="none" />}
+      </Animated.View>
+      {/* Hueco que crece al recogerse; el margen negativo quita el espacio doble de la fila. */}
+      <Animated.View style={{ flexGrow: closedNow, marginLeft: -TAB_BAR_GAP }} pointerEvents="none" />
       {searchRoute && (
         <Pressable
           onPress={pressSearch}
@@ -214,9 +219,9 @@ const s = StyleSheet.create({
     gap: TAB_BAR_GAP,
   },
   glass: { height: TAB_BAR_HEIGHT },
-  pill: { flex: 1 },
-  pillMin: { width: TAB_BAR_HEIGHT },
-  spacer: { flex: 1 },
+  pillGlass: { flex: 1 },
+  // Recogida mide un botón (TAB_BAR_HEIGHT); completa crece hasta el botón de búsqueda.
+  pill: { flexBasis: TAB_BAR_HEIGHT, flexShrink: 0, height: TAB_BAR_HEIGHT },
   tabs: {
     flex: 1,
     flexDirection: 'row',
@@ -225,8 +230,8 @@ const s = StyleSheet.create({
     borderRadius: RADIUS,
     overflow: 'hidden',
   },
-  tab: { flex: 1, minWidth: 0 },
-  tabGone: { flexGrow: 0, flexShrink: 0, flexBasis: 0, width: 0, overflow: 'hidden' },
+  // Las pestañas que se van encogen hasta 0 (flexGrow 0 y base 0).
+  tab: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0, overflow: 'hidden' },
   tabButton: {
     flex: 1,
     borderRadius: 26,
