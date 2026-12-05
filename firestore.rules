@@ -234,6 +234,9 @@ service cloud.firestore {
     match /fb_team_fixtures/{docId}      { allow read: if true; allow write: if false; }
     match /fb_team_stats/{docId}         { allow read: if true; allow write: if false; }
     match /fb_players/{playerId}         { allow read: if true; allow write: if false; }
+    match /fb_player_extras/{playerId}   { allow read: if true; allow write: if false; }
+    match /fb_player_career/{playerId}   { allow read: if true; allow write: if false; }
+    match /fb_team_details/{docId}       { allow read: if true; allow write: if false; }
     match /fb_coaches/{coachId}          { allow read: if true; allow write: if false; }
     match /fb_venues/{venueId}           { allow read: if true; allow write: if false; }
     match /fb_leagues/{leagueId}         { allow read: if true; allow write: if false; }
