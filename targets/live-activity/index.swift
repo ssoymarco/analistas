@@ -1,6 +1,6 @@
 // ── Analistas — Live Activity de partido (Widget Extension) ──────────────────
 //
-// Pantalla de bloqueo + Dynamic Island de fútbol, NBA, NFL y Motor (F1).
+// Pantalla de bloqueo + Dynamic Island de fútbol, NBA, NFL, béisbol y Motor (F1).
 // Copia de la maqueta aprobada por el dueño el 5-dic-2026: `la.js` (`card()` e
 // `island()`) y `la.css` del prototipo (docs/prototipos/f1/). Las medidas de
 // aquí son las de la.css (px de la maqueta = pt): tarjeta ≤ 160 pt, isla
@@ -16,7 +16,7 @@
 // un `content-state` de fútbol v2 (sin `sport`) se sigue dibujando.
 //
 // Lados: `home` es el equipo de la IZQUIERDA y `away` el de la DERECHA. En
-// fútbol, local y visitante; en NBA y NFL, al revés (lo arma quien envía).
+// fútbol, local y visitante; en NBA, NFL y béisbol, al revés (lo arma quien envía).
 //
 // Reloj: solo fútbol lleva reloj, y corre LOCAL con Text(timerInterval:)
 // anclado a periodStartedAt (misma semántica que Match.liveClock en la app).
@@ -34,7 +34,7 @@ struct MatchActivityAttributes: ActivityAttributes {
     var homeScore: Int
     var awayScore: Int
     /// Fútbol: 'pre' | '1H' | 'HT' | '2H' | 'ET' | 'PEN' | 'SUSP' | 'FT'.
-    /// NBA, NFL y F1 (v3): 'pre' | 'LIVE' | 'BRK' | 'SUSP' | 'FT'.
+    /// NBA, NFL, béisbol y F1 (v3): 'pre' | 'LIVE' | 'BRK' | 'SUSP' | 'FT'.
     var phase: String
     /// Unix seconds del arranque del período actual (ausente si la fase no corre).
     var periodStartedAt: Double?
@@ -78,6 +78,14 @@ struct MatchActivityAttributes: ActivityAttributes {
     var laps: Int?
     var podium: [PodiumRow]?
     var mine: Mine?
+    /// Béisbol: carreras por entrada [izquierda (visitante), derecha]; `null` = «×»
+    /// (entrada que ese lado no batea); las que aún no llegan, no vienen.
+    var inn: [[Int?]]?
+    /// Béisbol: hits y errores [izquierda, derecha].
+    var hits: [Int]?
+    var errors: [Int]?
+    /// Béisbol en vivo: el lado que batea (0 / 1); su última entrada va en verde.
+    var batting: Int?
   }
 
   struct TeamInfo: Codable, Hashable {
@@ -145,13 +153,17 @@ struct MatchActivityAttributes: ActivityAttributes {
     var lap: String?
     var laps: String?
     var lightsIn: String?
+    /// Béisbol: encabezados de la pizarra («C», «H», «E»).
+    var runs: String?
+    var hitsShort: String?
+    var errorsShort: String?
   }
 
   var matchId: String
   var home: TeamInfo
   var away: TeamInfo
   var leagueName: String
-  /// v3 · 'fb' | 'bk' | 'nfl' | 'f1'. Ausente = fútbol.
+  /// v3 · 'fb' | 'bk' | 'nfl' | 'f1' | 'bb'. Ausente = fútbol.
   var sport: String?
   var labels: Labels?
 }
@@ -1031,10 +1043,98 @@ struct F1Event: View {
   }
 }
 
+// ── Béisbol ───────────────────────────────────────────────────────────────────
+
+/// «.labx»: la pizarra por entradas con C-H-E. Nueve columnas como mínimo; las
+/// entradas extra agregan columnas (se angostan, el ancho total no cambia). La
+/// entrada en curso del que batea va en verde (`.la-now`); «×» la que ese lado no
+/// batea; el total de carreras se enciende con el color de quien acaba de anotar.
+struct Innings: View {
+  let attrs: LAAttrs
+  let state: LAState
+  let inn: [[Int?]]
+
+  var body: some View {
+    let n = max(9, inn[0].count, inn[1].count)
+    // Con más de 12 entradas las cifras bajan un punto para que quepan dos.
+    let size: CGFloat = n > 12 ? 12 : 13
+    VStack(spacing: 0) {
+      HStack(spacing: 0) {
+        Color.clear.frame(width: 40, height: 14)
+        ForEach(0..<n, id: \.self) { j in
+          num("\(j + 1)", 9.5).foregroundStyle(.white.opacity(0.5)).frame(maxWidth: .infinity)
+        }
+        totals(attrs.labels?.runs ?? "C", attrs.labels?.hitsShort ?? "H", attrs.labels?.errorsShort ?? "E")
+      }
+      .frame(height: 14)
+      row(0, n: n, size: size)
+      row(1, n: n, size: size)
+    }
+    .background(RoundedRectangle(cornerRadius: 11).fill(Color.black.opacity(0.3)))
+    .clipShape(RoundedRectangle(cornerRadius: 11))
+    .padding(.top, 6)
+  }
+
+  private func row(_ k: Int, n: Int, size: CGFloat) -> some View {
+    let team = k == 1 ? attrs.away : attrs.home
+    let runs = inn[k]
+    let live = state.phase == "LIVE"
+    let hot = state.hot == k
+    let score = k == 1 ? state.awayScore : state.homeScore
+    let hits = state.hits.flatMap { $0.count > k ? $0[k] : nil }
+    let errs = state.errors.flatMap { $0.count > k ? $0[k] : nil }
+    return HStack(spacing: 0) {
+      Text(team.shortName)
+        .font(Font2.geist(10.5))
+        .foregroundStyle(.white)
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
+        .padding(.leading, 10)
+        .frame(width: 40, alignment: .leading)
+      ForEach(0..<n, id: \.self) { j in
+        let now = live && state.batting == k && j == runs.count - 1
+        let text = j < runs.count ? (runs[j].map { String($0) } ?? "×") : ""
+        num(text, size)
+          .monospacedDigit()
+          .foregroundStyle(now ? Color(red: 13 / 255, green: 13 / 255, blue: 13 / 255) : Color.white.opacity(0.86))
+          .frame(maxWidth: .infinity)
+          .frame(height: 15)
+          .background(RoundedRectangle(cornerRadius: 5).fill(now ? LA.brand : .clear))
+      }
+      Rectangle().fill(Color.white.opacity(0.12)).frame(width: 1)
+      num("\(score)", 14, bold: true)
+        .monospacedDigit()
+        .foregroundStyle(.white)
+        .frame(width: 27, height: 15)
+        .background(
+          RoundedRectangle(cornerRadius: 5)
+            .fill(hot ? RGB(hex: team.colorHex).mix(.black, 0.76).color : .clear)
+        )
+      num(hits.map { String($0) } ?? "", size).monospacedDigit().foregroundStyle(.white.opacity(0.62))
+        .frame(width: 21)
+      num(errs.map { String($0) } ?? "", size).monospacedDigit().foregroundStyle(.white.opacity(0.62))
+        .frame(width: 21)
+    }
+    .frame(height: 15)
+  }
+
+  /// Encabezados «C H E» (la primera fila, en gris chico).
+  private func totals(_ r: String, _ h: String, _ e: String) -> some View {
+    HStack(spacing: 0) {
+      Rectangle().fill(Color.white.opacity(0.12)).frame(width: 1)
+      Text(r).font(Font2.geist(9.5, bold: false)).frame(width: 27)
+      Text(h).font(Font2.geist(9.5, bold: false)).frame(width: 21)
+      Text(e).font(Font2.geist(9.5, bold: false)).frame(width: 21)
+    }
+    .foregroundStyle(.white.opacity(0.5))
+    .lineLimit(1)
+  }
+}
+
 // ── Cuerpo común bajo el marcador (tarjeta e isla expandida) ──────────────────
 
 /// Antes: hacia dónde se inclina y el estadio. En juego: lo de cada lado, lo
-/// último y la franja. Cabe en 160 pt: con lo último y la franja, un renglón
+/// último y la franja (béisbol: la pizarra por entradas y lo último). Cabe en 160 pt: con lo último y la franja, un renglón
 /// por lado; sin una de las dos, dos.
 struct Below: View {
   let attrs: LAAttrs
@@ -1050,6 +1150,12 @@ struct Below: View {
       }
       if let ev = preEvent {
         EventLine(text: ev, hotHex: nil, dim: state.lean != nil, top: state.lean != nil ? 5 : 8)
+      }
+    } else if attrs.sportKey == "bb", let inn = state.inn, inn.count == 2 {
+      // Béisbol: la pizarra por entradas y lo último (`grid(d, s) + evline(s)`).
+      Innings(attrs: attrs, state: state, inn: inn)
+      if let ev = eventText {
+        EventLine(text: ev, hotHex: hotHex)
       }
     } else {
       let items = stripItems(attrs, state)
@@ -1404,7 +1510,7 @@ func matchDynamicIsland(_ context: ActivityViewContext<MatchActivityAttributes>)
 // ── Toque: abre el partido ────────────────────────────────────────────────────
 /// Fútbol: `analistas://match/{id}?home=..&away=..&hs=..&as=..&phase=..` (como
 /// antes; src/utils/deepLinks.ts lo traduce). Los demás deportes:
-/// `analistas://la/{matchId}` con la clave del contrato ('bk-123', 'f1-<sesión>').
+/// `analistas://la/{matchId}` con la clave del contrato ('bk-123', 'bb-77', 'f1-<sesión>').
 private func deepLinkURL(_ attrs: LAAttrs, _ state: LAState) -> URL? {
   var comps = URLComponents()
   // «Analistas Beta» (identificador terminado en .beta) registra su propio

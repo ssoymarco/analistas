@@ -40,7 +40,7 @@ struct MatchActivityAttributes: ActivityAttributes {
     var homeScore: Int
     var awayScore: Int
     /// Fútbol: 'pre' | '1H' | 'HT' | '2H' | 'ET' | 'PEN' | 'SUSP' | 'FT'.
-    /// NBA, NFL y F1 (v3): 'pre' | 'LIVE' | 'BRK' | 'SUSP' | 'FT'.
+    /// NBA, NFL, béisbol y F1 (v3): 'pre' | 'LIVE' | 'BRK' | 'SUSP' | 'FT'.
     var phase: String
     /// Unix seconds del arranque del período actual (ausente si la fase no corre).
     var periodStartedAt: Double?
@@ -84,6 +84,14 @@ struct MatchActivityAttributes: ActivityAttributes {
     var laps: Int?
     var podium: [PodiumRow]?
     var mine: Mine?
+    /// Béisbol: carreras por entrada [izquierda (visitante), derecha]; `null` = «×»
+    /// (entrada que ese lado no batea); las que aún no llegan, no vienen.
+    var inn: [[Int?]]?
+    /// Béisbol: hits y errores [izquierda, derecha].
+    var hits: [Int]?
+    var errors: [Int]?
+    /// Béisbol en vivo: el lado que batea (0 / 1); su última entrada va en verde.
+    var batting: Int?
   }
 
   struct TeamInfo: Codable, Hashable {
@@ -151,13 +159,17 @@ struct MatchActivityAttributes: ActivityAttributes {
     var lap: String?
     var laps: String?
     var lightsIn: String?
+    /// Béisbol: encabezados de la pizarra («C», «H», «E»).
+    var runs: String?
+    var hitsShort: String?
+    var errorsShort: String?
   }
 
   var matchId: String
   var home: TeamInfo
   var away: TeamInfo
   var leagueName: String
-  /// v3 · 'fb' | 'bk' | 'nfl' | 'f1'. Ausente = fútbol.
+  /// v3 · 'fb' | 'bk' | 'nfl' | 'f1' | 'bb'. Ausente = fútbol.
   var sport: String?
   var labels: Labels?
 }
