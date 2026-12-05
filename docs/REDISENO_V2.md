@@ -404,6 +404,10 @@ momios y bajas, 9 tablas). El prototipo abre en Fútbol. Lo que la app hace hoy 
     recibe hoy y no usa), índice de presión, minuto a minuto («Destacados / Todo», con la tanda de penales aparte),
     **Cómo se jugó** con gráficas (posesión, de cada remate cuántos al arco, fuera y bloqueados, goles esperados contra
     goles) e Información.
+  - *Cara del jugador* (5-dic-2026): la de Alineaciones (círculo sin aro, fondo suave, silueta si no hay foto) va
+    también en la figura del partido, la hoja del jugador, «quién hizo más», plantillas, líderes, perfiles y
+    Siguiendo, y en los demás deportes. Ver «La misma cara del jugador en todos los deportes» en
+    `MULTIDEPORTE_PENDIENTES.md`.
   - *Alineaciones* (rediseñada el 5-dic-2026, ver `MULTIDEPORTE_PENDIENTES.md`): por equipo, escudo, nombre, formación
     y calificación promedio; una sola cancha con los dos equipos y en cada jugador su foto, número, apellido,
     calificación e íconos (gol, asistencia, tarjeta, minuto en que salió, estrella de la Figura); leyenda; «Compartir

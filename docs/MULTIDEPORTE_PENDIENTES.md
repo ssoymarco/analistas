@@ -138,6 +138,10 @@ https://claude.ai/artifact/VxL3pzyfZnXYTCb9bqQ2Pu. Código en `docs/prototipos/m
   «Béisbol: Liga Mexicana del Pacífico como liga completa».
 - **Pestaña Alineaciones de fútbol: diseño aprobado** (5-dic-2026, «Apruebo el diseño de Alineaciones»): el del
   prototipo, con los textos grandes, la cancha a todo el ancho y las fotos en círculo. La app v2 lo copia tal cual.
+- **El trato de las fotos de Alineaciones va en todos los perfiles y listas de jugadores, y en los demás deportes**
+  (5-dic-2026: «lleva ese mismo trato a los perfiles y listas de jugadores; también llévalo a los demás deportes, si
+  es posible. Que se vean mejores las canchas y más grandes las alineaciones o listas»). Hecho en el prototipo;
+  detalle en «La misma cara del jugador en todos los deportes».
 - **Las fotos de los jugadores las entrega el proveedor, tal como llegan** (5-dic-2026): no se recortan ni se guardan
   en nuestro servidor. En Alineaciones van en círculo sobre un fondo suave. Detalle en «Fútbol: pestaña Alineaciones
   rediseñada».
@@ -1440,9 +1444,60 @@ ya existían; **no** tenía calificaciones, promedio, leyenda ni «Sin actividad
 llevarlos al nuevo (`paneAlin`, `pitch`, `xiCard` y la hoja `sh-` en `fb.js`; estilos en `fb.css` desde «.fbxi»).
 El servidor ya manda calificación, capitán, tarjetas, minuto de cambio, por quién, goles, asistencias y foto.
 
-Pendiente: llevar el mismo trato de las fotos (círculo sin aro, fondo suave, silueta) a los perfiles y listas de
-jugadores; hoy solo está en Alineaciones. Datos: `fb_fotos.py` arma `proto/fbx.json` y hojas de unas 160 fotos
-(`proto/img/fbx<hoja>.webp`); las fotos salen del servidor de imágenes del proveedor, que no gasta consultas.
+Datos: `fb_fotos.py` arma `proto/fbx.json` y hojas de unas 160 fotos (`proto/img/fbx<hoja>.webp`); las fotos salen
+del servidor de imágenes del proveedor, que no gasta consultas.
+
+### La misma cara del jugador en todos los deportes (5-dic-2026, pedido del dueño)
+
+El trato de las fotos aprobado en Alineaciones se llevó a todo lo que muestra jugadores. En el prototipo es una sola
+pieza: `jfPic` y `JSIL` en `app.js`, clase `.jf` en `f1.css`.
+
+**La regla (igual en todos los deportes):**
+- Círculo **sin aro** sobre un fondo suave `#e6efe8`; la foto se mezcla con ese fondo (multiplicar), así el cuadro
+  blanco con que llegan casi todas toma el tono y no se ve un disco blanco. En oscuro el círculo sigue claro
+  (`#d6dad7`, con el brillo un poco abajo).
+- **Sin foto: silueta propia** (`JSIL`), nunca el relleno del proveedor ni iniciales.
+- **Donde el proveedor no da ninguna foto (NBA): iniciales** sobre el mismo círculo. Una lista entera de siluetas no
+  ayuda a distinguir a nadie; por eso es la única excepción.
+- **Fórmula 1:** las fotos llegan recortadas (fondo transparente) y el fondo suave es el color de la escudería. Se
+  quitó el aro. Sin foto, la silueta en el tono de la escudería.
+- Tamaños: **44 px en listas**, 40 px en filas apretadas (resultados de F1, «quién hizo más»), 52 px en la figura del
+  partido y en la hoja del jugador, 64 px en la hoja de NFL, **96 px en el encabezado del perfil**.
+
+**Dónde quedó, por deporte:**
+- **Fútbol:** figura del partido y hoja «En este partido» (antes iniciales en un círculo de color; la hoja lleva el
+  dorsal en una pastilla sobre la foto), «Quién hizo más» (ahora lista con foto, nombre, escudo y la categoría debajo),
+  «Sus figuras» del equipo, plantilla, líderes de liga, perfil del jugador (96 px, sin el aro del color del equipo),
+  búsqueda y Siguiendo. Todas salen de las mismas hojas que Alineaciones: `fb_fotos.py` ahora incluye a los jugadores
+  con perfil (3,969 jugadores, 24 hojas) y las hojas por equipo `img/fbs<equipo>.webp` se retiraron. En Siguiendo, los
+  jugadores de ejemplo llevan su id (foto y perfil); el que no lo tiene sale con silueta.
+- **NFL:** caras en todas las listas (organigrama, plantel, líderes, candidatos a anotar, inactivos, hoja y perfil,
+  que pasó de cuadro a círculo). Solo la mitad de los jugadores tiene foto (lo que da el proveedor): el resto va con
+  silueta, antes iniciales. En el campo, cada jugador mide 44 px (antes 38), ya sin el disco del color del equipo: el
+  uniforme de la foto dice de quién es; el campo es más alto (533 × 920) para que las cuatro líneas de la defensiva no
+  se encimen, lleva las dos bandas laterales y el letrero «Línea ofensiva» subió entre la línea de golpeo y los linieros.
+- **NBA:** el proveedor no da fotos. Iniciales sobre el círculo común en plantilla, líderes, búsqueda y perfil (que
+  pasó de cuadro a círculo). En la cancha se quedan los puntos con el color de cada equipo: ahí el color sí hace falta,
+  porque los dos quintetos comparten el dibujo.
+- **Fórmula 1:** pilotos sin aro en todo; **la parrilla de salida lleva la foto de cada piloto**; resultados,
+  campeonato y «tus pilotos» con cara y textos más grandes.
+- **Béisbol:** no aplica, el proveedor no entrega jugadores.
+
+**Canchas:** las de NFL y NBA van a todo el ancho de la tarjeta, sin esquinas redondas ni marco, como la de fútbol;
+nombre de 11.5 px y segunda línea de 10 px. Cambian con el tema.
+
+**Listas más grandes:** nombre de 15 px y segunda línea de 12 px en plantillas, líderes, resultados y organigramas de
+los cuatro deportes (antes 13.5 y 10.5–11). Se corrigió de paso la fila de plantilla de NBA y NFL, que se salía de la
+tarjeta y cortaba la última columna (chocaba con otra clase del mismo nombre).
+
+**Para quien construye la app v2:** una sola pieza `CaraJugador` (foto, tamaño y, opcional, color de escudería o
+iniciales) y usarla en todas partes; el servidor marca las fotos que son el relleno del proveedor para pintar la
+silueta. Lo que cambió en el prototipo: `fb.js` (`pPic`, `mvp`, `leaders`, hoja `pl-`), `fbp.js` (`foto`), `nfl.js`
+(`ph`, `face`, `field`), `../multideporte/app.js` (clase `av jf in`), `app.js` (`dv`, parrilla) y los estilos al
+final de `f1.css`.
+
+**A decidir por el dueño, si quiere:** en NFL la mitad de los jugadores sale con silueta. Si prefiere iniciales en
+ese caso, es un cambio de una línea.
 
 ### Fútbol: pendientes
 
