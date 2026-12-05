@@ -6,8 +6,8 @@
 //
 // El prototipo solo tiene la NBA en temporada regular. Con los datos reales
 // cada competencia del día lleva su propia sección con el mismo encabezado
-// (NBA, NBA Cup, LNBP); «Tabla ›» solo en la NBA, como en el prototipo (la LNBP
-// y la NBA Cup aún no tienen perfil de liga en el prototipo).
+// (NBA, NBA Cup, LNBP), todas con «Tabla ›»: la LNBP usa el diseño de la NBA
+// (decisión del dueño, 6-dic-2026) y la NBA Cup abre la tabla de la NBA.
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -142,7 +142,7 @@ export function BkHomeScreen() {
         <View style={s.list}>
           {loading ? null : groups.length ? (
             groups.map(grp => {
-              const nba = grp.leagueId === BK_LEAGUES.nba.id;
+              const hasTable = grp.leagueId === BK_LEAGUES.nba.id || grp.leagueId === BK_LEAGUES.nbaCup.id || grp.leagueId === BK_LEAGUES.lnbp.id;
               const hasLive = grp.games.some(g => g.status === 'live');
               const head = (
                 <>
@@ -150,13 +150,13 @@ export function BkHomeScreen() {
                   <Text numberOfLines={1} style={[s.secT, { color: v.t2 }]}>{grp.title}</Text>
                   {hasLive && <BkLiveBadge />}
                   <View style={s.sp1} />
-                  {nba && <Text style={[s.go, { color: v.accent }]}>{t('matchTabs.standings')} ›</Text>}
+                  {hasTable && <Text style={[s.go, { color: v.accent }]}>{t('matchTabs.standings')} ›</Text>}
                 </>
               );
               const headStyle = [s.secH, { backgroundColor: v.surface, borderBottomColor: v.border }];
               return (
                 <View key={grp.key} style={[s.sec, { backgroundColor: v.card }]}>
-                  {nba ? (
+                  {hasTable ? (
                     <Pressable
                       onPress={() => navigation.navigate('BkLeague', { leagueId: Number(grp.leagueId) })}
                       accessibilityRole="button"
