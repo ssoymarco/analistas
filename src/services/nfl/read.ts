@@ -163,7 +163,8 @@ function subscribeRange(
     snap => {
       // Sin red y sin nada guardado, Firestore entrega un rango vacío desde su
       // caché: no se toma por «no hay partidos» si ya se había visto algo.
-      if (snap.empty && snap.metadata.fromCache && rangeCache.has(key)) return;
+      // Se entrega lo ya visto: si no, quien espera la primera lectura se quedaría cargando.
+      if (snap.empty && snap.metadata.fromCache && rangeCache.has(key)) { onChange(rangeCache.get(key)!); return; }
       const games = snap.docs.map(d => d.data() as NflGameDoc).filter(keep)
         .sort((a, b) => a.timestamp - b.timestamp || Number(a.id) - Number(b.id));
       rangeCache.set(key, games);

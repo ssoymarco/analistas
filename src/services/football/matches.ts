@@ -363,11 +363,17 @@ export function subscribeTeamsFixturesByDate(
   if (!ids.length) { onChange([]); return () => {}; }
   const { start, end } = localDayRange(localDate);
   const parts = new Map<string, Match[]>();
+  let emitted = false;
   const emit = () => {
+    emitted = true;
     const byId = new Map<string, Match>();
     for (const list of parts.values()) for (const m of list) byId.set(m.id, m);
     onChange([...byId.values()].sort((a, b) => (a.timestamp ?? 0) - (b.timestamp ?? 0)));
   };
+  // A day with none of these teams can arrive first as an empty copy from the cache and then never again
+  // (the server's answer is identical, so no new snapshot fires). Listening to metadata changes delivers the
+  // server's confirmation; the timer is the last resort (offline), so the screen never stays loading.
+  const fallback = setTimeout(() => { if (!emitted) emit(); }, 4000);
   const unsubs = chunk(ids, 30).flatMap((group, gi) =>
     (['homeTeam.id', 'awayTeam.id'] as const).map(field => onSnapshot(
       query(
@@ -377,14 +383,15 @@ export function subscribeTeamsFixturesByDate(
         where('timestamp', '<', end),
         orderBy('timestamp', 'asc'),
       ),
+      { includeMetadataChanges: true },
       snap => {
         if (isOfflineEmpty(snap)) return;
         parts.set(`${gi}:${field}`, snap.docs.map(d => matchFromFb(d.data() as FbMatchDoc)));
         emit();
       },
-      () => { /* the curated tier still shows the day */ },
+      () => { if (!emitted) emit(); /* the curated tier still shows the day */ },
     )));
-  return () => unsubs.forEach(u => u());
+  return () => { clearTimeout(fallback); unsubs.forEach(u => u()); };
 }
 
 /** Fixtures of one league with kickoff in [fromSec, toSec) — the fresh overlay for a cached season calendar. */

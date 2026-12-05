@@ -79,7 +79,10 @@ export function activeKeys(gate: GateEntry[], snapshot: Record<string, LiveState
   for (const e of gate) {
     if (e.ts > nowSec + 10 * 60 || e.ts < nowSec - 5 * 3600) continue;
     const st = snapshot[e.gameId]?.st ?? e.statusShort;
-    if (isFinalShort(st) || ['POST', 'CANC', 'ABD', 'AWD'].includes(st)) continue;
+    if (isFinalShort(st) || ['CANC', 'ABD', 'AWD'].includes(st)) continue;
+    // «Aplazado» puede ser un error pasajero del proveedor (pasó el 4-dic-2026 con un cuarto de final de la NBA
+    // Cup que sí se jugó): se sigue consultando hasta 30 min después de la hora; si empieza, deja de ser POST.
+    if (st === 'POST' && nowSec > e.ts + 30 * 60) continue;
     const date = utcDate(e.ts);
     keys.set(`${e.leagueId}|${e.season}|${date}`, { leagueId: e.leagueId, season: e.season, date });
   }

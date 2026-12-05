@@ -87,7 +87,8 @@ export function subscribeBkGamesByDay(
     snap => {
       // Sin red y sin nada guardado, Firestore entrega un día vacío desde su
       // caché: no se toma por «no hay partidos» si ya se había visto algo.
-      if (snap.empty && snap.metadata.fromCache && dayCache.has(localDate)) return;
+      // Se entrega lo ya visto: si no, quien espera la primera lectura se quedaría cargando.
+      if (snap.empty && snap.metadata.fromCache && dayCache.has(localDate)) { onChange(dayCache.get(localDate)!); return; }
       const games = onlyKnown(snap.docs.map(d => d.data() as BkGameDoc));
       dayCache.set(localDate, games);
       onChange(games);
