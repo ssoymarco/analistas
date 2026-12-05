@@ -1,5 +1,6 @@
-// Pestaña Cuadro (o Liguilla) del perfil de liga: el campeón si ya lo hay, el
-// cuadro de eliminatorias y la nota de cómo se lee.
+// Pestaña Cuadro (o Liguilla) del perfil de liga: el cuadro común de
+// eliminatorias (con el campeón arriba y su nota) y, en la Copa del Rey, la nota
+// de que se sortea ronda por ronda.
 import React from 'react';
 import { StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -7,21 +8,22 @@ import { Text } from '../../../ui/Text';
 import { lh, useV2 } from '../../../theme/v2';
 import type { CupLeg } from '../../../services/football/rounds';
 import type { Team } from '../../../data/types';
-import { Bracket, ChampionCard, championOf, type BracketColumn } from '../Bracket';
+import { FbCuadro, type BracketColumn } from '../Bracket';
 
-export function CuadroPane({ columns, onPressTeam, onPressLeg }: {
+const COPA_DEL_REY = 143;
+
+export function CuadroPane({ columns, leagueId, onPressTeam, onPressLeg }: {
   columns: BracketColumn[];
+  leagueId: number;
   onPressTeam: (team: Team) => void;
   onPressLeg: (leg: CupLeg) => void;
 }) {
   const v = useV2();
   const { t } = useTranslation();
-  const champion = championOf(columns);
   return (
     <>
-      {!!champion && <ChampionCard team={champion} />}
-      <Bracket columns={columns} onPressTeam={onPressTeam} onPressLeg={onPressLeg} />
-      <Text style={[s.cap, { color: v.t3 }]}>{t('lx.bracketCap')}</Text>
+      <FbCuadro columns={columns} leagueId={leagueId} onPressTeam={onPressTeam} onPressLeg={onPressLeg} />
+      {leagueId === COPA_DEL_REY && <Text style={[s.cap, { color: v.t3 }]}>{t('cq.capCdr')}</Text>}
     </>
   );
 }

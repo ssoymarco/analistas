@@ -49,6 +49,7 @@ import { TablaPane } from './panes/TablaPane';
 import { HistorialPane } from './panes/HistorialPane';
 import { useGameBell } from '../../avisos/GameBell';
 import { Toast, useToast } from '../../noticias/Parts';
+import { PageScrollContext } from '../../../ui/v2/Cuadro';
 
 /**
  * La campana del partido (mientras no haya terminado) va entre el título y el
@@ -120,6 +121,10 @@ export function NflMatchScreen({ route }: { route: { params: { gameId: number | 
   const scrollRef = useRef<ScrollView>(null);
   const headH = useRef(0);
   const scrollY = useRef(0);
+  // El cuadro de la pestaña Tabla baja la pantalla hasta la llave del partido si quedó fuera de la vista.
+  const pageScroll = useMemo(() => ({
+    scrollBy: (dy: number) => scrollRef.current?.scrollTo({ y: Math.max(0, scrollY.current + dy), animated: true }),
+  }), []);
   const goTab = useCallback((key: NflTabKey) => {
     haptics.selection();
     setTab(key);
@@ -392,7 +397,9 @@ export function NflMatchScreen({ route }: { route: { params: { gameId: number | 
         </View>
 
         {/* 2 · Contenido */}
-        <View style={s.pane}>{pane}</View>
+        <PageScrollContext.Provider value={pageScroll}>
+          <View style={s.pane}>{pane}</View>
+        </PageScrollContext.Provider>
       </ScrollView>
     </>,
   );

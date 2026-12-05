@@ -20,6 +20,8 @@ import { displayTeam, localDateOf, statusFromShort } from './base';
 /** One leg (match) of a knockout tie. */
 export interface CupLeg {
   fixtureId: string;
+  /** Kick-off, unix seconds (orders the ties in the bracket). */
+  timestamp?: number;
   date: string;              // local "YYYY-MM-DD"
   status: MatchStatus;
   homeTeam: Team;
@@ -283,6 +285,7 @@ function mapTie(id: string, fixtures: FbFixtureLite[], opts: BracketOptions): Cu
     const pens = typeof f.homePen === 'number' && typeof f.awayPen === 'number';
     return {
       fixtureId: f.id,
+      timestamp: f.timestamp,
       date: localDateOf(f.timestamp),
       status,
       homeTeam: teamOf(f.homeId, f.homeName),

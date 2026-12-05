@@ -12,6 +12,7 @@ import { parseRound } from '../../../services/football/rounds';
 import { ordinal } from '../../../utils/ordinal';
 import type { MatchPaneProps } from '../types';
 import { liveTable, type LiveRow } from './liveTable';
+import { zoneColor as zoneColorOf } from '../tabla/zones';
 import { Cap, LiveTag, More, Story } from './Bits';
 
 /** Solo mueven la tabla los partidos de la fase regular (una liguilla no). */
@@ -51,7 +52,7 @@ export function LiveTableBlock({ match, standings, phase, goTab }: Pick<MatchPan
     ? t('mx.resumen.tableDraw', { a: say(H), b: say(A) })
     : t('mx.resumen.tableWin', { winner: win.row.team.name, move: say(win, true), other: say(lose) });
 
-  const zoneColor = (z: LiveRow['zone']) => (z === 1 ? v.emerald : z === 2 ? v.accent : z === 3 ? '#f59e0b' : z === 'r' ? v.live : null);
+  const zoneColor = (z: LiveRow['zone']) => (z ? zoneColorOf(z, v) : null);
 
   return (
     <Blk title={t('mx.resumen.liveTableTitle')} right={<LiveTag label={t('mx.resumen.live')} />}>

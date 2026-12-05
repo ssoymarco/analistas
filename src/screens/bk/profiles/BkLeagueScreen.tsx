@@ -147,7 +147,7 @@ export function BkLeagueScreen({ route }: { route: { params: { leagueId: number;
   } else if (on === 'playoffs') {
     pane = (
       <PlayoffsPane
-        series={series} playin={playin} model={model} teams={teams} label={lbl}
+        series={series} playin={playin} index={data.ix ?? { leagueId, season, games: [], teams }} teams={teams} label={lbl}
         final={past || (!!finSeries?.win)}
       />
     );

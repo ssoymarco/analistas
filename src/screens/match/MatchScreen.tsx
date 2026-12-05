@@ -52,6 +52,7 @@ import { AlineacionesPane } from './panes/AlineacionesPane';
 import { EstadisticasPane } from './panes/EstadisticasPane';
 import { TablaPane } from './panes/TablaPane';
 import { HistorialPane } from './panes/HistorialPane';
+import { PageScrollContext } from '../../ui/v2/Cuadro';
 
 type Props = NativeStackScreenProps<PartidosStackParamList, 'MatchDetail'>;
 
@@ -207,6 +208,10 @@ export const MatchScreen: React.FC<Props> = ({ route }) => {
   const scrollRef = useRef<ScrollView>(null);
   const headH = useRef(0);
   const scrollY = useRef(0);
+  // El cuadro de la pestaña Tabla baja la pantalla hasta la llave del partido si quedó fuera de la vista.
+  const pageScroll = useMemo(() => ({
+    scrollBy: (dy: number) => scrollRef.current?.scrollTo({ y: Math.max(0, scrollY.current + dy), animated: true }),
+  }), []);
   const goTab = useCallback((key: MatchTabKey) => {
     haptics.selection();
     setTab(key);
@@ -469,6 +474,7 @@ export const MatchScreen: React.FC<Props> = ({ route }) => {
         </View>
 
         {/* 2 · Contenido de la pestaña */}
+        <PageScrollContext.Provider value={pageScroll}>
         <View style={s.pane}>
           {loading && !detail ? (
             <SkeletonMatchDetail />
@@ -484,6 +490,7 @@ export const MatchScreen: React.FC<Props> = ({ route }) => {
             <HistorialPane {...paneProps} />
           )}
         </View>
+        </PageScrollContext.Provider>
       </ScrollView>
 
       <MatchNotificationsSheet

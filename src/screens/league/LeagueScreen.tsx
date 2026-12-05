@@ -274,7 +274,7 @@ export const LeagueScreen: React.FC<Props> = ({ route }) => {
                 onPressTeam={openTeam}
               />
             ) : tab === 'cuadro' ? (
-              <CuadroPane columns={columns} onPressTeam={openTeam} onPressLeg={openLeg} />
+              <CuadroPane columns={columns} leagueId={leagueId} onPressTeam={openTeam} onPressLeg={openLeg} />
             ) : tab === 'partidos' ? (
               <PartidosPane leagueId={leagueId} matches={matches} past={past} onPressMatch={openMatch} />
             ) : tab === 'lideres' ? (
