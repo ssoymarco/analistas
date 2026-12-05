@@ -185,7 +185,7 @@ Sin aviso por cada canasta (serían cientos por partido).
 
 | N.º | Evento | Aviso | Interruptor | Quién lo recibe | Modo Estadio |
 | --- | --- | --- | --- | --- | --- |
-| E1 | Recordatorio | ⏰ Dodgers vs Yankees empieza en 15 min | Recordatorio | Seguidores | No |
+| E1 | Recordatorio | ⏰ Yankees vs Dodgers empieza en 15 min (visitante primero, como los demás avisos; decisión del dueño, 6-dic-2026) | Recordatorio | Seguidores | No |
 | E2 | Empieza | ⚾ ¡Play ball! · Yankees en Dodgers | Inicio del juego | Seguidores | No |
 | E3 | Cada carrera (apagado de fábrica: pueden ser muchos) | ⚾ Carrera de Dodgers · Yankees 2-3 Dodgers · baja de la 5.ª | Cada carrera | Seguidores | Sí |
 | E4 | Cambio de ventaja: un equipo toma la delantera o empata | 🔄 Dodgers le da la vuelta · Yankees 2-3 Dodgers · baja de la 5.ª | Cambio de ventaja | Seguidores | Sí |

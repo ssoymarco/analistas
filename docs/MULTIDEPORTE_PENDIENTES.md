@@ -1055,6 +1055,14 @@ Código escrito el 5-dic-2026, **sin desplegar** (docs/BEISBOL_SERVIDOR.md).
 - [ ] Repetir la medición con MLB en la pretemporada (19-feb-2027): confirmar que se comporta igual y ver juegos
       suspendidos o pospuestos.
 
+- **Decisiones del dueño sobre el servidor de béisbol (6-dic-2026, «usa tus recomendaciones»):**
+  - LMP: dos vueltas (juegos 1–34 y 35–68), puntos por lugar al cierre de cada una (10, 9.5, 9 … 5.5) y los 8 mejores
+    a playoffs.
+  - LMB: 6 por zona a playoffs.
+  - Recordatorio (E1) con el visitante primero, como los demás avisos: «⏰ Yankees vs Dodgers empieza en 15 min».
+  - «Cambio de ventaja» (E4): cuando el que iba abajo empata o se pone arriba; la primera carrera desde 0-0 no lo manda.
+  - Entradas extra con el visitante arriba tras un «FT» del proveedor: el final espera 20 minutos sin cambios.
+
 ### Fútbol: lo que entrega el proveedor (verificado el 2-dic-2026 con la temporada 2026, plan Pro)
 
 API-Sports, `v3.football`. **Es la misma cuenta que usa la app en producción: 7,500 llamadas al día, compartidas.**
