@@ -13,7 +13,9 @@ import { BkHomeScreen } from '../bk/home/BkHomeScreen';
 import { NflHomeScreen, nflMenuText } from '../nfl/home/NflHomeScreen';
 import { F1HomeScreen } from '../f1/home/F1HomeScreen';
 import { f1MenuText } from '../f1/home/useF1Home';
-import { useCurrentSport } from '../../navigation/currentSport';
+import { View } from 'react-native';
+import { useCurrentSport, useStartSport, useStartSportDecided } from '../../navigation/currentSport';
+import { useV2 } from '../../theme/v2';
 import { setSportStatus, useSportStatus } from '../../navigation/sportSheet';
 import { sportEntry } from '../../config/sports';
 import { countBkGamesByDay } from '../../services/basketball/read';
@@ -96,7 +98,10 @@ function useF1MenuStatus() {
 
 export function SportHome() {
   const sport = useCurrentSport();
+  const decided = useStartSportDecided();
+  const v = useV2();
   const navigation = useNavigation();
+  useStartSport();
   const { t } = useTranslation();
   useBkMenuStatus();
   useNflMenuStatus();
@@ -110,6 +115,8 @@ export function SportHome() {
     });
   }, [navigation, sport, t]);
 
+  // Un instante al abrir: aún no se sabe si abre en Favoritos o en un deporte.
+  if (!decided) return <View style={{ flex: 1, backgroundColor: v.bg }} />;
   if (sport === 'mio') return <MioScreen />;
   if (sport === 'bk' && sportEntry('bk').built) return <BkHomeScreen />;
   if (sport === 'nfl' && sportEntry('nfl').built) return <NflHomeScreen />;

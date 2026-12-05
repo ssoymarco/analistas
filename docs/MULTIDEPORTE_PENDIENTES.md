@@ -25,6 +25,12 @@ https://claude.ai/artifact/VxL3pzyfZnXYTCb9bqQ2Pu. Código en `docs/prototipos/m
 - Si ninguno de tus equipos juega ese día: "Lo que sigue" y "Lo último" de cada uno.
 - **Pantalla inicial**: Favoritos si sigues equipos de dos o más deportes; si sigues un solo deporte,
   ese deporte. Después recuerda la última elegida.
+  **Aclarado por el dueño el 5-dic-2026:** solo fútbol → Fútbol; solo F1 → Motor; deportes mezclados → Favoritos.
+  En la app: se recuerda solo lo que la persona elige en el menú; lo que la app elige sola no se recuerda, así que
+  quien sigue solo fútbol y luego agrega la NBA pasa a abrir en Favoritos.
+- **Buscar sin teclado al abrir** (dueño, 5-dic-2026): al abrir la búsqueda no sube el teclado; primero se ven
+  las recientes, lo que sigues y las sugerencias. El teclado sube al tocar la caja. (El prototipo aún lo enfoca
+  solo: hay que quitarlo ahí también.)
 - **Seguir** está disponible en la previa, en vivo y en partidos terminados. La campana del partido sirve para
   **seguir solo ese partido** (sin seguir al equipo): avisa inicio, final y cierre apretado, y el partido
   aparece en Favoritos hasta que termina.

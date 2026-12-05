@@ -212,7 +212,7 @@ function MoreSports({ afterList }: { afterList: boolean }) {
         {sports.map((sp, i) => (
           <Pressable
             key={sp.id}
-            onPress={() => setCurrentSport(sp.id)}
+            onPress={() => setCurrentSport(sp.id, { remember: true })}
             accessibilityRole="button"
             style={({ pressed }) => [
               s.mrw,

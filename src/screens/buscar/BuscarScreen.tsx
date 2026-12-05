@@ -323,7 +323,8 @@ export function BuscarScreen({ showChips }: Props) {
             onChangeText={onChangeQuery}
             onFocus={() => setFocused(true)}
             onBlur={() => setFocused(false)}
-            autoFocus
+            // Sin teclado al abrir (decisión del dueño, 5-dic): primero se ven
+            // las búsquedas recientes, lo que sigues y las sugerencias.
             placeholder={t('bx.searchPh')}
             placeholderTextColor={v.t3}
             style={[s.input, { color: v.t1 }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]}

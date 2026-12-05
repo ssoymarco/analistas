@@ -97,6 +97,8 @@ interface FavoritesContextType {
   toggleFollowSport: (key: string) => void;
   /** Ya se leyó del teléfono lo que se sigue de los otros deportes (para los avisos). */
   sportFollowsLoaded: boolean;
+  /** Ya se leyó del teléfono lo que se sigue de fútbol. */
+  favoritesLoaded: boolean;
   /** True while the initial Firestore sync is in progress */
   isSyncing: boolean;
 }
@@ -124,6 +126,7 @@ const FavoritesContext = createContext<FavoritesContextType>({
   isFollowingSport: () => false,
   toggleFollowSport: () => {},
   sportFollowsLoaded: false,
+  favoritesLoaded: false,
   isSyncing: false,
 });
 
@@ -762,6 +765,7 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
       followedLeagueIds, isFollowingLeague, toggleFollowLeague, replaceFollowedLeagues,
       rivalTeamIds, isRivalTeam, toggleRivalTeam,
       followedSportKeys, isFollowingSport, toggleFollowSport, sportFollowsLoaded,
+      favoritesLoaded,
       isSyncing,
     }}>
       {children}

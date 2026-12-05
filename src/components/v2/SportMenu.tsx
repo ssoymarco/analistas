@@ -44,7 +44,7 @@ export function SportRows({ current, onSelect, inSheet }: SportRowsProps) {
         key={sp.id}
         disabled={!sp.built}
         onPress={() => {
-          setCurrentSport(sp.id);
+          setCurrentSport(sp.id, { remember: true });
           onSelect(sp.id);
         }}
         accessibilityRole="menuitem"
