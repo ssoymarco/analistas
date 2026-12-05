@@ -136,6 +136,9 @@ https://claude.ai/artifact/VxL3pzyfZnXYTCb9bqQ2Pu. Código en `docs/prototipos/m
 - **Béisbol se lanza ya, con la Liga Mexicana del Pacífico (LMP) como liga completa** además de MLB y LMB (5-dic-2026):
   está en temporada. Quien descargue hoy elige de una vez sus equipos de México y de EUA en la bienvenida. Detalle en
   «Béisbol: Liga Mexicana del Pacífico como liga completa».
+- **Las fotos de los jugadores las entrega el proveedor, tal como llegan** (5-dic-2026): no se recortan ni se guardan
+  en nuestro servidor. En Alineaciones van en círculo sobre un fondo suave. Detalle en «Fútbol: pestaña Alineaciones
+  rediseñada».
 
 ## Lo que el proveedor da y no da (básquetbol, verificado)
 
@@ -1374,7 +1377,14 @@ Decisiones tomadas al construirlo:
   **«Compartir»**. La imagen es la tarjeta de la cancha (liga y fecha, los dos encabezados, la cancha) con la barra
   «ANALISTAS · analistasapp.com». **Sin publicidad** (misma decisión del 12-jul-2026 para la app publicada).
 - Sin formación (copas menores) no hay cancha: van en lista por línea, con las mismas fotos e íconos.
-- La cancha creció un poco (proporción 100:194) para que quepan las calificaciones con cinco líneas por equipo.
+- **Todo más grande (pedido del dueño, 5-dic-2026: «todo se ve muy pequeño»).** En la cancha: foto de 44 px, apellido
+  y número a 11.5 px, calificación a 11.5 px, minuto de cambio a 10.5 px e íconos de 17 px. La cancha ocupa todo el
+  ancho de la tarjeta y mide 100:204. Con 4 o 5 jugadores en una línea se reparten a todo el ancho. También crecieron
+  el encabezado de cada equipo, la leyenda, los entrenadores, la banca y «Sin actividad». Si un apellido no cabe, se
+  corta con puntos suspensivos (pasa con los muy largos en líneas de 4 o 5).
+- **Las fotos se quedan en círculo y las sigue entregando el proveedor (decisión del dueño, 5-dic-2026).** Se probó
+  quitar el círculo recortando el fondo blanco (se ve bien y el recorte funciona en las 3,195 fotos con cuadro blanco),
+  pero obliga a guardar y entregar las fotos desde nuestro servidor. El dueño prefirió dejarlo como está. No reabrir.
 - **El círculo central es un círculo** (corrección pedida por el dueño, 5-dic-2026: se veía ovalado). También la media
   luna de cada área y las esquinas. En la app v2 hay que cuidar lo mismo: si la cancha se estira, los radios se ajustan.
 - El proveedor manda el apóstrofo de algunos nombres como `&apos;` (O'Shea, M'Bala): el prototipo ya lo corrige;
