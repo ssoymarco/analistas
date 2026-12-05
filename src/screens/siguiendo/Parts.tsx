@@ -25,8 +25,8 @@ export function HeartIcon({ size = 17, color }: { size?: number; color: string }
 
 export function SigAvatar({ item, big }: { item: SigItem; big?: boolean }) {
   const v = useV2();
-  const box = big ? 44 : 38;
-  const radius = big ? 12 : 10;
+  const box = 44;
+  const radius = 12;
   const [failed, setFailed] = React.useState(false);
   const hasImage = isImageUri(item.image) && !failed;
   // Jugador: la cara común, en círculo y sin el cuadro (`.sgi:has(.jf)`); sin foto, la silueta.
@@ -39,7 +39,7 @@ export function SigAvatar({ item, big }: { item: SigItem; big?: boolean }) {
       </Text>
     );
   } else if (hasImage && item.type === 'team') {
-    const size = big ? 32 : 28;
+    const size = 32;
     inner = (
       <Image
         source={{ uri: item.image }}
@@ -415,8 +415,8 @@ const s = StyleSheet.create({
   sgr: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingRight: 12 },
   sgm: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 11, paddingVertical: 10, paddingLeft: 14 },
   tx: { flex: 1, minWidth: 0 },
-  name: { fontSize: 14, fontWeight: '700', lineHeight: lh(14) },
-  sub: { fontSize: 11, lineHeight: lh(11) },
+  name: { fontSize: 15, fontWeight: '700', lineHeight: lh(15) },
+  sub: { fontSize: 12, lineHeight: lh(12) },
   pin: { width: 30, height: 30, alignItems: 'center', justifyContent: 'center', opacity: 0.8 },
   pinT: { fontSize: 13, lineHeight: lh(13) },
   sgf: { width: 96, alignItems: 'center', paddingVertical: 7, borderRadius: 15, borderWidth: 1.5 },

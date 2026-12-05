@@ -558,7 +558,7 @@ function OppRow({ c, o, r }: { c: Ctx; o: string; r: [number, number] }) {
   const v = useV2();
   return (
     <Pressable onPress={() => c.openTeam(o)} accessibilityRole="button" style={[s.lrow, { borderTopColor: v.border2 }]}>
-      <Crest team={T(c.S, o)} size={26} />
+      <View style={{ width: 44, height: 44, padding: 4 }}><Crest team={T(c.S, o)} size={36} /></View>
       <Text numberOfLines={1} style={[s.lrowB, { color: v.t1 }]}>{T(c.S, o).s}</Text>
       <Text style={[s.lrowV, { color: v.t1 }]}>{`${r[0]}-${r[1]}`}</Text>
     </Pressable>
@@ -709,6 +709,6 @@ const s = StyleSheet.create({
   moB: { fontSize: 10.5, fontWeight: '700', lineHeight: lh(10.5) },
 
   lrow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 9, paddingHorizontal: 14, borderTopWidth: 1 },
-  lrowB: { flex: 1, minWidth: 0, fontSize: 14, fontWeight: '700', lineHeight: lh(14) },
+  lrowB: { flex: 1, minWidth: 0, fontSize: 15, fontWeight: '700', lineHeight: lh(15) },
   lrowV: { minWidth: 56, paddingHorizontal: 6, textAlign: 'right', fontSize: 15, fontWeight: '800', lineHeight: lh(15), fontVariant: ['tabular-nums'] },
 });

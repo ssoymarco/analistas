@@ -338,7 +338,7 @@ function Numbers({ k, ix }: { k: BbLeagueKey; ix: BbSeasonIndex | null }) {
   const e = top(s => s.r1w / ((s.r1w + s.r1l) || 1)), f = top(s => s.sho), g2 = top(s => s.hw / ((s.hw + s.hl) || 1)), h = top(s => s.aw / ((s.aw + s.al) || 1));
   const ldr = (lab: string, s: BbTeamAgg, val: string) => {
     const tm = bbTeamOf(k, ix, s.t);
-    return <LRow key={lab} avNode={<BbCrest team={tm} size={26} />} name={tm.short} sub={lab} value={val} onPress={() => nav.team(s.t)} />;
+    return <LRow key={lab} avNode={<View style={{ width: 44, height: 44, padding: 4 }}><BbCrest team={tm} size={36} /></View>} name={tm.short} sub={lab} value={val} onPress={() => nav.team(s.t)} />;
   };
   return (
     <>
