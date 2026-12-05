@@ -101,7 +101,7 @@ export type PartidosStackParamList = {
     seasonId?: number;
   };
   GlobalSearch: undefined;
-  NotificationSettings: { sport?: 'fb' } | undefined;
+  NotificationSettings: { sport?: 'fb' | 'bk' | 'nfl' | 'f1' } | undefined;
   Streak: undefined;
 } & BkStackParams & NflStackParams & F1StackParams;
 
@@ -152,7 +152,7 @@ export type PerfilStackParamList = {
   HazteTitular: { source?: 'icon' | 'momios' | 'promo' | 'level_badge' } | undefined;
   AppIcon: undefined;
   Streak: undefined;
-  NotificationSettings: { sport?: 'fb' } | undefined;
+  NotificationSettings: { sport?: 'fb' | 'bk' | 'nfl' | 'f1' } | undefined;
 };
 
 /**

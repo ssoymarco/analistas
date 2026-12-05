@@ -23,7 +23,7 @@ import { Text } from '../../../ui/Text';
 import { lh, useV2 } from '../../../theme/v2';
 import { scoreFont } from '../../../theme/fonts';
 import { RoundButton } from '../../../ui/v2/RoundButton';
-import { BackIcon, CheckIcon, ClockIcon, ShareIcon } from '../../../ui/v2/icons';
+import { BackIcon, BellIcon, CheckIcon, ClockIcon, ShareIcon } from '../../../ui/v2/icons';
 import { TeamLogo } from '../../../ui/v2/TeamLogo';
 import { Note } from '../../../ui/v2/Blk';
 import { SkeletonMatchDetail } from '../../../components/Skeleton';
@@ -47,12 +47,14 @@ import { AlinPane } from './panes/AlinPane';
 import { StatsPane } from './panes/StatsPane';
 import { TablaPane } from './panes/TablaPane';
 import { HistorialPane } from './panes/HistorialPane';
+import { useGameBell } from '../../avisos/GameBell';
+import { Toast, useToast } from '../../noticias/Parts';
 
 /**
- * La campana del partido, el Modo Estadio y «Seguir solo este partido» quedan
- * ocultos: los avisos de la NFL están apagados en el servidor
- * (docs/NFL_SERVIDOR.md, paso 7) y mostrarlos sería fingir que avisan. Cuando
- * existan, van entre el título y el botón de compartir, como en fútbol.
+ * La campana del partido (mientras no haya terminado) va entre el título y el
+ * botón de compartir, y «Seguir solo este partido» al final de la Previa
+ * (avisos/GameBell.tsx). El Modo Estadio no aparece: el servidor de la NFL
+ * todavía no retrasa avisos (docs/NFL_SERVIDOR.md §8).
  */
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -68,6 +70,9 @@ export function NflMatchScreen({ route }: { route: { params: { gameId: number | 
   const navigation = useNavigation<any>();
   const { isFollowingSport, toggleFollowSport } = useFavorites();
   const { game, detail, loading } = useNflGame(gameId);
+  const bell = useGameBell('nfl', game);
+  const [toast, showToast] = useToast();
+  const onBell = useCallback(() => showToast(bell.toggle()), [bell, showToast]);
 
   const view = useMemo(() => (game ? toView(game) : null), [game]);
   const season = game?.season;
@@ -168,6 +173,7 @@ export function NflMatchScreen({ route }: { route: { params: { gameId: number | 
     <SafeAreaView style={{ flex: 1, backgroundColor: v.bg }} edges={['top']}>
       <StatusBar style={v.isDark ? 'light' : 'dark'} />
       {children}
+      <Toast message={toast} />
     </SafeAreaView>
   );
   const back = (
@@ -211,7 +217,7 @@ export function NflMatchScreen({ route }: { route: { params: { gameId: number | 
   const paneProps: NflPaneProps = {
     view, detail, box, tl, played: !sched, standings, teamStats, rows, teams, info, comp,
     dateLong, dateShort, startText, timeOf, openTeam, openPlayer, openGame, goTab,
-    rawL, rawR, colL: mixColor(rawL, 86, v.t1), colR: mixColor(rawR, 86, v.t1),
+    bellOn: bell.on, onBell, rawL, rawR, colL: mixColor(rawL, 86, v.t1), colR: mixColor(rawR, 86, v.t1),
   };
 
   // ── Piezas ──
@@ -299,6 +305,11 @@ export function NflMatchScreen({ route }: { route: { params: { gameId: number | 
             <TeamLogo logo={R.logo} size={24} />
           </Animated.View>
         </View>
+        {!final && (
+          <RoundButton size={34} on={bell.on} onPress={onBell} accessibilityLabel={t('av5.followGame')}>
+            {color => <BellIcon size={17} color={color} />}
+          </RoundButton>
+        )}
         <RoundButton size={34} onPress={share} accessibilityLabel={t('nflm.shareGame')}>
           {color => <ShareIcon size={17} color={color} />}
         </RoundButton>

@@ -3,8 +3,10 @@
 //     «Notificaciones»: qué es esto, el interruptor general y un renglón por
 //     deporte con lo que tiene encendido;
 //   - con `{ sport: 'fb' }` (la campana de Fútbol, o el renglón del índice),
-//     «Notificaciones de fútbol» (AvisosDeporteScreen).
-// El índice lista solo los deportes que ya existen en la app.
+//     «Notificaciones de fútbol» (AvisosDeporteScreen);
+//   - con `{ sport: 'bk' | 'nfl' | 'f1' }`, «Notificaciones de básquetbol / NFL /
+//     motor» (AvisosSportScreen).
+// El índice lista solo los deportes que ya existen en la app (config/sports.ts).
 import React from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -18,16 +20,29 @@ import { useTabBarScrollProps } from '../../navigation/tabBar';
 import { AvisosTop, NavRow, Pc, Sec, SLabel, SwRow } from './parts';
 import { PermissionRow } from './PermissionRow';
 import { AvisosDeporteScreen } from './AvisosDeporteScreen';
+import { AvisosSportScreen } from './AvisosSportScreen';
 import { footballSummary, useFootballToggles } from './data';
+import { sportSummary } from './sportData';
+import { sportEntry } from '../../config/sports';
+import { useSportNotif } from '../../services/sportNotif';
 
 /** Parámetros de la ruta `NotificationSettings`. */
-export type AvisosParams = { sport?: 'fb' } | undefined;
+export type AvisosParams = { sport?: 'fb' | 'bk' | 'nfl' | 'f1' } | undefined;
 
 export function AvisosScreen() {
   const route = useRoute();
   const sport = (route.params as AvisosParams)?.sport;
-  return sport === 'fb' ? <AvisosDeporteScreen /> : <AvisosIndex />;
+  if (sport === 'fb') return <AvisosDeporteScreen />;
+  if (sport === 'bk' || sport === 'nfl' || sport === 'f1') return <AvisosSportScreen sport={sport} />;
+  return <AvisosIndex />;
 }
+
+/** Los renglones del índice después de Fútbol, en el orden del prototipo. */
+const OTHER: Array<{ id: 'bk' | 'nfl' | 'f1'; nameKey: string }> = [
+  { id: 'bk', nameKey: 'sports.basketball' },
+  { id: 'nfl', nameKey: 'sports.nfl' },
+  { id: 'f1', nameKey: 'sports.motor' },
+];
 
 function AvisosIndex() {
   const v = useV2();
@@ -38,6 +53,9 @@ function AvisosIndex() {
   const fbSummary = footballSummary(prefs, {
     off: t('ax.sumOff'), goals: t('ax.sumGoals'), cards: t('ax.sumCards'), end: t('ax.sumEnd'),
   });
+  const sp = useSportNotif();
+  const others = OTHER.filter(o => sportEntry(o.id).built);
+  const push = (sport: string) => (navigation as unknown as { push: (n: string, p: object) => void }).push('NotificationSettings', { sport });
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: v.bg }} edges={['top']}>
@@ -69,9 +87,19 @@ function AvisosIndex() {
             icon={<SportIcon sport="fb" size={20} color={v.t2} />}
             label={t('sports.football')}
             desc={fbSummary}
-            onPress={() => (navigation as unknown as { push: (n: string, p: object) => void }).push('NotificationSettings', { sport: 'fb' })}
-            last
+            onPress={() => push('fb')}
+            last={!others.length}
           />
+          {others.map((o, i) => (
+            <NavRow
+              key={o.id}
+              icon={<SportIcon sport={o.id} size={20} color={v.t2} />}
+              label={t(o.nameKey)}
+              desc={sportSummary(o.id, sp.prefs, t)}
+              onPress={() => push(o.id)}
+              last={i === others.length - 1}
+            />
+          ))}
         </Sec>
       </ScrollView>
     </SafeAreaView>

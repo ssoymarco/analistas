@@ -98,7 +98,7 @@ export function Countdown({ to, style }: { to: number; style: StyleProp<TextStyl
 }
 
 /** Bloque de espera: un emoji grande, la fecha, la cuenta regresiva y qué se verá ahí. */
-export function Wait({ big, title, cdTo, body }: { big: string; title: string; cdTo?: number; body?: string }) {
+export function Wait({ big, title, cdTo, body, children }: { big: string; title: string; cdTo?: number; body?: string; children?: React.ReactNode }) {
   const v = useV2();
   return (
     <View style={[s.wait, { backgroundColor: v.card }]}>
@@ -106,6 +106,7 @@ export function Wait({ big, title, cdTo, body }: { big: string; title: string; c
       <Text style={[s.waitB, { color: v.t1 }]}>{title}</Text>
       {cdTo != null && <Countdown to={cdTo} style={[s.waitCd, { color: v.emerald }]} />}
       {!!body && <Text style={[s.waitP, { color: v.t3 }]}>{body}</Text>}
+      {children}
     </View>
   );
 }

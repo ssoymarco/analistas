@@ -34,4 +34,7 @@ export interface BkPaneProps {
   openTeam: (teamId: string) => void;
   openPlayer: (playerId: string) => void;
   openGame: (gameId: string) => void;
+  /** La campana del partido: encendida, y qué hacer al tocar «Seguir solo este partido». */
+  bellOn: boolean;
+  onBell: () => void;
 }

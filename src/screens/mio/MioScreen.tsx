@@ -144,9 +144,9 @@ export function MioScreen() {
               {list.map((x, i) => (x.kind === 'fb' ? (
                 <FavCard key={x.id} match={x.m} last={i === list.length - 1} onPress={openMatch} />
               ) : x.kind === 'bk' ? (
-                <BkCard key={x.id} game={x.g} meta={bkCompLabel(x.g, t)} last={i === list.length - 1} onPress={openGame} />
+                <BkCard key={x.id} game={x.g} meta={bkCompLabel(x.g, t)} why={bk.only.has(String(x.g.id)) ? t('av5.whyGame') : undefined} last={i === list.length - 1} onPress={openGame} />
               ) : x.kind === 'nfl' ? (
-                <NflCard key={x.id} game={x.g} meta={nflCompLabel(x.g, t)} last={i === list.length - 1} onPress={openNfl} />
+                <NflCard key={x.id} game={x.g} meta={nflCompLabel(x.g, t)} why={nfl.only.has(String(x.g.id)) ? t('av5.whyGame') : undefined} last={i === list.length - 1} onPress={openNfl} />
               ) : f1.sd ? (
                 <F1FavCard key={x.id} sd={f1.sd} item={x.x} last={i === list.length - 1} onPress={openF1} />
               ) : null))}

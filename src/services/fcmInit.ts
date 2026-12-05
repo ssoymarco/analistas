@@ -62,6 +62,8 @@ const FCM_INIT_VERSION_KEY = 'analistas_fcm_init_version';
 //   Leagues are display-only — no FCM subscriptions.
 const FCM_INIT_VERSION     = '2';
 const SUBSCRIBED_TOPICS_KEY = 'analistas_fcm_subscribed_topics';
+// Temas de básquetbol, NFL y Motor (fcmTopics.SPORT_TOPICS_KEY): se borran junto con los de fútbol.
+const SPORT_TOPICS_KEY = 'analistas_fcm_sport_topics';
 
 // Singleton promise so callers can `await fcmReady()` instead of racing
 // the root App useEffect — see FavoritesContext.reconcileSubscriptions.
@@ -180,6 +182,7 @@ async function doInitializeFCM(): Promise<string | null> {
     const storedVersion = await AsyncStorage.getItem(FCM_INIT_VERSION_KEY).catch(() => null);
     if (storedVersion !== FCM_INIT_VERSION) {
       await AsyncStorage.removeItem(SUBSCRIBED_TOPICS_KEY).catch(() => {});
+      await AsyncStorage.removeItem(SPORT_TOPICS_KEY).catch(() => {});
       await AsyncStorage.setItem(FCM_INIT_VERSION_KEY, FCM_INIT_VERSION).catch(() => {});
       addBreadcrumb('fcm', 'legacy subscribed-topics wiped');
     }

@@ -18,7 +18,7 @@ import { Text } from '../../../ui/Text';
 import { lh, useV2 } from '../../../theme/v2';
 import { scoreFont } from '../../../theme/fonts';
 import { RoundButton } from '../../../ui/v2/RoundButton';
-import { BackIcon, CheckIcon, ClockIcon, ShareIcon } from '../../../ui/v2/icons';
+import { BackIcon, BellIcon, CheckIcon, ClockIcon, ShareIcon } from '../../../ui/v2/icons';
 import { TeamLogo } from '../../../ui/v2/TeamLogo';
 import { Note } from '../../../ui/v2/Blk';
 import { SkeletonMatchDetail } from '../../../components/Skeleton';
@@ -42,16 +42,18 @@ import { JugadoresPane } from './panes/JugadoresPane';
 import { EquiposPane } from './panes/EquiposPane';
 import { TablaPane } from './panes/TablaPane';
 import { HistorialPane } from './panes/HistorialPane';
+import { useGameBell } from '../../avisos/GameBell';
+import { Toast, useToast } from '../../noticias/Parts';
 
 /** A partir de aquí el título deja su lugar al marcador compacto (`scrollTop > 118`). */
 const COMPACT_AT = 118;
 
 /**
- * La campana del partido, el Modo Estadio y «Seguir solo este partido» quedan
- * ocultos hasta que existan los avisos de básquetbol (el servidor los tiene
- * apagados, docs/NBA_SERVIDOR.md, paso 7): mostrarlos sería fingir que avisan.
+ * La campana del partido (mientras no haya terminado) va entre el título y el
+ * botón de compartir, y «Seguir solo este partido» al final de la Previa
+ * (avisos/GameBell.tsx). El Modo Estadio no aparece: el servidor de básquetbol
+ * todavía no retrasa avisos (docs/NBA_SERVIDOR.md §8, «Pendiente»).
  */
-// (No se dibujan: cuando existan, van entre el título y el botón de compartir, como en fútbol.)
 
 const NBA_ROUNDS = ['bkm.round1', 'bkm.round2', 'bkm.round3', 'bkm.round4'];
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -65,6 +67,9 @@ export function BkMatchScreen({ route }: { route: { params: { gameId: number | s
   const navigation = useNavigation<any>();
   const { isFollowingSport, toggleFollowSport } = useFavorites();
   const { game, detail, loading } = useBkGame(gameId);
+  const bell = useGameBell('bk', game);
+  const [toast, showToast] = useToast();
+  const onBell = useCallback(() => showToast(bell.toggle()), [bell, showToast]);
 
   const view = useMemo(() => (game ? toView(game) : null), [game]);
 
@@ -154,6 +159,7 @@ export function BkMatchScreen({ route }: { route: { params: { gameId: number | s
     <SafeAreaView style={{ flex: 1, backgroundColor: v.bg }} edges={['top']}>
       <StatusBar style={v.isDark ? 'light' : 'dark'} />
       {children}
+      <Toast message={toast} />
     </SafeAreaView>
   );
   const back = (
@@ -207,7 +213,7 @@ export function BkMatchScreen({ route }: { route: { params: { gameId: number | s
   const [rawL, rawR] = bkPairColors(L, R);
   const paneProps: BkPaneProps = {
     view, detail, standings, index, rows, comp, dateLong, dateShort, timeOf, openTeam, openPlayer, openGame,
-    rawL, rawR, colL: mixColor(rawL, 82, v.t1), colR: mixColor(rawR, 82, v.t1),
+    bellOn: bell.on, onBell, rawL, rawR, colL: mixColor(rawL, 82, v.t1), colR: mixColor(rawR, 82, v.t1),
   };
 
   // ── Piezas ──
@@ -296,6 +302,11 @@ export function BkMatchScreen({ route }: { route: { params: { gameId: number | s
             <TeamLogo logo={R.logo} size={24} />
           </Animated.View>
         </View>
+        {!view.past && (
+          <RoundButton size={34} on={bell.on} onPress={onBell} accessibilityLabel={t('av5.followGame')}>
+            {color => <BellIcon size={17} color={color} />}
+          </RoundButton>
+        )}
         <RoundButton size={34} onPress={share} accessibilityLabel={t('bkm.shareGame')}>
           {color => <ShareIcon size={17} color={color} />}
         </RoundButton>

@@ -95,6 +95,8 @@ interface FavoritesContextType {
   followedSportKeys: string[];
   isFollowingSport: (key: string) => boolean;
   toggleFollowSport: (key: string) => void;
+  /** Ya se leyó del teléfono lo que se sigue de los otros deportes (para los avisos). */
+  sportFollowsLoaded: boolean;
   /** True while the initial Firestore sync is in progress */
   isSyncing: boolean;
 }
@@ -121,6 +123,7 @@ const FavoritesContext = createContext<FavoritesContextType>({
   followedSportKeys: [],
   isFollowingSport: () => false,
   toggleFollowSport: () => {},
+  sportFollowsLoaded: false,
   isSyncing: false,
 });
 
@@ -137,6 +140,7 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
   const [favoriteIds,      setFavoriteIds]      = useState<string[]>([]);
   const [followedTeamIds,  setFollowedTeamIds]  = useState<string[]>([]);
   const [followedSportKeys, setFollowedSportKeys] = useState<string[]>([]);
+  const [sportFollowsLoaded, setSportFollowsLoaded] = useState(false);
   const [followedPlayerIds,setFollowedPlayerIds]= useState<string[]>([]);
   const [followedLeagueIds,setFollowedLeagueIds]= useState<string[]>([]);
   const [rivalTeamIds,     setRivalTeamIds]     = useState<string[]>([]);
@@ -230,7 +234,8 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
         const v = JSON.parse(raw ?? '[]');
         if (Array.isArray(v)) setFollowedSportKeys(v.map(String));
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setSportFollowsLoaded(true));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Unified FCM reconcile — single authoritative entry point ───────────────
@@ -754,7 +759,7 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
       followedPlayerIds, isFollowingPlayer, toggleFollowPlayer, replaceFollowedPlayers,
       followedLeagueIds, isFollowingLeague, toggleFollowLeague, replaceFollowedLeagues,
       rivalTeamIds, isRivalTeam, toggleRivalTeam,
-      followedSportKeys, isFollowingSport, toggleFollowSport,
+      followedSportKeys, isFollowingSport, toggleFollowSport, sportFollowsLoaded,
       isSyncing,
     }}>
       {children}

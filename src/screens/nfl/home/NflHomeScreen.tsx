@@ -118,8 +118,7 @@ export function NflHomeScreen() {
         onToggleMenu={() => setMenuOpen(o => !o)}
         streakDays={streakDays}
         onPressStreak={() => navigation.navigate('Streak')}
-        // Los ajustes de avisos de la NFL aún no existen en la app: abre el índice.
-        onPressBell={() => navigation.navigate('NotificationSettings')}
+        onPressBell={() => navigation.navigate('NotificationSettings', { sport: 'nfl' })}
         onPressSearch={SEARCH_IN_TAB_BAR ? undefined : () => navigation.navigate('GlobalSearch')}
       />
       <SportMenu

@@ -6,9 +6,10 @@
 //
 // Todo sale de Firestore (f1_season, f1_gp, f1_flow; ver docs/F1_SERVIDOR.md).
 //
-// · La campana de avisos y el Modo Estadio quedan ocultos: los avisos de Motor
-//   están apagados en el servidor y mostrarlos sería fingir que avisan. Van
-//   entre el título y el botón de compartir, como en el prototipo.
+// · La campana del Gran Premio va entre el título y el botón de compartir
+//   mientras no termina (abre «Avisos · Gran Premio de …», F1BellSheet); cada
+//   sesión por correrse dice «Avisarme de esta sesión». El Modo Estadio no
+//   aparece: el servidor de Motor todavía no retrasa avisos.
 // · El prototipo aún no tiene la vista en vivo de una sesión: mientras corre,
 //   la pestaña Sesiones muestra la misma tabla con los renglones que van
 //   llegando y la pastilla con el punto rojo.
@@ -47,6 +48,9 @@ import { ResumenPane } from './panes/ResumenPane';
 import { SesPane } from './panes/SesPane';
 import { CircPane } from './panes/CircPane';
 import { CampPane } from './panes/CampPane';
+import { F1Bell, F1BellSheet } from '../home/F1BellSheet';
+import { useF1Bells } from '../home/useF1Bells';
+import { Toast, useToast } from '../../noticias/Parts';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const DRV = 'f1:player:';
@@ -131,6 +135,10 @@ export function F1GpScreen({ route }: { route: { params: Params } }) {
   const openDriver = useCallback((id: string) => navigation.push('F1Driver', { driverId: id }), [navigation]);
   const openTeam = useCallback((id: string) => navigation.push('F1Team', { teamId: id }), [navigation]);
   const openChamp = useCallback(() => navigation.push('F1Champ', gp ? { season: gp.season } : undefined), [navigation, gp]);
+  const [toast, showToast] = useToast();
+  const bells = useF1Bells();
+  const [bellOpen, setBellOpen] = useState(false);
+
   const share = useCallback(async () => {
     if (!gp || !book) return;
     haptics.light();
@@ -145,6 +153,7 @@ export function F1GpScreen({ route }: { route: { params: Params } }) {
     <SafeAreaView style={{ flex: 1, backgroundColor: v.bg }} edges={['top']}>
       <StatusBar style={v.isDark ? 'light' : 'dark'} />
       {children}
+      <Toast message={toast} />
     </SafeAreaView>
   );
   const back = (
@@ -178,6 +187,7 @@ export function F1GpScreen({ route }: { route: { params: Params } }) {
       setSel(new Set(k === 'pod' ? R.slice(0, 3).map(r => r.d) : k === 'top' ? R.slice(0, 5).map(r => r.d) : k === 'mine' ? fd.filter(id => R.some(r => r.d === id)) : []));
     },
     goTab,
+    toast: showToast,
     openSession: k => navigation.push('F1Gp', { gpId: gp.id, tab: 'ses', ses: k }),
     openFullFlow: () => { setTab('ses'); setSes('race'); setSub('flow'); scrollRef.current?.scrollTo({ y: headH.current, animated: false }); },
     openDriver, openTeam, openChamp,
@@ -205,8 +215,9 @@ export function F1GpScreen({ route }: { route: { params: Params } }) {
             {gp.r != null ? t('f1g.roundOf', { r: gp.r, n: season.rounds }) : t('f1g.f1')}
           </Text>
         </Pressable>
-        {/* Aquí va la campana del Gran Premio cuando haya avisos de Motor. */}
-        <View style={s.ib} />
+        {st !== 'done' && !canc
+          ? <F1Bell top on={bells.gOn(gp)} onPress={() => setBellOpen(true)} label={t('av5.gpBell')} />
+          : <View style={s.ib} />}
         <RoundButton size={36} onPress={share} accessibilityLabel={t('f1g.share')}>
           {color => <ShareIcon size={20} color={color} />}
         </RoundButton>
@@ -264,6 +275,7 @@ export function F1GpScreen({ route }: { route: { params: Params } }) {
           <TrackLegend track={track} labels={{ s: n => t('f1g.sector', { n }), fin: t('f1g.finLine'), turn: t('f1g.turnNo') }} />
         </F1Sheet>
       )}
+      <F1BellSheet gp={bellOpen ? gp : null} now={now} onClose={() => setBellOpen(false)} onToast={showToast} />
     </>,
   );
 }

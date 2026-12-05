@@ -39,6 +39,8 @@ export interface GpCtx {
   setChamp: (k: 'd' | 't') => void;
   flowSel: Set<string>;
   toggleFlow: (id: string) => void;
+  /** Aviso de abajo («Te avisaremos de …»). */
+  toast: (msg: string) => void;
   presetFlow: (k: 'pod' | 'top' | 'mine' | 'none') => void;
   goTab: (k: GpTabKey) => void;
   openSession: (k: F1SessionKind) => void;

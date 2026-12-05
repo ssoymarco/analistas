@@ -115,8 +115,7 @@ export function BkHomeScreen() {
         onToggleMenu={() => setMenuOpen(o => !o)}
         streakDays={streakDays}
         onPressStreak={() => navigation.navigate('Streak')}
-        // Los ajustes de avisos de básquetbol aún no existen en la app: abre el índice.
-        onPressBell={() => navigation.navigate('NotificationSettings')}
+        onPressBell={() => navigation.navigate('NotificationSettings', { sport: 'bk' })}
         onPressSearch={SEARCH_IN_TAB_BAR ? undefined : () => navigation.navigate('GlobalSearch')}
       />
       <SportMenu

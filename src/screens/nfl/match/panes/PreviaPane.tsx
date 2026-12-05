@@ -1,7 +1,7 @@
 // Pestaña Previa del partido de la NFL (`panePrevia` del prototipo):
 // predicciones, hacia dónde se inclina el mercado, cómo llegan, ataque contra
-// defensa, bajas y dudas, los últimos enfrentamientos e Información. El botón
-// «Seguir solo este partido» no se muestra: los avisos de la NFL están apagados.
+// defensa, bajas y dudas, los últimos enfrentamientos, Información y el botón
+// «🔔 Seguir solo este partido».
 import React, { useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -32,6 +32,7 @@ import { Face, GroupHead, Pc, Prob, Rank, Reason, TeamSides } from '../pieces/Bi
 import { NflPredictions } from '../pieces/NflPredictions';
 import { useInjText } from '../pieces/injText';
 import { InfoBlk, subOf } from './ResumenPane';
+import { FollowGameCta } from '../../../avisos/GameBell';
 import { MeetingLine, useMeetings } from './HistorialPane';
 
 const f1 = (x: number) => (Math.round(x * 10) / 10).toFixed(1);
@@ -313,6 +314,7 @@ export function PreviaPane(p: NflPaneProps) {
         </Blk>
       )}
       <InfoBlk view={view} comp={p.comp} startText={p.startText} />
+      <FollowGameCta on={p.bellOn} onPress={p.onBell} />
     </>
   );
 }

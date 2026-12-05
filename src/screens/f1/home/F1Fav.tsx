@@ -1,7 +1,7 @@
 // Motor en Favoritos (`favItems` / `f1Card` / `favHome` del prototipo):
-// · Las sesiones que entran del día elegido: si sigues la Fórmula 1, o a un
-//   piloto o escudería, la clasificación, el sprint y la carrera de cada Gran
-//   Premio (`f1Shown`). Cada una es una tarjeta con la misma retícula que un
+// · Las sesiones que entran del día elegido: las que tienen aviso (toda la
+//   Fórmula 1, o un Gran Premio con su campana) y, si sigues a un piloto o
+//   escudería, las de los avisos por omisión de cada Gran Premio (`f1Shown`). Cada una es una tarjeta con la misma retícula que un
 //   partido: el Gran Premio a la izquierda, la hora, «EN VIVO» o el ganador
 //   («Ganó», «Pole») al centro, la sesión a la derecha y el circuito abajo;
 //   arriba «Fórmula 1 · Ronda 23» y por qué aparece («Sigues la Fórmula 1»).
@@ -52,14 +52,14 @@ function items(sd: F1SeasonDoc, f: F1Follows, now: number): F1FavItem[] {
 export function useF1FavDays(selectedDate: string): { list: F1FavItem[]; loading: boolean; counts: Record<string, number>; sd: F1SeasonDoc | null | undefined } {
   const built = sportEntry('f1').built;
   const f = useF1Follows();
-  const following = f.all || f.drivers.length > 0 || f.teams.length > 0;
+  const following = f.all || f.drivers.length > 0 || f.teams.length > 0 || Object.values(f.gps ?? {}).some(k => k.length > 0);
   const sd = useF1Season(built && following);
   const now = useNow();
   const minute = Math.floor(now / 60000);
-  const { all: fAll, drivers, teams } = f;
+  const { all: fAll, drivers, teams, gps, kinds } = f;
   const all = useMemo(
-    () => (sd && following ? items(sd, { all: fAll, drivers, teams }, minute * 60000) : []),
-    [sd, following, fAll, drivers, teams, minute],
+    () => (sd && following ? items(sd, { all: fAll, drivers, teams, gps, kinds }, minute * 60000) : []),
+    [sd, following, fAll, drivers, teams, gps, kinds, minute],
   );
   const counts = useMemo(() => {
     const out: Record<string, number> = {};
@@ -79,8 +79,8 @@ export function F1FavCard({ sd, item, last, onPress }: { sd: F1SeasonDoc; item: 
   const done = item.rank === 2;
   const doc = useF1Gp(done ? g.id : null);
   const w = done ? winnerOf(sd, g, s, doc) : null;
-  const why = f1Why(sd, f);
-  const whyText = !why ? '' : why.k === 'all' ? t('f1h.why.all') : whoText(why.names, t);
+  const why = f1Why(sd, f, g.id);
+  const whyText = !why ? '' : why.k === 'all' ? t('f1h.why.all') : why.k === 'gp' ? t('av5.whyGp') : whoText(why.names, t);
 
   let ctr: React.ReactNode;
   if (item.rank === 0) ctr = <BkLiveBadge />;

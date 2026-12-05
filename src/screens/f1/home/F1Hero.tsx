@@ -5,8 +5,9 @@
 // regresiva y «Lo último», o el podio y la vuelta rápida cuando terminó.
 // Abajo vueltas, kilómetros por vuelta y de carrera, y «Ver Gran Premio ›».
 //
-// La campana del Gran Premio (y su Modo Estadio) no aparece: los avisos de
-// Motor aún están apagados.
+// Arriba a la derecha, junto al estado, la campana del Gran Premio (`gpBell`)
+// mientras no termina; abre «Avisos · Gran Premio de …» (F1BellSheet). Su Modo
+// Estadio no aparece: el servidor de Motor todavía no retrasa avisos.
 import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text as RNText, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -18,6 +19,8 @@ import { bestOf, gapRaw, gpState, lastDone, nextSession, raceOf, rounds, rowsOf,
 import { cdText, dm, dwl, gapTxt, gpRange, hm, ord, sesName, tl } from './f1Labels';
 import { Dv, mix } from './F1Bits';
 import { F1Track, hasTrack } from './F1Track';
+import { F1Bell } from './F1BellSheet';
+import { useF1Bells } from './useF1Bells';
 
 const km = (x: number | null | undefined) => (x == null ? '—' : String(Math.round(x * 10) / 10));
 
@@ -104,7 +107,7 @@ export function Podium({ sd, ses, onDriver }: { sd: F1SeasonDoc; ses: F1Ses; onD
   return <View style={s.pod}>{[p(1), p(0), p(2)]}</View>;
 }
 
-export function F1Hero({ sd, row, doc, now, isCur, onOpen, onDriver, onTrack }: {
+export function F1Hero({ sd, row, doc, now, isCur, onOpen, onDriver, onTrack, onBell }: {
   sd: F1SeasonDoc;
   row: F1GpRow;
   doc: F1GpDoc | null | undefined;
@@ -114,10 +117,13 @@ export function F1Hero({ sd, row, doc, now, isCur, onOpen, onDriver, onTrack }: 
   onOpen: () => void;
   onDriver: (id: string) => void;
   onTrack: () => void;
+  /** La campana del Gran Premio. */
+  onBell: () => void;
 }) {
   const v = useV2();
   const { t } = useTranslation();
   const { timeFormat } = useTimeFormat();
+  const bells = useF1Bells();
   const n = rounds(sd).length;
   const g = { s: (doc?.s ?? row.s) as F1Ses[] };
   const race = raceOf(g);
@@ -171,6 +177,7 @@ export function F1Hero({ sd, row, doc, now, isCur, onOpen, onDriver, onTrack }: 
         </Text>
         <View style={s.gr}>
           <GpBadge state={st} isCur={isCur} />
+          {st !== 'done' && <F1Bell on={bells.gOn(row)} onPress={onBell} label={t('av5.gpBell')} />}
         </View>
       </View>
       <View style={s.main}>

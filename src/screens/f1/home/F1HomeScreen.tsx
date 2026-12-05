@@ -12,8 +12,9 @@
 // que sigues de Fórmula 1 se guarda en el teléfono: la liga «f1:league:f1»
 // (toda la Fórmula 1), «f1:player:<id>» y «f1:team:<id>».
 //
-// No aparecen la campana del Gran Premio ni las de cada sesión, ni el Modo
-// Estadio: los avisos de Motor aún están apagados.
+// La campana del Gran Premio (en su tarjeta y en el calendario) abre «Avisos ·
+// Gran Premio de …» (F1BellSheet); cada sesión por correrse lleva la suya. El
+// Modo Estadio no aparece: el servidor de Motor todavía no retrasa avisos.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -41,6 +42,8 @@ import { F1ChampBlock, F1LastYear, F1Mine, F1OtherGp, F1Stakes } from './F1Block
 import { SLabel } from './F1Bits';
 import { F1SeasonEnd } from './F1SeasonEnd';
 import { F1PickSheet, F1TrackSheet } from './F1Sheets';
+import { F1BellSheet } from './F1BellSheet';
+import type { F1GpRow } from '../../../services/f1/types';
 import { F1Calendar } from './F1Calendar';
 
 export function F1HomeScreen() {
@@ -54,6 +57,7 @@ export function F1HomeScreen() {
   const [cal, setCal] = useState(false);
   const [isD, setD] = useState(true);
   const [sheet, setSheet] = useState<'pick' | 'trk' | null>(null);
+  const [bellGp, setBellGp] = useState<F1GpRow | null>(null);
   const [toast, showToast] = useToast();
   const scroll = useRef<ScrollView>(null);
 
@@ -117,8 +121,7 @@ export function F1HomeScreen() {
         onToggleMenu={() => setMenuOpen(o => !o)}
         streakDays={streakDays}
         onPressStreak={() => navigation.navigate('Streak')}
-        // Los ajustes de avisos de Motor aún no existen en la app: abre el índice.
-        onPressBell={() => navigation.navigate('NotificationSettings')}
+        onPressBell={() => navigation.navigate('NotificationSettings', { sport: 'f1' })}
         onPressSearch={SEARCH_IN_TAB_BAR ? undefined : () => navigation.navigate('GlobalSearch')}
       />
       <SportMenu
@@ -141,7 +144,9 @@ export function F1HomeScreen() {
           onBack={() => setCal(false)}
           onGp={id => { setCal(false); pick(id); }}
           onToast={showToast}
+          onBell={setBellGp}
         />
+        <F1BellSheet gp={bellGp} now={now} onClose={() => setBellGp(null)} onToast={showToast} />
         <Toast message={toast} />
       </SafeAreaView>
     );
@@ -178,8 +183,9 @@ export function F1HomeScreen() {
           onOpen={() => openGp(row.id)}
           onDriver={openDriver}
           onTrack={() => setSheet('trk')}
+          onBell={() => setBellGp(row)}
         />
-        <F1Sessions sd={sd} row={row} doc={doc} now={now} isCur={isCur} onOpen={k => openGp(row.id, k)} />
+        <F1Sessions sd={sd} row={row} doc={doc} now={now} isCur={isCur} onOpen={k => openGp(row.id, k)} onToast={showToast} />
         {isCur && !over && (
           <>
             <F1Polls sd={sd} row={row} now={now} followedDrivers={follows.drivers} />
@@ -237,6 +243,7 @@ export function F1HomeScreen() {
         <F1PickSheet visible={sheet === 'pick'} onClose={() => setSheet(null)} sd={sd} tb={tb} isOn={isOn} onToggle={toggle} />
       )}
       {!!row && <F1TrackSheet visible={sheet === 'trk'} onClose={() => setSheet(null)} row={row} />}
+      <F1BellSheet gp={bellGp} now={now} onClose={() => setBellGp(null)} onToast={showToast} />
       <Toast message={toast} />
     </SafeAreaView>
   );

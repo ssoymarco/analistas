@@ -14,6 +14,7 @@ import { DarkModeProvider } from './src/contexts/DarkModeContext';
 import { AuthProvider, useAuth } from './src/contexts/AuthContext';
 import { FavoritesProvider } from './src/contexts/FavoritesContext';
 import { NotificationPrefsProvider } from './src/contexts/NotificationPrefsContext';
+import { SportTopicsSync } from './src/services/sportTopics';
 import { DataMigrationGate } from './src/components/DataMigrationGate';
 import { OnboardingProvider } from './src/contexts/OnboardingContext';
 import { UserStatsProvider } from './src/contexts/UserStatsContext';
@@ -56,6 +57,8 @@ function AppInner() {
   return (
     <>
       <AppNavigator />
+      {/* Avisos de básquetbol, NFL y Motor: suscribe sus temas de FCM. */}
+      <SportTopicsSync />
       <OfflineBanner />
       <UpdateModal
         visible={status !== 'none' && !updateDismissed}

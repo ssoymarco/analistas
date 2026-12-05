@@ -1,6 +1,7 @@
 // Pestaña Previa del partido de básquetbol (`panePrevia` del prototipo):
 // predicciones, hacia dónde se inclina el mercado, cómo llegan los dos, el
-// quinteto probable en la cancha, los últimos enfrentamientos e Información.
+// quinteto probable en la cancha, los últimos enfrentamientos, Información y
+// «🔔 Seguir solo este partido».
 import React, { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -26,6 +27,7 @@ import { Court, type CourtPlayer } from '../pieces/Court';
 import { H2HLine } from '../pieces/Rows';
 import { asTeam } from './ResumenPane';
 import { playedBetween } from './HistorialPane';
+import { FollowGameCta } from '../../../avisos/GameBell';
 
 const f1 = (x: number) => (Math.round(x * 10) / 10).toFixed(1);
 const LETTERS = { W: 'G', D: 'E', L: 'P' } as const;
@@ -236,6 +238,7 @@ export function PreviaPane(p: BkPaneProps) {
         </Blk>
       )}
       <InfoBlk view={view} comp={p.comp} dateLong={p.dateLong} timeOf={p.timeOf} />
+      <FollowGameCta on={p.bellOn} onPress={p.onBell} />
     </>
   );
 }

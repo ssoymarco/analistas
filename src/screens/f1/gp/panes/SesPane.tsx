@@ -18,10 +18,13 @@ import type { GpCtx, SesSub } from '../ctx';
 import { gapOf, lastDone, nextSession, out, ptsOf, rowsOf, startOf, stt } from '../model';
 import { Card, Cap, Dv, Tk, Wait } from '../pieces/Atoms';
 import { Flow } from '../pieces/Flow';
+import { Switch } from '../../../avisos/parts';
+import { useF1Bells } from '../../home/useF1Bells';
 
 export function SesPane({ c }: { c: GpCtx }) {
   const v = useV2();
   const { gp, now, t } = c;
+  const bells = useF1Bells();
   // Como el prototipo: al abrir, la tira de sesiones se recorre hasta la elegida.
   const pillsRef = useRef<ScrollView>(null);
   const pillsDone = useRef(false);
@@ -40,7 +43,17 @@ export function SesPane({ c }: { c: GpCtx }) {
         title={st === 'live' ? t('f1g.onTrack') : sched ? `${c.dowl(s0.d)} ${c.dm(s0.d)} · ${c.hm(s0.d)}` : t('f1g.noResults')}
         cdTo={sched ? startOf(s0) : undefined}
         body={sched ? t(s0.k === 'race' ? 'f1g.waitRace' : s0.k === 'q' || s0.k === 'sq' ? 'f1g.waitQ' : 'f1g.waitFp') : undefined}
-      />
+      >
+        {sched && (
+          <View style={[s.swr, { borderTopColor: v.border2 }]}>
+            <View style={s.swrTx}>
+              <Text style={[s.swrB, { color: v.t1 }]}>{t('av5.sesWarn')}</Text>
+              <Text style={[s.swrS, { color: v.t3 }]}>{t('av5.sesWarnDesc')}</Text>
+            </View>
+            <Switch on={bells.gset(gp).has(s0.k)} onPress={() => c.toast(bells.toggleSession(gp, s0.k))} label={t('av5.sesWarnA11y')} />
+          </View>
+        )}
+      </Wait>
     );
   } else if (isRace) {
     const subs = ([
@@ -406,6 +419,11 @@ function NoteBox({ strong, body }: { strong: string; body: string }) {
 }
 
 const s = StyleSheet.create({
+  // `.wait .swr` con `.swr.big`: «Avisarme de esta sesión».
+  swr: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: 1, marginTop: 8, paddingTop: 11 },
+  swrTx: { flex: 1, minWidth: 0 },
+  swrB: { fontSize: 15, fontWeight: '800', lineHeight: lh(15) },
+  swrS: { fontSize: 11.5, lineHeight: 15.525 },
   pills: { marginHorizontal: -2, flexGrow: 0 },
   pillsIn: { gap: 8, paddingBottom: 2 },
   pill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8, paddingHorizontal: 14, borderRadius: 12, borderWidth: 1 },

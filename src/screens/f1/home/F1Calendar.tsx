@@ -5,7 +5,8 @@
 // el día y la hora de la carrera. El de la semana va en verde; los
 // cancelados, atenuados.
 //
-// La campana de cada Gran Premio no aparece: los avisos de Motor están apagados.
+// Los que aún no terminan llevan su campana a la derecha (abre «Avisos · Gran
+// Premio de …»); los que ya pasaron y seguiste dicen «🔔 Lo seguiste».
 import React, { useEffect } from 'react';
 import { BackHandler, Pressable, ScrollView, StyleSheet, Text as RNText, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -16,18 +17,23 @@ import { BackIcon, SportIcon } from '../../../ui/v2/icons';
 import { useTimeFormat } from '../../../contexts/TimeFormatContext';
 import { useTabBarScrollProps } from '../../../navigation/tabBar';
 import { BkLiveBadge } from '../../bk/home/BkCard';
-import type { F1SeasonDoc } from '../../../services/f1/types';
+import type { F1GpRow, F1SeasonDoc } from '../../../services/f1/types';
 import { currentGP, gpState, isSprintWeekend, raceOf, rounds, stt } from './f1Model';
 import { dwl, gpRange, hm } from './f1Labels';
 import { Dv, TimePill } from './F1Bits';
+import { F1Bell } from './F1BellSheet';
+import { useF1Bells } from './useF1Bells';
 
-export function F1Calendar({ sd, now, onBack, onGp, onToast }: {
+export function F1Calendar({ sd, now, onBack, onGp, onToast, onBell }: {
   sd: F1SeasonDoc;
   now: number;
   onBack: () => void;
   onGp: (id: string) => void;
   onToast: (msg: string) => void;
+  /** La campana de un Gran Premio. */
+  onBell: (g: F1GpRow) => void;
 }) {
+  const bells = useF1Bells();
   const v = useV2();
   const { t } = useTranslation();
   const { timeFormat } = useTimeFormat();
@@ -73,34 +79,43 @@ export function F1Calendar({ sd, now, onBack, onGp, onToast }: {
                 </View>
               ) : st === 'live' ? <BkLiveBadge />
                 : race ? <TimePill text={`${dwl(race.d, t)} ${hm(race.d, timeFormat)}`} /> : null;
+            const followed = !g.x && st === 'done' && bells.gOn(g);
             return (
-              <Pressable
+              <View
                 key={g.id}
-                onPress={() => (g.x ? onToast(t('f1h.cal.cancelledToast')) : onGp(g.id))}
-                accessibilityRole="button"
-                style={({ pressed }) => [
-                  s.crm,
+                style={[
+                  s.cr,
                   i < sd.gps.length - 1 && { borderBottomWidth: 1, borderBottomColor: v.border },
                   g.id === cur.id && { backgroundColor: v.emeraldDim },
                   g.x && s.x,
-                  pressed && { opacity: 0.7 },
                 ]}
               >
-                <Text style={[s.rn, { color: v.t3 }]}>{g.r || '–'}</Text>
-                <RNText style={s.f}>{g.fl}</RNText>
-                <View style={s.tx}>
-                  <View style={s.bRow}>
-                    <Text numberOfLines={1} style={[s.b, { color: v.t1 }]}>{g.n}</Text>
-                    {isSprintWeekend(g) && (
-                      <View style={[s.spt, { backgroundColor: v.accentDim }]}>
-                        <Text style={[s.sptT, { color: v.accent }]}>SPRINT</Text>
-                      </View>
-                    )}
+                <Pressable
+                  onPress={() => (g.x ? onToast(t('f1h.cal.cancelledToast')) : onGp(g.id))}
+                  accessibilityRole="button"
+                  style={({ pressed }) => [s.crm, pressed && { opacity: 0.7 }]}
+                >
+                  <Text style={[s.rn, { color: v.t3 }]}>{g.r || '–'}</Text>
+                  <RNText style={s.f}>{g.fl}</RNText>
+                  <View style={s.tx}>
+                    <View style={s.bRow}>
+                      <Text numberOfLines={1} style={[s.b, { color: v.t1 }]}>{g.n}</Text>
+                      {isSprintWeekend(g) && (
+                        <View style={[s.spt, { backgroundColor: v.accentDim }]}>
+                          <Text style={[s.sptT, { color: v.accent }]}>SPRINT</Text>
+                        </View>
+                      )}
+                    </View>
+                    <Text numberOfLines={1} style={[s.sm, { color: v.t3 }]}>
+                      {followed
+                        ? <><Text style={[s.gfl, { color: v.emerald }]}>{t('av5.followed')}</Text>{` · ${gpRange(g, t)}`}</>
+                        : `${g.city} · ${gpRange(g, t)}`}
+                    </Text>
                   </View>
-                  <Text numberOfLines={1} style={[s.sm, { color: v.t3 }]}>{`${g.city} · ${gpRange(g, t)}`}</Text>
-                </View>
-                {right}
-              </Pressable>
+                  {right}
+                </Pressable>
+                {!g.x && st !== 'done' && <F1Bell on={bells.gOn(g)} onPress={() => onBell(g)} label={t('av5.gpBell')} style={s.bl} />}
+              </View>
             );
           })}
         </View>
@@ -117,7 +132,10 @@ const s = StyleSheet.create({
   ib: { width: 36, height: 36 },
   calh: { fontSize: 12, fontWeight: '600', lineHeight: lh(12), paddingTop: 4, paddingHorizontal: 16, paddingBottom: 12 },
   sec: { marginHorizontal: 16, marginBottom: 8, borderRadius: 12, overflow: 'hidden' },
-  crm: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 14 },
+  cr: { flexDirection: 'row', alignItems: 'center' },
+  bl: { marginRight: 12, marginLeft: -6 },
+  gfl: { fontWeight: '700' },
+  crm: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 14 },
   x: { opacity: 0.5 },
   rn: { width: 20, textAlign: 'center', fontSize: 12, fontWeight: '800', lineHeight: lh(12) },
   f: { fontSize: 22, lineHeight: 22 },

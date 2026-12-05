@@ -15,7 +15,8 @@ import {
 } from '../../../services/f1/read';
 import type { F1GpDoc, F1SeasonDoc } from '../../../services/f1/types';
 import { sportFollowIds, sportFollowKey, useFavorites } from '../../../contexts/FavoritesContext';
-import { currentGP, gpState, seasonOver, type F1Follows, type PollKind } from './f1Model';
+import { useSportNotif } from '../../../services/sportNotif';
+import { currentGP, defKinds, gpState, seasonOver, type F1Follows, type PollKind } from './f1Model';
 
 /** La temporada que abre la app, en vivo. undefined: cargando · null: no hay. */
 export function useF1Season(enabled = true): F1SeasonDoc | null | undefined {
@@ -69,7 +70,10 @@ export function useF1Follows(): F1Follows & { toggle: (key: string) => void; isO
   const all = keys.includes(F1_ALL_KEY);
   const drivers = useMemo(() => sportFollowIds(keys, 'f1', 'player'), [keys]);
   const teams = useMemo(() => sportFollowIds(keys, 'f1', 'team'), [keys]);
-  return { all, drivers, teams, toggle: toggleFollowSport, isOn: isFollowingSport };
+  const { gps: bells, prefs } = useSportNotif();
+  const gps = useMemo(() => Object.fromEntries(Object.entries(bells).map(([id, b]) => [id, Object.keys(b.s)])), [bells]);
+  const kinds = useMemo(() => defKinds(prefs.f1), [prefs.f1]);
+  return { all, drivers, teams, gps, kinds, toggle: toggleFollowSport, isOn: isFollowingSport };
 }
 
 // ── Votos de las encuestas ───────────────────────────────────────────────────

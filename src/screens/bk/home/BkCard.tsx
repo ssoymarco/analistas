@@ -53,12 +53,14 @@ function Team({ team, right, win }: { team: BkTeamRef; right?: boolean; win: boo
   );
 }
 
-export function BkCard({ game, last, meta, onPress }: {
+export function BkCard({ game, last, meta, why, onPress }: {
   game: BkGameDoc;
   /** Último renglón de su grupo: no lleva raya abajo. */
   last?: boolean;
   /** Línea de competencia de Favoritos («NBA · Temporada regular»). */
   meta?: string;
+  /** Por qué aparece en Favoritos («Sigues este partido», `.why` del prototipo). */
+  why?: string;
   onPress: (g: BkGameDoc) => void;
 }) {
   const v = useV2();
@@ -112,6 +114,11 @@ export function BkCard({ game, last, meta, onPress }: {
         <View style={s.meta}>
           <SportIcon sport="bk" size={12} color={v.t3} />
           <Text numberOfLines={1} style={[s.metaText, { color: v.t3 }]}>{meta}</Text>
+          {!!why && (
+            <View style={[s.why, { backgroundColor: v.emeraldDim }]}>
+              <Text numberOfLines={1} style={[s.whyT, { color: v.emerald }]}>{why}</Text>
+            </View>
+          )}
         </View>
       )}
       <View style={s.row}>
@@ -128,6 +135,8 @@ const s = StyleSheet.create({
   last: { borderBottomWidth: 0 },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: -2, marginBottom: 8 },
   metaText: { fontSize: 10.5, fontWeight: '600', lineHeight: lh(10.5), flexShrink: 1 },
+  why: { marginLeft: 'auto', maxWidth: '54%', paddingVertical: 2, paddingHorizontal: 7, borderRadius: 7 },
+  whyT: { fontSize: 9.5, fontWeight: '700', lineHeight: lh(9.5) },
   row: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   tm: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, minWidth: 0 },
   tmR: { justifyContent: 'flex-end' },

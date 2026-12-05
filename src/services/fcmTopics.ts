@@ -58,7 +58,7 @@ import { FbTopics } from '../../functions/src/shared/football/model';
  *   (2) actually surfaces errors instead of swallowing them, so future
  *       regressions don't repeat the silent-failure pattern.
  */
-async function safeSubscribe(topic: string): Promise<boolean> {
+export async function safeSubscribe(topic: string): Promise<boolean> {
   const token = await fcmReady();
   if (!token) {
     addBreadcrumb('fcm', 'subscribe skipped — no token', { topic });
@@ -75,7 +75,7 @@ async function safeSubscribe(topic: string): Promise<boolean> {
   }
 }
 
-async function safeUnsubscribe(topic: string): Promise<boolean> {
+export async function safeUnsubscribe(topic: string): Promise<boolean> {
   const token = await fcmReady();
   if (!token) return false;
   try {
@@ -93,6 +93,10 @@ async function safeUnsubscribe(topic: string): Promise<boolean> {
 // touching FCM unnecessarily. FCM subscribe/unsubscribe calls are idempotent
 // but they DO go through the network — skipping a no-op saves battery.
 const SUBSCRIBED_TOPICS_KEY = 'analistas_fcm_subscribed_topics';
+/** Registro aparte de los temas de básquetbol, NFL y Motor (services/sportTopics.ts):
+ *  el reconcile de fútbol borra lo que no reconoce en el suyo. Se borra junto con
+ *  el de fútbol (token nuevo, logout, versión) para volver a suscribir desde cero. */
+export const SPORT_TOPICS_KEY = 'analistas_fcm_sport_topics';
 
 /** Delay bucket type for Modo Estadio. */
 export type DelayBucket = 'd0' | 'd2' | 'd5' | 'd10';
@@ -723,6 +727,7 @@ async function doReconcileSubscriptions(args: ReconcileArgs): Promise<void> {
  */
 export async function clearLocalSubscriptionRecord(): Promise<void> {
   await AsyncStorage.removeItem(SUBSCRIBED_TOPICS_KEY).catch(() => {});
+  await AsyncStorage.removeItem(SPORT_TOPICS_KEY).catch(() => {});
 }
 
 // ── Invalidación por cambio de token ─────────────────────────────────────────
@@ -741,6 +746,7 @@ export async function invalidateSubscriptionCacheOnTokenChange(currentToken: str
     if (cachedToken) {
       // Token distinto al que construyó el caché → el caché miente.
       await AsyncStorage.removeItem(SUBSCRIBED_TOPICS_KEY);
+      await AsyncStorage.removeItem(SPORT_TOPICS_KEY);
       addBreadcrumb('fcm', 'subscription cache invalidated (token changed)');
     }
     await AsyncStorage.setItem(CACHE_TOKEN_KEY, currentToken);

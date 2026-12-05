@@ -4,7 +4,7 @@
 // (vueltas y tiempo, pole, mejor vuelta, «Q1, Q2 y Q3»…) y a la derecha los
 // tres primeros con la rayita de su equipo, la hora o «EN VIVO».
 //
-// La campana de cada sesión no aparece: los avisos de Motor están apagados.
+// Las sesiones por correrse llevan su campana a la derecha («Avisarme de …»).
 import React from 'react';
 import { Pressable, StyleSheet, Text as RNText, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -16,20 +16,25 @@ import type { F1GpDoc, F1GpRow, F1SeasonDoc } from '../../../services/f1/types';
 import { bestOf, nextSession, rowsOf, stt, type F1Ses } from './f1Model';
 import { dow, hm, sesName, tzCity } from './f1Labels';
 import { TimePill, Tk } from './F1Bits';
+import { F1Bell } from './F1BellSheet';
+import { useF1Bells } from './useF1Bells';
 
 const km = (x: number | null | undefined) => (x == null ? '—' : String(Math.round(x * 10) / 10));
 
-export function F1Sessions({ sd, row, doc, now, isCur, onOpen }: {
+export function F1Sessions({ sd, row, doc, now, isCur, onOpen, onToast }: {
   sd: F1SeasonDoc;
   row: F1GpRow;
   doc: F1GpDoc | null | undefined;
   now: number;
   isCur: boolean;
   onOpen: (k: string) => void;
+  onToast: (msg: string) => void;
 }) {
   const v = useV2();
   const { t } = useTranslation();
   const { timeFormat } = useTimeFormat();
+  const bells = useF1Bells();
+  const set = bells.gset(row);
   const list = (doc?.s ?? row.s) as F1Ses[];
   const nx = nextSession({ s: list }, now);
   const C = doc?.C;
@@ -82,29 +87,38 @@ export function F1Sessions({ sd, row, doc, now, isCur, onOpen }: {
           right = <TimePill text={hm(x.d, timeFormat)} next={isNext} />;
         }
         return (
-          <Pressable
-            key={x.id + x.k}
-            onPress={() => onOpen(x.k)}
-            accessibilityRole="button"
-            style={({ pressed }) => [s.ssm, i < list.length - 1 && { borderBottomWidth: 1, borderBottomColor: v.border }, pressed && { opacity: 0.7 }]}
-          >
-            <View style={[s.dd, rep && s.rep]}>
-              <Text style={[s.ddS, { color: v.t3 }]}>{dow(x.d, t)}</Text>
-              <Text style={[s.ddB, { color: v.t2 }]}>{day}</Text>
-            </View>
-            <View style={s.mm}>
-              <View style={s.mmB}>
-                <Text numberOfLines={1} style={[s.mmT, { color: v.t1 }, main && s.mmMain]}>{sesName(x.k, t)}</Text>
-                {isNext && (
-                  <View style={[s.sig, { backgroundColor: v.emeraldDim }]}>
-                    <Text style={[s.sigT, { color: v.emerald }]}>{t('f1h.next')}</Text>
-                  </View>
-                )}
+          <View key={x.id + x.k} style={[s.ss, i < list.length - 1 && { borderBottomWidth: 1, borderBottomColor: v.border }]}>
+            <Pressable
+              onPress={() => onOpen(x.k)}
+              accessibilityRole="button"
+              style={({ pressed }) => [s.ssm, pressed && { opacity: 0.7 }]}
+            >
+              <View style={[s.dd, rep && s.rep]}>
+                <Text style={[s.ddS, { color: v.t3 }]}>{dow(x.d, t)}</Text>
+                <Text style={[s.ddB, { color: v.t2 }]}>{day}</Text>
               </View>
-              <Text numberOfLines={1} style={[s.mmS, { color: v.t3 }]}>{sub}</Text>
-            </View>
-            {right}
-          </Pressable>
+              <View style={s.mm}>
+                <View style={s.mmB}>
+                  <Text numberOfLines={1} style={[s.mmT, { color: v.t1 }, main && s.mmMain]}>{sesName(x.k, t)}</Text>
+                  {isNext && (
+                    <View style={[s.sig, { backgroundColor: v.emeraldDim }]}>
+                      <Text style={[s.sigT, { color: v.emerald }]}>{t('f1h.next')}</Text>
+                    </View>
+                  )}
+                </View>
+                <Text numberOfLines={1} style={[s.mmS, { color: v.t3 }]}>{sub}</Text>
+              </View>
+              {right}
+            </Pressable>
+            {st === 'sched' && (
+              <F1Bell
+                on={set.has(x.k)}
+                onPress={() => onToast(bells.toggleSession(row, x.k))}
+                label={t('av5.sesBell', { s: sesName(x.k, t) })}
+                style={s.bl}
+              />
+            )}
+          </View>
         );
       })}
     </View>
@@ -118,7 +132,9 @@ const s = StyleSheet.create({
   secT: { fontSize: 12, fontWeight: '600', lineHeight: lh(12) },
   sp1: { flex: 1 },
   secS: { flexShrink: 1, fontSize: 11, fontWeight: '600', lineHeight: lh(11), marginRight: 6 },
-  ssm: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 11, paddingHorizontal: 14 },
+  ss: { flexDirection: 'row', alignItems: 'center' },
+  ssm: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 11, paddingHorizontal: 14 },
+  bl: { marginRight: 12, marginLeft: -4 },
   dd: { width: 34, alignItems: 'center', flexShrink: 0 },
   rep: { opacity: 0.35 },
   ddS: { fontSize: 9.5, fontWeight: '700', lineHeight: lh(9.5), letterSpacing: 0.38 },

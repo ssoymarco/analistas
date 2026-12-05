@@ -199,27 +199,52 @@ export function isRight(p: Poll, key: string): boolean {
 
 // ── Favoritos ───────────────────────────────────────────────────────────────
 
-export interface F1Follows { all: boolean; drivers: string[]; teams: string[] }
+export interface F1Follows {
+  all: boolean;
+  drivers: string[];
+  teams: string[];
+  /** Grandes Premios seguidos con su campana: id → tipos de sesión elegidos (`S.gf`). */
+  gps?: Record<string, string[]>;
+  /** Sesiones de los avisos por omisión según los ajustes de Motor (`defK`). */
+  kinds?: F1SessionKind[];
+}
 
 /** Sesiones de los avisos por omisión de Motor (clasificación, sprint y carrera). */
 export const DEF_KINDS: F1SessionKind[] = ['q', 'sq', 'spr', 'race'];
 
+/** `defK` del prototipo: las sesiones de los avisos por omisión según «De qué sesiones» de los ajustes de Motor. */
+export function defKinds(p: { fp: boolean; q: boolean; spr: boolean; race: boolean }): F1SessionKind[] {
+  const o: F1SessionKind[] = [];
+  if (p.fp) o.push('fp1', 'fp2', 'fp3');
+  if (p.q) o.push('q', 'sq');
+  if (p.spr) o.push('spr');
+  if (p.race) o.push('race');
+  return o;
+}
+
 /**
  * Por qué un Gran Premio aparece en Favoritos (`f1Why`): sigues la Fórmula 1,
- * o a pilotos y escuderías. Sin razón no aparece. (Seguir un solo Gran Premio
- * con su campana aún no existe en la app: los avisos de Motor están apagados.)
+ * ese Gran Premio con su campana, o a pilotos y escuderías. Sin razón no aparece.
  */
-export type F1Why = { k: 'all' } | { k: 'who'; names: string[] } | null;
-export function f1Why(sd: F1SeasonDoc, f: F1Follows): F1Why {
+export type F1Why = { k: 'all' } | { k: 'gp' } | { k: 'who'; names: string[] } | null;
+export function f1Why(sd: F1SeasonDoc, f: F1Follows, gpId?: string): F1Why {
   if (f.all) return { k: 'all' };
+  if (gpId && f.gps?.[gpId]?.length) return { k: 'gp' };
   const names = [...f.drivers.map(id => sd.drivers[id]?.s).filter(Boolean), ...f.teams.map(id => sd.teams[id]?.n).filter(Boolean)] as string[];
   return names.length ? { k: 'who', names } : null;
 }
 
-/** Qué sesiones de un Gran Premio entran en Favoritos (`f1Shown`). */
+/**
+ * Qué sesiones de un Gran Premio entran en Favoritos (`f1Shown`): las que tienen
+ * aviso (`gset`) y, por seguir a un piloto o escudería, las de los avisos por omisión.
+ */
 export function f1Shown(sd: F1SeasonDoc, g: F1GpRow, f: F1Follows): F1SessionRef[] {
-  if (g.x || !f1Why(sd, f)) return [];
-  return g.s.filter(s => DEF_KINDS.includes(s.k));
+  if (g.x || !f1Why(sd, f, g.id)) return [];
+  const kinds: string[] = f.kinds ?? DEF_KINDS;
+  const mine = f.gps?.[g.id];
+  const set = new Set<string>(mine ?? (f.all ? g.s.map(s => s.k).filter(k => kinds.includes(k)) : []));
+  if (f.drivers.length || f.teams.length) kinds.forEach(k => set.add(k));
+  return g.s.filter(s => set.has(s.k));
 }
 
 /** El ganador / la pole / el más rápido de una sesión terminada, con lo del documento del Gran Premio o del compacto. */
