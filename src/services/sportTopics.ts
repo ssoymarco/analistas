@@ -44,7 +44,7 @@ import { sportTopics, sportTopicsDiff, type SportTopicsInput } from './sportTopi
 import { getRivals, rivalsLoaded, useRivalsVersion } from './sportRivals';
 import { useFavorites } from '../contexts/FavoritesContext';
 import { useNotificationPrefs } from '../contexts/NotificationPrefsContext';
-import { sportEstadioHeld, sportEstadioLoaded, useSportEstadioVersion } from './sportEstadio';
+import { refreshSportEstadio, sportEstadioHeld, sportEstadioLoaded, useSportEstadioVersion } from './sportEstadio';
 
 export { sportTopics, sportTopicsDiff, type SportTopicsInput };
 
@@ -123,14 +123,17 @@ export function SportTopicsSync(): null {
   const ready = isHydrated && sportFollowsLoaded && sportNotifLoaded() && rivalsLoaded() && sportEstadioLoaded();
   useEffect(() => {
     if (!ready) return;
-    reconcileSportTopics({
+    const input: SportTopicsInput = {
       enabled: prefs.notificationsEnabled,
       followedSportKeys: keys ? keys.split(',') : [],
       rivals: { bk: [...getRivals('bk')], nfl: [...getRivals('nfl')], f1: [...getRivals('f1')], bb: [...getRivals('bb')] },
       state: getSportNotif(),
       nowSec: Math.floor(Date.now() / 1000),
       held: sportEstadioHeld(),
-    }).catch(() => {});
+    };
+    reconcileSportTopics(input).catch(() => {});
+    // Modo Estadio de bk/NFL/béisbol: si cambiaron sus temas, el servidor recibe los nuevos.
+    refreshSportEstadio(input).catch(() => {});
   }, [ready, prefs.notificationsEnabled, keys, state, rv, ev, wake]);
 
   return null;

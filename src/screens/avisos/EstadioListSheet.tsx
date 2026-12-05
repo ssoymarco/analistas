@@ -4,6 +4,10 @@
 // minutos». Tocar una opción activa el modo en ese partido; tocar la que ya
 // está activa lo apaga. Se usa el mismo Modo Estadio por partido de siempre
 // (lo entrega el servidor; ver services/estadio.ts).
+//
+// Con `sport` es la de básquetbol (NBA), NFL o béisbol (`estList` de nfl.js y bb.js,
+// `est:bk` de app.js): los próximos tres partidos de tus equipos de ese deporte, con
+// las mismas dos opciones; el modo es el de services/sportEstadio.ts.
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Animated, Easing, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -23,16 +27,23 @@ import { translateNationalTeam } from '../../utils/nationalTeams';
 import { haptics } from '../../utils/haptics';
 import type { Match } from '../../data/types';
 import { useEstadioMatches } from './data';
+import { useSportEstadioGames, type SportEstadioItem } from './sportEstadioData';
+import { startSportEstadio, stopSportEstadio, useSportEstadio, type SpEstadioSport } from '../../services/sportEstadio';
+import { useSportTopicsInput } from '../../services/sportTopics';
 
 const IOS = Platform.OS === 'ios';
 
 const OPTION_LABEL: Record<number, string> = { 3: 'estadioMode.optionCable', 5: 'estadioMode.optionStreaming' };
 
-export function EstadioListSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function EstadioListSheet({ open, onClose, sport }: { open: boolean; onClose: () => void; sport?: SpEstadioSport }) {
   const v = useV2();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const { matches, loading } = useEstadioMatches(open);
+  const fb = useEstadioMatches(open && !sport);
+  const sp = useSportEstadioGames(sport ?? 'bk', open && !!sport);
+  const loading = sport ? sp.loading : fb.loading;
+  const count = sport ? sp.games.length : fb.matches.length;
+  const bb = sport === 'bb';
 
   // Sube al abrir y baja al cerrar, como la hoja «Cambiar de deporte».
   const [mounted, setMounted] = useState(open);
@@ -59,17 +70,19 @@ export function EstadioListSheet({ open, onClose }: { open: boolean; onClose: ()
           </Glass>
         </Pressable>
       </View>
-      {loading && !matches.length ? (
+      {loading && !count ? (
         <View style={s.loading}><ActivityIndicator color={v.t3} /></View>
-      ) : matches.length ? (
+      ) : count ? (
         <>
-          {matches.map(m => <EstadioMatch key={m.id} match={m} />)}
-          <Text style={[s.cap, { color: v.t3 }]}>{t('ax.estCap')}</Text>
+          {sport
+            ? sp.games.map(g => <SportEstadioGame key={g.id} sport={sport} game={g} />)
+            : fb.matches.map(m => <EstadioMatch key={m.id} match={m} />)}
+          <Text style={[s.cap, { color: v.t3 }]}>{t(bb ? 'ax.estCapBb' : 'ax.estCap')}</Text>
         </>
       ) : (
         <View style={s.empty}>
           <Text allowFontScaling={false} style={s.emptyBig}>🏟️</Text>
-          <Text style={[s.emptyB, { color: v.t1 }]}>{t('ax.estEmptyTitle')}</Text>
+          <Text style={[s.emptyB, { color: v.t1 }]}>{t(bb ? 'ax.estEmptyTitleBb' : 'ax.estEmptyTitle')}</Text>
           <Text style={[s.emptyText, { color: v.t2 }]}>{t('ax.estEmptyBody')}</Text>
         </View>
       )}
@@ -170,6 +183,69 @@ function EstadioMatch({ match }: { match: Match }) {
                   ? { borderColor: v.brand, backgroundColor: v.emeraldDim }
                   : { borderColor: v.border, backgroundColor: v.surface },
               ]}
+            >
+              <Text style={[s.estoB, { color: v.t1 }]}>{t(OPTION_LABEL[m] ?? 'estadioMode.optionCable')}</Text>
+              <View style={s.estoRow}>
+                <Text style={[s.estoSpan, { color: on ? v.emerald : v.t3 }]}>{t('estadioMode.minutes', { min: m })}</Text>
+                {busy === m && <ActivityIndicator size="small" color={v.t3} style={s.spin} />}
+              </View>
+            </Pressable>
+          );
+        })}
+      </View>
+      {!!error && <Text style={[s.err, { color: v.live }]}>{error}</Text>}
+    </View>
+  );
+}
+
+/** Un partido de básquetbol, NFL o béisbol (`.estm` de `estList`): «Visitante en Local», su línea y las dos opciones. */
+function SportEstadioGame({ sport, game }: { sport: SpEstadioSport; game: SportEstadioItem }) {
+  const v = useV2();
+  const { t } = useTranslation();
+  const { timeFormat } = useTimeFormat();
+  const { on: active, delayMin: delay } = useSportEstadio(sport, game.id);
+  const topicsInput = useSportTopicsInput();
+  const [busy, setBusy] = useState<number | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const pick = async (m: number) => {
+    if (busy != null) return;
+    haptics.medium();
+    setBusy(m);
+    setError(null);
+    try {
+      if (active && delay === m) await stopSportEstadio(sport, game.id);
+      else await startSportEstadio(sport, game.id, game.timestamp, m, topicsInput());
+      logEvent(ANALYTICS_EVENTS.STADIUM_MODE_TOGGLE, active && delay === m
+        ? { enabled: false, source: 'notifications' }
+        : { enabled: true, delay_min: m, source: 'notifications' });
+    } catch (err) {
+      const code = err instanceof EstadioError ? err.code : 'failed';
+      setError(t(code === 'no-push' ? 'estadioMode.errorNoPush' : code === 'match-finished' ? 'estadioMode.finishedNote' : 'estadioMode.errorGeneric'));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const line = [game.league, whenLabel({ timestamp: game.timestamp } as Match, t, timeFormat)].filter(Boolean).join(' · ');
+  return (
+    <View style={[s.estm, { borderTopColor: v.border2 }]}>
+      <View style={s.estt}>
+        <TeamLogo logo={game.L.logo} size={22} />
+        <Text numberOfLines={1} style={[s.esttB, { color: v.t1 }]}>{`${game.L.name} ${t('estadioMode.at')} ${game.R.name}`}</Text>
+        <TeamLogo logo={game.R.logo} size={22} />
+      </View>
+      <Text numberOfLines={1} style={[s.estSmall, { color: v.t3 }]}>{line}</Text>
+      <View style={s.estw}>
+        {(ESTADIO_DELAYS as readonly number[]).map(m => {
+          const on = active && delay === m;
+          return (
+            <Pressable
+              key={m}
+              onPress={() => pick(m)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: on, busy: busy === m }}
+              style={[s.esto, on ? { borderColor: v.brand, backgroundColor: v.emeraldDim } : { borderColor: v.border, backgroundColor: v.surface }]}
             >
               <Text style={[s.estoB, { color: v.t1 }]}>{t(OPTION_LABEL[m] ?? 'estadioMode.optionCable')}</Text>
               <View style={s.estoRow}>

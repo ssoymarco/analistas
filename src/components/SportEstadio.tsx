@@ -14,6 +14,9 @@ import { startSportEstadio, stopSportEstadio, useSportEstadio, type SpEstadioSpo
 import { useSportTopicsInput } from '../services/sportTopics';
 import { getRivals } from '../services/sportRivals';
 
+/** Básquetbol: el Modo Estadio solo va en la NBA y la NBA Cup, como el prototipo (`estg`, datos de la NBA). */
+export const BK_ESTADIO_LEAGUES: ReadonlySet<string> = new Set(['12', '422']);
+
 export interface SportEstadioGame {
   id: string;
   /** Inicio, en segundos. */

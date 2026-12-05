@@ -25,7 +25,7 @@ export type { SpEstadioSport };
 const KEY = 'analistas_sp_estadio_v1';
 
 /** `${sport}:${gameId}` → retraso y hasta cuándo vale. */
-type Sessions = Record<string, { delayMin: number; endsAt: number }>;
+type Sessions = Record<string, { delayMin: number; endsAt: number; kickoff?: number; sig?: string }>;
 
 let sessions: Sessions = {};
 let loaded = false;
@@ -112,15 +112,37 @@ export async function startSportEstadio(
   sport: SpEstadioSport, gameId: string, kickoffSec: number, delayMin: number, topicsInput: SportTopicsInput,
 ): Promise<void> {
   await load();
-  const { wanted } = sportTopics({ ...topicsInput, held: undefined });
-  const mute = spMuteTopic(sport, gameId);
-  const topics = [...wanted].filter(t => t.startsWith(`${sport}_`) && (!t.includes('_mute_') || t === mute));
+  const topics = topicsFor(sport, gameId, topicsInput);
   const res = await call({
     action: 'start', sport, gameId, fcmToken: await token(), delayMin, topics, kickoff: kickoffSec,
     platform: Platform.OS === 'android' ? 'android' : 'ios',
   });
   const endsAt = res.endsAt ?? Math.max(kickoffSec, Math.floor(Date.now() / 1000)) + SP_GAME_SPAN_SEC[sport];
-  await save({ ...sessions, [keyOf(sport, gameId)]: { delayMin: res.delayMin || delayMin, endsAt } });
+  await save({ ...sessions, [keyOf(sport, gameId)]: { delayMin: res.delayMin || delayMin, endsAt, kickoff: kickoffSec, sig: topics.join(',') } });
+}
+
+/** Los temas de ese deporte que le van al servidor (sin los silencios de otros partidos). */
+function topicsFor(sport: SpEstadioSport, gameId: string, input: SportTopicsInput): string[] {
+  const { wanted } = sportTopics({ ...input, held: undefined });
+  const mute = spMuteTopic(sport, gameId);
+  return [...wanted].filter(t => t.startsWith(`${sport}_`) && (!t.includes('_mute_') || t === mute)).sort();
+}
+
+/**
+ * Si a media sesión cambió lo que sigues o tus avisos de ese deporte, el servidor
+ * recibe los temas nuevos (un `start` con el mismo retraso). Solo llama cuando
+ * cambian; lo usa services/sportTopics.ts en cada reconciliación.
+ */
+export async function refreshSportEstadio(input: SportTopicsInput): Promise<void> {
+  await load();
+  for (const [k, s] of Object.entries(alive(sessions))) {
+    const [sport, gameId] = k.split(':') as [SpEstadioSport, string];
+    const topics = topicsFor(sport, gameId, input);
+    if (s.sig === topics.join(',') || !s.kickoff) continue;
+    try {
+      await startSportEstadio(sport, gameId, s.kickoff, s.delayMin, input);
+    } catch { /* se intenta en la próxima */ }
+  }
 }
 
 export async function stopSportEstadio(sport: SpEstadioSport, gameId: string): Promise<void> {

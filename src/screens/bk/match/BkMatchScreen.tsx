@@ -48,7 +48,7 @@ import { Toast, useToast } from '../../noticias/Parts';
 import { PageScrollContext } from '../../../ui/v2/Cuadro';
 import { useSwipeTabs } from '../../../ui/v2/useSwipeTabs';
 import { EstadioChip, LockPill, ModesRow, WhenChip } from '../../../ui/v2/LockPill';
-import { useSportEstadioUi } from '../../../components/SportEstadio';
+import { BK_ESTADIO_LEAGUES, useSportEstadioUi } from '../../../components/SportEstadio';
 import { useLockScreen } from '../../../services/lockScreen';
 import { bkLockSpec } from '../../../services/lockScreen/builders';
 
@@ -80,7 +80,8 @@ export function BkMatchScreen({ route }: { route: { params: { gameId: number | s
 
   const view = useMemo(() => (game ? toView(game) : null), [game]);
   // Modo Estadio (`estg` del prototipo): el botón 🏟️ junto a la campana y la franja arriba.
-  const est = useSportEstadioUi('bk', game ? {
+  // Como el prototipo, solo en la NBA (y su Copa): la LNBP no lo lleva.
+  const est = useSportEstadioUi('bk', game && BK_ESTADIO_LEAGUES.has(String(game.leagueId)) ? {
     id: String(game.id), timestamp: game.timestamp, teamIds: [String(game.homeTeam.id), String(game.awayTeam.id)],
     label: `${game.awayTeam.shortName} ${t('estadioMode.at')} ${game.homeTeam.shortName}`,
   } : null, { final: view?.status === 'final', bellOn: bell.on, toast: showToast });
