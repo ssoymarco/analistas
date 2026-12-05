@@ -544,3 +544,11 @@ button.tab{font-family:inherit}
 .prs.ok{color:var(--emerald)}.prs.ko{color:var(--live)}
 .prhint{font-size:11px;font-weight:500;color:var(--t3);text-align:right;padding:6px 20px 8px}
 .pane .prhint{padding:0 4px;margin-top:-6px}
+
+/* Live Activity del partido: interruptor arriba del marcador, en la misma fila que la franja de Modo Estadio */
+.prow{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:6px;margin:2px 16px 8px}.prow .estp,.prow .whenp{margin:0}.prow .whenp{height:30px;padding-block:0}
+.lapl{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 5px 0 10px;border-radius:20px;border:1.5px solid var(--border);background:var(--card);color:var(--t2);font-size:12px;font-weight:700;white-space:nowrap}
+.lapl svg{width:15px;height:15px;flex:none}
+.lapl i{position:relative;flex:none;width:30px;height:18px;border-radius:9px;background:color-mix(in srgb,var(--t3) 55%,transparent);transition:background .18s}
+.lapl i::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .18s}
+.lapl.on{border-color:var(--emerald);background:var(--emerald-dim);color:var(--emerald)}.lapl.on i{background:var(--emerald)}.lapl.on i::after{transform:translateX(12px)}

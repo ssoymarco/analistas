@@ -317,8 +317,18 @@ de isla (compacta, expandida, mínima).
   llevar `deporte` y un bloque por deporte; los escudos de NBA, NFL y béisbol y los colores de equipo llegan por el
   grupo de apps como en fútbol (respaldo: círculo con las siglas y el color). Máximo una actualización por minuto
   desde el servidor, más las de anotación. En Android, el aviso fijo usa los mismos datos.
-- Falta decidir con el dueño: si aprueba el diseño, y si dentro del partido se agrega un botón «Ver en pantalla de
-  bloqueo» en el prototipo.
+- **Automática para lo que sigues (decisión del dueño, 5-dic-2026):** la Live Activity arranca sola en los partidos
+  de los equipos y pilotos que el usuario tiene en Siguiendo (push-to-start, iOS 17.2+; en Android, el aviso fijo).
+- **Interruptor en el partido (pedido del dueño, 5-dic-2026; diseñado en fútbol, por confirmar antes de llevarlo a los
+  demás deportes):** pastilla «Pantalla de bloqueo» con interruptor, arriba del marcador (`laPill`/`laRow` en
+  `app.js`, estilos `.lapl` y `.prow` en `f1.css`). En la previa va en la misma fila que la fecha y la hora; en vivo,
+  junto a la franja de Modo Estadio. Ya encendida si sigues a alguno de los dos; tocarla la cambia solo para ese
+  partido y un aviso breve dice qué pasó («Aparecerá en tu pantalla de bloqueo cuando empiece», «Apagado solo para
+  este partido»). No sale en partidos terminados. En Android dice «Aviso fijo». Se eligió pastilla con texto y no un
+  cuarto ícono en el encabezado: el encabezado ya lleva campana, Modo Estadio y compartir, y un ícono solo no se
+  entiende.
+- Falta: aprobación del diseño de las tarjetas y del interruptor; llevar el interruptor a NBA, NFL, béisbol y Gran
+  Premio; decidir el tope de actividades a la vez cuando coinciden varios partidos seguidos.
 
 ### Tarjeta de partido de fútbol sin campana (6-dic-2026)
 El dueño vio la hora descentrada en las tarjetas de fútbol. La causa era la campana que la app traía de la versión

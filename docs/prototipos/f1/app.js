@@ -1055,6 +1055,22 @@ function seasonEnd() {
 }
 
 /* ── Render y eventos ── */
+/* ── Live Activity del partido (pieza común) ──
+   Se enciende sola si sigues a alguno de los dos (o a un piloto); el interruptor la cambia solo para ese partido.
+   Va arriba del marcador, junto a la franja de Modo Estadio, antes y durante el partido; al terminar desaparece.
+   key: 'fb123' · auto: si sigue a alguno · live: si ya se juega. En Android es el aviso fijo. */
+const LAT = {}, laOn = (key, auto) => key in LAT ? LAT[key] : !!auto;
+const laIc = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.500" y="2.500" width="11" height="19" rx="3"/><rect x="9" y="12.500" width="6" height="4.500" rx="1.200" fill="currentColor" stroke="none"/></svg>';
+function laPill(key, auto, live) {
+  const on = laOn(key, auto), and = window.V2 && V2.state.plat === 'android', lbl = and ? 'Aviso fijo' : 'Pantalla de bloqueo';
+  return `<button class="lapl ${on ? 'on' : ''}" role="switch" aria-checked="${on}" data-lat="${key}|${auto ? 1 : 0}|${live ? 1 : 0}" aria-label="${lbl}: ${on ? 'encendido' : 'apagado'}">${laIc}<span>${lbl}</span><i></i></button>`;
+}
+/* la fila de modos del partido: Live Activity y, si está encendido, Modo Estadio */
+const laRow = (key, auto, live, estp, when) => `<div class="prow">${when || ''}${laPill(key, auto, live)}${estp || ''}</div>`;          // when: la pastilla de fecha y hora de la previa
+document.addEventListener('click', e => { const b = e.target.closest('[data-lat]'); if (!b) return; e.stopPropagation();
+  const [key, auto, live] = b.dataset.lat.split('|'), on = !laOn(key, auto === '1'), and = window.V2 && V2.state.plat === 'android'; LAT[key] = on;
+  toast(!on ? 'Apagado solo para este partido.' : live === '1' ? (and ? 'El marcador ya está fijo en tus avisos.' : 'El marcador ya está en tu pantalla de bloqueo.') : (and ? 'El aviso fijo aparecerá cuando empiece.' : 'Aparecerá en tu pantalla de bloqueo cuando empiece.'));
+  if (cur() && cur().k === 'nba' && typeof NB !== 'undefined') NB.render(); }, true);
 let toastTimer;
 const cur = () => S.nav[S.nav.length - 1];
 function render(keep) {
