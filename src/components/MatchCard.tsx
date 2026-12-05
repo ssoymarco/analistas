@@ -1,3 +1,6 @@
+// Tarjeta de partido de fútbol (`.mc` de fb.js en el prototipo). Sin campana en la
+// fila, como en el prototipo y en NBA y NFL: la campana del partido está en su
+// encabezado. Con ella la hora no quedaba centrada (pedido del dueño, 6-dic-2026).
 import React from 'react';
 import {
   View,
@@ -9,7 +12,6 @@ import { useTranslation } from 'react-i18next';
 import { lh, useV2 } from '../theme/v2';
 import { scoreFont } from '../theme/fonts';
 import { AnimatedPressable } from './AnimatedPressable';
-import { MatchBell } from './MatchBell';
 import { useLiveTick, computeLiveMinuteSeconds, formatLiveMinute } from '../hooks/useLiveTick';
 import { useFeedStalled } from '../hooks/useFeedStalled';
 import { useTimeFormat } from '../contexts/TimeFormatContext';
@@ -195,9 +197,6 @@ export const MatchCard: React.FC<MatchCardProps> = ({ match, onPress, last }) =>
           </Text>
           <TeamLogo logo={match.awayTeam.logo} />
         </View>
-
-        {/* Per-match notification toggle — only renders for followed matches */}
-        <MatchBell match={match} />
       </View>
 
       {/* Venue line — appears for cup competitions only */}

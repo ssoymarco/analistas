@@ -212,6 +212,11 @@ la app (`src/screens/match/tabla/zones.ts`). Reglas:
   copas y el proveedor no lo señala.
 - Falta copiarlo al prototipo (`fb.js`, nombre y zona de cada lugar), que tiene el mismo error.
 
+### Tarjeta de partido de fútbol sin campana (6-dic-2026)
+El dueño vio la hora descentrada en las tarjetas de fútbol. La causa era la campana que la app traía de la versión
+anterior al final de la fila; el prototipo no la tiene (tampoco NBA ni NFL). Se quitó de la tarjeta: la campana del
+partido sigue en su encabezado.
+
 ### App
 - [ ] Pasar el prototipo a pantallas reales: menú de deportes, Favoritos combinado, partido de NBA
       (Resumen/En vivo, Jugadores con cancha, Equipos, Tabla, Historial), perfiles de equipo, jugador y liga.
