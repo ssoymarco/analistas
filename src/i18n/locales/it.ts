@@ -875,6 +875,7 @@ const it: TranslationKeys = {
     aboutBody: 'Risultati, statistiche e notizie di calcio, basket, NFL, baseball e motori, fatti in Messico per chi vive lo sport ogni giorno.',
     version: 'Versione',
     site: 'Sito',
+    openSocial: 'Apri Analistas su {{name}}',
     notAffiliated: 'App non affiliata ad alcuna lega o competizione.',
     outTitle: 'Uscire?',
     outBody: 'Le tue squadre, la tua serie e i tuoi avvisi restano salvati nel tuo account. Potrai rientrare quando vuoi.',
@@ -3019,7 +3020,7 @@ const it: TranslationKeys = {
     // Motor: campeonato, piloto y escudería (src/screens/f1/profiles)
     back: 'Indietro',
     share: 'Condividi',
-    shareDriver: '{{name}} · {{team}}\nI suoi numeri della stagione su Analistas: {{url}}',
+    shareDriver: '{{name}} · {{team}} — I suoi numeri della stagione su Analistas: {{url}}',
     shareTeam: '{{team}} su Analistas: {{url}}',
     openF1: 'Vai alla Formula 1',
     champTitle: 'Campionato {{y}}',

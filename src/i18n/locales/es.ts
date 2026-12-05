@@ -884,6 +884,7 @@ const es = {
     aboutBody: 'Resultados, estadísticas y noticias de fútbol, básquetbol, NFL, béisbol y motor, hechos en México para quien vive el deporte todos los días.',
     version: 'Versión',
     site: 'Sitio',
+    openSocial: 'Abrir Analistas en {{name}}',
     notAffiliated: 'App no afiliada a ninguna liga ni competencia.',
     outTitle: '¿Cerrar sesión?',
     outBody: 'Tus equipos, tu racha y tus avisos quedan guardados en tu cuenta. Podrás volver a entrar cuando quieras.',
@@ -3045,7 +3046,7 @@ const es = {
     // Motor: campeonato, piloto y escudería (src/screens/f1/profiles)
     back: 'Volver',
     share: 'Compartir',
-    shareDriver: '{{name}} · {{team}}\nSus cifras de la temporada en Analistas: {{url}}',
+    shareDriver: '{{name}} · {{team}} — Sus cifras de la temporada en Analistas: {{url}}',
     shareTeam: '{{team}} en Analistas: {{url}}',
     openF1: 'Ver la Fórmula 1',
     champTitle: 'Campeonato {{y}}',

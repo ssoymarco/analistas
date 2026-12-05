@@ -875,6 +875,7 @@ const de: TranslationKeys = {
     aboutBody: 'Ergebnisse, Statistiken und News zu Fußball, Basketball, NFL, Baseball und Motorsport, gemacht in Mexiko für alle, die den Sport jeden Tag leben.',
     version: 'Version',
     site: 'Website',
+    openSocial: 'Analistas auf {{name}} öffnen',
     notAffiliated: 'App ohne Verbindung zu einer Liga oder einem Wettbewerb.',
     outTitle: 'Abmelden?',
     outBody: 'Deine Teams, deine Serie und deine Hinweise bleiben in deinem Konto gespeichert. Du kannst dich jederzeit wieder anmelden.',
@@ -3019,7 +3020,7 @@ const de: TranslationKeys = {
     // Motor: campeonato, piloto y escudería (src/screens/f1/profiles)
     back: 'Zurück',
     share: 'Teilen',
-    shareDriver: '{{name}} · {{team}}\nDie Zahlen der Saison bei Analistas: {{url}}',
+    shareDriver: '{{name}} · {{team}} — Die Zahlen der Saison bei Analistas: {{url}}',
     shareTeam: '{{team}} bei Analistas: {{url}}',
     openF1: 'Zur Formel 1',
     champTitle: 'Meisterschaft {{y}}',

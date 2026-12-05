@@ -872,6 +872,7 @@ const tr: TranslationKeys = {
     aboutBody: 'Futbol, basketbol, NFL, beyzbol ve motor sporlarından skorlar, istatistikler ve haberler; sporu her gün yaşayanlar için Meksika’da yapıldı.',
     version: 'Sürüm',
     site: 'Site',
+    openSocial: "Analistas'ı {{name}} üzerinde aç",
     notAffiliated: 'Uygulama hiçbir lig veya organizasyonla bağlantılı değildir.',
     outTitle: 'Çıkış yapılsın mı?',
     outBody: 'Takımların, serin ve bildirimlerin hesabında kayıtlı kalır. İstediğin zaman tekrar girebilirsin.',
@@ -3016,7 +3017,7 @@ const tr: TranslationKeys = {
     // Motor: campeonato, piloto y escudería (src/screens/f1/profiles)
     back: 'Geri',
     share: 'Paylaş',
-    shareDriver: '{{name}} · {{team}}\nSezon rakamları Analistas’ta: {{url}}',
+    shareDriver: '{{name}} · {{team}} — Sezon rakamları Analistas’ta: {{url}}',
     shareTeam: '{{team}} Analistas’ta: {{url}}',
     openF1: 'Formula 1’e git',
     champTitle: '{{y}} Şampiyonası',

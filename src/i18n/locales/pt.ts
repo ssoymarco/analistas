@@ -875,6 +875,7 @@ const pt: TranslationKeys = {
     aboutBody: 'Resultados, estatísticas e notícias de futebol, basquete, NFL, beisebol e automobilismo, feitos no México para quem vive o esporte todos os dias.',
     version: 'Versão',
     site: 'Site',
+    openSocial: 'Abrir o Analistas no {{name}}',
     notAffiliated: 'App não afiliado a nenhuma liga ou competição.',
     outTitle: 'Sair da conta?',
     outBody: 'Seus times, sua sequência e seus alertas ficam salvos na sua conta. Você pode entrar de novo quando quiser.',
@@ -3019,7 +3020,7 @@ const pt: TranslationKeys = {
     // Motor: campeonato, piloto y escudería (src/screens/f1/profiles)
     back: 'Voltar',
     share: 'Compartilhar',
-    shareDriver: '{{name}} · {{team}}\nOs números da temporada no Analistas: {{url}}',
+    shareDriver: '{{name}} · {{team}} — Os números da temporada no Analistas: {{url}}',
     shareTeam: '{{team}} no Analistas: {{url}}',
     openF1: 'Ver a Fórmula 1',
     champTitle: 'Campeonato {{y}}',

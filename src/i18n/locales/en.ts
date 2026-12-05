@@ -876,6 +876,7 @@ const en: TranslationKeys = {
     aboutBody: 'Scores, stats and news for soccer, basketball, NFL, baseball and motorsport, made in Mexico for people who live sports every day.',
     version: 'Version',
     site: 'Website',
+    openSocial: 'Open Analistas on {{name}}',
     notAffiliated: 'App not affiliated with any league or competition.',
     outTitle: 'Log out?',
     outBody: 'Your teams, your streak and your alerts stay saved in your account. You can log back in whenever you want.',
@@ -3020,7 +3021,7 @@ const en: TranslationKeys = {
     // Motor: campeonato, piloto y escudería (src/screens/f1/profiles)
     back: 'Back',
     share: 'Share',
-    shareDriver: '{{name}} · {{team}}\nTheir season numbers on Analistas: {{url}}',
+    shareDriver: '{{name}} · {{team}} — Their season numbers on Analistas: {{url}}',
     shareTeam: '{{team}} on Analistas: {{url}}',
     openF1: 'Go to Formula 1',
     champTitle: '{{y}} Championship',
