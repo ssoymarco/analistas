@@ -223,7 +223,7 @@ partido sigue en su encabezado.
   mismo diseño de cuatro botones del prototipo (falta cambiarlo ahí).
 - **Noticias (WordPress):** el sitio marca la categoría de cada nota; equipos y partido no. El dueño quiere una forma
   sencilla de poner dentro de la nota un partido (próximo o terminado) y que sus equipos se puedan tocar, en la app y
-  en el sitio. Propuesta por confirmar: pegar en la nota el enlace del partido que da «Compartir» en la app.
+  en el sitio. **Aprobado por el dueño el 6-dic-2026** (ver «Partidos dentro de las noticias», abajo).
 - **Texto al compartir un piloto:** aprobado tal cual: «{nombre} · {equipo} — Sus cifras de la temporada en Analistas:
   {enlace}».
 - **Planes de datos de NFL y F1 (vencen el 2-ene-2027):** los renueva el dueño; no hay que hacer nada.
@@ -235,6 +235,24 @@ partido sigue en su encabezado.
   «Temporadas» al 86 % · 16 apagar una sesión de un Gran Premio también apaga los avisos de rival de esa sesión.
 - **Avisos de fútbol pendientes (H1 a H5, H7, H11, H12, H18 y H19):** con las propuestas de
   `docs/NOTIFICACIONES_REGLAS.md`. En H18, esperar unos minutos antes de mandar el «Final» de una eliminatoria empatada.
+
+### Partidos dentro de las noticias (aprobado por el dueño, 6-dic-2026; falta construirlo)
+**Recordárselo al dueño cuando esté listo**, con estas instrucciones.
+
+Cómo se usa (en WordPress, al escribir la nota):
+- `[partido América vs Chivas]` en su propia línea: en la app aparece ahí la tarjeta del partido entre esos dos
+  equipos (el próximo si no se ha jugado; si no hay próximo cercano, el último que jugaron). Sus dos equipos salen en
+  «De quién se habla» y se pueden tocar.
+- `[equipo Cruz Azul]`: agrega ese equipo a «De quién se habla» sin poner un partido.
+- Se escriben los nombres como se ven en la app («América», «Chivas» o «Guadalajara», «Real Madrid»).
+- La categoría de la nota sigue saliendo de la categoría de WordPress.
+
+Qué falta construir:
+- App: leer esas líneas en la nota (`src/services/wordpressApi.ts`), buscar los equipos y el partido en Firestore
+  (sin gastar consultas al proveedor) y llenar los bloques «El partido» y «De quién se habla» de la nota abierta, que
+  ya están diseñados en el prototipo y hoy están ocultos. La línea `[partido …]` no se muestra como texto.
+- Sitio web: mientras no haya un complemento de WordPress, la línea se ve como texto normal en el sitio. El
+  complemento (que la convierta en la tarjeta del partido) se prepara después.
 
 ### App
 - [ ] Pasar el prototipo a pantallas reales: menú de deportes, Favoritos combinado, partido de NBA
