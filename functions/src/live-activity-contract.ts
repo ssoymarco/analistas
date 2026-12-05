@@ -32,7 +32,8 @@ export interface MatchActivityAttributes {
    *  ⚠️ `home` es el equipo de la IZQUIERDA y `away` el de la DERECHA: en
    *  fútbol, local y visitante; en NBA y NFL, al revés (el visitante va a la
    *  izquierda, como en la app). Lo mismo con homeScore/awayScore, homeEvents/
-   *  awayEvents y los lados de `stats`. En F1, home/away no se dibujan. */
+   *  awayEvents y los lados de `stats`. En béisbol, también el visitante a la
+   *  izquierda. En F1, home/away no se dibujan. */
   sport?: LiveActivitySport;
   /** Textos fijos ya traducidos (el widget no tiene i18n). Ver LiveActivityLabels. */
   labels?: LiveActivityLabels;
@@ -103,6 +104,16 @@ export interface MatchActivityState {
   podium?: LiveActivityPodiumRow[];
   /** F1: el piloto que sigues (si no sigues a nadie, ausente: la isla muestra al líder). */
   mine?: LiveActivityMine;
+  /** Béisbol: carreras por entrada de cada lado ([izquierda, derecha]; el visitante a la
+   *  izquierda). `null` = entrada que no batea ese lado (se dibuja «×», p. ej. el local en
+   *  la 9.ª si ya ganó); entradas que aún no llegan, no van. La pizarra muestra 9 columnas
+   *  como mínimo y más si hay entradas extra. */
+  inn?: [Array<number | null>, Array<number | null>];
+  /** Béisbol: hits y errores de cada lado. */
+  hits?: [number, number];
+  errors?: [number, number];
+  /** Béisbol en vivo: el lado que batea (0 izquierda, 1 derecha); su última entrada va en verde. */
+  batting?: number;
 }
 
 /** Versión del contrato que entiende el widget instalado (la reporta el módulo
@@ -112,7 +123,7 @@ export const LIVE_ACTIVITY_CONTRACT_V2 = 2;
 // ── v3: todos los deportes (build 2.0; diseño aprobado por el dueño 5-dic-2026,
 //    maqueta `la.js` / `la.css` del prototipo) ──────────────────────────────────
 
-export type LiveActivitySport = 'fb' | 'bk' | 'nfl' | 'f1';
+export type LiveActivitySport = 'fb' | 'bk' | 'nfl' | 'f1' | 'bb';
 
 /** Fases v3 para NBA, NFL y F1 (fútbol sigue con las suyas):
  *  pre → antes (cuenta regresiva a kickoffAt) · LIVE → en juego ·
@@ -166,6 +177,10 @@ export interface LiveActivityLabels {
   laps: string;
   /** F1: «Luces en» (cuenta regresiva de la salida). */
   lightsIn?: string;
+  /** Béisbol: encabezados de la pizarra («C», «H», «E»). */
+  runs?: string;
+  hitsShort?: string;
+  errorsShort?: string;
 }
 
 /** El widget de este binario entiende todos los deportes. */
