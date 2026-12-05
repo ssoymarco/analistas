@@ -34,7 +34,6 @@ import type { FbChange } from './live-detect';
 import { isFinishedShort, isLiveShort, mapFixtureToMatch, omitRedCardsWhenUnknown } from './mapping';
 import { healLateFinals, isLateFinalTransition, type LateFinalCandidate } from './late-finals';
 import { dispatchFootballChanges } from './notify';
-import { MAX_LOOKUPS_PER_SYNC, NATIONAL_TEAMS_COUNTRY, seniorTeamIds, youthOf } from './team-family';
 import {
   commitSets, loadDateFingerprints, matchWrite, rowHash, saveDateFingerprints,
   saveLiveGateDates, saveQuota, type GateEntry,
@@ -116,7 +115,6 @@ export async function syncFootballFixtures(explicitDates?: string[], nowMs = Dat
   /** Became final since the last run without passing through the poller (provider fixed it late). */
   const lateFinals: LateFinalCandidate[] = [];
   /** Youth national teams with fixtures in the window (to link to their senior team). */
-  const youthTeams = new Map<string, { id: string; name: string }>();
 
   for (const date of dates) {
     let list: AfFixtureCore[];
@@ -137,9 +135,6 @@ export async function syncFootballFixtures(explicitDates?: string[], nowMs = Dat
       const id = String(f.fixture.id);
       const short = f.fixture.status.short;
       const doc = mapFixtureToMatch(f, { nowSec });
-      if (f.league.country === NATIONAL_TEAMS_COUNTRY) {
-        for (const t of [doc.homeTeam, doc.awayTeam]) if (t.id && youthOf(t.name)) youthTeams.set(t.id, t);
-      }
       if (!isFinishedShort(short) && short !== 'CANC' && short !== 'PST') {
         gateEntries.push([f.fixture.timestamp, doc.popularity, f.fixture.id]);
       }
@@ -177,11 +172,9 @@ export async function syncFootballFixtures(explicitDates?: string[], nowMs = Dat
   const gateUpdate = Object.fromEntries(Object.entries(gate).filter(([d]) => keep.includes(d)));
   if (Object.keys(gateUpdate).length) await saveLiveGateDates(gateUpdate, keep);
 
-  // Youth national teams → their senior team, for the app ("Mis equipos") and
-  // the notifications. Remembered: once a team is linked it costs no more calls.
-  if (youthTeams.size) {
-    await seniorTeamIds([...youthTeams.values()], nowMs, MAX_LOOKUPS_PER_SYNC).catch(() => {});
-  }
+  // Youth national teams are no longer linked to their senior team (H12,
+  // owner 6-dic-2026: Mexico and Mexico U17 are different teams), so no
+  // lookups here. fb_meta/teamFamilies stays as it was for older builds.
 
   if (quotaState.observedAt > 0 && Number.isFinite(quotaState.remainingDay)) {
     await saveQuota({ limitDay: quotaState.limitDay, remainingDay: quotaState.remainingDay, at: quotaState.observedAt })

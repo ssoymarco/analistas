@@ -122,7 +122,28 @@ function guiones() {
     [6300, s => { s.st = 'FT'; s.el = 90; }],
   ]);
 
-  return [completo, goleada, retraso, suspendido, tarde, sub17];
+  // Vuelta de una eliminatoria que termina empatada a los 90 y no tiene prórroga (se decidió por el global): el
+  // «Final» sale unos minutos después del «terminado» (H18). Lecturas antes del inicio para los tres recordatorios (H1).
+  const vuelta = guion(900007, 'América 1-1 Monterrey, vuelta de cuartos: empate a los 90 sin prórroga', metaMx([201, 101], {
+    liga: { ...LIGA_MX, round: 'Apertura - Quarter-finals' },
+  }), [
+    [-2400],
+    [-1820],                                                                                  // faltan 30 min y 20 s: recordatorio de 30
+    [-1500],
+    [-920],                                                                                   // faltan 15 min y 20 s: recordatorio de 15
+    [-600],
+    [-320],                                                                                   // faltan 5 min y 20 s: recordatorio de 5
+    [0, s => { s.st = '1H'; s.el = 1; s.g = [0, 0]; }],
+    [1200, s => { s.el = 20; s.g = [0, 1]; s.ev.push(ev(20, MTY, 'Goal', 'Normal Goal', 'L. Orellano')); }],
+    [2700, s => { s.st = 'HT'; s.el = 45; }],
+    [3600, s => { s.st = '2H'; s.el = 46; }],
+    [5400, s => { s.el = 76; s.g = [1, 1]; s.ev.push(ev(76, AME, 'Goal', 'Normal Goal', 'H. Martín')); }],
+    [6300, s => { s.st = 'FT'; s.el = 90; }],
+    [6330],
+    [6600],
+  ]);
+
+  return [completo, goleada, retraso, suspendido, tarde, sub17, vuelta];
 }
 
 module.exports = { grabados, guiones };

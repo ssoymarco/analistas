@@ -187,7 +187,7 @@ const check = (name: string, ok: boolean, detail = '') => { if (!ok) failures++;
   const drift = Object.entries(clubs.CLUB_NAMES as Record<string, [string, string]>).filter(([id, [name, code]]) => { const d = displayTeam(id, 'x'); return d.name !== name || d.shortName !== code; }).map(([id]) => id);
   check('club names: the server table matches the app\'s', drift.length === 0 && Object.keys(clubs.CLUB_NAMES).length >= 59, drift.join(','));
 
-  // ── youth national teams count as the senior team (Mexico U17 → Mexico)
+  // ── youth national teams: recognised and named (the senior-team inheritance was dropped, H12)
   // eslint-disable-next-line @typescript-eslint/no-var-requires
   const family = require('../../functions/lib/football/team-family.js');
   // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -208,9 +208,9 @@ const check = (name: string, ok: boolean, detail = '') => { if (!ok) failures++;
   check('family: answers are remembered (no more provider calls, also for "not a national team")', again['25551'] === '16' && !('9999' in again) && quotaState.callsThisInstance === callsB, `${quotaState.callsThisInstance - callsB} calls`);
 
   const u17ch = (type: string, side?: 'home' | 'away', country = 'World') => ({ type, side, matchId: '1546210', homeTeam: u17[0], awayTeam: u17[1], homeScore: 0, awayScore: 1, league: 'World Cup - U17', leagueId: '587', leagueCountry: country, popularity: 0, minute: 30, scorerName: 'L. Ortiz' });
-  const widened = notify.routeWithFamily(u17ch('goal', 'away'), seniorOf);
-  check('family: a Mexico U17 goal also goes to followers of Mexico', widened.bucketed.teams.join(',') === '21213,2379,25551,16', widened.bucketed.teams.join(','));
-  check('family: "rival" news is not widened', notify.routeWithFamily(u17ch('rivalLoss', 'away'), seniorOf).immediate.teams.join(',') === '25551');
+  // H12 (6-dic-2026): a youth side is a team of its own — its pushes no longer go to the senior team's followers.
+  const plain = notify.route(u17ch('goal', 'away'));
+  check('family: a Mexico U17 goal goes only to the two U17 teams (no inheritance, H12)', plain.bucketed.teams.join(',') === '21213,25551', plain.bucketed.teams.join(','));
   check('family: youth teams get their Spanish name', notify.loc('Mexico U17') === 'México Sub-17' && notify.loc('Venezuela U17') === 'Venezuela Sub-17' && notify.loc('Mexico') === 'México' && notify.loc('Club America') === 'Club America', `${notify.loc('Mexico U17')} / ${notify.loc('Venezuela U17')}`);
 
   // The app's side: names, codes and the widened list of followed teams.

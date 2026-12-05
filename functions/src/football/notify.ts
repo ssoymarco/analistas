@@ -14,16 +14,19 @@
  *  - Modo Rival: immediate, single team topic.
  *  - "Silenciar este partido": every condition carries
  *    `&& !('fb_mute_{matchId}' in topics)` so muted devices are excluded in FCM
- *    (real silence with the app closed). Followed-player pushes omit it on
- *    purpose — following a player is a stronger opt-in, and their condition
- *    already uses FCM's 5-topic limit.
+ *    (real silence with the app closed). Followed-player pushes too: silencing
+ *    a match silences everything in it (owner, 3-dic-2026: H5).
  *  - Followed players: goals (never own goals) and red cards, immediate, to
- *    devices that follow the player but NOT that player's team (those already
- *    get the team push, which names the scorer).
- *  - Modo Estadio per match (estadio.ts): a device with a session on a match
- *    holds its mute topic, so none of the sends here reach it; the session
- *    delivers them by token, late. Player pushes skip `mute`, so they exclude
- *    the session's own `fb_hold_{matchId}` topic instead.
+ *    devices that follow the player but neither team of the match with that
+ *    toggle on (those already get the team push, which names the scorer: H19).
+ *  - Sessions per match (estadio.ts): Modo Estadio, and the match's own
+ *    notification settings or its bell (delay 0, H2/H3). A device with one
+ *    holds the match's mute topic, so none of the sends here reach it; the
+ *    session delivers them by token.
+ *  - Reminders: one per lead (5, 15 or 30 min, H1). The 15-minute one goes to
+ *    every device without `fb_lead_5` / `fb_lead_30`, so older builds keep it.
+ *  - A send FCM refuses for a passing reason is retried for a little while
+ *    (H4); a goal from minutes ago is no longer news.
  *  - iOS category MATCH_EVENT → long-press action "Silenciar este partido".
  *  - dedupId includes the minute so two different same-type events at the same
  *    score don't replace each other in the notification center.
@@ -46,7 +49,6 @@ import { FbTopics, type FbDelayBucket } from '../shared/football/model';
 import { legacyTeamIdFor } from '../shared/football/legacy';
 import type { FbChange } from './live-detect';
 import { loc, teamLabel } from './names';
-import { NATIONAL_TEAMS_COUNTRY, seniorTeamIds } from './team-family';
 import { dispatchEstadioSessions, type EstadioSessionSource } from './estadio';
 
 export { loc };
@@ -97,7 +99,7 @@ export function buildCopy(c: FbChange): Copy {
         ? { title: '⏰ Partido aplazado', body: `${H(c)} vs ${A(c)} · ${L(c)} · se jugará en otra fecha` }
         : { title: '⏰ Partido retrasado', body: `${H(c)} vs ${A(c)} · ${L(c)} · ${c.delay ? `+${c.delay}` : 'el inicio se retrasó'}` };
     case 'halftime':
-      return { title: '⏱️ Medio tiempo · Marcador:', body: scoreLine(c) };
+      return { title: '⏱️ Medio tiempo', body: scoreLine(c) };
     case 'secondHalfStart':
       return { title: '¡Arranca el segundo tiempo!', body: `${scoreLine(c)} · ${L(c)}` };
     case 'matchEnd': {
@@ -120,17 +122,17 @@ export function buildCopy(c: FbChange): Copy {
     case 'extraTimeStart':
       return { title: '⏱️ ¡Prórroga!', body: `${scoreLine(c)} · ${L(c)}` };
     case 'penaltiesStart':
-      return { title: '🥅 ¡Tanda de penaltis!', body: `${scoreLine(c)} · ${L(c)}` };
+      return { title: '🥅 ¡Tanda de penales!', body: `${scoreLine(c)} · ${L(c)}` };
     case 'matchSuspended':
       return { title: '⚠️ Partido suspendido', body: scoreLine(c) };
     case 'matchReminder':
-      return { title: '⏰ ¡El partido comienza pronto!', body: `${H(c)} vs ${A(c)} · ${L(c)} · en ~15 min` };
+      return { title: '⏰ ¡El partido comienza pronto!', body: `${H(c)} vs ${A(c)} · ${L(c)} · en ${c.reminderMin ?? 15} min` };
     case 'lineups':
       return { title: '📋 Alineaciones confirmadas', body: `${H(c)} vs ${A(c)} · ${L(c)}` };
     case 'rivalLoss':
       return { title: `😈 ${sideName(c)} perdió`, body: `${scoreLine(c)} · a disfrutar 🍿` };
     case 'rivalBigLoss':
-      return { title: `😈 ¡Goleada al ${sideName(c)}!`, body: `${scoreLine(c)} · ¡vaya paliza! 🤭` };
+      return { title: `😈 ¡Goleada al ${sideName(c)}!`, body: `${scoreLine(c)} · ¡vaya paliza!` };
     case 'rivalRedCard':
       return { title: `🟥😈 Roja al ${sideName(c)}`, body: `${min(c)}${c.playerName ? c.playerName + ' ' : ''}expulsado · se quedan con 10`.trim() };
     case 'rivalPenMiss':
@@ -194,20 +196,8 @@ export function route(c: FbChange): Route {
   }
 }
 
-/**
- * `route` plus the senior national team of each youth side in it (`senior`:
- * youth team id → senior team id), so whoever follows Mexico also hears about
- * Mexico U17. "Rival" news stays with the team that was marked as a rival.
- */
-export function routeWithFamily(c: FbChange, senior: Record<string, string>): Route {
-  const r = route(c);
-  if (c.type.startsWith('rival')) return r;
-  const widen = (teams: string[]) => [...new Set(teams.flatMap(t => (senior[t] ? [t, senior[t]] : [t])))];
-  return {
-    ...(r.bucketed ? { bucketed: { ...r.bucketed, teams: widen(r.bucketed.teams) } } : {}),
-    ...(r.immediate ? { immediate: { ...r.immediate, teams: widen(r.immediate.teams) } } : {}),
-  };
-}
+// Following a senior national team no longer brings its youth sides (Mexico
+// ≠ Mexico U17: they are different teams, owner 6-dic-2026, H12).
 
 /** Legacy (Sportmonks-era) topic for a new-format team topic, or null when unmappable. */
 export function legacyTopicFor(fbTopic: string): string | null {
@@ -215,6 +205,7 @@ export function legacyTopicFor(fbTopic: string): string | null {
   if (!m) return null;
   // Topics that didn't exist in the previous taxonomy have no legacy twin.
   if (/^(yellow|subs)_/.test(m[2])) return null;
+  if (m[2] !== 'reminders' && m[2].startsWith('reminders')) return null;
   const smId = legacyTeamIdFor(m[1]);
   return smId ? `team_${smId}_${m[2]}` : null;
 }
@@ -310,6 +301,37 @@ export function analyticsLabel(data: Record<string, string>): string {
   return data.legacy === '1' ? `legacy-${kind}` : kind;
 }
 
+/** Waits between attempts of a send FCM refused for a passing reason (H4). */
+const SEND_RETRY_WAITS_MS = [1000, 3000, 8000];
+/** No retry past this long after the first attempt: by then the news is old. */
+export const SEND_RETRY_MAX_SEC = 90;
+
+/** FCM errors worth another attempt (the service, the network, a rate limit) — never a bad message or token. */
+export function retryableFcmError(err: unknown): boolean {
+  const code = String((err as { code?: string })?.code ?? '');
+  if (/invalid-argument|registration-token-not-registered|invalid-registration|mismatched-credential|third-party-auth|payload-size|invalid-recipient|sender-id-mismatch/.test(code)) return false;
+  if (/internal-error|server-unavailable|unknown-error|quota-exceeded|unavailable|network|timeout|deadline/.test(code)) return true;
+  return /ECONNRESET|ETIMEDOUT|EAI_AGAIN|ENOTFOUND|socket hang up|503|502|500|429/i.test(String(err));
+}
+
+/**
+ * Run `send` again while FCM refuses for a passing reason, up to
+ * SEND_RETRY_MAX_SEC after the first attempt (H4: before, a failed send was a
+ * push lost for good). Throws the last error.
+ */
+export async function withSendRetry<T>(send: () => Promise<T>, waitsMs: readonly number[] = SEND_RETRY_WAITS_MS): Promise<T> {
+  const started = Date.now();
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await send();
+    } catch (err) {
+      const wait = waitsMs[attempt];
+      if (wait == null || !retryableFcmError(err) || Date.now() - started + wait > SEND_RETRY_MAX_SEC * 1000) throw err;
+      await new Promise(r => setTimeout(r, wait));
+    }
+  }
+}
+
 export async function sendFcm(
   target: { topic: string } | { condition: string },
   copy: Copy,
@@ -317,7 +339,7 @@ export async function sendFcm(
   dedupId: string,
 ): Promise<void> {
   try {
-    await admin.messaging().send({
+    await withSendRetry(() => admin.messaging().send({
       ...target,
       notification: { title: copy.title, body: copy.body },
       data,
@@ -334,7 +356,7 @@ export async function sendFcm(
         // MATCH_EVENT → iOS long-press action "Silenciar este partido".
         payload: { aps: { sound: 'default', badge: 0, category: 'MATCH_EVENT' } },
       },
-    });
+    }));
   } catch (err) {
     const code = (err as { code?: string }).code;
     if (code !== 'messaging/invalid-argument' && code !== 'messaging/registration-token-not-registered') {
@@ -379,7 +401,8 @@ function legacyPayloadFor(c: FbChange): Record<string, string> {
  */
 export function dedupFor(c: FbChange): string {
   const side = c.side ? `_${c.side[0]}` : '';
-  return `fb${c.matchId}_${c.type}_${c.homeScore}-${c.awayScore}_m${c.minute ?? ''}${side}`.slice(0, 64);
+  const lead = c.type === 'matchReminder' && c.reminderMin && c.reminderMin !== 15 ? `_r${c.reminderMin}` : '';
+  return `fb${c.matchId}_${c.type}_${c.homeScore}-${c.awayScore}_m${c.minute ?? ''}${side}${lead}`.slice(0, 64);
 }
 
 // ── Followed players ─────────────────────────────────────────────────────────
@@ -409,25 +432,40 @@ export function playerPushFor(c: FbChange): {
   };
 }
 
+/**
+ * FCM condition of a followed-player push (goal or red card). FCM allows five
+ * topics per condition: the player; both teams of the match with that toggle
+ * on (they get the team push, which names him: H19); the match's mute topic
+ * (silencing a match silences its players too, H5 — devices with a session on
+ * the match hold it as well, and the session delivers by token); and the
+ * player's team in the 2-minute bucket of the old global Modo Estadio, the
+ * most used one (1 and 2 min). Old builds in the 5- or 10-minute bucket may
+ * see the player push before the late team one.
+ */
+export function playerCondition(c: FbChange, kind: 'goal' | 'red', playerId: string): string | null {
+  if (!c.side) return null;
+  const teamId = c.side === 'home' ? c.homeTeam.id : c.awayTeam.id;
+  const otherId = c.side === 'home' ? c.awayTeam.id : c.homeTeam.id;
+  const playerTopic = kind === 'goal' ? FbTopics.playerGoals(playerId) : FbTopics.playerCards(playerId);
+  const teamTopic = kind === 'goal' ? FbTopics.goals : FbTopics.cards;
+  return `'${playerTopic}' in topics` +
+    ` && !('${teamTopic(teamId, 'd0')}' in topics)` +
+    ` && !('${teamTopic(otherId, 'd0')}' in topics)` +
+    ` && !('${FbTopics.mute(c.matchId)}' in topics)` +
+    ` && !('${teamTopic(teamId, 'd2')}' in topics)`;
+}
+
 function playerPush(c: FbChange): Promise<void> | null {
   const p = playerPushFor(c);
-  if (!p || !c.side) return null;
-  const teamId = c.side === 'home' ? c.homeTeam.id : c.awayTeam.id;
-  const playerTopic = p.kind === 'goal' ? FbTopics.playerGoals(p.playerId) : FbTopics.playerCards(p.playerId);
-  const teamTopic = p.kind === 'goal' ? FbTopics.goals : FbTopics.cards;
-  // FCM allows five topics per condition: the player, the per-match Modo
-  // Estadio guard (the session delivers this push late, by token) and three of
-  // the team's delay buckets. The 10-minute bucket of the old global mode is
-  // the one left out: such a device may see the player push and the team one.
-  const condition = `'${playerTopic}' in topics` +
-    (['d0', 'd2', 'd5'] as FbDelayBucket[]).map(b => ` && !('${teamTopic(teamId, b)}' in topics)`).join('') +
-    ` && !('${FbTopics.hold(c.matchId)}' in topics)`;
-  return sendFcm({ condition }, p.copy, p.data, p.dedupId);
+  if (!p) return null;
+  const condition = playerCondition(c, p.kind, p.playerId);
+  return condition ? sendFcm({ condition }, p.copy, p.data, p.dedupId) : null;
 }
 
 /**
  * Starting XI confirmed → one push per starter to devices following that
- * player but not their team (team followers got the "Alineaciones" push).
+ * player but neither team with «Alineaciones» on (they got that push: H19),
+ * and not silencing the match (H5).
  */
 export async function dispatchPlayerLineups(
   match: { matchId: string; homeTeam: { id: string; name: string }; awayTeam: { id: string; name: string }; league: string },
@@ -438,7 +476,11 @@ export async function dispatchPlayerLineups(
     const rival = s.teamId === match.homeTeam.id ? match.awayTeam : match.homeTeam;
     const pid = String(s.playerId);
     return sendFcm(
-      { condition: `'${FbTopics.playerLineups(pid)}' in topics && !('${FbTopics.lineups(s.teamId)}' in topics)` },
+      // Before kickoff nothing waits: a device with a session (Modo Estadio, or the match's own settings) holds
+      // the mute topic AND the hold topic and still gets it; only a silenced match (mute without hold) skips it (H5).
+      { condition: `'${FbTopics.playerLineups(pid)}' in topics && !('${FbTopics.lineups(own.id)}' in topics)` +
+        ` && !('${FbTopics.lineups(rival.id)}' in topics)` +
+        ` && (!('${FbTopics.mute(match.matchId)}' in topics) || '${FbTopics.hold(match.matchId)}' in topics)` },
       { title: `📋 ${s.name} es titular`, body: `${teamLabel(own)} vs ${teamLabel(rival)} · ${displayLeague(match.league)}` },
       { sport: 'football', v: '2', type: 'playerLineup', matchId: match.matchId, playerId: pid },
       `fb${match.matchId}_lineup_p${pid}`.slice(0, 64),
@@ -456,11 +498,26 @@ export async function dispatchPlayerLineups(
  * delay buckets (10-minute Modo Estadio users may still see both).
  */
 export function immediateCondition(c: FbChange, topics: string[]): string {
+  if (c.type === 'matchReminder') return reminderCondition(topics, c.matchId, c.reminderMin ?? 15);
   if (c.type !== 'rivalRedCard' || !c.side || topics.length !== 1) return conditionFor(topics, c.matchId);
   const other = c.side === 'home' ? c.awayTeam.id : c.homeTeam.id;
   const exclusions = (['d0', 'd2', 'd5'] as FbDelayBucket[])
     .map(b => ` && !('${FbTopics.cards(other, b)}' in topics)`).join('');
   return `'${topics[0]}' in topics${exclusions} && !('${FbTopics.mute(c.matchId)}' in topics)`;
+}
+
+/**
+ * Reminder for one lead (H1): 5 and 30 go to the devices holding that lead's
+ * topic; 15 to everyone else — older builds never subscribe a lead and keep
+ * their 15 minutes. With two teams: 2 + 2 lead topics + mute = FCM's five.
+ */
+export function reminderCondition(teamTopics: string[], matchId: string, lead: 5 | 15 | 30): string {
+  const any = teamTopics.map(t => `'${t}' in topics`).join(' || ');
+  const teams = teamTopics.length > 1 ? `(${any})` : any;
+  const leads = lead === 15
+    ? ` && !('${FbTopics.lead(5)}' in topics) && !('${FbTopics.lead(30)}' in topics)`
+    : ` && '${FbTopics.lead(lead)}' in topics`;
+  return `${teams}${leads} && !('${FbTopics.mute(matchId)}' in topics)`;
 }
 
 // ── Dispatch ─────────────────────────────────────────────────────────────────
@@ -481,28 +538,13 @@ export async function dispatchFootballChanges(
     ? deps.queue
     : (ESTADIO_DELAY_ENABLED ? getFunctions().taskQueue<DelayedPushPayload>('deliverDelayedPush') : null);
 
-  // Followers of a senior national team also hear about its youth sides
-  // (Mexico → Mexico U17…): each youth team brings its senior team's topics.
-  // Only in national-team competitions (the provider files them under
-  // "World"), so club academies ("Real Madrid U19") cost no lookups.
-  const seen = new Map<string, { id: string; name: string }>();
-  for (const c of changes) {
-    if (c.leagueCountry !== NATIONAL_TEAMS_COUNTRY) continue;
-    seen.set(c.homeTeam.id, c.homeTeam);
-    seen.set(c.awayTeam.id, c.awayTeam);
-  }
-  const senior = seen.size
-    ? await seniorTeamIds([...seen.values()]).catch(() => ({} as Record<string, string>))
-    : {};
-
   for (const c of changes) {
     const copy = buildCopy(c);
     const data = payloadFor(c);
     const dedupId = dedupFor(c);
-    const r = routeWithFamily(c, senior);
+    const r = route(c);
 
-    // Immediate (d0 / plain) topics. At most two teams and their two senior
-    // sides: four topics plus the mute guard is exactly FCM's limit of five.
+    // Immediate (d0 / plain) topics: the two teams of the match.
     const immediate = [...new Set(r.bucketed
       ? r.bucketed.teams.map(t => r.bucketed!.topic(t, 'd0'))
       : (r.immediate?.teams.map(t => r.immediate!.topic(t)) ?? []))];
@@ -551,8 +593,9 @@ export async function dispatchFootballChanges(
     }
 
     // Legacy dual-send (immediate only; old builds' per-match mute ids are
-    // Sportmonks ids we can't map, so no mute guard there).
-    if (LEGACY_DUAL_SEND) {
+    // Sportmonks ids we can't map, so no mute guard there). Those builds only
+    // knew the 15-minute reminder.
+    if (LEGACY_DUAL_SEND && !(c.type === 'matchReminder' && (c.reminderMin ?? 15) !== 15)) {
       const legacy = [...new Set(immediate.map(legacyTopicFor).filter((t): t is string => !!t))];
       if (legacy.length) {
         sends.push(sendFcm({ condition: conditionFor(legacy) }, copy, legacyPayloadFor(c), `l${dedupId}`.slice(0, 64)));

@@ -173,7 +173,11 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
   const teamEvents: TeamEventClass[] = teamEventsFromPrefs(prefs);
   // Fútbol: el general y «Recibir avisos de fútbol». Los demás deportes no pasan por aquí (sportTopics.ts).
   const footballOn = footballNotifsOn(prefs);
-  const teamEventsSig = `${teamEvents.join(',')}|${footballOn}`;
+  // «¿Cuánto antes?» del recordatorio: el servidor lo respeta con el tema fb_lead_{5|30}.
+  const reminderLead = prefs.matchReminderMinutes;
+  const reminderLeadRef = useRef<number>(reminderLead);
+  useEffect(() => { reminderLeadRef.current = reminderLead; }, [reminderLead]);
+  const teamEventsSig = `${teamEvents.join(',')}|${footballOn}|${reminderLead}`;
   const teamEventsRef = useRef<TeamEventClass[]>(teamEvents);
   useEffect(() => { teamEventsRef.current = teamEvents; }, [teamEventsSig]); // eslint-disable-line react-hooks/exhaustive-deps
   const notifsEnabledRef = useRef<boolean>(footballOn);
@@ -273,6 +277,7 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
       rivalTeamIds: rivalRef.current,
       rivalEvents:  rivalEventsRef.current,
       teamEvents:   teamEventsRef.current,
+      reminderLead: reminderLeadRef.current,
       enabled:      notifsEnabledRef.current,
       muteMatchIds: mutedRef.current,
       delayBucket:  delayBucket,
@@ -330,6 +335,7 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
           rivalTeamIds: rivalRef.current,
           rivalEvents:  rivalEventsRef.current,
           teamEvents:   teamEventsRef.current,
+          reminderLead: reminderLeadRef.current,
           enabled:      notifsEnabledRef.current,
           muteMatchIds: mutedRef.current,
           delayBucket:  delayBucketRef.current,
@@ -469,6 +475,7 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
             teamIds: t, leagueIds: l, playerIds: p, rivalTeamIds: rv,
             rivalEvents: rivalEventsRef.current,
             teamEvents:  teamEventsRef.current,
+            reminderLead: reminderLeadRef.current,
             enabled:     notifsEnabledRef.current,
             muteMatchIds: mutedRef.current,
             delayBucket: delayBucketRef.current,
@@ -767,6 +774,7 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
       rivalTeamIds: rivalRef.current,
       rivalEvents:  rivalEventsRef.current,
       teamEvents:   teamEventsRef.current,
+      reminderLead: reminderLeadRef.current,
       enabled:      notifsEnabledRef.current,
       muteMatchIds: mutedRef.current,
       delayBucket:  delayBucketRef.current,

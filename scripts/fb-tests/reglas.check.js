@@ -123,8 +123,24 @@ async function juega(p, telefonos) {
   }
   const sesiones = telefonos.filter(t => t.sesion).map(t => t.sesion);
   const fuente = { load: async ids => new Map(ids.includes(p.id) && sesiones.length ? [[p.id, sesiones]] : []), expire: async () => {} };
-  let snap = {};
+  let snap = {}, ultima = null;
+  // Eliminatoria empatada en «terminado»: el sondeo vuelve a pedir el partido cada minuto mientras el «Final»
+  // espera (poll-live.ts), con la misma respuesta de la última lectura.
+  const esperaFinal = async hasta => {
+    for (let n = 0; n < 60; n++) {
+      const e = snap[p.id];
+      if (!e || !e.fh || !ultima) return;
+      const t = e.fh + 60 * (Math.floor((mundo.reloj - e.fh) / 60) + 1);
+      if (t >= hasta) return;
+      await entregaVencidas(t);
+      mundo.reloj = t;
+      const res = detect.detectChanges([ultima], snap, t);
+      snap = { ...snap, ...res.next };
+      await notify.dispatchFootballChanges(res.changes, { queue: cola, sessions: fuente });
+    }
+  };
   for (const r of p.lecturas) {
+    await esperaFinal(r.t);
     await entregaVencidas(r.t);
     mundo.reloj = r.t;
     const f = fixtureDe(p, r), fila = mapping.mapFixtureToMatch(f, { nowSec: r.t });
@@ -136,6 +152,7 @@ async function juega(p, telefonos) {
     } else {
       const res = detect.detectChanges([f], snap, r.t);
       snap = { ...snap, ...res.next };
+      ultima = f;
       cambios.push(...res.changes);
       const rojas = s => r.ev.filter(e => e[2] === (s ? p.meta.visita.id : p.meta.local.id) && e[3] === 'Card' && /red|second yellow/i.test(e[4])).length;
       mundo.docs.set(`fb_matches/${p.id}`, { homeScore: r.g[0] || 0, awayScore: r.g[1] || 0, homeRedCards: rojas(0), awayRedCards: rojas(1) });
@@ -149,6 +166,7 @@ async function juega(p, telefonos) {
     }
     await notify.dispatchFootballChanges(cambios, { queue: cola, sessions: fuente });
   }
+  await esperaFinal(Infinity);
   await entregaVencidas(Infinity);
   return mundo.entregas;
 }
@@ -172,11 +190,14 @@ function usuariosDe(p) {
     { id: 'H2', desc: 'Local de rival y jugadores, con Modo Estadio de 3 min', rivales: [L], jugadores: J, estadio: 3 },
     { id: 'I', desc: 'No sigue nada de este partido', equipos: ['999999'], prefs: TODO },
     { id: 'J', desc: 'Sigue al local con el interruptor general apagado', equipos: [L], prefs: { ...TODO, notificationsEnabled: false } },
-    { id: 'K', desc: 'No sigue a ningún equipo; encendió la campana del partido', campana: true, prefs: TODO },
+    // La campana del partido es tener ajustes propios en «Notificaciones de este partido» (MatchScreen: bellOn).
+    { id: 'K', desc: 'No sigue a ningún equipo; encendió la campana del partido', campana: true, prefs: TODO, ajustes: { goals: true } },
     { id: 'M', desc: 'Sigue a jugadores y silenció el partido', jugadores: J, silenciado: true },
     { id: 'O', desc: 'Sigue al local con los interruptores de fábrica', equipos: [L] },
     { id: 'P', desc: 'Sigue al local y apagó «Goles» solo en este partido', equipos: [L], prefs: TODO, ajustes: { goals: false } },
     { id: 'Q', desc: 'Tiene al local de rival y sigue al visitante', rivales: [L], equipos: [V], prefs: TODO },
+    { id: 'R', desc: 'Sigue al local, recordatorio 5 min antes', equipos: [L], prefs: { ...TODO, matchReminderMinutes: 5 } },
+    { id: 'S', desc: 'Sigue al local, recordatorio 30 min antes', equipos: [L], prefs: { ...TODO, matchReminderMinutes: 30 } },
   ];
   if (p.meta.mayores) u.push({ id: 'L', desc: 'Sigue a la selección mayor del local', equipos: [p.meta.mayores[p.meta.local.id]], prefs: TODO });
   return u.map(x => ({ equipos: [], rivales: [], jugadores: [], silenciado: false, estadio: 0, campana: false, ajustes: null, ...x }));
@@ -193,6 +214,13 @@ async function armaTelefonos(app, p) {
       const pide = await app.estadioDe(guardado, { id: p.id, homeTeamId: String(p.meta.local.id), awayTeamId: String(p.meta.visita.id) });
       temas.add(FbTopics.mute(p.id)); temas.add(FbTopics.hold(p.id));
       tel.sesion = { id: `${p.id}_${u.id}`, matchId: p.id, token: tel.token, delayMin: u.estadio, ...pide, platform: 'ios', uid: null, startedAt: p.lecturas[0].t - 60, endsAt: p.lecturas[0].t + 1e7, updatedAt: 0 };
+    } else {
+      // Ajustes propios del partido (o su campana): la app abre una sesión sin retraso (H2, H3).
+      const pide = await app.sesionDe(guardado, { id: p.id, homeTeamId: String(p.meta.local.id), awayTeamId: String(p.meta.visita.id) });
+      if (pide) {
+        temas.add(FbTopics.mute(p.id)); temas.add(FbTopics.hold(p.id));
+        tel.sesion = { id: `${p.id}_${u.id}`, matchId: p.id, token: tel.token, delayMin: 0, ...pide, platform: 'ios', uid: null, startedAt: p.lecturas[0].t - 60, endsAt: p.lecturas[0].t + 1e7, updatedAt: 0 };
+      }
     }
     out.push(tel);
   }
@@ -203,17 +231,8 @@ async function armaTelefonos(app, p) {
 // Diferencias entre el servidor de hoy y la tabla aprobada que ya están anotadas en docs/NOTIFICACIONES_REGLAS.md
 // («Lo que hoy no cumple la regla»). Cada una dice a qué fila H pertenece. Al arreglar una, se quita de aquí.
 const CONOCIDOS = [
-  { h: 'H3', que: 'La campana de un partido suelto no manda avisos', si: d => d.tel.campana && d.clase === 'falta' },
-  { h: 'H2', que: 'El ajuste de un solo partido no se respeta con la app cerrada', si: d => d.tel.ajustes && d.clase === 'sobra' && d.tel.ajustes[INTERRUPTOR[d.tipo]] === false },
-  { h: 'H2', que: 'El ajuste de un solo partido no se respeta con la app cerrada', si: d => d.tel.ajustes && d.clase === 'falta' && DEL_JUGADOR[d.tipo] && d.tel.ajustes[INTERRUPTOR[DEL_JUGADOR[d.tipo]]] === false },
-  { h: 'H5', que: 'El aviso del jugador seguido llega aunque el partido esté silenciado', si: d => d.tel.silenciado && d.clase === 'sobra' && !!DEL_JUGADOR[d.tipo] && d.real },
-  { h: 'H7', que: 'Goleada del rival: hoy es por 4 goles, no por 3', si: d => d.margen === 3 && ((d.clase === 'falta' && d.tipo === 'rivalBigLoss') || (d.clase === 'sobra' && d.tipo === 'rivalLoss')) },
-  { h: 'H7', que: 'El texto de la goleada lleva «🤭»', si: d => d.clase === 'texto' && d.tipo === 'rivalBigLoss' },
-  { h: 'H11', que: 'Textos por pulir: «Medio tiempo · Marcador:» y «Tanda de penaltis»', si: d => d.clase === 'texto' && (d.tipo === 'halftime' || d.tipo === 'penaltiesStart') },
-  { h: 'H12', que: 'Quien sigue a la selección mayor recibe los avisos de la juvenil', si: d => d.tel.id === 'L' && d.clase === 'sobra' },
-  // Lo que encontró esta prueba (3-dic-2026). H14 a H17 y H20 ya están arreglados; de H18 queda esto:
-  { h: 'H18', que: '«Final del partido» a los 90 cuando hay tiempos extra: sigue saliendo (ya llegan después «Tiempos extra», el final verdadero y el resultado del rival)', si: d => d.finalFalso && d.tipo === 'matchEnd' && d.clase === 'sobra' },
-  { h: 'H19', que: 'Sigues a un jugador y al equipo contrario: llegan el aviso del equipo y el del jugador', si: d => d.clase === 'sobra' && !!DEL_JUGADOR[d.tipo] && d.real && d.sigueEquipo },
+  // Vacía desde el 6-dic-2026: H2, H3, H5, H7, H11, H12, H18 y H19 se arreglaron en la rama (falta publicarlos).
+  // Para anotar uno: { h: 'H21', que: 'qué falla', si: d => <la diferencia que produce> }.
 ];
 
 // ── Comparación ─────────────────────────────────────────────────────────────

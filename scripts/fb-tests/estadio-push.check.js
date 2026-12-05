@@ -189,6 +189,17 @@ const redEv = (teamId, min) => ({ time: { elapsed: min, extra: null }, team: { i
   check('sessions: full time gives every session its last expiry (delay + 2 min)', src.expired.length === 4 && src.expired.find(u => u.id === '77_tokA').endsAt === 2000 + 180 + 120 && src.expired.find(u => u.id === '77_tokB').endsAt === 2000 + 300 + 120, JSON.stringify(src.expired));
   check('sessions: the final whistle itself is still delivered late', tasks.length === 2 && tasks.every(t => t.payload.changeType === 'matchEnd'), tasks.map(t => t.payload.changeType).join());
 
+  // A session with no delay is the match's own settings (H2, H3): sent at once, as a regular push.
+  src = source([sess('tokZ', 0, { classes: ['cards', 'reminders'] }), sess('tokY', 0, { classes: ['goals', 'reminders'], reminderMin: 30 }), sess('tokX', 3)]);
+  tasks.length = 0; multicast.length = 0;
+  await estadio.dispatchEstadioSessions([ch('goal', { homeScore: 1 }), ch('redCard', { side: 'home' })], { queue, sessions: src, nowSec: 2000 });
+  const zSends = multicast.filter(m => m.tokens.includes('tokZ'));
+  check('match sessions: no delay → sent at once with the regular category, only what its settings ask for', zSends.length === 1 && zSends[0].data.type === 'redCard' && zSends[0].apns.payload.aps.category === 'MATCH_EVENT' && tasks.every(t => !t.payload.tokens.includes('tokZ')) && tasks.some(t => t.payload.tokens.includes('tokX')), JSON.stringify(multicast.map(m => [m.tokens, m.data.type])));
+  multicast.length = 0;
+  await estadio.dispatchEstadioSessions([ch('matchReminder', { reminderMin: 15 }), ch('matchReminder', { reminderMin: 30 })], { queue, sessions: src, nowSec: 2000 });
+  const lead = tok => multicast.filter(m => m.tokens.includes(tok)).map(m => m.notification.body.match(/en (\d+) min/)?.[1]).join();
+  check('match sessions: each device gets only the reminder of its lead (H1)', lead('tokY') === '30' && lead('tokZ') === '15' && lead('tokX') === '', JSON.stringify(multicast.map(m => [m.tokens, m.notification.body])));
+
   src = source([sess('tokP', 3, { classes: [], playerIds: ['9'] }), sess('tokT', 3)]);
   tasks.length = 0;
   await estadio.dispatchEstadioSessions([ch('goal', { homeScore: 1, playerId: 9, scorerName: 'R. Aguirre' })], { queue, sessions: src, nowSec: 2000 });
@@ -199,7 +210,7 @@ const redEv = (teamId, min) => ({ time: { elapsed: min, extra: null }, team: { i
   await notify.dispatchFootballChanges([ch('goal', { homeScore: 1, playerId: 9, scorerName: 'R. Aguirre' })], { queue, sessions: src });
   const playerSend = sent.find(m => m.condition.includes('fb_player_9_goals'));
   check('dispatch: topics and sessions are served by the same call', tasks.filter(t => t.payload.tokens).length === 2 && tasks.filter(t => t.payload.condition).length === 6 && sent.length === 3, `tasks ${tasks.length}, sent ${sent.length}`);
-  check('dispatch: the followed-player topic push skips devices with a session (five topics)', !!playerSend && playerSend.condition.includes("!('fb_hold_77' in topics)") && (playerSend.condition.match(/in topics/g) || []).length === 5, playerSend && playerSend.condition);
+  check('dispatch: the followed-player topic push skips devices with a session (five topics)', !!playerSend && playerSend.condition.includes("!('fb_mute_77' in topics)") && (playerSend.condition.match(/in topics/g) || []).length === 5, playerSend && playerSend.condition);
   let broke = false;
   try { await notify.dispatchFootballChanges([ch('goal', { homeScore: 1 })], { queue, sessions: { load: async () => { throw new Error('firestore down'); }, expire: async () => {} } }); } catch { broke = true; }
   check('dispatch: a failure reading sessions never costs the regular pushes', !broke && sent.some(m => m.condition.includes('fb_team_2282_goals_d0')));
@@ -235,6 +246,15 @@ const redEv = (teamId, min) => ({ time: { elapsed: min, extra: null }, team: { i
   topicOps.length = 0;
   res = await call('refresh', { classes: ['goals', 'cards', 'yellow'], rivalTeamIds: ['2282'], rivalEvents: ['loss'], playerIds: ['7'] });
   check('callable: refresh updates what the device wants, not the delay nor the start', res.active && res.delayMin === 10 && docs.get(sid).classes.join() === 'goals,cards,yellow' && docs.get(sid).rivalTeamIds.join() === '2282' && docs.get(sid).playerIds.join() === '7' && docs.get(sid).delayMin === 10 && docs.get(sid).startedAt === startedAt && topicOps.length === 0, JSON.stringify(docs.get(sid)));
+  multicast.length = 0;
+  res = await call('start', { delayMin: 0, classes: ['goals'], confirm: true });
+  check('callable: Modo Estadio off on a match with its own settings keeps a no-delay session (H2, H3)', res.active && res.delayMin === 0 && docs.get(sid).delayMin === 0 && multicast.length === 1 && multicast[0].notification.title === 'Modo Estadio apagado', JSON.stringify([res, multicast.map(m => m.notification.title)]));
+  res = await call('bump');
+  check('callable: "me spoileó" does nothing on a no-delay session', !res.active && docs.get(sid).delayMin === 0);
+  multicast.length = 0;
+  res = await call('start', { delayMin: 0, classes: ['goals'], confirm: true });
+  check('callable: a no-delay session sends no confirmation of its own', res.active && multicast.length === 0);
+  topicOps.length = 0;
   res = await call('stop');
   check('callable: stop deletes the session and releases the device', !res.active && !docs.has(sid) && topicOps.join(' ') === '-fb_hold_77 -fb_mute_77', topicOps.join(' '));
   res = await call('bump');

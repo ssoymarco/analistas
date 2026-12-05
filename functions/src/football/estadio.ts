@@ -27,6 +27,11 @@
  *          sweepEstadioSessions() then unmutes the device and deletes it.
  *          Sessions never outlive 4 h past kickoff.
  *
+ * The same session with no delay (MATCH_SESSION_DELAY) carries the match's own
+ * notification settings, or its bell when the device follows neither team
+ * (H2/H3): out of the topics, every push at once, by token, as those settings
+ * say. Its pushes keep the regular iOS category (no Modo Estadio buttons).
+ *
  * Cost follows the number of devices that have the mode on in a match, not the
  * number of users: one query per dispatch, one task per (event, delay).
  * Sessions live in `fb_estadio` (server only: no client rule opens it).
@@ -38,7 +43,7 @@ import * as logger from 'firebase-functions/logger';
 import { admin, db } from '../admin-init';
 import { sendPushToTokens, type DelayedPushPayload } from '../deliver-delayed-push';
 import {
-  bumpedDelay, ESTADIO_CLASSES, ESTADIO_DELAYS, ESTADIO_PUSH_CATEGORY, ESTADIO_RIVAL_EVENTS,
+  bumpedDelay, ESTADIO_CLASSES, ESTADIO_DELAYS, ESTADIO_PUSH_CATEGORY, ESTADIO_RIVAL_EVENTS, MATCH_SESSION_DELAY,
   type EstadioClass, type EstadioRequest, type EstadioResponse, type EstadioRivalEvent,
 } from '../shared/football/estadio';
 import { FbTopics, type FbMatchDoc } from '../shared/football/model';
@@ -46,7 +51,7 @@ import type { FbChange, FbChangeType } from './live-detect';
 import { isFinishedShort } from './mapping';
 import { teamLabel } from './names';
 import {
-  buildCopy, dedupFor, enqueueDelayed, payloadFor, playerPushFor, taskIdFor, type Copy, type DelayQueue,
+  buildCopy, dedupFor, enqueueDelayed, payloadFor, playerPushFor, taskIdFor, withSendRetry, type Copy, type DelayQueue,
 } from './notify';
 import { COL } from './store';
 
@@ -60,6 +65,9 @@ const END_GRACE_SEC = 120;
 const CORRECTION_MARGIN_SEC = 15;
 const TOKENS_PER_TASK = 400;
 const MAX_PLAYERS = 200;
+/** Rival teams a request may list; the server keeps the ones playing the match. */
+const MAX_RIVALS = 50;
+const REMINDER_LEADS = [5, 15, 30];
 
 export interface EstadioSession {
   /** Document id: `{matchId}_{hash of the token}`. */
@@ -71,6 +79,8 @@ export interface EstadioSession {
   rivalTeamIds: string[];
   rivalEvents: EstadioRivalEvent[];
   playerIds: string[];
+  /** Lead of the reminder this device wants (5, 15 or 30); missing = 15. */
+  reminderMin?: number;
   platform: 'ios' | 'android' | 'unknown';
   uid: string | null;
   /** Unix seconds. */
@@ -140,6 +150,7 @@ export function sessionPushFor(s: EstadioSession, c: FbChange): SessionPush | nu
   const cls = CLASS_OF[c.type];
   if (cls) {
     if (s.classes.includes(cls)) {
+      if (c.type === 'matchReminder' && (c.reminderMin ?? 15) !== (s.reminderMin ?? 15)) return null;
       if (PRE_MATCH.has(cls)) return { variant: 'team', delaySec: 0 };
       if (c.type === 'goalCancelled' || c.type === 'redCardCancelled') {
         const shown = c.eventAt == null || s.startedAt > c.eventAt ||
@@ -210,16 +221,19 @@ export async function dispatchEstadioSessions(
     const sessions = byMatch.get(c.matchId);
     if (!sessions?.length) continue;
 
-    const groups = new Map<string, { push: SessionPush; tokens: string[] }>();
+    const groups = new Map<string, { push: SessionPush; tokens: string[]; category: string }>();
     for (const s of sessions) {
       const push = sessionPushFor(s, c);
       if (!push) continue;
-      const key = `${push.variant}_${push.delaySec}`;
+      // Modo Estadio pushes carry its buttons; a session with no delay is the
+      // match's own settings and keeps the regular category.
+      const category = s.delayMin > 0 ? ESTADIO_PUSH_CATEGORY : 'MATCH_EVENT';
+      const key = `${push.variant}_${push.delaySec}_${s.delayMin > 0 ? 'e' : 'm'}`;
       const g = groups.get(key);
-      if (g) g.tokens.push(s.token); else groups.set(key, { push, tokens: [s.token] });
+      if (g) g.tokens.push(s.token); else groups.set(key, { push, tokens: [s.token], category });
     }
 
-    for (const [key, { push, tokens }] of groups) {
+    for (const [key, { push, tokens, category }] of groups) {
       let copy: Copy;
       let data: Record<string, string>;
       let dedupId: string;
@@ -234,13 +248,14 @@ export async function dispatchEstadioSessions(
       }
 
       if (!deps.queue || push.delaySec === 0) {
-        work.push(sendPushToTokens(tokens, copy, data, dedupId, `${c.type}-estadio`.slice(0, 50), ESTADIO_PUSH_CATEGORY));
+        const label = `${c.type}-${category === ESTADIO_PUSH_CATEGORY ? 'estadio' : 'match'}`.slice(0, 50);
+        work.push(withSendRetry(() => sendPushToTokens(tokens, copy, data, dedupId, label, category)));
         continue;
       }
       for (let i = 0; i < tokens.length; i += TOKENS_PER_TASK) {
         const payload: DelayedPushPayload = {
           tokens: tokens.slice(i, i + TOKENS_PER_TASK),
-          category: ESTADIO_PUSH_CATEGORY,
+          category,
           title: copy.title, body: copy.body, data, dedupId,
           changeType: c.type, matchId: c.matchId,
           homeScore: c.homeScore, awayScore: c.awayScore,
@@ -396,7 +411,8 @@ export async function handleEstadio(raw: unknown, uid: string | null): Promise<E
   }
 
   if (req.action === 'bump') {
-    if (!prev || prev.endsAt <= nowSec) return { ok: true, active: false, delayMin: 0 };
+    // A session with no delay is the match's own settings, not Modo Estadio.
+    if (!prev || prev.endsAt <= nowSec || !(prev.delayMin > 0)) return { ok: true, active: false, delayMin: 0 };
     const delayMin = bumpedDelay(prev.delayMin);
     await ref.update({ delayMin, updatedAt: nowSec });
     if (req.confirm) {
@@ -411,11 +427,13 @@ export async function handleEstadio(raw: unknown, uid: string | null): Promise<E
   }
 
   const teamIds = match ? [String(match.homeTeam.id), String(match.awayTeam.id)] : null;
+  const lead = Number(req.reminderMin);
   const wants = {
     classes: cleanList(req.classes, ESTADIO_CLASSES),
-    rivalTeamIds: cleanIds(req.rivalTeamIds, 2).filter(id => !teamIds || teamIds.includes(id)),
+    rivalTeamIds: cleanIds(req.rivalTeamIds, MAX_RIVALS).filter(id => !teamIds || teamIds.includes(id)).slice(0, 2),
     rivalEvents: cleanList(req.rivalEvents, ESTADIO_RIVAL_EVENTS),
     playerIds: cleanIds(req.playerIds, MAX_PLAYERS),
+    reminderMin: REMINDER_LEADS.includes(lead) ? lead : 15,
   };
 
   // The device now follows a team of the match, or flipped a notification
@@ -429,7 +447,9 @@ export async function handleEstadio(raw: unknown, uid: string | null): Promise<E
 
   // start (or change the delay of a running session)
   const delayMin = Number(req.delayMin);
-  if (!(ESTADIO_DELAYS as readonly number[]).includes(delayMin)) throw new HttpsError('invalid-argument', 'delayMin');
+  if (delayMin !== MATCH_SESSION_DELAY && !(ESTADIO_DELAYS as readonly number[]).includes(delayMin)) {
+    throw new HttpsError('invalid-argument', 'delayMin');
+  }
   if (!match) throw new HttpsError('not-found', 'match');
   if (isFinishedShort(match.statusShort)) throw new HttpsError('failed-precondition', 'match-finished');
 
@@ -455,10 +475,18 @@ export async function handleEstadio(raw: unknown, uid: string | null): Promise<E
     throw err;
   }
 
-  if (req.confirm) {
+  if (req.confirm && delayMin > 0) {
     await confirmPush(token, matchId, match, 'estadioOn', {
       title: 'Modo Estadio activado',
       body: `${vs(match)}tus avisos llegan ${delayMin} minutos después. Se apaga solo al final.`,
+    });
+  }
+  // Modo Estadio turned off on a match with its own notification settings:
+  // the session stays with no delay (app: stopEstadio), same message as a stop.
+  if (req.confirm && delayMin === MATCH_SESSION_DELAY && prev && prev.endsAt > nowSec && prev.delayMin > 0) {
+    await confirmPush(token, matchId, match, 'estadioOff', {
+      title: 'Modo Estadio apagado',
+      body: `${vs(match)}tus avisos vuelven a llegar al momento.`,
     });
   }
   return { ok: true, active: true, delayMin, endsAt: session.endsAt };

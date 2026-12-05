@@ -42,7 +42,7 @@ import type { FbMatchDetailDoc, FbMatchDoc, FbPressure } from '../shared/footbal
 import { afGet, quotaState } from './apisports';
 import type { AfFixtureFull } from './apisports-types';
 import {
-  detectChanges, detectReminders, emptyEntry, type FbChange, type Snapshot, type UpcomingMatch,
+  detectChanges, detectReminders, emptyEntry, REMINDER_WINDOW_SEC, type FbChange, type Snapshot, type UpcomingMatch,
 } from './live-detect';
 import { sweepEstadioSessions } from './estadio';
 import { checkFeedStalls } from './feed-stall';
@@ -113,6 +113,8 @@ export function decideCadence(opts: {
     // they don't keep the fast cadence alive.
     if (isInPlayEntry(e.st) && !e.g) maxPop = Math.max(maxPop, e.pp ?? 0);
     if (settleDue(e, nowSec) || (e.g && nowSec - (e.gc ?? 0) >= GONE_RECHECK_SEC)) pendingSettle = true;
+    // A knockout «Final» on hold (H18) is decided by a re-check once a minute.
+    if (e.fh) pendingSettle = true;
   }
   if (maxPop < 0 && !pendingSettle) return { polls: 0, base: 0, maxPop, enrich: false };
 
@@ -275,11 +277,15 @@ async function runPoll(
   // 1. Live feed + matches missing from it.
   const feed = await afGet<AfFixtureFull[]>('/fixtures', { live: 'all' });
   const inFeed = new Set(feed.map(f => String(f.fixture.id)));
-  const missing = Object.entries(store.matches).filter(([id, e]) => !inFeed.has(id) && isInPlayEntry(e.st));
+  const missing = Object.entries(store.matches).filter(([id, e]) => !inFeed.has(id) && (isInPlayEntry(e.st) || !!e.fh));
   // Just left the feed → re-fetch now. Already known to be gone (suspension) →
-  // only on the first poll of the minute, every GONE_RECHECK_SEC.
+  // only on the first poll of the minute, every GONE_RECHECK_SEC. A knockout
+  // match level at full time (its «Final» on hold, H18): once a minute, to see
+  // whether it goes to extra time — one call for up to 20 of them.
   const refetchIds = missing
-    .filter(([, e]) => !e.g || (opts.firstOfMinute && nowSec - (e.gc ?? 0) >= GONE_RECHECK_SEC))
+    .filter(([, e]) => (e.fh && !isInPlayEntry(e.st))
+      ? opts.firstOfMinute
+      : (!e.g || (opts.firstOfMinute && nowSec - (e.gc ?? 0) >= GONE_RECHECK_SEC)))
     .map(([id]) => id);
   const refetched = refetchIds.length ? await fetchByIds(refetchIds) : [];
   const fixtures = [...feed, ...refetched];
@@ -301,8 +307,10 @@ async function runPoll(
   let upcomingDocs: FbMatchDoc[] = [];
   if (opts.firstOfMinute) {
     try {
-      upcomingDocs = await loadUpcomingDocs(nowSec, 16 * 60);
-      changes.push(...detectReminders(upcomingDocs.map(toUpcoming), store.matches, nowSec));
+      // Reminders go up to 30 minutes ahead (H1); Live Activities keep their 16.
+      const ahead = await loadUpcomingDocs(nowSec, REMINDER_WINDOW_SEC);
+      changes.push(...detectReminders(ahead.map(toUpcoming), store.matches, nowSec));
+      upcomingDocs = ahead.filter(d => d.timestamp <= nowSec + 16 * 60);
     } catch (err) {
       logger.warn('fbPollLive: upcoming query failed', { err: String(err) });
     }

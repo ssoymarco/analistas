@@ -13,8 +13,16 @@ const esCambio = e => e[3] === 'subst';
 const EN_JUEGO = new Set(['1H', 'HT', '2H', 'ET', 'BT', 'P', 'LIVE']);
 const FINAL = new Set(['FT', 'AET', 'PEN', 'AWD', 'WO']);
 
-/** Minutos antes del inicio en que hoy sale el recordatorio (fila F1: «en ~15 min»). */
-const RECORDATORIO_MIN = 16;
+/** «¿Cuánto antes?» del recordatorio (fila F1): 5, 15 o 30 minutos, con 30 segundos de margen (H1). */
+const RECORDATORIOS = [5, 15, 30];
+const MARGEN_RECORDATORIO = 0.5;
+/**
+ * Eliminatoria empatada al acabar los 90: el «Final» espera estos segundos por si vienen tiempos extra o penales
+ * (H18; en Leverkusen–Leipzig la prórroga apareció 6 minutos después del «terminado»).
+ */
+const ESPERA_FINAL = 8 * 60;
+const ELIMINATORIA = r => !/regular season|group|league (stage|phase)|apertura - \d|clausura - \d/i.test(r || '')
+  && /round of \d|1\/\d|quarter|semi|final|knock.?out|play.?offs?|preliminary|qualifying|replay|\d+(st|nd|rd|th) round/i.test(r || '');
 /** Goleada del rival: por 3 goles o más (decisión del dueño, 3-dic-2026). */
 const GOLEADA = 3;
 
@@ -44,7 +52,11 @@ function eventosDe(p) {
     if (r.x && r.x.retraso) pon({ tipo: 'kickoffDelayed', fila: r.x.retraso === 'postponed' ? 'F5' : 'F4' });
     if (r.st === 'NS') {
       const faltan = (p.meta.ts - r.t) / 60;
-      if (!visto.rec && faltan > 0 && faltan <= RECORDATORIO_MIN) { visto.rec = true; pon({ tipo: 'matchReminder', fila: 'F1' }); }
+      for (const min of RECORDATORIOS) {
+        // Sale en la primera lectura entre 30 s antes y 2 min después de la hora elegida (el sondeo corre cada minuto);
+        // más tarde ya no («comienza en 15 min» a 1 minuto del inicio sería falso).
+        if (!visto['rec' + min] && faltan > min - 2 && faltan <= min + MARGEN_RECORDATORIO) { visto['rec' + min] = true; pon({ tipo: 'matchReminder', fila: 'F1', antes: min }); }
+      }
       prev = { ...r, g, sinEmpezar: true };
       return;
     }
@@ -85,7 +97,9 @@ function eventosDe(p) {
     if (['SUSP', 'INT', 'ABD'].includes(r.st) && ['1H', '2H', 'ET', 'P', 'LIVE'].includes(a.st) && !visto.susp) { visto.susp = true; pon({ tipo: 'matchSuspended', fila: 'F21' }); }
 
     if (i === iFinal) {
-      pon({ tipo: 'matchEnd', fila: 'F22' });
+      // Eliminatoria empatada en «terminado»: el «Final» sale después de la espera (si no vino la prórroga).
+      const espera = r.st === 'FT' && g[0] === g[1] && ELIMINATORIA(p.meta.liga.round) ? ESPERA_FINAL : 0;
+      pon({ tipo: 'matchEnd', fila: 'F22', t: r.t + espera });
       if (g[0] !== g[1] && r.st !== 'AWD' && r.st !== 'WO') {
         const s = g[0] < g[1] ? 'home' : 'away', grande = Math.abs(g[0] - g[1]) >= GOLEADA;
         pon({ tipo: grande ? 'rivalBigLoss' : 'rivalLoss', fila: grande ? 'F24' : 'F23', lado: s, margen: Math.abs(g[0] - g[1]) });
@@ -156,6 +170,7 @@ function esperadoPara(u, p, eventos) {
   for (const e of eventos) {
     let toca = false;
     if (INTERRUPTOR[e.tipo]) toca = sigue && on(e.tipo);                                   // C2 y C3: todo el partido, un solo aviso
+    if (e.tipo === 'matchReminder' && e.antes !== (RECORDATORIOS.includes(+P.matchReminderMinutes) ? +P.matchReminderMinutes : 15)) toca = false; // H1
     else if (DEL_JUGADOR[e.tipo]) toca = u.jugadores.includes(String(e.jugador)) && !(sigue && on(DEL_JUGADOR[e.tipo])); // C9
     else if (DEL_RIVAL[e.tipo]) {
       toca = u.rivales.includes(eq(e.lado)) && !!general[DEL_RIVAL[e.tipo]];

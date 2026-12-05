@@ -5,9 +5,15 @@ export const MUTED_KEY = 'analistas_muted_matches';
 export const OVERRIDES_KEY = 'analistas_match_event_overrides';
 export const DEFAULT_NOTIFICATION_PREFS = {
   notificationsEnabled: true,
+  footballEnabled: true,
   matchReminder: false, matchReminderMinutes: 15,
   goals: true, matchStart: true, halftime: true, matchEnd: true, lineups: false,
   yellowCards: false, redCards: true, substitutions: false, var: true,
   estadioMode: false, estadioDelay: 2,
   rivalResult: true, rivalRedCard: true, rivalPenMiss: true,
 };
+
+/** Avisos de fútbol encendidos: el general y el de fútbol. */
+export function footballNotifsOn(p: { notificationsEnabled?: boolean; footballEnabled?: boolean }): boolean {
+  return p.notificationsEnabled !== false && p.footballEnabled !== false;
+}

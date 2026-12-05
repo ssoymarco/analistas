@@ -27,6 +27,8 @@
  *   fb_team_{id}_kickoff   — matchStart
  *   fb_team_{id}_lineups   — lineups published
  *   fb_team_{id}_reminders — pre-match reminder
+ *   fb_lead_{5|30}         — «¿Cuánto antes?» of the reminder when it isn't 15
+ *                            minutes (one per device, only with reminders on)
  *
  * The un-prefixed `team_{id}_*` / `player_{id}_*` / `mute_{id}` topics belong
  * to the previous data provider's id space. Builds that still use them keep
@@ -138,7 +140,17 @@ export const TopicNames = {
   // (Followed-PLAYER pushes ignore it on purpose: following the player is a
   // stronger explicit opt-in than muting the match.)
   matchMute: (matchId: string) => FbTopics.mute(matchId),
+
+  // ── Lead of the reminder (device-wide) ─────────────────────────────────────
+  // The server sends the 15-minute reminder to devices WITHOUT these and the
+  // 5 / 30-minute ones only to devices holding them.
+  reminderLead: (min: 5 | 30) => FbTopics.lead(min),
 };
+
+/** The lead topic a device holds for its «¿Cuánto antes?», or null for 15 minutes. */
+export function reminderLeadTopic(minutes: number | undefined): string | null {
+  return minutes === 5 ? TopicNames.reminderLead(5) : minutes === 30 ? TopicNames.reminderLead(30) : null;
+}
 
 /** Sibling buckets for a given (teamId, event class). Used to defensively
  *  unsubscribe BEFORE subscribing to the new bucket to prevent a brief window
@@ -609,6 +621,8 @@ interface ReconcileArgs {
    *  en wanted para que el sweep (current − wanted) no los desuscriba. */
   muteMatchIds?: string[];
   delayBucket?: DelayBucket;    // defaults to 'd0' (Modo Estadio OFF)
+  /** «¿Cuánto antes?» del recordatorio (5 | 15 | 30). Sin el campo, 15. */
+  reminderLead?: number;
 }
 
 // ── Coalescing scheduler ────────────────────────────────────────────────────
@@ -661,6 +675,9 @@ async function doReconcileSubscriptions(args: ReconcileArgs): Promise<void> {
     for (const id of args.rivalTeamIds ?? []) {
       for (const ev of rivalEvents) wanted.add(RIVAL_TOPIC_BY_EVENT[ev](id));
     }
+    // El recordatorio llega a los 5, 15 o 30 minutos que eligió la persona.
+    const lead = reminderLeadTopic(args.reminderLead);
+    if (lead && teamEvents.includes('reminders')) wanted.add(lead);
   }
   // Los mutes por partido se preservan SIEMPRE (incluso con el master switch
   // apagado — silenciar es lo contrario de recibir): si no estuvieran en
@@ -692,6 +709,7 @@ async function doReconcileSubscriptions(args: ReconcileArgs): Promise<void> {
   for (const id of args.rivalTeamIds ?? []) {
     for (const t of topicsForRival(id)) if (!wanted.has(t)) removeSet.add(t);
   }
+  for (const t of [TopicNames.reminderLead(5), TopicNames.reminderLead(30)]) if (!wanted.has(t)) removeSet.add(t);
   const toRemove = [...removeSet];
   const toAdd    = [...wanted].filter(t => !current.has(t));
 
