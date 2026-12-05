@@ -402,6 +402,10 @@ const en: TranslationKeys = {
         z1: 'Qualifies',
         z2: 'Second spot',
         z3: 'Third spot',
+        relegationPlayoff: 'Relegation play-off',
+        promotion: 'Promotion',
+        promotionPlayoff: 'Promotion play-offs',
+        prelim: 'Qualifying',
       },
     },
     hist: {

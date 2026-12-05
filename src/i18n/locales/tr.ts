@@ -398,6 +398,10 @@ const tr: TranslationKeys = {
         z1: 'Üst tura çıkar',
         z2: 'İkinci kontenjan',
         z3: 'Üçüncü kontenjan',
+        relegationPlayoff: 'Küme düşme play-off',
+        promotion: 'Yükselme',
+        promotionPlayoff: 'Yükselme play-off',
+        prelim: 'Ön eleme',
       },
     },
     hist: {

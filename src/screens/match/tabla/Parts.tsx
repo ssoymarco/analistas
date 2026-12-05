@@ -8,7 +8,7 @@ import { Text } from '../../../ui/Text';
 import { lh, useV2 } from '../../../theme/v2';
 import type { LeagueStanding } from '../../../data/types';
 import { LiveTag } from '../stats/LiveTag';
-import { zoneColor, zoneName, zoneOf, type Zone } from './zones';
+import { zoneColor, zoneLegend } from './zones';
 
 /** «En vivo · La tabla ya cuenta los partidos en juego…». */
 export function LiveNote() {
@@ -34,26 +34,18 @@ export function SubH({ children }: { children: string }) {
 export function ZoneLegend({ rows }: { rows: LeagueStanding[][] }) {
   const v = useV2();
   const { t } = useTranslation();
-  const all = rows.flat();
-  // Las zonas presentes, en el orden en que aparecen. Con el partido en juego el color
-  // se queda con el lugar, así que basta mirar la tabla tal como llegó.
-  const zones: Exclude<Zone, 0>[] = [];
-  for (const r of all) {
-    const z = zoneOfRow(r);
-    if (z && !zones.includes(z)) zones.push(z);
-  }
+  // Las zonas presentes, en el orden en que aparecen, una por nombre. Con el partido
+  // en juego el color se queda con el lugar, así que basta mirar la tabla tal como llegó.
+  const zones = zoneLegend(rows.flat());
   if (!zones.length) return null;
   return (
     <View style={s.lg}>
-      {zones.map(z => {
-        const n = zoneName(z, all);
-        return (
-          <View key={String(z)} style={s.lgItem}>
-            <View style={[s.lgSq, { backgroundColor: zoneColor(z, v) ?? 'transparent' }]} />
-            <Text style={[s.lgText, { color: v.t3 }]}>{n.text ?? t(`mx.tabla.zone.${n.key}`)}</Text>
-          </View>
-        );
-      })}
+      {zones.map(({ zone, label }) => (
+        <View key={`${zone}-${label.text ?? label.key}`} style={s.lgItem}>
+          <View style={[s.lgSq, { backgroundColor: zoneColor(zone, v) ?? 'transparent' }]} />
+          <Text style={[s.lgText, { color: v.t3 }]}>{label.text ?? t(`mx.tabla.zone.${label.key}`)}</Text>
+        </View>
+      ))}
     </View>
   );
 }
@@ -64,8 +56,6 @@ export function ColumnsCap() {
   const { t } = useTranslation();
   return <Text style={[s.cap, { color: v.t3 }]}>{t('mx.tabla.cap')}</Text>;
 }
-
-const zoneOfRow = (r: LeagueStanding) => zoneOf(r.description);
 
 const s = StyleSheet.create({
   fblt: { borderRadius: 12, paddingVertical: 10, paddingHorizontal: 12, marginBottom: 10 },

@@ -195,6 +195,23 @@ formato anterior. Hoy el prototipo dice «El cuadro de la competencia llega en e
 cuadro de la versión anterior (`src/screens/match/tabla/Brackets.tsx`). La app ya tiene el cuadro nuevo del perfil
 de liga (`src/screens/league/Bracket.tsx`, `CuadroPane`): cuando el prototipo lo dibuje en el partido, se reusa.
 
+### Zonas de las tablas de fútbol (corrección pedida por el dueño, 5-dic-2026)
+El dueño vio mal señalada la tabla de la Premier: el descenso salía como «Champions League» porque «Championship»
+se leía como «Champions». Se revisaron todas las ligas con las descripciones reales del proveedor y se corrigió en
+la app (`src/screens/match/tabla/zones.ts`). Reglas:
+- Cada lugar se pinta con lo que dice el proveedor; el nombre del torneo continental va tal cual (Champions
+  League, Europa League, Conference League, Libertadores, Sudamericana, AFC, CAF, Concacaf).
+- **Segundas divisiones** (Championship, Segunda, 2. Bundesliga…): verde «Ascenso» para el ascenso directo y azul
+  «Liguilla de ascenso» para los lugares que la juegan. En la Championship ascienden directo 1.º y 2.º; del 3.º al
+  6.º juegan la liguilla por el tercer lugar de ascenso.
+- **Descenso** en rojo; el **repechaje por no descender** en rojo claro (2. Bundesliga, Eredivisie, Portugal,
+  Dinamarca…).
+- Ligas que se parten en grupos a mitad de temporada (Escocia, Grecia, Bélgica): sin color de zona.
+- Champions/Europa/Conference (fase de liga), MLS y Liga MX: verde «Fase final» y azul «Repechaje».
+- Lo que el proveedor no marca no se inventa: el lugar de Conference League de la Premier depende de quién gane las
+  copas y el proveedor no lo señala.
+- Falta copiarlo al prototipo (`fb.js`, nombre y zona de cada lugar), que tiene el mismo error.
+
 ### App
 - [ ] Pasar el prototipo a pantallas reales: menú de deportes, Favoritos combinado, partido de NBA
       (Resumen/En vivo, Jugadores con cancha, Equipos, Tabla, Historial), perfiles de equipo, jugador y liga.

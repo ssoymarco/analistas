@@ -401,6 +401,10 @@ const fr: TranslationKeys = {
         z1: 'Qualifié',
         z2: 'Deuxième place',
         z3: 'Troisième place',
+        relegationPlayoff: 'Barrage de relégation',
+        promotion: 'Promotion',
+        promotionPlayoff: 'Barrages de promotion',
+        prelim: 'Tour préliminaire',
       },
     },
     hist: {

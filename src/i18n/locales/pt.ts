@@ -401,6 +401,10 @@ const pt: TranslationKeys = {
         z1: 'Classifica',
         z2: 'Segunda vaga',
         z3: 'Terceira vaga',
+        relegationPlayoff: 'Repescagem contra o rebaixamento',
+        promotion: 'Acesso',
+        promotionPlayoff: 'Playoffs de acesso',
+        prelim: 'Fase preliminar',
       },
     },
     hist: {

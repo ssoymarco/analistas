@@ -13,13 +13,13 @@ export interface StandRow {
   move?: number;
 }
 
-export const plainRows = (rows: LeagueStanding[]): StandRow[] => rows.map(standing => ({ standing, zone: zoneOf(standing.description) }));
+export const plainRows = (rows: LeagueStanding[]): StandRow[] => rows.map(standing => ({ standing, zone: zoneOf(standing.description, rows) }));
 
 /** Un partido en juego que cuenta para la tabla. */
 export interface LiveGame { homeId: string; awayId: string; home: number; away: number }
 
 export function projectRows(rows: LeagueStanding[], games: LiveGame[]): StandRow[] {
-  const zones = rows.map(r => zoneOf(r.description));
+  const zones = rows.map(r => zoneOf(r.description, rows));
   const next = rows.map(r => ({ standing: { ...r }, livePts: undefined as number | undefined, from: r.position }));
   const by = (id: string) => next.find(x => x.standing.team.id === id);
   let touched = false;

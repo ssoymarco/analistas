@@ -410,6 +410,10 @@ const es = {
         z1: 'Clasifica',
         z2: 'Segunda plaza',
         z3: 'Tercera plaza',
+        relegationPlayoff: 'Repechaje por no descender',
+        promotion: 'Ascenso',
+        promotionPlayoff: 'Liguilla de ascenso',
+        prelim: 'Fase previa',
       },
     },
     hist: {

@@ -3,6 +3,7 @@
 // 1 a cada uno si empatan; se reordena por puntos, diferencia de goles, goles
 // a favor y el lugar que tenían.
 import type { LeagueStanding, Match } from '../../../data/types';
+import { zoneCtx, zoneInfo, type Zone } from '../tabla/zones';
 
 export interface LiveRow {
   row: LeagueStanding;
@@ -16,21 +17,14 @@ export interface LiveRow {
   played: number;
   goalsFor: number;
   goalsAgainst: number;
-  /** A qué clasifica ese lugar: 1, 2, 3 (según aparecen en la tabla) o `r` de descenso. */
-  zone: 1 | 2 | 3 | 'r' | null;
+  /** A qué clasifica ese lugar (`tabla/zones.ts`), o null. */
+  zone: Exclude<Zone, 0> | null;
 }
 
-/** La zona de cada lugar, de arriba abajo: cada destino distinto toma el siguiente color; el descenso, el suyo. */
+/** La zona de cada lugar, de arriba abajo (la misma lectura que la pestaña Tabla, `tabla/zones.ts`). */
 export function zonesOf(rows: LeagueStanding[]): Array<LiveRow['zone']> {
-  const seen: string[] = [];
-  return rows.map(r => {
-    const d = (r.description ?? '').trim();
-    if (!d) return null;
-    if (/relegation/i.test(d)) return 'r';
-    let i = seen.indexOf(d);
-    if (i < 0) { seen.push(d); i = seen.length - 1; }
-    return (Math.min(i, 2) + 1) as 1 | 2 | 3;
-  });
+  const ctx = zoneCtx(rows);
+  return rows.map(r => zoneInfo(r.description, ctx).zone || null);
 }
 
 /**
