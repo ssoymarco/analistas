@@ -287,7 +287,7 @@ oculta. Las rutas conservan su nombre; las pantallas anteriores quedan en el rep
   en tu teléfono» cuando falta el permiso.
 - **Noticias** (`src/screens/noticias/`): lista con nota principal, anuncio (no sale para Titular), resultados
   destacados (abren el partido sin salir de Noticias), guardadas, búsqueda y la nota abierta con reacciones y «Sigue
-  leyendo». Ocultos porque el sitio no los manda: «El partido», «De quién se habla», tipo de nota y etiquetas. El sitio
+  leyendo». «El partido» y «De quién se habla» salen de las líneas `[partido A vs B]` / `[equipo X]` de la nota (6-dic-2026). Ocultos porque el sitio no los manda: tipo de nota y etiquetas. El sitio
   tiene hoy 5 notas.
 - **Búsqueda global** (`src/screens/buscar/`) y **bienvenida** (`src/screens/bienvenida/`, 10 pasos): al terminar se
   sigue lo elegido y se abre en Favoritos. Si se omite el paso de avisos, se apagan. No hay «Usar mi correo».
