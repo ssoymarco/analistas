@@ -1,10 +1,11 @@
-// Pestaña Alineaciones del partido, copiada del prototipo (`paneAlin` de `fb.js`).
+// Pestaña Alineaciones del partido, copiada del prototipo (`paneAlin` y `alinOf` de `fb.js`).
 //
-// Con alineaciones: la cancha con los dos equipos («Así jugaron» al terminar,
-// «Así juegan» en vivo, «Así salen» antes de empezar), los entrenadores, el
-// botón de compartir y la banca. Sin formación van en lista. Antes del partido
-// se suman las bajas; si aún no hay alineación, una nota lo dice.
-import React, { useCallback, useRef, useState } from 'react';
+// De arriba abajo: la tarjeta de la cancha (encabezado del local, la cancha con la foto de cada
+// jugador y lo que hizo, encabezado del visitante), la leyenda, «Compartir alineación», los
+// entrenadores, la banca (quién entró, cuándo y por quién) y, terminado el partido, «Sin
+// actividad». Antes del partido, si no hay confirmada: la probable (la última de cada equipo).
+// Sin formación van en lista. Las calificaciones, solo al terminar.
+import React, { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
@@ -16,88 +17,96 @@ import { CoachDetailModal, type CoachModalData } from '../../matchDetail/Alineac
 import type { LineupPlayer, MatchLineup } from '../../../data/types';
 import type { MatchPaneProps } from '../types';
 import { Absences } from '../alin/Absences';
-import { LineHeader, NoneRow, PlayerRow, TeamSeg } from '../alin/Bench';
+import { IdleGrid, LineHeader, NoneRow, PlayerRow, TeamSeg, usePos } from '../alin/Bench';
 import { Coaches } from '../alin/Coaches';
-import { Pitch } from '../alin/Pitch';
-import { RatingChip } from '../alin/RatingChip';
-import { ShareBanner } from '../alin/ShareBanner';
-import { LINE_GROUPS, enteredAt, hasNoGrid, pitchColor } from '../alin/logic';
+import { XiCard, type PitchOpts } from '../alin/Pitch';
+import { Legend } from '../alin/Marks';
+import { ShareSheet, canShareLineup } from '../alin/ShareSheet';
+import { LINE_GROUPS, hasNoGrid, pitchColor, shortPlayerName } from '../alin/logic';
 import { usePlayerMatchSheet } from '../../player/sheet/usePlayerMatchSheet';
-
-// Compartir la alineación como imagen: los módulos son opcionales (si faltan, no hay botón).
-let ViewShot: any = null;
-let Sharing: any = null;
-try { ViewShot = require('react-native-view-shot').default; } catch {}
-try { Sharing = require('expo-sharing'); } catch {}
-
-const LEGEND = [
-  { tone: 'a', mark: '8+', key: 'legendTop' },
-  { tone: 'b', mark: '7', key: 'legendGood' },
-  { tone: 'c', mark: '6', key: 'legendFair' },
-  { tone: 'd', mark: '5', key: 'legendPoor' },
-] as const;
 
 export function AlineacionesPane({ match, detail, phase }: MatchPaneProps) {
   const v = useV2();
   const { t } = useTranslation();
+  const pos = usePos();
   const navigation = useNavigation<any>();
   const [benchSide, setBenchSide] = useState<'home' | 'away'>('home');
   const [coach, setCoach] = useState<CoachModalData | null>(null);
   const [coachOpen, setCoachOpen] = useState(false);
-  const [capturing, setCapturing] = useState(false);
-  const shotRef = useRef<any>(null);
-
-  const home = match.homeTeam;
-  const away = match.awayTeam;
-
-  // Alineación probable: lleva a su perfil. La oficial abre la hoja «En este partido».
+  const [shareOpen, setShareOpen] = useState(false);
   const { sheet: playerSheet, openLineup: openPlayer } = usePlayerMatchSheet(match, detail);
-  const goProfile = useCallback((p: LineupPlayer, isHome: boolean) => {
+
+  const goProfile = (p: LineupPlayer, isHomeP: boolean) => {
     const playerId = parseInt(p.id, 10);
     if (!playerId) return;
-    const team = isHome ? home : away;
-    navigation.push('PlayerDetail', {
-      playerId,
-      playerName: p.name || p.shortName,
-      playerImage: p.imageUrl,
-      teamName: team.name,
-      teamLogo: team.logo,
-      jerseyNumber: p.number,
-    });
-  }, [navigation, home, away]);
-
-  const share = useCallback(async () => {
-    if (!ViewShot || !Sharing || !shotRef.current) return;
-    try {
-      // La imagen lleva arriba y abajo la barra de Analistas; se espera a que se pinte antes de capturar.
-      setCapturing(true);
-      await new Promise<void>(r => requestAnimationFrame(() => requestAnimationFrame(() => r())));
-      const uri: string = await shotRef.current.capture();
-      if (await Sharing.isAvailableAsync()) {
-        await Sharing.shareAsync(uri, { mimeType: 'image/png', UTI: 'public.png', dialogTitle: t('lineup.shareLineup') });
-      }
-    } catch {
-      // Sin imagen no hay nada que compartir.
-    } finally {
-      setCapturing(false);
-    }
-  }, [t]);
+    const team = isHomeP ? match.homeTeam : match.awayTeam;
+    navigation.push('PlayerDetail', { playerId, playerName: p.name || p.shortName, playerImage: p.imageUrl, teamName: team.name, teamLogo: team.logo, jerseyNumber: p.number });
+  };
 
   if (!detail) return null;
 
-  const lineups: [MatchLineup, MatchLineup] = [detail.homeLineup, detail.awayLineup];
-  const started = phase !== 'pre';
-  const finished = phase === 'final';
-  const hasLineups = lineups.every(l => (l?.starters?.length ?? 0) > 0);
-  const whenConfirmed = t('mx.alin.whenConfirmed');
-  const absences = <Absences home={home} away={away} missing={detail.missingPlayers} />;
+  const home = match.homeTeam;
+  const away = match.awayTeam;
+  const days = t('dates.daysShort', { returnObjects: true }) as string[];
+  const months = t('dates.monthsShort', { returnObjects: true }) as string[];
+  const dShort = (sec: number) => { const d = new Date(sec * 1000); return `${(days[d.getDay()] ?? '').toLowerCase()} ${d.getDate()} ${months[d.getMonth()]}`; };
 
-  if (!hasLineups) {
-    if (started) return <Note strong={t('mx.alin.noneStrong')}>{t('mx.alin.noneBody')}</Note>;
+  const lineups: [MatchLineup, MatchLineup] = [detail.homeLineup, detail.awayLineup];
+  const f = phase !== 'pre';
+  const ft = phase === 'final';
+  const has = lineups.every(l => (l?.starters?.length ?? 0) > 0);
+  const prob = has && !f && lineups.some(l => l.isExpected);
+  const cuando = t('mx.alin.whenConfirmed');
+  const absences = <Absences home={home} away={away} missing={detail.missingPlayers} />;
+  const noGrid = has && hasNoGrid(lineups);
+  const opts: PitchOpts = prob
+    ? { plain: true, prob: true, when: [dShort(lineups[0].probableFrom ?? 0), dShort(lineups[1].probableFrom ?? 0)] }
+    : { plain: !f, noRt: !ft };
+  const share = canShareLineup() && has ? (
+    <>
+      <Pressable onPress={() => setShareOpen(true)} accessibilityRole="button" style={[s.cta, { backgroundColor: v.surface }]}>
+        <ShareIcon size={16} color={v.t1} />
+        <Text style={[s.ctaText, { color: v.t1 }]}>{t('lineup.shareLineup')}</Text>
+      </Pressable>
+      <ShareSheet
+        visible={shareOpen}
+        onClose={() => setShareOpen(false)}
+        match={match}
+        lineups={lineups}
+        opts={opts}
+        noGrid={noGrid}
+        date={dShort(match.timestamp ?? Date.parse(match.date) / 1000)}
+      />
+    </>
+  ) : null;
+
+  if (!has) {
+    if (f) return <Note strong={t('mx.alin.noneStrong')}>{t('mx.alin.noneBody')}</Note>;
     return (
       <>
-        <Note strong={t('mx.alin.pendingStrong')}>{whenConfirmed}</Note>
+        <Note strong={t('mx.alin.pendingStrong')}>{cuando}</Note>
         {absences}
+      </>
+    );
+  }
+
+  // La probable: la última alineación de cada equipo; tocar a uno abre su perfil desde su hoja.
+  if (prob) {
+    return (
+      <>
+        <View style={[s.pb, { backgroundColor: v.card }]}>
+          <View style={s.h3}>
+            <BlkTitle>{t('mx.alin.probable')}</BlkTitle>
+            <View style={[s.prob, { backgroundColor: v.surface }]}>
+              <Text style={[s.probText, { color: v.t2 }]}>{t('mx.alin.unconfirmed')}</Text>
+            </View>
+          </View>
+          <View style={s.edge}><XiCard home={home} away={away} lineups={lineups} opts={opts} onPlayer={goProfile} /></View>
+          <Text style={[s.cap, { color: v.t3 }]}>{`${t('mx.alin.probableCap')} ${cuando}`}</Text>
+          {share}
+        </View>
+        {absences}
+        {playerSheet}
       </>
     );
   }
@@ -107,68 +116,76 @@ export function AlineacionesPane({ match, detail, phase }: MatchPaneProps) {
     setCoach({ lineup: lineups[isHome ? 0 : 1], teamName: team.name, teamLogo: team.logo, teamColor: pitchColor(team, isHome) });
     setCoachOpen(true);
   };
-  const coachModal = coach ? <CoachDetailModal data={coach} visible={coachOpen} onClose={() => setCoachOpen(false)} /> : null;
-
-  // Aún no es la oficial: la cancha sola, con su aviso.
-  if (!started && lineups.some(l => l.isExpected)) {
-    return (
-      <>
-        <View style={[s.pitchBlk, { backgroundColor: v.card }]}>
-          <View style={s.h3}>
-            <BlkTitle>{t('mx.alin.probable')}</BlkTitle>
-            <View style={[s.prob, { backgroundColor: v.surface }]}>
-              <Text style={[s.probText, { color: v.t2 }]}>{t('mx.alin.unconfirmed')}</Text>
-            </View>
-          </View>
-          <Pitch home={home} away={away} lineups={lineups} plain onPlayer={goProfile} />
-          <Text style={[s.cap, { color: v.t3 }]}>{whenConfirmed}</Text>
-        </View>
-        {absences}
-      </>
-    );
-  }
-
-  const side = benchSide === 'away' ? 1 : 0;
-  const lineup = lineups[side];
-  const sideTeam = side ? away : home;
-  const isHome = side === 0;
-  const cameIn = enteredAt(detail.events ?? [], side ? 'away' : 'home');
-  const seg = <TeamSeg home={home} away={away} value={benchSide} onChange={setBenchSide} />;
-  const press = (p: LineupPlayer) => () => openPlayer(p, isHome);
-  const bench = (
-    <View style={s.rows}>
-      {lineup.bench.length ? (
-        lineup.bench.map((p, i) => {
-          const min = cameIn.get(p.name);
-          return (
-            <PlayerRow
-              key={`${p.id}-${i}`}
-              number={p.number}
-              name={p.name}
-              strong={min != null}
-              inMinute={min}
-              rating={finished ? p.rating : undefined}
-              first={i === 0}
-              onPress={press(p)}
-            />
-          );
-        })
-      ) : (
-        <NoneRow>{t('mx.alin.noBench')}</NoneRow>
-      )}
-    </View>
+  const coaches = (
+    <Blk title={t('mx.alin.coaches')}>
+      <Coaches home={home} away={away} lineups={lineups} onPress={openCoach} />
+    </Blk>
   );
 
+  const side = benchSide === 'away' ? 1 : 0;
+  const l = lineups[side];
+  const isHome = side === 0;
+  const tn = (side ? away : home).name;
+  const press = (p: LineupPlayer) => () => openPlayer(p, isHome);
+  const seg = <TeamSeg home={home} away={away} value={benchSide} onChange={setBenchSide} />;
+  const came = l.bench.filter(p => p.subInMinute != null).sort((a, b) => (a.subInMinute ?? 0) - (b.subInMinute ?? 0));
+  const rest = l.bench.filter(p => p.subInMinute == null);
+  const inSub = (p: LineupPlayer) => (
+    <Text>
+      <Text style={{ fontWeight: '800', color: v.emerald }}>▲ {p.subInMinute}'</Text>
+      {p.replacedName ? ` ${t('mx.alin.inFor', { name: shortPlayerName(p.replacedName) })}` : ''}
+    </Text>
+  );
+  const idle = rest.length ? <IdleGrid players={rest} onPress={p => openPlayer(p, isHome)} /> : null;
+  const bench = !f ? (
+    <Blk title={t('mx.alin.bench')}>
+      {seg}
+      <View style={s.rows}>
+        {l.bench.length
+          ? l.bench.map((p, i) => <PlayerRow key={`${p.id}-${i}`} player={p} strong sub={pos(p.positionShort)} first={i === 0} onPress={press(p)} />)
+          : <NoneRow>{t('mx.alin.noBench')}</NoneRow>}
+      </View>
+    </Blk>
+  ) : (
+    <>
+      <Blk title={t('mx.alin.bench')}>
+        {seg}
+        <View style={s.rows}>
+          {came.length
+            ? came.map((p, i) => (
+                <PlayerRow key={`${p.id}-${i}`} player={p} strong sub={inSub(p)} marks rating={ft ? p.rating : undefined} first={i === 0} onPress={press(p)} />
+              ))
+            : <NoneRow>{t(ft ? 'mx.alin.noSubsFt' : 'mx.alin.noSubsLive', { team: tn })}</NoneRow>}
+        </View>
+        {!ft && idle && (
+          <>
+            <LineHeader>{t('mx.alin.onBench')}</LineHeader>
+            {idle}
+          </>
+        )}
+      </Blk>
+      {ft && (
+        <Blk title={t('mx.alin.idle')}>
+          {idle ?? <NoneRow>{t('mx.alin.allCame')}</NoneRow>}
+          <Text style={[s.cap, { color: v.t3 }]}>{t('mx.alin.idleCap', { team: tn })}</Text>
+        </Blk>
+      )}
+    </>
+  );
+  const hasRt = ft && lineups.some(x => [...x.starters, ...x.bench].some(p => p.rating));
+  const legend = f ? <Legend ratings={hasRt} /> : null;
+  const coachModal = coach ? <CoachDetailModal data={coach} visible={coachOpen} onClose={() => setCoachOpen(false)} /> : null;
+
   // Sin formación no hay dónde poner a cada uno: van en lista.
-  if (hasNoGrid(lineups)) {
+  if (noGrid) {
     const known = LINE_GROUPS.map(g => g.code as string);
     const groups = [
-      ...LINE_GROUPS.map(g => ({ title: t(`mx.alin.${g.key}`), list: lineup.starters.filter(p => p.positionShort === g.code) })),
-      { title: '', list: lineup.starters.filter(p => !known.includes(p.positionShort)) },
+      ...LINE_GROUPS.map(g => ({ title: t(`mx.alin.${g.key}`), list: l.starters.filter(p => p.positionShort === g.code) })),
+      { title: '', list: l.starters.filter(p => !known.includes(p.positionShort)) },
     ].filter(g => g.list.length);
     return (
       <>
-        <Blk title={t(started ? 'mx.alin.starters' : 'mx.alin.lineupOut')}>
+        <Blk title={t(f ? 'mx.alin.starters' : 'mx.alin.lineupOut')}>
           {seg}
           <View style={s.rows}>
             {groups.map((g, gi) => (
@@ -177,73 +194,44 @@ export function AlineacionesPane({ match, detail, phase }: MatchPaneProps) {
                 {g.list.map((p, i) => (
                   <PlayerRow
                     key={`${p.id}-${i}`}
-                    number={p.number}
-                    name={p.name}
+                    player={p}
                     strong
-                    outMinute={started ? p.substituteMinute : undefined}
-                    rating={finished ? p.rating : undefined}
-                    first={i === 0 && (!!g.title || gi === 0)}
+                    sub={f && p.substituteMinute != null ? <Text style={{ fontWeight: '800', color: v.live }}>▼ {p.substituteMinute}'</Text> : undefined}
+                    marks={f}
+                    rating={ft ? p.rating : undefined}
+                    first={i === 0}
                     onPress={press(p)}
                   />
                 ))}
               </React.Fragment>
             ))}
           </View>
+          {legend}
           <Text style={[s.cap, { color: v.t3 }]}>{t('mx.alin.noGridCap')}</Text>
         </Blk>
-        <Blk title={t('mx.alin.benchOf', { team: sideTeam.name })}>{bench}</Blk>
-        <Blk title={t('mx.alin.coaches')}>
-          <Coaches home={home} away={away} lineups={lineups} onPress={openCoach} inBlock />
-        </Blk>
-        {!started && absences}
+        {coaches}
+        {bench}
+        {!f && absences}
         {coachModal}
         {playerSheet}
       </>
     );
   }
 
-  const pitch = (
-    <View collapsable={false} style={capturing && s.shot}>
-      {capturing && <ShareBanner />}
-      <Pitch home={home} away={away} lineups={lineups} plain={!started} noRatings={!finished} onPlayer={openPlayer} />
-      {capturing && <ShareBanner />}
-    </View>
-  );
-  const canShare = !!(ViewShot && Sharing);
-
   return (
     <>
-      {!started && <Note strong={t('mx.alin.confirmedStrong')}>{t('mx.alin.confirmedBody')}</Note>}
-      <View style={[s.pitchBlk, { backgroundColor: v.card }]}>
+      {!f && <Note strong={t('mx.alin.confirmedStrong')}>{t('mx.alin.confirmedBody')}</Note>}
+      <View style={[s.pb, { backgroundColor: v.card }]}>
         <View style={s.h3}>
-          <BlkTitle>{t(finished ? 'mx.alin.played' : started ? 'mx.alin.playing' : 'mx.alin.lineupOut')}</BlkTitle>
+          <BlkTitle>{t(ft ? 'mx.alin.played' : f ? 'mx.alin.playing' : 'mx.alin.lineupOut')}</BlkTitle>
         </View>
-        {canShare ? (
-          <ViewShot ref={shotRef} options={{ format: 'png', quality: 1.0 }}>{pitch}</ViewShot>
-        ) : pitch}
-        {finished && (
-          <View style={s.legend}>
-            {LEGEND.map(l => (
-              <View key={l.key} style={s.legendItem}>
-                <RatingChip label={l.mark} tone={l.tone} size="legend" style={s.legendChip} />
-                <Text style={[s.legendText, { color: v.t3 }]}>{t(`mx.alin.${l.key}`)}</Text>
-              </View>
-            ))}
-          </View>
-        )}
-        <Coaches home={home} away={away} lineups={lineups} onPress={openCoach} />
-        {canShare && (
-          <Pressable onPress={share} accessibilityRole="button" style={[s.cta, { backgroundColor: v.surface }]}>
-            <ShareIcon size={16} color={v.t1} />
-            <Text style={[s.ctaText, { color: v.t1 }]}>{t('lineup.shareLineup')}</Text>
-          </Pressable>
-        )}
+        <View style={s.edge}><XiCard home={home} away={away} lineups={lineups} opts={opts} onPlayer={openPlayer} /></View>
+        {legend}
+        {share}
       </View>
-      <Blk title={t('mx.alin.bench')}>
-        {seg}
-        {bench}
-      </Blk>
-      {!started && absences}
+      {coaches}
+      {bench}
+      {!f && absences}
       {coachModal}
       {playerSheet}
     </>
@@ -251,19 +239,14 @@ export function AlineacionesPane({ match, detail, phase }: MatchPaneProps) {
 }
 
 const s = StyleSheet.create({
-  pitchBlk: { paddingVertical: 14, paddingHorizontal: 10, borderRadius: 14 },
+  // `.blk.fbpb`: la tarjeta de la cancha va de orilla a orilla del bloque (margin 0 -10px).
+  pb: { paddingVertical: 14, paddingHorizontal: 10, borderRadius: 14, overflow: 'hidden' },
   h3: { flexDirection: 'row', alignItems: 'center', height: lh(11), paddingLeft: 4, marginBottom: 10 },
   prob: { marginLeft: 8, paddingVertical: 2, paddingHorizontal: 8, borderRadius: 10 },
   probText: { fontSize: 10, fontWeight: '700', letterSpacing: 0.2, lineHeight: lh(10) },
-  cap: { fontSize: 11, lineHeight: lh(11), marginTop: 8 },
+  cap: { fontSize: 11, lineHeight: lh(11), marginTop: 8, paddingHorizontal: 2 },
   rows: { marginTop: 8 },
-  shot: { borderRadius: 12, overflow: 'hidden' },
-  legend: { flexDirection: 'row', justifyContent: 'center', gap: 12, marginTop: 10 },
-  // Como en el prototipo: el recuadro se apoya abajo del renglón y el rótulo queda arriba.
-  legendItem: { flexDirection: 'row', alignItems: 'flex-start', gap: 5, height: 19 },
-  legendChip: { marginTop: 4 },
-  legendText: { fontSize: 10.5, fontWeight: '600', lineHeight: lh(10.5) },
-  // En el prototipo su margen de 12 se funde con el de 10 de los entrenadores: quedan 12 entre ambos.
-  cta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, padding: 12, marginTop: 2, borderRadius: 12 },
-  ctaText: { fontSize: 13, fontWeight: '700', lineHeight: lh(13) },
+  edge: { marginHorizontal: -10 },
+  cta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, padding: 12, marginTop: 14, borderRadius: 12 },
+  ctaText: { fontSize: 14.5, fontWeight: '700', lineHeight: lh(14.5) },
 });

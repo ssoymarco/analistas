@@ -138,7 +138,7 @@ export function Court({
   const court = (
     <View collapsable={false} style={capturing && s.shot}>
       {capturing && <ShareBanner />}
-      <View style={[s.court, { backgroundColor: c.a, boxShadow: `0px 0px 0px 3px ${c.edge}` }]}>
+      <View style={[s.court, { backgroundColor: c.a }]}>
         <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" viewBox="0 0 500 900" preserveAspectRatio="none">
           {Array.from({ length: 9 }, (_, n) => (
             <Rect key={n} x={0} y={n * 100} width={500} height={100} fill={n % 2 ? c.b : c.a} />
@@ -188,7 +188,7 @@ const SHADOW = '0px 1px 3px rgba(0,0,0,0.95), 0px 0px 2px rgba(0,0,0,0.6)';
 const s = StyleSheet.create({
   blk: { borderRadius: 14, paddingTop: 14, paddingHorizontal: 10, paddingBottom: 12 },
   h3: { paddingHorizontal: 4, marginBottom: 10 },
-  court: { position: 'relative', aspectRatio: 500 / 900, borderRadius: 16, overflow: 'hidden' },
+  court: { position: 'relative', aspectRatio: 500 / 900, marginHorizontal: -10, overflow: 'hidden' },
   shot: { borderRadius: 12, overflow: 'hidden' },
   mid: {
     position: 'absolute', left: '50%', top: '50%', width: 46, height: 46, marginLeft: -23, marginTop: -23,
@@ -198,13 +198,13 @@ const s = StyleSheet.create({
     position: 'absolute', left: 10, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(0,0,0,0.55)',
     borderRadius: 10, paddingTop: 4, paddingRight: 9, paddingBottom: 4, paddingLeft: 5,
   },
-  ctagText: { color: '#fff', fontSize: 10.5, fontWeight: '800', lineHeight: lh(10.5), letterSpacing: 0.42 },
+  ctagText: { color: '#fff', fontSize: 11.5, fontWeight: '800', lineHeight: lh(11.5), letterSpacing: 0.42 },
   pl: { position: 'absolute', width: 98, marginLeft: -49, marginTop: -22, alignItems: 'center' },
   dot: {
     width: 44, height: 44, borderRadius: 22, borderWidth: 2, borderColor: 'rgba(255,255,255,0.92)',
     alignItems: 'center', justifyContent: 'center', boxShadow: '0px 3px 8px rgba(0,0,0,0.45)',
   },
-  ini: { fontSize: 13, fontWeight: '900', lineHeight: lh(13), letterSpacing: 0.26 },
+  ini: { fontSize: 14, fontWeight: '900', lineHeight: lh(14), letterSpacing: 0.26 },
   bdg: {
     position: 'absolute', top: -10, right: -18, minWidth: 26, height: 19, paddingHorizontal: 5, borderRadius: 10,
     backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', boxShadow: '0px 1px 4px rgba(0,0,0,0.45)',
@@ -214,8 +214,8 @@ const s = StyleSheet.create({
     marginTop: 4, maxWidth: '100%', alignItems: 'center', backgroundColor: 'rgba(12,14,20,0.52)', borderRadius: 7,
     paddingTop: 2, paddingHorizontal: 6, paddingBottom: 3,
   },
-  lbName: { color: '#fff', fontSize: 10.5, fontWeight: '800', lineHeight: lh(10.5), textShadow: SHADOW } as any,
-  lbSub: { color: 'rgba(255,255,255,0.92)', fontSize: 9, fontWeight: '700', lineHeight: lh(9), textShadow: SHADOW } as any,
+  lbName: { color: '#fff', fontSize: 11.5, fontWeight: '800', lineHeight: lh(11.5), textShadow: SHADOW } as any,
+  lbSub: { color: 'rgba(255,255,255,0.92)', fontSize: 10, fontWeight: '700', lineHeight: lh(10), textShadow: SHADOW } as any,
   cap: { fontSize: 11, lineHeight: lh(11), marginTop: 8, paddingHorizontal: 4 },
   share: {
     alignSelf: 'center', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,

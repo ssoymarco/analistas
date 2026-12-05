@@ -8,6 +8,7 @@ import Svg, { Circle } from 'react-native-svg';
 import { Text } from '../../ui/Text';
 import { lh, useV2 } from '../../theme/v2';
 import { scoreFont } from '../../theme/fonts';
+import { CaraJugador } from '../../ui/v2/CaraJugador';
 import { isImageUri } from '../../utils/imageUri';
 
 /** Distancia entre dos colores `#rrggbb` (0 a 441). */
@@ -171,20 +172,9 @@ export function StCol({ value, label, children }: { value?: string | number; lab
   );
 }
 
-/** Foto redonda del jugador (`.fqph`); sin foto, sus iniciales. */
-export function PlayerPhoto({ uri, name, size, ring }: { uri?: string; name: string; size: number; ring?: string }) {
-  const v = useV2();
-  const shadow = ring ? `0px 0px 0px 3px ${ring}, 0px 6px 18px rgba(0,0,0,0.25)` : undefined;
-  const initials = name.replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ ]/g, '').split(' ').filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
-  return (
-    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: v.elev, boxShadow: shadow, alignItems: 'center', justifyContent: 'center' }}>
-      {uri && isImageUri(uri) ? (
-        <Image source={{ uri }} style={{ width: size, height: size, borderRadius: size / 2 }} contentFit="cover" />
-      ) : (
-        <Text allowFontScaling={false} style={{ fontSize: 12, fontWeight: '800', color: v.t3 }}>{initials || '?'}</Text>
-      )}
-    </View>
-  );
+/** Foto del jugador: la cara común (`.jf`), sin aro; sin foto, la silueta. */
+export function PlayerPhoto({ uri, size }: { uri?: string; name?: string; size: number; ring?: string }) {
+  return <CaraJugador uri={uri && isImageUri(uri) ? uri : null} size={size} />;
 }
 
 const s = StyleSheet.create({

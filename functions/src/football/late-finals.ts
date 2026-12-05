@@ -19,6 +19,7 @@
  * No push is sent: a "final" hours after the whistle would be noise.
  */
 
+import { cleanDetail } from './photo-filler';
 import * as logger from 'firebase-functions/logger';
 import { db } from '../admin-init';
 import type { FbMatchDetailDoc } from '../shared/football/model';
@@ -67,7 +68,7 @@ export async function storeFinalDetailIds(ids: string[], nowSec = Math.floor(Dat
   const stored: string[] = [];
   for (const f of fixtures) {
     if (!isFinishedShort(f.fixture.status.short)) continue;
-    writes.push(detailWrite(mapFixtureToDetail(f, null)));
+    writes.push(detailWrite(await cleanDetail(mapFixtureToDetail(f, null))));
     // Full row: scorers / red cards / last event lines that the date endpoint can't give.
     writes.push(matchWrite(mapFixtureToMatch(f, { nowSec })));
     stored.push(String(f.fixture.id));

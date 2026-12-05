@@ -43,9 +43,12 @@ export interface PitchSpot {
   /** Posición del centro de la ficha, en porcentaje de la cancha. */
   left: number;
   top: number;
+  /** Jugadores en su línea (con 4 o 5 la ficha es más angosta). */
+  n: number;
 }
 
-/** Dónde va cada titular: filas por línea de la formación, el local arriba y el visitante abajo. */
+/** Dónde va cada titular: filas por línea de la formación, el local arriba y el visitante abajo.
+ *  Con 4 o 5 en una línea se reparten a todo el ancho (`pitch` de `fb.js`). */
 export function pitchSpots(starters: LineupPlayer[], isAway: boolean): PitchSpot[] {
   const rows = new Map<number, LineupPlayer[]>();
   for (const p of starters) {
@@ -54,18 +57,35 @@ export function pitchSpots(starters: LineupPlayer[], isAway: boolean): PitchSpot
     rows.get(r)!.push(p);
   }
   const nR = Math.max(1, ...rows.keys());
-  const step = (nR > 5 ? 41.5 : 40) / Math.max(nR - 1, 1);
+  const step = (nR > 5 ? 41 : 39.5) / Math.max(nR - 1, 1);
   const out: PitchSpot[] = [];
   for (const [r, list] of [...rows.entries()].sort(([a], [b]) => a - b)) {
     const qs = [...list].sort((a, b) => (a.formationCol ?? 0) - (b.formationCol ?? 0));
+    const n = qs.length;
     qs.forEach((player, i) => {
-      const y0 = 5 + (r - 1) * step;
-      const x = ((qs.length - i) * 100) / (qs.length + 1);
-      out.push({ player, left: isAway ? 100 - x : x, top: isAway ? 100 - y0 : y0 });
+      const y0 = 5.5 + (r - 1) * step;
+      const x = n >= 5 ? 89 - (i * 78) / (n - 1) : n === 4 ? 86 - i * 24 : ((n - i) * 100) / (n + 1);
+      out.push({ player, left: isAway ? 100 - x : x, top: isAway ? 100 - y0 : y0, n });
     });
   }
   return out;
 }
+
+/** Calificación promedio del equipo, contando a los que entraron. */
+export function avgRating(l: MatchLineup): number | null {
+  const v = [...l.starters, ...l.bench].map(p => p.rating).filter((x): x is number => !!x);
+  return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
+}
+
+/** La Figura: el mejor calificado del partido. */
+export function bestPlayerId(lineups: MatchLineup[]): string | null {
+  let best: LineupPlayer | null = null;
+  for (const l of lineups) for (const p of [...l.starters, ...l.bench]) if (p.rating && (!best || p.rating > (best.rating ?? 0))) best = p;
+  return best ? best.id : null;
+}
+
+/** Un decimal, como el prototipo (`f1`). */
+export const f1 = (x: number) => (Math.round(x * 10) / 10).toFixed(1);
 
 /** Sin formación (o con titulares sin lugar en ella) no hay dónde poner a cada uno: van en lista. */
 export function hasNoGrid(lineups: MatchLineup[]): boolean {

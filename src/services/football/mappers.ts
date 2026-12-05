@@ -9,7 +9,7 @@
 
 import {
   fbSeasonKey, fbTeamLogo,
-  type FbAbsence, type FbEvent, type FbFixtureLite, type FbFormRow, type FbH2HRow, type FbLineup,
+  type FbAbsence, type FbEvent, type FbFixtureLite, type FbFormRow, type FbH2HRow, type FbLineup, type FbProbableLineup,
   type FbMatchDetailDoc, type FbMatchDoc, type FbMatchPreviewDoc, type FbPlayerRating,
   type FbStandingsDoc, type FbStandingsGroup, type FbTeamRef, type FbTopPlayer,
 } from '../../../functions/src/shared/football/model';
@@ -203,6 +203,21 @@ function lineupFromFb(l: FbLineup | null | undefined): MatchLineup {
   };
 }
 
+/** Alineación probable (la última de cada equipo): sin banca, marcada con la fecha de donde sale. */
+function probableFromFb(l: FbProbableLineup): MatchLineup {
+  return {
+    formation: l.formation || '?',
+    starters: l.starters.map(p => ({ ...p })),
+    bench: [],
+    coach: l.coach ?? '',
+    coachNationality: '',
+    coachImageUrl: l.coachImageUrl,
+    coachId: l.coachId,
+    isExpected: true,
+    probableFrom: l.source.timestamp,
+  };
+}
+
 function ratingFromFb(r: FbPlayerRating): PlayerRating {
   return {
     playerId: r.playerId,
@@ -348,8 +363,10 @@ export function detailFromFb(
     referee: { name: referee.name, nationality: referee.nationality, flag: '' },
     events: (detail?.events ?? []).map(eventFromFb),
     statistics: detail?.statistics ?? [],
-    homeLineup: lineupFromFb(detail?.lineups?.home),
-    awayLineup: lineupFromFb(detail?.lineups?.away),
+    homeLineup: detail?.lineups?.home || !preview?.probable?.home || !preview?.probable?.away
+      ? lineupFromFb(detail?.lineups?.home) : probableFromFb(preview.probable.home),
+    awayLineup: detail?.lineups?.away || !preview?.probable?.home || !preview?.probable?.away
+      ? lineupFromFb(detail?.lineups?.away) : probableFromFb(preview.probable.away),
     homePlayerRatings: homeRatings,
     awayPlayerRatings: awayRatings,
     odds: [],

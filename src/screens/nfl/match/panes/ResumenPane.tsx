@@ -75,7 +75,7 @@ function Mvp({ view, box, tl, info, openPlayer }: NflPaneProps) {
     <Pressable onPress={() => openPlayer(m.pid)} accessibilityRole="button" accessibilityLabel={pl.name}>
       <Blk title={t('nflm.mvpTitle')}>
         <View style={s.nfmh}>
-          <Face info={pl} size={60} />
+          <Face info={pl} size={64} />
           <View style={s.tx}>
             <Text numberOfLines={1} style={[s.mvpName, { color: v.t1 }]}>{pl.name}</Text>
             <View style={s.small}>

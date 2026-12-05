@@ -161,7 +161,7 @@ function Race({ c, s: x }: { c: GpCtx; s: F1SessionDoc }) {
             style={[s.rr, i > 0 && { borderTopWidth: 1, borderTopColor: v.border2 }, isMe(c, r.d, r.t) && { backgroundColor: v.emeraldDim }]}
           >
             <Text style={[s.ps, { color: i < 3 ? '#d97706' : v.t2 }]}>{o ? '–' : r.p}</Text>
-            <Dv driver={c.book.driver(r.d)} color={c.book.color(r.t)} size={30} />
+            <Dv driver={c.book.driver(r.d)} color={c.book.color(r.t)} size={40} />
             <DrvCell
               c={c}
               d={r.d}
@@ -216,6 +216,7 @@ function Grid({ c, s: x }: { c: GpCtx; s: F1SessionDoc }) {
                   ]}
                 >
                   <Text style={[s.gsN, { color: v.t3 }]}>{g.p}</Text>
+                  <Dv driver={dr} color={book.color(g.t)} size={36} />
                   <View style={{ minWidth: 0, flexShrink: 1 }}>
                     <Text numberOfLines={1} style={[s.gsB, { color: v.t1 }]}>
                       {dr.a}
@@ -253,7 +254,7 @@ function Fast({ c, s: x }: { c: GpCtx; s: F1SessionDoc }) {
             style={[s.rr, i > 0 && { borderTopWidth: 1, borderTopColor: v.border2 }, isMe(c, f.d, team) && { backgroundColor: v.emeraldDim }]}
           >
             <Text style={[s.ps, { color: i < 3 ? '#d97706' : v.t2 }]}>{f.p}</Text>
-            <Dv driver={c.book.driver(f.d)} color={c.book.color(team)} size={30} />
+            <Dv driver={c.book.driver(f.d)} color={c.book.color(team)} size={40} />
             <DrvCell c={c} d={f.d} team={team} extra={` · ${t('f1g.lapAt', { lap: f.lap ?? '' })}`} />
             <View style={s.tm2}>
               <Text style={[s.tm2B, { color: v.t1 }]}>{f.tm || '—'}</Text>
@@ -394,7 +395,7 @@ function Practice({ c, s: x }: { c: GpCtx; s: F1SessionDoc }) {
           style={[s.rr, i > 0 && { borderTopWidth: 1, borderTopColor: v.border2 }, isMe(c, r.d, r.t) && { backgroundColor: v.emeraldDim }]}
         >
           <Text style={[s.ps, { color: i < 3 ? '#d97706' : v.t2 }]}>{r.p}</Text>
-          <Dv driver={c.book.driver(r.d)} color={c.book.color(r.t)} size={30} />
+          <Dv driver={c.book.driver(r.d)} color={c.book.color(r.t)} size={40} />
           <DrvCell c={c} d={r.d} team={r.t} extra={r.l ? ` · ${t('f1g.laps', { n: r.l })}` : ''} />
           <View style={s.tm2}>
             <Text style={[s.tm2B, { color: v.t1 }]}>{r.tm || t('f1g.noTime')}</Text>
@@ -440,13 +441,13 @@ const s = StyleSheet.create({
   rrQ: { paddingHorizontal: 10, gap: 6 },
   ps: { width: 18, textAlign: 'center', fontSize: 13, fontWeight: '800', lineHeight: lh(13), fontVariant: ['tabular-nums'] },
   tx: { flex: 1, minWidth: 0 },
-  txB: { fontSize: 13.5, fontWeight: '700', lineHeight: lh(13.5) },
+  txB: { fontSize: 15, fontWeight: '700', lineHeight: lh(15) },
   txSmall: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  txSmallText: { fontSize: 11, lineHeight: lh(11), flexShrink: 1 },
+  txSmallText: { fontSize: 12, lineHeight: lh(12), flexShrink: 1 },
   mv: { fontSize: 10, fontWeight: '800' },
   tm2: { alignItems: 'flex-end' },
-  tm2B: { fontSize: 13, fontWeight: '700', lineHeight: lh(13), fontVariant: ['tabular-nums'] },
-  tm2Small: { fontSize: 10.5, fontWeight: '600', lineHeight: lh(14), fontVariant: ['tabular-nums'] },
+  tm2B: { fontSize: 14, fontWeight: '700', lineHeight: lh(14), fontVariant: ['tabular-nums'] },
+  tm2Small: { fontSize: 11.5, fontWeight: '600', lineHeight: lh(14), fontVariant: ['tabular-nums'] },
   pp: { width: 26, textAlign: 'right', fontSize: 12, fontWeight: '800', lineHeight: lh(12), fontVariant: ['tabular-nums'] },
 
   qName: { flexDirection: 'row', alignItems: 'center', gap: 6 },
@@ -458,11 +459,11 @@ const s = StyleSheet.create({
 
   grd: { paddingTop: 4, paddingHorizontal: 6 },
   grdRow: { flexDirection: 'row', gap: 14 },
-  gs: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 7, paddingHorizontal: 8, borderTopLeftRadius: 8, borderTopRightRadius: 8, borderTopWidth: 3, marginBottom: 10 },
-  gsN: { width: 22, textAlign: 'center', fontSize: 15, fontWeight: '900', lineHeight: lh(15), fontVariant: ['tabular-nums'] },
-  gsB: { fontSize: 13, fontWeight: '800', lineHeight: lh(13), letterSpacing: 0.26 },
+  gs: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 7, paddingVertical: 8, paddingHorizontal: 8, borderTopLeftRadius: 8, borderTopRightRadius: 8, borderTopWidth: 3, marginBottom: 10 },
+  gsN: { width: 20, textAlign: 'center', fontSize: 16, fontWeight: '900', lineHeight: lh(16), fontVariant: ['tabular-nums'] },
+  gsB: { fontSize: 14, fontWeight: '800', lineHeight: lh(14), letterSpacing: 0.28 },
   gsI: { fontSize: 10, fontWeight: '700' },
-  gsSmall: { fontSize: 10.5, fontWeight: '600', lineHeight: lh(14), fontVariant: ['tabular-nums'] },
+  gsSmall: { fontSize: 11.5, fontWeight: '600', lineHeight: lh(14), fontVariant: ['tabular-nums'] },
 
   stgx: { flexDirection: 'row', justifyContent: 'space-between', marginLeft: 40, marginBottom: 4 },
   stgxText: { fontSize: 9.5, fontWeight: '700', lineHeight: lh(9.5) },

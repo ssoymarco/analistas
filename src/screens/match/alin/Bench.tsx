@@ -7,7 +7,11 @@ import { Text } from '../../../ui/Text';
 import { TeamLogo } from '../../../ui/v2/TeamLogo';
 import { lh, useV2 } from '../../../theme/v2';
 import type { Team } from '../../../data/types';
-import { RatingChip } from './RatingChip';
+import { useTranslation } from 'react-i18next';
+import { CaraJugador } from '../../../ui/v2/CaraJugador';
+import type { LineupPlayer } from '../../../data/types';
+import { shortPlayerName } from './logic';
+import { AssistMark, CardMark, GoalMark, Rt } from './Marks';
 
 /** Selector de equipo: local o visitante, con su escudo. */
 export function TeamSeg({ home, away, value, onChange }: { home: Team; away: Team; value: 'home' | 'away'; onChange: (side: 'home' | 'away') => void }) {
@@ -34,35 +38,42 @@ export function TeamSeg({ home, away, value, onChange }: { home: Team; away: Tea
   );
 }
 
-/** Rótulo de línea en la lista sin formación («Portero», «Defensas»…). */
+/** Rótulo de línea («Portero», «En la banca»…), a la izquierda (`.fbth.l`). */
 export function LineHeader({ children }: { children: string }) {
   const v = useV2();
   return <Text style={[s.th, { color: v.t3 }]}>{children}</Text>;
 }
 
-/** Renglón de un jugador. */
+/** «POR», «DEF»… en el idioma de la app. */
+export function usePos() {
+  const { t } = useTranslation();
+  return (code?: string) => (code && ['POR', 'DEF', 'MED', 'DEL'].includes(code) ? t(`mx.alin.pos${code}`) : '');
+}
+
+/** Renglón de la banca (`.fbbn`): foto, dorsal y nombre, debajo cuándo entró o su posición, íconos y calificación. */
 export function PlayerRow({
-  number,
-  name,
+  player,
   strong,
-  inMinute,
-  outMinute,
+  sub,
+  marks,
   rating,
   first,
   onPress,
 }: {
-  number?: number;
-  name: string;
+  player: LineupPlayer;
   /** Titular o suplente que entró: nombre en negrita. */
   strong?: boolean;
-  inMinute?: number;
-  outMinute?: number;
+  /** Segunda línea («▲ 58' por Maldini» o la posición). */
+  sub?: React.ReactNode;
+  /** Gol, asistencia y tarjeta. */
+  marks?: boolean;
   rating?: number;
   /** El primero (o el que va tras un rótulo) no lleva raya arriba. */
   first?: boolean;
   onPress?: () => void;
 }) {
   const v = useV2();
+  const p = player;
   return (
     <Pressable
       onPress={onPress}
@@ -70,12 +81,42 @@ export function PlayerRow({
       accessibilityRole="button"
       style={[s.bn, !first && { borderTopWidth: 1, borderTopColor: v.border2 }]}
     >
-      <Text style={[s.nu, { color: v.t3 }]}>{number || ''}</Text>
-      <Text numberOfLines={1} style={[s.name, strong ? { fontWeight: '700', color: v.t1 } : { fontWeight: '500', color: v.t2 }]}>{name}</Text>
-      {inMinute != null && <Text style={[s.min, { color: v.emerald }]}>▲ {inMinute}'</Text>}
-      {outMinute != null && <Text style={[s.min, { color: v.live }]}>▼ {outMinute}'</Text>}
-      {!!rating && <RatingChip value={rating} />}
+      <CaraJugador uri={p.imageUrl} size={40} />
+      <View style={s.tx}>
+        <Text numberOfLines={1} style={[s.name, strong ? { fontWeight: '700', color: v.t1 } : { fontWeight: '500', color: v.t2 }]}>
+          {!!p.number && <Text style={[s.nu, { color: v.t3 }]}>{p.number}  </Text>}
+          {p.name || p.shortName}
+        </Text>
+        {!!sub && <Text numberOfLines={1} style={[s.small, { color: v.t3 }]}>{sub}</Text>}
+      </View>
+      {marks && (
+        <View style={s.ks}>
+          <GoalMark n={p.goals ?? 0} />
+          <AssistMark n={p.assists ?? 0} />
+          {(p.redCard || p.yellowCard) && <CardMark red={!!p.redCard} w={10} h={14} />}
+        </View>
+      )}
+      {!!rating && <Rt value={rating} size="row" />}
     </Pressable>
+  );
+}
+
+/** «Sin actividad» y «En la banca»: los suplentes que no jugaron, en dos columnas (`.fbna`). */
+export function IdleGrid({ players, onPress }: { players: LineupPlayer[]; onPress?: (p: LineupPlayer) => void }) {
+  const v = useV2();
+  const pos = usePos();
+  return (
+    <View style={s.na}>
+      {players.map((p, i) => (
+        <Pressable key={`${p.id}-${i}`} onPress={onPress ? () => onPress(p) : undefined} disabled={!onPress} style={s.nx}>
+          <CaraJugador uri={p.imageUrl} size={34} />
+          <View style={s.tx}>
+            <Text numberOfLines={1} style={[s.nxName, { color: v.t2 }]}>{shortPlayerName(p.name || p.shortName)}</Text>
+            <Text numberOfLines={1} style={[s.nxSmall, { color: v.t3 }]}>{[p.number || null, pos(p.positionShort) || null].filter(Boolean).join(' · ')}</Text>
+          </View>
+        </Pressable>
+      ))}
+    </View>
   );
 }
 
@@ -90,9 +131,15 @@ const s = StyleSheet.create({
   segBtn: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, padding: 8, borderRadius: 9 },
   segText: { flexShrink: 1, fontSize: 13, fontWeight: '700', lineHeight: lh(13) },
   th: { fontSize: 10, fontWeight: '800', letterSpacing: 0.9, textTransform: 'uppercase', lineHeight: lh(10), paddingTop: 12, paddingHorizontal: 2, paddingBottom: 2 },
-  bn: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, paddingHorizontal: 2 },
-  nu: { width: 24, textAlign: 'center', fontSize: 13, fontWeight: '800', lineHeight: lh(13), fontVariant: ['tabular-nums'] },
-  name: { flex: 1, minWidth: 0, fontSize: 13, lineHeight: lh(13) },
-  min: { fontSize: 11, fontWeight: '700', lineHeight: lh(11) },
-  none: { fontSize: 12, lineHeight: lh(12), paddingVertical: 5 },
+  bn: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 7, paddingHorizontal: 2 },
+  tx: { flex: 1, minWidth: 0, gap: 1 },
+  nu: { fontWeight: '700', fontVariant: ['tabular-nums'] },
+  name: { fontSize: 15, lineHeight: lh(15) },
+  small: { fontSize: 12.5, fontWeight: '600', lineHeight: lh(12.5) },
+  ks: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  na: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 12, rowGap: 4, marginTop: 8 },
+  nx: { width: '47%', flexGrow: 1, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 5, minWidth: 0 },
+  nxName: { fontSize: 14, fontWeight: '600', lineHeight: lh(14) },
+  nxSmall: { fontSize: 12, fontWeight: '600', lineHeight: lh(12) },
+  none: { fontSize: 13.5, lineHeight: lh(13.5), paddingVertical: 5 },
 });

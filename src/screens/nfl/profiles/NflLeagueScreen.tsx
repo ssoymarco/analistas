@@ -420,7 +420,7 @@ const s = StyleSheet.create({
   lhead: { flexDirection: 'row', paddingBottom: 4 },
   lheadText: { fontSize: 10, fontWeight: '700', lineHeight: lh(10), textTransform: 'uppercase' },
   lhRank: { width: 18, textAlign: 'center' },
-  lhName: { flex: 1, marginLeft: 54 },
+  lhName: { flex: 1, marginLeft: 64 },
   lhVal: { width: 46, textAlign: 'center' },
   noChv: { width: 14 },
 

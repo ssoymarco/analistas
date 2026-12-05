@@ -84,19 +84,19 @@ export function AlinPane(p: NflPaneProps) {
   const dots: FieldDot[] = [];
   const dd = (ids: string[], xs: number[], y: number) =>
     ids.forEach((id, k) => dots.push({ id, x: xs[k], y, value: tkl(id), mx: tkl(id) === dmx, role: pos(id) ?? '', doubt: Dn.doubt.has(id), att: false }));
-  dd(Dn.s, spread(Dn.s.length, 36, 64), 5.5);
-  dd(Dn.cb, spread(Dn.cb.length, 10, 90), 14.5);
-  dd(Dn.lb, spread(Dn.lb.length, Dn.lb.length > 3 ? 20 : 28, Dn.lb.length > 3 ? 80 : 72), 24.5);
-  dd(Dn.dl, spread(Dn.dl.length, 20, 80), 39);
-  const oy = ([[O.wr[0], 10, 56], [O.wr[1], 91, 63], [O.wr[2], 25, 63], [O.te, 76, 56]] as [string | undefined, number, number][])
+  dd(Dn.s, spread(Dn.s.length, 36, 64), 6);
+  dd(Dn.cb, spread(Dn.cb.length, 12, 88), 15);
+  dd(Dn.lb, spread(Dn.lb.length, Dn.lb.length > 3 ? 20 : 28, Dn.lb.length > 3 ? 80 : 72), 26);
+  dd(Dn.dl, spread(Dn.dl.length, 17, 83), 39.5);
+  const oy = ([[O.wr[0], 12, 56], [O.wr[1], 88, 64], [O.wr[2], 28, 64], [O.te, 75, 56]] as [string | undefined, number, number][])
     .filter((o): o is [string, number, number] => !!o[0]);
   const omx = Math.max(...oy.map(o => ydv(o[0], 'receiving', 'cy')), 0);
   for (const [id, x, y] of oy) {
     const val2 = ydv(id, 'receiving', 'cy');
     dots.push({ id, x, y, value: val2, mx: val2 === omx, role: pos(id) || 'WR', doubt: O.doubt.has(id), att: true });
   }
-  if (O.qb) dots.push({ id: O.qb, x: 50, y: 69, value: ydv(O.qb, 'passing', 'py'), mx: true, role: 'QB', doubt: O.doubt.has(O.qb), att: true });
-  if (O.rb) dots.push({ id: O.rb, x: 50, y: 83.5, value: ydv(O.rb, 'rushing', 'ry'), mx: true, role: pos(O.rb) || 'RB', doubt: O.doubt.has(O.rb), att: true });
+  if (O.qb) dots.push({ id: O.qb, x: 50, y: 69.5, value: ydv(O.qb, 'passing', 'py'), mx: true, role: 'QB', doubt: O.doubt.has(O.qb), att: true });
+  if (O.rb) dots.push({ id: O.rb, x: 50, y: 84, value: ydv(O.rb, 'rushing', 'ry'), mx: true, role: pos(O.rb) || 'RB', doubt: O.doubt.has(O.rb), att: true });
   const rawOf = (team: NflTeamRef) => (team.id === view.L.id ? p.rawL : p.rawR);
 
   // ── Organigrama ──
@@ -294,9 +294,9 @@ const s = StyleSheet.create({
   nfr: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 9, paddingHorizontal: 14, borderTopWidth: 1 },
   tx: { flex: 1, minWidth: 0 },
   nameLine: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' },
-  name: { fontSize: 13.5, fontWeight: '700', lineHeight: lh(13.5) },
-  sub: { fontSize: 11, lineHeight: lh(11) },
-  em: { fontSize: 11.5, fontWeight: '500', lineHeight: 11.5 * 1.35, marginTop: 2 },
+  name: { fontSize: 15, fontWeight: '700', lineHeight: lh(15) },
+  sub: { fontSize: 12, lineHeight: lh(12) },
+  em: { fontSize: 12.5, fontWeight: '500', lineHeight: 12.5 * 1.35, marginTop: 2 },
   mt: { height: 4, borderRadius: 2, marginTop: 6, overflow: 'hidden' },
   v: { fontSize: 17, fontWeight: '800', lineHeight: lh(17), minWidth: 44, textAlign: 'right', fontVariant: ['tabular-nums'] },
   vUnit: { fontSize: 9.5, fontWeight: '700', lineHeight: lh(9.5) },

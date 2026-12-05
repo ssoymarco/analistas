@@ -159,7 +159,7 @@ export function F1ChampRows({ sd, tb, isD, rows, follows, onDriver, onTeam }: {
             style={({ pressed }) => [s.chr, { borderTopColor: v.border2 }, me && { backgroundColor: v.emeraldDim }, pressed && { opacity: 0.7 }]}
           >
             <Text style={[s.chrPs, { color: e.pos === 1 ? '#f59e0b' : v.t3 }]}>{e.pos}</Text>
-            {isD ? <Dv sd={sd} id={e.id} team={(e as TblD).t} /> : <TeamLogo sd={sd} id={e.id} box={30} size={28} />}
+            {isD ? <Dv sd={sd} id={e.id} team={(e as TblD).t} size={44} /> : <TeamLogo sd={sd} id={e.id} box={30} size={28} />}
             <View style={s.tx}>
               <Text numberOfLines={1} style={[s.chrB, { color: v.t1 }]}>
                 {(isD ? sd.drivers[e.id]?.n : sd.teams[e.id]?.n) ?? '?'}{e.pos === 1 && done ? ' 🏆' : ''}
@@ -266,7 +266,7 @@ export function F1Mine({ sd, tb, row, doc, now, follows, onDriver, onTeam, onPic
           const r = ldRows.find(x => x.d === id);
           return (
             <Pressable key={`d${id}`} onPress={() => onDriver(id)} accessibilityRole="button" style={[s.my, border()]}>
-              <Dv sd={sd} id={id} team={e?.t ?? sd.drivers[id]?.t} size={38} />
+              <Dv sd={sd} id={id} team={e?.t ?? sd.drivers[id]?.t} size={44} />
               <View style={s.tx}>
                 <Text numberOfLines={1} style={[s.myB, { color: v.t1 }]}>{sd.drivers[id].n}</Text>
                 <View style={s.smRow}>
@@ -418,9 +418,9 @@ const s = StyleSheet.create({
   chr: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, paddingHorizontal: 14, borderTopWidth: 1 },
   chrPs: { width: 16, textAlign: 'center', fontSize: 13, fontWeight: '800', lineHeight: lh(13) },
   tx: { flex: 1, minWidth: 0 },
-  chrB: { fontSize: 13.5, fontWeight: '700', lineHeight: lh(13.5) },
+  chrB: { fontSize: 15, fontWeight: '700', lineHeight: lh(15) },
   smRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  sm: { flexShrink: 1, fontSize: 11, lineHeight: lh(11) },
+  sm: { flexShrink: 1, fontSize: 12, lineHeight: lh(12) },
   chrPts: { minWidth: 38, textAlign: 'right', fontSize: 15, fontWeight: '900', lineHeight: lh(15), fontVariant: ['tabular-nums'] },
   chrDf: { width: 40, textAlign: 'right', fontSize: 11.5, fontWeight: '600', lineHeight: lh(11.5), fontVariant: ['tabular-nums'] },
   more: { paddingVertical: 10, paddingHorizontal: 14, borderTopWidth: 1, alignItems: 'center' },
@@ -429,7 +429,7 @@ const s = StyleSheet.create({
   idleB: { fontSize: 14, fontWeight: '700', lineHeight: lh(12.5), marginBottom: 3, textAlign: 'center' },
   idleT: { fontSize: 12.5, lineHeight: lh(12.5), textAlign: 'center' },
   my: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 14 },
-  myB: { fontSize: 14, fontWeight: '700', lineHeight: lh(14) },
+  myB: { fontSize: 15, fontWeight: '700', lineHeight: lh(15) },
   rs: { alignItems: 'flex-end', flexShrink: 0 },
   rsB: { fontSize: 17, fontWeight: '900', lineHeight: 18.7, fontVariant: ['tabular-nums'] },
   rsS: { fontSize: 10, fontWeight: '600', lineHeight: lh(10) },

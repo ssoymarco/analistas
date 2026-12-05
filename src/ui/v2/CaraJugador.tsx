@@ -1,0 +1,75 @@
+// Cara de un jugador, igual en todos los deportes (`jfPic`, `JSIL` y `.jf` del prototipo):
+// círculo sin aro sobre un fondo suave; la foto se mezcla con ese fondo (multiplicar), así da
+// igual si llega con cuadro blanco o recortada. Sin foto: silueta propia. Donde el proveedor no
+// da ninguna foto (NBA): las iniciales sobre el mismo círculo. En F1 el fondo es el color de la
+// escudería. En oscuro el círculo sigue claro, con el brillo un poco abajo.
+import React, { useState } from 'react';
+import { Image, View } from 'react-native';
+import type { StyleProp, ViewStyle } from 'react-native';
+import Svg, { Circle, Path } from 'react-native-svg';
+import { Text } from '../Text';
+import { useV2 } from '../../theme/v2';
+
+const BG_LIGHT = '#e6efe8';
+const BG_DARK = '#d6dad7';
+const SIL = '#b4c0b7';
+const INI = '#5c6b61';
+
+export interface CaraJugadorProps {
+  /** Dirección de la foto; vacía o sin cargar → silueta (o iniciales). */
+  uri?: string | null;
+  size: number;
+  /** Iniciales en lugar de silueta (NBA). */
+  initials?: string;
+  /** Fondo propio (F1: color de la escudería). */
+  bg?: string;
+  /** Color de la silueta cuando hay fondo propio. */
+  silColor?: string;
+  style?: StyleProp<ViewStyle>;
+}
+
+export function CaraJugador({ uri, size, initials, bg, silColor, style }: CaraJugadorProps) {
+  const v = useV2();
+  const [failed, setFailed] = useState(false);
+  const has = !!uri && !failed;
+  const back = bg ?? (v.isDark ? BG_DARK : BG_LIGHT);
+  return (
+    <View
+      style={[
+        { width: size, height: size, borderRadius: size / 2, overflow: 'hidden', backgroundColor: back },
+        v.isDark && !bg ? { filter: [{ brightness: 0.93 }] } : null,
+        style,
+      ]}
+    >
+      {has ? (
+        <Image
+          source={{ uri: uri! }}
+          onError={() => setFailed(true)}
+          resizeMode="cover"
+          style={[{ width: size, height: size }, { mixBlendMode: 'multiply' } as object]}
+        />
+      ) : initials ? (
+        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+          <Text allowFontScaling={false} style={{ fontSize: Math.round(size * 0.32), fontWeight: '800', color: INI, letterSpacing: 0.3 }}>
+            {initials}
+          </Text>
+        </View>
+      ) : (
+        <Svg width={size} height={size} viewBox="0 0 40 40">
+          <Circle cx={20} cy={15.5} r={7.4} fill={silColor ?? SIL} />
+          <Path d="M5 41c.9-9.8 7.2-15 15-15s14.1 5.2 15 15z" fill={silColor ?? SIL} />
+        </Svg>
+      )}
+    </View>
+  );
+}
+
+/** La silueta común (`JSIL`), sola: la usan las caras de F1 sin foto, del tono de su escudería. */
+export function Silueta({ size, color }: { size: number; color: string }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 40 40">
+      <Circle cx={20} cy={15.5} r={7.4} fill={color} />
+      <Path d="M5 41c.9-9.8 7.2-15 15-15s14.1 5.2 15 15z" fill={color} />
+    </Svg>
+  );
+}

@@ -9,6 +9,7 @@ import { Pressable, StyleSheet, View, type StyleProp, type TextStyle, type ViewS
 import { Text } from '../../../ui/Text';
 import { lh, useV2, type V2Tokens } from '../../../theme/v2';
 import { scoreFont } from '../../../theme/fonts';
+import { CaraJugador } from '../../../ui/v2/CaraJugador';
 import { TeamLogo } from '../../../ui/v2/TeamLogo';
 
 /** `--hbox` y `--hborder` del prototipo. */
@@ -35,14 +36,9 @@ export function LBox({ logo, xl }: { logo: string; xl?: boolean }) {
   );
 }
 
-/** Cuadro con las iniciales del jugador (`.ava`). */
+/** Iniciales del jugador sobre la cara común, círculo de 96 (`.ava.jf.in`). */
 export function Ava({ name }: { name: string }) {
-  const v = useV2();
-  return (
-    <View style={[s.ava, { backgroundColor: hbox(v) }]}>
-      <Text allowFontScaling={false} style={[s.avaText, { color: v.t2 }]}>{name}</Text>
-    </View>
-  );
+  return <CaraJugador size={96} initials={name} />;
 }
 
 export function H2({ children, size = 'n' }: { children: React.ReactNode; size?: 'n' | 'big' | 'xl' }) {
@@ -235,14 +231,9 @@ export function DashLine({ color, width = 1.5 }: { color: string; width?: number
 
 // ── Renglones ───────────────────────────────────────────────────────────────
 
-/** Círculo con iniciales (`.av`). */
+/** Iniciales sobre la cara común (`.av.jf.in`, 44 px). */
 export function Av({ text }: { text: string }) {
-  const v = useV2();
-  return (
-    <View style={[s.av, { backgroundColor: v.surface, borderColor: v.border }]}>
-      <Text allowFontScaling={false} style={[s.avText, { color: v.t2 }]}>{text}</Text>
-    </View>
-  );
+  return <CaraJugador size={44} initials={text} />;
 }
 
 /** Renglón de líder (`.lrow`): lugar, iniciales, nombre con su línea y el valor. */
@@ -533,9 +524,9 @@ const s = StyleSheet.create({
   lrowPad: { paddingHorizontal: 0 },
   rk: { width: 18, fontSize: 14, lineHeight: lh(14), textAlign: 'center' },
   tx: { flex: 1, minWidth: 0 },
-  txB: { fontSize: 14, fontWeight: '700', lineHeight: lh(14) },
+  txB: { fontSize: 15, fontWeight: '700', lineHeight: lh(15) },
   txSmall: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  txSmallText: { flexShrink: 1, fontSize: 11, lineHeight: lh(11) },
+  txSmallText: { flexShrink: 1, fontSize: 12, lineHeight: lh(12) },
   val: { minWidth: 46, height: 32, borderRadius: 10, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center' },
   valText: { fontSize: 15, fontWeight: '800', lineHeight: lh(15), fontVariant: ['tabular-nums'] },
 

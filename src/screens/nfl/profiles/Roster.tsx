@@ -86,7 +86,7 @@ export function Organigrama({ team, inj, docs, color }: {
     const doubt = L.doubt.get(id);
     return (
       <Pressable key={id} onPress={() => nav.player(id)} accessibilityRole="button" style={[s.nfr, { borderTopColor: v.border2 }]}>
-        <Face name={name(id)} photo={p?.photo} size={38} />
+        <Face name={name(id)} photo={p?.photo} />
         <View style={s.tx}>
           <View style={s.nameRow}>
             <Text style={[s.txB, { color: v.t1 }]}>{name(id)}</Text>
@@ -133,7 +133,7 @@ export function Organigrama({ team, inj, docs, color }: {
     const kind = x.inj === false ? 'dec' : x.kind === 'q' ? 'dbt' : null;
     return (
       <Pressable key={x.pid} onPress={() => nav.player(x.pid)} accessibilityRole="button" style={[s.nfr, { borderTopColor: v.border2 }]}>
-        <Face name={roster.get(x.pid)?.name ?? x.name} photo={roster.get(x.pid)?.photo} size={38} dim />
+        <Face name={roster.get(x.pid)?.name ?? x.name} photo={roster.get(x.pid)?.photo} dim />
         <View style={s.tx}>
           <Text style={[s.txB, { color: v.t1 }]}>{roster.get(x.pid)?.name ?? x.name}</Text>
           <Text numberOfLines={1} style={[s.txSmall, { color: v.t3 }]}>{subOf(x.pid)}</Text>
@@ -206,7 +206,7 @@ export function FullRoster({ roster }: { roster: NflRosterPlayer[] }) {
             </Pch>
             {l.map(p => (
               <Pressable key={p.id} onPress={() => nav.player(p.id)} accessibilityRole="button" style={[s.prow, { borderTopColor: v.border2 }]}>
-                <Face name={p.name} photo={p.photo} size={34} />
+                <Face name={p.name} photo={p.photo} />
                 <View style={s.tx}>
                   <Text numberOfLines={1} style={[s.prowB, { color: v.t1 }]}>{p.name}</Text>
                   <Text numberOfLines={1} style={[s.txSmall, { color: v.t3 }]}>{posName(p.position)}</Text>
@@ -228,9 +228,9 @@ const s = StyleSheet.create({
   nfr: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 9, paddingHorizontal: 14, borderTopWidth: 1 },
   tx: { flex: 1, minWidth: 0 },
   nameRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
-  txB: { fontSize: 13.5, fontWeight: '700', lineHeight: lh(13.5) },
-  txSmall: { fontSize: 11, lineHeight: lh(11) },
-  em: { fontSize: 11.5, fontWeight: '500', lineHeight: 11.5 * 1.35, marginTop: 2 },
+  txB: { fontSize: 15, fontWeight: '700', lineHeight: lh(15) },
+  txSmall: { fontSize: 12, lineHeight: lh(12) },
+  em: { fontSize: 12.5, fontWeight: '500', lineHeight: 12.5 * 1.35, marginTop: 2 },
   mt: { height: 4, borderRadius: 2, marginTop: 6, overflow: 'hidden' },
   mtI: { height: '100%', borderRadius: 2 },
   v: { ...scoreFont(17, '800'), lineHeight: lh(17), minWidth: 44, textAlign: 'right' },
@@ -238,9 +238,9 @@ const s = StyleSheet.create({
   nfgh: { paddingTop: 7, paddingBottom: 6, paddingHorizontal: 14, borderTopWidth: 1 },
   nfghText: { fontSize: 10, fontWeight: '700', lineHeight: lh(10), letterSpacing: 0.7, textTransform: 'uppercase' },
   rsn: { borderRadius: 8, paddingVertical: 3, paddingHorizontal: 8, maxWidth: '56%' },
-  rsnText: { fontSize: 10.5, fontWeight: '700', lineHeight: 10.5 * 1.25, textAlign: 'right' },
+  rsnText: { fontSize: 11.5, fontWeight: '700', lineHeight: 11.5 * 1.25, textAlign: 'right' },
   nfe0: { fontSize: 12, lineHeight: lh(12), paddingVertical: 10, paddingHorizontal: 14 },
   prow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 9, paddingHorizontal: 14, borderTopWidth: 1 },
-  prowB: { fontSize: 14, fontWeight: '700', lineHeight: lh(14) },
+  prowB: { fontSize: 15, fontWeight: '700', lineHeight: lh(15) },
   c: { width: 34, textAlign: 'right', fontSize: 12.5, lineHeight: lh(12.5), fontVariant: ['tabular-nums'] },
 });

@@ -9,6 +9,7 @@ import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'rea
 import Svg, { Path } from 'react-native-svg';
 import { Text } from '../../../../ui/Text';
 import { TeamLogo } from '../../../../ui/v2/TeamLogo';
+import { CaraJugador } from '../../../../ui/v2/CaraJugador';
 import { lh, useV2 } from '../../../../theme/v2';
 import type { NflTeamRef } from '../../../../services/nfl/types';
 import { initials, type NflPlayerInfo } from '../model';
@@ -24,19 +25,9 @@ export function NflBall({ size = 16, color }: { size?: number; color?: string })
   );
 }
 
-/** Cara del jugador: su foto o sus iniciales en un círculo (`.nfa`). */
-export function Face({ info, size = 38, dim }: { info: NflPlayerInfo; size?: number; dim?: boolean }) {
-  const v = useV2();
-  const [broken, setBroken] = useState(false);
-  const font = size >= 60 ? 17 : size <= 32 ? 10 : 11;
-  return (
-    <View style={[s.nfa, { width: size, height: size, borderRadius: size / 2, backgroundColor: v.surface, borderColor: v.border }, dim && { opacity: 0.6 }]}>
-      <Text allowFontScaling={false} style={{ fontSize: font, fontWeight: '800', lineHeight: font * 1.2, color: v.t2 }}>{initials(info.name)}</Text>
-      {!!info.photo && !broken && (
-        <Image source={{ uri: info.photo }} style={StyleSheet.absoluteFill} contentFit="cover" onError={() => setBroken(true)} />
-      )}
-    </View>
-  );
+/** Cara del jugador: la cara común (`.nfa.jf`); sin foto, la silueta. */
+export function Face({ info, size = 44, dim }: { info: NflPlayerInfo; size?: number; dim?: boolean }) {
+  return <CaraJugador uri={info.photo} size={size} style={dim ? { opacity: 0.6 } : undefined} />;
 }
 
 /** Visitante a la izquierda y local a la derecha, con su escudo (`.sides`). Con `dots`, el cuadrito de color por fuera. */
@@ -237,5 +228,5 @@ const s = StyleSheet.create({
   dpt: { marginLeft: 7, paddingVertical: 1, paddingHorizontal: 6, borderRadius: 6 },
   dptText: { fontSize: 9, fontWeight: '800', lineHeight: lh(9), letterSpacing: 0.36 },
   rsn: { maxWidth: '56%', borderRadius: 8, paddingVertical: 3, paddingHorizontal: 8 },
-  rsnText: { fontSize: 10.5, fontWeight: '700', lineHeight: 13.1, textAlign: 'right' },
+  rsnText: { fontSize: 11.5, fontWeight: '700', lineHeight: 14.4, textAlign: 'right' },
 });

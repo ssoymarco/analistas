@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { Text } from '../../../ui/Text';
 import { TeamLogo } from '../../../ui/v2/TeamLogo';
 import { lh, useV2 } from '../../../theme/v2';
+import { CaraJugador } from '../../../ui/v2/CaraJugador';
 import { isImageUri } from '../../../utils/imageUri';
 import { translateNationalTeam } from '../../../utils/nationalTeams';
 import type { LeagueDetailData, TopScorerRow } from '../../../hooks/useLeagueDetail';
@@ -68,9 +69,9 @@ export function LideresPane({ data, leagueName, seasonLabel, past, onPressPlayer
           >
             <Text style={[s.rk, { color: v.t3 }]}>{i + 1}</Text>
             {isImageUri(r.playerImage) ? (
-              <Image source={{ uri: r.playerImage }} style={[s.ph, { backgroundColor: v.elev }]} contentFit="cover" />
+              <CaraJugador uri={r.playerImage} size={44} />
             ) : (
-              <View style={s.lgw}><TeamLogo logo={r.teamLogo} size={28} /></View>
+              <View style={s.lgw}><TeamLogo logo={r.teamLogo} size={32} /></View>
             )}
             <View style={s.tx}>
               <Text numberOfLines={1} style={[s.name, { color: v.t1 }]}>{r.playerName}</Text>
@@ -94,12 +95,12 @@ const s = StyleSheet.create({
   segText: { fontSize: 11.5, fontWeight: '700', lineHeight: 16.675 },
   sec: { borderRadius: 12, overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 9, paddingHorizontal: 12 },
-  rk: { width: 18, textAlign: 'center', fontSize: 12, fontWeight: '800', lineHeight: 17.4 },
+  rk: { width: 18, textAlign: 'center', fontSize: 13, fontWeight: '800', lineHeight: lh(13) },
   ph: { width: 36, height: 36, borderRadius: 18 },
-  lgw: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
+  lgw: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   tx: { flex: 1, minWidth: 0, gap: 1 },
-  name: { fontSize: 13.5, fontWeight: '700', lineHeight: 19.575 },
-  small: { fontSize: 10.5, lineHeight: 15.225 },
+  name: { fontSize: 15, fontWeight: '700', lineHeight: lh(15) },
+  small: { fontSize: 12, lineHeight: lh(12) },
   bar: { height: 5, borderRadius: 4, marginTop: 3, overflow: 'hidden' },
   barIn: { height: 5, borderRadius: 4 },
   em: { width: 30, textAlign: 'right', fontSize: 19, fontWeight: '800', lineHeight: 27.55, fontVariant: ['tabular-nums'] },
