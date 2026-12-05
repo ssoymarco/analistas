@@ -73,9 +73,9 @@ const FBP = (function () {
     return out; });
 
   /* La misma gráfica con los dos equipos del partido, para la previa (pieza común camino() de app.js).
-     Solo en ligas con jornadas y con la temporada completa a la mano: en copas, Liguilla y eliminatorias no sale. */
+     Solo en ligas (no en copas) y con la temporada completa a la mano. En su liguilla o eliminatorias también sale, con la fase regular. */
   function duo(g) {
-    const L = LGA(g.lg); if (!L || L.cup || !/^Jornada \d+$/.test(g.rd)) return '';
+    const L = LGA(g.lg); if (!L || L.cup || !(/^Jornada \d+$/.test(g.rd) || isKO(g))) return '';          // también en la liguilla y las eliminatorias de una liga, con el camino de su fase regular (decisión del dueño, 5-dic-2026); en copas no
     const e = evo(g.lg); if (e.rounds[0] !== 1 || !e.pos[g.h] || !e.pos[g.a]) return '';
     const cs = X.cols(g), mid = Math.ceil(e.n / 2), tm = (id, i) => ({a:T(id).a, name:sn(id), logo:lg(id), c:`color-mix(in srgb, ${cs[i]} 86%, var(--t1))`, pos:e.pos[id]});
     return camino({key:'fb' + g.id, unit:'Jornada', pre:'J', rounds:e.rounds, n:e.n, marks:[1, mid, e.n], teams:[tm(g.h, 0), tm(g.a, 1)]});
@@ -217,27 +217,28 @@ const FBP = (function () {
     'Nose Injury': 'Lesión en la nariz', 'Hip Injury': 'Lesión de cadera', 'Concussion': 'Conmoción', 'Broken nose': 'Fractura de nariz', 'Cruciate Ligament Injury': 'Lesión de ligamento cruzado', 'Red Card': 'Suspendido por roja', 'Yellow Cards': 'Suspendido por amarillas'};
 
   /* ════ Liga ════ */
-  const KO = ['Octavos de final', 'Cuartos de final', 'Semifinales', 'Final'];
+  const KO = ['Ronda de 128', 'Ronda de 64', 'Dieciseisavos de final', 'Octavos de final', 'Cuartos de final', 'Semifinales', 'Final'];
+  const isKO = g => KO.includes(g.rd);
   /* Eliminatorias de una ronda: los partidos se juntan por pareja de equipos (ida y vuelta) y se suma el global. */
   function ties(k, rd) {
-    const m = new Map();
+    const m = new Map(), ser = parseInt(k) === 253 && rd === 'Octavos de final';          // MLS: la primera ronda es al mejor de tres y cuentan los partidos ganados
     for (const g of lgFx(k).filter(g => g.rd === rd)) { const key = [g.h, g.a].sort((a, b) => a - b).join('-'); (m.get(key) || m.set(key, []).get(key)).push(g); }
     return [...m.values()].map(gs => { const a = gs[0].h, b = gs[0].a, tot = [0, 0]; let done = gs.every(fin), pen = null;
-      for (const g of gs) if (fin(g) || live(g)) { const [x, y] = score(g); tot[g.h === a ? 0 : 1] += x; tot[g.h === a ? 1 : 0] += y; if (g.pen) pen = g.h === a ? won(g) : 1 - won(g); }
-      return {a, b, gs, tot, done, w:done ? (tot[0] !== tot[1] ? (tot[0] > tot[1] ? 0 : 1) : pen) : null}; });
+      for (const g of gs) if (ser) { const w = fin(g) ? won(g) : -1; if (w >= 0) tot[(w === 0) === (g.h === a) ? 0 : 1]++; }
+        else if (fin(g) || live(g)) { const [x, y] = score(g); tot[g.h === a ? 0 : 1] += x; tot[g.h === a ? 1 : 0] += y; if (g.pen) pen = g.h === a ? won(g) : 1 - won(g); }
+      if (ser) done = Math.max(...tot) >= 2;
+      return {a, b, gs, tot, done, ser, w:done ? (tot[0] !== tot[1] ? (tot[0] > tot[1] ? 0 : 1) : pen) : null}; });
   }
-  function bracket(k) {
+  /* El cuadro de una liga (pieza común cuadro(), en el cascarón). cg: el partido que se está viendo, si se abre desde su pestaña Tabla. */
+  function bracket(k, cg) {
     const rds = KO.filter(r => lgFx(k).some(g => g.rd === r)); if (!rds.length) return '';
-    const cols = rds.map(r => ties(k, r));
-    for (let i = 0; i < cols.length - 1; i++) { const nxt = new Set(cols[i + 1].flatMap(t => [t.a, t.b])); for (const t of cols[i]) if (t.w == null && t.done) t.w = nxt.has(t.a) ? 0 : nxt.has(t.b) ? 1 : null; }          // si el global queda igual, avanzó el que aparece en la ronda siguiente
-    for (let i = cols.length - 2; i >= 0; i--) { const ord = cols[i + 1].flatMap(t => [t.a, t.b]); cols[i].sort((x, y) => { const px = Math.min(...[x.a, x.b].map(z => ord.indexOf(z)).filter(z => z >= 0), 99), py = Math.min(...[y.a, y.b].map(z => ord.indexOf(z)).filter(z => z >= 0), 99); return px - py; }); }
-    const side = (t, i) => { const id = i ? t.b : t.a, w = t.w === i, l = t.w != null && !w; return `<button class="${w ? 'w' : l ? 'l' : ''}" data-fb="tm:${id}">${lg(id)}<span>${esc(sn(id))}</span><b>${t.gs.some(g => fin(g) || live(g)) ? t.tot[i] : ''}</b></button>`; };
-    const tie = t => `<div class="tie">${side(t, 0)}${side(t, 1)}<div class="legs">${t.gs.map((g, j) => { const [x, y] = fin(g) || live(g) ? score(g) : [null, null], p = kParts(dk(g)); return `<button ${open(g) && !g.hist ? `data-go="fbg:${g.id}"` : ''}>${t.gs.length > 1 ? (j ? 'Vuelta' : 'Ida') : 'Único'} · ${x != null ? `${esc(T(g.h).a)} ${x}–${y} ${esc(T(g.a).a)}${g.pen && g.pen[0] != null ? ` (${g.pen[0]}-${g.pen[1]} pen)` : g.pen ? ' (pen)' : ''}` : `${p.d} ${MES[p.m]}`}</button>`; }).join('')}</div></div>`;
-    const miss = KO.slice(KO.indexOf(rds[rds.length - 1]) + 1);
-    const champ = cols[cols.length - 1].length === 1 && rds[rds.length - 1] === 'Final' && cols[cols.length - 1][0].w != null ? cols[cols.length - 1][0] : null;
-    return `${champ ? `<div class="fqcham">🏆<span><small>Campeón</small><b>${esc(T(champ.w ? champ.b : champ.a).n)}</b></span>${lg(champ.w ? champ.b : champ.a)}</div>` : ''}
-      <div class="fqbr">${cols.map((ts, i) => `<div class="col"><h4>${rds[i]}</h4><div class="ts">${ts.map(tie).join('')}</div></div>`).join('')}${miss.map(r => `<div class="col"><h4>${r}</h4><div class="ts"><div class="tie tbd"><span>Por definir</span><span>Por definir</span></div></div></div>`).join('')}</div>
-      <div class="cap" style="padding:0 4px">Desliza hacia los lados. El número es el global de la eliminatoria; toca un equipo para ver su perfil o un partido para abrirlo.</div>`;
+    const me = g => !!cg && g.id === cg.id;
+    const leg = (t, g, j) => { const [x, y] = fin(g) || live(g) ? score(g) : [null, null], p = kParts(dk(g));
+      return {cur:me(g), attr:open(g) && !g.hist && !me(g) ? `data-go="fbg:${g.id}"` : '', t:`${t.ser ? 'Juego ' + (j + 1) : t.gs.length > 1 ? (j ? 'Vuelta' : 'Ida') : 'Único'} · ${x != null ? `${esc(T(g.h).a)} ${x}–${y} ${esc(T(g.a).a)}${g.pen && g.pen[0] != null ? ` (${g.pen[0]}-${g.pen[1]} pen)` : g.pen ? ' (pen)' : ''}` : `${p.d} ${MES[p.m]}`}`}; };
+    const cols = rds.map(r => ({t:r, ties:ties(k, r).map(t => ({a:t.a, b:t.b, w:t.w, done:t.done, v:t.gs.some(g => fin(g) || live(g)) ? t.tot : null, cur:t.gs.some(me), legs:t.gs.map((g, j) => leg(t, g, j))}))}));
+    const last = cols[cols.length - 1].ties, ch = last.length === 1 && rds[rds.length - 1] === 'Final' && last[0].w != null ? (last[0].w ? last[0].b : last[0].a) : null;
+    return cuadro({key:cg ? 'fbg' + cg.id : 'fbl' + k, cols, hi:cg ? [cg.h, cg.a] : [], miss:KO.slice(KO.indexOf(rds[rds.length - 1]) + 1), side:id => ({img:lg(id), n:sn(id), attr:`data-fb="tm:${id}"`}), champ:ch != null ? {n:T(ch).n, img:lg(ch)} : null,
+      cap:`Desliza hacia los lados. El número es el global de la eliminatoria; toca un equipo para ver su perfil o un partido para abrirlo.${parseInt(k) === 253 ? ' En la MLS los octavos son al mejor de tres: ahí el número son los partidos ganados.' : ''}`});
   }
   /* c.lg es la liga; c.ss, la temporada anterior elegida (null = la actual). kb es la liga de siempre (nombre, logotipo,
      seguir y casos especiales); k es de dónde salen los datos: la liga, o la clave de la temporada anterior. */
@@ -261,7 +262,7 @@ const FBP = (function () {
         ${info && kb === '262' && !info.ch ? `<div class="cap" style="padding:0 4px">Este torneo no tuvo campeón: no se jugó la final.</div>` : ''}
         ${e && e.rounds.length >= 3 && tb.length === 1 ? `<div class="blk" style="margin-top:12px"><h3>La carrera por el primer lugar</h3><div class="fqhl">${top5.map(id => `<button data-set="hl=${id}" aria-pressed="${id === hi}" style="--tc:${T(id).c[0]}"><i></i>${esc(sn(id))}</button>`).join('')}</div>${evoChart(k, top5, hi)}</div>` : ''}
         ${kb === '2' && !past ? `<div class="note"><b>Fase de liga.</b> Los ocho primeros pasan directo a octavos; del 9 al 24 juegan un repechaje. El cuadro aparece cuando se sortean las eliminatorias.</div>` : ''}`; }
-    if (c.tab === 'cuadro') body += bracket(k);
+    if (c.tab === 'cuadro') body += bracket(k) + (kb === '143' ? `<div class="cap" style="padding:0 4px">La Copa del Rey se sortea ronda por ronda: cada llave aparece cuando sale del sorteo.</div>` : '');
     if (c.tab === 'partidos') {
       const med = {}; for (const g of fx) (med[g.rd] = med[g.rd] || []).push(g.ts);          // las rondas van por la fecha en que se juega la mayoría de sus partidos (hay partidos adelantados)
       const rds = Object.keys(med).sort((a, b) => med[a].sort((u, v) => u - v)[med[a].length >> 1] - med[b][med[b].sort((u, v) => u - v).length >> 1]), t = now(); let cur = rds.length - 1;
@@ -270,7 +271,7 @@ const FBP = (function () {
       const yr = d => past ? ' ' + kParts(d).y : '';          // en una temporada anterior la fecha lleva el año
       body += rds.length ? `<div class="fqrd"><button ${ri > 0 ? `data-set="rd=${ri - 1}"` : 'disabled'} aria-label="Ronda anterior">‹</button><div><b>${esc(rds[ri])}</b><small>${gs.length ? `${dShort(dk(gs[0]))}${dk(gs[0]) !== dk(gs[gs.length - 1]) ? ' a ' + dShort(dk(gs[gs.length - 1])) : ''}${yr(dk(gs[gs.length - 1]))}` : ''}${ri === cur && !past ? ' · en curso' : ''}</small></div><button ${ri < rds.length - 1 ? `data-set="rd=${ri + 1}"` : 'disabled'} aria-label="Ronda siguiente">›</button></div>
         ${Object.keys(by).sort((a, b) => keyTs(a) - keyTs(b)).map(d => `<div class="subh">${cap(dShort(d))}${yr(d)}</div><div class="sec" style="margin:0">${by[d].map(g => card(g, '')).join('')}</div>`).join('')}
-        ${kb === '143' ? `<div class="cap" style="padding:0 4px">La Copa del Rey se sortea ronda por ronda: no hay cuadro fijo hasta las semifinales.</div>` : ''}` : `<div class="note">Sin partidos descargados de esta liga.</div>`;
+` : `<div class="note">Sin partidos descargados de esta liga.</div>`;
     }
     if (c.tab === 'lideres' && x) { const kd = c.ld && x[c.ld] ? c.ld : LDK.find(v => x[v]), rows = x[kd] || [], mx = Math.max(1, ...rows.map(r => r[3])), UN = {g:'goles', a:'asistencias', y:'amarillas', r:'rojas'};
       const cuando = !past ? 'esta temporada' : info.lxs ? `suma de toda la temporada ${esc(info.lxs)} (Apertura y Clausura juntos)` : esc(lbl.replace(/^Temporada/, 'temporada'));
@@ -305,5 +306,5 @@ const FBP = (function () {
       <div class="scroll"><div class="list apn" id="fbqr" style="padding-top:4px">${searchBody()}</div></div></div>`;
   }
   document.addEventListener('input', e => { if (e.target.id === 'fbqi') { S.fbq = e.target.value; const r = $('#fbqr'); if (r) r.innerHTML = searchBody(); } });
-  return {team, player, league, search, duo};
+  return {team, player, league, search, duo, bracket, isKO};
 })();

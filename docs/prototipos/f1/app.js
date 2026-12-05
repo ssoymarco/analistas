@@ -659,6 +659,35 @@ const kv = (l, v) => `<div class="kv"><span>${l}</span><b>${v}</b></div>`;
    jornada o semana se lee el lugar de los dos. Cada deporte calcula sus lugares y llama a camino() con:
    {key, unit:'Jornada'|'Semana', pre:'J'|'S', rounds:[números], n:equipos en la tabla, marks:[lugares con línea y etiqueta],
     teams:[{a:siglas, name, logo, c:color, pos:[lugar por ronda], sub}], cap}. La ronda tocada se guarda por partido. */
+/* ── El cuadro de eliminatorias: una sola pieza para todos los deportes (perfil de liga y pestaña Tabla del partido) ──
+   o.cols: [{t:'Cuartos de final', ties:[{a, b, w, v, done, cur, g2, legs:[{t, attr, cur}]}]}]. a y b son los equipos (null = por definir);
+   w, cuál avanzó (0 o 1); v, los dos números de la llave (global en fútbol, juegos ganados en una serie, marcador si es a partido único);
+   cur, la llave del partido que se está viendo; g2, los juegos de una serie van a dos columnas. o.side(id) da {img, n, attr} de un equipo;
+   o.miss, las rondas que todavía no tienen partidos; o.champ, {img, n} del campeón; o.hi, los equipos del partido abierto (su camino va
+   arriba); o.key distingue un cuadro de otro para centrarlo una sola vez; o.cap, el pie. */
+function cuadro(o) {
+  const cols = o.cols, hi = new Set(o.hi || []), has = t => hi.has(t.a) || hi.has(t.b) ? 1 : 0;
+  for (let i = 0; i < cols.length - 1; i++) { const nxt = new Set(cols[i + 1].ties.flatMap(t => [t.a, t.b])); for (const t of cols[i].ties) if (t.w == null && t.done) t.w = nxt.has(t.a) ? 0 : nxt.has(t.b) ? 1 : null; }          // si quedó igual, avanzó el que aparece en la ronda siguiente
+  cols[cols.length - 1].ties.sort((x, y) => (y.cur ? 2 : has(y)) - (x.cur ? 2 : has(x)));
+  for (let i = cols.length - 2; i >= 0; i--) { const ord = cols[i + 1].ties.flatMap(t => hi.has(t.b) && !hi.has(t.a) ? [t.b, t.a] : [t.a, t.b]), pos = t => Math.min(...[t.a, t.b].map(z => ord.indexOf(z)).filter(z => z >= 0), 9999);
+    cols[i].ties.sort((x, y) => pos(x) - pos(y) || (y.cur ? 2 : has(y)) - (x.cur ? 2 : has(x))); }          // cada llave queda a la altura de la que le sigue
+  const side = (t, i) => { const id = i ? t.b : t.a; if (id == null) return `<button disabled><span>Por definir</span><b></b></button>`;
+    const s = o.side(id), w = t.w === i, l = t.w != null && !w; return `<button class="${w ? 'w' : l ? 'l' : ''}" ${s.attr}>${s.img}<span>${esc(s.n)}</span><b>${t.v ? t.v[i] : ''}</b></button>`; };
+  const tie = t => `<div class="tie${t.cur ? ' cur' : ''}">${side(t, 0)}${side(t, 1)}<div class="legs${t.g2 ? ' g2' : ''}">${t.legs.map(l => `<button ${l.cur ? 'class="on"' : ''} ${l.attr || ''}>${l.t}</button>`).join('')}</div></div>`;
+  return `${o.champ ? `<div class="fqcham">🏆<span><small>Campeón</small><b>${esc(o.champ.n)}</b></span>${o.champ.img}</div>` : ''}
+      <div class="fqbr" data-k="${o.key}">${cols.map(c => `<div class="col"><h4>${c.t}</h4><div class="ts">${c.ties.map(tie).join('')}</div></div>`).join('')}${(o.miss || []).map(r => `<div class="col"><h4>${r}</h4><div class="ts"><div class="tie tbd"><span>Por definir</span><span>Por definir</span></div></div></div>`).join('')}</div>
+      <div class="cap" style="padding:0 4px">${o.cap}</div>`;
+}
+/* Al abrir un cuadro con llave resaltada, se desliza solo hasta su ronda; al repintar la misma pantalla se queda donde lo dejó el usuario. */
+const CUA = {k:'', x:0};
+function cuadroInit() {
+  const el = document.querySelector('#phone .fqbr'); if (!el) { CUA.k = ''; return; }
+  if (el.dataset.k === CUA.k) el.scrollLeft = CUA.x;
+  else { const t = el.querySelector('.tie.cur'), col = t && t.closest('.col'); CUA.k = el.dataset.k; el.scrollLeft = col ? Math.max(0, col.offsetLeft - el.offsetLeft - (el.clientWidth - col.offsetWidth) / 2) : 0; CUA.x = el.scrollLeft;
+    if (t) setTimeout(() => { const sc = t.closest('.scroll'); if (!sc || !t.isConnected) return;          // si la llave quedó abajo de lo visible (una final junto a ocho octavos), la pantalla baja hasta ella
+      const r = t.getBoundingClientRect(), s = sc.getBoundingClientRect(), z = sc.offsetHeight / s.height || 1; if (r.bottom > s.bottom - 100 / z) sc.scrollTop += ((r.top + r.height / 2) - (s.top + s.height / 2)) * z; }, 0); }
+  el.addEventListener('scroll', () => { CUA.x = el.scrollLeft; }, {passive:true});
+}
 const CAM = {sel:{}, d:{}};
 function caminoBody(o) {
   const R = o.rounds.length, W = 100, H = 50, x = i => 2 + i * 96 / Math.max(1, R - 1), y = p => 3 + (p - 1) * 44 / Math.max(1, o.n - 1), yp = p => y(p) / H * 100;
@@ -1038,7 +1067,7 @@ function render(keep) {
   if ($('#pq', ph)) $('#pq', ph).scrollLeft = qx;
   if ($('.mx', ph)) $('.mx', ph).scrollLeft = mxs;
   ph.querySelectorAll('.sgs,.schs,.prc').forEach((el, n) => { if (hs[n]) el.scrollLeft = hs[n]; });          // al votar, el carrusel de Predicciones se queda en su tarjeta
-  zoomInit(); evoInit(); flowInit(); NF.init(); BB.init(); FB.init(); AP.init();
+  zoomInit(); cuadroInit(); evoInit(); flowInit(); NF.init(); BB.init(); FB.init(); AP.init();
   document.querySelectorAll('#f1f button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f1f === (S.f1f || 'drv')));
   if ($('.pills.sp', ph)) { const el = $('.pills.sp', ph), b = $('[aria-pressed="true"]', el); el.scrollLeft = keep ? px : b ? b.offsetLeft - el.offsetLeft - 40 : 0; }
   const dn = $('#dnav'); if (dn) { const b = $('[aria-pressed="true"]', dn); if (b) dn.scrollLeft = b.offsetLeft - dn.offsetLeft - (dn.clientWidth - b.offsetWidth) / 2; }

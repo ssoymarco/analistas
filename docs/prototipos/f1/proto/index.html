@@ -1769,6 +1769,8 @@ button.tr{width:100%;font-family:inherit;text-align:left}
 .fqbr .tie .w{color:var(--t1)}.fqbr .tie .w span{font-weight:800}.fqbr .tie .w b{font-weight:800}.fqbr .tie .l{color:var(--t3)}
 .fqbr .legs{display:grid;border-top:1px solid var(--border2);background:var(--surface)}
 .fqbr .legs button{font-family:inherit;font-size:10px;font-weight:600;color:var(--t3);padding:4px 10px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fqbr .tie.cur{position:relative}.fqbr .tie.cur::after{content:"";position:absolute;inset:0;border:2px solid var(--brand);border-radius:12px;pointer-events:none}.fqbr .legs button.on{color:var(--t1);font-weight:800}
+.fqbr .legs.g2{grid-template-columns:1fr 1fr}.fqbr .legs.g2 button{padding-right:4px}.fqbr .tie>button:disabled{color:var(--t3)}
 .fqbr .tbd{display:grid}.fqbr .tbd span{padding:10px;font-size:12.500px;color:var(--t3);font-weight:600}.fqbr .tbd span + span{border-top:1px solid var(--border2)}
 /* búsqueda */
 .fqs{display:flex;align-items:center;gap:8px;padding:8px 12px;border-top:1px solid var(--border2)}.fqs:first-child{border-top:0}
@@ -2392,7 +2394,15 @@ button.tr{width:100%;font-family:inherit;text-align:left}
   <div class="phone" id="phone" aria-label="Prototipo de la app"></div>
 
   <section class="notes">
-    <h2>Lo nuevo: «Su camino en la tabla» en la previa (fútbol, NFL y NBA)</h2>
+    <h2>Lo nuevo: el cuadro de eliminatorias dentro del partido (pestaña Tabla)</h2>
+    <ul>
+      <li><b>Qué es:</b> en un partido de eliminatoria, la pestaña Tabla muestra el mismo cuadro de la pestaña «Liguilla» del perfil de la liga: columnas por ronda, el global, ida y vuelta, y se toca un equipo o un partido. La llave del partido abierto va con borde verde y arriba de su columna; el cuadro se desliza solo hasta su ronda.</li>
+      <li><b>Fútbol:</b> abre Toluca – Cruz Azul (semifinal de la Liguilla, hoy). Si la liga también tiene tabla, arriba hay un selector «Liguilla / Clasificación» (en copas con grupos, «Cuadro / Grupos»). También sale en las copas (Copa del Rey, Copa de Alemania, Coppa Italia, FA Cup, Copa de Francia), en la Libertadores y en los playoffs de la MLS y de Argentina. La Champions está en fase de liga: su cuadro saldrá igual cuando lleguen los octavos.</li>
+      <li><b>NBA Cup:</b> en Básquetbol, pasa al viernes 4 y abre un cuarto de final (76ers en Hawks). El selector queda «Cuadro / Oeste / Este / Divisiones».</li>
+      <li><b>Playoffs de la NBA:</b> el número son los juegos ganados de la serie y debajo va quién ganó cada juego. En el prototipo se ve en los partidos de playoffs que se abren desde Historial: por ejemplo, abre Lakers – Rockets o Cavaliers – Pacers, pestaña Historial, y toca un juego de playoffs.</li>
+      <li><b>NFL:</b> la regla ya está (Comodines, Divisional, Campeonatos de conferencia y Super Bowl, a partido único), pero esta temporada todavía no tiene partidos de postemporada: se verá cuando lleguen en enero.</li>
+    </ul>
+    <h2>«Su camino en la tabla» en la previa (fútbol, NFL y NBA)</h2>
     <ul>
       <li><b>Qué es:</b> la gráfica del perfil de equipo, ahora en la previa y con los dos equipos del partido: una línea del color de cada uno. Toca una jornada o una semana y se lee el lugar de los dos.</li>
       <li><b>Fútbol:</b> entra a Fútbol y abre un partido por jugar de LaLiga o de la Premier League (por ejemplo, Athletic – Real Madrid, el domingo 6). Solo sale en ligas con jornadas: en copas y en Liguilla no aparece. En el prototipo solo esas dos ligas tienen la temporada completa cargada; en la app saldría en todas las ligas con jornadas.</li>
@@ -3191,6 +3201,35 @@ const kv = (l, v) => `<div class="kv"><span>${l}</span><b>${v}</b></div>`;
    jornada o semana se lee el lugar de los dos. Cada deporte calcula sus lugares y llama a camino() con:
    {key, unit:'Jornada'|'Semana', pre:'J'|'S', rounds:[números], n:equipos en la tabla, marks:[lugares con línea y etiqueta],
     teams:[{a:siglas, name, logo, c:color, pos:[lugar por ronda], sub}], cap}. La ronda tocada se guarda por partido. */
+/* ── El cuadro de eliminatorias: una sola pieza para todos los deportes (perfil de liga y pestaña Tabla del partido) ──
+   o.cols: [{t:'Cuartos de final', ties:[{a, b, w, v, done, cur, g2, legs:[{t, attr, cur}]}]}]. a y b son los equipos (null = por definir);
+   w, cuál avanzó (0 o 1); v, los dos números de la llave (global en fútbol, juegos ganados en una serie, marcador si es a partido único);
+   cur, la llave del partido que se está viendo; g2, los juegos de una serie van a dos columnas. o.side(id) da {img, n, attr} de un equipo;
+   o.miss, las rondas que todavía no tienen partidos; o.champ, {img, n} del campeón; o.hi, los equipos del partido abierto (su camino va
+   arriba); o.key distingue un cuadro de otro para centrarlo una sola vez; o.cap, el pie. */
+function cuadro(o) {
+  const cols = o.cols, hi = new Set(o.hi || []), has = t => hi.has(t.a) || hi.has(t.b) ? 1 : 0;
+  for (let i = 0; i < cols.length - 1; i++) { const nxt = new Set(cols[i + 1].ties.flatMap(t => [t.a, t.b])); for (const t of cols[i].ties) if (t.w == null && t.done) t.w = nxt.has(t.a) ? 0 : nxt.has(t.b) ? 1 : null; }          // si quedó igual, avanzó el que aparece en la ronda siguiente
+  cols[cols.length - 1].ties.sort((x, y) => (y.cur ? 2 : has(y)) - (x.cur ? 2 : has(x)));
+  for (let i = cols.length - 2; i >= 0; i--) { const ord = cols[i + 1].ties.flatMap(t => hi.has(t.b) && !hi.has(t.a) ? [t.b, t.a] : [t.a, t.b]), pos = t => Math.min(...[t.a, t.b].map(z => ord.indexOf(z)).filter(z => z >= 0), 9999);
+    cols[i].ties.sort((x, y) => pos(x) - pos(y) || (y.cur ? 2 : has(y)) - (x.cur ? 2 : has(x))); }          // cada llave queda a la altura de la que le sigue
+  const side = (t, i) => { const id = i ? t.b : t.a; if (id == null) return `<button disabled><span>Por definir</span><b></b></button>`;
+    const s = o.side(id), w = t.w === i, l = t.w != null && !w; return `<button class="${w ? 'w' : l ? 'l' : ''}" ${s.attr}>${s.img}<span>${esc(s.n)}</span><b>${t.v ? t.v[i] : ''}</b></button>`; };
+  const tie = t => `<div class="tie${t.cur ? ' cur' : ''}">${side(t, 0)}${side(t, 1)}<div class="legs${t.g2 ? ' g2' : ''}">${t.legs.map(l => `<button ${l.cur ? 'class="on"' : ''} ${l.attr || ''}>${l.t}</button>`).join('')}</div></div>`;
+  return `${o.champ ? `<div class="fqcham">🏆<span><small>Campeón</small><b>${esc(o.champ.n)}</b></span>${o.champ.img}</div>` : ''}
+      <div class="fqbr" data-k="${o.key}">${cols.map(c => `<div class="col"><h4>${c.t}</h4><div class="ts">${c.ties.map(tie).join('')}</div></div>`).join('')}${(o.miss || []).map(r => `<div class="col"><h4>${r}</h4><div class="ts"><div class="tie tbd"><span>Por definir</span><span>Por definir</span></div></div></div>`).join('')}</div>
+      <div class="cap" style="padding:0 4px">${o.cap}</div>`;
+}
+/* Al abrir un cuadro con llave resaltada, se desliza solo hasta su ronda; al repintar la misma pantalla se queda donde lo dejó el usuario. */
+const CUA = {k:'', x:0};
+function cuadroInit() {
+  const el = document.querySelector('#phone .fqbr'); if (!el) { CUA.k = ''; return; }
+  if (el.dataset.k === CUA.k) el.scrollLeft = CUA.x;
+  else { const t = el.querySelector('.tie.cur'), col = t && t.closest('.col'); CUA.k = el.dataset.k; el.scrollLeft = col ? Math.max(0, col.offsetLeft - el.offsetLeft - (el.clientWidth - col.offsetWidth) / 2) : 0; CUA.x = el.scrollLeft;
+    if (t) setTimeout(() => { const sc = t.closest('.scroll'); if (!sc || !t.isConnected) return;          // si la llave quedó abajo de lo visible (una final junto a ocho octavos), la pantalla baja hasta ella
+      const r = t.getBoundingClientRect(), s = sc.getBoundingClientRect(), z = sc.offsetHeight / s.height || 1; if (r.bottom > s.bottom - 100 / z) sc.scrollTop += ((r.top + r.height / 2) - (s.top + s.height / 2)) * z; }, 0); }
+  el.addEventListener('scroll', () => { CUA.x = el.scrollLeft; }, {passive:true});
+}
 const CAM = {sel:{}, d:{}};
 function caminoBody(o) {
   const R = o.rounds.length, W = 100, H = 50, x = i => 2 + i * 96 / Math.max(1, R - 1), y = p => 3 + (p - 1) * 44 / Math.max(1, o.n - 1), yp = p => y(p) / H * 100;
@@ -3570,7 +3609,7 @@ function render(keep) {
   if ($('#pq', ph)) $('#pq', ph).scrollLeft = qx;
   if ($('.mx', ph)) $('.mx', ph).scrollLeft = mxs;
   ph.querySelectorAll('.sgs,.schs,.prc').forEach((el, n) => { if (hs[n]) el.scrollLeft = hs[n]; });          // al votar, el carrusel de Predicciones se queda en su tarjeta
-  zoomInit(); evoInit(); flowInit(); NF.init(); BB.init(); FB.init(); AP.init();
+  zoomInit(); cuadroInit(); evoInit(); flowInit(); NF.init(); BB.init(); FB.init(); AP.init();
   document.querySelectorAll('#f1f button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f1f === (S.f1f || 'drv')));
   if ($('.pills.sp', ph)) { const el = $('.pills.sp', ph), b = $('[aria-pressed="true"]', el); el.scrollLeft = keep ? px : b ? b.offsetLeft - el.offsetLeft - 40 : 0; }
   const dn = $('#dnav'); if (dn) { const b = $('[aria-pressed="true"]', dn); if (b) dn.scrollLeft = b.offsetLeft - dn.offsetLeft - (dn.clientWidth - b.offsetWidth) / 2; }
@@ -4150,9 +4189,27 @@ const NF = (function () {
     return `<div class="st-t nft"><table><colgroup><col class="c1"><col class="c2"><col class="cn"><col class="cn"><col class="cn"><col class="cpc"><col class="cl"><col class="cr"></colgroup><tr><th>#</th><th>Equipo</th><th>G</th><th>P</th><th>E</th><th>%</th><th>DIF</th><th>Racha</th></tr>${ids.map((t, n) => { const s = N.ST[t], df = s.pf - s.pa;
       return `<tr data-go="nflt:${t}" class="${seeds ? (n < 4 ? 'z1' : n < 7 ? 'z2' : '') : ''} ${seeds && n === 6 ? 'cut' : ''} ${hi.includes(+t) ? 'me' : ''}"><td>${n + 1}</td><td class="tn"><span>${lg(t)}<i>${esc(T(t).s)}</i>${N.LT && N.LT.has(+t) ? '<u class="nflvd" aria-label="En juego"></u>' : ''}</span></td><td>${s.w}</td><td>${s.l}</td><td>${s.t}</td><td>${pctOf(s).toFixed(3).replace(/^0/, '')}</td><td class="${df >= 0 ? 'up' : 'dn'}">${df > 0 ? '+' : ''}${df}</td><td>${stk(s.stk)}</td></tr>`; }).join('')}</table></div>`;
   }
-  function paneTabla(hi, c, conf, extra) {
-    const cur = c.stand || conf, ids = Object.keys(N.ST).filter(t => N.T[t]), byPct = (a, b) => pctOf(N.ST[b]) - pctOf(N.ST[a]) || (N.ST[b].pf - N.ST[b].pa) - (N.ST[a].pf - N.ST[a].pa);
-    let h = (N.LT && N.LT.size ? `<div class="fblt"><span class="fblv">En vivo</span>La tabla ya cuenta el partido en juego con su marcador de ahora: una victoria para el que va ganando y, si van empatados, nada cambia. Se mueve con cada anotación y queda firme al terminar.</div>` : '') + `<div class="tseg">${[['AFC', 'AFC'], ['NFC', 'NFC'], ['div', 'Divisiones']].map(([k, l]) => `<button data-set="stand=${k}" aria-pressed="${cur === k}">${l}</button>`).join('')}</div>`;
+  /* ── El cuadro de la postemporada (pieza común cuadro(), en el cascarón): va en la pestaña Tabla de un partido de playoffs ──
+     l: partidos {id, rd (0 comodines … 3 Super Bowl), ts, a, h, as, hs (null si no se ha jugado), fin, attr}; cid: el partido abierto.
+     Es a partido único: el número es el marcador y el de abajo juega en casa. Como la NFL reacomoda las llaves en cada ronda,
+     cada partido queda a la altura del que le sigue al ganador. */
+  const PO_RD = ['Ronda de comodines', 'Ronda divisional', 'Campeonatos de conferencia', 'Super Bowl'];
+  function poBracket(l, cid) {
+    const rds = [0, 1, 2, 3].filter(r => l.some(g => g.rd === r)); if (!rds.length) return '';
+    const cg = l.find(g => g.id === cid), me = g => g.id === cid;
+    const cols = rds.map(r => ({t:PO_RD[r], ties:l.filter(g => g.rd === r).sort((x, y) => (T(x.h).conf === 'NFC') - (T(y.h).conf === 'NFC') || x.ts - y.ts).map(g => { const i = iso(g), p = lp(i), pl = g.hs != null;
+      return {a:g.a, b:g.h, v:pl ? [g.as, g.hs] : null, w:g.fin ? (g.as > g.hs ? 0 : 1) : null, done:!!g.fin, cur:me(g), legs:[{t:`${r === 3 ? 'Sede neutral' : T(g.h).conf} · ${p.d} ${MES[p.m]}${pl ? '' : ' · ' + hm(i)}`, attr:me(g) ? '' : g.attr || '', cur:me(g)}]}; })}));
+    const sb = rds[rds.length - 1] === 3 ? cols[cols.length - 1].ties[0] : null, ch = sb && sb.w != null ? (sb.w ? sb.b : sb.a) : null;
+    return cuadro({key:'nfp' + (cid || ''), cols, hi:cg ? [cg.a, cg.h] : [], miss:PO_RD.slice(rds[rds.length - 1] + 1), side:id => ({img:lg(id), n:T(id).s, attr:`data-go="nflt:${id}"`}), champ:ch != null ? {n:T(ch).n, img:lg(ch)} : null,
+      cap:'Desliza hacia los lados. El número es el marcador del partido y el equipo de abajo juega en casa; toca un equipo para ver su perfil o un partido para abrirlo.'});
+  }
+  const isPost = g => N.R[g.r].st === 'post';
+  const postList = () => { const l = N.G.filter(isPost), rs = [...new Set(l.map(g => g.r))].sort((a, b) => a - b);
+    return l.map(g => ({id:g.id, rd:rs.indexOf(g.r), ts:g.ts, a:g.a, h:g.h, as:g.hq ? tot(g.aq) : null, hs:g.hq ? tot(g.hq) : null, fin:!!g.hq && !g.lv, attr:openG(g)})); };
+  function paneTabla(hi, c, conf, extra, ko) {          // ko: el partido de postemporada abierto (su pestaña Tabla empieza en el cuadro)
+    const cur = c.stand || (ko ? 'cuadro' : conf), ids = Object.keys(N.ST).filter(t => N.T[t]), byPct = (a, b) => pctOf(N.ST[b]) - pctOf(N.ST[a]) || (N.ST[b].pf - N.ST[b].pa) - (N.ST[a].pf - N.ST[a].pa);
+    let h = (N.LT && N.LT.size ? `<div class="fblt"><span class="fblv">En vivo</span>La tabla ya cuenta el partido en juego con su marcador de ahora: una victoria para el que va ganando y, si van empatados, nada cambia. Se mueve con cada anotación y queda firme al terminar.</div>` : '') + `<div class="tseg">${(ko ? [['cuadro', 'Cuadro']] : []).concat([['AFC', 'AFC'], ['NFC', 'NFC'], ['div', 'Divisiones']]).map(([k, l]) => `<button data-set="stand=${k}" aria-pressed="${cur === k}">${l}</button>`).join('')}</div>`;
+    if (cur === 'cuadro') return h + `<div style="height:12px"></div>` + poBracket(postList(), ko.id);
     if (cur === 'div') { const order = [conf, conf === 'AFC' ? 'NFC' : 'AFC'].flatMap(cf => ['Este', 'Norte', 'Sur', 'Oeste'].map(d => [cf, d])).sort((x, y) => hi.some(t => T(t).conf === y[0] && T(t).div === y[1]) - hi.some(t => T(t).conf === x[0] && T(t).div === x[1]));
       h += order.map(([cf, d]) => `<div class="subh">${cf} ${d}</div>${standRows(ids.filter(t => T(t).conf === cf && T(t).div === d).sort((a, b) => N.ST[a].pos - N.ST[b].pos), hi, false)}`).join(''); }
     else { const cf = ids.filter(t => T(t).conf === cur), champs = cf.filter(t => N.ST[t].pos === 1).sort(byPct), rest = cf.filter(t => N.ST[t].pos !== 1).sort(byPct);
@@ -4257,7 +4314,7 @@ const NF = (function () {
     const g = byId(c.id), fin = isFin(g), lv = !!g.lv, v = view(g), tabs = fin || lv ? [['resumen', lv ? 'En vivo' : 'Resumen'], ['alin', 'Alineaciones'], ['stats', 'Estadísticas'], ['tabla', 'Tabla'], ['h2h', 'Historial']] : [['resumen', 'Previa'], ['alin', 'Alineaciones'], ['tabla', 'Tabla'], ['h2h', 'Historial']];
     if (!tabs.some(t => t[0] === c.tab)) c.tab = 'resumen';
     const i = iso(g), p = lp(i), fol = (k, cls) => `<button class="fol ${cls} ${S.fo.has('af' + k) ? 'on' : ''}" data-nf="fol:${k}" aria-label="Seguir a ${esc(T(k).s)}">${S.fo.has('af' + k) ? '✓' : '+'}</button>`;
-    const pane = {resumen:() => lv ? paneVivo(g) : fin ? paneResumen(g) : panePrevia(g), alin:() => paneAlin(v, c), stats:() => paneStats(v), tabla:() => paneTabla([g.a, g.h], c, T(g.h).conf), h2h:() => paneH2H(g)}[c.tab]();
+    const pane = {resumen:() => lv ? paneVivo(g) : fin ? paneResumen(g) : panePrevia(g), alin:() => paneAlin(v, c), stats:() => paneStats(v), tabla:() => paneTabla([g.a, g.h], c, T(g.h).conf, null, isPost(g) ? g : null), h2h:() => paneH2H(g)}[c.tab]();
     const prof = k => `data-go="nflt:${k}"`, ttl = `<button class="ttl" data-go="nfll">${LGI}<span>NFL · ${N.R[g.r].lab}</span></button>`;
     const gt = `<div class="gtabs" role="tablist">${tabs.map(([k, l]) => `<button class="gt" role="tab" data-set="tab=${k}" aria-selected="${c.tab === k}">${l}</button>`).join('')}</div><div class="pane">${pane}</div>`;
     const est = S.estm[g.id], btns = `<button class="ib sm ${gfOn(g) ? 'on' : ''}" data-nf="gf:${g.id}" aria-label="Seguir este partido">${bellIc}</button><button class="ib sm ${est ? 'on' : ''}" data-sheet="nfe:${g.id}" aria-label="Modo Estadio">🏟️</button><button class="ib sm" data-toast="Se comparte el partido como imagen.">${shareIc}</button>`, estp = est ? `<div class="estp">Modo Estadio · avisos ${est} min después</div>` : '';
@@ -4513,7 +4570,7 @@ const NF = (function () {
     el.addEventListener('pointerleave', () => { tip.hidden = true; ch.setAttribute('x1', -9); ch.setAttribute('x2', -9); });
   }
   const sy = f => (...a) => { sync(); return f(...a); };          // antes de dibujar, el partido medido se pone a la hora del prototipo
-  return {x:{T, lg, LGI, topP, folBtn, season:() => N ? N.season : ''}, load:d => { N = d; }, ready:() => !!N, home:sy(home), game:sy(game), team:sy(team), player:sy(player), league:sy(league), sheet:sy(sheet), click, init, fav:sy(fav), favCard:sy(favCard), catalog:sy(catalog), can:(k, id) => !!N && (k === 'nfll' || (k === 'nflt' ? !!N.T[id] : !!N.P[id])), has:sy(id => { const g = N && byId(id); return !!(g && (N.X[id] || !g.hq)); }),
+  return {x:{T, lg, LGI, topP, folBtn, poBracket, season:() => N ? N.season : ''}, load:d => { N = d; }, ready:() => !!N, home:sy(home), game:sy(game), team:sy(team), player:sy(player), league:sy(league), sheet:sy(sheet), click, init, fav:sy(fav), favCard:sy(favCard), catalog:sy(catalog), can:(k, id) => !!N && (k === 'nfll' || (k === 'nflt' ? !!N.T[id] : !!N.P[id])), has:sy(id => { const g = N && byId(id); return !!(g && (N.X[id] || !g.hq)); }),
     menu:sy(() => { if (!N) return ''; const w = curWeek(); return ofWeek(w).some(g => stOf(g) === 'live') ? '● En vivo' : N.R[w].lab; })};
 })();
 
@@ -5626,8 +5683,15 @@ const FB = (function () {
       <div class="story sm">${a === b ? `Con el empate, cada uno suma 1: ${say(H)} y ${say(A2)}.` : `Con este marcador, <em>${esc(sn(a > b ? g.h : g.a))}</em> suma 3 y ${say(a > b ? H : A2).replace(esc(sn(a > b ? g.h : g.a)) + ' ', '')}; ${say(a > b ? A2 : H)}.`}</div>
       <div class="cap">Se mueve con cada gol y queda firme cuando termina el partido.</div><button class="more" data-set="tab=tabla" style="display:block;width:100%;text-align:center;margin-top:10px;padding-bottom:0">Tabla completa ›</button></div>`;
   }
+  /* Partido de eliminatoria: en vez de la tabla va el cuadro de la competencia (el mismo del perfil de liga), con su llave resaltada.
+     Si la liga también tiene tabla o grupos, un selector deja cambiar entre los dos. */
+  function paneKO(g, c) {
+    const k = String(g.lg), br = FBP.bracket(k, g), tb = table(g.lg); if (!br) return paneTabla(g.lg, [g.h, g.a]); if (!tb) return br;
+    const v = c.tv === 'tabla' ? 'tabla' : 'cuadro';
+    return `<div class="tseg" style="margin-bottom:12px">${[['cuadro', k === '262' ? 'Liguilla' : 'Cuadro'], ['tabla', LGA(k).cup ? 'Grupos' : 'Clasificación']].map(([x, l]) => `<button data-set="tv=${x}" aria-pressed="${v === x}">${l}</button>`).join('')}</div>${v === 'tabla' ? paneTabla(g.lg, [g.h, g.a]) : br}`;
+  }
   function paneTabla(k, hi) {
-    const t = table(k); if (!t) return `<div class="note"><b>${LGA(k).cup ? 'Es eliminatoria: no hay tabla.' : 'Sin tabla.'}</b> ${LGA(k).cup ? 'El cuadro de la competencia llega en el siguiente paso.' : 'No está disponible para esta liga.'}</div>`;
+    const t = table(k); if (!t) return (LGA(k).cup && FBP.bracket(String(k))) || `<div class="note"><b>${LGA(k).cup ? 'Es eliminatoria: no hay tabla.' : 'Sin tabla.'}</b> ${LGA(k).cup ? 'El cuadro aparece cuando se sortea la fase final.' : 'No está disponible para esta liga.'}</div>`;
     const zs = [...new Set(t.flatMap(gp => gp.r.map(r => r[10])).filter(Boolean))];
     return (t.some(gp => gp.live) ? LVNOTE : '') + t.map(gp => (t.length > 1 ? `<div class="subh">${esc((gp.n || '').replace(/^.*?: ?/, '').replace('Eastern Conference', 'Conferencia Este').replace('Western Conference', 'Conferencia Oeste').replace('Group', 'Grupo'))}</div>` : '') + standRows(k, gp.r, hi)).join('')
       + (zs.length ? `<div class="lg">${zs.map(z => `<span><i style="background:${ZN[z][0]}"></i>${zoneName(k, z)}</span>`).join('')}</div>` : '') + `<div class="cap">J: jugados · G-E-P: ganados, empatados y perdidos · DG: diferencia de goles.</div>`;
@@ -5687,7 +5751,7 @@ const FB = (function () {
     const tabs = pre ? [['resumen', 'Previa'], ['alin', 'Alineaciones'], ['tabla', 'Tabla'], ['h2h', 'Historial']] : [['resumen', lv ? 'En vivo' : 'Resumen'], ['alin', 'Alineaciones'], ['stats', 'Estadísticas'], ['tabla', 'Tabla'], ['h2h', 'Historial']];
     if (!tabs.some(t => t[0] === c.tab)) c.tab = 'resumen';
     const i = iso(g), p = lp(i), est = S.estm[g.id], fol = (k, cls) => `<button class="fol ${cls} ${S.fo.has('fb' + k) ? 'on' : ''}" data-fb="fol:${k}" aria-label="Seguir a ${esc(T(k).n)}">${S.fo.has('fb' + k) ? '✓' : '+'}</button>`;
-    const pane = {resumen:() => pre ? panePrevia(g) : paneResumen(g, c), alin:() => paneAlin(g, c), stats:() => paneStats(g), tabla:() => paneTabla(g.lg, [g.h, g.a]), h2h:() => paneH2H(g)}[c.tab]();
+    const pane = {resumen:() => pre ? panePrevia(g) : paneResumen(g, c), alin:() => paneAlin(g, c), stats:() => paneStats(g), tabla:() => FBP.isKO(g) ? paneKO(g, c) : paneTabla(g.lg, [g.h, g.a]), h2h:() => paneH2H(g)}[c.tab]();
     const ttl = `<button class="ttl" data-go="fbl:${g.lg}">${lgi(g.lg)}<span>${esc(L.n)} · ${esc(g.rd)}</span></button>`;
     const gt = `<div class="gtabs" role="tablist">${tabs.map(([k, l]) => `<button class="gt" role="tab" data-set="tab=${k}" aria-selected="${c.tab === k}">${l}</button>`).join('')}</div><div class="pane">${pane}</div>`;
     const btns = `<button class="ib sm ${gfOn(g) ? 'on' : ''}" data-fb="gf:${g.id}" aria-label="Seguir este partido">${bellIc}</button><button class="ib sm ${est ? 'on' : ''}" data-sheet="fbs:est-${g.id}" aria-label="Modo Estadio">🏟️</button><button class="ib sm" data-toast="Se comparte el partido, como hoy en la app.">${shareIc}</button>`;
@@ -5995,27 +6059,28 @@ const FBP = (function () {
     'Nose Injury': 'Lesión en la nariz', 'Hip Injury': 'Lesión de cadera', 'Concussion': 'Conmoción', 'Broken nose': 'Fractura de nariz', 'Cruciate Ligament Injury': 'Lesión de ligamento cruzado', 'Red Card': 'Suspendido por roja', 'Yellow Cards': 'Suspendido por amarillas'};
 
   /* ════ Liga ════ */
-  const KO = ['Octavos de final', 'Cuartos de final', 'Semifinales', 'Final'];
+  const KO = ['Ronda de 128', 'Ronda de 64', 'Dieciseisavos de final', 'Octavos de final', 'Cuartos de final', 'Semifinales', 'Final'];
+  const isKO = g => KO.includes(g.rd);
   /* Eliminatorias de una ronda: los partidos se juntan por pareja de equipos (ida y vuelta) y se suma el global. */
   function ties(k, rd) {
-    const m = new Map();
+    const m = new Map(), ser = parseInt(k) === 253 && rd === 'Octavos de final';          // MLS: la primera ronda es al mejor de tres y cuentan los partidos ganados
     for (const g of lgFx(k).filter(g => g.rd === rd)) { const key = [g.h, g.a].sort((a, b) => a - b).join('-'); (m.get(key) || m.set(key, []).get(key)).push(g); }
     return [...m.values()].map(gs => { const a = gs[0].h, b = gs[0].a, tot = [0, 0]; let done = gs.every(fin), pen = null;
-      for (const g of gs) if (fin(g) || live(g)) { const [x, y] = score(g); tot[g.h === a ? 0 : 1] += x; tot[g.h === a ? 1 : 0] += y; if (g.pen) pen = g.h === a ? won(g) : 1 - won(g); }
-      return {a, b, gs, tot, done, w:done ? (tot[0] !== tot[1] ? (tot[0] > tot[1] ? 0 : 1) : pen) : null}; });
+      for (const g of gs) if (ser) { const w = fin(g) ? won(g) : -1; if (w >= 0) tot[(w === 0) === (g.h === a) ? 0 : 1]++; }
+        else if (fin(g) || live(g)) { const [x, y] = score(g); tot[g.h === a ? 0 : 1] += x; tot[g.h === a ? 1 : 0] += y; if (g.pen) pen = g.h === a ? won(g) : 1 - won(g); }
+      if (ser) done = Math.max(...tot) >= 2;
+      return {a, b, gs, tot, done, ser, w:done ? (tot[0] !== tot[1] ? (tot[0] > tot[1] ? 0 : 1) : pen) : null}; });
   }
-  function bracket(k) {
+  /* El cuadro de una liga (pieza común cuadro(), en el cascarón). cg: el partido que se está viendo, si se abre desde su pestaña Tabla. */
+  function bracket(k, cg) {
     const rds = KO.filter(r => lgFx(k).some(g => g.rd === r)); if (!rds.length) return '';
-    const cols = rds.map(r => ties(k, r));
-    for (let i = 0; i < cols.length - 1; i++) { const nxt = new Set(cols[i + 1].flatMap(t => [t.a, t.b])); for (const t of cols[i]) if (t.w == null && t.done) t.w = nxt.has(t.a) ? 0 : nxt.has(t.b) ? 1 : null; }          // si el global queda igual, avanzó el que aparece en la ronda siguiente
-    for (let i = cols.length - 2; i >= 0; i--) { const ord = cols[i + 1].flatMap(t => [t.a, t.b]); cols[i].sort((x, y) => { const px = Math.min(...[x.a, x.b].map(z => ord.indexOf(z)).filter(z => z >= 0), 99), py = Math.min(...[y.a, y.b].map(z => ord.indexOf(z)).filter(z => z >= 0), 99); return px - py; }); }
-    const side = (t, i) => { const id = i ? t.b : t.a, w = t.w === i, l = t.w != null && !w; return `<button class="${w ? 'w' : l ? 'l' : ''}" data-fb="tm:${id}">${lg(id)}<span>${esc(sn(id))}</span><b>${t.gs.some(g => fin(g) || live(g)) ? t.tot[i] : ''}</b></button>`; };
-    const tie = t => `<div class="tie">${side(t, 0)}${side(t, 1)}<div class="legs">${t.gs.map((g, j) => { const [x, y] = fin(g) || live(g) ? score(g) : [null, null], p = kParts(dk(g)); return `<button ${open(g) && !g.hist ? `data-go="fbg:${g.id}"` : ''}>${t.gs.length > 1 ? (j ? 'Vuelta' : 'Ida') : 'Único'} · ${x != null ? `${esc(T(g.h).a)} ${x}–${y} ${esc(T(g.a).a)}${g.pen && g.pen[0] != null ? ` (${g.pen[0]}-${g.pen[1]} pen)` : g.pen ? ' (pen)' : ''}` : `${p.d} ${MES[p.m]}`}</button>`; }).join('')}</div></div>`;
-    const miss = KO.slice(KO.indexOf(rds[rds.length - 1]) + 1);
-    const champ = cols[cols.length - 1].length === 1 && rds[rds.length - 1] === 'Final' && cols[cols.length - 1][0].w != null ? cols[cols.length - 1][0] : null;
-    return `${champ ? `<div class="fqcham">🏆<span><small>Campeón</small><b>${esc(T(champ.w ? champ.b : champ.a).n)}</b></span>${lg(champ.w ? champ.b : champ.a)}</div>` : ''}
-      <div class="fqbr">${cols.map((ts, i) => `<div class="col"><h4>${rds[i]}</h4><div class="ts">${ts.map(tie).join('')}</div></div>`).join('')}${miss.map(r => `<div class="col"><h4>${r}</h4><div class="ts"><div class="tie tbd"><span>Por definir</span><span>Por definir</span></div></div></div>`).join('')}</div>
-      <div class="cap" style="padding:0 4px">Desliza hacia los lados. El número es el global de la eliminatoria; toca un equipo para ver su perfil o un partido para abrirlo.</div>`;
+    const me = g => !!cg && g.id === cg.id;
+    const leg = (t, g, j) => { const [x, y] = fin(g) || live(g) ? score(g) : [null, null], p = kParts(dk(g));
+      return {cur:me(g), attr:open(g) && !g.hist && !me(g) ? `data-go="fbg:${g.id}"` : '', t:`${t.ser ? 'Juego ' + (j + 1) : t.gs.length > 1 ? (j ? 'Vuelta' : 'Ida') : 'Único'} · ${x != null ? `${esc(T(g.h).a)} ${x}–${y} ${esc(T(g.a).a)}${g.pen && g.pen[0] != null ? ` (${g.pen[0]}-${g.pen[1]} pen)` : g.pen ? ' (pen)' : ''}` : `${p.d} ${MES[p.m]}`}`}; };
+    const cols = rds.map(r => ({t:r, ties:ties(k, r).map(t => ({a:t.a, b:t.b, w:t.w, done:t.done, v:t.gs.some(g => fin(g) || live(g)) ? t.tot : null, cur:t.gs.some(me), legs:t.gs.map((g, j) => leg(t, g, j))}))}));
+    const last = cols[cols.length - 1].ties, ch = last.length === 1 && rds[rds.length - 1] === 'Final' && last[0].w != null ? (last[0].w ? last[0].b : last[0].a) : null;
+    return cuadro({key:cg ? 'fbg' + cg.id : 'fbl' + k, cols, hi:cg ? [cg.h, cg.a] : [], miss:KO.slice(KO.indexOf(rds[rds.length - 1]) + 1), side:id => ({img:lg(id), n:sn(id), attr:`data-fb="tm:${id}"`}), champ:ch != null ? {n:T(ch).n, img:lg(ch)} : null,
+      cap:`Desliza hacia los lados. El número es el global de la eliminatoria; toca un equipo para ver su perfil o un partido para abrirlo.${parseInt(k) === 253 ? ' En la MLS los octavos son al mejor de tres: ahí el número son los partidos ganados.' : ''}`});
   }
   /* c.lg es la liga; c.ss, la temporada anterior elegida (null = la actual). kb es la liga de siempre (nombre, logotipo,
      seguir y casos especiales); k es de dónde salen los datos: la liga, o la clave de la temporada anterior. */
@@ -6039,7 +6104,7 @@ const FBP = (function () {
         ${info && kb === '262' && !info.ch ? `<div class="cap" style="padding:0 4px">Este torneo no tuvo campeón: no se jugó la final.</div>` : ''}
         ${e && e.rounds.length >= 3 && tb.length === 1 ? `<div class="blk" style="margin-top:12px"><h3>La carrera por el primer lugar</h3><div class="fqhl">${top5.map(id => `<button data-set="hl=${id}" aria-pressed="${id === hi}" style="--tc:${T(id).c[0]}"><i></i>${esc(sn(id))}</button>`).join('')}</div>${evoChart(k, top5, hi)}</div>` : ''}
         ${kb === '2' && !past ? `<div class="note"><b>Fase de liga.</b> Los ocho primeros pasan directo a octavos; del 9 al 24 juegan un repechaje. El cuadro aparece cuando se sortean las eliminatorias.</div>` : ''}`; }
-    if (c.tab === 'cuadro') body += bracket(k);
+    if (c.tab === 'cuadro') body += bracket(k) + (kb === '143' ? `<div class="cap" style="padding:0 4px">La Copa del Rey se sortea ronda por ronda: cada llave aparece cuando sale del sorteo.</div>` : '');
     if (c.tab === 'partidos') {
       const med = {}; for (const g of fx) (med[g.rd] = med[g.rd] || []).push(g.ts);          // las rondas van por la fecha en que se juega la mayoría de sus partidos (hay partidos adelantados)
       const rds = Object.keys(med).sort((a, b) => med[a].sort((u, v) => u - v)[med[a].length >> 1] - med[b][med[b].sort((u, v) => u - v).length >> 1]), t = now(); let cur = rds.length - 1;
@@ -6048,7 +6113,7 @@ const FBP = (function () {
       const yr = d => past ? ' ' + kParts(d).y : '';          // en una temporada anterior la fecha lleva el año
       body += rds.length ? `<div class="fqrd"><button ${ri > 0 ? `data-set="rd=${ri - 1}"` : 'disabled'} aria-label="Ronda anterior">‹</button><div><b>${esc(rds[ri])}</b><small>${gs.length ? `${dShort(dk(gs[0]))}${dk(gs[0]) !== dk(gs[gs.length - 1]) ? ' a ' + dShort(dk(gs[gs.length - 1])) : ''}${yr(dk(gs[gs.length - 1]))}` : ''}${ri === cur && !past ? ' · en curso' : ''}</small></div><button ${ri < rds.length - 1 ? `data-set="rd=${ri + 1}"` : 'disabled'} aria-label="Ronda siguiente">›</button></div>
         ${Object.keys(by).sort((a, b) => keyTs(a) - keyTs(b)).map(d => `<div class="subh">${cap(dShort(d))}${yr(d)}</div><div class="sec" style="margin:0">${by[d].map(g => card(g, '')).join('')}</div>`).join('')}
-        ${kb === '143' ? `<div class="cap" style="padding:0 4px">La Copa del Rey se sortea ronda por ronda: no hay cuadro fijo hasta las semifinales.</div>` : ''}` : `<div class="note">Sin partidos descargados de esta liga.</div>`;
+` : `<div class="note">Sin partidos descargados de esta liga.</div>`;
     }
     if (c.tab === 'lideres' && x) { const kd = c.ld && x[c.ld] ? c.ld : LDK.find(v => x[v]), rows = x[kd] || [], mx = Math.max(1, ...rows.map(r => r[3])), UN = {g:'goles', a:'asistencias', y:'amarillas', r:'rojas'};
       const cuando = !past ? 'esta temporada' : info.lxs ? `suma de toda la temporada ${esc(info.lxs)} (Apertura y Clausura juntos)` : esc(lbl.replace(/^Temporada/, 'temporada'));
@@ -6083,7 +6148,7 @@ const FBP = (function () {
       <div class="scroll"><div class="list apn" id="fbqr" style="padding-top:4px">${searchBody()}</div></div></div>`;
   }
   document.addEventListener('input', e => { if (e.target.id === 'fbqi') { S.fbq = e.target.value; const r = $('#fbqr'); if (r) r.innerHTML = searchBody(); } });
-  return {team, player, league, search, duo};
+  return {team, player, league, search, duo, bracket, isKO};
 })();
 /* ── Selector de temporada ──
    Pieza común a todos los deportes (SEAS) y, debajo, las temporadas anteriores de fútbol (FBH). Las de la NBA: bkh.js.
@@ -6964,9 +7029,38 @@ function standTable(rows, hi, zones, wide) {
     return `<tr data-go="team:${r.t}" class="${zones ? (n < 6 ? 'z1' : n < 10 ? 'z2' : '') : ''} ${zones && (n === 5 || n === 9) ? 'cut' : ''} ${hi.includes(r.t) ? 'me' : ''}"><td>${n + 1}</td><td class="tn"><span>${logo(r.t)}<i>${esc(T[r.t].s)}</i></span></td><td>${r.w}</td><td>${r.l}</td><td>${r.pct.toFixed(3).replace(/^0/, '')}</td><td>${r.gb ? r.gb : '—'}</td><td>${r.hw}-${r.hl}</td><td>${r.aw}-${r.al}</td><td>${f1(r.pf / (r.n || 1))}</td><td>${f1(r.pa / (r.n || 1))}</td><td class="${df >= 0 ? 'up' : 'dn'}">${df > 0 ? '+' : ''}${f1(df)}</td><td>${r.l10}</td><td>${stk(r.stk)}</td></tr>`; }).join('')}</table></div>`;
   return `<div class="st-t"><table><colgroup><col class="c1"><col class="c2"><col class="cn"><col class="cn"><col class="cpc"><col class="cn"><col class="cl"><col class="cr"></colgroup><tr><th>#</th><th>Equipo</th><th>G</th><th>P</th><th>%</th><th>JD</th><th>Ú10</th><th>Racha</th></tr>${rows.map((r, n) => `<tr data-go="team:${r.t}" class="${zones ? (n < 6 ? 'z1' : n < 10 ? 'z2' : '') : ''} ${zones && (n === 5 || n === 9) ? 'cut' : ''} ${hi.includes(r.t) ? 'me' : ''}"><td>${n + 1}</td><td class="tn"><span>${logo(r.t)}<i>${esc(T[r.t].s)}</i></span></td><td>${r.w}</td><td>${r.l}</td><td>${r.pct.toFixed(3).replace(/^0/, '')}</td><td>${r.gb ? r.gb : '—'}</td><td>${r.l10}</td><td>${stk(r.stk)}</td></tr>`).join('')}</table></div>`;
 }
-function paneTabla(hi, c) {
-  const cur = c.stand || CONF[D.conf[hi[0]] || 'W'];
-  let h = `<div class="tseg">${[[CONF.W,'Oeste'],[CONF.E,'Este'],['div','Divisiones']].map(([k, l]) => `<button data-set="stand=${k}" aria-pressed="${cur === k}">${l}</button>`).join('')}</div>`;
+/* ── El cuadro de eliminatorias en la pestaña Tabla (pieza común cuadro(), en el cascarón del prototipo común) ──
+   Playoffs: columnas por ronda, el número son los juegos ganados de la serie y debajo va cada juego (los datos salen de la temporada
+   anterior, BKH). NBA Cup: a partido único, desde cuartos de final. La llave del partido abierto va resaltada. */
+const PO_RD = ['Primera ronda', 'Semifinales de conferencia', 'Finales de conferencia', 'Finales'], CUP_RD = ['Cuartos de final', 'Semifinales', 'Final'];
+function koOf(i) {
+  if (typeof cuadro !== 'function') return null;
+  let m = /Playoffs (\d{4}) · /.exec(i.comp || ''); if (m) return typeof BKH === 'undefined' ? null : {y:+m[1] - 1};
+  m = /^NBA Cup · (.+)$/.exec(i.comp || ''); return m && CUP_RD.includes(m[1]) ? {cup:1} : null;
+}
+function paneCuadro(i, ko) {
+  const side = id => ({img:logo(id), n:T[id].s, attr:`data-go="team:${id}"`}), me = id => id === i.id, go = id => M.byId[id] && !me(id) ? `data-open="bk:${id}"` : '';
+  const pie = n => `Desliza hacia los lados. El número ${n}; toca un equipo para ver su perfil o un partido para abrirlo.`;
+  if (ko.cup) {
+    const all = Object.values(M.byId).filter(x => x.cup && /^NBA Cup · /.test(x.comp)).sort((a, b) => (a.date + a.t).localeCompare(b.date + b.t)), rds = CUP_RD.filter(r => all.some(x => x.comp === 'NBA Cup · ' + r));
+    const cols = rds.map(r => ({t:r, ties:all.filter(x => x.comp === 'NBA Cup · ' + r).map(x => { const pl = x.status !== 'sched', fin = x.status === 'final';
+      return {a:x.a, b:x.h, v:pl ? [x.as, x.hs] : null, w:fin ? (x.as > x.hs ? 0 : 1) : null, done:fin, cur:me(x.id), legs:[{t:`Único · ${fmtDate(x.date)}${pl ? '' : ' · ' + t12(x.t)}`, attr:go(x.id), cur:me(x.id)}]}; })}));
+    const f = rds[rds.length - 1] === 'Final' ? cols[cols.length - 1].ties[0] : null, ch = f && f.w != null ? (f.w ? f.b : f.a) : null;
+    return cuadro({key:'bkc' + i.id, cols, hi:[i.a, i.h], miss:CUP_RD.slice(CUP_RD.indexOf(rds[rds.length - 1]) + 1), side, champ:ch ? {n:T[ch].n, img:logo(ch)} : null, cap:pie('es el marcador del partido')});
+  }
+  const d = BKH.po(ko.y); if (!d) return `<div class="note">Cargando el cuadro…</div>`;
+  if (d === -1) return `<div class="note"><b>No se pudo cargar el cuadro.</b> Revisa tu conexión y vuelve a abrir el partido.</div>`;
+  const rds = [1, 2, 3, 4].filter(r => d.po.some(p => p.rd === r));
+  const cols = rds.map(r => ({t:PO_RD[r - 1], ties:d.po.filter(p => p.rd === r).map(p => ({a:p.a, b:p.b, v:[p.wa, p.wb], w:p.wa > p.wb ? 0 : 1, done:true, g2:true, cur:p.gs.some(g => me(g.id)),
+    legs:p.gs.slice().sort((x, y) => x.ts - y.ts).map((g, n) => ({t:`J${n + 1} · ${T[g.hs > g.as ? g.h : g.a].a} ${Math.max(g.hs, g.as)}–${Math.min(g.hs, g.as)}`, attr:go(g.id), cur:me(g.id)}))}))}));
+  const f = d.po.find(p => p.rd === 4);
+  return cuadro({key:'bkp' + i.id, cols, hi:[i.a, i.h], miss:PO_RD.slice(rds[rds.length - 1]), side, champ:f ? {n:T[f.win].n, img:logo(f.win)} : null, cap:pie('son los juegos ganados de la serie; debajo, quién ganó cada juego')});
+}
+function paneTabla(hi, c, ko) {
+  const cur = c.stand || (ko ? 'cuadro' : CONF[D.conf[hi[0]] || 'W']);
+  if (ko && ko.y != null) return paneCuadro(ko.i, ko);          // playoffs de otra temporada: solo el cuadro
+  let h = `<div class="tseg">${(ko ? [['cuadro', 'Cuadro']] : []).concat([[CONF.W,'Oeste'],[CONF.E,'Este'],['div','Divisiones']]).map(([k, l]) => `<button data-set="stand=${k}" aria-pressed="${cur === k}">${l}</button>`).join('')}</div>`;
+  if (cur === 'cuadro') return h + `<div style="height:12px"></div>` + paneCuadro(ko.i, ko);
   if (cur === 'div') h += Object.keys(D.order.div).map(n => `<div class="subh">${esc(DIV_ES[n] || n)}</div>${standTable(M.stand['d:' + n], hi, false, c.wide)}`).join('');
   else h += standTable(M.stand[cur], hi, true, c.wide) + `<div class="lg"><span><i style="background:var(--emerald)"></i>Playoffs directo (1–6)</span><span><i style="background:var(--accent)"></i>Play-In (7–10)</span></div>`;
   return h + `<div class="cap">Temporada 2026-27. JD: juegos de diferencia con el líder.${c.wide ? ' PF y PC: puntos a favor y en contra por partido. Desliza la tabla para ver todo.' : ''} Últimos 10 y racha los calculamos con los resultados.</div>`;
@@ -6989,12 +7083,13 @@ function paneH2H(i) {
 }
 function game(c) {
   const i = M.byId[c.id], sched = i.status === 'sched', lv = i.status === 'live';
-  const tabs = i.past ? [['resumen','Resumen'],['jug','Jugadores'],['stats','Equipos']] : sched ? [['resumen','Previa'],['tabla','Tabla'],['h2h','Historial']] : [['resumen', lv ? 'En vivo' : 'Resumen'],['jug','Jugadores'],['stats','Equipos'],['tabla','Tabla'],['h2h','Historial']];
+  const ko = koOf(i); if (ko) ko.i = i;
+  const tabs = i.past ? [['resumen','Resumen'],['jug','Jugadores'],['stats','Equipos']].concat(ko ? [['tabla','Tabla']] : []) : sched ? [['resumen','Previa'],['tabla','Tabla'],['h2h','Historial']] : [['resumen', lv ? 'En vivo' : 'Resumen'],['jug','Jugadores'],['stats','Equipos'],['tabla','Tabla'],['h2h','Historial']];
   if (!tabs.some(t => t[0] === c.tab)) c.tab = 'resumen';
   const lw = i.status === 'final' && i.ls > i.rs, rw = i.status === 'final' && i.rs > i.ls;
   const mid = sched ? `<div class="when">${t12(i.t)}</div><div class="st">${i.date === NOW[S.moment].today ? 'Hoy' : fmtDate(i.date, 1)}</div>`
     : `<div class="big"><span class="${!lw && !lv ? 'lo' : ''}">${i.ls}</span><span class="d">–</span><span class="${!rw && !lv ? 'lo' : ''}">${i.rs}</span></div><div class="st ${lv ? 'lv' : ''}">${lv ? '● ' : ''}${i.label}${lv ? '' : ' · ' + fmtDate(i.date, 1)}</div>${i.series ? `<div class="srs">${esc(i.series)}</div>` : ''}`;
-  const pane = {resumen:() => paneResumen(i), jug:() => paneJugadores(i, c), stats:() => paneStats(i), tabla:() => paneTabla([i.L, i.R], c), h2h:() => paneH2H(i)}[c.tab]();
+  const pane = {resumen:() => paneResumen(i), jug:() => paneJugadores(i, c), stats:() => paneStats(i), tabla:() => paneTabla([i.L, i.R], c, ko), h2h:() => paneH2H(i)}[c.tab]();
   const side = (k, l) => `<button class="side" data-go="team:${k}">${logo(k)}<b>${esc(sched ? T[k].s : T[k].n)}</b><small>${l}${i.past ? '' : sched ? `<br>${recStr(k)}` : ' · ' + recStr(k)}</small></button>`;
   const fol = k => `<button class="fol ${S.follow.has(k) ? 'on' : ''}" data-follow="${k}" aria-label="Seguir a ${esc(T[k].s)}">${S.follow.has(k) ? '✓' : '+'}</button>`;
   const teamF = S.follow.has(i.L) || S.follow.has(i.R), bell = (teamF && !S.gmute.has(i.id)) || S.gfollow.has(i.id);
@@ -7166,6 +7261,7 @@ function render(keepScroll) {
   ph.innerHTML = (c ? ({game, team, player, league, search})[c.k](c) : home()) + (S.toast ? `<div class="toast" role="status">${esc(S.toast)}</div>` : '') + HOST.overlay();
   if (keepScroll && $('.scroll', ph)) $('.scroll', ph).scrollTop = sc;
   if (keepScroll && $('.prc', ph)) $('.prc', ph).scrollLeft = S.px || 0;
+  if (typeof cuadroInit === 'function') cuadroInit();
   const scEl = $('.scroll', ph), top = $('.top', ph);
   if (scEl && top && $('.mini', top)) { const f = () => top.classList.toggle('compact', scEl.scrollTop > (c.k === 'game' ? 118 : 150)); scEl.addEventListener('scroll', f, {passive:true}); f(); }
 }
@@ -7244,7 +7340,7 @@ const BKH = (function () {
   }
   /* Pide una temporada (una sola vez). Devuelve una promesa, para las pruebas. */
   function need(y) {
-    if (!WAIT[y]) WAIT[y] = fetch(`bkh_nba_${y}.json`).then(r => r.ok ? r.json() : Promise.reject()).then(d => { DATA[y] = prep(d); }).catch(() => { DATA[y] = -1; }).then(() => { const c = here(); if (c && String(c.season) === String(y)) render(true); });
+    if (!WAIT[y]) WAIT[y] = fetch(`bkh_nba_${y}.json`).then(r => r.ok ? r.json() : Promise.reject()).then(d => { DATA[y] = prep(d); }).catch(() => { DATA[y] = -1; }).then(() => { const c = mine(); if (c && (c.k === 'game' || (c.k === 'league' && String(c.season) === String(y)))) render(true); });
     return WAIT[y];
   }
   const pill = c => { const s = seasons(), e = entry(c && c.season); if (!s) return `<span>Temporada 2026/27</span>`;
@@ -7309,7 +7405,9 @@ const BKH = (function () {
     const played = d.g.filter(g => g.k !== K_CUPF).length;
     return page([[30, 'Equipos'], [played.toLocaleString('es-MX'), 'Partidos jugados'], [T[ch].a, 'Campeón']], pane, ptabs(tabs, c));
   }
-  return {seasons, entry, need, pill, sheet, pick, league};
+  /* La temporada ya preparada, para el cuadro de playoffs de un partido (pestaña Tabla); si no ha llegado, la pide. */
+  const po = y => { if (!DATA[y]) need(y); return DATA[y] || null; };
+  return {seasons, entry, need, pill, sheet, pick, league, po};
 })();
 SEAS.mods.bk = BKH;
 /* ── Temporadas anteriores de la NFL (NFH) ──

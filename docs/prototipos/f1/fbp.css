@@ -146,6 +146,8 @@
 .fqbr .tie .w{color:var(--t1)}.fqbr .tie .w span{font-weight:800}.fqbr .tie .w b{font-weight:800}.fqbr .tie .l{color:var(--t3)}
 .fqbr .legs{display:grid;border-top:1px solid var(--border2);background:var(--surface)}
 .fqbr .legs button{font-family:inherit;font-size:10px;font-weight:600;color:var(--t3);padding:4px 10px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fqbr .tie.cur{position:relative}.fqbr .tie.cur::after{content:"";position:absolute;inset:0;border:2px solid var(--brand);border-radius:12px;pointer-events:none}.fqbr .legs button.on{color:var(--t1);font-weight:800}
+.fqbr .legs.g2{grid-template-columns:1fr 1fr}.fqbr .legs.g2 button{padding-right:4px}.fqbr .tie>button:disabled{color:var(--t3)}
 .fqbr .tbd{display:grid}.fqbr .tbd span{padding:10px;font-size:12.500px;color:var(--t3);font-weight:600}.fqbr .tbd span + span{border-top:1px solid var(--border2)}
 /* búsqueda */
 .fqs{display:flex;align-items:center;gap:8px;padding:8px 12px;border-top:1px solid var(--border2)}.fqs:first-child{border-top:0}

@@ -363,8 +363,15 @@ const FB = (function () {
       <div class="story sm">${a === b ? `Con el empate, cada uno suma 1: ${say(H)} y ${say(A2)}.` : `Con este marcador, <em>${esc(sn(a > b ? g.h : g.a))}</em> suma 3 y ${say(a > b ? H : A2).replace(esc(sn(a > b ? g.h : g.a)) + ' ', '')}; ${say(a > b ? A2 : H)}.`}</div>
       <div class="cap">Se mueve con cada gol y queda firme cuando termina el partido.</div><button class="more" data-set="tab=tabla" style="display:block;width:100%;text-align:center;margin-top:10px;padding-bottom:0">Tabla completa ›</button></div>`;
   }
+  /* Partido de eliminatoria: en vez de la tabla va el cuadro de la competencia (el mismo del perfil de liga), con su llave resaltada.
+     Si la liga también tiene tabla o grupos, un selector deja cambiar entre los dos. */
+  function paneKO(g, c) {
+    const k = String(g.lg), br = FBP.bracket(k, g), tb = table(g.lg); if (!br) return paneTabla(g.lg, [g.h, g.a]); if (!tb) return br;
+    const v = c.tv === 'tabla' ? 'tabla' : 'cuadro';
+    return `<div class="tseg" style="margin-bottom:12px">${[['cuadro', k === '262' ? 'Liguilla' : 'Cuadro'], ['tabla', LGA(k).cup ? 'Grupos' : 'Clasificación']].map(([x, l]) => `<button data-set="tv=${x}" aria-pressed="${v === x}">${l}</button>`).join('')}</div>${v === 'tabla' ? paneTabla(g.lg, [g.h, g.a]) : br}`;
+  }
   function paneTabla(k, hi) {
-    const t = table(k); if (!t) return `<div class="note"><b>${LGA(k).cup ? 'Es eliminatoria: no hay tabla.' : 'Sin tabla.'}</b> ${LGA(k).cup ? 'El cuadro de la competencia llega en el siguiente paso.' : 'No está disponible para esta liga.'}</div>`;
+    const t = table(k); if (!t) return (LGA(k).cup && FBP.bracket(String(k))) || `<div class="note"><b>${LGA(k).cup ? 'Es eliminatoria: no hay tabla.' : 'Sin tabla.'}</b> ${LGA(k).cup ? 'El cuadro aparece cuando se sortea la fase final.' : 'No está disponible para esta liga.'}</div>`;
     const zs = [...new Set(t.flatMap(gp => gp.r.map(r => r[10])).filter(Boolean))];
     return (t.some(gp => gp.live) ? LVNOTE : '') + t.map(gp => (t.length > 1 ? `<div class="subh">${esc((gp.n || '').replace(/^.*?: ?/, '').replace('Eastern Conference', 'Conferencia Este').replace('Western Conference', 'Conferencia Oeste').replace('Group', 'Grupo'))}</div>` : '') + standRows(k, gp.r, hi)).join('')
       + (zs.length ? `<div class="lg">${zs.map(z => `<span><i style="background:${ZN[z][0]}"></i>${zoneName(k, z)}</span>`).join('')}</div>` : '') + `<div class="cap">J: jugados · G-E-P: ganados, empatados y perdidos · DG: diferencia de goles.</div>`;
@@ -424,7 +431,7 @@ const FB = (function () {
     const tabs = pre ? [['resumen', 'Previa'], ['alin', 'Alineaciones'], ['tabla', 'Tabla'], ['h2h', 'Historial']] : [['resumen', lv ? 'En vivo' : 'Resumen'], ['alin', 'Alineaciones'], ['stats', 'Estadísticas'], ['tabla', 'Tabla'], ['h2h', 'Historial']];
     if (!tabs.some(t => t[0] === c.tab)) c.tab = 'resumen';
     const i = iso(g), p = lp(i), est = S.estm[g.id], fol = (k, cls) => `<button class="fol ${cls} ${S.fo.has('fb' + k) ? 'on' : ''}" data-fb="fol:${k}" aria-label="Seguir a ${esc(T(k).n)}">${S.fo.has('fb' + k) ? '✓' : '+'}</button>`;
-    const pane = {resumen:() => pre ? panePrevia(g) : paneResumen(g, c), alin:() => paneAlin(g, c), stats:() => paneStats(g), tabla:() => paneTabla(g.lg, [g.h, g.a]), h2h:() => paneH2H(g)}[c.tab]();
+    const pane = {resumen:() => pre ? panePrevia(g) : paneResumen(g, c), alin:() => paneAlin(g, c), stats:() => paneStats(g), tabla:() => FBP.isKO(g) ? paneKO(g, c) : paneTabla(g.lg, [g.h, g.a]), h2h:() => paneH2H(g)}[c.tab]();
     const ttl = `<button class="ttl" data-go="fbl:${g.lg}">${lgi(g.lg)}<span>${esc(L.n)} · ${esc(g.rd)}</span></button>`;
     const gt = `<div class="gtabs" role="tablist">${tabs.map(([k, l]) => `<button class="gt" role="tab" data-set="tab=${k}" aria-selected="${c.tab === k}">${l}</button>`).join('')}</div><div class="pane">${pane}</div>`;
     const btns = `<button class="ib sm ${gfOn(g) ? 'on' : ''}" data-fb="gf:${g.id}" aria-label="Seguir este partido">${bellIc}</button><button class="ib sm ${est ? 'on' : ''}" data-sheet="fbs:est-${g.id}" aria-label="Modo Estadio">🏟️</button><button class="ib sm" data-toast="Se comparte el partido, como hoy en la app.">${shareIc}</button>`;

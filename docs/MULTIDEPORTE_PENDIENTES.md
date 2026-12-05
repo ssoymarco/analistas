@@ -207,12 +207,41 @@ Cómo quedó en el prototipo (5-dic-2026), para copiarlo 1:1 a la app:
   cargada; en la app sale de los mismos datos que la gráfica del perfil (`evolution()` en
   `src/screens/team/logic.ts`), sin gastar consultas.
 
-### Cuadro de eliminatorias dentro del partido (pedido del dueño, 5-dic-2026; falta diseñarlo en el prototipo)
-Pedido: en la pestaña Tabla de un partido de eliminatoria (Liguilla, Champions, copas, playoffs de NBA y NFL), el
-cuadro debe verse **igual que la pestaña «Liguilla» / «Cuadro» del perfil de la liga** del prototipo, no con el
-formato anterior. Hoy el prototipo dice «El cuadro de la competencia llega en el siguiente paso» y la app conserva el
-cuadro de la versión anterior (`src/screens/match/tabla/Brackets.tsx`). La app ya tiene el cuadro nuevo del perfil
-de liga (`src/screens/league/Bracket.tsx`, `CuadroPane`): cuando el prototipo lo dibuje en el partido, se reusa.
+### Cuadro de eliminatorias dentro del partido (pedido del dueño, 5-dic-2026; **diseñado en el prototipo**)
+Pedido: en la pestaña Tabla de un partido de eliminatoria (Liguilla, Champions, copas, playoffs de NBA, NBA Cup y
+NFL), el cuadro se ve **igual que la pestaña «Liguilla» / «Cuadro» del perfil de la liga**, con la llave del partido
+resaltada. Ya está en el prototipo; para copiarlo 1:1:
+
+- **Pieza común `cuadro(o)`** (`docs/prototipos/f1/app.js`; estilos `.fqbr` en `fbp.css`). Mismo marcado que el cuadro
+  del perfil de liga (la app ya lo tiene en `src/screens/league/Bracket.tsx`, `CuadroPane`: se reusa). Lo nuevo:
+  - **Llave resaltada**: borde de 2 px del color de marca (`.tie.cur`) y, dentro, el renglón del partido abierto en
+    negritas (`.legs .on`); ese renglón no se toca (ya estás ahí).
+  - **Orden**: la llave del partido va primera en su columna y sus rondas anteriores quedan a su altura (el camino del
+    partido arriba). Sin partido abierto (perfil de liga) el orden no cambia.
+  - **Al entrar**, el cuadro se desliza solo hasta la columna de esa llave y, si quedó abajo de lo visible (una final
+    junto a ocho octavos), la pantalla baja hasta ella. Al repintar se queda donde lo dejó el usuario (`cuadroInit`).
+  - Equipo «Por definir» dentro de una llave y series con los juegos a dos columnas (`.legs.g2`).
+- **Fútbol** (`paneKO` en `fb.js`, `FBP.bracket(k, partido)`): aplica si la ronda del partido es una de `KO` (ahora
+  también «Ronda de 128», «Ronda de 64» y «Dieciseisavos de final», además de octavos a final; por eso las copas que
+  van en esas rondas ya tienen pestaña «Cuadro» en su perfil). Si la liga también tiene tabla, arriba va un selector
+  `Liguilla | Clasificación` (Liga MX), `Cuadro | Clasificación` (MLS, Argentina) o `Cuadro | Grupos` (copas con
+  grupos); abre en el cuadro. En una ronda previa de copa sin tabla se ve el cuadro sin resaltar. MLS: los octavos son
+  al mejor de tres, así que ahí el número son los partidos ganados y los renglones dicen «Juego 1, 2, 3».
+  La Champions de esta temporada está en fase de liga (sus partidos muestran la tabla); el cuadro sale igual en cuanto
+  haya octavos.
+- **NBA** (`koOf`, `paneCuadro` en `docs/prototipos/multideporte/app.js`):
+  - *Playoffs*: columnas Primera ronda / Semifinales de conferencia / Finales de conferencia / Finales. El número son
+    los **juegos ganados de la serie**; debajo, cada juego con quién lo ganó («J3 · CLE 126–104»), a dos columnas; se
+    abre el juego si tiene detalle. Campeón arriba. Los partidos de playoffs ganan la pestaña **Tabla** (en el
+    prototipo son los que se abren desde Historial; los datos salen de la temporada anterior, `BKH.po`).
+  - *NBA Cup* (cuartos, semifinales y final, a partido único): el número es el marcador; renglón «Único · 4 dic ·
+    18:00». El selector de la pestaña queda `Cuadro | Oeste | Este | Divisiones` y abre en Cuadro.
+- **NFL** (`poBracket`, `postList` en `nfl.js`): Ronda de comodines / Ronda divisional / Campeonatos de conferencia /
+  Super Bowl, a partido único: el número es el marcador, el de abajo juega en casa y el renglón dice la conferencia y
+  la fecha. El selector queda `Cuadro | AFC | NFC | Divisiones`. **La temporada 2026 todavía no tiene partidos de
+  postemporada**, así que en el prototipo no hay dónde tocarlo; se probó con los playoffs de la temporada 2025.
+- **Abierto, a decisión del dueño:** las pestañas «Playoffs» del perfil de liga de NBA y NFL (temporadas anteriores)
+  siguen siendo listas por ronda; podrían usar este mismo cuadro.
 
 ### App
 - [ ] Pasar el prototipo a pantallas reales: menú de deportes, Favoritos combinado, partido de NBA

@@ -51,7 +51,15 @@ head = head[:i0] + '''<header class="intro">
   </header>''' + head[i1:]
 n0 = head.index('<section class="notes">'); n1 = head.index('</section>') + len('</section>')
 notes = '''<section class="notes">
-    <h2>Lo nuevo: «Su camino en la tabla» en la previa (fútbol, NFL y NBA)</h2>
+    <h2>Lo nuevo: el cuadro de eliminatorias dentro del partido (pestaña Tabla)</h2>
+    <ul>
+      <li><b>Qué es:</b> en un partido de eliminatoria, la pestaña Tabla muestra el mismo cuadro de la pestaña «Liguilla» del perfil de la liga: columnas por ronda, el global, ida y vuelta, y se toca un equipo o un partido. La llave del partido abierto va con borde verde y arriba de su columna; el cuadro se desliza solo hasta su ronda.</li>
+      <li><b>Fútbol:</b> abre Toluca – Cruz Azul (semifinal de la Liguilla, hoy). Si la liga también tiene tabla, arriba hay un selector «Liguilla / Clasificación» (en copas con grupos, «Cuadro / Grupos»). También sale en las copas (Copa del Rey, Copa de Alemania, Coppa Italia, FA Cup, Copa de Francia), en la Libertadores y en los playoffs de la MLS y de Argentina. La Champions está en fase de liga: su cuadro saldrá igual cuando lleguen los octavos.</li>
+      <li><b>NBA Cup:</b> en Básquetbol, pasa al viernes 4 y abre un cuarto de final (76ers en Hawks). El selector queda «Cuadro / Oeste / Este / Divisiones».</li>
+      <li><b>Playoffs de la NBA:</b> el número son los juegos ganados de la serie y debajo va quién ganó cada juego. En el prototipo se ve en los juegos de playoffs que se abren desde Historial: en Básquetbol ve al lunes 30 de noviembre, abre Lakers en Rockets (o Celtics en Mavericks), pestaña Historial, toca un juego de playoffs y entra a su pestaña Tabla.</li>
+      <li><b>NFL:</b> la regla ya está (Comodines, Divisional, Campeonatos de conferencia y Super Bowl, a partido único), pero esta temporada todavía no tiene partidos de postemporada: se verá cuando lleguen en enero.</li>
+    </ul>
+    <h2>«Su camino en la tabla» en la previa (fútbol, NFL y NBA)</h2>
     <ul>
       <li><b>Qué es:</b> la gráfica del perfil de equipo, ahora en la previa y con los dos equipos del partido: una línea del color de cada uno. Toca una jornada o una semana y se lee el lugar de los dos.</li>
       <li><b>Fútbol:</b> entra a Fútbol y abre un partido por jugar de LaLiga o de la Premier League (por ejemplo, Athletic – Real Madrid, el domingo 6). Solo sale en ligas con jornadas: en copas y en Liguilla no aparece. En el prototipo solo esas dos ligas tienen la temporada completa cargada; en la app saldría en todas las ligas con jornadas.</li>

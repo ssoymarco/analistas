@@ -32,6 +32,7 @@ escribirse directo en `docs/prototipos/f1/app.js` o como módulo aparte con el m
 | Modo Estadio | En todos los deportes, mismo nombre y misma hoja: cable o antena 3 min, streaming 5 min, por partido o por Gran Premio. Se abre desde el ícono 🏟️ del partido, desde su campana y desde los ajustes del deporte. Nunca retrasa el recordatorio. |
 | Encuestas | «Predicciones» con el formato de la app en fútbol: encabezado con contador, carrusel de tarjetas y botones grandes en fila. Solo porcentajes; cierran al empezar el evento y se resuelven solas. |
 | Previa | Después de «Cómo llegan» va «Su camino en la tabla» con los dos equipos (pieza común `camino()`): jornada por jornada en fútbol (solo ligas con jornadas), semana por semana en NFL y NBA con el lugar en su conferencia. No aplica en Motor. |
+| Cuadro de eliminatorias | Una sola pieza (`cuadro()`) para todos los deportes: columnas por ronda, los dos equipos con su número (global en fútbol, juegos ganados en una serie, marcador si es a partido único), debajo cada partido, «Por definir» en las rondas que faltan y el campeón arriba. Va en el perfil de liga y en la **pestaña Tabla de todo partido de eliminatoria**, con la llave del partido resaltada, arriba de su columna y el cuadro deslizado hasta su ronda. Si la liga también tiene tabla, un selector deja cambiar entre el cuadro y la tabla. |
 | Perfiles | Misma estructura que fútbol: encabezado, seguir, cifras, pestañas Resumen / Resultados / datos. |
 | Textos | Español con i18n. Nunca nombrar casas de apuestas. **Nunca nombrar ni aludir al proveedor de datos en pantalla** («el proveedor no entrega…», «datos del proveedor»): si algo falta, se dice «no está disponible» o no se dice nada. Sin frase automática que resuma el partido («El partido en una línea»). Sin textos explicativos largos en pantalla. |
 | Legalidad | Solo datos del proveedor contratado (API-Sports) y dibujos propios. Lo que no se pueda usar, no se hace. |
@@ -56,7 +57,7 @@ revisa esta lista completa; lo que el deporte no pueda tener se anota con su mot
 - [ ] Previa: Predicciones, hacia dónde se inclina (momios sin casas), cómo llegan, alineación o formación probable con sus bajas, últimos enfrentamientos, información y «Seguir solo este partido».
 - [ ] En vivo: el índice de presión (la onda en el tiempo) como primer bloque y el destello en el marcador (pieza común en `ap.css`: `scfx` el número que salta y `scfp` la pastilla con el color del equipo, en la tarjeta y en el marcador grande con `scfg`; discreto y sin globo «GOL», decisión del 3-dic-2026; `scfb` es un globo que queda disponible solo si otro deporte necesita decir «+2», «+3»…; hecho en fútbol con `gol()` de `fb.js`).
 - [ ] Terminado: el partido en una línea, figura, la gráfica del partido, eventos o anotaciones, estadísticas con gráficas y alineaciones con «Compartir».
-- [ ] Tabla e Historial dentro del partido.
+- [ ] Tabla e Historial dentro del partido. **En un partido de eliminatoria, la pestaña Tabla abre en el cuadro** (pieza común `cuadro()`), con su llave resaltada.
 - [ ] Lo que el proveedor no da se dice o se oculta; nunca se muestran ceros ni datos inventados.
 - [ ] **El campo o la cancha cambia con el tema** (claro y oscuro), como la cancha de fútbol de la app (decisión del dueño,
       2-dic-2026).

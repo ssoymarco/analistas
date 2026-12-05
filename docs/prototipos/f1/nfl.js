@@ -499,9 +499,27 @@ const NF = (function () {
     return `<div class="st-t nft"><table><colgroup><col class="c1"><col class="c2"><col class="cn"><col class="cn"><col class="cn"><col class="cpc"><col class="cl"><col class="cr"></colgroup><tr><th>#</th><th>Equipo</th><th>G</th><th>P</th><th>E</th><th>%</th><th>DIF</th><th>Racha</th></tr>${ids.map((t, n) => { const s = N.ST[t], df = s.pf - s.pa;
       return `<tr data-go="nflt:${t}" class="${seeds ? (n < 4 ? 'z1' : n < 7 ? 'z2' : '') : ''} ${seeds && n === 6 ? 'cut' : ''} ${hi.includes(+t) ? 'me' : ''}"><td>${n + 1}</td><td class="tn"><span>${lg(t)}<i>${esc(T(t).s)}</i>${N.LT && N.LT.has(+t) ? '<u class="nflvd" aria-label="En juego"></u>' : ''}</span></td><td>${s.w}</td><td>${s.l}</td><td>${s.t}</td><td>${pctOf(s).toFixed(3).replace(/^0/, '')}</td><td class="${df >= 0 ? 'up' : 'dn'}">${df > 0 ? '+' : ''}${df}</td><td>${stk(s.stk)}</td></tr>`; }).join('')}</table></div>`;
   }
-  function paneTabla(hi, c, conf, extra) {
-    const cur = c.stand || conf, ids = Object.keys(N.ST).filter(t => N.T[t]), byPct = (a, b) => pctOf(N.ST[b]) - pctOf(N.ST[a]) || (N.ST[b].pf - N.ST[b].pa) - (N.ST[a].pf - N.ST[a].pa);
-    let h = (N.LT && N.LT.size ? `<div class="fblt"><span class="fblv">En vivo</span>La tabla ya cuenta el partido en juego con su marcador de ahora: una victoria para el que va ganando y, si van empatados, nada cambia. Se mueve con cada anotación y queda firme al terminar.</div>` : '') + `<div class="tseg">${[['AFC', 'AFC'], ['NFC', 'NFC'], ['div', 'Divisiones']].map(([k, l]) => `<button data-set="stand=${k}" aria-pressed="${cur === k}">${l}</button>`).join('')}</div>`;
+  /* ── El cuadro de la postemporada (pieza común cuadro(), en el cascarón): va en la pestaña Tabla de un partido de playoffs ──
+     l: partidos {id, rd (0 comodines … 3 Super Bowl), ts, a, h, as, hs (null si no se ha jugado), fin, attr}; cid: el partido abierto.
+     Es a partido único: el número es el marcador y el de abajo juega en casa. Como la NFL reacomoda las llaves en cada ronda,
+     cada partido queda a la altura del que le sigue al ganador. */
+  const PO_RD = ['Ronda de comodines', 'Ronda divisional', 'Campeonatos de conferencia', 'Super Bowl'];
+  function poBracket(l, cid) {
+    const rds = [0, 1, 2, 3].filter(r => l.some(g => g.rd === r)); if (!rds.length) return '';
+    const cg = l.find(g => g.id === cid), me = g => g.id === cid;
+    const cols = rds.map(r => ({t:PO_RD[r], ties:l.filter(g => g.rd === r).sort((x, y) => (T(x.h).conf === 'NFC') - (T(y.h).conf === 'NFC') || x.ts - y.ts).map(g => { const i = iso(g), p = lp(i), pl = g.hs != null;
+      return {a:g.a, b:g.h, v:pl ? [g.as, g.hs] : null, w:g.fin ? (g.as > g.hs ? 0 : 1) : null, done:!!g.fin, cur:me(g), legs:[{t:`${r === 3 ? 'Sede neutral' : T(g.h).conf} · ${p.d} ${MES[p.m]}${pl ? '' : ' · ' + hm(i)}`, attr:me(g) ? '' : g.attr || '', cur:me(g)}]}; })}));
+    const sb = rds[rds.length - 1] === 3 ? cols[cols.length - 1].ties[0] : null, ch = sb && sb.w != null ? (sb.w ? sb.b : sb.a) : null;
+    return cuadro({key:'nfp' + (cid || ''), cols, hi:cg ? [cg.a, cg.h] : [], miss:PO_RD.slice(rds[rds.length - 1] + 1), side:id => ({img:lg(id), n:T(id).s, attr:`data-go="nflt:${id}"`}), champ:ch != null ? {n:T(ch).n, img:lg(ch)} : null,
+      cap:'Desliza hacia los lados. El número es el marcador del partido y el equipo de abajo juega en casa; toca un equipo para ver su perfil o un partido para abrirlo.'});
+  }
+  const isPost = g => N.R[g.r].st === 'post';
+  const postList = () => { const l = N.G.filter(isPost), rs = [...new Set(l.map(g => g.r))].sort((a, b) => a - b);
+    return l.map(g => ({id:g.id, rd:rs.indexOf(g.r), ts:g.ts, a:g.a, h:g.h, as:g.hq ? tot(g.aq) : null, hs:g.hq ? tot(g.hq) : null, fin:!!g.hq && !g.lv, attr:openG(g)})); };
+  function paneTabla(hi, c, conf, extra, ko) {          // ko: el partido de postemporada abierto (su pestaña Tabla empieza en el cuadro)
+    const cur = c.stand || (ko ? 'cuadro' : conf), ids = Object.keys(N.ST).filter(t => N.T[t]), byPct = (a, b) => pctOf(N.ST[b]) - pctOf(N.ST[a]) || (N.ST[b].pf - N.ST[b].pa) - (N.ST[a].pf - N.ST[a].pa);
+    let h = (N.LT && N.LT.size ? `<div class="fblt"><span class="fblv">En vivo</span>La tabla ya cuenta el partido en juego con su marcador de ahora: una victoria para el que va ganando y, si van empatados, nada cambia. Se mueve con cada anotación y queda firme al terminar.</div>` : '') + `<div class="tseg">${(ko ? [['cuadro', 'Cuadro']] : []).concat([['AFC', 'AFC'], ['NFC', 'NFC'], ['div', 'Divisiones']]).map(([k, l]) => `<button data-set="stand=${k}" aria-pressed="${cur === k}">${l}</button>`).join('')}</div>`;
+    if (cur === 'cuadro') return h + `<div style="height:12px"></div>` + poBracket(postList(), ko.id);
     if (cur === 'div') { const order = [conf, conf === 'AFC' ? 'NFC' : 'AFC'].flatMap(cf => ['Este', 'Norte', 'Sur', 'Oeste'].map(d => [cf, d])).sort((x, y) => hi.some(t => T(t).conf === y[0] && T(t).div === y[1]) - hi.some(t => T(t).conf === x[0] && T(t).div === x[1]));
       h += order.map(([cf, d]) => `<div class="subh">${cf} ${d}</div>${standRows(ids.filter(t => T(t).conf === cf && T(t).div === d).sort((a, b) => N.ST[a].pos - N.ST[b].pos), hi, false)}`).join(''); }
     else { const cf = ids.filter(t => T(t).conf === cur), champs = cf.filter(t => N.ST[t].pos === 1).sort(byPct), rest = cf.filter(t => N.ST[t].pos !== 1).sort(byPct);
@@ -606,7 +624,7 @@ const NF = (function () {
     const g = byId(c.id), fin = isFin(g), lv = !!g.lv, v = view(g), tabs = fin || lv ? [['resumen', lv ? 'En vivo' : 'Resumen'], ['alin', 'Alineaciones'], ['stats', 'Estadísticas'], ['tabla', 'Tabla'], ['h2h', 'Historial']] : [['resumen', 'Previa'], ['alin', 'Alineaciones'], ['tabla', 'Tabla'], ['h2h', 'Historial']];
     if (!tabs.some(t => t[0] === c.tab)) c.tab = 'resumen';
     const i = iso(g), p = lp(i), fol = (k, cls) => `<button class="fol ${cls} ${S.fo.has('af' + k) ? 'on' : ''}" data-nf="fol:${k}" aria-label="Seguir a ${esc(T(k).s)}">${S.fo.has('af' + k) ? '✓' : '+'}</button>`;
-    const pane = {resumen:() => lv ? paneVivo(g) : fin ? paneResumen(g) : panePrevia(g), alin:() => paneAlin(v, c), stats:() => paneStats(v), tabla:() => paneTabla([g.a, g.h], c, T(g.h).conf), h2h:() => paneH2H(g)}[c.tab]();
+    const pane = {resumen:() => lv ? paneVivo(g) : fin ? paneResumen(g) : panePrevia(g), alin:() => paneAlin(v, c), stats:() => paneStats(v), tabla:() => paneTabla([g.a, g.h], c, T(g.h).conf, null, isPost(g) ? g : null), h2h:() => paneH2H(g)}[c.tab]();
     const prof = k => `data-go="nflt:${k}"`, ttl = `<button class="ttl" data-go="nfll">${LGI}<span>NFL · ${N.R[g.r].lab}</span></button>`;
     const gt = `<div class="gtabs" role="tablist">${tabs.map(([k, l]) => `<button class="gt" role="tab" data-set="tab=${k}" aria-selected="${c.tab === k}">${l}</button>`).join('')}</div><div class="pane">${pane}</div>`;
     const est = S.estm[g.id], btns = `<button class="ib sm ${gfOn(g) ? 'on' : ''}" data-nf="gf:${g.id}" aria-label="Seguir este partido">${bellIc}</button><button class="ib sm ${est ? 'on' : ''}" data-sheet="nfe:${g.id}" aria-label="Modo Estadio">🏟️</button><button class="ib sm" data-toast="Se comparte el partido como imagen.">${shareIc}</button>`, estp = est ? `<div class="estp">Modo Estadio · avisos ${est} min después</div>` : '';
@@ -862,6 +880,6 @@ const NF = (function () {
     el.addEventListener('pointerleave', () => { tip.hidden = true; ch.setAttribute('x1', -9); ch.setAttribute('x2', -9); });
   }
   const sy = f => (...a) => { sync(); return f(...a); };          // antes de dibujar, el partido medido se pone a la hora del prototipo
-  return {x:{T, lg, LGI, topP, folBtn, season:() => N ? N.season : ''}, load:d => { N = d; }, ready:() => !!N, home:sy(home), game:sy(game), team:sy(team), player:sy(player), league:sy(league), sheet:sy(sheet), click, init, fav:sy(fav), favCard:sy(favCard), catalog:sy(catalog), can:(k, id) => !!N && (k === 'nfll' || (k === 'nflt' ? !!N.T[id] : !!N.P[id])), has:sy(id => { const g = N && byId(id); return !!(g && (N.X[id] || !g.hq)); }),
+  return {x:{T, lg, LGI, topP, folBtn, poBracket, season:() => N ? N.season : ''}, load:d => { N = d; }, ready:() => !!N, home:sy(home), game:sy(game), team:sy(team), player:sy(player), league:sy(league), sheet:sy(sheet), click, init, fav:sy(fav), favCard:sy(favCard), catalog:sy(catalog), can:(k, id) => !!N && (k === 'nfll' || (k === 'nflt' ? !!N.T[id] : !!N.P[id])), has:sy(id => { const g = N && byId(id); return !!(g && (N.X[id] || !g.hq)); }),
     menu:sy(() => { if (!N) return ''; const w = curWeek(); return ofWeek(w).some(g => stOf(g) === 'live') ? '● En vivo' : N.R[w].lab; })};
 })();

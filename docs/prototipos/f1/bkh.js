@@ -27,7 +27,7 @@ const BKH = (function () {
   }
   /* Pide una temporada (una sola vez). Devuelve una promesa, para las pruebas. */
   function need(y) {
-    if (!WAIT[y]) WAIT[y] = fetch(`bkh_nba_${y}.json`).then(r => r.ok ? r.json() : Promise.reject()).then(d => { DATA[y] = prep(d); }).catch(() => { DATA[y] = -1; }).then(() => { const c = here(); if (c && String(c.season) === String(y)) render(true); });
+    if (!WAIT[y]) WAIT[y] = fetch(`bkh_nba_${y}.json`).then(r => r.ok ? r.json() : Promise.reject()).then(d => { DATA[y] = prep(d); }).catch(() => { DATA[y] = -1; }).then(() => { const c = mine(); if (c && (c.k === 'game' || (c.k === 'league' && String(c.season) === String(y)))) render(true); });
     return WAIT[y];
   }
   const pill = c => { const s = seasons(), e = entry(c && c.season); if (!s) return `<span>Temporada 2026/27</span>`;
@@ -92,6 +92,8 @@ const BKH = (function () {
     const played = d.g.filter(g => g.k !== K_CUPF).length;
     return page([[30, 'Equipos'], [played.toLocaleString('es-MX'), 'Partidos jugados'], [T[ch].a, 'Campeón']], pane, ptabs(tabs, c));
   }
-  return {seasons, entry, need, pill, sheet, pick, league};
+  /* La temporada ya preparada, para el cuadro de playoffs de un partido (pestaña Tabla); si no ha llegado, la pide. */
+  const po = y => { if (!DATA[y]) need(y); return DATA[y] || null; };
+  return {seasons, entry, need, pill, sheet, pick, league, po};
 })();
 SEAS.mods.bk = BKH;
