@@ -305,6 +305,5 @@ const FBP = (function () {
       <div class="scroll"><div class="list apn" id="fbqr" style="padding-top:4px">${searchBody()}</div></div></div>`;
   }
   document.addEventListener('input', e => { if (e.target.id === 'fbqi') { S.fbq = e.target.value; const r = $('#fbqr'); if (r) r.innerHTML = searchBody(); } });
-  new MutationObserver(() => { const c = S.nav[S.nav.length - 1], q = $('#fbqi'); if (q && c && c.k === 'fbq' && !c.fx) { c.fx = 1; q.focus(); } }).observe($('#phone'), {childList:true});
   return {team, player, league, search, duo};
 })();

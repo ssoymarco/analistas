@@ -812,9 +812,11 @@ function favItems() {
   return it.sort((a, b) => a.t - b.t);
 }
 function f1Card(x) {                  // misma retícula que un partido: Gran Premio a la izquierda, hora o resultado al centro, sesión a la derecha
+  // La etiqueta solo dice «Sigues este Gran Premio» cuando entró por su campana, como «Sigues este partido» en los otros deportes.
+  // «Sigues a Pérez» y «Sigues la Fórmula 1» ya no se muestran (decisión del dueño, 5-dic-2026): f1Why solo decide si aparece.
   const {g, s} = x, i = G.indexOf(g), done = hasRes(s), w = done ? s.R[0] : null;
   const ctr = x.st === 'live' ? liveB : done ? `<span class="sc f1w">${tk(w[1])}${esc(DR[w[0]].a)}</span><span class="stt">${s.k === 'race' || s.k === 'spr' ? 'Ganó' : s.k === 'q' || s.k === 'sq' ? 'Pole' : 'El más rápido'}</span>` : `<span class="tp">${hm(s.d)}</span>`;
-  return `<button class="mc" data-go="gp:${i}:${s.k}"><div class="mc-meta"><span>${SPI.f1}</span>Fórmula 1 · Ronda ${g.r}<span class="why">${f1Why(g)}</span></div>
+  return `<button class="mc" data-go="gp:${i}:${s.k}"><div class="mc-meta"><span>${SPI.f1}</span>Fórmula 1 · Ronda ${g.r}${S.gf[i] && S.gf[i].size && !S.all ? '<span class="why">Sigues este Gran Premio</span>' : ''}</div>
     <div class="mc-row"><div class="tm"><span class="fg">${g.fl}</span><span>${esc(g.n)}</span></div><div class="ctr">${ctr}</div><div class="tm r"><span>${SN[s.k]}</span></div></div>
     <div class="vn"><span>🏁</span>${esc(tl(g.circ))}</div></button>`;          // solo el ganador: el resto del resultado se ve al entrar (decisión del dueño, 3-dic-2026)
 }

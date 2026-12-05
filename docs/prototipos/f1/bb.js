@@ -725,7 +725,7 @@ const BB = (function () {
     if (ck) ck.textContent = S.moment === 'bbv' ? `Reloj de la muestra: ${hm(new Date(nowMs()).toISOString())}` : 'Elige antes el momento «béisbol en vivo»';
     waveTip();
     if (c && /^bb[gtl]$/.test(c.k) && sc && top) { const lim = c.k === 'bbg' && (SMP[c.id] ? lvAt(SMP[c.id]).st !== 'sched' : fin(byId(c.id))) ? 118 : 150, f = () => top.classList.toggle('compact', sc.scrollTop > lim); sc.addEventListener('scroll', f, {passive:true}); f(); }
-    const qi = $('#bbq', ph); if (qi) { qi.addEventListener('input', e => { S.bbq = e.target.value; $('#bbqr').innerHTML = searchBody(); }); if (c && !c.fx) { c.fx = 1; qi.focus(); } }
+    const qi = $('#bbq', ph); if (qi) { qi.addEventListener('input', e => { S.bbq = e.target.value; $('#bbqr').innerHTML = searchBody(); }); }          // sin enfocar la caja al entrar: el teclado sube al tocarla
     const pm = $('.bbmon', ph); if (pm) { const b = $('[aria-pressed="true"]', pm); if (b) pm.scrollLeft = b.offsetLeft - pm.offsetLeft - 60; }
     const el = $('#bbw'); if (!el || !FLOW) return; const {g, tl, x, W, L, R, n} = FLOW, tip = $('#bbt'), ch = $('#bbc');
     const move = e => { const r = el.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * W, k = Math.max(0, Math.min(FLOW.m, Math.round((px - L) / (W - L - R) * n))), ev = k ? tl.ev[k - 1] : null, ph2 = ev ? ev.p : tl.base;

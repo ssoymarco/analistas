@@ -3344,9 +3344,11 @@ function favItems() {
   return it.sort((a, b) => a.t - b.t);
 }
 function f1Card(x) {                  // misma retícula que un partido: Gran Premio a la izquierda, hora o resultado al centro, sesión a la derecha
+  // La etiqueta solo dice «Sigues este Gran Premio» cuando entró por su campana, como «Sigues este partido» en los otros deportes.
+  // «Sigues a Pérez» y «Sigues la Fórmula 1» ya no se muestran (decisión del dueño, 5-dic-2026): f1Why solo decide si aparece.
   const {g, s} = x, i = G.indexOf(g), done = hasRes(s), w = done ? s.R[0] : null;
   const ctr = x.st === 'live' ? liveB : done ? `<span class="sc f1w">${tk(w[1])}${esc(DR[w[0]].a)}</span><span class="stt">${s.k === 'race' || s.k === 'spr' ? 'Ganó' : s.k === 'q' || s.k === 'sq' ? 'Pole' : 'El más rápido'}</span>` : `<span class="tp">${hm(s.d)}</span>`;
-  return `<button class="mc" data-go="gp:${i}:${s.k}"><div class="mc-meta"><span>${SPI.f1}</span>Fórmula 1 · Ronda ${g.r}<span class="why">${f1Why(g)}</span></div>
+  return `<button class="mc" data-go="gp:${i}:${s.k}"><div class="mc-meta"><span>${SPI.f1}</span>Fórmula 1 · Ronda ${g.r}${S.gf[i] && S.gf[i].size && !S.all ? '<span class="why">Sigues este Gran Premio</span>' : ''}</div>
     <div class="mc-row"><div class="tm"><span class="fg">${g.fl}</span><span>${esc(g.n)}</span></div><div class="ctr">${ctr}</div><div class="tm r"><span>${SN[s.k]}</span></div></div>
     <div class="vn"><span>🏁</span>${esc(tl(g.circ))}</div></button>`;          // solo el ganador: el resto del resultado se ve al entrar (decisión del dueño, 3-dic-2026)
 }
@@ -5241,7 +5243,7 @@ const BB = (function () {
     if (ck) ck.textContent = S.moment === 'bbv' ? `Reloj de la muestra: ${hm(new Date(nowMs()).toISOString())}` : 'Elige antes el momento «béisbol en vivo»';
     waveTip();
     if (c && /^bb[gtl]$/.test(c.k) && sc && top) { const lim = c.k === 'bbg' && (SMP[c.id] ? lvAt(SMP[c.id]).st !== 'sched' : fin(byId(c.id))) ? 118 : 150, f = () => top.classList.toggle('compact', sc.scrollTop > lim); sc.addEventListener('scroll', f, {passive:true}); f(); }
-    const qi = $('#bbq', ph); if (qi) { qi.addEventListener('input', e => { S.bbq = e.target.value; $('#bbqr').innerHTML = searchBody(); }); if (c && !c.fx) { c.fx = 1; qi.focus(); } }
+    const qi = $('#bbq', ph); if (qi) { qi.addEventListener('input', e => { S.bbq = e.target.value; $('#bbqr').innerHTML = searchBody(); }); }          // sin enfocar la caja al entrar: el teclado sube al tocarla
     const pm = $('.bbmon', ph); if (pm) { const b = $('[aria-pressed="true"]', pm); if (b) pm.scrollLeft = b.offsetLeft - pm.offsetLeft - 60; }
     const el = $('#bbw'); if (!el || !FLOW) return; const {g, tl, x, W, L, R, n} = FLOW, tip = $('#bbt'), ch = $('#bbc');
     const move = e => { const r = el.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * W, k = Math.max(0, Math.min(FLOW.m, Math.round((px - L) / (W - L - R) * n))), ev = k ? tl.ev[k - 1] : null, ph2 = ev ? ev.p : tl.base;
@@ -6081,7 +6083,6 @@ const FBP = (function () {
       <div class="scroll"><div class="list apn" id="fbqr" style="padding-top:4px">${searchBody()}</div></div></div>`;
   }
   document.addEventListener('input', e => { if (e.target.id === 'fbqi') { S.fbq = e.target.value; const r = $('#fbqr'); if (r) r.innerHTML = searchBody(); } });
-  new MutationObserver(() => { const c = S.nav[S.nav.length - 1], q = $('#fbqi'); if (q && c && c.k === 'fbq' && !c.fx) { c.fx = 1; q.focus(); } }).observe($('#phone'), {childList:true});
   return {team, player, league, search, duo};
 })();
 /* ── Selector de temporada ──
@@ -6503,7 +6504,7 @@ const AP = (function () {
       if (e.target.id === 'apgq') { a.gq = e.target.value; $('#apgr').innerHTML = searchBody(); }
       if (e.target.id === 'apon' && O()) { O().name = e.target.value; $('#apojw').innerHTML = jersey(O().name); }
       if (e.target.id === 'apoq' && O()) { O().q = e.target.value; render(true); const q = $('#apoq'); if (q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } } });
-    new MutationObserver(() => { const c = S.nav[S.nav.length - 1], q = $('#apgq'); if (q && c && c.k === 'apq' && !c.fx) { c.fx = 1; q.focus(); } }).observe($('#phone'), {childList:true});
+    // Buscar no abre el teclado al entrar (decisión del dueño, 5-dic-2026): primero se ve lo reciente, lo que sigues y las sugerencias; el teclado sube al tocar la caja.
   }
   return {load, ready, news, note, profile, streak, titular, icon, search, onboard, sheet, click, nav, can, init, tabIcon:IC.news};
 })();

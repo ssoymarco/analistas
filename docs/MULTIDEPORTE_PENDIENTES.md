@@ -30,11 +30,11 @@ https://claude.ai/artifact/VxL3pzyfZnXYTCb9bqQ2Pu. Código en `docs/prototipos/m
   quien sigue solo fútbol y luego agrega la NBA pasa a abrir en Favoritos.
 - **Sin «Sigues a Pérez» en Favoritos** (dueño, 5-dic-2026): la tarjeta de un Gran Premio ya no dice «Sigues a …» ni
   «Sigues la Fórmula 1»; solo «Sigues este Gran Premio» cuando entró por su campana (como «Sigues este partido» en
-  los otros deportes). Falta quitarlo también del prototipo (`f1Why` en `f1Card`).
+  los otros deportes). En el prototipo también quedó así (5-dic-2026).
 - **Tarjetas sin estadio** (dueño, 5-dic-2026): se quedan como están; solo el Gran Premio muestra su circuito.
 - **Buscar sin teclado al abrir** (dueño, 5-dic-2026): al abrir la búsqueda no sube el teclado; primero se ven
-  las recientes, lo que sigues y las sugerencias. El teclado sube al tocar la caja. (El prototipo aún lo enfoca
-  solo: hay que quitarlo ahí también.)
+  las recientes, lo que sigues y las sugerencias. El teclado sube al tocar la caja. En el prototipo también quedó así
+  (5-dic-2026): búsqueda global, de fútbol y de béisbol.
 - **Seguir** está disponible en la previa, en vivo y en partidos terminados. La campana del partido sirve para
   **seguir solo ese partido** (sin seguir al equipo): avisa inicio, final y cierre apretado, y el partido
   aparece en Favoritos hasta que termina.

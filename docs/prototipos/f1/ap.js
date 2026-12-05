@@ -354,7 +354,7 @@ const AP = (function () {
       if (e.target.id === 'apgq') { a.gq = e.target.value; $('#apgr').innerHTML = searchBody(); }
       if (e.target.id === 'apon' && O()) { O().name = e.target.value; $('#apojw').innerHTML = jersey(O().name); }
       if (e.target.id === 'apoq' && O()) { O().q = e.target.value; render(true); const q = $('#apoq'); if (q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } } });
-    new MutationObserver(() => { const c = S.nav[S.nav.length - 1], q = $('#apgq'); if (q && c && c.k === 'apq' && !c.fx) { c.fx = 1; q.focus(); } }).observe($('#phone'), {childList:true});
+    // Buscar no abre el teclado al entrar (decisión del dueño, 5-dic-2026): primero se ve lo reciente, lo que sigues y las sugerencias; el teclado sube al tocar la caja.
   }
   return {load, ready, news, note, profile, streak, titular, icon, search, onboard, sheet, click, nav, can, init, tabIcon:IC.news};
 })();
