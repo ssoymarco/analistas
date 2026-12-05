@@ -12,6 +12,7 @@ probar las notificaciones cuando no hay carreras (la temporada 2026 termina el 6
 vueltas rápidas, paradas y parrilla. Guarda `cambios.log` y cada respuesta que cambió.
 
 `abudabi-fp1.tar.gz`: Práctica 1 del Gran Premio de Abu Dabi (id 2619), viernes 4-dic-2026, de 09:21 a 10:46 UTC.
+`abudabi-fp3.tar.gz`: Práctica 3 del Gran Premio de Abu Dabi (id 2621), sábado 5-dic-2026, de 10:20 a 11:05 UTC (a medias: la máquina que medía se durmió; la sesión acabó a las 11:30).
 El resultado está en `docs/MULTIDEPORTE_PENDIENTES.md`, «F1: medición del vivo».
 
 ## NFL

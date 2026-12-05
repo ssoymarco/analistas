@@ -669,7 +669,21 @@ rápidas, paradas y parrilla). Cada sesión queda en `docs/prototipos/f1/medicio
 estaba dormida y la recibió 15 horas después. Para las sesiones siguientes se dejó además un medidor de respaldo
 que no depende de que la conversación despierte.
 
-Faltan: Práctica 3 y Clasificación (sáb 5-dic) y la carrera (dom 6-dic). Con la carrera se sabrá si llegan la vuelta
+**Práctica 3 (sáb 5-dic, 10:30 UTC, id 2621) — medida a medias: de 10:20 a 11:05 UTC (la sesión acabó 11:30).**
+- **Por qué se cortó:** la máquina de la conversación **se duerme unos 3 minutos después de que la conversación
+  queda inactiva** y con ella se detiene el medidor de respaldo (no era independiente, como se creía). Para la
+  Clasificación y la carrera, la conversación se queda despierta mientras dura la sesión.
+- **Estados:** pasó a `Live` entre las 10:31:30 y las 10:31:45 (minuto y medio después de la hora; en la Práctica 1
+  fue en segundos).
+- **La clasificación tardó más en llegar:** las 22 filas aparecieron a los 16 minutos (10:46) y el primer tiempo a los
+  19 (10:49). En la Práctica 1 fueron 40 s y 4 minutos. No se sabe si la sesión empezó tarde o si el proveedor se
+  atrasó: no hay con qué compararlo.
+- **Cada cuánto cambia: igual que en la Práctica 1.** 19 cambios en 19 minutos: 13 veces a los 45 s, 5 a los 90 s y una
+  a los 105 s. Nunca más seguido que cada 45 s. En cada cambio se mueven de 9 a 22 filas. Se confirma que **leer cada
+  20 a 30 s basta**.
+- Igual que en la Práctica 1: sin vuelta actual, sin vuelta rápida de la sesión, sin clima, `grid` y `pits` vacíos.
+
+Faltan: Clasificación (sáb 5-dic) y la carrera (dom 6-dic). Con la carrera se sabrá si llegan la vuelta
 actual, las paradas y las posiciones en pista, que es lo que decide la vista en vivo y el flujo de la carrera.
 
 ### F1: pendientes
