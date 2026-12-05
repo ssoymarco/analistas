@@ -50,6 +50,9 @@ objetivo más exigente y pidió bajar todo lo posible; lo que de verdad se logra
 | Alineaciones confirmadas | 5 minutos desde que se publican |
 | Con Modo Estadio | Lo anterior más los minutos elegidos |
 
+5-dic-2026: el servidor ya pregunta más seguido cuando el saldo del día alcanza (hasta cada 5 s en ligas principales,
+10 s en prioritarias y 15 s en las demás). Ver `docs/MIGRACION_API_SPORTS.md`, «Ritmo en vivo».
+
 --- | --- |
 | Anotaciones, rojas e inicio, en ligas principales (el servidor pregunta cada 15 s) | **60 segundos** |
 | Lo mismo en las demás ligas (pregunta cada 30 o 60 s) | **2 minutos** |

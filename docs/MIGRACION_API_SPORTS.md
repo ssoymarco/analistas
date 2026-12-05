@@ -33,7 +33,7 @@ Inventario de datos disponible: https://claude.ai/artifact/Mhi5LVy6ZiBXRwLSiRorh
 
 | Función | Frecuencia | Qué hace |
 | --- | --- | --- |
-| `fbPollLive` | cada min (1–4 lecturas según liga) | `/fixtures?live=all`, detector de cambios, pushes, detalle, Live Activities |
+| `fbPollLive` | cada min (de 1–4 lecturas según liga hasta 4–12 si el saldo del día alcanza; ver «Ritmo en vivo») | `/fixtures?live=all`, detector de cambios, pushes, detalle, Live Activities |
 | `fbSyncFixtures` | cada 5 min | todos los partidos de ayer…+14 días, gate del poller, retrasos de kickoff |
 | `fbSyncStandings` | cada 10 min | tablas de ligas que terminaron un partido |
 | `fbDailyLeagues` | 04:17 UTC | catálogo de ligas, tablas, goleadores, índice de equipos |
@@ -63,8 +63,24 @@ importar cuántos usuarios lo abran, y la llave nunca sale del servidor.
 | `search` | `fb_search/{consulta}`: equipos y jugadores | 2 | 7 d |
 | `legacyPlayers` | `fb_legacy_players/{idSportmonks}`: id nuevo de un jugador seguido (apellido + fecha de nacimiento, usando el archivo `players/*`) | 1–3, una sola vez | permanente |
 
+**Ritmo en vivo** (decisión del dueño del 5-dic-2026: usar la cuenta hasta el límite para los avisos en vivo;
+`football/pace.ts`): el poller lee por lo menos como antes (cada 15 s con una liga principal en vivo, 30 s
+prioritaria, 60 s menor) y más seguido cuando el saldo del día alcanza: hasta cada **5 s** (principal), **10 s**
+(prioritaria) y **15 s** (menor). Cada minuto reparte lo que queda del día (hasta las 00:00 UTC) entre los minutos
+de partido que faltan, después de guardar 1.5 llamadas por minuto para todo lo demás (pedidos de la app, sync,
+tablas), 1 por minuto de partido para el detalle y 700 de margen. Si un minuto se alarga, deja de leer a los 52 s
+para no encimarse con el siguiente. En una simulación de un sábado lleno (partidos cada 15 min de 10:00 a 23:45
+UTC) lee entre 4 y 7 veces por minuto; en un día ligero, hasta 10.
+
+**Modo Estadio no cambia de hora**: leer más seguido encuentra el evento antes (en promedio, media pausa de
+lectura antes). Las copias retrasadas esperan esa diferencia de más (`estadioExtraSec`: hasta 5 s en ligas
+principales, 25 s en prioritarias, 28 s en menores), así que llegan, en promedio, cuando llegaban con el ritmo
+anterior. Solo se adelantan los avisos en vivo.
+
 **Guardia de cuota**: antes de cada consulta compara lo que queda del día contra una reserva para el
-poller (~3 llamadas por minuto restante + 200). Si no alcanza, sirve el documento viejo o responde
+poller: lo que necesita a su ritmo anterior durante los minutos de partido que faltan, más el detalle y el sync
+(`onDemandLine`, con la compuerta del poller leída cada 5 min; sin ella, ~3 llamadas por minuto restante + 200).
+El poller nunca baja de esa línea más el margen, así que la app conserva su parte todo el día. Si no alcanza, sirve el documento viejo o responde
 `resource-exhausted`; los marcadores en vivo y los avisos nunca se quedan sin llamadas. Además:
 
 - deja 80 llamadas libres por minuto para el poller (el plan permite 300/min);

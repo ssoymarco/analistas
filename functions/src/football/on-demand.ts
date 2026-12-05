@@ -49,7 +49,8 @@ import {
   capFixtures, mapAbsences, mapCoach, mapForm, mapH2H, mapLeague, mapPlayer, mapPrediction,
   mapSearchPlayers, mapSearchTeams, mapTeam, mapTeamStats, mapVenue, toFixtureLite,
 } from './on-demand-mapping';
-import { COL, loadQuota, saveQuota } from './store';
+import { onDemandLine } from './pace';
+import { COL, loadGateEntries, loadQuota, saveQuota, type GateEntry } from './store';
 import { repairStandings } from './standings-repair';
 import { syncFootballFixtures } from './sync-fixtures';
 
@@ -63,14 +64,24 @@ const LEGACY_PLAYER_MAP = legacyPlayerMap as Record<string, number>;
 
 /**
  * Requests to keep untouched for the scheduled pipeline for the rest of the
- * UTC day: ~3 calls per remaining minute (live polls + enrichment + fixture
- * sync at a busy-evening rate) plus a fixed cushion. Early in the day this
- * leaves ~3,000 of the Pro plan's 7,500 for on-demand work; the share grows as
- * the day goes by and the real polling stays under the worst case.
+ * UTC day. With the live gate: the poller at its old cadence for the match
+ * time left, enrichment and sync (`onDemandLine`, pace.ts; the poller in turn
+ * leaves this line plus a margin to the app). Without it: ~3 calls per
+ * remaining minute plus a fixed cushion.
  */
-export function onDemandReserve(nowMs: number): number {
+export function onDemandReserve(nowMs: number, gate?: GateEntry[] | null): number {
+  if (gate) return onDemandLine(gate, Math.floor(nowMs / 1000));
   const minuteOfDay = Math.floor((nowMs % DAY_MS) / 60_000);
   return Math.round((1440 - minuteOfDay) * 3) + 200;
+}
+
+/** The live gate, read at most every 5 minutes per instance. */
+let gateCache: { at: number; gate: GateEntry[] | null } = { at: 0, gate: null };
+async function liveGate(nowMs: number): Promise<GateEntry[] | null> {
+  if (nowMs - gateCache.at < 5 * 60_000) return gateCache.gate;
+  const gate = await loadGateEntries().catch(() => null);
+  gateCache = { at: nowMs, gate };
+  return gate;
 }
 
 function sameUtcDay(a: number, b: number): boolean {
@@ -102,7 +113,7 @@ export async function budgetAllows(cost: number, nowMs: number, margin = 0): Pro
     return false;
   }
   const remaining = await remainingToday(nowMs);
-  return remaining - cost - margin >= onDemandReserve(nowMs);
+  return remaining - cost - margin >= onDemandReserve(nowMs, await liveGate(nowMs));
 }
 
 // ── Single flight ────────────────────────────────────────────────────────────
@@ -184,7 +195,7 @@ async function buildCached<T extends FbCached>(
 
   if (!(await budgetAllows(cost, nowMs, margin))) {
     if (prev) return prev;
-    logger.warn('fbOnDemand: quota reserve reached', { path, cost, reserve: onDemandReserve(nowMs) });
+    logger.warn('fbOnDemand: quota reserve reached', { path, cost, reserve: onDemandReserve(nowMs, gateCache.gate) });
     throw new HttpsError('resource-exhausted', 'Daily data budget reached — try again later.');
   }
 

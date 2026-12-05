@@ -195,7 +195,7 @@ const firestoreSessions: EstadioSessionSource = {
  */
 export async function dispatchEstadioSessions(
   changes: FbChange[],
-  deps: { queue: DelayQueue | null; sessions?: EstadioSessionSource; nowSec?: number },
+  deps: { queue: DelayQueue | null; sessions?: EstadioSessionSource; nowSec?: number; extraDelaySec?: number },
 ): Promise<void> {
   if (!changes.length) return;
   const source = deps.sessions ?? firestoreSessions;
@@ -249,7 +249,8 @@ export async function dispatchEstadioSessions(
           ...(c.type === 'redCard' || c.type === 'rivalRedCard' ? { homeRedCards: c.homeRedCards, awayRedCards: c.awayRedCards } : {}),
         };
         work.push(enqueueDelayed(deps.queue, payload, {
-          scheduleDelaySeconds: push.delaySec,
+          // The poller's extra wait keeps the delay as it was with the old cadence (notify.ts).
+          scheduleDelaySeconds: push.delaySec + Math.max(0, deps.extraDelaySec ?? 0),
           id: taskIdFor(`fbs_${dedupId}_${key}_${i / TOKENS_PER_TASK}`),
         }));
       }
@@ -258,7 +259,7 @@ export async function dispatchEstadioSessions(
     // Full time: the session lives just long enough to deliver its last push.
     if (c.type === 'matchEnd') {
       for (const s of sessions) {
-        const endsAt = nowSec + s.delayMin * 60 + END_GRACE_SEC;
+        const endsAt = nowSec + s.delayMin * 60 + Math.max(0, deps.extraDelaySec ?? 0) + END_GRACE_SEC;
         if (endsAt < s.endsAt) expire.push({ id: s.id, endsAt });
       }
     }

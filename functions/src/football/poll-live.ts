@@ -2,16 +2,24 @@
  * football/poll-live.ts
  *
  * The live engine. Scheduled every minute; inside one invocation it polls
- * `/fixtures?live=all` 1-4 times depending on what's being played:
+ * `/fixtures?live=all` (one call for every live match) several times. At
+ * least as often as it always did:
  *
  *   top league live (popularity ≥ 75: Liga MX, Premier, LaLiga, MLS, UCL…) → every 15 s
  *   priority league live (≥ 20)                                         → every 30 s
  *   only minor leagues live                                             → every 60 s
  *   nothing live or about to start                                      → no API call
  *
- * API-Sports refreshes live data every ~15 s, so polling faster buys nothing.
- * At peak (busy Saturday) this costs ~4 calls/min; with enrichment and the
- * fixtures sync the daily total stays well inside the Pro plan's 7,500.
+ * and faster when the day's calls allow it (owner decision of 5-dic-2026: use
+ * the account to the limit): up to every 5 s (top), 10 s (priority) and 15 s
+ * (minor). `pacedPolls` spends what is left of the day over the match time
+ * still to come, after keeping what the app's on-demand requests, the
+ * fixtures sync and the enrichment need (FB_PACE). A data point reaches the
+ * phone at most one poll after the provider publishes it.
+ *
+ * Modo Estadio keeps its timing: polling faster finds an event earlier, so its
+ * delayed copies wait that much longer (`estadioExtraSec`) and arrive, on
+ * average, when they did with the old cadence.
  *
  * Per poll:
  *   1. live feed (1 call) + re-fetch of matches that just left the feed
@@ -43,6 +51,7 @@ import {
   compactLiveStats, isFinishedShort, isLiveShort, mapFixtureToDetail, mapFixtureToMatch,
 } from './mapping';
 import { dispatchFootballChanges, dispatchPlayerLineups } from './notify';
+import { FB_PACE, pacedPolls } from './pace';
 import {
   acquireLease, COL, commitSets, detailWrite, loadGateEntries, loadLiveSnapshot, loadQuota,
   markStandingsDirty, matchWrite, releaseLease, rowHash, saveLiveSnapshot, saveQuota,
@@ -63,6 +72,7 @@ const GONE_RECHECK_SEC = 300;
 const GONE_MAX_SEC = 3 * 3600;
 
 const HALTED = new Set(['SUSP', 'INT']);
+
 
 function sleep(ms: number): Promise<void> {
   return new Promise(r => setTimeout(r, ms));
@@ -89,7 +99,9 @@ export function decideCadence(opts: {
   snapshot: Snapshot;
   remainingDay: number;
   minuteOfDay: number;
-}): { polls: number; maxPop: number; enrich: boolean } {
+  /** pacedPolls() of this minute (0: the base cadence). */
+  pace?: number;
+}): { polls: number; base: number; maxPop: number; enrich: boolean } {
   const { nowSec, gate, snapshot, remainingDay, minuteOfDay } = opts;
   let maxPop = -1;
   for (const [ts, pop] of gate) {
@@ -102,16 +114,18 @@ export function decideCadence(opts: {
     if (isInPlayEntry(e.st) && !e.g) maxPop = Math.max(maxPop, e.pp ?? 0);
     if (settleDue(e, nowSec) || (e.g && nowSec - (e.gc ?? 0) >= GONE_RECHECK_SEC)) pendingSettle = true;
   }
-  if (maxPop < 0 && !pendingSettle) return { polls: 0, maxPop, enrich: false };
+  if (maxPop < 0 && !pendingSettle) return { polls: 0, base: 0, maxPop, enrich: false };
 
-  let polls = maxPop >= TOP_POPULARITY ? 4 : maxPop >= PRIORITY_POPULARITY ? 2 : 1;
+  const base = maxPop >= TOP_POPULARITY ? 4 : maxPop >= PRIORITY_POPULARITY ? 2 : 1;
+  const cap = maxPop >= TOP_POPULARITY ? FB_PACE.maxTop : maxPop >= PRIORITY_POPULARITY ? FB_PACE.maxPriority : FB_PACE.maxMinor;
+  let polls = Math.max(base, Math.min(cap, opts.pace ?? 0));
   let enrich = maxPop >= PRIORITY_POPULARITY || pendingSettle;
   // Quota guard — degrade instead of running dry mid-match.
-  if (remainingDay < 20) return { polls: 0, maxPop, enrich: false };
+  if (remainingDay < 20) return { polls: 0, base, maxPop, enrich: false };
   if (remainingDay < 100) { polls = minuteOfDay % 2 === 0 ? 1 : 0; enrich = false; }
   else if (remainingDay < 300) { polls = 1; enrich = false; }
   else if (remainingDay < 800) { polls = Math.min(polls, 2); }
-  return { polls, maxPop, enrich };
+  return { polls, base, maxPop, enrich };
 }
 
 async function fetchByIds(ids: string[]): Promise<AfFixtureFull[]> {
@@ -207,7 +221,8 @@ export async function pollFootballLive(): Promise<void> {
     const sameDay = quota && todayUtc(quota.at) === todayUtc(startedMs);
     const remaining = sameDay ? quota!.remainingDay : Number.POSITIVE_INFINITY;
     const minuteOfDay = Math.floor((startedMs % 86_400_000) / 60_000);
-    const cadence = decideCadence({ nowSec: nowSec0, gate, snapshot: store.matches, remainingDay: remaining, minuteOfDay });
+    const pace = pacedPolls({ nowSec: nowSec0, gate, remainingDay: remaining });
+    const cadence = decideCadence({ nowSec: nowSec0, gate, snapshot: store.matches, remainingDay: remaining, minuteOfDay, pace });
     if (cadence.polls === 0) {
       logger.debug('fbPollLive: idle', { maxPop: cadence.maxPop, remaining });
       // Live Activities still need their orphan catch-up + TTL sweep.
@@ -217,12 +232,18 @@ export async function pollFootballLive(): Promise<void> {
     }
 
     const intervalMs = Math.floor(60_000 / cadence.polls);
+    // Modo Estadio: an event found sooner than the old cadence would have found it (half a poll gap earlier, on
+    // average) waits that much longer, so the delayed copies keep their timing.
+    const estadioExtraSec = cadence.base > 0 && cadence.polls > cadence.base
+      ? Math.round((60 / cadence.base - 60 / cadence.polls) / 2) : 0;
     let totalChanges = 0;
     for (let i = 0; i < cadence.polls; i++) {
+      // A slow minute must not run into the next one (its lease would skip a whole minute).
+      if (i > 0 && Date.now() - startedMs > 52_000) break;
       const pollStart = Date.now();
       const nowSec = Math.floor(pollStart / 1000);
       try {
-        totalChanges += await runPoll(store, nowSec, { enrich: i === 0 && cadence.enrich, firstOfMinute: i === 0 });
+        totalChanges += await runPoll(store, nowSec, { enrich: i === 0 && cadence.enrich, firstOfMinute: i === 0, estadioExtraSec });
       } catch (err) {
         logger.error(`fbPollLive: poll ${i + 1}/${cadence.polls} failed`, { err: String(err) });
       }
@@ -232,7 +253,7 @@ export async function pollFootballLive(): Promise<void> {
       }
     }
     logger.info('fbPollLive: done', {
-      polls: cadence.polls, maxPop: cadence.maxPop, changes: totalChanges,
+      polls: cadence.polls, base: cadence.base, pace, estadioExtraSec, maxPop: cadence.maxPop, changes: totalChanges,
       apiCalls: quotaState.callsThisInstance - callsBefore,
       remainingDay: quotaState.remainingDay, ms: Date.now() - startedMs,
     });
@@ -249,7 +270,7 @@ export async function pollFootballLive(): Promise<void> {
 async function runPoll(
   store: StoredSnapshot,
   nowSec: number,
-  opts: { enrich: boolean; firstOfMinute: boolean },
+  opts: { enrich: boolean; firstOfMinute: boolean; estadioExtraSec?: number },
 ): Promise<number> {
   // 1. Live feed + matches missing from it.
   const feed = await afGet<AfFixtureFull[]>('/fixtures', { live: 'all' });
@@ -322,7 +343,7 @@ async function runPoll(
   prune(store, nowSec);
   // Persist latches BEFORE sending so a crash mid-dispatch can't re-send.
   await saveLiveSnapshot(store);
-  await dispatchFootballChanges(changes);
+  await dispatchFootballChanges(changes, { estadioExtraSec: opts.estadioExtraSec ?? 0 });
   for (const { f, row } of lineupPushes) {
     const starters = (f.lineups ?? []).flatMap(l => (l.startXI ?? []).map(s => ({
       playerId: s.player.id, name: s.player.name, teamId: String(l.team.id),

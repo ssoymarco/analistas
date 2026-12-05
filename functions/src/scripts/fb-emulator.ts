@@ -52,7 +52,7 @@ import { handleOnDemand, onDemandReserve } from '../football/on-demand';
 import { pollFootballLive } from '../football/poll-live';
 import { syncFootballFixtures } from '../football/sync-fixtures';
 import { syncFootballCatalog } from '../football/sync-league-data';
-import { COL } from '../football/store';
+import { COL, loadGateEntries } from '../football/store';
 import type {
   FbLeagueFixturesDoc, FbMatchDoc, FbMatchPreviewDoc, FbPlayerDoc, FbSearchDoc, FbStandingsDoc,
   FbTeamDoc, FbTeamFixturesDoc, FbTeamStatsDoc, FbTopPlayersDoc,
@@ -185,7 +185,7 @@ async function verify(): Promise<void> {
   const quotaRef = db.doc(`${COL.meta}/quota`);
   const savedQuota = (await quotaRef.get()).data();
   quotaState.observedAt = 0; // force the guard to read the shared doc
-  await quotaRef.set({ limitDay: 7500, remainingDay: Math.max(0, onDemandReserve(Date.now()) - 1), at: Date.now() });
+  await quotaRef.set({ limitDay: 7500, remainingDay: Math.max(0, onDemandReserve(Date.now(), await loadGateEntries()) - 1), at: Date.now() });
   const stale = await calls(() => handleOnDemand({ kind: 'team', id: teamId }));
   check('quota guard: cached doc still served', stale.used === 0 && (stale.out.data as FbTeamDoc).id === String(teamId));
   let code = '';

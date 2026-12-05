@@ -467,9 +467,15 @@ export function immediateCondition(c: FbChange, topics: string[]): string {
 
 export async function dispatchFootballChanges(
   changes: FbChange[],
-  deps: { queue?: DelayQueue | null; sessions?: EstadioSessionSource | null } = {},
+  deps: {
+    queue?: DelayQueue | null;
+    sessions?: EstadioSessionSource | null;
+    /** Extra wait of the Modo Estadio copies when the poller found the change sooner than its old cadence. */
+    estadioExtraSec?: number;
+  } = {},
 ): Promise<void> {
   if (!changes.length) return;
+  const extraSec = Math.max(0, Math.round(deps.estadioExtraSec ?? 0));
   const sends: Array<Promise<unknown>> = [];
   const queue: DelayQueue | null = deps.queue !== undefined
     ? deps.queue
@@ -524,7 +530,7 @@ export async function dispatchFootballChanges(
           matchCollection: 'fb_matches' as const,
           ...(c.type === 'redCard' ? { homeRedCards: c.homeRedCards, awayRedCards: c.awayRedCards } : {}),
         };
-        const opts = { scheduleDelaySeconds: delayMin * 60 };
+        const opts = { scheduleDelaySeconds: delayMin * 60 + extraSec };
         const baseId = `fb_${dedupId}_${r.bucketed.teams.join('_')}`;
         sends.push(enqueueDelayed(queue,
           { condition: conditionFor(topics, c.matchId), title: copy.title, body: copy.body, data, dedupId, ...guard },
@@ -560,7 +566,7 @@ export async function dispatchFootballChanges(
   // (they hold the match's mute topic): the server delivers to them by token,
   // late. A failure there must never cost the pushes above.
   if (deps.sessions !== null) {
-    sends.push(dispatchEstadioSessions(changes, { queue, sessions: deps.sessions })
+    sends.push(dispatchEstadioSessions(changes, { queue, sessions: deps.sessions, extraDelaySec: extraSec })
       .catch(err => logger.error('Modo Estadio: session dispatch failed', { err: String(err) })));
   }
 
