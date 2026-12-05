@@ -198,7 +198,7 @@ const inPage = () => {
   await page.waitForFunction(() => typeof V2 === 'object' && typeof NB === 'object');
   await page.evaluate(() => typeof FBH === 'object' && FB.ready() ? Promise.all(['262', '39', '2', '143'].map(FBH.need)) : null);
   await page.evaluate(() => typeof BKH === 'object' ? Promise.all(['2015', '2024'].map(BKH.need)) : null);
-  await page.evaluate(() => typeof BBH === 'object' ? Promise.all([['mlb', '2015'], ['mlb', '2020'], ['lmb', '2021'], ['lmb', '2025']].map(x => BBH.need(x[0], x[1]))) : null);
+  await page.evaluate(() => typeof BBH === 'object' ? Promise.all([['mlb', '2015'], ['mlb', '2020'], ['lmb', '2021'], ['lmb', '2025'], ['lmp', '2025'], ['lmp', '2020']].map(x => BBH.need(x[0], x[1]))) : null);
   await page.evaluate(() => typeof F1H === 'object' ? Promise.all(['2015', '2021'].map(F1H.need)) : null);
   await page.evaluate(() => typeof NFH === 'object' ? Promise.all(['2015', '2022'].map(NFH.need)) : null);          // las temporadas anteriores se piden al elegirlas: aquí se traen antes de empezar
   await page.evaluate(inPage); await page.waitForTimeout(600);          // el módulo de la NBA carga su temporada aparte

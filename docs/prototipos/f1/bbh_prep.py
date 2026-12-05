@@ -1,6 +1,6 @@
-"""Arma las TEMPORADAS ANTERIORES de MLB para el selector del perfil de liga: proto/bbh.json (índice) y
-proto/bbh_mlb_<año>.json (una por temporada, se pide hasta que alguien la elige). Lee api_bbh/ (bbh_fetch.py; si
-falta, descomprime bbh_api.tar.gz). La LMB todavía no se arma (ver MULTIDEPORTE_PENDIENTES.md).
+"""Arma las TEMPORADAS ANTERIORES de MLB, LMB y LMP para el selector del perfil de liga: proto/bbh.json (índice) y
+proto/bbh_<liga>_<año>.json (una por temporada, se pide hasta que alguien la elige). Lee api_bbh/ (bbh_fetch.py; si
+falta, descomprime bbh_api.tar.gz). LMB y LMP tienen su bloque más abajo (ver MULTIDEPORTE_PENDIENTES.md).
 
 Lo que da el proveedor y lo que se deduce aquí:
 - Los juegos llegan sin fase: pretemporada y temporada regular vienen igual. La regular va desde el día inaugural
@@ -216,6 +216,94 @@ def lmb(y):
     jj = sorted(x['w'] + x['l'] for x in st.values())
     return [y, str(y), campeon, T[campeon][0], T[campeon][3], 0], len(reg), fin, (jj[0], jj[-1]), dudas
 
+# ── LMP ──
+# Temporadas de invierno: la 2019 del proveedor es la 2019-20. Se arman las de diez equipos (2019-20 en adelante), que el
+# proveedor tiene completas. De 2013-14 a 2018-19 (ocho equipos) le faltan unos 46 de los 272 juegos de cada temporada:
+# sin ellos no salen las tablas de vuelta ni los puntos, así que no se ofrecen.
+# El proveedor no da vueltas ni puntos. La primera vuelta termina el día LMP_CORTE (fechas de la liga); cada vuelta da
+# puntos por lugar (LMP_PTS) y pasan los ocho con más puntos, que se cruzan 1-8, 2-7, 3-6 y 4-5.
+# Empates dentro de una tabla: entre dos equipos, quién ganó más juegos entre ellos; entre tres o más, carreras anotadas
+# entre permitidas. Esa regla da 13 de las 14 tablas de vuelta oficiales; el lugar que se guarda es el OFICIAL
+# (LMP_OFICIAL, comprobado con el récord de cada equipo), y el script avisa cuando la regla no lo reproduce.
+# Tabla general: puntos, porcentaje y la misma regla; se comprueba con los cruces de la primera ronda.
+# Playoffs: «Quarter-finals», «Semi-finals» y «Final», a ganar 4.
+LMP_TODOS = {int(k): v for k, v in json.load(open(OUT + 'bb.json'))['T'].items()}
+LMP_ID = {303: 100303, 1013: 304}                                         # Charros: su perfil de la LMP; Tucson (2025-26) es la franquicia de Navojoa
+LMP_ANTES = {1013: ('Tucson Baseball Team', 'Tucson', 'TUC')}
+LMP_PTS = [10, 9, 8, 7, 6, 5.5, 5, 4.5, 4, 3.5]
+LMP_CORTE = {2019: '2019-11-21', 2020: '2020-11-26', 2021: '2021-11-11', 2022: '2022-11-20', 2023: '2023-11-23', 2024: '2024-11-21', 2025: '2025-11-23'}
+LMP_CAMPEON = {2019: 'CUL', 2020: 'CUL', 2021: 'JAL', 2022: 'MOC', 2023: 'HMO', 2024: 'JAL', 2025: 'JAL'}
+# Juego que el proveedor dejó como pospuesto y la liga dio por ganado: Yaquis fue descalificado por casos de COVID-19 (22-nov-2020, 9-0 para Águilas).
+LMP_MANUAL = {2020: {61970: (0, 9)}}
+LMP_NOTA = {2020: 'Incluye el juego del 22 de noviembre que la liga dio por ganado a Águilas (9-0) por descalificación de Yaquis.'}
+# Tablas oficiales: primera vuelta, segunda vuelta y orden de la tabla general (siglas de hoy; NAV en 2025-26 es Tucson).
+LMP_OFICIAL = {
+    2019: ('OBR 22-13, HMO 21-13, JAL 21-14, CUL 19-16, MTY 18-17, MZT 17-18, MOC 15-20, GSV 15-20, MXL 15-20, NAV 11-23', 'OBR 22-9, MXL 19-13, CUL 18-13, JAL 18-14, HMO 17-14, MOC 17-16, NAV 14-18, MZT 14-19, GSV 12-19, MTY 8-24', 'OBR HMO JAL CUL MXL MOC MZT MTY GSV NAV'),
+    2020: ('OBR 21-8, HMO 15-11, MTY 14-12, CUL 15-13, GSV 14-13, JAL 15-14, MZT 14-14, MXL 13-16, NAV 10-19, MOC 9-20', 'HMO 18-12, MXL 17-12, GSV 17-13, OBR 16-14, MTY 15-15, JAL 15-15, MZT 14-16, CUL 14-16, NAV 13-17, MOC 10-19', 'HMO OBR GSV MTY MXL CUL JAL MZT NAV MOC'),
+    2021: ('NAV 20-12, GSV 19-13, JAL 18-14, OBR 18-14, CUL 17-15, HMO 16-16, MTY 15-17, MZT 14-18, MXL 14-18, MOC 9-23', 'MXL 22-14, HMO 20-16, NAV 20-16, MTY 18-17, JAL 18-17, OBR 18-18, GSV 18-18, CUL 16-20, MZT 15-21, MOC 14-22', 'NAV HMO GSV JAL MXL OBR MTY CUL MZT MOC'),
+    2022: ('HMO 21-14, GSV 20-15, OBR 19-16, MOC 19-16, MZT 19-16, NAV 16-19, MXL 16-19, MTY 16-19, JAL 15-20, CUL 14-21', 'MOC 22-11, HMO 22-11, OBR 19-14, MTY 16-17, GSV 16-17, MXL 15-18, NAV 15-18, JAL 14-19, MZT 14-19, CUL 12-21', 'HMO MOC OBR GSV MTY MXL NAV MZT JAL CUL'),
+    2023: ('GSV 23-12, NAV 18-14, CUL 18-15, MOC 19-16, MZT 17-18, HMO 17-18, MXL 17-18, OBR 17-18, JAL 13-22, MTY 11-19', 'JAL 22-11, HMO 20-13, MZT 19-14, MOC 17-16, MXL 17-16, OBR 16-17, CUL 16-17, GSV 16-17, MTY 15-18, NAV 7-26', 'GSV HMO MOC MZT JAL CUL NAV MXL OBR MTY'),
+    2024: ('CUL 25-10, MOC 20-15, HMO 19-16, GSV 18-17, JAL 17-18, MXL 16-18, OBR 16-18, NAV 16-19, MZT 15-20, MTY 12-23', 'HMO 23-10, JAL 20-13, CUL 18-15, MXL 18-15, MOC 17-16, GSV 17-16, OBR 16-17, MZT 15-18, MTY 12-21, NAV 9-24', 'CUL HMO JAL MOC GSV MXL OBR MZT NAV MTY'),
+    2025: ('OBR 22-13, MOC 21-14, NAY 20-15, HMO 20-15, JAL 20-15, MXL 18-17, CUL 18-17, NAV 13-22, MZT 12-23, GSV 11-24', 'CUL 22-11, HMO 20-13, NAY 20-13, JAL 18-15, OBR 18-15, MOC 17-16, GSV 15-18, MXL 15-18, NAV 10-23, MZT 10-23', 'NAY OBR HMO CUL MOC JAL MXL GSV NAV MZT'),
+}
+MST = datetime.timezone(datetime.timedelta(hours=-7))
+
+def lmp_orden(st, h2h, clave):
+    """Ordena por `clave`; empate de dos: juegos entre ellos; de tres o más: carreras anotadas entre permitidas."""
+    ra = lambda t: st[t]['rf'] / max(1, st[t]['ra']); out = []
+    for _, g in itertools.groupby(sorted(st, key=lambda t: tuple(-x for x in clave(t))), key=lambda t: tuple(round(x, 9) for x in clave(t))):
+        g = list(g)
+        if len(g) == 2 and h2h[(g[0], g[1])] != h2h[(g[1], g[0])]: g = g if h2h[(g[0], g[1])] > h2h[(g[1], g[0])] else g[::-1]
+        elif len(g) > 1: g.sort(key=lambda t: -ra(t))
+        out += g
+    return out
+
+def lmp(y):
+    I = lambda i: LMP_ID.get(i, i); man = LMP_MANUAL.get(y, {}); todos = L(f'games_22_{y}')
+    for g in todos:
+        if g['id'] in man: assert g['status']['short'] != 'FT', g['id']; g['status']['short'] = 'FT'; g['scores']['away']['total'], g['scores']['home']['total'] = man[g['id']]
+    raw = sorted([g for g in todos if g['status']['short'] == 'FT' and g['scores']['home']['total'] is not None and g['teams']['home']['id'] not in (460, 461)], key=lambda g: g['timestamp'])
+    par = lambda g: (I(g['teams']['away']['id']), I(g['teams']['home']['id'])); dia = lambda g: datetime.datetime.fromtimestamp(g['timestamp'], MST).strftime('%Y-%m-%d')
+    T = {}
+    for g in raw:
+        for s in ('away', 'home'):
+            i = g['teams'][s]['id']; hoy = LMP_TODOS[I(i)]; ant = LMP_ANTES.get(i)
+            T[I(i)] = [ant[0] if ant else hoy['n'], ant[1] if ant else hoy['s'], ant[2] if ant else hoy['a'], 1 if ant else 0, 'G', '']
+    assert len(T) == 10, (y, len(T)); SG = {LMP_TODOS[t]['a']: t for t in T}
+    reg = [g for g in raw if not g['week']]; post = [g for g in raw if g['week']]; corte = LMP_CORTE[y]; pct = lambda x: x['w'] / max(1, x['w'] + x['l'])
+    V = []; pts = collections.defaultdict(list); avisos = []
+    for n, l in enumerate(([g for g in reg if dia(g) <= corte], [g for g in reg if dia(g) > corte])):
+        st_, _, h = cuentas(l, T, par); regla = lmp_orden(st_, h, lambda t: (pct(st_[t]),))
+        ofi = [(SG[x.split()[0]], x.split()[1]) for x in LMP_OFICIAL[y][n].split(', ')]; orden = [t for t, _ in ofi]
+        for t, r in ofi: assert f"{st_[t]['w']}-{st_[t]['l']}" == r, (y, n + 1, T[t][2], st_[t]['w'], st_[t]['l'], r)
+        assert [round(pct(st_[t]), 9) for t in orden] == sorted([round(pct(st_[t]), 9) for t in orden], reverse=True), (y, n + 1)
+        if regla != orden: avisos.append(f'V{n + 1}: la regla de empates no da el orden oficial')
+        for i, t in enumerate(orden): pts[t].append(LMP_PTS[i])
+        V.append({'a': l[0]['timestamp'], 'b': l[-1]['timestamp'], 'r': [[t, st_[t]['w'], st_[t]['l'], st_[t]['rf'], st_[t]['ra'], LMP_PTS[i]] for i, t in enumerate(orden)]})
+    st, N, h2h = cuentas(reg, T, par); tot = lambda t: sum(pts[t])
+    regla = lmp_orden(st, h2h, lambda t: (tot(t), pct(st[t]))); gen = [SG[a] for a in LMP_OFICIAL[y][2].split()]
+    assert [tot(t) for t in gen] == sorted([tot(t) for t in gen], reverse=True), (y, [(T[t][2], tot(t)) for t in gen])
+    if regla != gen: avisos.append('general: la regla de empates no da el orden oficial (' + ' '.join(T[t][2] for t in regla) + ')')
+    # Playoffs
+    ser = collections.OrderedDict()
+    for g in post: ser.setdefault((g['week'], frozenset(par(g))), []).append(g)
+    KD = {'Quarter-finals': 'q1', 'Semi-finals': 'q2', 'Final': 'q3'}; PO = []
+    for (wk, _), l in ser.items():
+        a = I(l[0]['teams']['home']['id']); b = next(t for t in par(l[0]) if t != a); w = collections.Counter()
+        for g in l: w[par(g)[0] if g['scores']['away']['total'] > g['scores']['home']['total'] else par(g)[1]] += 1
+        assert max(w.values()) == 4, (y, wk, T[a][2], T[b][2], dict(w))
+        PO.append([KD[wk], '', a, b, w[a], w[b], [fila(g, par) for g in l]])
+    assert collections.Counter(p[0] for p in PO) == {'q1': 4, 'q2': 2, 'q3': 1}, (y, collections.Counter(p[0] for p in PO))
+    PO.sort(key=lambda p: (-int(p[0][1]), p[6][0][1]))
+    fin_ = PO[0]; campeon = fin_[2] if fin_[4] > fin_[5] else fin_[3]; assert T[campeon][2] == LMP_CAMPEON[y], (y, T[campeon][2])
+    lugar = {t: n + 1 for n, t in enumerate(gen)}; cruces = sorted(tuple(sorted((lugar[p[2]], lugar[p[3]]))) for p in PO if p[0] == 'q1')
+    assert cruces == [(1, 8), (2, 7), (3, 6), (4, 5)], (y, cruces)                                                    # el orden oficial cuadra con los cruces
+    d = {'y': y, 'lbl': f'{y}-{str(y + 1)[2:]}', 'n': 68, 'nq': 8, 'wc': 0, 'falta': 0, 'nj': 340 - len(reg), 'nota': LMP_NOTA.get(y, ''), 'man': len(man), 'ch': campeon, 'T': T, 'C': {'G': gen}, 'V': V, 'PT': {t: pts[t] for t in T}, 'PO': PO,
+         'N': [N[k] for k in ('n', 'r', 'h', 'hn', 'hw', 'one', 'ext', 'sho', 'wo', 'ni', 'first', 'come')] + [N['inn']],
+         'ST': {t: [x['w'], x['l'], x['rf'], x['ra'], x['hw'], x['hl'], x['aw'], x['al'], x['h'], x['hn'], x['e'], x['sho'], x['r1w'], x['r1l']] for t, x in st.items()}}
+    json.dump(d, open(SAL + f'bbh_lmp_{y}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+    return [y, d['lbl'], campeon, T[campeon][0], T[campeon][3], 0], len(reg), avisos, ' · '.join(f"{T[t][2]} {st[t]['w']}-{st[t]['l']} {tot(t):g}" for t in gen)
+
 if __name__ == '__main__':
     idx = [[None, '2026', None, None, 0, 0]]
     for y in range(2025, 2009, -1):
@@ -224,4 +312,7 @@ if __name__ == '__main__':
     idl = [[None, '2026', None, None, 0, 0]]
     for y in range(2025, 2020, -1):
         e, n, fin, jj, dudas = lmb(y); idl.append(e); print('LMB', y, e[3], n, 'juegos de temporada regular hasta', fin, '· por equipo de', jj[0], 'a', jj[1], dudas or '')
-    json.dump({'mlb': idx, 'lmb': idl}, open(SAL + 'bbh.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+    idp = [[None, '2026-27', None, None, 0, 0]]
+    for y in range(2025, 2018, -1):
+        e, n, avisos, gen = lmp(y); idp.append(e); print('LMP', e[1], e[3], n, 'juegos de temporada regular', '· ' + '; '.join(avisos) if avisos else '', '\n    ', gen)
+    json.dump({'mlb': idx, 'lmb': idl, 'lmp': idp}, open(SAL + 'bbh.json', 'w'), ensure_ascii=False, separators=(',', ':'))

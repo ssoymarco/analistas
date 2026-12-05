@@ -60,7 +60,8 @@ notes = '''<section class="notes">
       <li><b>En vivo como juego de verdad:</b> elige arriba «Mié 2 dic, 21:10 · béisbol en vivo (LMP)». Los juegos de esa noche ya no son una muestra aparte: llevan campana, Modo Estadio, la etiqueta «Pantalla de bloqueo», Tabla e Historial, y aparecen en Favoritos si sigues a uno de los equipos (de ejemplo, se sigue a Tomateros).</li>
       <li><b>Búsqueda, Siguiendo y bienvenida:</b> los equipos y la liga aparecen en la búsqueda de Béisbol y en Siguiendo. En la bienvenida, la tarjeta de Béisbol dice «MLB, LMB y LMP» y cada equipo lleva su liga bajo el nombre (hay dos Algodoneros: el de Guasave y el de Unión Laguna).</li>
       <li><b>Live Activity:</b> la de béisbol ahora es un juego real de la LMP (Yaquis en Tomateros). Probada con los nombres más largos de la liga: caben, y si uno pasa de 10 letras (Algodoneros) los dos van con siglas.</li>
-      <li><b>Lo que falta:</b> las temporadas anteriores de la LMP en el selector de temporadas (los datos ya están bajados) y el cuadro real de playoffs, que se arma cuando el proveedor publique los juegos de enero.</li>
+      <li><b>Temporadas anteriores de la LMP:</b> de 2019-20 a 2025-26, en la pastilla de la temporada del perfil de la liga. Cada una abre su tabla de puntos, sus dos vueltas, sus playoffs, sus números y sus equipos. Las tablas coinciden con las oficiales. De 2013-14 a 2018-19 no se ofrecen: al proveedor le faltan juegos.</li>
+      <li><b>Lo que falta:</b> el cuadro real de playoffs de esta temporada, que se arma cuando el proveedor publique los juegos de enero.</li>
     </ul>
     <h2>Live Activities de cada deporte (pantalla de bloqueo y Dynamic Island)</h2>
     <ul>

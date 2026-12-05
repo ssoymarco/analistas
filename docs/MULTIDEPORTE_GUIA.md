@@ -71,7 +71,7 @@ revisa esta lista completa; lo que el deporte no pueda tener se anota con su mot
       campeón). Al elegir una, todo el perfil (tabla, fase final, partidos, líderes, equipos) pasa a ser de esa
       temporada y aparece «↩ Actual» al lado. Pieza común `SEAS` en `fbh.js` (clases `sea`): cada deporte da su lista
       y sus datos (se da de alta en `SEAS.mods`; la hoja es `seas:<deporte>-<liga>`). Si la liga solo tiene una temporada
-      no hay pastilla, solo el texto. Hecho en fútbol, NBA, NFL, Fórmula 1 (ahí va en «Campeonato»), MLB y LMB (2021 a 2025); faltan la LMP (datos ya bajados) y la LNBP, que aún no tiene perfil de liga.
+      no hay pastilla, solo el texto. Hecho en fútbol, NBA, NFL, Fórmula 1 (ahí va en «Campeonato»), MLB, LMB (2021 a 2025) y LMP (2019-20 a 2025-26); falta la LNBP, que aún no tiene perfil de liga.
 
 **Lo común**
 - [ ] Favoritos: sus partidos entran en la lista del día con su línea de competencia, y el deporte tiene su fila en «Más de cada deporte».
@@ -133,7 +133,7 @@ Código: `docs/prototipos/f1/bb_fetch.py`, `bb_medir.py`, `bb_live_prep.py` y `b
   en entradas extra marca «terminado» con el juego en curso.
 - **LMP (5-dic-2026):** tercera liga del mismo módulo. Dos vueltas con puntos por lugar (tabla «Puntos · 1.ª vuelta ·
   2.ª vuelta»), pestaña «Playoffs», temporada «2026-27», Charros como un solo club en dos ligas y sus juegos en vivo
-  como juegos de verdad. Aún sin selector de temporadas anteriores. Detalle en los pendientes.
+  como juegos de verdad. Temporadas anteriores de 2019-20 a 2025-26. Diseño aprobado por el dueño. Detalle en los pendientes.
 - **Decisión del dueño:** sin alineaciones ni jugadores (el proveedor no los da); se dice en pantalla.
 - **Lo esencial:** el proveedor solo da el juego (carreras por entrada, hits y errores), la tabla, el historial y los
   momios. **No da nada de jugadores** (ni alineación, ni abridores, ni estadísticas), ni jugada por jugada, ni estadio.

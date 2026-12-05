@@ -117,15 +117,22 @@ const BB = (function () {
      Empates en una vuelta: porcentaje, luego los juegos entre ellos y luego carreras anotadas entre permitidas. ── */
   const PTS = [10, 9, 8, 7, 6, 5.5, 5, 4.5, 4, 3.5], fpt = x => x == null ? '—' : Number.isInteger(x) ? String(x) : x.toFixed(1);
   const h2h = (gs, a, b) => { let d = 0; for (const g of gs) if (has(g, a) && has(g, b)) d += won(g) === a ? 1 : -1; return d; };
-  const byV = gs => (a, b) => b.pct - a.pct || h2h(gs, b.t, a.t) || b.rf / (b.ra || 1) - a.rf / (a.ra || 1);
+  /* Empates de la LMP: entre dos equipos, quién ganó más juegos entre ellos; entre tres o más, carreras anotadas entre
+     permitidas. Con esa regla salen 13 de las 14 tablas de vuelta oficiales de 2019-20 a 2025-26 (bbh_prep.py). */
+  const tieSort = (rows, gs, key) => { const ra = s => s.rf / (s.ra || 1), K = s => key(s).map(x => Math.round(x * 1e6)), cmp = (a, b) => { const x = K(a), y = K(b); for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return y[i] - x[i]; return 0; };
+    const l = [...rows].sort(cmp), out = [];
+    for (let i = 0; i < l.length;) { let j = i + 1; while (j < l.length && !cmp(l[i], l[j])) j++; const g = l.slice(i, j);
+      if (g.length === 2) { const d = h2h(gs, g[0].t, g[1].t); if (d < 0 || (!d && ra(g[1]) > ra(g[0]))) g.reverse(); } else if (g.length > 2) g.sort((x, y) => ra(y) - ra(x));
+      out.push(...g); i = j; }
+    return out; };
   function vuelta(k, v) {
-    return memo('vt' + k + v, () => { const mine = g => g.lg === k && g.y === B.season && kindOf(g) === 'r' && half(g) === v, gs = regular(k).filter(mine), all = ALL.filter(mine), st = standOf(k, gs), rows = teamsOf(k).map(t => st[t]).sort(byV(gs));
+    return memo('vt' + k + v, () => { const mine = g => g.lg === k && g.y === B.season && kindOf(g) === 'r' && half(g) === v, gs = regular(k).filter(mine), all = ALL.filter(mine), st = standOf(k, gs), rows = tieSort(teamsOf(k).map(t => st[t]), gs, s => [s.pct]);
       const started = gs.length > 0, over = started && !all.some(open), last = [...all].reverse().find(g => g.st !== 'canc' && g.st !== 'post'), first = all[0];
       return {v, st, rows, started, over, first, last, pts:Object.fromEntries(rows.map((s, i) => [s.t, started ? PTS[i] : null]))}; });
   }
   function general(k) {              // la tabla de puntos: los de la primera vuelta más los de la segunda (al día de hoy mientras se juega)
     return memo('gn' + k, () => { const v1 = vuelta(k, 0), v2 = vuelta(k, 1), st = stand(k), gs = regular(k);
-      const l = teamsOf(k).map(t => { const s = st[t]; s.p1 = v1.pts[t]; s.p2 = v2.pts[t]; s.pts = (s.p1 || 0) + (s.p2 || 0); return s; }).sort((a, b) => b.pts - a.pts || byV(gs)(a, b));
+      const l = tieSort(teamsOf(k).map(t => { const s = st[t]; s.p1 = v1.pts[t]; s.p2 = v2.pts[t]; s.pts = (s.p1 || 0) + (s.p2 || 0); return s; }), gs, s => [s.pts, s.pct]);
       return {l, v1, v2}; });
   }
   const byPct = (a, b) => b.pct - a.pct || (b.rf - b.ra) - (a.rf - a.ra);

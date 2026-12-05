@@ -147,3 +147,6 @@ button.tr{width:100%;font-family:inherit;text-align:left}
 .sec.bboff .mrw{background:var(--card);padding:12px 14px}.sec.bboff .mrw .n{text-align:right}.sec.bboff .mrw:first-of-type{border-radius:14px 14px 0 0}.sec.bboff .mrw:last-child{border-radius:0 0 14px 14px}.sec.bboff .mrw:first-of-type:last-child{border-radius:14px}
 .tseg.bbclub{margin:10px auto 2px;max-width:290px}
 table.mini td b{color:var(--t1);font-weight:800}
+
+/* Equipos en cuatro columnas (LMB y LMP): el nombre completo cabe en una línea */
+.tiles.c4 .tile.tm3{padding:10px 2px}.tiles.c4 .tile.tm3 b{font-size:10.5px;letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}

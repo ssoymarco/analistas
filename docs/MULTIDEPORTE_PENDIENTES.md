@@ -1072,8 +1072,8 @@ Código: `docs/prototipos/f1/bb.js`, `bb.css`, `bb_prep.py`. En el prototipo se 
 - [x] Búsqueda dentro de béisbol (ver abajo).
 - [x] Paso 5: En vivo, con la muestra de la medición (ver abajo).
 - [x] LMP como liga completa en el prototipo (5-dic-2026; ver su sección abajo).
-- [ ] LMP: temporadas anteriores en el selector de temporada (datos ya bajados, 2013-14 a 2025-26; falta armarlas:
-      el formato de puntos cambió entre años y hay que comprobar cada una).
+- [x] LMP: temporadas anteriores en el selector de temporada, de 2019-20 a 2025-26 (5-dic-2026). Las de 2013-14 a
+      2018-19 no se pueden armar: al proveedor le faltan juegos.
 - [ ] LMP: cuadro real de playoffs cuando el proveedor publique los juegos de enero (hoy se ven los cruces proyectados).
 - [ ] Servidor `bb_*` (lista abajo). Sin él no hay onda: el proveedor no guarda hits por entrada.
 - [ ] Ver la lectura de momios con un juego real de MLB o LMB en cuanto el proveedor los publique (temporada 2027).
@@ -1158,7 +1158,7 @@ Código: bloque «En vivo» de `bb.js`, `bb_live_prep.py` (arma `proto/bb_live.j
   pocos minutos.
 - Al terminar, el juego queda como cualquier juego terminado, con la onda y el minuto a minuto guardados.
 
-### Béisbol: Liga Mexicana del Pacífico como liga completa (pedido del dueño, 5-dic-2026; **diseñado en el prototipo**, por confirmar)
+### Béisbol: Liga Mexicana del Pacífico como liga completa (pedido del dueño, 5-dic-2026; **diseño aprobado por el dueño el 5-dic-2026**)
 Pedido: «Quiero lanzar béisbol en la app ya, con la Liga Mexicana del Pacífico como liga completa (está en temporada),
 además de MLB y LMB». Código: `bb_prep.py` (tabla `LMP`), `bb.js` (vueltas, puntos y playoffs), `bb_live_prep.py`,
 `ap.js` (bienvenida) y `la.js` (Live Activity). Datos bajados el 5-dic-2026 (unas 35 llamadas de la cuenta de béisbol).
@@ -1169,8 +1169,9 @@ además de MLB y LMB». Código: `bb_prep.py` (tabla `LMP`), `bb.js` (vueltas, p
   empieza de cero y los puntos se suman.
 - **Clasifican los ocho con más puntos** (1 vs 8, 2 vs 7, 3 vs 6, 4 vs 5). Primera ronda, semifinal y Serie Final, todas
   a ganar 4 de 7; el mejor sembrado abre en casa. El campeón va a la Serie del Caribe.
-- Desempates dentro de una vuelta: porcentaje, juegos entre ellos y carreras anotadas contra permitidas. En la tabla
-  general: puntos y luego lo mismo.
+- **Desempates** (regla comprobada con las tablas oficiales de 2019-20 a 2025-26): entre **dos** equipos con el mismo
+  porcentaje, quién ganó más juegos entre ellos; entre **tres o más**, carreras anotadas entre permitidas. En la tabla
+  general: puntos, luego porcentaje y la misma regla.
 - La tabla de la primera vuelta calculada por el prototipo **coincide con la oficial** (Naranjeros 21-14, 10 pts …
   Mayos 9-26, 3.5 pts).
 
@@ -1186,7 +1187,7 @@ además de MLB y LMB». Código: `bb_prep.py` (tabla `LMP`), `bb.js` (vueltas, p
 - Historial: 13 temporadas (2013-14 a 2025-26), 4,386 juegos. Con ellos la LMP tiene su propia tabla de probabilidad
   de ganar para el flujo del juego.
 
-**Decisiones de diseño (por confirmar con el dueño):**
+**Decisiones de diseño (aprobadas por el dueño, 5-dic-2026: «Apruebo el diseño de la LMP»):**
 - **Tercera liga del módulo de béisbol**, no un deporte aparte. La tarjeta de Béisbol dice «MLB, LMB y LMP».
 - **Inicio**: primero las ligas que sigues; luego MLB, LMB y LMP. Hoy la LMP sale primera sola porque las otras
   descansan; ellas quedan abajo en una fila compacta «Fuera de temporada» (campeón y cuándo vuelven). El encabezado de
@@ -1211,8 +1212,26 @@ además de MLB y LMB». Código: `bb_prep.py` (tabla `LMP`), `bb.js` (vueltas, p
   nombres caben en la tarjeta y en la isla; cuando un nombre pasa de 10 letras (Algodoneros), los dos van con siglas.
 - **Antes de que empiece la temporada** (agosto): la tabla no sale en ceros; dice cuándo arranca y cómo se juega.
 
-**Lo que falta:** temporadas anteriores de la LMP en el selector (datos ya bajados) y el cuadro real de playoffs en
-enero.
+**Temporadas anteriores de la LMP (pedido del dueño, 5-dic-2026; hecho en el prototipo):**
+- Se ofrecen **siete: de 2019-20 a 2025-26** (las de diez equipos), en la pastilla de la temporada del perfil de la
+  liga. Cada una abre lo mismo que la temporada en curso: Clasificación (`Puntos · 1.ª vuelta · 2.ª vuelta`), Playoffs
+  (campeón y las siete series con cada juego), Números y Equipos, con los nombres de entonces (Sultanes de Monterrey
+  hasta 2024-25; «Tucson» en 2025-26, que abre el perfil de los Mayos).
+- **Comprobado contra las tablas oficiales:** el récord de cada equipo en cada vuelta, los puntos y el orden de la
+  tabla general coinciden en las siete temporadas, y el orden cuadra con los cruces de la primera ronda (1-8, 2-7, 3-6
+  y 4-5). El lugar que se guarda en cada vuelta es el oficial; la regla de desempates lo reproduce en 13 de las 14
+  tablas (falla un triple empate de la primera vuelta 2019-20).
+- **La primera vuelta no siempre dura 35 juegos**: el corte es por fecha y cambia cada año (21-nov-2019, 26-nov-2020,
+  11-nov-2021, 20-nov-2022, 23-nov-2023, 21-nov-2024, 23-nov-2025, 22-nov-2026). Está en `LMP_CORTE` (`bbh_prep.py`).
+- **Juegos que no se jugaron**: se dice cuántos en cada temporada (51 en 2020-21, por la pandemia). En 2020-21 hay un
+  juego que la liga dio por ganado a Águilas (9-0, descalificación de Yaquis, 22-nov-2020): el proveedor lo tiene como
+  pospuesto y se agregó a mano.
+- **De 2013-14 a 2018-19 no se ofrecen**: al proveedor le faltan unos 46 de los 272 juegos de cada temporada y sin
+  ellos no salen las tablas. Además el formato era otro (ocho equipos, seis clasificados y el mejor perdedor). Los
+  campeones de esos años sí cuadran con los playoffs que trae el proveedor.
+- Código: `bbh_prep.py` (función `lmp`), `bbh.js` y `proto/bbh_lmp_<año>.json`.
+
+**Lo que falta:** el cuadro real de playoffs de 2026-27, en enero.
 
 **Para quien construye la app (corregir en el servidor de béisbol, `docs/BEISBOL_SERVIDOR.md` sección 5 y
 `functions/src/baseball/standings.ts`):**
@@ -1221,7 +1240,8 @@ enero.
 - **Corte de la vuelta**: es por **fecha** (la segunda vuelta empezó el 24-nov-2026), no por número de juego. Guasave y
   Mazatlán jugaron 32 juegos en la primera vuelta (una serie cancelada), así que partir en 1–34 y 35–68 les pasa tres
   juegos de la segunda vuelta a la primera.
-- **Desempate dentro de una vuelta**: porcentaje, juegos entre ellos y carreras anotadas contra permitidas.
+- **Desempate dentro de una vuelta**: entre dos equipos, juegos entre ellos; entre tres o más, carreras anotadas
+  entre permitidas (comprobado con siete temporadas; ver arriba).
 - **Los puntos de una vuelta en curso se muestran** en cursiva («si terminara hoy»); no hay que esperar a que acabe.
 - Rondas en pantalla: «Primera ronda», «Semifinal» y «Serie Final»; la pestaña se llama «Playoffs»; la temporada,
   «2026-27».
