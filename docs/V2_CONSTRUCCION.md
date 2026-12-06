@@ -725,6 +725,16 @@ copiarlos: cada uno calca las medidas de la pieza real que reemplaza y usa los g
 - Se quedan como texto, a propósito: «Cargando la temporada…» de las temporadas pasadas (dice qué está cargando).
 - Vistos dibujados en navegador (claro y oscuro); sin ver en teléfono.
 
+### Avisos de NFL más cortos (decisión del dueño, 6-dic-2026)
+
+- Anotación (N4): arriba «🏈 ¡Touchdown de Bills!» y abajo solo «Bills 7-7 Patriots · 1.º cuarto» (antes llevaba también
+  el anotador y la jugada). Igual para gol de campo y safety.
+- Patada inicial (N3): arriba «🏈 ¡Patada inicial!» y abajo «49ers en Giants · Semana 13» (antes el cruce iba arriba y
+  abajo decía «NFL · Semana 13»).
+- `functions/src/nfl/detect.ts`; tabla de `docs/NOTIFICACIONES_REGLAS.md` al día. **Necesita subir el servidor**
+  (`scripts/avisos-deportes.sh`). Los avisos de inicio de NBA y béisbol siguen con el formato anterior: falta decidir
+  si se igualan.
+
 ### Decisiones que faltan del dueño
 
 - Reloj de la tarjeta de fútbol: con segundos o solo «67'».

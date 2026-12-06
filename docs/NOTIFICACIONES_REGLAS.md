@@ -173,8 +173,8 @@ Sin aviso por cada canasta (serían cientos por partido).
 | --- | --- | --- | --- | --- | --- |
 | N1 | Recordatorio, a los 5, 15 o 30 min que elegiste en «¿Cuánto antes?» | ⏰ Chiefs en Rams empieza en 15 min | Recordatorio | Seguidores y quien sigue solo ese partido | No |
 | N2 | Inactivos confirmados (90 min antes) | 📋 Inactivos de Chiefs en Rams · con los nombres de los más importantes | Inactivos confirmados | Seguidores | No |
-| N3 | Empieza | 🏈 ¡Patada inicial! · Chiefs en Rams | Inicio del partido | Seguidores | No |
-| N4 | Anotación: touchdown, gol de campo o safety (el punto extra va dentro del mismo aviso) | 🏈 ¡Touchdown de Chiefs! · T. Kelce, pase de 12 yardas · Chiefs 14-7 Rams · 2.º cuarto | Anotaciones | Seguidores y quien sigue solo ese partido (sin duplicar) | Sí |
+| N3 | Empieza | 🏈 ¡Patada inicial! · abajo: Chiefs en Rams · Semana 13 (decisión del dueño, 6-dic-2026) | Inicio del partido | Seguidores | No |
+| N4 | Anotación: touchdown, gol de campo o safety (el punto extra va dentro del mismo aviso) | 🏈 ¡Touchdown de Chiefs! · abajo solo: Chiefs 14-7 Rams · 2.º cuarto (sin anotador ni jugada; decisión del dueño, 6-dic-2026) | Anotaciones | Seguidores y quien sigue solo ese partido (sin duplicar) | Sí |
 | N5 | Cierre apretado: una vez, la primera vez que en el último cuarto la diferencia es de 8 puntos o menos. También si se va a tiempo extra. | 🔥 Cierre apretado · Chiefs 24-21 Rams · 4.º cuarto | Cierre apretado | Seguidores | Sí |
 | N6 | Final | 🏁 Final · Chiefs 27-24 Rams | Final del partido | Seguidores | Sí |
 | N7 | Tu jugador anota | ⭐ ¡Touchdown de T. Kelce! · Chiefs 14-7 Rams | Jugador seguido | Jugador (no se duplica si sigues al equipo con anotaciones encendidas) | Sí |

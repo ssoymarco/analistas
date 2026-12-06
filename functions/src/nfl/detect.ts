@@ -112,37 +112,6 @@ export function shortName(n: string | null | undefined): string {
   return `${p[0][0]}. ${p.slice(1).join(' ')}`;
 }
 
-const yd = (n: number) => `${n} ${n === 1 ? 'yarda' : 'yardas'}`;
-
-/** The prototype's translation of the provider's play text (playTxt), shortened for a push. */
-export function playText(p: NflScoringPlay): { main: string; extra: string } {
-  const c = p.text ?? '';
-  const pm = /\(([^)]*)\)\s*$/.exec(c);
-  const body = c.replace(/\s*\([^)]*\)\s*$/, '');
-  let m: RegExpExecArray | null;
-  let main: string;
-  if ((m = /(\d+) Yds? Field Goal/i.exec(body))) main = `gol de campo de ${yd(+m[1])}`;
-  else if ((m = /(\d+) Yds? pass from (.+)$/i.exec(body))) main = `pase de ${yd(+m[1])} de ${shortName(m[2])}`;
-  else if ((m = /(\d+) Yds? Interception Return/i.exec(body))) main = `intercepción regresada ${yd(+m[1])}`;
-  else if ((m = /(\d+) Yds? Fumble (Return|Recovery)/i.exec(body))) main = `balón suelto regresado ${yd(+m[1])}`;
-  else if ((m = /(\d+) Yds? Kickoff Return/i.exec(body))) main = `patada de salida regresada ${yd(+m[1])}`;
-  else if ((m = /(\d+) Yds? Punt Return/i.exec(body))) main = `despeje regresado ${yd(+m[1])}`;
-  else if ((m = /(\d+) Yds? return of blocked punt/i.exec(body))) main = `despeje bloqueado y regresado ${yd(+m[1])}`;
-  else if (/Fumble Recovery in End Zone/i.test(body)) main = 'balón suelto recuperado en la zona de anotación';
-  else if ((m = /(\d+) Yds? (Rush|Run)/i.exec(body))) main = `acarreo de ${yd(+m[1])}`;
-  else if (/Safety/i.test(body)) main = 'safety';
-  else main = body;
-  let extra = '';
-  if (pm) {
-    const x = pm[1];
-    extra = /Two-Point.*Fail/i.test(x) ? 'conversión de 2 fallada'
-      : /Two-Point/i.test(x) ? 'conversión de 2 buena'
-        : /(Fail|No Good|Miss|Block)/i.test(x) ? 'punto extra fallado'
-          : /Kick$/i.test(x) ? '' : x;
-  }
-  return { main, extra };
-}
-
 function playTitle(type: string, team: string): string {
   if (type === 'TD') return `🏈 ¡Touchdown de ${team}!`;
   if (type === 'FG') return `🏈 ¡Gol de campo de ${team}!`;
@@ -183,7 +152,8 @@ export function detectGameEvents(prev: LiveState | undefined, g: NflGameDoc, sta
   const out: NflEvent[] = [];
   if (g.status === 'live' && prev && prev.st === 'NS' && !state.start) {
     state.start = 1;
-    out.push(ev('start', g, `🏈 ¡Patada inicial! · ${matchup(g)}`, tag(g), teamTopics(g, NflTopics.teamStart)));
+    // Owner (6-dic-2026): the title alone, and below the game and its week («49ers en Giants · Semana 13»; no «NFL»).
+    out.push(ev('start', g, '🏈 ¡Patada inicial!', [matchup(g), g.roundLabel].filter(Boolean).join(' · '), teamTopics(g, NflTopics.teamStart)));
   }
   if (isCloseFinish(g) && !state.close) {
     state.close = 1;
@@ -205,11 +175,9 @@ export function playEvents(g: NflGameDoc, plays: NflScoringPlay[], known: number
   plays.slice(known).forEach((p, i) => {
     const n = known + i + 1;
     const team = p.teamId === g.homeTeam.id ? g.homeTeam : g.awayTeam;
-    const t = playText(p);
-    const who = p.playerName ? `${shortName(p.playerName)}, ` : '';
-    const detail = `${who}${t.main}${t.extra ? ` · ${t.extra}` : ''}`;
     const sl = scoreLine(g, p.away, p.home);
-    out.push(ev('score', g, playTitle(p.type, team.shortName), `${detail} · ${sl} · ${quarterLabel(p.quarter)}`,
+    // Owner (6-dic-2026): only the score and the quarter below; who scored and how made the push too long.
+    out.push(ev('score', g, playTitle(p.type, team.shortName), [sl, quarterLabel(p.quarter)].filter(Boolean).join(' · '),
       teamTopics(g, NflTopics.teamScoring), String(n)));
     if (p.playerId && (p.type === 'TD' || p.type === 'FG')) {
       const what = p.type === 'TD' ? 'Touchdown' : 'Gol de campo';
