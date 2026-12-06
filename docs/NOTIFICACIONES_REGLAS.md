@@ -157,7 +157,7 @@ gran noche) quedaron como se propusieron.
 | N.º | Evento | Aviso | Interruptor | Quién lo recibe | Modo Estadio |
 | --- | --- | --- | --- | --- | --- |
 | B1 | Recordatorio, a los 5, 15 o 30 min que elegiste en «¿Cuánto antes?» | ⏰ Lakers vs Celtics empieza en 15 min | Recordatorio | Seguidores y quien sigue solo ese partido | No |
-| B2 | Empieza | 🏀 ¡Empieza! · Lakers vs Celtics | Inicio del partido | Seguidores | No |
+| B2 | Empieza | 🏀 ¡Empieza! · abajo: Lakers vs Celtics · NBA (decisión del dueño, 6-dic-2026) | Inicio del partido | Seguidores | No |
 | B3 | Cierre apretado: una vez por partido, la primera vez que en el último cuarto la diferencia es de 5 puntos o menos con 5 minutos o menos por jugar. También si se va a tiempo extra. | 🔥 Cierre apretado · Lakers 98-96 Celtics · 4.º cuarto | Cierre apretado | Seguidores | Sí |
 | B4 | Final | 🏁 Final · Lakers 110-104 Celtics | Final del partido | Seguidores | Sí |
 | B5 | Gran noche de tu jugador, al terminar el partido: 30 puntos o más, o triple-doble | ⭐ L. Dončić: 41 puntos, 9 rebotes, 8 asistencias | Jugador seguido | Quien sigue al jugador (aunque siga al equipo: es otro aviso) | Sí |
@@ -186,7 +186,7 @@ Sin aviso por cada canasta (serían cientos por partido).
 | N.º | Evento | Aviso | Interruptor | Quién lo recibe | Modo Estadio |
 | --- | --- | --- | --- | --- | --- |
 | E1 | Recordatorio | ⏰ Yankees vs Dodgers empieza en 15 min (visitante primero, como los demás avisos; decisión del dueño, 6-dic-2026) | Recordatorio | Seguidores | No |
-| E2 | Empieza | ⚾ ¡Play ball! · Yankees en Dodgers | Inicio del juego | Seguidores | No |
+| E2 | Empieza | ⚾ ¡Play ball! · abajo: Yankees en Dodgers · MLB (decisión del dueño, 6-dic-2026) | Inicio del juego | Seguidores | No |
 | E3 | Cada carrera (apagado de fábrica: pueden ser muchos) | ⚾ Carrera de Dodgers · Yankees 2-3 Dodgers · baja de la 5.ª | Cada carrera | Seguidores | Sí |
 | E4 | Cambio de ventaja: un equipo toma la delantera o empata | 🔄 Dodgers le da la vuelta · Yankees 2-3 Dodgers · baja de la 5.ª | Cambio de ventaja | Seguidores | Sí |
 | E5 | Cierre apretado: una vez, al empezar la 8.ª entrada o después, con empate o una carrera de diferencia | 🔥 Cierre apretado · Yankees 3-3 Dodgers · alta de la 8.ª | Cierre apretado | Seguidores | Sí |

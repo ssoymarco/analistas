@@ -732,8 +732,10 @@ copiarlos: cada uno calca las medidas de la pieza real que reemplaza y usa los g
 - Patada inicial (N3): arriba «🏈 ¡Patada inicial!» y abajo «49ers en Giants · Semana 13» (antes el cruce iba arriba y
   abajo decía «NFL · Semana 13»).
 - `functions/src/nfl/detect.ts`; tabla de `docs/NOTIFICACIONES_REGLAS.md` al día. **Necesita subir el servidor**
-  (`scripts/avisos-deportes.sh`). Los avisos de inicio de NBA y béisbol siguen con el formato anterior: falta decidir
-  si se igualan.
+  (`scripts/avisos-deportes.sh`; subido el 6-dic-2026).
+- Los avisos de inicio de NBA y béisbol se igualaron el mismo día: «🏀 ¡Empieza!» con «Lakers vs Celtics · NBA» abajo y
+  «⚾ ¡Play ball!» con «Yankees en Dodgers · MLB» abajo (la liga se queda porque hay varias). **Necesita subir**
+  `scripts/avisos-deportes.sh` (NBA) y `scripts/subir-beisbol.sh` (béisbol).
 
 ### Decisiones que faltan del dueño
 

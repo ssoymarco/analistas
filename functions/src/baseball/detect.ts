@@ -121,7 +121,8 @@ export function detectGameEvents(prev: LiveMem | undefined, g: BbGameDoc, mem: L
 
   if (live && prev && prev.st === 'NS' && !mem.start) {
     mem.start = 1;
-    out.push(ev('start', g, `⚾ ¡Play ball! · ${g.away.shortName} en ${g.home.shortName}`, lg, teams(g, BbTopics.teamStart)));
+    // Owner (6-dic-2026): the title alone, and below the game and its league, as the NFL kick-off.
+    out.push(ev('start', g, '⚾ ¡Play ball!', [`${g.away.shortName} en ${g.home.shortName}`, lg].filter(Boolean).join(' · '), teams(g, BbTopics.teamStart)));
   }
 
   const nowLead: 0 | 1 | null = as > hs ? 0 : hs > as ? 1 : null;

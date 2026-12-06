@@ -128,7 +128,8 @@ export function detectGameEvents(prev: LiveState | undefined, g: BkGameDoc, stat
   const out: BkEvent[] = [];
   if (g.status === 'live' && prev && prev.st === 'NS' && !state.start) {
     state.start = 1;
-    out.push(ev('start', g, `🏀 ¡Empieza! · ${matchup(g)}`, g.league, teamTopics(g, BkTopics.teamStart)));
+    // Owner (6-dic-2026): the title alone, and below the game and its league, as the NFL kick-off.
+    out.push(ev('start', g, '🏀 ¡Empieza!', [matchup(g), g.league].filter(Boolean).join(' · '), teamTopics(g, BkTopics.teamStart)));
   }
   if (isCloseFinish(g) && !state.close) {
     state.close = 1;

@@ -182,7 +182,10 @@ async function main() {
   eq('E8 el más fuerte: eliminado', evs.find(e => e.kind === 'rival').title, '😈 Yankees queda eliminado');
   eq('E1 recordatorio', [detect.reminderEvent(G({ status: 'scheduled' }), 15).title, notify.conditionFor(detect.reminderEvent(G({}), 5))],
     ['⏰ Yankees vs Dodgers empieza en 15 min', "('bb_team_25_reminder' in topics || 'bb_team_18_reminder' in topics || 'bb_game_9' in topics) && 'bb_lead_5' in topics && !('bb_mute_9' in topics)"]);
-  eq('E2 play ball', detect.detectGameEvents({ ...mem0, st: 'NS', as: null, hs: null }, G({ inning: 1, half: 0 }), { ...mem0 })[0].title, '⚾ ¡Play ball! · Yankees en Dodgers');
+  {
+    const pb = detect.detectGameEvents({ ...mem0, st: 'NS', as: null, hs: null }, G({ inning: 1, half: 0 }), { ...mem0 })[0];
+    eq('E2 play ball: el título solo y abajo el juego y la liga', [pb.title, pb.body], ['⚾ ¡Play ball!', 'Yankees en Dodgers · MLB']);
+  }
 
   // ── Calendario, series y tablas con temporadas completas ──────────────────
   const mlb = api('games_1_2026');
