@@ -48,13 +48,13 @@ import {
 } from './live-detect';
 import { sweepEstadioSessions } from './estadio';
 import { checkFeedStalls } from './feed-stall';
-import { sendLiveActivityUpdates } from './live-activities';
+import { openFootballActivityIds, sendLiveActivityUpdates } from './live-activities';
 import { laFootballAuto } from '../la/fb';
 import {
   compactLiveStats, isFinishedShort, isLiveShort, mapFixtureToDetail, mapFixtureToMatch,
 } from './mapping';
 import { dispatchFootballChanges, dispatchPlayerLineups } from './notify';
-import { FB_PACE, pacedPolls } from './pace';
+import { FB_PACE, pacedPolls, WATCH_QUIET_SEC, watchedDue } from './pace';
 import {
   acquireLease, COL, commitSets, detailWrite, loadGateEntries, loadLiveSnapshot, loadQuota,
   markStandingsDirty, matchWrite, releaseLease, rowHash, saveLiveSnapshot, saveQuota,
@@ -248,7 +248,11 @@ export async function pollFootballLive(): Promise<void> {
       const pollStart = Date.now();
       const nowSec = Math.floor(pollStart / 1000);
       try {
-        totalChanges += await runPoll(store, nowSec, { enrich: i === 0 && cadence.enrich, firstOfMinute: i === 0, estadioExtraSec });
+        totalChanges += await runPoll(store, nowSec, {
+          enrich: i === 0 && cadence.enrich, firstOfMinute: i === 0, estadioExtraSec,
+          // Same quota guard as the enrichment: nothing extra when the day runs short.
+          watch: i === 0 && remaining >= 300,
+        });
       } catch (err) {
         logger.error(`fbPollLive: poll ${i + 1}/${cadence.polls} failed`, { err: String(err) });
       }
@@ -275,7 +279,7 @@ export async function pollFootballLive(): Promise<void> {
 async function runPoll(
   store: StoredSnapshot,
   nowSec: number,
-  opts: { enrich: boolean; firstOfMinute: boolean; estadioExtraSec?: number },
+  opts: { enrich: boolean; firstOfMinute: boolean; estadioExtraSec?: number; watch?: boolean },
 ): Promise<number> {
   // 1. Live feed + matches missing from it.
   // An old fixture the feed lists as in play for a few minutes (provider glitch) is not a live match.
@@ -356,6 +360,31 @@ async function runPoll(
     }
     const settled = mapRows(extra.settled, store, nowSec);
     writes.push(...settled.writes);
+  }
+  // Matches below the priority bar that someone has on a Live Activity: the
+  // card's strip (possession, shots on target, corners) needs the live
+  // statistics, which only the priority matches were getting. One call for up
+  // to 20 of them every 4 minutes; only the row's compact stats are kept.
+  if (opts.watch) {
+    try {
+      const due = watchedDue({
+        watched: await openFootballActivityIds(), matches: store.matches, enrichedAt: store.enrichedAt,
+        nowSec, everySec: DETAIL_EVERY_SEC_PRIORITY, priority: PRIORITY_POPULARITY, isLive: isLiveShort,
+      });
+      if (due.length) {
+        for (const id of due) store.enrichedAt[id] = nowSec;
+        for (const f of await fetchByIds(due)) {
+          const id = String(f.fixture.id);
+          const entry = store.matches[id];
+          const stats = compactLiveStats(f);
+          if (entry && stats) entry.ls = stats;   // written with the row on the next poll
+          // No statistics (yet, or ever: many small leagues have none) → ask again much later.
+          else store.enrichedAt[id] = nowSec + WATCH_QUIET_SEC - DETAIL_EVERY_SEC_PRIORITY;
+        }
+      }
+    } catch (err) {
+      logger.warn('fbPollLive: watched matches stats failed', { err: String(err) });
+    }
   }
   if (detailSources.length) {
     const unique = new Map(detailSources.map(f => [String(f.fixture.id), f]));

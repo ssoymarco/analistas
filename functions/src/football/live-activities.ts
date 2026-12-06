@@ -311,6 +311,19 @@ async function sendAndroid(
   return true;
 }
 
+
+/** Ids of the football matches with an open Live Activity (numeric ids: the
+ *  other sports carry a prefix and have their own poller). */
+export async function openFootballActivityIds(): Promise<Set<string>> {
+  const snap = await db.collection(COLLECTION).where('ended', '==', false).limit(200).get();
+  const ids = new Set<string>();
+  snap.forEach(d => {
+    const id = (d.data() as RegDoc).matchId;
+    if (/^\d+$/.test(id ?? '')) ids.add(id);
+  });
+  return ids;
+}
+
 /**
  * Punto de entrada — llamado desde executeSinglePoll tras el batch write.
  * `matchDocs` = partidos del ciclo (live + próximos a empezar). NUNCA lanza.

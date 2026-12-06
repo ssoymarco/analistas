@@ -688,6 +688,25 @@ En la pestaña Partidos de la liga de fútbol (`league/panes/PartidosPane.tsx`),
   de noviembre al 1 de diciembre»; un solo día, la fecha completa. Textos `lx.rangeSameMonth` y `lx.rangeFull` en los
   siete idiomas. Sin ver en teléfono.
 
+### Encabezado del partido de fútbol sin «Local · 12.º» (cambio pedido por el dueño, 6-dic-2026; falta llevarlo al prototipo)
+
+Debajo del nombre de cada equipo ya no sale la línea «Local · 12.º» / «Visitante · 6.º» (`match/MatchScreen.tsx`).
+Distinto del prototipo a propósito. El lugar en la tabla se sigue calculando: lo usa la tarjeta de la pantalla de bloqueo.
+
+### Franja de estadísticas de la tarjeta de fútbol en partidos pequeños (6-dic-2026)
+
+La franja «Posesión · A puerta · Córners · Amarillas» de la Live Activity sale cuando el partido trae estadísticas en
+vivo. Hasta hoy el servidor solo las pedía para los partidos prioritarios (popularidad ≥ 20), así que en ligas pequeñas
+nunca salía.
+
+- `fbPollLive` ahora pide también las de los partidos pequeños **que alguien tiene en una Live Activity**: una consulta
+  para hasta 20 partidos cada 4 minutos (`watchedDue` en `football/pace.ts`). Si el proveedor no da estadísticas de esa
+  liga (pasa en muchas: Liga 1 de Indonesia, por ejemplo), vuelve a preguntar cada 15 minutos. Se apaga con la misma
+  guarda de cuota que el resto (menos de 300 consultas en el día).
+- Si la liga no tiene estadísticas, la tarjeta sale sin franja: no hay de dónde sacarlas.
+- **Necesita subir el servidor** (`scripts/subir-futbol.sh`). Comprobado con `scripts/fb-tests/la.check.js`; sin ver en
+  teléfono.
+
 ### Decisiones que faltan del dueño
 
 - Reloj de la tarjeta de fútbol: con segundos o solo «67'».

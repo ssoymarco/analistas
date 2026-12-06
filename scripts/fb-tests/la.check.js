@@ -269,6 +269,27 @@ async function main() {
   await auto.autoStartPass([ag]);
   check('al terminar una de F, entra la pendiente', sent.some(m => m.token === 'f_F' && m.apns && m.apns.payload.aps.event === 'start') && store.get('la_auto/bk-600').pending.length === 0);
 
+  // ── Fútbol: estadísticas para los partidos pequeños que alguien tiene en una tarjeta ──
+  {
+    const pace = lib('football/pace.js');
+    const live = st => st === '1H' || st === '2H' || st === 'HT';
+    const base = { nowSec: 10_000, everySec: 240, priority: 20, isLive: live };
+    const matches = { 1: { st: '2H', pp: 1 }, 2: { st: '1H', pp: 50 }, 3: { st: 'FT', pp: 0 }, 4: { st: '2H', pp: 0, g: 9_000 }, 5: { st: 'HT' } };
+    eq('pide solo los pequeños en juego (ni los prioritarios, ni los terminados, ni los que salieron de la lista)',
+      pace.watchedDue({ ...base, watched: ['1', '2', '3', '4', '5', '5', '77'], matches, enrichedAt: {} }), ['1', '5']);
+    eq('no repite antes de 4 minutos', pace.watchedDue({ ...base, watched: ['1', '5'], matches, enrichedAt: { 1: 9_900, 5: 9_700 } }), ['5']);
+    const quiet = 9_000 + pace.WATCH_QUIET_SEC - 240;
+    eq('sin estadísticas: espera 15 minutos', [9_000 + pace.WATCH_QUIET_SEC - 1, 9_000 + pace.WATCH_QUIET_SEC].map(nowSec =>
+      pace.watchedDue({ ...base, nowSec, watched: ['1'], matches, enrichedAt: { 1: quiet } }).length), [0, 1]);
+    const many = Object.fromEntries(Array.from({ length: 30 }, (_, i) => [String(100 + i), { st: '1H', pp: 0 }]));
+    eq('una sola consulta: 20 como mucho', pace.watchedDue({ ...base, watched: Object.keys(many), matches: many, enrichedAt: {} }).length, 20);
+
+    store.set('liveActivities/w1', { matchId: '1622860', ended: false, userId: 'w', deviceId: 'w', platform: 'ios' });
+    store.set('liveActivities/w2', { matchId: '1622861', ended: true, userId: 'w', deviceId: 'w2', platform: 'ios' });
+    const open = [...await fbLa.openFootballActivityIds()];
+    check('tarjetas abiertas de fútbol: solo ids numéricos y sin las terminadas', open.includes('1622860') && !open.includes('1622861') && open.every(id => /^\d+$/.test(id)), JSON.stringify(open));
+  }
+
   console.log(failed ? `\n${failed} FAIL` : '\nTodo bien.');
   process.exit(failed ? 1 : 0);
 }
