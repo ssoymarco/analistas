@@ -17,7 +17,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { AppState, Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
+import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { db } from '../firebase';
 import { getSavedFCMToken } from '../fcmInit';
 import {
@@ -216,6 +216,42 @@ export async function cacheFollowedCrests(list: Array<{ key: string; url: string
   AsyncStorage.setItem(CREST_KEY, JSON.stringify([...crestsDone].slice(-300))).catch(() => {});
 }
 
+/**
+ * Escudos de un partido (`crest_{clave}_{lado}.png`): la tarjeta no puede bajar nada de la red, así
+ * que hay que dejárselos guardados. Antes solo se guardaban al arrancarla desde el teléfono; la que
+ * arranca el servidor (encendida a mano antes de empezar, o de un equipo que sigues) salía con
+ * siglas en los equipos que no sigues (Bills–Patriots, capturas del dueño, 6-dic-2026).
+ * Una vez por partido y sesión; la tarjeta los pinta en su siguiente actualización.
+ */
+const crestsAsked = new Set<string>();
+export async function ensureLockCrests(key: string, crests?: { left: string | null; right: string | null }): Promise<void> {
+  if (!IOS || !lockSupported() || crestsAsked.has(key)) return;
+  crestsAsked.add(key);
+  try {
+    const c = crests ?? await crestsOfKey(key);
+    if (c && (c.left || c.right)) await prepareTeamCrests(key, c.left, c.right);
+    else crestsAsked.delete(key);
+  } catch {
+    crestsAsked.delete(key);
+  }
+}
+
+/** Los escudos de una tarjeta que no puso esta pantalla, leídos del partido. El visitante va a la
+ *  izquierda en NBA, NFL y béisbol; el local, en fútbol (functions/src/la). */
+async function crestsOfKey(key: string): Promise<{ left: string | null; right: string | null } | null> {
+  const sport = sportOfKey(key);
+  if (sport === 'f1') return null;
+  const id = sport === 'fb' ? key : key.slice(sport.length + 1);
+  const col = sport === 'fb' ? 'fb_matches' : `${sport}_games`;
+  const snap = await getDoc(doc(db, col, id));
+  if (!snap.exists()) return null;
+  const g = snap.data() as Record<string, { logo?: string } | undefined>;
+  const url = (u: string | undefined) => (u && /^https?:\/\//.test(u) ? u : null);
+  const home = url((g.homeTeam ?? g.home)?.logo);
+  const away = url((g.awayTeam ?? g.away)?.logo);
+  return sport === 'fb' ? { left: home, right: away } : { left: away, right: home };
+}
+
 // ── Registro de cada tarjeta: liveActivities/{clave}_{uid}_{deviceId} ───────
 
 async function register(key: string, extra: Record<string, unknown>): Promise<void> {
@@ -259,13 +295,32 @@ async function stop(key: string, state?: MatchActivityState, wasRunning = true):
     if (IOS) { if (wasRunning) await endMatchActivity(key, state, true); }
     else await cancelLiveScore(key);
   } catch { /* nada */ }
+  justStarted.delete(key);
   setManual(key, false);
   if (wasRunning) markEnded(key).catch(() => {});
 }
 
 /** Arranca la tarjeta ahora desde el teléfono. `byHand` false: es de un equipo que sigues y el
  *  arranque del servidor no llegó. 'full': ya hay tres puestas a mano. */
-export async function startLock(spec: LockSpec, byHand = true): Promise<'ok' | 'full' | 'failed'> {
+export function startLock(spec: LockSpec, byHand = true): Promise<'ok' | 'full' | 'failed'> {
+  // Un solo arranque a la vez por partido. Al encenderla a mano corrían dos: el del botón y el de
+  // «debería estar puesta y no lo está»; cada uno bajaba los escudos y luego pedía la tarjeta, y
+  // el segundo aún no veía la del primero: salían dos iguales (captura del dueño, 6-dic-2026).
+  // Recién puesta, iOS tarda un instante en contarla entre las activas: en ese rato no se pide otra.
+  const running = starting.get(spec.key);
+  if (running) return running;
+  if (Date.now() - (justStarted.get(spec.key) ?? 0) < JUST_STARTED_MS) return Promise.resolve('ok');
+  const p = startLockNow(spec, byHand)
+    .then(r => { if (r === 'ok') justStarted.set(spec.key, Date.now()); return r; })
+    .finally(() => { starting.delete(spec.key); });
+  starting.set(spec.key, p);
+  return p;
+}
+const starting = new Map<string, Promise<'ok' | 'full' | 'failed'>>();
+const justStarted = new Map<string, number>();
+const JUST_STARTED_MS = 5000;
+
+async function startLockNow(spec: LockSpec, byHand: boolean): Promise<'ok' | 'full' | 'failed'> {
   try {
     if (!IOS && !(await requestLiveScorePermission())) return 'failed';
     if (IOS && !areActivitiesEnabled()) return 'failed';
@@ -277,6 +332,7 @@ export async function startLock(spec: LockSpec, byHand = true): Promise<'ok' | '
       await stop(autos[autos.length - 1]);
     }
     if (IOS) {
+      crestsAsked.add(spec.key);
       if (spec.crests.left || spec.crests.right) await prepareTeamCrests(spec.key, spec.crests.left, spec.crests.right);
       const id = await startMatchActivity(spec.attrs, spec.state);
       if (!id) return 'failed';
@@ -310,7 +366,10 @@ export function initLockScreen(): () => void {
     subs.push(addActivityStartedListener(({ matchId }) => {
       markStarted(matchId);
       register(matchId, { createdAt: serverTimestamp() }).catch(() => {});
+      ensureLockCrests(matchId).catch(() => {});
     }));
+    // Las que ya están puestas (el servidor las arrancó con la app cerrada).
+    runningLockKeys().then(ks => { for (const k of ks) ensureLockCrests(k).catch(() => {}); }).catch(() => {});
     subs.push(addPushToStartTokenListener(tok => { device.startToken = tok; scheduleDeviceSync(); }));
     getPushToStartToken().then(tok => { if (tok) { device.startToken = tok; scheduleDeviceSync(); } }).catch(() => {});
   }
@@ -356,6 +415,13 @@ export function useLockScreen(spec: LockSpec | null, auto: boolean) {
     const sub = AppState.addEventListener('change', s => { if (s === 'active') check(); });
     return () => { alive = false; sub.remove(); };
   }, [supported, key]);
+
+  // Encendida o ya puesta: sus escudos quedan guardados (la que arranca el servidor no los trae).
+  useEffect(() => {
+    const sp = specRef.current;
+    if (!supported || !sp || sp.finished || !(on || running)) return;
+    ensureLockCrests(sp.key, sp.crests).catch(() => {});
+  }, [supported, key, on, running]);
 
   // Debería estar puesta y no lo está: se pone al abrir el partido.
   //  · Encendida a mano: en vivo, o antes de empezar si el servidor ya no la va a arrancar.

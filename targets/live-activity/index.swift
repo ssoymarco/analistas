@@ -715,6 +715,11 @@ struct ScoreCenter: View {
         }
       }
       .foregroundStyle(.white)
+      // Ancho propio, como el marcador: con reloj de 12 horas («3:25 p.m.») la hora no cabía en
+      // su tercio de la fila y salía «3:25 p....» (iPhone del dueño, 6-dic-2026).
+      .lineLimit(1)
+      .fixedSize(horizontal: true, vertical: false)
+      .layoutPriority(1)
     } else {
       let small = smallScore(attrs, state)
       let size: CGFloat = small ? 35 : 40

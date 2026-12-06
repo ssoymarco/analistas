@@ -751,6 +751,23 @@ segundos después se puso al día solo.
   como «…»: es el recorte que corrige la compilación del 6-dic (el marcador ya no se reparte en tercios). Falta que el
   dueño confirme si esa captura fue antes de instalarla; si fue después, hay que corregirlo de otra forma.
 
+### Tarjeta sin escudos y tarjeta doble (capturas del dueño, 6-dic-2026; sin ver en teléfono)
+
+Bills–Patriots: la tarjeta salía con las siglas en un círculo en lugar de los escudos; al quitarla y ponerla desde la
+app salieron los escudos, pero quedaron dos tarjetas iguales.
+
+- **Sin escudos.** La tarjeta no puede bajar nada de la red: la app le deja los escudos guardados. Solo lo hacía al
+  arrancarla desde el teléfono, o para los equipos que sigues. La que arranca el servidor (encendida a mano antes de
+  empezar, o de un equipo que sigues contra uno que no) salía con siglas. Ahora `ensureLockCrests`
+  (`services/lockScreen/index.ts`) los guarda por partido: al encender el botón, con el partido abierto, cuando aparece
+  una tarjeta que arrancó el servidor y al abrir la app con tarjetas puestas (lee los escudos del partido en Firestore).
+  La tarjeta los pinta en su siguiente actualización.
+- **Doble.** Al encender el botón corrían dos arranques a la vez (el del botón y el de «debería estar puesta y no lo
+  está»); cada uno bajaba los escudos y luego pedía la tarjeta, y el segundo aún no veía la del primero. `startLock`
+  ahora deja pasar uno solo por partido y no pide otra durante 5 s después de ponerla.
+- **Hora cortada antes de empezar** («3:25 p....» con reloj de 12 horas): corregido en el widget
+  (`targets/live-activity/index.swift`); **va en la siguiente compilación de iPhone**, no llega por aire.
+
 ### Decisiones que faltan del dueño
 
 - Reloj de la tarjeta de fútbol: con segundos o solo «67'».
