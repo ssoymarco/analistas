@@ -457,14 +457,18 @@ export const MatchScreen: React.FC<Props> = ({ route }) => {
               {hasScorers && (
                 <View style={s.fbgs}>
                   <View style={s.fbgsCol}>
-                    {scorers.home.map(line => (
-                      <Text key={line} style={[s.fbgsText, { color: v.t2, textAlign: 'right' }]}>{line}</Text>
+                    {scorers.home.map(g => (
+                      <Text key={g.name + g.mins} style={[s.fbgsText, { color: v.t2, textAlign: 'right' }]}>
+                        {g.name}{!!g.name && ' '}<Text style={{ color: v.t3 }}>{g.mins}</Text>
+                      </Text>
                     ))}
                   </View>
                   <Text allowFontScaling={false} style={s.fbgsBall}>⚽</Text>
                   <View style={s.fbgsCol}>
-                    {scorers.away.map(line => (
-                      <Text key={line} style={[s.fbgsText, { color: v.t2 }]}>{line}</Text>
+                    {scorers.away.map(g => (
+                      <Text key={g.name + g.mins} style={[s.fbgsText, { color: v.t2 }]}>
+                        {g.name}{!!g.name && ' '}<Text style={{ color: v.t3 }}>{g.mins}</Text>
+                      </Text>
                     ))}
                   </View>
                 </View>
@@ -531,8 +535,10 @@ const pad = (n: number) => String(n).padStart(2, '0');
 /**
  * Goleadores de cada lado, un renglón por jugador: «Camavinga 51'»,
  * «Rondón 70' (p), 82'», «Pérez 12' (pp)». Igual que `scorers()` del prototipo.
+ * El nombre y sus minutos van aparte: los minutos se pintan más tenues (decisión del dueño, 6-dic-2026).
  */
-function scorerLines(events: MatchEvent[]): { home: string[]; away: string[] } {
+interface ScorerLine { name: string; mins: string }
+function scorerLines(events: MatchEvent[]): { home: ScorerLine[]; away: ScorerLine[] } {
   const goals = events
     .filter(e => e.type === 'goal' || e.type === 'own-goal' || e.type === 'penalty-goal')
     .sort((a, b) => a.minute - b.minute || (a.addedTime ?? 0) - (b.addedTime ?? 0));
@@ -546,7 +552,7 @@ function scorerLines(events: MatchEvent[]): { home: string[]; away: string[] } {
     }
     return [...by.entries()].map(([key, mins]) => {
       const name = key.split('|')[0].replace(/^[A-ZÁÉÍÓÚ]\. /, '');
-      return `${name} ${mins.join(', ')}${key.endsWith('|og') ? ' (pp)' : ''}`.trim();
+      return { name, mins: `${mins.join(', ')}${key.endsWith('|og') ? ' (pp)' : ''}` };
     });
   };
   return { home: col('home'), away: col('away') };

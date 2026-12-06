@@ -820,6 +820,9 @@ Bajo el marcador de fútbol, el balón que separa a los goleadores de cada equip
 lo pidió **centrado a lo alto** de la lista (`fbgsBall` en `MatchScreen.tsx`); los nombres siguen alineados arriba.
 **Falta llevarlo al prototipo** (`.fbgs i` de `fb.css`).
 
+El mismo día pidió distinguir el minuto del gol: el nombre queda como estaba y **los minutos van en gris más tenue**
+(`t3`). Tampoco está en el prototipo: falta llevarlo.
+
 ### Índice de presión: balones encimados y cortados (captura del dueño, 6-dic-2026; visto en vista previa)
 
 Dos o tres goles seguidos salían uno sobre otro, el de los últimos minutos quedaba cortado por el borde del bloque y el
