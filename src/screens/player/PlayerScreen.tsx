@@ -42,7 +42,7 @@ export function PlayerScreen({ route }: Props) {
   const navigation = useNavigation<NativeStackNavigationProp<PartidosStackParamList>>();
   const tabBarSpace = useTabBarSpace();
   const { isFollowingPlayer, toggleFollowPlayer } = useFavorites();
-  const { profile, loading } = usePlayerProfile(route.params);
+  const { profile, loading, failed } = usePlayerProfile(route.params);
   const color = useTeamColor(profile.color);
   const all = useMemo(() => totals(profile.rows, 'all', profile.log), [profile]);
   const gk = profile.pos === 'G';
@@ -198,6 +198,10 @@ export function PlayerScreen({ route }: Props) {
               <View style={[s.skel, { backgroundColor: v.card, height: 150 }]} />
               <View style={[s.skel, { backgroundColor: v.card, height: 210 }]} />
             </>
+          ) : failed ? (
+            <View style={[s.fail, { backgroundColor: v.card }]}>
+              <Text style={{ color: v.t2, fontSize: 13, lineHeight: 19, textAlign: 'center' }}>{t('px.loadFailed')}</Text>
+            </View>
           ) : tab === 'resumen' ? (
             <ResumenPane {...paneProps} />
           ) : tab === 'stats' ? (
@@ -243,4 +247,5 @@ const s = StyleSheet.create({
   ptText: { fontSize: 13, lineHeight: lh(13) },
   pane: { gap: 12, paddingTop: 14, paddingHorizontal: 16, paddingBottom: 30 },
   skel: { borderRadius: 14, opacity: 0.6 },
+  fail: { borderRadius: 14, paddingVertical: 28, paddingHorizontal: 20 },
 });

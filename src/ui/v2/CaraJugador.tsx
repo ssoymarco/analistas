@@ -31,7 +31,12 @@ export interface CaraJugadorProps {
 export function CaraJugador({ uri, size, initials, bg, silColor, style }: CaraJugadorProps) {
   const v = useV2();
   const [failed, setFailed] = useState(false);
+  // El proveedor de NFL, cuando no tiene foto, manda un cartel «image not available» (150×150;
+  // las fotos reales miden 250×194): hasta saber el tamaño no se pinta, y si es el cartel va la silueta.
+  const nfl = !!uri && uri.includes('/american-football/players/');
+  const [okUri, setOkUri] = useState<string | null>(null);
   const has = !!uri && !failed;
+  const hidden = nfl && okUri !== uri;
   const back = bg ?? (v.isDark ? BG_DARK : BG_LIGHT);
   return (
     <View
@@ -45,8 +50,13 @@ export function CaraJugador({ uri, size, initials, bg, silColor, style }: CaraJu
         <Image
           source={{ uri: uri! }}
           onError={() => setFailed(true)}
+          onLoad={nfl ? e => {
+            const src = e.nativeEvent.source;
+            if (src && src.width === 150 && src.height === 150) setFailed(true);
+            else setOkUri(uri!);
+          } : undefined}
           resizeMode="cover"
-          style={[{ width: size, height: size }, { mixBlendMode: 'multiply' } as object]}
+          style={[{ width: size, height: size }, { mixBlendMode: 'multiply' } as object, hidden ? { opacity: 0 } : null]}
         />
       ) : initials ? (
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>

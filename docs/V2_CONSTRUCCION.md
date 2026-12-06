@@ -569,6 +569,23 @@ El servidor dio el final a las 9:10:52 pm; el último punto fue a las 9:07:50. L
   tercio de la fila (~114): recortaba el número izquierdo. Corregido en el widget (`ScoreCenter` con ancho propio);
   **necesita compilación nueva**.
 
+### Cinco observaciones del dueño (6-dic-2026, corregidas sin ver en teléfono)
+
+1. **Cartel «image not available» en NFL.** El proveedor lo manda cuando no tiene foto (150×150; las reales miden
+   250×194). `CaraJugador` lo reconoce por el tamaño y pinta la silueta común. Solo aplica a direcciones de NFL.
+2. **Leyenda de «Hacia dónde se inclina».** En fútbol, NBA, NFL y béisbol (el bloque ya existe en los cuatro) ahora dice
+   «Probabilidad estimada con datos del mercado. Es información, no una recomendación.», en los 7 idiomas. Quedan dos
+   textos de béisbol que dicen «el mercado publica los momios el día del juego» (`noLineBody`, `leanNoteBody`).
+3. **Guardar la imagen de alineaciones.** La vista previa medía 0 de alto y la captura fallaba en silencio: la tarjeta
+   ahora tiene alto de reserva y, si la captura falla, se avisa. Falta verlo en el teléfono.
+4. **Perfiles de jugador de fútbol vacíos.** El servidor rechazaba toda petición de la app («Daily data budget
+   reached»): la reserva para el sondeo en vivo (5 consultas por minuto de partido) era mayor que lo que le queda a la
+   cuenta en un día lleno. Se bajó a 4.2 (lo medido: 4.4 por minuto con todo incluido). **Requiere
+   `scripts/subir-futbol.sh`.** El límite de fondo son las 7,500 consultas al día. Además la pantalla ya no muestra
+   ceros cuando la ficha no llega: dice que no se pudo cargar.
+5. **Iniciales en NBA.** El proveedor no da fotos de jugadores de NBA (iniciales por diseño). En NFL hay foto donde el
+   proveedor la tiene.
+
 ### Decisiones que faltan del dueño
 
 - Reloj de la tarjeta de fútbol: con segundos o solo «67'».
