@@ -385,7 +385,9 @@ export function BbMatchScreen({ route }: { route: { params: { gameId: number | s
                   {est.active && <ModesRow><EstadioChip min={est.delayMin} /></ModesRow>}
                 </>
               )}
-              <View style={s.heroPre}>
+              {/* Con `key`: sin ella React reaprovecha las cajas al pasar de «por empezar» a «en vivo» y la
+                  columna derecha se queda con el ancho del «VS» de antes (el marcador se va a la izquierda). */}
+              <View key="pre" style={s.heroPre}>
                 <Follow team={A} badge={false} />
                 {side(A, 'away')}
                 <View style={s.midPre}>
@@ -405,7 +407,7 @@ export function BbMatchScreen({ route }: { route: { params: { gameId: number | s
                   {est.active && <EstadioChip min={est.delayMin} />}
                 </ModesRow>
               )}
-              <View style={s.hero}>
+              <View key="live" style={s.hero}>
                 <View style={s.sidew}>
                   {side(A, 'away')}
                   <Follow team={A} badge />

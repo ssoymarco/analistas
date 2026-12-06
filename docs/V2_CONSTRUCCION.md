@@ -483,6 +483,76 @@ del prototipo; pidió verla más oscura (ajuste de arriba, por actualización po
 
 Sigue por confirmar en el iPhone: que se pueda llegar al final de cada lista sin que la barra tape el último renglón.
 
+## Pendientes al 6-dic-2026
+
+Lo que sigue, en orden. Cada paso del dueño es un comando en la Terminal de su Mac.
+
+### Los hace el dueño en su computadora
+
+1. **Diagnóstico de avisos** (solo lee, y manda un aviso de prueba a la Beta). Al terminar copia el reporte al
+   portapapeles: se pega en la conversación.
+   ```bash
+   cd ~/analistas-v2 && git pull && scripts/diagnostico-avisos.sh
+   ```
+2. **Llave de avisos de Apple (APNs) para «Analistas Beta»**, si el diagnóstico confirma que falta: Firebase →
+   Configuración del proyecto → Cloud Messaging → app de Apple `app.analistas.beta` → subir la llave `.p8` (la misma
+   de la app de la tienda sirve si las dos son de la misma cuenta de Apple: la llave es de la cuenta, no de la app). Sin ella no llega nada a la Beta: ni
+   notificaciones, ni actualizaciones de la tarjeta de la pantalla bloqueada, ni su arranque solo.
+3. **Modo Estadio de NBA, NFL y béisbol en el servidor** (despliegue; necesita su permiso):
+   ```bash
+   cd ~/analistas-v2 && scripts/subir-estadio.sh
+   ```
+4. **Actualización por aire de la Beta** con todo lo que está en la rama y aún no llega al teléfono: listas y caras de
+   jugadores, Modo Estadio de los demás deportes, Siguiendo y búsqueda con todos los deportes, temporadas pasadas de
+   béisbol, arreglos de la pantalla de bloqueo y el marcador centrado:
+   ```bash
+   cd ~/analistas-v2 && scripts/ota-beta.sh "Listas, Modo Estadio, Siguiendo y arreglos" ios
+   ```
+   Se aplica al abrir la app por segunda vez.
+5. **Compilación nueva de iPhone** cuando toque: lleva el arreglo de la isla expandida (no llega por aire).
+
+### Avisos y pantalla de bloqueo (después del diagnóstico)
+
+- Probar en el iPhone, ya con avisos: la tarjeta de un equipo que sigues aparece sola 15 min antes; se actualiza con
+  el teléfono bloqueado; encenderla a mano en los últimos 15 min funciona; los escudos de fútbol son los correctos.
+  Los tres arreglos de la app están en la rama **sin probar en teléfono**.
+- **Tiempo de entrega** (pedido del dueño, 5-dic-2026: otra app avisó el gol un minuto antes). Con el reporte del
+  diagnóstico se compara la hora en que el servidor detectó cada jugada contra las capturas de la otra app (gol
+  11:50 am, inicio 2:00 pm, gol 2:45 pm). Lo que depende de nosotros: en la primera consulta de cada minuto el aviso
+  espera a las consultas de detalle y a las escrituras; se puede mandar antes de eso. Falta también guardar la hora
+  del evento y la del envío (H9 de `NOTIFICACIONES_REGLAS.md`) para medirlo siempre.
+- El servidor ya anota el código con que falla cada envío a un teléfono (`deliver-delayed-push.ts`); sale en el
+  siguiente despliegue.
+- Tres partidos de ligas menores se quedaron «en vivo» en `fb_matches` desde el 2-dic (1640092, 1640093, 1582164):
+  hay que cerrarlos y revisar por qué el barrido de finales no los tomó.
+- El arranque remoto de la tarjeta (push-to-start por FCM) nunca se ha visto funcionar en un iPhone real.
+- Tarjeta de F1: se mide con la carrera del 6-dic.
+
+### Marcador corrido a la izquierda (corregido el 6-dic-2026, sin ver en teléfono)
+
+Captura del dueño: Tomateros–Charros en vivo, la columna izquierda de 61 y la derecha de 173 en vez de 117 y 117.
+Causa: la pantalla estaba abierta cuando el juego pasó de «por empezar» a «en vivo»; React reaprovechaba las cajas del
+encabezado y la columna derecha se quedaba con el ancho del «VS» de antes (112), que el motor de medidas conserva como
+base: (234 − 112) / 2 = 61. Pasaba igual en NBA y NFL. Arreglo: `key` distinta en los dos encabezados (`pre`,
+`live`) de béisbol, NBA, NFL y fútbol, para que se armen de cero. Cerrar y abrir el juego también lo corregía.
+
+### Decisiones que faltan del dueño
+
+- Reloj de la tarjeta de fútbol: con segundos o solo «67'».
+- Ficha blanca detrás de los escudos en la tarjeta.
+- Los textos nuevos anotados en `MULTIDEPORTE_PENDIENTES.md`.
+- Anuncios: se deciden al final.
+
+### Por construir
+
+- Campana por renglón en Siguiendo.
+- Renglón de Motor en la lista de Modo Estadio.
+- Abrir los juegos de eliminatoria de temporadas pasadas de béisbol.
+- «Lugar» y mini tabla de la pantalla de equipo de béisbol: todavía se calculan en la app.
+- «Su camino en la tabla» y el cuadro de eliminatorias dentro del partido (ya diseñados en el prototipo).
+- Beta para otras personas (TestFlight) y Android.
+- Complemento de WordPress.
+
 ## Cuidados
 
 - No correr `scripts/ota.sh` (producción) desde esta rama. Para la Beta se usa solo `scripts/ota-beta.sh`.

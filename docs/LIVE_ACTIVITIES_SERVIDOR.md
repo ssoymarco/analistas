@@ -70,3 +70,5 @@ pendiente («se hace al llegar a la fase 5») y no hay registro de que se haya h
 avisos a la Beta: ni notificaciones, ni actualizaciones de la tarjeta, ni el arranque solo. El diagnóstico muestra el
 código exacto con que falla cada envío, los temas a los que está suscrito el teléfono y a qué hora detectó el
 servidor cada jugada (para medir el retraso real contra otras apps).
+
+La lista de lo que sigue (pasos del dueño y pruebas) está en `V2_CONSTRUCCION.md`, «Pendientes al 6-dic-2026».

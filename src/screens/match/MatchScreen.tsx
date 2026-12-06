@@ -414,7 +414,9 @@ export const MatchScreen: React.FC<Props> = ({ route }) => {
                   <Text style={[s.whenpText, { color: v.t2 }]}>{`${kickoff} · ${dayLabel}`}</Text>
                 </View>
               )}
-              <View style={s.heroPre}>
+              {/* Con `key`: sin ella React reaprovecha las cajas al pasar de «por empezar» a «en vivo» y la
+                  columna derecha se queda con el ancho del «VS» de antes (el marcador se va a la izquierda). */}
+              <View key="pre" style={s.heroPre}>
                 {followBtn(m.homeTeam, homeName, false)}
                 {side(m.homeTeam, homeName, 'home', true)}
                 <View style={s.midPre}>
@@ -433,7 +435,7 @@ export const MatchScreen: React.FC<Props> = ({ route }) => {
             </>
           ) : (
             <>
-              <View style={s.hero}>
+              <View key="live" style={s.hero}>
                 <View style={s.sidew}>
                   {side(m.homeTeam, homeName, 'home', false)}
                   {followBtn(m.homeTeam, homeName, true)}
