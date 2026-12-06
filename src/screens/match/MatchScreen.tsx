@@ -21,7 +21,6 @@ import { RoundButton } from '../../ui/v2/RoundButton';
 import { BackIcon, BellIcon, CheckIcon, ClockIcon, ShareIcon } from '../../ui/v2/icons';
 import { TeamLogo } from '../../ui/v2/TeamLogo';
 import { SkeletonPane } from '../../components/Skeleton';
-import { MatchNotificationsSheet } from '../../components/MatchNotificationsSheet';
 import { EstadioSheet } from '../../components/EstadioSheet';
 import { useFixtureDetail } from '../../hooks/useFixtureDetail';
 import { useStandings } from '../../hooks/useStandings';
@@ -56,6 +55,7 @@ import { PageScrollContext } from '../../ui/v2/Cuadro';
 import { SwipeView } from '../../ui/v2/SwipeView';
 import { EstadioChip, LockPill, ModesRow, WhenChip } from '../../ui/v2/LockPill';
 import { useLockScreen } from '../../services/lockScreen';
+import { useMatchBell } from './useMatchBell';
 import { fbLockSpec } from '../../services/lockScreen/builders';
 import { Toast, useToast } from '../noticias/Parts';
 
@@ -95,11 +95,10 @@ export const MatchScreen: React.FC<Props> = ({ route }) => {
 
   // ── Lo que se sigue de este partido ───────────────────────────────────────
   const { incrementMatchesViewed } = useUserStats();
-  const { isMatchMuted, hasMatchCustomization, isMatchEstadio, getMatchEstadioDelay, endMatchEstadioLocally } =
-    useNotificationPrefs();
-  const [notifSheet, setNotifSheet] = useState(false);
+  const { isMatchEstadio, getMatchEstadioDelay, endMatchEstadioLocally } = useNotificationPrefs();
   const [estadioSheet, setEstadioSheet] = useState(false);
-  const bellOn = !isMatchMuted(match.id) && hasMatchCustomization(match.id);
+  // La campana sigue solo este partido, o lo silencia si ya sigues a un equipo (`gf` de fb.js).
+  const bell = useMatchBell(m, final);
   const estadioSession = isMatchEstadio(match.id);
   const estadioOn = estadioSession && !final;
   const estadioDelay = getMatchEstadioDelay(match.id);
@@ -192,6 +191,7 @@ export const MatchScreen: React.FC<Props> = ({ route }) => {
   );
   const lock = useLockScreen(lockSpec, isFollowingTeam(m.homeTeam.id) || isFollowingTeam(m.awayTeam.id));
   const [toast, showToast] = useToast();
+  const onBell = useCallback(() => showToast(bell.toggle()), [bell, showToast]);
   const onLock = useCallback(() => { lock.toggle().then(msg => { if (msg) showToast(msg); }).catch(() => {}); }, [lock, showToast]);
   const showLock = lock.show && !final && !deadKey;
 
@@ -278,7 +278,7 @@ export const MatchScreen: React.FC<Props> = ({ route }) => {
   }, [m, live, final, leagueName, t]);
 
   const colors = useMemo(() => matchColors(m, v.t1), [m.homeTeam.id, m.awayTeam.id, v.t1]); // eslint-disable-line react-hooks/exhaustive-deps
-  const paneProps: MatchPaneProps = { match: m, detail, phase, colors, standings, goTab };
+  const paneProps: MatchPaneProps = { match: m, detail, phase, colors, standings, goTab, bellOn: bell.on, onBell };
   const homeName = translateNationalTeam(m.homeTeam.name);
   const awayName = translateNationalTeam(m.awayTeam.name);
 
@@ -367,7 +367,7 @@ export const MatchScreen: React.FC<Props> = ({ route }) => {
         </View>
         {!final && (
           <>
-            <RoundButton size={34} on={bellOn} onPress={() => { haptics.light(); setNotifSheet(true); }} accessibilityLabel={t('mx.shell.followMatch')}>
+            <RoundButton size={34} on={bell.on} onPress={onBell} accessibilityLabel={t('mx.shell.followMatch')}>
               {color => <BellIcon size={17} color={color} />}
             </RoundButton>
             <RoundButton size={34} on={estadioOn} onPress={() => { haptics.medium(); setEstadioSheet(true); }} accessibilityLabel={t('mx.shell.estadio')}>
@@ -512,12 +512,6 @@ export const MatchScreen: React.FC<Props> = ({ route }) => {
         </PageScrollContext.Provider>
       </ScrollView>
 
-      <MatchNotificationsSheet
-        visible={notifSheet}
-        onClose={() => setNotifSheet(false)}
-        matchId={match.id}
-        matchLabel={`${homeName} · ${awayName}`}
-      />
       <EstadioSheet
         visible={estadioSheet}
         onClose={() => setEstadioSheet(false)}

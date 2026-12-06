@@ -20,6 +20,8 @@ export interface Telefono {
   silenciados?: string[];
   /** «Notificaciones de este partido»: interruptores de un solo partido. */
   ajustesPartido?: Record<string, Record<string, boolean>>;
+  /** Partidos seguidos uno por uno con su campana («Seguir solo este partido»). */
+  partidosSeguidos?: string[];
 }
 
 export const PREFS_DE_FABRICA = DEFAULT_NOTIFICATION_PREFS;
@@ -52,6 +54,7 @@ async function guarda(t: Telefono) {
   await pon(FAVORITES_KEYS.teams, t.equipos ?? []);
   await pon(FAVORITES_KEYS.rivals, t.rivales ?? []);
   await pon(FAVORITES_KEYS.players, t.jugadores ?? []);
+  await pon(FAVORITES_KEYS.matches, t.partidosSeguidos ?? []);
   await pon(PREFS_KEY, { ...DEFAULT_NOTIFICATION_PREFS, ...(t.prefs ?? {}) });
   if (t.ajustesPartido) await pon(OVERRIDES_KEY, t.ajustesPartido);
   await pon(MUTED_KEY, t.silenciados ?? []);

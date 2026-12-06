@@ -3395,6 +3395,7 @@ const fr: TranslationKeys = {
     tMuted: "Vous avez coupé ce match. Vous suivez toujours votre équipe dans les autres.",
     tUnfollowed: "Vous ne suivez plus ce match.",
     tUnmuted: "Alertes de ce match activées.",
+    tFollowFb: "Vous suivez seulement ce match : coup d’envoi, buts et fin. Il apparaîtra dans Favoris jusqu’à la fin.",
     tFollowBk: "Vous suivez seulement ce match : début, fin et fin serrée. Il apparaîtra dans Favoris jusqu’à la fin.",
     tFollowNfl: "Vous suivez seulement ce match : coup d’envoi, points marqués et fin. Il apparaîtra dans Favoris jusqu’à la fin.",
     bbTitle: "Notifications de baseball",

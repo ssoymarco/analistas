@@ -185,18 +185,20 @@ export interface Wants {
 export async function wantsForMatch(match: EstadioMatchRef): Promise<Wants> {
   // Imported here: the context imports this module.
   const { PREFS_KEY, OVERRIDES_KEY, DEFAULT_NOTIFICATION_PREFS, footballNotifsOn } = await import('../contexts/NotificationPrefsContext');
-  const [teams, rivals, players, rawPrefs, rawOverrides] = await Promise.all([
+  const [teams, rivals, players, alone, rawPrefs, rawOverrides] = await Promise.all([
     readList(FAVORITES_KEYS.teams), readList(FAVORITES_KEYS.rivals), readList(FAVORITES_KEYS.players),
+    readList(FAVORITES_KEYS.matches),
     AsyncStorage.getItem(PREFS_KEY).catch(() => null), AsyncStorage.getItem(OVERRIDES_KEY).catch(() => null),
   ]);
 
   let prefs = { ...DEFAULT_NOTIFICATION_PREFS };
   try { if (rawPrefs) prefs = { ...prefs, ...JSON.parse(rawPrefs) }; } catch { /* defaults */ }
   let effective = prefs;
-  let customized = false;
+  // Followed by its bell alone («Seguir solo este partido»): same as following a side, for this match.
+  let customized = alone.includes(String(match.id));
   try {
     const mine = rawOverrides ? (JSON.parse(rawOverrides) as Record<string, Record<string, boolean>>)[match.id] : null;
-    if (mine) { effective = { ...prefs, ...mine }; customized = Object.keys(mine).length > 0; }
+    if (mine) { effective = { ...prefs, ...mine }; customized = customized || Object.keys(mine).length > 0; }
   } catch { /* no overrides */ }
 
   const sides = [match.homeTeamId, match.awayTeamId].filter((id): id is string => !!id).map(String);

@@ -20,4 +20,7 @@ export interface MatchPaneProps {
   standings: LeagueStanding[];
   /** Cambia de pestaña («Todas las estadísticas ›», «Ver historial ›»). */
   goTab: (key: MatchTabKey) => void;
+  /** La campana del partido: encendida, y el toque que la cambia (botón «Seguir solo este partido» de la Previa). */
+  bellOn: boolean;
+  onBell: () => void;
 }

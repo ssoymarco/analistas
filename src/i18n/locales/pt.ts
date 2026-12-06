@@ -3395,6 +3395,7 @@ const pt: TranslationKeys = {
     tMuted: "Você silenciou este jogo. Continua seguindo seu time nos outros.",
     tUnfollowed: "Você deixou de seguir este jogo.",
     tUnmuted: "Alertas deste jogo ativados.",
+    tFollowFb: "Você segue só este jogo: início, gols e fim. Ele aparecerá em Favoritos até terminar.",
     tFollowBk: "Você segue só este jogo: início, fim e final apertado. Ele aparecerá em Favoritos até terminar.",
     tFollowNfl: "Você segue só este jogo: início, pontuações e fim. Ele aparecerá em Favoritos até terminar.",
     bbTitle: "Notificações de beisebol",

@@ -190,8 +190,8 @@ function usuariosDe(p) {
     { id: 'H2', desc: 'Local de rival y jugadores, con Modo Estadio de 3 min', rivales: [L], jugadores: J, estadio: 3 },
     { id: 'I', desc: 'No sigue nada de este partido', equipos: ['999999'], prefs: TODO },
     { id: 'J', desc: 'Sigue al local con el interruptor general apagado', equipos: [L], prefs: { ...TODO, notificationsEnabled: false } },
-    // La campana del partido es tener ajustes propios en «Notificaciones de este partido» (MatchScreen: bellOn).
-    { id: 'K', desc: 'No sigue a ningún equipo; encendió la campana del partido', campana: true, prefs: TODO, ajustes: { goals: true } },
+    // La campana del partido lo guarda en los partidos seguidos uno por uno (src/screens/match/useMatchBell.ts).
+    { id: 'K', desc: 'No sigue a ningún equipo; encendió la campana del partido', campana: true, prefs: TODO },
     { id: 'M', desc: 'Sigue a jugadores y silenció el partido', jugadores: J, silenciado: true },
     { id: 'O', desc: 'Sigue al local con los interruptores de fábrica', equipos: [L] },
     { id: 'P', desc: 'Sigue al local y apagó «Goles» solo en este partido', equipos: [L], prefs: TODO, ajustes: { goals: false } },
@@ -205,7 +205,7 @@ function usuariosDe(p) {
 async function armaTelefonos(app, p) {
   const out = [];
   for (const u of usuariosDe(p)) {
-    const guardado = { equipos: u.equipos, rivales: u.rivales, jugadores: u.jugadores, prefs: u.prefs || {}, silenciados: u.silenciado ? [p.id] : [], ajustesPartido: u.ajustes ? { [p.id]: u.ajustes } : undefined };
+    const guardado = { equipos: u.equipos, rivales: u.rivales, jugadores: u.jugadores, prefs: u.prefs || {}, silenciados: u.silenciado ? [p.id] : [], ajustesPartido: u.ajustes ? { [p.id]: u.ajustes } : undefined, partidosSeguidos: u.campana ? [p.id] : [] };
     const temas = new Set(await app.temasDe(guardado));
     const tel = { ...u, prefs: { ...app.PREFS_DE_FABRICA, ...(u.prefs || {}) }, temas, token: `tok-${u.id}` };
     if (u.estadio) {

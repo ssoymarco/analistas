@@ -3392,6 +3392,7 @@ const tr: TranslationKeys = {
     tMuted: "Bu maçı susturdun. Diğerlerinde takımını takip etmeye devam ediyorsun.",
     tUnfollowed: "Bu maçı takip etmeyi bıraktın.",
     tUnmuted: "Bu maçın uyarıları açıldı.",
+    tFollowFb: "Yalnızca bu maçı takip ediyorsun: başlangıç, goller ve son. Bitene kadar Favoriler’de görünecek.",
     tFollowBk: "Yalnızca bu maçı takip ediyorsun: başlangıç, son ve çekişmeli bitiş. Bitene kadar Favoriler’de görünecek.",
     tFollowNfl: "Yalnızca bu maçı takip ediyorsun: başlama vuruşu, sayılar ve son. Bitene kadar Favoriler’de görünecek.",
     bbTitle: "Beyzbol bildirimleri",

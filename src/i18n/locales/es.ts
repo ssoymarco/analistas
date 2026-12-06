@@ -3421,6 +3421,7 @@ const es = {
     tMuted: "Silenciaste este partido. Sigues a tu equipo en los demás.",
     tUnfollowed: "Dejaste de seguir este partido.",
     tUnmuted: "Avisos de este partido activados.",
+    tFollowFb: "Sigues solo este partido: inicio, goles y final. Aparecerá en Favoritos hasta que termine.",
     tFollowBk: "Sigues solo este partido: inicio, final y cierre apretado. Aparecerá en Favoritos hasta que termine.",
     tFollowNfl: "Sigues solo este partido: inicio, anotaciones y final. Aparecerá en Favoritos hasta que termine.",
     bbTitle: "Notificaciones de béisbol",

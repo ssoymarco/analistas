@@ -172,8 +172,8 @@ prototipo muestra y la app todavía no puede llenar con datos reales **se oculta
   se inclina en fútbol», 6-dic-2026) y falta subirlo.
 - «Cómo llegan»: lugar, G-E-P, últimos 5 y goles por partido. Faltan «En casa / De visitante», «Partidos sin recibir
   gol» y «Partidos sin anotar» (el servidor no los guarda). En copas sin tabla solo salen los últimos 5.
-- «Últimos enfrentamientos», «Información» y el botón verde «Seguir solo este partido» (abre la misma hoja de avisos
-  que la campana de arriba).
+- «Últimos enfrentamientos», «Información» y el botón verde «Seguir solo este partido» (hace lo mismo que la campana
+  de arriba: ver «Campana del partido de fútbol», 6-dic-2026).
 
 **En vivo / Resumen** (`panes/ResumenPane.tsx`, piezas en `resumen/`)
 - Figura del partido, Índice de presión (la ola minuto a minuto, con los goles marcados y la frase de quién domina),
@@ -767,6 +767,31 @@ app salieron los escudos, pero quedaron dos tarjetas iguales.
   ahora deja pasar uno solo por partido y no pide otra durante 5 s después de ponerla.
 - **Hora cortada antes de empezar** («3:25 p....» con reloj de 12 horas): corregido en el widget
   (`targets/live-activity/index.swift`); **va en la siguiente compilación de iPhone**, no llega por aire.
+
+### Campana del partido de fútbol (reporte del dueño, 6-dic-2026; sin ver en teléfono)
+
+El dueño tocó la campana de dos partidos donde no sigue a ningún equipo (Marsella–Niza) y no le llegó el final. La
+campana abría la hoja «Notificaciones de este partido» de la versión anterior (interruptores azules, se veía encimada
+y «Listo» no la cerraba); abrirla y cerrarla sin mover un interruptor no seguía nada, así que el servidor nunca se
+enteraba. En el prototipo (`gf` de `fb.js`) la campana no abre nada: sigue el partido con un toque.
+
+- **Ahora** (`src/screens/match/useMatchBell.ts`), igual que básquetbol, NFL y béisbol:
+  - No sigues a ninguno de los dos equipos: un toque **sigue solo ese partido** y sale el aviso del prototipo («Sigues
+    solo este partido: inicio, goles y final. Aparecerá en Favoritos hasta que termine.»); otro toque lo deja de seguir.
+  - Sigues a uno de los dos: la campana está encendida; un toque **silencia** ese partido y otro lo reactiva (regla C5).
+    El prototipo de fútbol todavía no hace esto (el de NBA y NFL sí): **falta llevarlo al prototipo.**
+  - El botón verde de la Previa hace lo mismo que la campana.
+- **Cómo llega al servidor:** el partido se guarda en los partidos seguidos uno por uno (los que Favoritos ya
+  mostraba) y la app abre en el servidor la sesión sin retraso de H3 (`services/matchSession.ts`). El servidor ya la
+  tenía publicada: **no hay que subir nada al servidor**, solo publicar la app. Si el aviso al servidor falla (sin
+  señal), se reintenta al volver a abrir el partido.
+- **La hoja vieja ya no se abre** desde la pantalla del partido. Elegir tipo por tipo qué avisa un solo partido deja de
+  estar a la vista (no existe en el prototipo); los ajustes que alguien ya hubiera guardado se siguen respetando y la
+  campana los quita al dejar de seguir. Si el dueño lo quiere de vuelta, se dibuja primero en el prototipo.
+- **Falta:** que el partido de fútbol seguido así salga en «Solo un evento» de Siguiendo (hoy solo salen los de NFL,
+  NBA y béisbol).
+- La prueba de reglas (`scripts/fb-tests/reglas.check.js`, teléfono K) ahora sigue el partido por este camino: 1,241
+  avisos esperados, 1,241 recibidos.
 
 ### Decisiones que faltan del dueño
 

@@ -12,8 +12,8 @@
  * ask for.
  *
  * Rules:
- *  - a session exists while the match has at least one setting of its own and
- *    isn't silenced;
+ *  - a session exists while the match is followed by its bell («Seguir solo
+ *    este partido») or has at least one setting of its own, and isn't silenced;
  *  - Modo Estadio on the match replaces it (same session, with a delay); turning
  *    the mode off brings it back with no delay (estadio.ts › stopEstadio);
  *  - silencing the match ends it and leaves the device muted;
@@ -75,14 +75,22 @@ async function isMuted(matchId: string): Promise<boolean> {
   return Array.isArray(muted) && muted.map(String).includes(matchId);
 }
 
+/** Followed by its bell alone («Seguir solo este partido»): FavoritesContext keeps the list. */
+async function isFollowedAlone(matchId: string): Promise<boolean> {
+  const { FAVORITES_KEYS } = await import('./football/legacyMigration');
+  const ids = await readJson<unknown>(FAVORITES_KEYS.matches, []);
+  return Array.isArray(ids) && ids.map(String).includes(matchId);
+}
+
 async function hasOwnSettings(matchId: string): Promise<boolean> {
+  if (await isFollowedAlone(matchId)) return true;
   const { OVERRIDES_KEY } = await import('../contexts/NotificationPrefsContext');
   const overrides = await readJson<Record<string, Record<string, boolean>>>(OVERRIDES_KEY, {});
   const mine = overrides?.[matchId];
   return !!mine && Object.keys(mine).length > 0;
 }
 
-/** The match has settings of its own and isn't silenced: the server must know them. */
+/** The match is followed by its bell (or has settings of its own) and isn't silenced: the server must know. */
 export async function needsMatchSession(matchId: string): Promise<boolean> {
   return (await hasOwnSettings(matchId)) && !(await isMuted(matchId));
 }
@@ -151,6 +159,19 @@ export async function syncMatchSession(match: EstadioMatchRef): Promise<void> {
   } catch (err) {
     // The match is over: nothing to keep.
     if (err instanceof EstadioError && err.code === 'match-finished') await forgetMatchSession(match.id);
+  }
+}
+
+/**
+ * The match screen opened: if this match should have a session and the phone
+ * has none on record (the start failed: no signal, no permission yet), try again.
+ */
+export async function ensureMatchSession(match: EstadioMatchRef): Promise<void> {
+  try {
+    if (match.id in (await readAll()) || match.id in (await readEstadioSessions())) return;
+    if (await needsMatchSession(match.id)) await syncMatchSession(match);
+  } catch {
+    // Next time the screen opens.
   }
 }
 

@@ -1,7 +1,7 @@
 // Pestaña «Previa» (`panePrevia` del prototipo): predicciones, lectura de los
 // momios, cómo llegan, bajas, últimos enfrentamientos, información y el botón
 // para seguir solo este partido. Lo que la app no sabe no se muestra.
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../../ui/Text';
@@ -10,8 +10,6 @@ import { lh, useV2 } from '../../../theme/v2';
 import { haptics } from '../../../utils/haptics';
 import { translateNationalTeam } from '../../../utils/nationalTeams';
 import { getLeagueDisplayName, isFriendliesLeague } from '../../../config/leagues';
-import { useNotificationPrefs } from '../../../contexts/NotificationPrefsContext';
-import { MatchNotificationsSheet } from '../../../components/MatchNotificationsSheet';
 import { InfoBlock } from '../common/InfoBlock';
 import { Predictions } from '../previa/Predictions';
 import { Market } from '../previa/Market';
@@ -23,11 +21,9 @@ import { H2HRow } from '../previa/H2HRow';
 import { formResults, pastMeetings, shortDate, standingOf } from '../previa/data';
 import type { MatchPaneProps } from '../types';
 
-export function PreviaPane({ match, detail, colors, standings, goTab }: MatchPaneProps) {
+export function PreviaPane({ match, detail, colors, standings, goTab, bellOn: following, onBell }: MatchPaneProps) {
   const v = useV2();
   const { t } = useTranslation();
-  const { isMatchMuted, hasMatchCustomization } = useNotificationPrefs();
-  const [sheet, setSheet] = useState(false);
 
   const home = useMemo(() => ({ ...match.homeTeam, name: translateNationalTeam(match.homeTeam.name) }), [match.homeTeam]);
   const away = useMemo(() => ({ ...match.awayTeam, name: translateNationalTeam(match.awayTeam.name) }), [match.awayTeam]);
@@ -37,8 +33,6 @@ export function PreviaPane({ match, detail, colors, standings, goTab }: MatchPan
 
   const reading = useMemo(() => readMarket(detail?.odds), [detail?.odds]);
   const meetings = useMemo(() => pastMeetings(match, detail), [match, detail]);
-  // Mismo criterio que la campana del encabezado: encendido si este partido tiene avisos propios.
-  const following = !isMatchMuted(match.id) && hasMatchCustomization(match.id);
 
   return (
     <>
@@ -82,8 +76,9 @@ export function PreviaPane({ match, detail, colors, standings, goTab }: MatchPan
       )}
       <InfoBlock match={match} detail={detail} />
       <Pressable
-        onPress={() => { haptics.light(); setSheet(true); }}
+        onPress={onBell}
         accessibilityRole="button"
+        accessibilityState={{ selected: following }}
         style={[
           s.cta,
           following
@@ -95,12 +90,6 @@ export function PreviaPane({ match, detail, colors, standings, goTab }: MatchPan
           {following ? t('mx.previa.following') : t('mx.previa.follow')}
         </Text>
       </Pressable>
-      <MatchNotificationsSheet
-        visible={sheet}
-        onClose={() => setSheet(false)}
-        matchId={match.id}
-        matchLabel={`${home.name} · ${away.name}`}
-      />
     </>
   );
 }
