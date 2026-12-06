@@ -515,6 +515,13 @@ Lo que sigue, en orden. Cada paso del dueño es un comando en la Terminal de su 
 
 ### Avisos y pantalla de bloqueo (después del diagnóstico)
 
+- **Hecho el 6-dic-2026 (1:40 am):** el diagnóstico confirmó «Invalid APNs credential» en cada envío; el dueño subió
+  la llave de APNs (`4RW796U47Y`) a la app Beta en Firebase y el aviso de prueba ya fue aceptado por Apple.
+- Las tarjetas que ya no existen en el teléfono («Invalid Live Activity Token») ahora cierran su registro; antes se
+  reintentaban cada minuto por horas. Sale con `scripts/subir-futbol.sh`.
+- Por investigar: 388 avisos por tema rechazados por ritmo (`message-rate-exceeded`) el 5-dic de 12:33 a 1:16 pm.
+- Por ajustar: el diagnóstico se llena con los rechazos y no muestra a qué hora detectó el servidor cada jugada.
+
 - Probar en el iPhone, ya con avisos: la tarjeta de un equipo que sigues aparece sola 15 min antes; se actualiza con
   el teléfono bloqueado; encenderla a mano en los últimos 15 min funciona; los escudos de fútbol son los correctos.
   Los tres arreglos de la app están en la rama **sin probar en teléfono**.

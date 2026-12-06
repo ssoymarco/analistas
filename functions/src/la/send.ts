@@ -193,6 +193,11 @@ export async function sendGames(games: LaGame[], regs: Map<string, Reg[]>, nowMs
       if (code === 'messaging/registration-token-not-registered') {
         logger.info('la: token muerto, registro borrado', { matchId: data.matchId });
         await ref.delete().catch(() => {});
+      } else if (code === 'messaging/invalid-argument' && /Invalid Live Activity Token/i.test((err as Error)?.message ?? '')) {
+        // La tarjeta ya no existe en el teléfono (la quitó la persona o iOS): se cierra el registro
+        // en lugar de reintentar cada minuto por horas (diagnóstico del 6-dic-2026).
+        logger.info('la: tarjeta ya no existe, registro cerrado', { matchId: data.matchId });
+        await ref.set({ ended: true }, { merge: true }).catch(() => {});
       } else {
         logger.warn('la: envío falló', { matchId: data.matchId, platform: data.platform, code, msg: (err as Error)?.message ?? String(err) });
       }

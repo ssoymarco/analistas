@@ -444,6 +444,11 @@ export async function sendLiveActivityUpdates(
             matchId: data.matchId,
           });
           await ref.delete().catch(() => {});
+        } else if (code === 'messaging/invalid-argument' && /Invalid Live Activity Token/i.test(msg)) {
+          // La tarjeta ya no existe en el teléfono (la quitó la persona o iOS): se cierra el
+          // registro en lugar de reintentar cada minuto por horas (diagnóstico del 6-dic-2026).
+          logger.info('liveActivities: tarjeta ya no existe, registro cerrado', { matchId: data.matchId });
+          await ref.set({ ended: true }, { merge: true }).catch(() => {});
         } else {
           // OJO: invalid-argument NO borra el registro — casi siempre señala
           // un payload malformado NUESTRO (borrarlo escondía el error y
