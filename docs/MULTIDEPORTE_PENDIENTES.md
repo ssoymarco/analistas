@@ -743,8 +743,10 @@ lectura cada 20 s, 3,384 llamadas, un solo error del proveedor (14:00:28).**
   siglas). Hacen falta siglas propias por piloto.
 - **Lo que no llegó en vivo ni 52 minutos después**: paradas en pits (`pitstops?race=2622` vacío), vuelta rápida
   (`rankings/fastestlaps` vacío), tiempo de carrera de cada piloto, neumáticos, banderas, auto de seguridad y clima.
-- **Los campeonatos no se movieron en los 52 minutos siguientes** (`rankings/drivers` y `rankings/teams` seguían con
-  los puntos de antes de la carrera). El resultado final se vuelve a bajar más tarde.
+- **Cuánto tarda el resultado final**: el tiempo de carrera de cada piloto, el lugar de salida (`grid`) y las vueltas
+  rápidas (21 filas) aparecieron entre 52 y 57 minutos después del final (entre 15:24 y 15:29 UTC). **Los campeonatos**
+  (`rankings/drivers` y `rankings/teams`) **y las paradas seguían sin publicarse 2 h 13 min después** (16:45 UTC).
+  El resultado final se vuelve a bajar más tarde.
 - La parrilla (`rankings/startinggrid`) ya estaba publicada a las 12:51 del día de la carrera (el sábado no).
 - Resultado: 1 Verstappen, 2 Piastri +1.672, 3 Antonelli +2.315, 4 Norris +8.790, 5 Russell +9.533, 6 Hamilton
   +15.802. Antonelli es campeón.
@@ -763,7 +765,9 @@ alcanza: unas 180 llamadas por carrera) y con eso arma el lugar de cada piloto p
   agregan al flujo de la carrera ya terminada; falta comprobar si las publica y cuándo.
 - Si a un piloto le falta una vuelta (pasó 3 veces en 1,154), se une el punto anterior con el siguiente.
 - En el prototipo el flujo de las carreras pasadas sigue saliendo de OpenF1 (`flujo.py`, solo para el diseño); el de
-  Abu Dabi se arma con la medición propia, que es como se verá en la app.
+  Abu Dabi se arma con la medición propia (`flujo_propio.py mediciones/abudabi-race.tar.gz 2622`), que es como se
+  verá en la app: el lugar de cada piloto es el de la primera lectura en que ya completó esa vuelta. En la medición
+  los pasos por pits se notan como caídas de varios lugares, pero no se marcan.
 
 ### F1: pendientes
 - [x] Medir el vivo en Abu Dabi (prácticas, clasificación y carrera medidas, ver arriba).
