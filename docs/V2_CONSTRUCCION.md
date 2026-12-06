@@ -678,6 +678,16 @@ tendrá: el proveedor no da ese dato.
 - Comprobado con una muestra real (Serie A, 9 casas): 42 % local, 31 % empate, 28 % visitante, 2.5 goles esperados,
   marcador 1–1. Las previas ya guardadas lo traen cuando se renuevan.
 
+### Selector de jornadas del perfil de liga (cambio pedido por el dueño, 6-dic-2026; falta llevarlo al prototipo)
+
+En la pestaña Partidos de la liga de fútbol (`league/panes/PartidosPane.tsx`), distinto del prototipo a propósito:
+
+- Flechas: botón redondo con el trazo de «volver», centrado (antes un «‹ ›» de texto pegado a la izquierda).
+- Encabezado de cada día con la fecha completa: «Viernes, 4 de diciembre» (antes «VIE 4 DIC»), en el idioma de la app.
+- Rango de la jornada: «Del 4 al 7 de diciembre · en curso» (antes «vie 4 dic a lun 7 dic»); entre dos meses, «Del 28
+  de noviembre al 1 de diciembre»; un solo día, la fecha completa. Textos `lx.rangeSameMonth` y `lx.rangeFull` en los
+  siete idiomas. Sin ver en teléfono.
+
 ### Decisiones que faltan del dueño
 
 - Reloj de la tarjeta de fútbol: con segundos o solo «67'».
