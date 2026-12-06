@@ -597,7 +597,8 @@ const s = StyleSheet.create({
   fbgs: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, paddingHorizontal: 16, paddingBottom: 12 },
   fbgsCol: { flex: 1, gap: 2 },
   fbgsText: { fontSize: 11.5, fontWeight: '600', lineHeight: lh(11.5) },
-  fbgsBall: { fontSize: 11, lineHeight: lh(11), opacity: 0.7 },
+  // El balón va centrado a lo alto de la lista de goleadores (decisión del dueño, 6-dic-2026; el prototipo lo deja arriba).
+  fbgsBall: { fontSize: 11, lineHeight: lh(11), opacity: 0.7, alignSelf: 'center' },
 
   // Pestañas (`.gtabs`) y contenido (`.pane`)
   gtabsWrap: { borderBottomWidth: 1 },

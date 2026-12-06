@@ -814,6 +814,12 @@ sistema lo reescribe a 12 horas en los teléfonos que lo usan, así que salía �
 y se achica lo necesario (`src/utils/fitName.ts`); los de varias palabras siguen en dos líneas. Aplica a los
 encabezados de fútbol, NBA, NFL y béisbol.
 
+### Balón de los goleadores, centrado (decisión del dueño, 6-dic-2026)
+
+Bajo el marcador de fútbol, el balón que separa a los goleadores de cada equipo iba pegado al primer renglón. El dueño
+lo pidió **centrado a lo alto** de la lista (`fbgsBall` en `MatchScreen.tsx`); los nombres siguen alineados arriba.
+**Falta llevarlo al prototipo** (`.fbgs i` de `fb.css`).
+
 ### Decisiones que faltan del dueño
 
 - Reloj de la tarjeta de fútbol: con segundos o solo «67'».
