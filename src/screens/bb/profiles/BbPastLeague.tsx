@@ -31,6 +31,9 @@ const DIVS = ['Este', 'Central', 'Oeste'];
 const fpt = (x: number) => (Number.isInteger(x) ? String(x) : x.toFixed(1));
 
 /** El equipo como era esa temporada: siglas de entonces; si el escudo de hoy no le corresponde, sus siglas con su color. */
+/** Juegos que el proveedor no tiene y se agregaron a mano (ids desde 900000000): no hay pizarra que abrir. */
+const MANUAL_ID = 900000000;
+
 function useTeam(k: BbLeagueKey, d: BbhSeason) {
   return useMemo(() => {
     const out = (t: number | string): BbCrestTeam & { id: string; short: string; full: string; conf: string; div: string } => {
@@ -272,11 +275,18 @@ function PastPost({ k, d, yl }: { k: BbLeagueKey; d: BbhSeason; yl: string }) {
         {sr.gs.map((g, n) => {
           const w = g.hs > g.as ? g.h : g.a;
           return (
-            <View key={g.id} style={[c.chip, { backgroundColor: v.surface }]}>
+            <Pressable
+              key={g.id}
+              onPress={() => nav.game(String(g.id))}
+              disabled={g.id >= MANUAL_ID}
+              accessibilityRole="button"
+              accessibilityLabel={`${t('bb.post.gameN', { n: n + 1 })} · ${T(g.a).short} ${g.as}–${g.hs} ${T(g.h).short}`}
+              style={[c.chip, { backgroundColor: v.surface }]}
+            >
               <Text numberOfLines={1} style={[c.chipS, { color: v.t3 }]}>{`${t('bb.post.gameN', { n: n + 1 })} · ${date(g.ts)}`}</Text>
               <Text allowFontScaling={false} style={[c.chipB, { color: v.t1 }]}>{`${g.as}–${g.hs}`}</Text>
               <Text numberOfLines={1} style={[c.chipI, { color: w === sr.win ? v.emerald : v.t3 }]}>{T(w).code}</Text>
-            </View>
+            </Pressable>
           );
         })}
       </ScrollView>

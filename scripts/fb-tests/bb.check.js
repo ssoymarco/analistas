@@ -261,6 +261,34 @@ async function main() {
   check('bbSync: índice, tabla y compuerta', !!(await store2.get('bb_season_index/22_2026')) && !!(await store2.get('bb_standings/22_2026')) && Array.isArray((await store2.get('bb_meta/liveGate')).entries));
   void apis;
 
+  // ── Un juego de una temporada pasada, a pedido (las fichas de «Temporadas anteriores») ───────────────────────
+  // La MLB 2026 se hace pasar por temporada pasada: la del servidor es la 2027.
+  const store3 = memStore(clock2);
+  await store3.set([{ path: 'bb_meta/seasons', data: { leagues: { '1': { season: '2027', start: '2027-03-25', end: '2027-11-01' }, '22': { season: '2026', start: '2026-10-14', end: '2026-12-31' } }, at: clock2.ms } }]);
+  const asked = [];
+  global.fetch = async url => {
+    const u = new URL(url); const id = u.searchParams.get('id'); asked.push(id ? `id=${id}` : u.pathname);
+    return { status: 200, ok: true, headers: new Map([['x-ratelimit-requests-remaining', '7000']]), json: async () => ({ errors: [], response: id ? [...mlb, ...lmpRaw].filter(g => String(g.id) === id) : [] }) };
+  };
+  const old = mlb.filter(g => g.status.short === 'FT' && g.scores.home.total != null).pop();
+  let od = await onDemand.handleOnDemand(store3, { kind: 'game', gameId: String(old.id) });
+  eq('juego pasado: 1 consulta, solo por su id', [od.ok, od.calls, asked], [true, 1, [`id=${old.id}`]]);
+  const oldRow = await store3.get(`bb_games/${old.id}`);
+  const want = JSON.parse(JSON.stringify(mapping.mapGame(old, { nowSec: now22 }))); delete want.venue;
+  eq('juego pasado: la pizarra del juego, sin estadio', oldRow, want);
+  check('juego pasado: no guarda nada de la temporada', [...store3.docs.keys()].filter(k => !k.startsWith('bb_meta/')).length === 1);
+  od = await onDemand.handleOnDemand(store3, { kind: 'game', gameId: String(old.id) });
+  eq('juego pasado: la segunda vez, sin consultas', [od.ok, od.source, od.calls, asked.length], [true, 'cache', 0, 1]);
+  const cur = lmpRaw.find(g => g.status.short === 'FT');
+  let od2 = await onDemand.handleOnDemand(store3, { kind: 'game', gameId: String(cur.id) });
+  check('juego de la temporada en curso: no se toca (lo lleva el calendario)', !od2.ok && !(await store3.get(`bb_games/${cur.id}`)));
+  const pend = mlb.find(g => g.status.short !== 'FT');
+  if (pend) { od2 = await onDemand.handleOnDemand(store3, { kind: 'game', gameId: String(pend.id) }); check('juego pasado sin terminar: nada', !od2.ok && !(await store3.get(`bb_games/${pend.id}`))); }
+  od2 = await onDemand.handleOnDemand(store3, { kind: 'game', gameId: '999999999' });
+  check('juego que no existe: nada', !od2.ok && od2.calls === 1);
+  eq('juego: pedido mal hecho', (await onDemand.handleOnDemand(store3, { kind: 'game', gameId: 'x1' })).source, 'invalid');
+  global.fetch = realFetch;
+
   // ── Momios y cara a cara ──────────────────────────────────────────────────
   const o = JSON.parse(fs.readFileSync(fs.readdirSync(path.join(tmp, 'bb_lmp_1202')).filter(f => f.includes('odds')).map(f => path.join(tmp, 'bb_lmp_1202', f))[0], 'utf8'));
   const rd = odds.readOdds(o, 1);

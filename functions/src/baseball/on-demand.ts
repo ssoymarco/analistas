@@ -3,6 +3,8 @@
  *
  *   { kind: 'h2h', teamA, teamB }          → bb_h2h/{lo}_{hi}                    1 call   TTL 12 h
  *   { kind: 'season', leagueId, season }   → bb_season_index + bb_standings of a PAST season   1 call, once
+ *   { kind: 'game', gameId }               → bb_games/{id}: a finished game of a PAST season (the playoff chips
+ *                                            of «Temporadas anteriores»)                1 call, once
  *
  * Budget guard: stops when fewer than 1,500 calls remain today, so the live poller always has room.
  */
@@ -12,6 +14,7 @@ import { BB_ALIAS, bbProfileId } from '../shared/baseball/teams';
 import { bbGet, bbQuota } from './apisports';
 import type { RawGame } from './apisports-types';
 import { BB_LEAGUE_CONFIG } from './leagues';
+import { isFinalShort, mapGame } from './mapping';
 import { syncStandings } from './standings';
 import { remainingToday, saveQuota, type BbStore, type DocData } from './store';
 import { loadSeasons, syncCalendar } from './sync';
@@ -21,7 +24,8 @@ const H2H_TTL_MS = 12 * 3_600_000;
 
 export type BbOnDemandRequest =
   | { kind: 'h2h'; teamA: string; teamB: string }
-  | { kind: 'season'; leagueId: string; season: string };
+  | { kind: 'season'; leagueId: string; season: string }
+  | { kind: 'game'; gameId: string };
 
 export interface BbOnDemandResult { ok: boolean; paths: string[]; source: string; calls: number }
 
@@ -36,7 +40,33 @@ export function validate(req: unknown): BbOnDemandRequest | null {
   if (r.kind === 'season' && BB_LEAGUE_CONFIG[s('leagueId')] && /^\d{4}$/.test(s('season'))) {
     return { kind: 'season', leagueId: s('leagueId'), season: s('season') };
   }
+  if (r.kind === 'game' && ID.test(s('gameId'))) return { kind: 'game', gameId: s('gameId') };
   return null;
+}
+
+/**
+ * A finished game of a past season, stored the first time someone opens it: its line score, hits and errors.
+ * The calendar sync owns the current season. Old seasons come from the provider with spring training mixed into the
+ * regular season, so nothing of the season is stored here: the app has each past season already checked (names of
+ * then, official records, the series); the row keeps the default kind and no venue (today's park may not be that one).
+ */
+async function gameOnDemand(store: BbStore, gameId: string): Promise<BbOnDemandResult> {
+  const path = `${BB_COL.games}/${gameId}`;
+  if (await store.get(path)) return { ok: true, paths: [path], source: 'cache', calls: 0 };
+  if ((await remainingToday(store, bbQuota.remainingDay)) < ON_DEMAND_RESERVE) return { ok: false, paths: [], source: 'budget', calls: 0 };
+  const raw = (await bbGet<RawGame[]>('/games', { id: gameId }))[0];
+  await saveQuota(store, bbQuota);
+  const leagueId = String(raw?.league?.id ?? '');
+  const season = String(raw?.league?.season ?? '');
+  const { seasons } = await loadSeasons(store);
+  const current = seasons[leagueId]?.season;
+  if (!raw || !BB_LEAGUE_CONFIG[leagueId] || !/^\d{4}$/.test(season) || !current || Number(season) >= Number(current)
+    || !isFinalShort(raw.status?.short ?? '') || raw.scores?.home?.total == null || raw.scores?.away?.total == null) {
+    return { ok: false, paths: [], source: 'unknown', calls: 1 };
+  }
+  const { venue: _venue, ...row } = mapGame(raw, { nowSec: Math.floor(store.now() / 1000) });
+  await store.set([{ path, data: row as unknown as DocData }]);
+  return { ok: true, paths: [path], source: 'fetched', calls: 1 };
 }
 
 /** Previous meetings, newest first (pure). Regular season and postseason finals only. */
@@ -66,6 +96,7 @@ export function h2hDoc(games: RawGame[], a: string, b: string, nowMs: number): B
 export async function handleOnDemand(store: BbStore, req: unknown): Promise<BbOnDemandResult> {
   const r = validate(req);
   if (!r) return { ok: false, paths: [], source: 'invalid', calls: 0 };
+  if (r.kind === 'game') return gameOnDemand(store, r.gameId);
   if (r.kind === 'h2h') {
     const [lo, hi] = [r.teamA, r.teamB].sort((x, y) => Number(x) - Number(y));
     const path = `${BB_COL.h2h}/${lo}_${hi}`;

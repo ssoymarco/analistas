@@ -631,6 +631,23 @@ pestaña Tabla y del perfil de liga): LMP, la tabla de puntos; LMB, la zona del 
 su división para la mini tabla. Mientras llega, o si el servidor aún no tiene esa temporada (hoy solo existe la LMP
 2026-27), se calcula con los juegos como antes.
 
+### Abrir los juegos de eliminatoria de temporadas pasadas de béisbol (hecho el 6-dic-2026, falta subir el servidor)
+
+Las fichas de cada serie en «Temporadas anteriores» (`BbPastLeague`) abren el juego completo, como promete el prototipo.
+
+- **Servidor** (`bbOnDemand`, `{ kind: 'game', gameId }`): la primera vez que alguien abre un juego terminado de una
+  temporada pasada, baja su pizarra (1 consulta de la cuenta de béisbol, una sola vez) y la guarda en `bb_games`. No
+  guarda nada de la temporada: en esos años el proveedor mezcla la pretemporada con la temporada regular (2016: 316
+  juegos de marzo cuentan como regulares) y la tabla saldría mal. Se sube con `scripts/subir-beisbol.sh`.
+- **App**: la pantalla del juego pide el juego si no está guardado (`useBbGame`) y arma la temporada con lo que la app
+  ya trae comprobado (`pastSeason` en `bb/match/model.ts`, con `services/baseball/history.ts`): equipos con el nombre,
+  las siglas y el escudo de entonces (Cleveland Indians, Mariachis de Guadalajara), récord oficial, y la serie con sus
+  marcadores. Sin estadio (pudo ser otro) y sin la pestaña Tabla (está en el perfil de la liga con el formato de ese
+  año); «Qué tan común fue el marcador» no sale porque no hay juegos regulares.
+- Los dos juegos que el proveedor no tiene (Serie Mundial 2020 juego 6 y 2025 juego 7, agregados a mano) no se abren.
+- Comprobado con cinco juegos reales (MLB 2016 y 2020, LMB 2021 y 2023, LMP 2019-20). Sin ver en teléfono. Antes de
+  subir el servidor, la ficha abre la pantalla y dice que no se encontró el juego.
+
 ### Decisiones que faltan del dueño
 
 - Reloj de la tarjeta de fútbol: con segundos o solo «67'».
@@ -646,7 +663,6 @@ su división para la mini tabla. Mientras llega, o si el servidor aún no tiene 
   `f1_off_{sesión}` de las sesiones del Gran Premio y entrega tarde por token, evaluando la condición de cada aviso
   contra los temas guardados de ese teléfono; los recordatorios no se retrasan. La temporada 2026 terminó el 6 de
   diciembre: se construye antes del primer Gran Premio de 2027 (marzo).
-- Abrir los juegos de eliminatoria de temporadas pasadas de béisbol.
 - Beta para otras personas (TestFlight) y Android.
 - Complemento de WordPress.
 

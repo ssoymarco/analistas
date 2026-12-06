@@ -50,7 +50,7 @@ import { useLockScreen } from '../../../services/lockScreen';
 import { bbLockSpec } from '../../../services/lockScreen/builders';
 import { useBbGameBell } from '../../avisos/GameBell';
 import { bbFollowKey, useBbFollow } from '../follow';
-import { useBbGame, useBbH2H, useBbOdds, useBbSeason, useBbWinProb } from '../../../services/baseball/game';
+import { isPastSeason, useBbGame, useBbH2H, useBbOdds, useBbSeason, useBbWinProb } from '../../../services/baseball/game';
 import { bbClubOf } from '../../../services/baseball/types';
 import type { BbPaneProps, BbTabKey } from './ctx';
 import {
@@ -85,8 +85,22 @@ export function BbMatchScreen({ route }: { route: { params: { gameId: number | s
   const odds = useBbOdds(game && game.status === 'scheduled' ? gameId : null);
 
   // ── El juego y su temporada (el documento manda: es lo último del vivo) ──
-  const S0 = useMemo(() => (game ? season ?? (season === null ? miniSeason(game) : null) : null), [game, season]);
-  const g = useMemo(() => (game && S0 ? fromDoc(game, S0.by[String(game.id)]?.k ?? -1) : null), [game, S0]);
+  // Un juego de una temporada anterior que la app no trae armada: solo el juego, sin récords calculados con él.
+  const S0 = useMemo(() => {
+    if (!game) return null;
+    if (season) return season;
+    if (season === undefined) return null;
+    const m = miniSeason(game);
+    return isPastSeason(game.leagueId, game.season) ? { ...m, official: {} } : m;
+  }, [game, season]);
+  const g = useMemo(() => {
+    if (!game || !S0) return null;
+    const prev = S0.by[String(game.id)];
+    const x = fromDoc(game, prev?.k ?? -1);
+    // En una temporada anterior la fase (Serie Mundial, Serie Final…) y los equipos los dice la serie que trae la app:
+    // el proveedor usa otro número para algunos equipos de entonces (Mariachis de Guadalajara).
+    return S0.official && prev ? { ...x, kind: prev.kind, a: prev.a, h: prev.h } : x;
+  }, [game, S0]);
   const S = useMemo(() => (S0 && g ? withGame(S0, g) : null), [S0, g]);
   const live = g?.st === 'live';
   const final = g?.st === 'final';
@@ -155,7 +169,8 @@ export function BbMatchScreen({ route }: { route: { params: { gameId: number | s
       ? [
           { key: 'resumen', label: t('bbm.tabSummary') },
           { key: 'stats', label: t('bbm.tabStats') },
-          { key: 'tabla', label: t('bbm.tabTable') },
+          // Temporada anterior: su tabla, con el formato de ese año, está en el perfil de la liga.
+          ...(S?.official ? [] : [{ key: 'tabla' as const, label: t('bbm.tabTable') }]),
           { key: 'h2h', label: t('bbm.tabHistory') },
         ]
       : [
