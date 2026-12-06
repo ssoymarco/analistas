@@ -29,6 +29,7 @@ import { DOWNLOAD_URL } from '../../../config/site';
 import { bkPairColors } from '../../../config/bkTeamColors';
 import { formatMatchTime } from '../../../utils/formatMatchTime';
 import { haptics } from '../../../utils/haptics';
+import { fitName } from '../../../utils/fitName';
 import { bkLocalTime } from '../../../services/basketball/read';
 import type { BkTeamRef } from '../../../services/basketball/types';
 import { mixColor } from '../../match/resumen/calc';
@@ -297,7 +298,7 @@ export function BkMatchScreen({ route }: { route: { params: { gameId: number | s
     return (
       <Pressable style={s.side} onPress={() => openTeam(team.id)} accessibilityRole="button" accessibilityLabel={team.name}>
         <TeamLogo logo={team.logo} size={sched ? 62 : 54} />
-        <Text numberOfLines={2} style={[sched ? s.sideNameBig : s.sideName, { color: v.t1 }]}>{sched ? team.shortName : team.name}</Text>
+        <Text {...fitName(sched ? team.shortName : team.name)} style={[sched ? s.sideNameBig : s.sideName, { color: v.t1 }]}>{sched ? team.shortName : team.name}</Text>
         <Text numberOfLines={2} style={[s.sideSmall, { color: v.t3 }]}>{small}</Text>
       </Pressable>
     );

@@ -39,6 +39,7 @@ import { DOWNLOAD_URL } from '../../config/site';
 import { deadStateLabelKey, isPreKickoffStateId } from '../../utils/deadState';
 import { formatMatchTime } from '../../utils/formatMatchTime';
 import { haptics } from '../../utils/haptics';
+import { fitName } from '../../utils/fitName';
 import { matchColors } from '../../utils/matchColors';
 import { translateNationalTeam } from '../../utils/nationalTeams';
 import { ordinal } from '../../utils/ordinal';
@@ -310,7 +311,7 @@ export const MatchScreen: React.FC<Props> = ({ route }) => {
   const side = (team: Team, name: string, big: boolean) => (
     <Pressable style={s.side} onPress={() => openTeam(team)} accessibilityRole="button" accessibilityLabel={name}>
       <TeamLogo logo={team.logo} size={big ? 62 : 54} />
-      <Text numberOfLines={2} style={[big ? s.sideNameBig : s.sideName, { color: v.t1 }]}>{name}</Text>
+      <Text {...fitName(name)} style={[big ? s.sideNameBig : s.sideName, { color: v.t1 }]}>{name}</Text>
     </Pressable>
   );
   const scoreNum = (n: number, dim: boolean) => (

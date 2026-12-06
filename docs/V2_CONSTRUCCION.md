@@ -808,6 +808,12 @@ sistema lo reescribe a 12 horas en los teléfonos que lo usan, así que salía �
   escudos» de arriba (equipos que no sigues en una tarjeta que arrancó el servidor); se corrige con la actualización
   que guarda los escudos del partido. Si después de publicarla sigue pasando, hay que guardarlos antes del partido.
 
+### Nombre partido a media palabra en el encabezado (captura del dueño, 6-dic-2026; sin ver en teléfono)
+
+«Timberwolves» salía «Timberwolve / s» bajo su escudo. Un nombre de una sola palabra que no cabe ahora va en una línea
+y se achica lo necesario (`src/utils/fitName.ts`); los de varias palabras siguen en dos líneas. Aplica a los
+encabezados de fútbol, NBA, NFL y béisbol.
+
 ### Decisiones que faltan del dueño
 
 - Reloj de la tarjeta de fútbol: con segundos o solo «67'».

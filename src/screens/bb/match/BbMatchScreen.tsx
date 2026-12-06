@@ -39,6 +39,7 @@ import { reportTabBarScroll, useTabBarSpace } from '../../../navigation/tabBar';
 import { DOWNLOAD_URL } from '../../../config/site';
 import { formatMatchTime } from '../../../utils/formatMatchTime';
 import { haptics } from '../../../utils/haptics';
+import { fitName } from '../../../utils/fitName';
 import { ordinal } from '../../../utils/ordinal';
 import { mixColor } from '../../match/resumen/calc';
 import { Toast, useToast } from '../../noticias/Parts';
@@ -302,7 +303,7 @@ export function BbMatchScreen({ route }: { route: { params: { gameId: number | s
     return (
       <Pressable style={s.side} disabled={team.as} onPress={() => openTeam(team.id)} accessibilityRole="button" accessibilityLabel={team.n}>
         <Crest team={team} size={sched ? 62 : 54} />
-        <Text numberOfLines={2} style={[sched ? s.sideNameBig : s.sideName, { color: v.t1 }]}>{sched ? team.s : team.n}</Text>
+        <Text {...fitName(sched ? team.s : team.n)} style={[sched ? s.sideNameBig : s.sideName, { color: v.t1 }]}>{sched ? team.s : team.n}</Text>
         <Text numberOfLines={2} style={[s.sideSmall, { color: v.t3 }]}>{small}</Text>
       </Pressable>
     );

@@ -34,6 +34,7 @@ import { DOWNLOAD_URL } from '../../../config/site';
 import { nflPairColors } from '../../../config/nflTeamColors';
 import { formatMatchTime } from '../../../utils/formatMatchTime';
 import { haptics } from '../../../utils/haptics';
+import { fitName } from '../../../utils/fitName';
 import { NFL_COL, type NflStandingsDoc, type NflTeamRef, type NflTeamStatsDoc } from '../../../services/nfl/types';
 import { mixColor } from '../../match/resumen/calc';
 import type { NflPaneProps, NflTabKey } from './ctx';
@@ -284,7 +285,7 @@ export function NflMatchScreen({ route }: { route: { params: { gameId: number | 
     return (
       <Pressable style={s.side} onPress={() => openTeam(team.id)} accessibilityRole="button" accessibilityLabel={team.name}>
         <TeamLogo logo={team.logo} size={sched ? 62 : 54} />
-        <Text numberOfLines={2} style={[sched ? s.sideNameBig : s.sideName, { color: v.t1 }]}>{sched ? team.shortName : team.name}</Text>
+        <Text {...fitName(sched ? team.shortName : team.name)} style={[sched ? s.sideNameBig : s.sideName, { color: v.t1 }]}>{sched ? team.shortName : team.name}</Text>
         <Text numberOfLines={2} style={[s.sideSmall, { color: v.t3 }]}>{small}</Text>
       </Pressable>
     );
