@@ -737,6 +737,20 @@ copiarlos: cada uno calca las medidas de la pieza real que reemplaza y usa los g
   «⚾ ¡Play ball!» con «Yankees en Dodgers · MLB» abajo (la liga se queda porque hay varias). **Necesita subir**
   `scripts/avisos-deportes.sh` (NBA) y `scripts/subir-beisbol.sh` (béisbol).
 
+### Marcador viejo al volver a la app (6-dic-2026, sin ver en teléfono)
+
+Capturas del dueño (49ers–Giants, 1:40 pm): tocó el aviso «Touchdown de 49ers · 20-16», el partido abrió en 13-10 y
+segundos después se puso al día solo.
+
+- Causa: iOS congela la app en segundo plano y corta su conexión; al volver, Firestore tarda en notar que su conexión
+  murió y las pantallas pintan lo último que tenían. Pasa en todos los deportes.
+- Arreglo: `src/services/firestoreResume.ts` (arranca en `App.tsx`). Al volver tras 10 s o más en segundo plano apaga y
+  enciende la red de Firestore: se abre una conexión nueva y todo lo que se escucha llega otra vez. Comprobado contra
+  la base real que las lecturas en vivo siguen registradas después; el tiempo real hay que verlo en teléfono.
+- En esa misma captura la tarjeta de la pantalla de bloqueo traía el dato al día (16 y «2C 14-6»), pero el 20 salía
+  como «…»: es el recorte que corrige la compilación del 6-dic (el marcador ya no se reparte en tercios). Falta que el
+  dueño confirme si esa captura fue antes de instalarla; si fue después, hay que corregirlo de otra forma.
+
 ### Decisiones que faltan del dueño
 
 - Reloj de la tarjeta de fútbol: con segundos o solo «67'».

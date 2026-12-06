@@ -29,6 +29,7 @@ import { initializeFCM, initializeFCMAtStartup, attachFCMHandlers } from './src/
 import { openPushNotification } from './src/utils/navigationRef';
 import { requestMatchMuteFromNotification } from './src/contexts/NotificationPrefsContext';
 import { initDeepLinks } from './src/utils/deepLinks';
+import { initFirestoreResume } from './src/services/firestoreResume';
 import { LockScreenSync } from './src/components/LockScreenSync';
 import { initializeAdMob } from './src/services/adMobService';
 // ── Sentry user sync ──────────────────────────────────────────────────────────
@@ -107,6 +108,9 @@ function App() {
     //     notification-preferences screen (goNextFromNotifs in
     //     OnboardingScreen.tsx → initializeFCM()).
     initializeFCMAtStartup().catch(() => {});
+
+    // Al volver del segundo plano, las lecturas en vivo se reconectan al momento.
+    initFirestoreResume();
 
     // Foreground + token-refresh handlers — registered BEFORE expo-notifications
     // takes the foreground display reins so onMessage callbacks fire correctly.
