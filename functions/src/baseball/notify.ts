@@ -5,8 +5,8 @@
  * OFF by default: nothing is sent unless the function runs with BB_PUSH_ENABLED=true (functions/.env). Until the
  * app subscribes to the bb_* topics there is nobody to send to.
  *
- * Pending, same as basketball and NFL: Modo Estadio delays (3 / 5 min, Cloud Tasks like football's
- * deliverDelayedPush) and not sending the rival push to a device that follows both teams of the game.
+ * Modo Estadio: sport-estadio.ts (delayed copies by token).
+ * Pending, same as basketball and NFL: not sending the rival push to a device that follows both teams of the game.
  */
 
 import * as logger from 'firebase-functions/logger';
@@ -39,5 +39,9 @@ export async function dispatchBaseballEvents(events: BbEvent[]): Promise<number>
   const { sendFcm } = require('../football/notify') as typeof import('../football/notify');
   await Promise.all(events.map(e =>
     sendFcm({ condition: conditionFor(e) }, { title: e.title, body: e.body }, e.data, e.dedupId)));
+  // Modo Estadio: the devices muted for a game get their copies by token, a few minutes late.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { dispatchSportEstadio } = require('../sport-estadio') as typeof import('../sport-estadio');
+  await dispatchSportEstadio('bb', events);
   return events.length;
 }

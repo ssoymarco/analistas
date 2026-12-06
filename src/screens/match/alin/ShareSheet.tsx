@@ -27,6 +27,8 @@ export const canShareLineup = () => !!(ViewShot && Sharing);
 /** Ancho de la imagen y su escala en la vista previa (`width:372px; zoom:.52`). */
 const W = 372;
 const Z = 0.52;
+/** Alto aproximado de la tarjeta mientras se mide. */
+const H0 = 640;
 
 export function ShareSheet({ visible, onClose, match, lineups, opts, noGrid, date }: {
   visible: boolean;
@@ -50,7 +52,7 @@ export function ShareSheet({ visible, onClose, match, lineups, opts, noGrid, dat
   const save = async () => {
     if (!MediaLibrary) return;
     const uri = await capture();
-    if (!uri) return;
+    if (!uri) { setMsg(t('mx.alin.imageFailed')); return; }
     try {
       const perm = await MediaLibrary.requestPermissionsAsync(true);
       if (!perm.granted) { setMsg(t('mx.alin.saveDenied')); return; }
@@ -62,7 +64,8 @@ export function ShareSheet({ visible, onClose, match, lineups, opts, noGrid, dat
   };
   const share = async () => {
     const uri = await capture();
-    if (!uri || !(await Sharing.isAvailableAsync())) return;
+    if (!uri) { setMsg(t('mx.alin.imageFailed')); return; }
+    if (!(await Sharing.isAvailableAsync())) return;
     await Sharing.shareAsync(uri, { mimeType: 'image/png', UTI: 'public.png', dialogTitle: t('lineup.shareLineup') }).catch(() => {});
   };
 
@@ -92,8 +95,10 @@ export function ShareSheet({ visible, onClose, match, lineups, opts, noGrid, dat
   return (
     <Sheet visible={visible} onClose={() => { setMsg(''); onClose(); }} title={t('lineup.shareLineup')}>
       <View style={[s.shp, { backgroundColor: v.surface }]}>
-        <View style={{ width: W * Z, height: h * Z, overflow: 'visible' }} pointerEvents="none">
-          <View style={[s.scaled, { transform: [{ translateX: -W * (1 - Z) / 2 }, { translateY: -h * (1 - Z) / 2 }, { scale: Z }] }]}>
+        {/* La tarjeta va suelta (absoluta) y a escala desde su esquina: así toma su alto propio aunque la
+            caja de la vista previa todavía no lo conozca (antes dependía de ese alto y quedaba vacía). */}
+        <View style={{ width: W * Z, height: (h || H0) * Z }} pointerEvents="none">
+          <View style={[s.scaled, { transformOrigin: 'top left', transform: [{ scale: Z }] }]}>
             {ViewShot ? <ViewShot ref={shot} options={{ format: 'png', quality: 1, result: 'tmpfile' }}>{card}</ViewShot> : card}
           </View>
         </View>
@@ -117,7 +122,7 @@ export function ShareSheet({ visible, onClose, match, lineups, opts, noGrid, dat
 
 const s = StyleSheet.create({
   shp: { alignItems: 'center', paddingVertical: 12, borderRadius: 14 },
-  scaled: { width: W },
+  scaled: { position: 'absolute', top: 0, left: 0, width: W },
   in: { width: W, borderRadius: 16, overflow: 'hidden', boxShadow: '0px 6px 24px rgba(0,0,0,0.18)' },
   hh: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 11, paddingHorizontal: 12 },
   hhText: { flex: 1, fontSize: 13, fontWeight: '800', lineHeight: lh(13) },

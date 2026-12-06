@@ -16,8 +16,8 @@
 // Todo sale de Firestore (colecciones bb_*, docs/BEISBOL_SERVIDOR.md); la tabla, las
 // series y los números se calculan con el índice de la temporada, como el prototipo.
 //
-// El Modo Estadio (🏟️ del prototipo) no aparece todavía: el servidor de béisbol no
-// retrasa avisos, igual que en NBA y NFL.
+// El Modo Estadio (🏟️ del prototipo) va junto a la campana (components/SportEstadio.tsx);
+// el retraso lo hace el servidor (functions/src/sport-estadio.ts), igual que en NBA y NFL.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
 import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
@@ -32,7 +32,7 @@ import { RoundButton } from '../../../ui/v2/RoundButton';
 import { BackIcon, BellIcon, CheckIcon, ClockIcon, ShareIcon } from '../../../ui/v2/icons';
 import { TeamLogo } from '../../../ui/v2/TeamLogo';
 import { Note } from '../../../ui/v2/Blk';
-import { SkeletonMatchDetail } from '../../../components/Skeleton';
+import { SkeletonMatch } from '../../../components/Skeleton';
 import { useFavorites } from '../../../contexts/FavoritesContext';
 import { useTimeFormat } from '../../../contexts/TimeFormatContext';
 import { reportTabBarScroll, useTabBarSpace } from '../../../navigation/tabBar';
@@ -43,13 +43,15 @@ import { ordinal } from '../../../utils/ordinal';
 import { mixColor } from '../../match/resumen/calc';
 import { Toast, useToast } from '../../noticias/Parts';
 import { PageScrollContext } from '../../../ui/v2/Cuadro';
-import { useSwipeTabs } from '../../../ui/v2/useSwipeTabs';
-import { LockPill, ModesRow, WhenChip } from '../../../ui/v2/LockPill';
+import { SwipeView } from '../../../ui/v2/SwipeView';
+import { EstadioChip, LockPill, ModesRow, WhenChip } from '../../../ui/v2/LockPill';
+import { useSportEstadioUi } from '../../../components/SportEstadio';
 import { useLockScreen } from '../../../services/lockScreen';
 import { bbLockSpec } from '../../../services/lockScreen/builders';
 import { useBbGameBell } from '../../avisos/GameBell';
 import { bbFollowKey, useBbFollow } from '../follow';
-import { useBbGame, useBbH2H, useBbOdds, useBbSeason, useBbWinProb } from '../../../services/baseball/game';
+import { isPastSeason, useBbGame, useBbH2H, useBbOdds, useBbSeason, useBbWinProb } from '../../../services/baseball/game';
+import { bbClubOf } from '../../../services/baseball/types';
 import type { BbPaneProps, BbTabKey } from './ctx';
 import {
   LG_NAME, T, extra, fromDoc, gameNo, lvAt, lvG, miniSeason, mixPct, pairColors, readingOfDoc, rec, serie, serieTxt, stageOf, withGame,
@@ -83,12 +85,32 @@ export function BbMatchScreen({ route }: { route: { params: { gameId: number | s
   const odds = useBbOdds(game && game.status === 'scheduled' ? gameId : null);
 
   // ── El juego y su temporada (el documento manda: es lo último del vivo) ──
-  const S0 = useMemo(() => (game ? season ?? (season === null ? miniSeason(game) : null) : null), [game, season]);
-  const g = useMemo(() => (game && S0 ? fromDoc(game, S0.by[String(game.id)]?.k ?? -1) : null), [game, S0]);
+  // Un juego de una temporada anterior que la app no trae armada: solo el juego, sin récords calculados con él.
+  const S0 = useMemo(() => {
+    if (!game) return null;
+    if (season) return season;
+    if (season === undefined) return null;
+    const m = miniSeason(game);
+    return isPastSeason(game.leagueId, game.season) ? { ...m, official: {} } : m;
+  }, [game, season]);
+  const g = useMemo(() => {
+    if (!game || !S0) return null;
+    const prev = S0.by[String(game.id)];
+    const x = fromDoc(game, prev?.k ?? -1);
+    // En una temporada anterior la fase (Serie Mundial, Serie Final…) y los equipos los dice la serie que trae la app:
+    // el proveedor usa otro número para algunos equipos de entonces (Mariachis de Guadalajara).
+    return S0.official && prev ? { ...x, kind: prev.kind, a: prev.a, h: prev.h } : x;
+  }, [game, S0]);
   const S = useMemo(() => (S0 && g ? withGame(S0, g) : null), [S0, g]);
   const live = g?.st === 'live';
   const final = g?.st === 'final';
   const sched = !!g && !live && !final;
+  // Modo Estadio (`bbs:est-` del prototipo): el botón 🏟️ junto a la campana y la franja arriba.
+  const est = useSportEstadioUi('bb', game ? {
+    id: String(game.id), timestamp: game.timestamp,
+    teamIds: [game.home.club ?? bbClubOf(game.home.id), game.away.club ?? bbClubOf(game.away.id)].map(String),
+    label: `${game.away.shortName} ${t('estadioMode.at')} ${game.home.shortName}`,
+  } : null, { final: final || game?.status === 'finished' || game?.status === 'canceled' || game?.status === 'postponed', bellOn: bell.on, toast: showToast });
   const h2h = useBbH2H(g?.a ?? '', g?.h ?? '', !!g && !!S && !T(S, g.a).as && !T(S, g.h).as);
 
   // Lecturas del vivo: las guardadas y, si el documento es más nuevo, la suya al final.
@@ -147,7 +169,8 @@ export function BbMatchScreen({ route }: { route: { params: { gameId: number | s
       ? [
           { key: 'resumen', label: t('bbm.tabSummary') },
           { key: 'stats', label: t('bbm.tabStats') },
-          { key: 'tabla', label: t('bbm.tabTable') },
+          // Temporada anterior: su tabla, con el formato de ese año, está en el perfil de la liga.
+          ...(S?.official ? [] : [{ key: 'tabla' as const, label: t('bbm.tabTable') }]),
           { key: 'h2h', label: t('bbm.tabHistory') },
         ]
       : [
@@ -169,7 +192,7 @@ export function BbMatchScreen({ route }: { route: { params: { gameId: number | s
     setTab(key);
     if (scrollY.current > headH.current) scrollRef.current?.scrollTo({ y: headH.current, animated: false });
   }, []);
-  const swipe = useSwipeTabs(tabs.map(x => x.key), tab, goTab);
+  const tabKeys = useMemo(() => tabs.map(x => x.key), [tabs]);
 
   // ── Marcador compacto al desplazar ──
   const compactAt = final || live ? 118 : 150;
@@ -228,6 +251,7 @@ export function BbMatchScreen({ route }: { route: { params: { gameId: number | s
     <SafeAreaView style={{ flex: 1, backgroundColor: v.bg }} edges={['top']}>
       <StatusBar style={v.isDark ? 'light' : 'dark'} />
       {children}
+      {est.sheet}
       <Toast message={toast} />
     </SafeAreaView>
   );
@@ -242,7 +266,7 @@ export function BbMatchScreen({ route }: { route: { params: { gameId: number | s
       <>
         <View style={s.top}>{back}</View>
         <View style={s.pane}>
-          {loading || (game && season === undefined) ? <SkeletonMatchDetail /> : <Note strong={t('bbm.notFoundStrong')}>{t('bbm.notFoundBody')}</Note>}
+          {loading || (game && season === undefined) ? <SkeletonMatch /> : <Note strong={t('bbm.notFoundStrong')}>{t('bbm.notFoundBody')}</Note>}
         </View>
       </>,
     );
@@ -343,6 +367,7 @@ export function BbMatchScreen({ route }: { route: { params: { gameId: number | s
             {color => <BellIcon size={17} color={color} />}
           </RoundButton>
         )}
+        {est.button}
         <RoundButton size={34} onPress={share} accessibilityLabel={t('bbm.shareGame')}>
           {color => <ShareIcon size={17} color={color} />}
         </RoundButton>
@@ -364,14 +389,20 @@ export function BbMatchScreen({ route }: { route: { params: { gameId: number | s
                 <ModesRow>
                   <WhenChip text={when} />
                   <LockPill on={lock.on} onPress={onLock} />
+                  {est.active && <EstadioChip min={est.delayMin} />}
                 </ModesRow>
               ) : (
-                <View style={[s.whenp, { backgroundColor: v.surface }]}>
-                  <ClockIcon size={15} color={v.t2} />
-                  <Text style={[s.whenpText, { color: v.t2 }]}>{when}</Text>
-                </View>
+                <>
+                  <View style={[s.whenp, { backgroundColor: v.surface }]}>
+                    <ClockIcon size={15} color={v.t2} />
+                    <Text style={[s.whenpText, { color: v.t2 }]}>{when}</Text>
+                  </View>
+                  {est.active && <ModesRow><EstadioChip min={est.delayMin} /></ModesRow>}
+                </>
               )}
-              <View style={s.heroPre}>
+              {/* Con `key`: sin ella React reaprovecha las cajas al pasar de «por empezar» a «en vivo» y la
+                  columna derecha se queda con el ancho del «VS» de antes (el marcador se va a la izquierda). */}
+              <View key="pre" style={s.heroPre}>
                 <Follow team={A} badge={false} />
                 {side(A, 'away')}
                 <View style={s.midPre}>
@@ -385,12 +416,13 @@ export function BbMatchScreen({ route }: { route: { params: { gameId: number | s
             </>
           ) : (
             <>
-              {lock.show && live && (
+              {((lock.show && live) || est.active) && (
                 <ModesRow>
-                  <LockPill on={lock.on} onPress={onLock} />
+                  {lock.show && live && <LockPill on={lock.on} onPress={onLock} />}
+                  {est.active && <EstadioChip min={est.delayMin} />}
                 </ModesRow>
               )}
-              <View style={s.hero}>
+              <View key="live" style={s.hero}>
                 <View style={s.sidew}>
                   {side(A, 'away')}
                   <Follow team={A} badge />
@@ -450,7 +482,7 @@ export function BbMatchScreen({ route }: { route: { params: { gameId: number | s
 
         {/* 2 · Contenido */}
         <PageScrollContext.Provider value={pageScroll}>
-          <View style={s.pane} {...swipe}>{pane}</View>
+          <SwipeView style={s.pane} keys={tabKeys} current={tab} onChange={goTab}>{pane}</SwipeView>
         </PageScrollContext.Provider>
       </ScrollView>
     </>,

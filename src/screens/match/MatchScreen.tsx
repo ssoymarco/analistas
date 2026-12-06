@@ -20,7 +20,7 @@ import { scoreFont } from '../../theme/fonts';
 import { RoundButton } from '../../ui/v2/RoundButton';
 import { BackIcon, BellIcon, CheckIcon, ClockIcon, ShareIcon } from '../../ui/v2/icons';
 import { TeamLogo } from '../../ui/v2/TeamLogo';
-import { SkeletonMatchDetail } from '../../components/Skeleton';
+import { SkeletonPane } from '../../components/Skeleton';
 import { MatchNotificationsSheet } from '../../components/MatchNotificationsSheet';
 import { EstadioSheet } from '../../components/EstadioSheet';
 import { useFixtureDetail } from '../../hooks/useFixtureDetail';
@@ -53,7 +53,7 @@ import { EstadisticasPane } from './panes/EstadisticasPane';
 import { TablaPane } from './panes/TablaPane';
 import { HistorialPane } from './panes/HistorialPane';
 import { PageScrollContext } from '../../ui/v2/Cuadro';
-import { useSwipeTabs } from '../../ui/v2/useSwipeTabs';
+import { SwipeView } from '../../ui/v2/SwipeView';
 import { EstadioChip, LockPill, ModesRow, WhenChip } from '../../ui/v2/LockPill';
 import { useLockScreen } from '../../services/lockScreen';
 import { fbLockSpec } from '../../services/lockScreen/builders';
@@ -178,17 +178,13 @@ export const MatchScreen: React.FC<Props> = ({ route }) => {
           ? `${countdown.days} d ${pad(countdown.hours)} h ${pad(countdown.minutes)} min`
           : `${pad(countdown.hours)}:${pad(countdown.minutes)}:${pad(countdown.seconds)}`;
 
-  // ── Lugar de cada equipo en la tabla («Local · 6.º») ──────────────────────
+  // ── Lugar de cada equipo en la tabla (para la tarjeta de la pantalla de bloqueo).
+  // El dueño quitó la línea «Local · 6.º» de debajo del nombre (6-dic-2026). ──
   const { standings } = useStandings(m.seasonId ?? match.seasonId ?? null);
   const place = (team: Team) => {
     const row = standings.find(r => String(r.team.id) === String(team.id));
     return row ? ordinal(row.position, i18n.language) : '';
   };
-  const sideLabel = (team: Team, key: 'home' | 'away') => {
-    const p = place(team);
-    return p ? `${t(`mx.shell.${key}`)} · ${p}` : t(`mx.shell.${key}`);
-  };
-
   // ── Pantalla de bloqueo (`laRow` del prototipo): encendida si sigues a alguno ──
   const lockSpec = useMemo(
     () => (deadKey ? null : fbLockSpec(m, t, { home: place(m.homeTeam), away: place(m.awayTeam) })),
@@ -233,7 +229,7 @@ export const MatchScreen: React.FC<Props> = ({ route }) => {
     // Si las pestañas ya están pegadas arriba, la nueva empieza desde su principio.
     if (scrollY.current > headH.current) scrollRef.current?.scrollTo({ y: headH.current, animated: false });
   }, []);
-  const swipe = useSwipeTabs(tabs.map(x => x.key), tab, goTab);
+  const tabKeys = useMemo(() => tabs.map(x => x.key), [tabs]);
 
   // ── Marcador compacto al desplazar ────────────────────────────────────────
   const [compact, setCompact] = useState(false);
@@ -311,11 +307,10 @@ export const MatchScreen: React.FC<Props> = ({ route }) => {
       </Pressable>
     );
   };
-  const side = (team: Team, name: string, key: 'home' | 'away', big: boolean) => (
+  const side = (team: Team, name: string, big: boolean) => (
     <Pressable style={s.side} onPress={() => openTeam(team)} accessibilityRole="button" accessibilityLabel={name}>
       <TeamLogo logo={team.logo} size={big ? 62 : 54} />
       <Text numberOfLines={2} style={[big ? s.sideNameBig : s.sideName, { color: v.t1 }]}>{name}</Text>
-      <Text numberOfLines={1} style={[s.sideSmall, { color: v.t3 }]}>{sideLabel(team, key)}</Text>
     </Pressable>
   );
   const scoreNum = (n: number, dim: boolean) => (
@@ -414,9 +409,11 @@ export const MatchScreen: React.FC<Props> = ({ route }) => {
                   <Text style={[s.whenpText, { color: v.t2 }]}>{`${kickoff} · ${dayLabel}`}</Text>
                 </View>
               )}
-              <View style={s.heroPre}>
+              {/* Con `key`: sin ella React reaprovecha las cajas al pasar de «por empezar» a «en vivo» y la
+                  columna derecha se queda con el ancho del «VS» de antes (el marcador se va a la izquierda). */}
+              <View key="pre" style={s.heroPre}>
                 {followBtn(m.homeTeam, homeName, false)}
-                {side(m.homeTeam, homeName, 'home', true)}
+                {side(m.homeTeam, homeName, true)}
                 <View style={s.midPre}>
                   <Text allowFontScaling={false} style={[s.vs, { color: v.t3 }]}>VS</Text>
                   {deadKey ? (
@@ -427,15 +424,15 @@ export const MatchScreen: React.FC<Props> = ({ route }) => {
                     <Text allowFontScaling={false} numberOfLines={1} style={[s.cd, { color: v.emerald }]}>{countdownText}</Text>
                   )}
                 </View>
-                {side(m.awayTeam, awayName, 'away', true)}
+                {side(m.awayTeam, awayName, true)}
                 {followBtn(m.awayTeam, awayName, false)}
               </View>
             </>
           ) : (
             <>
-              <View style={s.hero}>
+              <View key="live" style={s.hero}>
                 <View style={s.sidew}>
-                  {side(m.homeTeam, homeName, 'home', false)}
+                  {side(m.homeTeam, homeName, false)}
                   {followBtn(m.homeTeam, homeName, true)}
                 </View>
                 <View style={s.mid}>
@@ -452,7 +449,7 @@ export const MatchScreen: React.FC<Props> = ({ route }) => {
                   )}
                 </View>
                 <View style={s.sidew}>
-                  {side(m.awayTeam, awayName, 'away', false)}
+                  {side(m.awayTeam, awayName, false)}
                   {followBtn(m.awayTeam, awayName, true)}
                 </View>
               </View>
@@ -497,9 +494,9 @@ export const MatchScreen: React.FC<Props> = ({ route }) => {
 
         {/* 2 · Contenido de la pestaña */}
         <PageScrollContext.Provider value={pageScroll}>
-        <View style={s.pane} {...swipe}>
+        <SwipeView style={s.pane} keys={tabKeys} current={tab} onChange={goTab}>
           {loading && !detail ? (
-            <SkeletonMatchDetail />
+            <SkeletonPane />
           ) : tab === 'resumen' ? (
             pre ? <PreviaPane {...paneProps} /> : <ResumenPane {...paneProps} />
           ) : tab === 'alin' ? (
@@ -511,7 +508,7 @@ export const MatchScreen: React.FC<Props> = ({ route }) => {
           ) : (
             <HistorialPane {...paneProps} />
           )}
-        </View>
+        </SwipeView>
         </PageScrollContext.Provider>
       </ScrollView>
 
@@ -585,7 +582,6 @@ const s = StyleSheet.create({
   side: { flex: 1, alignSelf: 'stretch', alignItems: 'center', gap: 7 },
   sideName: { fontSize: 13.5, fontWeight: '700', lineHeight: 16.2, textAlign: 'center' },
   sideNameBig: { fontSize: 14, fontWeight: '700', lineHeight: 16.8, textAlign: 'center' },
-  sideSmall: { fontSize: 10.5, fontWeight: '600', lineHeight: lh(10.5) },
   mid: { width: 132, alignItems: 'center', paddingTop: 8 },
   bigRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   big: { ...scoreFont(34, '800'), lineHeight: 37.4, letterSpacing: -0.68 },

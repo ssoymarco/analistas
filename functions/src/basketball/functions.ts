@@ -25,6 +25,7 @@ import { laBasketball } from '../la/live';
 import { BACKFILL_TOKEN } from '../diagnostics';
 import { APISPORTS_BASKETBALL_KEY, bkQuota } from './apisports';
 import { dispatchBasketballEvents } from './notify';
+import { sweepSportEstadio } from '../sport-estadio';
 import { handleOnDemand } from './on-demand';
 import { syncOdds } from './odds';
 import { pollBasketballLive } from './poll-live';
@@ -52,6 +53,8 @@ export const bkPollLive = onSchedule(
         onEvents: async evs => { await dispatchBasketballEvents(evs); },
         onPoll: (games, first) => laBasketball(games, { deep: first }),
       });
+      // Modo Estadio of the three sports: unmute and delete the sessions whose game ended.
+      await sweepSportEstadio();
     } finally {
       await store.releaseLease('poll');
     }

@@ -6,6 +6,7 @@ import { Image } from 'expo-image';
 import Svg, { Path } from 'react-native-svg';
 import { Text } from '../../ui/Text';
 import { lh, useV2 } from '../../theme/v2';
+import { SportAvatarBox } from './sportCatalog';
 import { CaraJugador } from '../../ui/v2/CaraJugador';
 import { SportIcon, type SportId } from '../../ui/v2/icons';
 import { haptics } from '../../utils/haptics';
@@ -25,10 +26,12 @@ export function HeartIcon({ size = 17, color }: { size?: number; color: string }
 
 export function SigAvatar({ item, big }: { item: SigItem; big?: boolean }) {
   const v = useV2();
-  const box = big ? 44 : 38;
-  const radius = big ? 12 : 10;
+  const box = 44;
+  const radius = 12;
   const [failed, setFailed] = React.useState(false);
   const hasImage = isImageUri(item.image) && !failed;
+  // Otros deportes: su escudo, la cara del piloto o el ícono de la liga, ya armados.
+  if (item.icon) return <SportAvatarBox item={item} box={box} radius={radius} />;
   // Jugador: la cara común, en círculo y sin el cuadro (`.sgi:has(.jf)`); sin foto, la silueta.
   if (item.type === 'player') return <CaraJugador uri={hasImage ? item.image : null} size={box} />;
   let inner: React.ReactNode;
@@ -39,7 +42,7 @@ export function SigAvatar({ item, big }: { item: SigItem; big?: boolean }) {
       </Text>
     );
   } else if (hasImage && item.type === 'team') {
-    const size = big ? 32 : 28;
+    const size = 32;
     inner = (
       <Image
         source={{ uri: item.image }}
@@ -126,8 +129,13 @@ interface RowProps {
   followingLabel: string;
   followLabel: string;
   pinnedLabel: string;
+  /** Avisos apagados con su campana (se sigue, pero no avisa). */
+  muted?: boolean;
+  bellLabel?: string;
   onOpen: () => void;
   onToggle: () => void;
+  /** Sin ella no hay campana (la búsqueda general). */
+  onBell?: () => void;
 }
 
 export const SigRow = React.memo(function SigRow({
@@ -138,8 +146,11 @@ export const SigRow = React.memo(function SigRow({
   followingLabel,
   followLabel,
   pinnedLabel,
+  muted,
+  bellLabel,
   onOpen,
   onToggle,
+  onBell,
 }: RowProps) {
   const v = useV2();
   return (
@@ -160,14 +171,33 @@ export const SigRow = React.memo(function SigRow({
           </Text>
         </View>
       </Pressable>
-      {/* Las ligas no mandan avisos: seguirlas solo las fija arriba en su deporte. */}
-      {followed && item.type === 'league' && (
+      {/* Las ligas no mandan avisos: seguirlas solo las fija arriba en su deporte (`quiet` del prototipo; la F1 sí avisa).
+          Lo demás lleva su campana (`.bl`): apagar los avisos sin dejar de seguir. */}
+      {followed && (item.type === 'league' && item.sp !== 'f1' ? (
         <View style={s.pin} accessibilityLabel={pinnedLabel}>
           <Text allowFontScaling={false} style={s.pinT}>
             📌
           </Text>
         </View>
-      )}
+      ) : onBell ? (
+        <Pressable
+          onPress={() => {
+            haptics.selection();
+            onBell();
+          }}
+          hitSlop={{ top: 8, bottom: 8, left: 4, right: 2 }}
+          accessibilityRole="switch"
+          accessibilityLabel={bellLabel}
+          accessibilityState={{ checked: !muted }}
+          style={[s.bl, { backgroundColor: muted ? v.surface : v.emeraldDim }]}
+        >
+          <Svg width={15} height={15} viewBox="0 0 24 24" fill={muted ? 'none' : v.emerald} stroke={muted ? v.t3 : v.emerald} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+            <Path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8" />
+            <Path d="M10.3 21a2 2 0 0 0 3.4 0" />
+            {muted && <Path d="M4 4l16 16" />}
+          </Svg>
+        </Pressable>
+      ) : null)}
       <FollowButton followed={followed} label={followed ? followingLabel : followLabel} onPress={onToggle} name={item.name} />
     </View>
   );
@@ -260,6 +290,9 @@ export interface RivalRowData {
   id: string;
   name: string;
   logo?: string;
+  /** Otros deportes: su escudo o la cara del piloto, ya armados (como en los renglones). */
+  icon?: (size: number) => React.ReactNode;
+  round?: boolean;
 }
 
 interface RivalsProps {
@@ -279,7 +312,9 @@ export function RivalsSection({ title, sub, removeLabel, rivals, onRemove }: Riv
         <View key={r.id} style={[s.rvr, { borderTopColor: v.border2 }]}>
           <View style={s.rvm}>
             <View style={s.rvi}>
-              {isImageUri(r.logo) ? (
+              {r.icon ? (
+                r.icon(r.round ? 40 : 36)
+              ) : isImageUri(r.logo) ? (
                 <Image source={{ uri: r.logo }} style={s.rviImg} contentFit="contain" recyclingKey={r.logo} />
               ) : (
                 <Text allowFontScaling={false} style={[s.av, { color: v.t2 }]}>
@@ -415,8 +450,9 @@ const s = StyleSheet.create({
   sgr: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingRight: 12 },
   sgm: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 11, paddingVertical: 10, paddingLeft: 14 },
   tx: { flex: 1, minWidth: 0 },
-  name: { fontSize: 14, fontWeight: '700', lineHeight: lh(14) },
-  sub: { fontSize: 11, lineHeight: lh(11) },
+  name: { fontSize: 15, fontWeight: '700', lineHeight: lh(15) },
+  sub: { fontSize: 12, lineHeight: lh(12) },
+  bl: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   pin: { width: 30, height: 30, alignItems: 'center', justifyContent: 'center', opacity: 0.8 },
   pinT: { fontSize: 13, lineHeight: lh(13) },
   sgf: { width: 96, alignItems: 'center', paddingVertical: 7, borderRadius: 15, borderWidth: 1.5 },

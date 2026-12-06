@@ -32,7 +32,7 @@ export function JugadoresPane(p: BkPaneProps) {
   const pos = (id: string): Pos => posOf?.(id) ?? null;
 
   if (live && hasBox) return <>{gameCourt(p, pos, 'live', t)}<LiveNote /></>;
-  if (view.status !== 'final' || !hasBox) return view.status === 'final' ? <NoBox /> : <LiveNote />;
+  if (view.status !== 'final' || !hasBox) return view.status === 'final' ? <NoBox startTs={view.game.timestamp} /> : <LiveNote />;
 
   const side = team === 'R' ? 'home' : 'away';
   const players = team === 'R' ? right : left;

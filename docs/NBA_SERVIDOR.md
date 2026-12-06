@@ -245,7 +245,7 @@ escribe más). Son centavos al día.
 | Nombre de jugador en orden normal | El proveedor manda «Robinson Duncan»; se arma «D. Robinson» / «Duncan Robinson». Falla con apellidos de dos palabras sin guion. Sin acentos (Doncic, Jokic) |
 | Robos, bloqueos y faltas por jugador; rebotes ofensivos y defensivos | No existen. El triple-doble del aviso B5 solo puede contar puntos, rebotes y asistencias |
 | Jugada por jugada, cambios, lesiones, ubicación de tiros, fotos, estatura, entrenador, árbitros, asistencia, TV | No existen |
-| Estadísticas de la final de la NBA Cup (liga 422) | El proveedor no las cubre en 2026; esos partidos tendrán marcador por cuartos pero no pestaña de jugadores |
+| Estadísticas de la NBA Cup (liga 422) | **Sí las da** (comprobado el 5-dic-2026 con los cuartos de final, minutos después del final). Se guardan desde el 6-dic-2026 (`hasStats`); no se suman a los promedios de temporada porque el proveedor las pone en otra liga |
 | Algunos partidos LNBP sin estadísticas | 2 de 20 probados. Se reintentan 6 veces y se dejan |
 | Impulso de partidos pasados | Solo existe para partidos que el sondeo vio en vivo (el proveedor no da el minuto a minuto después) |
 | Historial de jugador por temporadas pasadas (`H` del prototipo) | **Pendiente.** Se puede rellenar con `boxes` por temporada (~124 consultas por temporada NBA) si el dueño lo aprueba |

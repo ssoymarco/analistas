@@ -18,6 +18,7 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { Text } from '../../../ui/Text';
 import { lh, useV2 } from '../../../theme/v2';
+import { SkeletonPartidos } from '../../../components/Skeleton';
 import { SportHeader } from '../../../components/v2/SportHeader';
 import { SportMenu } from '../../../components/v2/SportMenu';
 import { GoTodayButton } from '../../../components/v2/GoTodayButton';
@@ -32,6 +33,8 @@ import { NflBall } from './NflBall';
 import { NflWeekStrip } from './NflWeekStrip';
 import { nflDayTitle, nflJoin, nflRangeText, nflStageLabel, nflWeekLabel } from './nflLabels';
 import { useNflIndex, useNflWeek } from './useNflHome';
+import { SwipeView } from '../../../ui/v2/SwipeView';
+import { haptics } from '../../../utils/haptics';
 
 /** Lo que dice el menú de deportes junto a NFL (`NF.menu()`): «● En vivo» o el nombre de la semana en curso. */
 export function nflMenuText(
@@ -68,6 +71,9 @@ export function NflHomeScreen() {
   );
   const { games, loading } = useNflWeek(ix?.season, week);
   const goToday = useCallback(() => setPicked(null), []);
+  // Deslizar el dedo a los lados: la semana de al lado.
+  const weekKeys = useMemo(() => (ix ? ix.weeks.map(w => w.key) : []), [ix]);
+  const swipeWeek = useCallback((key: string) => { haptics.selection(); setPicked(key); }, []);
   const away = !!week && !!current && week.key !== current.key;
 
   // Tocar la pestaña estando aquí regresa a la semana en curso, como en Fútbol.
@@ -147,9 +153,10 @@ export function NflHomeScreen() {
         </>
       )}
 
+      <SwipeView style={{ flex: 1 }} keys={weekKeys} current={week?.key ?? ''} onChange={swipeWeek}>
       <ScrollView {...tabBarScroll} style={{ flex: 1, backgroundColor: v.bg }} showsVerticalScrollIndicator={false}>
         <View style={s.list}>
-          {ix === undefined || (week && loading) ? null : days.length ? (
+          {ix === undefined || (week && loading) ? <SkeletonPartidos /> : days.length ? (
             <>
               {days.map(d => (
                 <View key={d.key} style={[s.sec, { backgroundColor: v.card }]}>
@@ -183,6 +190,7 @@ export function NflHomeScreen() {
         </View>
         <View style={{ height: 80 }} />
       </ScrollView>
+      </SwipeView>
 
       {away && <GoTodayButton onPress={goToday} />}
     </SafeAreaView>

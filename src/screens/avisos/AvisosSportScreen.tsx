@@ -3,10 +3,10 @@
 // de cada deporte y su renglón en el índice.
 //
 // Los interruptores se guardan en el teléfono (services/sportNotif.ts) y de ahí
-// salen los temas de FCM (services/sportTopics.ts). La sección «Modo Estadio» del
-// prototipo no aparece: el servidor de estos deportes todavía no retrasa avisos
-// (docs/NBA_SERVIDOR.md §8, «Pendiente»), y mostrarla sería fingir que funciona.
-import React from 'react';
+// salen los temas de FCM (services/sportTopics.ts). La sección «Modo Estadio» abre la
+// lista de los próximos partidos de tus equipos (EstadioListSheet con `sport`); en
+// motor todavía no aparece (en el prototipo abre la campana del Gran Premio).
+import React, { useState } from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
@@ -16,7 +16,8 @@ import { useV2 } from '../../theme/v2';
 import { SportIcon } from '../../ui/v2/icons';
 import { useTabBarScrollProps } from '../../navigation/tabBar';
 import { setSportPref, toggleSportPref, useSportNotif, type Lead, type NotifSport } from '../../services/sportNotif';
-import { AvisosTop, Cap, LeadRow, Pc, SLabel, SwRow } from './parts';
+import { AvisosTop, Cap, LeadRow, NavRow, Pc, Sec, SLabel, SwRow } from './parts';
+import { EstadioListSheet } from './EstadioListSheet';
 import { PermissionRow } from './PermissionRow';
 import { joinNames } from './data';
 import { useSportRivalNames } from './sportData';
@@ -79,6 +80,7 @@ export function AvisosSportScreen({ sport }: { sport: NotifSport }) {
   const rivals = useSportRivalNames(sport);
   const off = !p.on;
   const tog = (k: string) => toggleSportPref(sport, k as never);
+  const [estadio, setEstadio] = useState(false);
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: v.bg }} edges={['top']}>
@@ -117,6 +119,15 @@ export function AvisosSportScreen({ sport }: { sport: NotifSport }) {
           </React.Fragment>
         ))}
 
+        {sport !== 'f1' && (
+          <>
+            <SLabel>{t('notifications.sectionEstadio')}</SLabel>
+            <Sec>
+              <NavRow icon="🏟️" label={t('ax.estRow')} desc={t(sport === 'bb' ? 'ax.estRowDescBb' : 'ax.estRowDesc')} onPress={() => setEstadio(true)} last />
+            </Sec>
+          </>
+        )}
+
         <SLabel>{t('ax.rivalSection')}</SLabel>
         <Pc dis={off}>
           <SwRow
@@ -133,6 +144,7 @@ export function AvisosSportScreen({ sport }: { sport: NotifSport }) {
 
         <Cap>{t(sport === 'f1' ? 'av5.footF1' : sport === 'bb' ? 'av5.footBb' : 'av5.footTeams')}</Cap>
       </ScrollView>
+      {sport !== 'f1' && <EstadioListSheet open={estadio} onClose={() => setEstadio(false)} sport={sport} />}
     </SafeAreaView>
   );
 }

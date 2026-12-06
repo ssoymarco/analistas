@@ -5,7 +5,8 @@
 // cifras de la temporada y entre sus pilotos), Resultados (cada Gran Premio) y
 // Datos (equipo, auto e historia).
 import React, { useState } from 'react';
-import { ActivityIndicator, Pressable, Share, StyleSheet, View } from 'react-native';
+import { Pressable, Share, StyleSheet, View } from 'react-native';
+import { SkeletonPane } from '../../../components/Skeleton';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../../ui/Text';
 import { lh, useV2 } from '../../../theme/v2';
@@ -55,7 +56,7 @@ export function F1TeamScreen({ route }: { route: { params: { teamId: string } } 
   if (!doc || !p || !tm) {
     return (
       <F1Shell top={top} head={null} tabs={null} tab={tab} onTab={setTab}>
-        {doc === undefined ? <ActivityIndicator color={v.t3} style={{ marginTop: 24 }} /> : <Note>{t('f1p.noData')}</Note>}
+        {doc === undefined ? <SkeletonPane /> : <Note>{t('f1p.noData')}</Note>}
       </F1Shell>
     );
   }

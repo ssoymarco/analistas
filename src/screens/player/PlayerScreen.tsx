@@ -14,6 +14,7 @@ import type { NativeStackNavigationProp, NativeStackScreenProps } from '@react-n
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../ui/Text';
 import { lh, useV2 } from '../../theme/v2';
+import { SkeletonPane } from '../../components/Skeleton';
 import { RoundButton } from '../../ui/v2/RoundButton';
 import { BackIcon, ShareIcon } from '../../ui/v2/icons';
 import { TeamLogo } from '../../ui/v2/TeamLogo';
@@ -21,6 +22,7 @@ import { useFavorites } from '../../contexts/FavoritesContext';
 import { reportTabBarScroll, useTabBarSpace } from '../../navigation/tabBar';
 import type { PartidosStackParamList } from '../../navigation/AppNavigator';
 import { DOWNLOAD_URL } from '../../config/site';
+import { SwipeView } from '../../ui/v2/SwipeView';
 import { haptics } from '../../utils/haptics';
 import { usePlayerProfile } from './usePlayerProfile';
 import { f1, totals, type LogEntry } from './model';
@@ -42,7 +44,7 @@ export function PlayerScreen({ route }: Props) {
   const navigation = useNavigation<NativeStackNavigationProp<PartidosStackParamList>>();
   const tabBarSpace = useTabBarSpace();
   const { isFollowingPlayer, toggleFollowPlayer } = useFavorites();
-  const { profile, loading } = usePlayerProfile(route.params);
+  const { profile, loading, failed } = usePlayerProfile(route.params);
   const color = useTeamColor(profile.color);
   const all = useMemo(() => totals(profile.rows, 'all', profile.log), [profile]);
   const gk = profile.pos === 'G';
@@ -192,12 +194,13 @@ export function PlayerScreen({ route }: Props) {
         </View>
 
         {/* 2 · Contenido de la pestaña */}
-        <View style={s.pane}>
+        <SwipeView style={s.pane} keys={TABS} current={tab} onChange={goTab}>
           {loading ? (
-            <>
-              <View style={[s.skel, { backgroundColor: v.card, height: 150 }]} />
-              <View style={[s.skel, { backgroundColor: v.card, height: 210 }]} />
-            </>
+            <SkeletonPane />
+          ) : failed ? (
+            <View style={[s.fail, { backgroundColor: v.card }]}>
+              <Text style={{ color: v.t2, fontSize: 13, lineHeight: 19, textAlign: 'center' }}>{t('px.loadFailed')}</Text>
+            </View>
           ) : tab === 'resumen' ? (
             <ResumenPane {...paneProps} />
           ) : tab === 'stats' ? (
@@ -207,7 +210,7 @@ export function PlayerScreen({ route }: Props) {
           ) : (
             <TrayectoriaPane {...paneProps} />
           )}
-        </View>
+        </SwipeView>
       </ScrollView>
     </SafeAreaView>
   );
@@ -242,5 +245,5 @@ const s = StyleSheet.create({
   pt: { flexGrow: 1, alignItems: 'center', paddingTop: 12, paddingHorizontal: 12, paddingBottom: 10, borderBottomWidth: 2 },
   ptText: { fontSize: 13, lineHeight: lh(13) },
   pane: { gap: 12, paddingTop: 14, paddingHorizontal: 16, paddingBottom: 30 },
-  skel: { borderRadius: 14, opacity: 0.6 },
+  fail: { borderRadius: 14, paddingVertical: 28, paddingHorizontal: 20 },
 });

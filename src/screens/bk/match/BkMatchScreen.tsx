@@ -21,7 +21,7 @@ import { RoundButton } from '../../../ui/v2/RoundButton';
 import { BackIcon, BellIcon, CheckIcon, ClockIcon, ShareIcon } from '../../../ui/v2/icons';
 import { TeamLogo } from '../../../ui/v2/TeamLogo';
 import { Note } from '../../../ui/v2/Blk';
-import { SkeletonMatchDetail } from '../../../components/Skeleton';
+import { SkeletonMatch, SkeletonPane, SkeletonTable } from '../../../components/Skeleton';
 import { useFavorites, sportFollowKey } from '../../../contexts/FavoritesContext';
 import { useTimeFormat } from '../../../contexts/TimeFormatContext';
 import { reportTabBarScroll, useTabBarSpace } from '../../../navigation/tabBar';
@@ -30,11 +30,12 @@ import { bkPairColors } from '../../../config/bkTeamColors';
 import { formatMatchTime } from '../../../utils/formatMatchTime';
 import { haptics } from '../../../utils/haptics';
 import { bkLocalTime } from '../../../services/basketball/read';
-import { minutesLeft, type BkTeamRef } from '../../../services/basketball/types';
+import type { BkTeamRef } from '../../../services/basketball/types';
 import { mixColor } from '../../match/resumen/calc';
 import type { BkKo, BkPaneProps, BkTabKey } from './ctx';
 import { usePoIndex } from './cuadro';
 import { cupRound, indexRows, playoffSeries, shortSeason, standingRow, toView, type BkView } from './model';
+import { bkLiveLabel } from '../home/bkLabels';
 import { useBkGame, useBkIndex, useBkStandings } from './useBkGame';
 import { LineScore } from './pieces/LineScore';
 import { ResumenPane } from './panes/ResumenPane';
@@ -46,8 +47,9 @@ import { HistorialPane } from './panes/HistorialPane';
 import { useGameBell } from '../../avisos/GameBell';
 import { Toast, useToast } from '../../noticias/Parts';
 import { PageScrollContext } from '../../../ui/v2/Cuadro';
-import { useSwipeTabs } from '../../../ui/v2/useSwipeTabs';
-import { LockPill, ModesRow, WhenChip } from '../../../ui/v2/LockPill';
+import { SwipeView } from '../../../ui/v2/SwipeView';
+import { EstadioChip, LockPill, ModesRow, WhenChip } from '../../../ui/v2/LockPill';
+import { BK_ESTADIO_LEAGUES, useSportEstadioUi } from '../../../components/SportEstadio';
 import { useLockScreen } from '../../../services/lockScreen';
 import { bkLockSpec } from '../../../services/lockScreen/builders';
 
@@ -57,8 +59,8 @@ const COMPACT_AT = 118;
 /**
  * La campana del partido (mientras no haya terminado) va entre el título y el
  * botón de compartir, y «Seguir solo este partido» al final de la Previa
- * (avisos/GameBell.tsx). El Modo Estadio no aparece: el servidor de básquetbol
- * todavía no retrasa avisos (docs/NBA_SERVIDOR.md §8, «Pendiente»).
+ * (avisos/GameBell.tsx). El Modo Estadio (🏟️) va junto a la campana
+ * (components/SportEstadio.tsx); el retraso lo hace el servidor (sport-estadio.ts).
  */
 
 const NBA_ROUNDS = ['bkm.round1', 'bkm.round2', 'bkm.round3', 'bkm.round4'];
@@ -78,6 +80,12 @@ export function BkMatchScreen({ route }: { route: { params: { gameId: number | s
   const onBell = useCallback(() => showToast(bell.toggle()), [bell, showToast]);
 
   const view = useMemo(() => (game ? toView(game) : null), [game]);
+  // Modo Estadio (`estg` del prototipo): el botón 🏟️ junto a la campana y la franja arriba.
+  // Como el prototipo, solo en la NBA (y su Copa): la LNBP no lo lleva.
+  const est = useSportEstadioUi('bk', game && BK_ESTADIO_LEAGUES.has(String(game.leagueId)) ? {
+    id: String(game.id), timestamp: game.timestamp, teamIds: [String(game.homeTeam.id), String(game.awayTeam.id)],
+    label: `${game.awayTeam.shortName} ${t('estadioMode.at')} ${game.homeTeam.shortName}`,
+  } : null, { final: view?.status === 'final', bellOn: bell.on, toast: showToast });
 
   // La tabla y el calendario: los de la NBA también para la NBA Cup (son los mismos equipos).
   const tableLeague = game?.leagueId === '422' ? '12' : game?.leagueId;
@@ -147,7 +155,7 @@ export function BkMatchScreen({ route }: { route: { params: { gameId: number | s
     setTab(key);
     if (scrollY.current > headH.current) scrollRef.current?.scrollTo({ y: headH.current, animated: false });
   }, []);
-  const swipe = useSwipeTabs(tabs.map(x => x.key), tab, goTab);
+  const tabKeys = useMemo(() => tabs.map(x => x.key), [tabs]);
 
   // ── Marcador compacto al desplazar ──
   const [compact, setCompact] = useState(false);
@@ -198,6 +206,7 @@ export function BkMatchScreen({ route }: { route: { params: { gameId: number | s
     <SafeAreaView style={{ flex: 1, backgroundColor: v.bg }} edges={['top']}>
       <StatusBar style={v.isDark ? 'light' : 'dark'} />
       {children}
+      {est.sheet}
       <Toast message={toast} />
     </SafeAreaView>
   );
@@ -212,7 +221,7 @@ export function BkMatchScreen({ route }: { route: { params: { gameId: number | s
       <>
         <View style={s.top}>{back}</View>
         <View style={s.pane}>
-          {loading ? <SkeletonMatchDetail /> : <Note strong={t('bkm.notFoundStrong')}>{t('bkm.notFoundBody')}</Note>}
+          {loading ? <SkeletonMatch /> : <Note strong={t('bkm.notFoundStrong')}>{t('bkm.notFoundBody')}</Note>}
         </View>
       </>,
     );
@@ -301,10 +310,10 @@ export function BkMatchScreen({ route }: { route: { params: { gameId: number | s
 
   const pane = (() => {
     if (tab === 'resumen') return sched ? <PreviaPane {...paneProps} /> : <ResumenPane {...paneProps} />;
-    if ((tab === 'jug' || tab === 'stats') && detail === undefined) return <SkeletonMatchDetail />;
+    if ((tab === 'jug' || tab === 'stats') && detail === undefined) return <SkeletonPane />;
     if (tab === 'jug') return <JugadoresPane {...paneProps} />;
     if (tab === 'stats') return <EquiposPane {...paneProps} />;
-    if (tab === 'tabla') return standings === undefined && !(ko && view.past) ? <SkeletonMatchDetail /> : <TablaPane {...paneProps} />;
+    if (tab === 'tabla') return standings === undefined && !(ko && view.past) ? <SkeletonTable /> : <TablaPane {...paneProps} />;
     return <HistorialPane {...paneProps} />;
   })();
 
@@ -346,6 +355,7 @@ export function BkMatchScreen({ route }: { route: { params: { gameId: number | s
             {color => <BellIcon size={17} color={color} />}
           </RoundButton>
         )}
+        {est.button}
         <RoundButton size={34} onPress={share} accessibilityLabel={t('bkm.shareGame')}>
           {color => <ShareIcon size={17} color={color} />}
         </RoundButton>
@@ -367,14 +377,20 @@ export function BkMatchScreen({ route }: { route: { params: { gameId: number | s
                 <ModesRow>
                   <WhenChip text={when} />
                   <LockPill on={lock.on} onPress={onLock} />
+                  {est.active && <EstadioChip min={est.delayMin} />}
                 </ModesRow>
               ) : !view.dead && (
-                <View style={[s.whenp, { backgroundColor: v.surface }]}>
-                  <ClockIcon size={15} color={v.t2} />
-                  <Text style={[s.whenpText, { color: v.t2 }]}>{when}</Text>
-                </View>
+                <>
+                  <View style={[s.whenp, { backgroundColor: v.surface }]}>
+                    <ClockIcon size={15} color={v.t2} />
+                    <Text style={[s.whenpText, { color: v.t2 }]}>{when}</Text>
+                  </View>
+                  {est.active && <ModesRow><EstadioChip min={est.delayMin} /></ModesRow>}
+                </>
               )}
-              <View style={s.heroPre}>
+              {/* Con `key`: sin ella React reaprovecha las cajas al pasar de «por empezar» a «en vivo» y la
+                  columna derecha se queda con el ancho del «VS» de antes (el marcador se va a la izquierda). */}
+              <View key="pre" style={s.heroPre}>
                 {follow(L, false)}
                 {side(L, 'away')}
                 <View style={s.midPre}>
@@ -387,12 +403,13 @@ export function BkMatchScreen({ route }: { route: { params: { gameId: number | s
             </>
           ) : (
             <>
-              {lock.show && live && (
+              {((lock.show && live) || est.active) && (
                 <ModesRow>
-                  <LockPill on={lock.on} onPress={onLock} />
+                  {lock.show && live && <LockPill on={lock.on} onPress={onLock} />}
+                  {est.active && <EstadioChip min={est.delayMin} />}
                 </ModesRow>
               )}
-              <View style={s.hero}>
+              <View key="live" style={s.hero}>
                 <View style={s.sidew}>
                   {side(L, 'away')}
                   {follow(L, true)}
@@ -440,7 +457,7 @@ export function BkMatchScreen({ route }: { route: { params: { gameId: number | s
 
         {/* 2 · Contenido */}
         <PageScrollContext.Provider value={pageScroll}>
-          <View style={s.pane} {...swipe}>{pane}</View>
+          <SwipeView style={s.pane} keys={tabKeys} current={tab} onChange={goTab}>{pane}</SwipeView>
         </PageScrollContext.Provider>
       </ScrollView>
     </>,
@@ -453,12 +470,7 @@ function statusLabel(view: BkView, t: TFunction): string {
   const st = String(g.statusShort);
   if (view.status === 'final') return st === 'AOT' || view.periods > 4 ? t('bkm.finalOT') : t('bkm.final');
   if (g.status === 'interrupted') return t('matchStatus.suspended');
-  if (st === 'HT') return t('bkm.halfTime');
-  if (st === 'BT') return (g.period ?? 0) > 4 ? t('bkm.endOT') : t('bkm.endQ', { q: g.period ?? view.periods });
-  const q = g.period ?? view.periods;
-  const min = minutesLeft(g);
-  if (q > 4) return min == null ? t('bkm.ot') : t('bkm.liveOT', { min });
-  return min == null ? t('bkm.liveQNoClock', { q }) : t('bkm.liveQ', { q, min });
+  return bkLiveLabel(g, t);
 }
 
 /** Línea de competencia: «NBA · Temporada regular», «NBA · Playoffs · Primera ronda · Juego 3», «NBA Cup · Semifinales». */

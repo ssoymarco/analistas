@@ -15,6 +15,7 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { Text } from '../../../ui/Text';
 import { lh, useV2 } from '../../../theme/v2';
+import { SkeletonPartidos } from '../../../components/Skeleton';
 import { SportHeader } from '../../../components/v2/SportHeader';
 import { SportMenu } from '../../../components/v2/SportMenu';
 import { GoTodayButton, GO_TODAY_MIN_DAYS } from '../../../components/v2/GoTodayButton';
@@ -38,6 +39,8 @@ import { BB_LEAGUE_SHORT, bbStage } from '../labels';
 import { BbCard, bbUnplayedToast } from './BbCard';
 import { BbOffRows, BbOffSeason, bbOutLeagues } from './BbOff';
 import { useBbCounts, useBbDay, useBbLeagues, useLmpHalf2 } from './useBbHome';
+import { SwipeView, shiftIsoDay } from '../../../ui/v2/SwipeView';
+import { haptics } from '../../../utils/haptics';
 
 function isoDay(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -80,6 +83,9 @@ export function BbHomeScreen() {
   const { streakDays } = useUserStats();
   const { isFollowingSport } = useFavorites();
   const [selectedDate, setSelectedDate] = useState(() => isoDay(new Date()));
+  // Deslizar el dedo a los lados: el día de al lado.
+  const prevDay = useCallback(() => { haptics.selection(); setSelectedDate(d => shiftIsoDay(d, -1)); }, []);
+  const nextDay = useCallback(() => { haptics.selection(); setSelectedDate(d => shiftIsoDay(d, 1)); }, []);
   const [menuOpen, setMenuOpen] = useState(false);
   const [showCalendar, setShowCalendar] = useState(false);
   const [toast, showToast] = useToast();
@@ -170,9 +176,10 @@ export function BbHomeScreen() {
         </View>
       )}
 
+      <SwipeView style={{ flex: 1 }} onPrev={prevDay} onNext={nextDay}>
       <ScrollView {...tabBarScroll} style={{ flex: 1, backgroundColor: v.bg }} showsVerticalScrollIndicator={false}>
         <View style={s.list}>
-          {loading ? null : sections.length ? (
+          {loading ? <SkeletonPartidos /> : sections.length ? (
             <>
               {sections.map(sec => {
                 const hasLive = sec.games.some(g => g.status === 'live');
@@ -222,6 +229,7 @@ export function BbHomeScreen() {
         </View>
         <View style={{ height: 80 }} />
       </ScrollView>
+      </SwipeView>
 
       <CalendarPicker
         visible={showCalendar}

@@ -69,7 +69,8 @@ export interface SyncResult {
 
 export async function syncCalendar(
   store: BbStore,
-  opts: { only?: string[]; seasonOverride?: Record<string, string>; rows?: boolean } = {},
+  /** `rows`: false writes no game rows (an old season); 'all' writes every row, whatever the fingerprints say. */
+  opts: { only?: string[]; seasonOverride?: Record<string, string>; rows?: boolean | 'all' } = {},
 ): Promise<SyncResult> {
   const nowMs = store.now();
   const nowSec = Math.floor(nowMs / 1000);
@@ -105,7 +106,7 @@ export async function syncCalendar(
         continue;
       }
       nextFp[d.id] = `${d.statusShort}:${shortHash(gameFingerprint(d))}`;
-      if (before === nextFp[d.id]) continue;
+      if (before === nextFp[d.id] && opts.rows !== 'all') continue;
       if (opts.rows !== false) writes.push({ path: `${BB_COL.games}/${d.id}`, data: d as unknown as DocData });
     }
     const index = buildSeasonIndex(id, season, docs, sr);

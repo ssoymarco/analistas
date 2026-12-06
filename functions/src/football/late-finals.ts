@@ -25,7 +25,7 @@ import { db } from '../admin-init';
 import type { FbMatchDetailDoc } from '../shared/football/model';
 import { afGet } from './apisports';
 import type { AfFixtureFull } from './apisports-types';
-import { isFinishedShort, mapFixtureToDetail, mapFixtureToMatch } from './mapping';
+import { isFinishedShort, isLiveShort, mapFixtureToDetail, mapFixtureToMatch } from './mapping';
 import { COL, commitSets, detailWrite, markStandingsDirty, matchWrite } from './store';
 
 /** Same bar as the poller's detail enrichment (it only enriches these). */
@@ -92,5 +92,54 @@ export async function healLateFinals(candidates: LateFinalCandidate[], nowSec: n
     });
   } catch (err) {
     logger.error('healLateFinals failed', { err: String(err) });
+  }
+}
+
+// ── Rows left «live» ─────────────────────────────────────────────────────────
+
+/**
+ * A row can stay at «live» for ever: the provider's live feed sometimes lists
+ * an old fixture as in play for a few minutes (2-dic-2026: two walk-overs of
+ * October and a match of 21-nov). The poller wrote the row, dropped the entry
+ * at once (kick-off more than 24 h ago) and nobody looked at it again — the
+ * fixtures sync only reads yesterday … +14 days.
+ */
+export const STUCK_LIVE_SEC = 12 * 3600;
+
+/** No match is still in play this long after its kick-off. Pure — exported for tests. */
+export function isStuckLive(row: { status?: string; timestamp?: number }, nowSec: number): boolean {
+  return row.status === 'live' && typeof row.timestamp === 'number' && nowSec - row.timestamp > STUCK_LIVE_SEC;
+}
+
+/** Live-feed fixture whose kick-off is too old to be true (the poller ignores it). Pure. */
+export function isGhostLive(kickoffSec: number, nowSec: number): boolean {
+  return nowSec - kickoffSec > 24 * 3600;
+}
+
+/**
+ * Called by fbSyncFixtures: rows at «live» long after their kick-off get what
+ * the provider says now (1 call per 20, only when there are any). Never throws.
+ */
+export async function healStuckLive(nowSec: number): Promise<void> {
+  try {
+    const snap = await db.collection(COL.matches).where('status', '==', 'live').get();
+    const ids = snap.docs.filter(d => isStuckLive(d.data(), nowSec)).map(d => d.id).slice(0, MAX_PER_RUN);
+    if (!ids.length) return;
+    const writes: Array<{ path: string; data: Record<string, unknown> }> = [];
+    const closed: string[] = [];
+    for (let i = 0; i < ids.length; i += 20) {
+      const fixtures = await afGet<AfFixtureFull[]>('/fixtures', { ids: ids.slice(i, i + 20).join('-') });
+      for (const f of fixtures) {
+        const short = f.fixture.status.short;
+        if (isLiveShort(short)) continue; // the provider still has it in play: leave it
+        if (isFinishedShort(short)) writes.push(detailWrite(await cleanDetail(mapFixtureToDetail(f, null))));
+        writes.push(matchWrite(mapFixtureToMatch(f, { nowSec })));
+        closed.push(`${f.fixture.id}:${short}`);
+      }
+    }
+    if (writes.length) await commitSets(writes);
+    logger.warn(`Partidos que seguían «en vivo» horas después: ${closed.length} de ${ids.length} corregidos`, { ids, closed });
+  } catch (err) {
+    logger.error('healStuckLive failed', { err: String(err) });
   }
 }

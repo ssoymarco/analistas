@@ -27,7 +27,7 @@ import { lh, useV2 } from '../../../theme/v2';
 import { RoundButton } from '../../../ui/v2/RoundButton';
 import { BackIcon, ShareIcon, SportIcon } from '../../../ui/v2/icons';
 import { Note } from '../../../ui/v2/Blk';
-import { SkeletonMatchDetail } from '../../../components/Skeleton';
+import { SkeletonPane } from '../../../components/Skeleton';
 import { useFavorites } from '../../../contexts/FavoritesContext';
 import { useTimeFormat } from '../../../contexts/TimeFormatContext';
 import { reportTabBarScroll, useTabBarSpace } from '../../../navigation/tabBar';
@@ -51,7 +51,7 @@ import { CampPane } from './panes/CampPane';
 import { F1Bell, F1BellSheet } from '../home/F1BellSheet';
 import { useF1Bells } from '../home/useF1Bells';
 import { Toast, useToast } from '../../noticias/Parts';
-import { useSwipeTabs } from '../../../ui/v2/useSwipeTabs';
+import { SwipeView } from '../../../ui/v2/SwipeView';
 import { LockPill, ModesRow } from '../../../ui/v2/LockPill';
 import { useLockScreen } from '../../../services/lockScreen';
 import { f1LockSession, f1LockSpec } from '../../../services/lockScreen/builders';
@@ -111,7 +111,6 @@ export function F1GpScreen({ route }: { route: { params: Params } }) {
     if (scrollY.current > headH.current) scrollRef.current?.scrollTo({ y: headH.current, animated: false });
   }, []);
   const goTab = useCallback((k: GpTabKey) => { haptics.selection(); setTab(k); toTabs(); }, [toTabs]);
-  const swipe = useSwipeTabs(TABS, tab, goTab);
   const onScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
     reportTabBarScroll(e);
     scrollY.current = e.nativeEvent.contentOffset.y;
@@ -182,7 +181,7 @@ export function F1GpScreen({ route }: { route: { params: Params } }) {
       <>
         <View style={s.top}>{back}</View>
         <View style={s.pane}>
-          {loading ? <SkeletonMatchDetail /> : <Note strong={t('f1g.notFoundB')}>{t('f1g.notFound')}</Note>}
+          {loading ? <SkeletonPane /> : <Note strong={t('f1g.notFoundB')}>{t('f1g.notFound')}</Note>}
         </View>
       </>,
     );
@@ -285,7 +284,7 @@ export function F1GpScreen({ route }: { route: { params: Params } }) {
           </View>
         )}
 
-        {!canc && <View style={s.pane} {...swipe}>{pane}</View>}
+        {!canc && <SwipeView style={s.pane} keys={TABS} current={tab} onChange={goTab}>{pane}</SwipeView>}
       </ScrollView>
 
       <F1Sheet visible={pick} onClose={() => setPick(false)} title={t('f1g.pickTitle')} closeLabel={t('f1g.close')} scroll>

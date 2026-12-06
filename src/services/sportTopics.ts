@@ -44,6 +44,8 @@ import { sportTopics, sportTopicsDiff, type SportTopicsInput } from './sportTopi
 import { getRivals, rivalsLoaded, useRivalsVersion } from './sportRivals';
 import { useFavorites } from '../contexts/FavoritesContext';
 import { useNotificationPrefs } from '../contexts/NotificationPrefsContext';
+import { refreshSportEstadio, sportEstadioHeld, sportEstadioLoaded, useSportEstadioVersion } from './sportEstadio';
+import { followMuteLoaded, getFollowMute, useFollowMuteVersion } from './followMute';
 
 export { sportTopics, sportTopicsDiff, type SportTopicsInput };
 
@@ -109,6 +111,8 @@ export function SportTopicsSync(): null {
   const { followedSportKeys, sportFollowsLoaded } = useFavorites();
   const state = useSportNotif();
   const rv = useRivalsVersion();
+  const ev = useSportEstadioVersion();
+  const mv = useFollowMuteVersion();
   const [wake, setWake] = useState(0);
 
   // Al volver a la app se quitan los partidos y Grandes Premios que ya terminaron.
@@ -118,17 +122,39 @@ export function SportTopicsSync(): null {
   }, []);
 
   const keys = followedSportKeys.filter(k => k.startsWith('bk:') || k.startsWith('nfl:') || k.startsWith('f1:') || k.startsWith('bb:')).sort().join(',');
-  const ready = isHydrated && sportFollowsLoaded && sportNotifLoaded() && rivalsLoaded();
+  const ready = isHydrated && sportFollowsLoaded && sportNotifLoaded() && rivalsLoaded() && sportEstadioLoaded() && followMuteLoaded();
   useEffect(() => {
     if (!ready) return;
-    reconcileSportTopics({
+    const input: SportTopicsInput = {
       enabled: prefs.notificationsEnabled,
       followedSportKeys: keys ? keys.split(',') : [],
       rivals: { bk: [...getRivals('bk')], nfl: [...getRivals('nfl')], f1: [...getRivals('f1')], bb: [...getRivals('bb')] },
       state: getSportNotif(),
       nowSec: Math.floor(Date.now() / 1000),
-    }).catch(() => {});
-  }, [ready, prefs.notificationsEnabled, keys, state, rv, wake]);
+      held: sportEstadioHeld(),
+      muted: [...getFollowMute()],
+    };
+    reconcileSportTopics(input).catch(() => {});
+    // Modo Estadio de bk/NFL/béisbol: si cambiaron sus temas, el servidor recibe los nuevos.
+    refreshSportEstadio(input).catch(() => {});
+  }, [ready, prefs.notificationsEnabled, keys, state, rv, ev, mv, wake]);
 
   return null;
+}
+
+/**
+ * Lo que necesita el Modo Estadio de básquetbol, NFL y béisbol para decirle al
+ * servidor qué avisos le tocan a este teléfono (los mismos temas que arriba).
+ */
+export function useSportTopicsInput(): () => SportTopicsInput {
+  const { prefs } = useNotificationPrefs();
+  const { followedSportKeys } = useFavorites();
+  return () => ({
+    enabled: prefs.notificationsEnabled,
+    followedSportKeys: followedSportKeys.filter(k => k.startsWith('bk:') || k.startsWith('nfl:') || k.startsWith('f1:') || k.startsWith('bb:')),
+    rivals: { bk: [...getRivals('bk')], nfl: [...getRivals('nfl')], f1: [...getRivals('f1')], bb: [...getRivals('bb')] },
+    state: getSportNotif(),
+    nowSec: Math.floor(Date.now() / 1000),
+    muted: [...getFollowMute()],
+  });
 }

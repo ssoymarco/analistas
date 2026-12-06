@@ -50,8 +50,19 @@ export function useBkDoc<T>(path: string | null): T | null | undefined {
   useEffect(() => {
     if (!path) return;
     let alive = true;
-    readBk<T>(path).then(data => { if (alive) setState({ path, data }); });
-    return () => { alive = false; };
+    let again: ReturnType<typeof setTimeout> | undefined;
+    readBk<T>(path).then(data => {
+      if (!alive) return;
+      setState({ path, data });
+      // Vacío puede ser una lectura que falló (señal débil): un segundo intento a los 4 s. Si de verdad
+      // no existe, `readBk` ya lo tiene en memoria y no vuelve a leer.
+      if (data === null) {
+        again = setTimeout(() => {
+          readBk<T>(path).then(d => { if (alive && d !== null) setState({ path, data: d }); });
+        }, 4000);
+      }
+    });
+    return () => { alive = false; if (again) clearTimeout(again); };
   }, [path]);
   return state.path === path ? state.data : path ? undefined : null;
 }

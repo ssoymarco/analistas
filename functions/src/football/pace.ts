@@ -47,12 +47,17 @@ export function matchMinutesLeft(gate: GateEntry[], nowSec: number): number {
 }
 
 /**
- * Calls the app's on-demand requests leave untouched: the poller at its old
- * top cadence (4 a minute) plus the enrichment for the match time left, the
- * sync for the rest of the day (0.5 a minute) and a cushion.
+ * Calls the app's on-demand requests leave untouched: what the scheduled
+ * pipeline really spends per match minute at the old cadence (measured on
+ * 6-dic-2026: 2,141 calls in the first 484 minutes of a day with matches all
+ * along, 4.4 a minute with the sync included), the sync for the rest of the
+ * day (0.5 a minute) and a cushion. The earlier line (5 a match minute) was
+ * above what the account has left on a full match day, so every profile
+ * request was refused from the first hour.
  */
+export const ON_DEMAND_PER_MATCH_MIN = 4.2;
 export function onDemandLine(gate: GateEntry[], nowSec: number): number {
-  return Math.round((4 + FB_PACE.enrichPerMin) * matchMinutesLeft(gate, nowSec) + 0.5 * minutesToUtcMidnight(nowSec) + 200);
+  return Math.round(ON_DEMAND_PER_MATCH_MIN * matchMinutesLeft(gate, nowSec) + 0.5 * minutesToUtcMidnight(nowSec) + 200);
 }
 
 /** Polls a minute the day's remaining calls pay for (0 = unknown or tight: the old cadence). */
@@ -63,4 +68,33 @@ export function pacedPolls(o: { nowSec: number; gate: GateEntry[]; remainingDay:
   const liveMin = Math.max(30, matchMinutesLeft(gate, nowSec));
   const keep = 200 + FB_PACE.safety + FB_PACE.otherPerMin * minutesToUtcMidnight(nowSec) + FB_PACE.enrichPerMin * liveMin;
   return Math.max(0, Math.floor((remainingDay - keep) / liveMin));
+}
+
+// ── Matches someone is watching on a Live Activity ──────────────────────────
+
+/** A watched match without statistics (many small leagues have none) is asked again this much later. */
+export const WATCH_QUIET_SEC = 15 * 60;
+
+/**
+ * Live matches below the priority bar that have an open Live Activity and are
+ * due for their statistics (possession, shots on target, corners: the strip of
+ * the card). Priority matches already get them from the enrichment pass.
+ * At most 20: one call.
+ */
+export function watchedDue(opts: {
+  watched: Iterable<string>;
+  matches: Record<string, { st: string; pp?: number; g?: number }>;
+  enrichedAt: Record<string, number>;
+  nowSec: number;
+  everySec: number;
+  priority: number;
+  isLive: (statusShort: string) => boolean;
+}): string[] {
+  const out: string[] = [];
+  for (const id of new Set(opts.watched)) {
+    const e = opts.matches[id];
+    if (!e || (e.pp ?? 0) >= opts.priority || !opts.isLive(e.st) || e.g !== undefined) continue;
+    if (opts.nowSec - (opts.enrichedAt[id] ?? 0) >= opts.everySec) out.push(id);
+  }
+  return out.slice(0, 20);
 }

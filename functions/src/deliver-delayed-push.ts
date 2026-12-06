@@ -205,6 +205,7 @@ export async function sendPushToTokens(
 ): Promise<{ ok: number; failed: number }> {
   let ok = 0;
   let failed = 0;
+  const codes = new Set<string>();
   for (let i = 0; i < tokens.length; i += 500) {
     const res = await admin.messaging().sendEachForMulticast({
       tokens: tokens.slice(i, i + 500),
@@ -223,9 +224,11 @@ export async function sendPushToTokens(
     });
     ok += res.successCount;
     failed += res.failureCount;
+    // Por qué falló cada uno (sin esto un teléfono al que no le llega nada no deja rastro).
+    for (const r of res.responses) if (!r.success && r.error?.code) codes.add(r.error.code);
   }
   logger.info(`⏰ Push delivered to ${ok} device(s)${failed ? `, ${failed} failed` : ''}`, {
-    matchId: data.matchId, type: data.type,
+    matchId: data.matchId, type: data.type, ...(codes.size ? { codes: [...codes].slice(0, 5) } : {}),
   });
   return { ok, failed };
 }

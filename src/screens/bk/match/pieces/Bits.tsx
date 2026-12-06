@@ -46,10 +46,17 @@ export function LiveNote() {
   return <Note strong={t('bkm.liveNoteStrong')}>{t('bkm.liveNoteBody')}</Note>;
 }
 
-/** Final sin estadísticas. */
-export function NoBox() {
+/** Cuánto después del inicio se sigue diciendo que las estadísticas vienen en camino. */
+const BOX_SOON_MS = 8 * 3600_000;
+
+/**
+ * Final sin estadísticas. Recién terminado todavía no las publica el proveedor (tardan unos minutos):
+ * se dice que vienen en camino; pasado ese rato, que no están disponibles.
+ */
+export function NoBox({ startTs }: { startTs?: number }) {
   const { t } = useTranslation();
-  return <Note strong={t('bkm.noBoxStrong')}>{t('bkm.noBoxBody')}</Note>;
+  const soon = startTs != null && Date.now() - startTs * 1000 < BOX_SOON_MS;
+  return <Note strong={t(soon ? 'bkm.boxSoonStrong' : 'bkm.noBoxStrong')}>{t(soon ? 'bkm.boxSoonBody' : 'bkm.noBoxBody')}</Note>;
 }
 
 const s = StyleSheet.create({

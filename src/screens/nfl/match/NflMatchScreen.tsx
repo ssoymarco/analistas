@@ -26,7 +26,7 @@ import { RoundButton } from '../../../ui/v2/RoundButton';
 import { BackIcon, BellIcon, CheckIcon, ClockIcon, ShareIcon } from '../../../ui/v2/icons';
 import { TeamLogo } from '../../../ui/v2/TeamLogo';
 import { Note } from '../../../ui/v2/Blk';
-import { SkeletonMatchDetail } from '../../../components/Skeleton';
+import { SkeletonMatch, SkeletonPane, SkeletonTable } from '../../../components/Skeleton';
 import { useFavorites, sportFollowKey } from '../../../contexts/FavoritesContext';
 import { useTimeFormat } from '../../../contexts/TimeFormatContext';
 import { reportTabBarScroll, useTabBarSpace } from '../../../navigation/tabBar';
@@ -50,8 +50,9 @@ import { HistorialPane } from './panes/HistorialPane';
 import { useGameBell } from '../../avisos/GameBell';
 import { Toast, useToast } from '../../noticias/Parts';
 import { PageScrollContext } from '../../../ui/v2/Cuadro';
-import { useSwipeTabs } from '../../../ui/v2/useSwipeTabs';
-import { LockPill, ModesRow, WhenChip } from '../../../ui/v2/LockPill';
+import { SwipeView } from '../../../ui/v2/SwipeView';
+import { EstadioChip, LockPill, ModesRow, WhenChip } from '../../../ui/v2/LockPill';
+import { useSportEstadioUi } from '../../../components/SportEstadio';
 import { nflLiveLabel } from '../home/nflLabels';
 import { useLockScreen } from '../../../services/lockScreen';
 import { nflLockSpec } from '../../../services/lockScreen/builders';
@@ -59,8 +60,8 @@ import { nflLockSpec } from '../../../services/lockScreen/builders';
 /**
  * La campana del partido (mientras no haya terminado) va entre el título y el
  * botón de compartir, y «Seguir solo este partido» al final de la Previa
- * (avisos/GameBell.tsx). El Modo Estadio no aparece: el servidor de la NFL
- * todavía no retrasa avisos (docs/NFL_SERVIDOR.md §8).
+ * (avisos/GameBell.tsx). El Modo Estadio (🏟️) va junto a la campana
+ * (components/SportEstadio.tsx); el retraso lo hace el servidor (sport-estadio.ts).
  */
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -81,6 +82,11 @@ export function NflMatchScreen({ route }: { route: { params: { gameId: number | 
   const onBell = useCallback(() => showToast(bell.toggle()), [bell, showToast]);
 
   const view = useMemo(() => (game ? toView(game) : null), [game]);
+  // Modo Estadio (`nfe:` del prototipo): el botón 🏟️ junto a la campana y la franja arriba.
+  const est = useSportEstadioUi('nfl', game ? {
+    id: String(game.id), timestamp: game.timestamp, teamIds: [String(game.homeTeam.id), String(game.awayTeam.id)],
+    label: `${game.awayTeam.shortName} ${t('estadioMode.at')} ${game.homeTeam.shortName}`,
+  } : null, { final: view?.status === 'final', bellOn: bell.on, toast: showToast });
   const season = game?.season;
   const standings = useNflDoc<NflStandingsDoc>(season ? `${NFL_COL.standings}/${season}` : null);
   const teamStats = useNflDoc<NflTeamStatsDoc>(season ? `${NFL_COL.teamStats}/${season}` : null);
@@ -135,7 +141,7 @@ export function NflMatchScreen({ route }: { route: { params: { gameId: number | 
     setTab(key);
     if (scrollY.current > headH.current) scrollRef.current?.scrollTo({ y: headH.current, animated: false });
   }, []);
-  const swipe = useSwipeTabs(tabs.map(x => x.key), tab, goTab);
+  const tabKeys = useMemo(() => tabs.map(x => x.key), [tabs]);
 
   // Plantel y reporte de lesiones: la previa y Alineaciones los usan; el resumen, para el puesto y número de la figura.
   const teams = useNflTeams(view ? [view.L.id, view.R.id] : [], !!view);
@@ -197,6 +203,7 @@ export function NflMatchScreen({ route }: { route: { params: { gameId: number | 
     <SafeAreaView style={{ flex: 1, backgroundColor: v.bg }} edges={['top']}>
       <StatusBar style={v.isDark ? 'light' : 'dark'} />
       {children}
+      {est.sheet}
       <Toast message={toast} />
     </SafeAreaView>
   );
@@ -211,7 +218,7 @@ export function NflMatchScreen({ route }: { route: { params: { gameId: number | 
       <>
         <View style={s.top}>{back}</View>
         <View style={s.pane}>
-          {loading ? <SkeletonMatchDetail /> : <Note strong={t('nflm.notFoundStrong')}>{t('nflm.notFoundBody')}</Note>}
+          {loading ? <SkeletonMatch /> : <Note strong={t('nflm.notFoundStrong')}>{t('nflm.notFoundBody')}</Note>}
         </View>
       </>,
     );
@@ -290,9 +297,9 @@ export function NflMatchScreen({ route }: { route: { params: { gameId: number | 
 
   const pane = (() => {
     if (tab === 'resumen') return sched ? <PreviaPane {...paneProps} /> : <ResumenPane {...paneProps} />;
-    if (tab === 'stats') return detail === undefined ? <SkeletonMatchDetail /> : <StatsPane {...paneProps} />;
-    if (tab === 'alin') return teams === undefined || (!sched && detail === undefined) ? <SkeletonMatchDetail /> : <AlinPane {...paneProps} />;
-    if (tab === 'tabla') return standings === undefined ? <SkeletonMatchDetail /> : <TablaPane {...paneProps} />;
+    if (tab === 'stats') return detail === undefined ? <SkeletonPane /> : <StatsPane {...paneProps} />;
+    if (tab === 'alin') return teams === undefined || (!sched && detail === undefined) ? <SkeletonPane /> : <AlinPane {...paneProps} />;
+    if (tab === 'tabla') return standings === undefined ? <SkeletonTable /> : <TablaPane {...paneProps} />;
     return <HistorialPane {...paneProps} />;
   })();
 
@@ -334,6 +341,7 @@ export function NflMatchScreen({ route }: { route: { params: { gameId: number | 
             {color => <BellIcon size={17} color={color} />}
           </RoundButton>
         )}
+        {est.button}
         <RoundButton size={34} onPress={share} accessibilityLabel={t('nflm.shareGame')}>
           {color => <ShareIcon size={17} color={color} />}
         </RoundButton>
@@ -355,14 +363,20 @@ export function NflMatchScreen({ route }: { route: { params: { gameId: number | 
                 <ModesRow>
                   <WhenChip text={when} />
                   <LockPill on={lock.on} onPress={onLock} />
+                  {est.active && <EstadioChip min={est.delayMin} />}
                 </ModesRow>
               ) : !view.dead && (
-                <View style={[s.whenp, { backgroundColor: v.surface }]}>
-                  <ClockIcon size={15} color={v.t2} />
-                  <Text style={[s.whenpText, { color: v.t2 }]}>{when}</Text>
-                </View>
+                <>
+                  <View style={[s.whenp, { backgroundColor: v.surface }]}>
+                    <ClockIcon size={15} color={v.t2} />
+                    <Text style={[s.whenpText, { color: v.t2 }]}>{when}</Text>
+                  </View>
+                  {est.active && <ModesRow><EstadioChip min={est.delayMin} /></ModesRow>}
+                </>
               )}
-              <View style={s.heroPre}>
+              {/* Con `key`: sin ella React reaprovecha las cajas al pasar de «por empezar» a «en vivo» y la
+                  columna derecha se queda con el ancho del «VS» de antes (el marcador se va a la izquierda). */}
+              <View key="pre" style={s.heroPre}>
                 {follow(L, false)}
                 {side(L, 'away')}
                 <View style={s.midPre}>
@@ -375,12 +389,13 @@ export function NflMatchScreen({ route }: { route: { params: { gameId: number | 
             </>
           ) : (
             <>
-              {lock.show && live && (
+              {((lock.show && live) || est.active) && (
                 <ModesRow>
-                  <LockPill on={lock.on} onPress={onLock} />
+                  {lock.show && live && <LockPill on={lock.on} onPress={onLock} />}
+                  {est.active && <EstadioChip min={est.delayMin} />}
                 </ModesRow>
               )}
-              <View style={s.hero}>
+              <View key="live" style={s.hero}>
                 <View style={s.sidew}>
                   {side(L, 'away')}
                   {follow(L, true)}
@@ -427,7 +442,7 @@ export function NflMatchScreen({ route }: { route: { params: { gameId: number | 
 
         {/* 2 · Contenido */}
         <PageScrollContext.Provider value={pageScroll}>
-          <View style={s.pane} {...swipe}>{pane}</View>
+          <SwipeView style={s.pane} keys={tabKeys} current={tab} onChange={goTab}>{pane}</SwipeView>
         </PageScrollContext.Provider>
       </ScrollView>
     </>,

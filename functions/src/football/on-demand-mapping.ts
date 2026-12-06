@@ -9,13 +9,13 @@
 import { getLeaguePopularity } from '../shared/football/leagues';
 import type {
   FbAbsence, FbAbsenceType, FbCareerRow, FbCoachDoc, FbCoachRef, FbFixtureLite, FbFormRow, FbH2HRow,
-  FbHomeAwayTotal, FbLeagueDoc, FbMinuteBucket, FbPlayerCareerEntry, FbPlayerDoc,
+  FbHomeAwayTotal, FbLeagueDoc, FbMinuteBucket, FbOddsMarket, FbPlayerCareerEntry, FbPlayerDoc,
   FbPlayerSeasonStat, FbPositionShort, FbPrediction, FbSearchPlayer, FbSearchTeam,
   FbSidelined, FbSquadPlayer, FbTeamDoc, FbTeamLeagueRef, FbTeamRef, FbTeamStatsDoc, FbTransfer, FbTrophy, FbVenue,
 } from '../shared/football/model';
 import type {
   AfCoachEntry, AfFixtureCore, AfHomeAwayTotal, AfInjuryEntry, AfLeagueEntry, AfLeagueFull,
-  AfMinuteMap, AfPlayerProfile, AfPlayerProfileEntry, AfPlayerSeasonBlock, AfPlayerSeasonEntry,
+  AfMinuteMap, AfOddsEntry, AfPlayerProfile, AfPlayerProfileEntry, AfPlayerSeasonBlock, AfPlayerSeasonEntry,
   AfPlayerTeamsEntry, AfPredictionEntry, AfSidelinedEntry, AfSquadEntry, AfTeamEntry, AfTeamSeasonStats,
   AfTransferEntry, AfTrophyEntry, AfVenue,
 } from './apisports-types';
@@ -150,6 +150,45 @@ export function mapAbsences(list: AfInjuryEntry[], homeId: number): { home: FbAb
       reason: e.player.reason ?? e.player.type ?? '',
     };
     (e.team.id === homeId ? out.home : out.away).push(row);
+  }
+  return out;
+}
+
+/** The bets «Hacia dónde se inclina» reads: winner, goals over/under, both score, exact score, first half winner. */
+const ODDS_BETS = new Set([1, 5, 8, 10, 13]);
+/** Exact scores kept (the app only shows the most likely one). */
+const ODDS_EXACT_KEEP = 5;
+
+/**
+ * Consensus of the market (pure): for each option of the bets the app reads, the median odd across bookmakers.
+ * No bookmaker name leaves this function (owner decision: the market is shown as a reading, never as a house).
+ */
+export function mapOdds(entry: AfOddsEntry | undefined): FbOddsMarket[] {
+  const bets = new Map<number, { name: string; opts: Map<string, number[]> }>();
+  for (const b of entry?.bookmakers ?? []) {
+    for (const bet of b.bets ?? []) {
+      if (!ODDS_BETS.has(bet.id)) continue;
+      let m = bets.get(bet.id);
+      if (!m) { m = { name: bet.name, opts: new Map() }; bets.set(bet.id, m); }
+      for (const v of bet.values ?? []) {
+        const odd = Number(v.odd);
+        if (!(odd > 1)) continue;
+        const label = String(v.value);
+        const list = m.opts.get(label);
+        if (list) list.push(odd); else m.opts.set(label, [odd]);
+      }
+    }
+  }
+  const median = (xs: number[]) => {
+    const s = [...xs].sort((a, b) => a - b), n = s.length;
+    return Math.round((n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) * 100) / 100;
+  };
+  const out: FbOddsMarket[] = [];
+  for (const id of [...bets.keys()].sort((a, b) => a - b)) {
+    const m = bets.get(id)!;
+    let options = [...m.opts].map(([label, xs]) => ({ label, value: median(xs) }));
+    if (id === 10) options = options.sort((a, b) => a.value - b.value).slice(0, ODDS_EXACT_KEEP);
+    if (options.length) out.push({ name: m.name, options });
   }
   return out;
 }

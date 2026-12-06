@@ -34,7 +34,7 @@ export function MarginChart({ view, colL, colR }: { view: BkView; colL: string; 
   const y = (val: number) => MID - (val / mx) * AMP;
   const labX = (k: number) =>
     k === 0 ? t('bkm.chartStart')
-      : k === total && n === total ? t('bkm.chartEnd')
+      : k === total && n === total && view.status === 'final' ? t('bkm.chartEnd')
         : k === 2 ? t('bkm.chartHalf')
           : k > 4 ? t('bkm.ot')
             : t('bkm.quarterN', { n: k });

@@ -18,6 +18,7 @@ import type { NavigationProp, ParamListBase } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import { Text, TextInput } from '../../ui/Text';
 import { lh, useV2 } from '../../theme/v2';
+import { SkeletonNoticias } from '../../components/Skeleton';
 import { RoundButton } from '../../ui/v2/RoundButton';
 import { SearchIcon } from '../../ui/v2/icons';
 import { SEARCH_IN_TAB_BAR, useTabBarScrollProps } from '../../navigation/tabBar';
@@ -163,7 +164,7 @@ export function NoticiasScreen() {
       <Empty emoji="🔖" title={t('nwx.savedEmptyT')} body={t('nwx.savedEmptyB')} />
     );
   } else if (status === 'loading' && !feed.length) {
-    body = null;
+    body = <SkeletonNoticias />;
   } else if (!feed.length) {
     body = <Empty emoji="📰" title={t('nwx.emptyT')} body={t('nwx.emptyB')} />;
   } else {

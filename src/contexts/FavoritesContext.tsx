@@ -30,6 +30,7 @@ import {
   resolvePendingPlayers,
 } from '../services/football/legacyMigration';
 import { SM_TO_AF_LEAGUE } from '../../functions/src/shared/football/leagues';
+import { setFollowMute, useFollowMuteVersion } from '../services/followMute';
 
 // The ids stored under these keys are API-Sports ids. A device that still held
 // ids of the previous data provider had them carried over before this provider
@@ -268,6 +269,8 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
   // follow/unfollow is handled by toggleFollowTeam's targeted subscribe, so a
   // single tap never triggers a full sweep of every followed team. Onboarding's
   // replace* helpers reconcile explicitly (they bypass toggleFollowTeam).
+  // La campana de Siguiendo (apagar los avisos de un equipo o jugador sin dejar de seguirlo) también pide el repaso.
+  const muteVersion = useFollowMuteVersion();
   useEffect(() => {
     if (!isHydrated || !favoritesLoaded) return;
     reconcileSubscriptions({
@@ -287,7 +290,7 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
     // recibió kickoffs de Champions por seguir la liga (4-ago-2026). Esos
     // topics llevan ids de liga del proveedor anterior.
     purgeLegacyLeagueTopics(Object.keys(SM_TO_AF_LEAGUE).map(Number)).catch(() => {});
-  }, [isHydrated, favoritesLoaded, delayBucket, rivalEventsSig, teamEventsSig]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [isHydrated, favoritesLoaded, delayBucket, rivalEventsSig, teamEventsSig, muteVersion]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Tail of the provider migration (background, once per install) ──────────
   // The favorites lists were translated before this provider mounted. Two
@@ -736,6 +739,8 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
   const toggleFollowSport = useCallback((key: string) => {
     setFollowedSportKeys(prev => {
       const next = prev.includes(key) ? prev.filter(k => k !== key) : [...prev, key];
+      // Dejar de seguir borra la campana apagada: si se vuelve a seguir, avisa.
+      if (prev.includes(key)) setFollowMute(key, false);
       AsyncStorage.setItem(SPORT_FOLLOWS_KEY, JSON.stringify(next)).catch(() => {});
       return next;
     });

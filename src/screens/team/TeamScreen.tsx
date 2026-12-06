@@ -20,7 +20,7 @@ import { RoundButton } from '../../ui/v2/RoundButton';
 import { BackIcon, ShareIcon } from '../../ui/v2/icons';
 import { TeamLogo } from '../../ui/v2/TeamLogo';
 import { Note } from '../../ui/v2/Blk';
-import { SkeletonTeamDetail } from '../../components/Skeleton';
+import { SkeletonPane } from '../../components/Skeleton';
 import { useTeamDetail } from '../../hooks/useTeamDetail';
 import { useFavorites } from '../../contexts/FavoritesContext';
 import { reportTabBarScroll, useTabBarSpace } from '../../navigation/tabBar';
@@ -29,6 +29,7 @@ import { getLeagueDisplayName } from '../../config/leagues';
 import { MODO_RIVAL_ENABLED } from '../../config/features';
 import { DOWNLOAD_URL } from '../../config/site';
 import { leagueLogoFor } from '../../services/football/leagueData';
+import { SwipeView } from '../../ui/v2/SwipeView';
 import { haptics } from '../../utils/haptics';
 import { rawMatchColors } from '../../utils/matchColors';
 import { translateNationalTeam } from '../../utils/nationalTeams';
@@ -108,6 +109,7 @@ export function TeamScreen({ route }: Props) {
     if (data?.standings.length) list.push({ key: 'tabla', label: t('tx.tabs.tabla') });
     return list;
   }, [data?.squad.length, data?.standings.length, info?.currentSeasonId, info?.national, t]);
+  const tabKeys = useMemo(() => tabs.map(x => x.key), [tabs]);
   const cur: TeamTabKey = tabs.some(x => x.key === tab) ? tab : 'resumen';
 
   const goTab = useCallback((key: TeamTabKey) => {
@@ -260,9 +262,9 @@ export function TeamScreen({ route }: Props) {
         </View>
 
         {/* 2 · Contenido de la pestaña */}
-        <View style={s.pane}>
+        <SwipeView style={s.pane} keys={tabKeys} current={cur} onChange={goTab}>
           {!paneProps ? (
-            loading ? <SkeletonTeamDetail /> : <Note strong={t('tx.errorStrong')}>{error ? t('tx.error') : ''}</Note>
+            loading ? <SkeletonPane /> : <Note strong={t('tx.errorStrong')}>{error ? t('tx.error') : ''}</Note>
           ) : cur === 'resumen' ? (
             <ResumenPane {...paneProps} />
           ) : cur === 'partidos' ? (
@@ -274,7 +276,7 @@ export function TeamScreen({ route }: Props) {
           ) : (
             <TablaPane {...paneProps} />
           )}
-        </View>
+        </SwipeView>
       </ScrollView>
 
       <RivalSheet

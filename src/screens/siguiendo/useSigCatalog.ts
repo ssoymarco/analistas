@@ -9,7 +9,11 @@
 //   - lo que sigues y no está en esas listas (un club de otra liga, un jugador
 //     seguido desde su perfil) se resuelve por id;
 //   - al buscar tres letras o más, la búsqueda del servidor suma sus respuestas.
+import type React from 'react';
 import { useEffect, useMemo, useState } from 'react';
+import type { SportId } from '../../ui/v2/icons';
+import type { GameBellSport } from '../../services/sportNotif';
+import type { F1GpRow } from '../../services/f1/types';
 import {
   getAllSearchableLeagues,
   getAllSearchableTeams,
@@ -34,7 +38,7 @@ import { translateLeagueCountry } from '../../utils/nationalTeams';
 import { normalize } from '../../utils/normalize';
 import { POPULAR_LEAGUES, POPULAR_PLAYERS, POPULAR_TEAMS, type PopularItem } from './popular';
 
-export type SigType = 'team' | 'player' | 'league';
+export type SigType = 'team' | 'player' | 'league' | 'event';
 
 /** Un renglón de Siguiendo. `key` distingue tipos con el mismo id («t541», «p278», «l262»). */
 export interface SigItem {
@@ -54,6 +58,18 @@ export interface SigItem {
   teamName?: string;
   teamLogo?: string;
   jerseyNumber?: number;
+  /** Deporte (sin él, fútbol). */
+  sp?: SportId;
+  /** Los demás deportes se siguen con «deporte:tipo:id» (`FavoritesContext`); en ellos `key` es esa misma clave. */
+  fkey?: string;
+  /** Su imagen ya armada (escudo, cara del piloto, ícono de la liga) para la caja de `size`. */
+  icon?: (size: number) => React.ReactNode;
+  /** La imagen va sola, en círculo, sin la caja (pilotos). */
+  round?: boolean;
+  /** Pantalla que abre. */
+  route?: { name: string; params?: object };
+  /** «Solo un evento»: un partido de NFL o béisbol con su campana, o un Gran Premio (se sigue con la campana). */
+  ev?: { kind: 'game'; sp: GameBellSport; id: string; ts: number } | { kind: 'gp'; g: F1GpRow };
 }
 
 export const sigKey = (type: SigType, id: string | number): string => `${type[0]}${id}`;

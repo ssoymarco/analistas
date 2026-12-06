@@ -30,8 +30,9 @@ import {
   type BbStandingsDoc,
   type BbWinProbDoc,
 } from './types';
-import { buildSeason, type Season } from '../../screens/bb/match/model';
-import { bbCurrentSeason, bbLeagueKeyOfId } from './read';
+import { buildSeason, pastSeason, type Season } from '../../screens/bb/match/model';
+import { bbhEntry, bbhSeason } from './history';
+import { askBbSeason, bbCurrentSeason, bbLeagueKeyOfId } from './read';
 
 const REGION = 'us-central1';
 const CALL_TIMEOUT_MS = 25_000;
@@ -77,7 +78,7 @@ export function watchBb<T>(path: string, onData: (data: T | null) => void): Unsu
 }
 
 /** Lo que entiende `bbOnDemand` (functions/src/baseball/on-demand.ts). */
-type BbOnDemandRequest = { kind: 'h2h'; teamA: string; teamB: string };
+type BbOnDemandRequest = { kind: 'h2h'; teamA: string; teamB: string } | { kind: 'game'; gameId: string };
 
 async function callOnDemand(req: BbOnDemandRequest): Promise<boolean> {
   const key = JSON.stringify(req);
@@ -94,7 +95,13 @@ async function callOnDemand(req: BbOnDemandRequest): Promise<boolean> {
 
 // ── Juego ────────────────────────────────────────────────────────────────────
 
-/** El juego y sus lecturas del vivo, escuchados mientras la pantalla está abierta. */
+/** Juegos que ya se le pidieron al servidor en esta sesión (uno que no existe no se vuelve a pedir). */
+const askedGames = new Set<string>();
+
+/**
+ * El juego y sus lecturas del vivo, escuchados mientras la pantalla está abierta. Si el juego no está guardado (uno de
+ * una temporada pasada: las fichas de «Temporadas anteriores»), se le pide al servidor una vez y llega por la escucha.
+ */
 export function useBbGame(gameId: string) {
   const gPath = `${BB_COL.games}/${gameId}`;
   const dPath = `${BB_COL.details}/${gameId}`;
@@ -105,7 +112,16 @@ export function useBbGame(gameId: string) {
     const b = watchBb<BbGameDetailDoc>(dPath, setDetail);
     return () => { a(); b(); };
   }, [gPath, dPath]);
-  return { game, detail, loading: game === undefined };
+  const [asking, setAsking] = useState<string | null>(null);
+  useEffect(() => {
+    if (game !== null || askedGames.has(gameId)) return;
+    askedGames.add(gameId);
+    setAsking(gameId);
+    const done = () => setAsking(cur => (cur === gameId ? null : cur));
+    // Con respuesta buena, el documento llega enseguida por la escucha: se espera un momento antes de darlo por perdido.
+    callOnDemand({ kind: 'game', gameId }).then(ok => { if (ok) setTimeout(done, 4000); else done(); });
+  }, [game, gameId]);
+  return { game, detail, loading: game === undefined || (game === null && asking === gameId) };
 }
 
 /** Lee un documento una vez (con la memoria); `undefined` mientras llega. */
@@ -141,13 +157,37 @@ export function useBbWinProb(lg: BbLg | null) {
 
 const seasons = new Map<string, Season>();
 
+/** ¿Es una temporada anterior a la que se muestra hoy de su liga? */
+export function isPastSeason(leagueId: string, season: string): boolean {
+  return Number(season) < Number(bbCurrentSeason(bbLeagueKeyOfId(leagueId)));
+}
+
+/** Una temporada anterior de las que la app trae ya armadas (`history.ts`), lista para la pantalla del juego. */
+function pastOf(leagueId: string, season: string): Season | null {
+  if (!isPastSeason(leagueId, season)) return null;
+  const key = bbSeasonKey(leagueId, season);
+  const hit = seasons.get(key);
+  if (hit?.official) return hit;
+  const k = bbLeagueKeyOfId(leagueId);
+  const d = bbhSeason(k, season);
+  if (!d) return null;
+  const s = pastSeason(leagueId, k, season, bbhEntry(k, season)?.[1] ?? d.lbl ?? season, d);
+  seasons.set(key, s);
+  return s;
+}
+
 /** El índice de la temporada (todos los juegos) y la fecha de la segunda vuelta de la LMP. */
 export async function loadSeason(leagueId: string, season: string): Promise<Season | null> {
   const key = bbSeasonKey(leagueId, season);
-  const [ix, st] = await Promise.all([
-    readBb<BbSeasonIndexDoc>(`${BB_COL.seasonIndex}/${key}`),
-    readBb<BbStandingsDoc>(`${BB_COL.standings}/${key}`),
+  const past = pastOf(leagueId, season);
+  if (past) return past;
+  const read = (maxAgeMs?: number) => Promise.all([
+    readBb<BbSeasonIndexDoc>(`${BB_COL.seasonIndex}/${key}`, maxAgeMs),
+    readBb<BbStandingsDoc>(`${BB_COL.standings}/${key}`, maxAgeMs),
   ]);
+  let [ix, st] = await read();
+  // Liga fuera de temporada: el servidor no la tiene hasta que alguien la pide.
+  if (!ix && (await askBbSeason(leagueId, season))) [ix, st] = await read(0);
   if (!ix) return null;
   const prev = seasons.get(key);
   // El mismo índice: la misma temporada (lo calculado se guarda en ella).
@@ -161,7 +201,7 @@ export async function loadSeason(leagueId: string, season: string): Promise<Seas
 
 export function useBbSeason(leagueId: string | null, season: string | null): Season | null | undefined {
   const key = leagueId && season ? bbSeasonKey(leagueId, season) : null;
-  const [state, setState] = useState<{ key: string | null; data: Season | null | undefined }>(() => ({ key, data: key ? seasons.get(key) : null }));
+  const [state, setState] = useState<{ key: string | null; data: Season | null | undefined }>(() => ({ key, data: key ? (leagueId && season ? pastOf(leagueId, season) : null) ?? seasons.get(key) : null }));
   useEffect(() => {
     if (!leagueId || !season) return;
     let alive = true;

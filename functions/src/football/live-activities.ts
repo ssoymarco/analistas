@@ -311,6 +311,19 @@ async function sendAndroid(
   return true;
 }
 
+
+/** Ids of the football matches with an open Live Activity (numeric ids: the
+ *  other sports carry a prefix and have their own poller). */
+export async function openFootballActivityIds(): Promise<Set<string>> {
+  const snap = await db.collection(COLLECTION).where('ended', '==', false).limit(200).get();
+  const ids = new Set<string>();
+  snap.forEach(d => {
+    const id = (d.data() as RegDoc).matchId;
+    if (/^\d+$/.test(id ?? '')) ids.add(id);
+  });
+  return ids;
+}
+
 /**
  * Punto de entrada — llamado desde executeSinglePoll tras el batch write.
  * `matchDocs` = partidos del ciclo (live + próximos a empezar). NUNCA lanza.
@@ -444,6 +457,11 @@ export async function sendLiveActivityUpdates(
             matchId: data.matchId,
           });
           await ref.delete().catch(() => {});
+        } else if (code === 'messaging/invalid-argument' && /Invalid Live Activity Token/i.test(msg)) {
+          // La tarjeta ya no existe en el teléfono (la quitó la persona o iOS): se cierra el
+          // registro en lugar de reintentar cada minuto por horas (diagnóstico del 6-dic-2026).
+          logger.info('liveActivities: tarjeta ya no existe, registro cerrado', { matchId: data.matchId });
+          await ref.set({ ended: true }, { merge: true }).catch(() => {});
         } else {
           // OJO: invalid-argument NO borra el registro — casi siempre señala
           // un payload malformado NUESTRO (borrarlo escondía el error y

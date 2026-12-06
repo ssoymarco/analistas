@@ -26,7 +26,7 @@
  *      (finished/abandoned — 1 call per 20). A match that left the feed while
  *      still "in play" (storm suspension) is re-checked every 5 min for up to
  *      3 h so its final whistle still gets a push.
- *   2. diff vs snapshot → changes → push notifications
+ *   2. diff vs snapshot → changes → push notifications, sent at once
  *   3. write changed rows to fb_matches; Live Activities updates
  * Once per invocation (first poll):
  *   4. pre-match reminders (Firestore query, no API call)
@@ -41,19 +41,20 @@ import * as logger from 'firebase-functions/logger';
 import { db } from '../admin-init';
 import type { FbMatchDetailDoc, FbMatchDoc, FbPressure } from '../shared/football/model';
 import { afGet, quotaState } from './apisports';
+import { isGhostLive } from './late-finals';
 import type { AfFixtureFull } from './apisports-types';
 import {
   detectChanges, detectReminders, emptyEntry, REMINDER_WINDOW_SEC, type FbChange, type Snapshot, type UpcomingMatch,
 } from './live-detect';
 import { sweepEstadioSessions } from './estadio';
 import { checkFeedStalls } from './feed-stall';
-import { sendLiveActivityUpdates } from './live-activities';
+import { openFootballActivityIds, sendLiveActivityUpdates } from './live-activities';
 import { laFootballAuto } from '../la/fb';
 import {
   compactLiveStats, isFinishedShort, isLiveShort, mapFixtureToDetail, mapFixtureToMatch,
 } from './mapping';
 import { dispatchFootballChanges, dispatchPlayerLineups } from './notify';
-import { FB_PACE, pacedPolls } from './pace';
+import { FB_PACE, pacedPolls, WATCH_QUIET_SEC, watchedDue } from './pace';
 import {
   acquireLease, COL, commitSets, detailWrite, loadGateEntries, loadLiveSnapshot, loadQuota,
   markStandingsDirty, matchWrite, releaseLease, rowHash, saveLiveSnapshot, saveQuota,
@@ -247,7 +248,11 @@ export async function pollFootballLive(): Promise<void> {
       const pollStart = Date.now();
       const nowSec = Math.floor(pollStart / 1000);
       try {
-        totalChanges += await runPoll(store, nowSec, { enrich: i === 0 && cadence.enrich, firstOfMinute: i === 0, estadioExtraSec });
+        totalChanges += await runPoll(store, nowSec, {
+          enrich: i === 0 && cadence.enrich, firstOfMinute: i === 0, estadioExtraSec,
+          // Same quota guard as the enrichment: nothing extra when the day runs short.
+          watch: i === 0 && remaining >= 300,
+        });
       } catch (err) {
         logger.error(`fbPollLive: poll ${i + 1}/${cadence.polls} failed`, { err: String(err) });
       }
@@ -274,10 +279,12 @@ export async function pollFootballLive(): Promise<void> {
 async function runPoll(
   store: StoredSnapshot,
   nowSec: number,
-  opts: { enrich: boolean; firstOfMinute: boolean; estadioExtraSec?: number },
+  opts: { enrich: boolean; firstOfMinute: boolean; estadioExtraSec?: number; watch?: boolean },
 ): Promise<number> {
   // 1. Live feed + matches missing from it.
-  const feed = await afGet<AfFixtureFull[]>('/fixtures', { live: 'all' });
+  // An old fixture the feed lists as in play for a few minutes (provider glitch) is not a live match.
+  const feed = (await afGet<AfFixtureFull[]>('/fixtures', { live: 'all' }))
+    .filter(f => !isGhostLive(f.fixture.timestamp, nowSec));
   const inFeed = new Set(feed.map(f => String(f.fixture.id)));
   const missing = Object.entries(store.matches).filter(([id, e]) => !inFeed.has(id) && (isInPlayEntry(e.st) || !!e.fh));
   // Just left the feed → re-fetch now. Already known to be gone (suspension) →
@@ -304,6 +311,21 @@ async function runPoll(
     }
   }
   store.matches = { ...store.matches, ...next };
+
+  // What just happened in a match (goal, red card, whistle) goes out now, ahead
+  // of the Firestore reads, the detail calls to the provider and the row writes
+  // below: on the first poll of the minute those took seconds (owner, 5-dic-2026:
+  // another app announced a goal first). The latches are persisted BEFORE
+  // sending so a crash mid-dispatch can't re-send. Reminders and lineups, found
+  // further down, go out at the end as before.
+  const estadioExtraSec = opts.estadioExtraSec ?? 0;
+  const sentEarly = changes.length;
+  let early: Promise<void> | null = null;
+  if (sentEarly) {
+    await saveLiveSnapshot(store);
+    early = dispatchFootballChanges(changes.slice(), { estadioExtraSec })
+      .catch(err => logger.error('fbPollLive: dispatch failed', { err: String(err) }));
+  }
 
   // 4. Reminders + upcoming docs for Live Activities (once per minute).
   let upcomingDocs: FbMatchDoc[] = [];
@@ -339,6 +361,31 @@ async function runPoll(
     const settled = mapRows(extra.settled, store, nowSec);
     writes.push(...settled.writes);
   }
+  // Matches below the priority bar that someone has on a Live Activity: the
+  // card's strip (possession, shots on target, corners) needs the live
+  // statistics, which only the priority matches were getting. One call for up
+  // to 20 of them every 4 minutes; only the row's compact stats are kept.
+  if (opts.watch) {
+    try {
+      const due = watchedDue({
+        watched: await openFootballActivityIds(), matches: store.matches, enrichedAt: store.enrichedAt,
+        nowSec, everySec: DETAIL_EVERY_SEC_PRIORITY, priority: PRIORITY_POPULARITY, isLive: isLiveShort,
+      });
+      if (due.length) {
+        for (const id of due) store.enrichedAt[id] = nowSec;
+        for (const f of await fetchByIds(due)) {
+          const id = String(f.fixture.id);
+          const entry = store.matches[id];
+          const stats = compactLiveStats(f);
+          if (entry && stats) entry.ls = stats;   // written with the row on the next poll
+          // No statistics (yet, or ever: many small leagues have none) → ask again much later.
+          else store.enrichedAt[id] = nowSec + WATCH_QUIET_SEC - DETAIL_EVERY_SEC_PRIORITY;
+        }
+      }
+    } catch (err) {
+      logger.warn('fbPollLive: watched matches stats failed', { err: String(err) });
+    }
+  }
   if (detailSources.length) {
     const unique = new Map(detailSources.map(f => [String(f.fixture.id), f]));
     const prevPressure = await loadPrevPressure([...unique.keys()]);
@@ -351,9 +398,10 @@ async function runPoll(
   if (writes.length) await commitSets(writes);
 
   prune(store, nowSec);
-  // Persist latches BEFORE sending so a crash mid-dispatch can't re-send.
+  // Persist latches BEFORE sending (reminders, lineups) so a crash mid-dispatch can't re-send.
   await saveLiveSnapshot(store);
-  await dispatchFootballChanges(changes, { estadioExtraSec: opts.estadioExtraSec ?? 0 });
+  if (early) await early;
+  await dispatchFootballChanges(changes.slice(sentEarly), { estadioExtraSec });
   for (const { f, row } of lineupPushes) {
     const starters = (f.lineups ?? []).flatMap(l => (l.startXI ?? []).map(s => ({
       playerId: s.player.id, name: s.player.name, teamId: String(l.team.id),

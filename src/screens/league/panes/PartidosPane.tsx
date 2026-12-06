@@ -8,11 +8,11 @@ import { useTranslation } from 'react-i18next';
 import { Text } from '../../../ui/Text';
 import { Note } from '../../../ui/v2/Blk';
 import { lh, useV2 } from '../../../theme/v2';
+import { BackIcon } from '../../../ui/v2/icons';
 import { MatchCard } from '../../../components/MatchCard';
 import { parseRound } from '../../../services/football/rounds';
 import { roundDisplayName } from '../../../utils/roundLabel';
 import type { Match } from '../../../data/types';
-import { SubH } from '../../match/tabla/Parts';
 import { seasonPhases, seasonRounds } from '../logic';
 
 /** Copa del Rey: se sortea ronda por ronda y no tiene cuadro fijo. */
@@ -25,7 +25,7 @@ export function PartidosPane({ leagueId, matches, past, onPressMatch }: {
   onPressMatch: (match: Match) => void;
 }) {
   const v = useV2();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { rounds, current } = useMemo(() => seasonRounds(matches), [matches]);
   const phases = useMemo(() => seasonPhases(matches), [matches]);
   const [picked, setPicked] = useState<number | null>(null);
@@ -35,14 +35,31 @@ export function PartidosPane({ leagueId, matches, past, onPressMatch }: {
   const ri = picked != null && rounds[picked] ? picked : current;
   const round = rounds[ri];
 
-  const days = t('dates.daysShort', { returnObjects: true }) as unknown as string[];
-  const months = t('dates.monthsShort', { returnObjects: true }) as unknown as string[];
-  /** «vie 4 dic» (en una temporada anterior, con el año al final del rango). */
-  const dShort = (date: string) => {
-    const [y, m, d] = date.split('-').map(Number);
-    return `${days[new Date(y, m - 1, d).getDay()].toLowerCase()} ${d} ${months[m - 1]}`;
+  // Fechas completas en el idioma de la app (decisión del dueño, 6-dic-2026: aquí no hace falta ahorrar espacio).
+  const lang = i18n.language || 'es';
+  const daysFull = t('dates.daysFull', { returnObjects: true }) as unknown as string[];
+  const monthsFull = t('dates.monthsFull', { returnObjects: true }) as unknown as string[];
+  const dateOf = (date: string) => { const [y, m, d] = date.split('-').map(Number); return new Date(y, m - 1, d); };
+  const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
+  const fmt = (date: string, o: Intl.DateTimeFormatOptions, fallback: () => string) => {
+    try { return dateOf(date).toLocaleDateString(lang, o) || fallback(); } catch { return fallback(); }
   };
-  const year = (date: string) => (past ? ` ${date.slice(0, 4)}` : '');
+  /** «Viernes, 4 de diciembre» (en una temporada anterior, con el año). */
+  const dLong = (date: string) => cap(fmt(
+    date, { weekday: 'long', day: 'numeric', month: 'long', ...(past ? { year: 'numeric' as const } : {}) },
+    () => `${daysFull[dateOf(date).getDay()]}, ${dateOf(date).getDate()} ${monthsFull[dateOf(date).getMonth()]}${past ? ` ${date.slice(0, 4)}` : ''}`,
+  ));
+  /** «28 de noviembre». */
+  const dDay = (date: string) => fmt(date, { day: 'numeric', month: 'long' }, () => `${dateOf(date).getDate()} ${monthsFull[dateOf(date).getMonth()]}`);
+  const monthOf = (date: string) => fmt(date, { month: 'long' }, () => monthsFull[dateOf(date).getMonth()]);
+  /** «Del 4 al 7 de diciembre», «Del 28 de noviembre al 1 de diciembre» o, si es un solo día, la fecha completa. */
+  const range = (a: string, b: string) => {
+    if (a === b) return dLong(a);
+    const text = a.slice(0, 7) === b.slice(0, 7)
+      ? t('lx.rangeSameMonth', { d1: dateOf(a).getDate(), d2: dateOf(b).getDate(), month: monthOf(a) })
+      : t('lx.rangeFull', { from: dDay(a), to: dDay(b) });
+    return past ? `${text} · ${b.slice(0, 4)}` : text;
+  };
 
   // Nombre de la ronda; si la temporada tiene dos torneos, con el suyo delante.
   const info = parseRound(round.label);
@@ -57,7 +74,7 @@ export function PartidosPane({ leagueId, matches, past, onPressMatch }: {
   const dates = [...byDay.keys()].sort();
   const first = dates[0];
   const last = dates[dates.length - 1];
-  const sub = `${first === last ? dShort(first) : t('lx.rangeTo', { from: dShort(first), to: dShort(last) })}${year(last)}${ri === current && !past ? ` · ${t('lx.inCourse')}` : ''}`;
+  const sub = `${range(first, last)}${ri === current && !past ? ` · ${t('lx.inCourse')}` : ''}`;
 
   const arrow = (dir: -1 | 1) => {
     const to = ri + dir;
@@ -68,9 +85,10 @@ export function PartidosPane({ leagueId, matches, past, onPressMatch }: {
         onPress={() => setPicked(to)}
         accessibilityRole="button"
         accessibilityLabel={dir < 0 ? t('lx.prevRound') : t('lx.nextRound')}
-        style={[s.arrow, { backgroundColor: v.surface }, off && { opacity: 0.3 }]}
+        hitSlop={6}
+        style={({ pressed }) => [s.arrow, { backgroundColor: v.surface, borderColor: v.border }, off && { opacity: 0.3 }, pressed && { opacity: 0.6 }]}
       >
-        <Text allowFontScaling={false} style={[s.arrowText, { color: v.t1 }]}>{dir < 0 ? '‹' : '›'}</Text>
+        <View style={dir > 0 && s.flip}><BackIcon size={18} color={v.t1} /></View>
       </Pressable>
     );
   };
@@ -89,7 +107,7 @@ export function PartidosPane({ leagueId, matches, past, onPressMatch }: {
         const list = byDay.get(d)!;
         return (
           <React.Fragment key={d}>
-            <SubH>{`${dShort(d)}${year(d)}`}</SubH>
+            <Text style={[s.day, { color: v.t2 }]}>{dLong(d)}</Text>
             <View style={[s.sec, { backgroundColor: v.card }]}>
               {list.map((m, i) => (
                 <MatchCard key={m.id} match={m} onPress={onPressMatch} last={i === list.length - 1} />
@@ -104,13 +122,14 @@ export function PartidosPane({ leagueId, matches, past, onPressMatch }: {
 }
 
 const s = StyleSheet.create({
-  fqrd: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 6, borderRadius: 14 },
-  // En el prototipo el botón no centra el texto (text-align: start): la flecha queda pegada a la izquierda.
-  arrow: { width: 40, height: 40, borderRadius: 12, alignItems: 'flex-start', justifyContent: 'center' },
-  arrowText: { fontSize: 20, fontWeight: '700', lineHeight: 29 },
-  mid: { flex: 1, minWidth: 0, alignItems: 'center' },
-  name: { fontSize: 14.5, fontWeight: '800', lineHeight: 21.025 },
-  sub: { fontSize: 11, lineHeight: lh(11) },
+  fqrd: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 10, borderRadius: 14 },
+  // Flechas (decisión del dueño, 6-dic-2026): botón redondo con el mismo trazo que «volver», centrado.
+  arrow: { width: 36, height: 36, borderRadius: 18, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  flip: { transform: [{ scaleX: -1 }] },
+  mid: { flex: 1, minWidth: 0, alignItems: 'center', gap: 2 },
+  name: { fontSize: 15, fontWeight: '800', lineHeight: lh(15) },
+  sub: { fontSize: 12, lineHeight: lh(12) },
+  day: { fontSize: 13, fontWeight: '700', lineHeight: lh(13), marginTop: 8, marginHorizontal: 2, marginBottom: -2 },
   sec: { borderRadius: 12, overflow: 'hidden' },
   cap: { fontSize: 11, lineHeight: lh(11), marginTop: 8, paddingHorizontal: 4 },
 });

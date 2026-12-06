@@ -18,6 +18,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../../ui/Text';
 import { lh, useV2 } from '../../../theme/v2';
+import { SkeletonPartidos } from '../../../components/Skeleton';
 import { SportHeader } from '../../../components/v2/SportHeader';
 import { SportMenu } from '../../../components/v2/SportMenu';
 import { GoTodayButton, GO_TODAY_MIN_DAYS } from '../../../components/v2/GoTodayButton';
@@ -34,6 +35,8 @@ import { BkCard, BkLiveBadge } from './BkCard';
 import { BkEmptyDay } from './BkEmptyDay';
 import { bkCompLabel } from './bkLabels';
 import { useBkCounts, useBkDay, useBkIndexes } from './useBkDay';
+import { SwipeView, shiftIsoDay } from '../../../ui/v2/SwipeView';
+import { haptics } from '../../../utils/haptics';
 
 function isoDay(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -59,6 +62,9 @@ export function BkHomeScreen() {
   const tabBarScroll = useTabBarScrollProps();
   const { streakDays } = useUserStats();
   const [selectedDate, setSelectedDate] = useState(() => isoDay(new Date()));
+  // Deslizar el dedo a los lados: el día de al lado.
+  const prevDay = useCallback(() => { haptics.selection(); setSelectedDate(d => shiftIsoDay(d, -1)); }, []);
+  const nextDay = useCallback(() => { haptics.selection(); setSelectedDate(d => shiftIsoDay(d, 1)); }, []);
   const [menuOpen, setMenuOpen] = useState(false);
   const [showCalendar, setShowCalendar] = useState(false);
   const offset = daysFromToday(selectedDate);
@@ -138,9 +144,10 @@ export function BkHomeScreen() {
         </View>
       )}
 
+      <SwipeView style={{ flex: 1 }} onPrev={prevDay} onNext={nextDay}>
       <ScrollView {...tabBarScroll} style={{ flex: 1, backgroundColor: v.bg }} showsVerticalScrollIndicator={false}>
         <View style={s.list}>
-          {loading ? null : groups.length ? (
+          {loading ? <SkeletonPartidos /> : groups.length ? (
             groups.map(grp => {
               const hasTable = grp.leagueId === BK_LEAGUES.nba.id || grp.leagueId === BK_LEAGUES.nbaCup.id || grp.leagueId === BK_LEAGUES.lnbp.id;
               const hasLive = grp.games.some(g => g.status === 'live');
@@ -184,6 +191,7 @@ export function BkHomeScreen() {
         </View>
         <View style={{ height: 80 }} />
       </ScrollView>
+      </SwipeView>
 
       <CalendarPicker
         visible={showCalendar}

@@ -23,9 +23,14 @@ import type { BkStore, BkWrite, DocData } from './store';
 
 export const IDS_PER_CALL = 20;
 
-/** Leagues whose games carry box scores at the provider. */
+/**
+ * Leagues whose games carry box scores at the provider. The NBA Cup knock-out
+ * games (league 422) do carry them (checked 5-Dec-2026 with the quarter-finals:
+ * both endpoints answer minutes after the final); they were left out at first
+ * and every Cup game read «Sin estadísticas».
+ */
 export function hasStats(leagueId: string): boolean {
-  return leagueId === '12' || leagueId === '63';
+  return leagueId === '12' || leagueId === '63' || leagueId === '422';
 }
 
 export async function fetchBoxes(ids: string[]): Promise<{ team: RawTeamStats[]; players: RawPlayerStats[]; calls: number }> {
@@ -77,8 +82,12 @@ export async function storeBoxes(store: BkStore, games: BkGameDoc[], finals: Set
     if (finals.has(g.id) && p.length) {
       boxed.push(g.id);
       writes.push({ path: `${BK_COL.games}/${g.id}`, data: { hasBox: true } });
-      for (const w of playerSeasonWrites(g, detail)) writes.push({ path: `${BK_COL.playerSeasons}/${w.docId}`, data: w.data as unknown as DocData });
-      for (const w of teamSeasonWrites(g, detail)) writes.push({ path: `${BK_COL.teamSeasons}/${w.docId}`, data: w.data });
+      // Cup games are another league at the provider (422): their lines would land in
+      // season docs nobody reads («{player}_422_2026»), so only the game's box is kept.
+      if (!BK_LEAGUE_CONFIG[g.leagueId].fixedPhase) {
+        for (const w of playerSeasonWrites(g, detail)) writes.push({ path: `${BK_COL.playerSeasons}/${w.docId}`, data: w.data as unknown as DocData });
+        for (const w of teamSeasonWrites(g, detail)) writes.push({ path: `${BK_COL.teamSeasons}/${w.docId}`, data: w.data });
+      }
       events.push(...bigNightEvents(g, detail.players));
     }
   }

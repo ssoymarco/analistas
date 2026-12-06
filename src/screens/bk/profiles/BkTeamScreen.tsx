@@ -2,7 +2,8 @@
 // encabezado con seguir y Modo Rival, y las pestañas Resumen, Partidos, Plantilla y
 // Tabla. NBA y LNBP usan la misma pantalla; la LNBP no tiene conferencias.
 import React, { useMemo, useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { SkeletonPane } from '../../../components/Skeleton';
 import { useTranslation } from 'react-i18next';
 import { useV2 } from '../../../theme/v2';
 import { Note } from '../../../ui/v2/Blk';
@@ -151,9 +152,9 @@ export function BkTeamScreen({ route }: { route: { params: { teamId: number } } 
   );
 }
 
+/** Una pestaña que aún carga (la usan también los perfiles de NFL y de béisbol). */
 export function Loading() {
-  const v = useV2();
-  return <View style={s.loading}><ActivityIndicator color={v.t3} /></View>;
+  return <SkeletonPane />;
 }
 
 // ── Resumen ─────────────────────────────────────────────────────────────────
@@ -423,5 +424,4 @@ function Plantilla({ docs, roster, phases }: {
 
 const s = StyleSheet.create({
   rvrow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 },
-  loading: { paddingVertical: 40, alignItems: 'center' },
 });

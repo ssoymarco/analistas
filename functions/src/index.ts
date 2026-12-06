@@ -45,6 +45,7 @@ export { onWallpaperEntryCreated } from './wallpaper-entries';
 
 // ── Modo Estadio — delayed push via Cloud Tasks (provider-agnostic) ──────────
 export { deliverDelayedPush } from './deliver-delayed-push';
+export { spEstadio } from './sport-estadio-function';
 
 // ── Push diagnostics ────────────────────────────────────────────────────────
 export { reportFcmToken, sendTestPush } from './diagnostics';

@@ -6,10 +6,9 @@
 // juego terminado. Mientras no termina la temporada regular, la postemporada
 // muestra los cruces como quedarían hoy.
 //
-// Temporadas anteriores: el prototipo las ofrece en MLB (2015-2025 completas) y
-// LMB (2021-2025) con la pastilla de temporada (bbh.js). En la app todavía no: el
-// servidor no las arma (ver el reporte); sin ellas el prototipo deja el texto
-// «Temporada 2026-27», que es lo que se muestra aquí.
+// Temporadas anteriores (bbh.js): la temporada del encabezado es una pastilla que abre
+// la hoja «Temporadas»; al elegir una anterior se ve tal como terminó (BbPastLeague).
+// MLB 2015-2018 y 2020-2025, LMB 2021-2025 y LMP 2019-20 a 2025-26.
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -17,7 +16,10 @@ import { Text } from '../../../ui/Text';
 import { lh, useV2, type V2Tokens } from '../../../theme/v2';
 import { scoreFont } from '../../../theme/fonts';
 import { Blk, Note } from '../../../ui/v2/Blk';
-import { seasonWord } from '../../league/SeasonPill';
+import { SeasonPill, seasonWord } from '../../league/SeasonPill';
+import { SeasonSheet } from '../../league/SeasonSheet';
+import { bbhSeasons } from '../../../services/baseball/history';
+import { BbPastLeague } from './BbPastLeague';
 import { ordinal } from '../../../utils/ordinal';
 import { Cap, FollowBtn, H2, H4, LBox, LRow, Pc, Pch, Strip, Tile, Tiles } from '../../bk/profiles/parts';
 import { Loading } from '../../bk/profiles/BkTeamScreen';
@@ -68,13 +70,59 @@ export function BbLeagueScreen({ route }: { route: { params: { lg: BbLeagueKey; 
   }, [st, ix]);
   const played = st?.played ?? (ix ? ix.games.filter(g => g.kind === 'r' && bbIndexFinal(g)).length : 0);
 
+  // Temporadas anteriores: pastilla y hoja (`BBH.pill`, `BBH.sheet`).
+  const prevs = bbhSeasons(k);
+  const [ss, setSs] = useState<string>('');
+  const [sheet, setSheet] = useState(false);
+  const curYear = Number(season);
+  const shown = ss ? (prevs.find(e => String(e[0]) === ss)?.[1] ?? ss) : sl;
+  const pill = prevs.length ? (
+    <SeasonPill
+      label={seasonWord(shown, t)}
+      onPress={() => setSheet(true)}
+      onBack={ss ? () => { setSs(''); setTab('tabla'); } : undefined}
+    />
+  ) : (
+    <Text style={[s.affSpan, { color: v.t3 }]}>{seasonWord(sl, t)}</Text>
+  );
+  const subs: Record<number, React.ReactNode> = {};
+  for (const e of prevs) {
+    const tm = bbTeamOf(k, null, String(e[2]));
+    subs[e[0]] = (
+      <>
+        <Text allowFontScaling={false} style={s.tr}>🏆</Text>
+        <BbCrest team={tm} size={18} />
+        <Text numberOfLines={1} style={[s.em, { color: v.t2 }]}>{e[3]}</Text>
+      </>
+    );
+  }
+  const overlay = prevs.length ? (
+    <SeasonSheet
+      visible={sheet}
+      title={t('bbh.sheetTitle', { league: BB_LEAGUE_SHORT[k] })}
+      seasons={[
+        { id: curYear, name: sl, year: curYear, current: true, finished: false, pending: false },
+        ...prevs.map(e => ({ id: e[0], name: e[1], year: e[0], current: false, finished: true, pending: false })),
+      ]}
+      selectedId={ss ? Number(ss) : curYear}
+      subs={subs}
+      cap={t(k === 'lmp' ? 'bbh.sheetCapLmp' : 'bbh.sheetCap')}
+      onSelect={id => {
+        setSheet(false);
+        const next = id === curYear ? '' : String(id);
+        if (next !== ss) { setSs(next); setTab('tabla'); }
+      }}
+      onClose={() => setSheet(false)}
+    />
+  ) : null;
+
   const hero = (
     <>
       <LBox logo={bbLeagueLogo(k)} xl />
       <H2 size="xl">{t(`bb.lg.full.${k}`)}</H2>
       <View style={s.aff}>
         <Text style={[s.affSpan, { color: v.t3 }]}>{`${BB_LEAGUE_FLAG[k]} ${t(k === 'mlb' ? 'bb.country.us' : 'bb.country.mx')} ·`}</Text>
-        <Text style={[s.affSpan, { color: v.t3 }]}>{seasonWord(sl, t)}</Text>
+        {pill}
       </View>
       <Strip
         items={[
@@ -96,6 +144,8 @@ export function BbLeagueScreen({ route }: { route: { params: { lg: BbLeagueKey; 
     { key: 'equipos', label: t('bb.lg.tabTeams') },
   ];
 
+  if (ss) return <BbPastLeague k={k} y={ss} pill={pill} follow={follow} overlay={overlay} />;
+
   let pane: React.ReactNode;
   if (data.loading && !data.data) pane = <Loading />;
   else if (!st && !ix) pane = <Note>{t('bb.lg.noData')}</Note>;
@@ -105,7 +155,7 @@ export function BbLeagueScreen({ route }: { route: { params: { lg: BbLeagueKey; 
   else pane = <Equipos k={k} st={st} ix={ix} />;
 
   return (
-    <Shell miniLogo={bbLeagueLogo(k)} miniName={BB_LEAGUE_SHORT[k]} hero={hero} tabs={tabs} tab={tab} onTab={setTab} tabsAuto>
+    <Shell miniLogo={bbLeagueLogo(k)} miniName={BB_LEAGUE_SHORT[k]} hero={hero} tabs={tabs} tab={tab} onTab={setTab} tabsAuto overlay={overlay}>
       {pane}
     </Shell>
   );
@@ -338,7 +388,7 @@ function Numbers({ k, ix }: { k: BbLeagueKey; ix: BbSeasonIndex | null }) {
   const e = top(s => s.r1w / ((s.r1w + s.r1l) || 1)), f = top(s => s.sho), g2 = top(s => s.hw / ((s.hw + s.hl) || 1)), h = top(s => s.aw / ((s.aw + s.al) || 1));
   const ldr = (lab: string, s: BbTeamAgg, val: string) => {
     const tm = bbTeamOf(k, ix, s.t);
-    return <LRow key={lab} avNode={<BbCrest team={tm} size={26} />} name={tm.short} sub={lab} value={val} onPress={() => nav.team(s.t)} />;
+    return <LRow key={lab} avNode={<View style={{ width: 44, height: 44, padding: 4 }}><BbCrest team={tm} size={36} /></View>} name={tm.short} sub={lab} value={val} onPress={() => nav.team(s.t)} />;
   };
   return (
     <>
@@ -446,6 +496,8 @@ function Equipos({ k, st, ix }: { k: BbLeagueKey; st: BbStandingsDoc | null; ix:
 const s = StyleSheet.create({
   aff: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 10 },
   affSpan: { fontSize: 13, fontWeight: '600', lineHeight: lh(13) },
+  tr: { fontSize: 12, lineHeight: lh(12) },
+  em: { flexShrink: 1, maxWidth: 132, fontSize: 12.5, fontWeight: '600', lineHeight: lh(12.5) },
 });
 
 const c = StyleSheet.create({

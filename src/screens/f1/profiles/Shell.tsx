@@ -10,6 +10,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useV2 } from '../../../theme/v2';
 import { reportTabBarScroll, useTabBarSpace } from '../../../navigation/tabBar';
 import { haptics } from '../../../utils/haptics';
+import { SwipeView } from '../../../ui/v2/SwipeView';
 import { PTabs } from '../../bk/profiles/parts';
 
 export function F1Shell<K extends string>({
@@ -56,7 +57,11 @@ export function F1Shell<K extends string>({
       >
         <View onLayout={e => { headH.current = e.nativeEvent.layout.height; }}>{head}</View>
         {tabs ? <PTabs tabs={tabs} value={tab} onChange={goTab} /> : <View />}
-        <View style={[s.pane, { gap }]}>{children}</View>
+        {tabs ? (
+          <SwipeView style={[s.pane, { gap }]} keys={tabs.map(x => x.key)} current={tab} onChange={goTab}>{children}</SwipeView>
+        ) : (
+          <View style={[s.pane, { gap }]}>{children}</View>
+        )}
       </ScrollView>
       {overlay}
     </SafeAreaView>

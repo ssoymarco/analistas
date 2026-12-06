@@ -16,7 +16,7 @@ export interface PlayerRouteParams {
   jerseyNumber?: number;
 }
 
-export function usePlayerProfile(params: PlayerRouteParams): { profile: PlayerProfile; loading: boolean } {
+export function usePlayerProfile(params: PlayerRouteParams): { profile: PlayerProfile; loading: boolean; failed: boolean } {
   const { playerId, playerName, playerImage, teamName, teamLogo, jerseyNumber } = params;
   const { t } = useTranslation();
   const { data, loading } = usePlayerDetail(playerId, playerName, playerImage, teamName, teamLogo, jerseyNumber);
@@ -29,5 +29,6 @@ export function usePlayerProfile(params: PlayerRouteParams): { profile: PlayerPr
       color: '', rows: [], log: [], hist: [], career: [], trophies: [], absences: [],
     };
   }, [data, playerId, playerName, playerImage, teamName, teamLogo, jerseyNumber, t]);
-  return { profile, loading: loading && !data };
+  // Sin ficha y sin carga en curso: no llegó (no son ceros de verdad).
+  return { profile, loading: loading && !data, failed: !loading && !data };
 }

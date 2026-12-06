@@ -28,11 +28,11 @@ import { bbCatalogLeagues, bbCatalogTeams, type BbCatLeague, type BbCatTeam } fr
 type Item = { kind: 'team'; it: BbCatTeam } | { kind: 'league'; it: BbCatLeague };
 
 /** «MLB · Americana Este · 12-8», «LMP y LMB · Zapopan · 20-15» (`qSub`). */
-function teamSub(it: BbCatTeam, rec: string | undefined, t: TFunction): string {
+function teamSub(it: BbCatTeam, t: TFunction): string {
   const where = it.lg === 'mlb'
     ? `${t(it.conf === 'LA' ? 'bb.conf.LAshort' : 'bb.conf.LNshort')} ${t(`bb.div.${it.div}`)}`
     : it.lg === 'lmp' ? it.city : t(it.conf === 'Norte' ? 'bb.conf.Norte' : 'bb.conf.Sur');
-  return [it.tag, where, rec && rec !== '0-0' ? rec : ''].filter(Boolean).join(' · ');
+  return [it.tag, where].filter(Boolean).join(' · ');
 }
 
 /** Récord de cada perfil en la temporada en curso (tablas guardadas 10 minutos). */
@@ -77,16 +77,26 @@ export function BbSearchScreen() {
     const key = x.it.key;
     const on = fol(key);
     const name = x.it.name;
-    const sub = x.kind === 'team' ? teamSub(x.it, rec[x.it.id], t) : `${t(x.it.k === 'mlb' ? 'bb.country.us' : 'bb.country.mx')}`;
+    // El récord va aparte y nunca se corta (`qRec`, `.fx`): lo que se acorta es lo de antes.
+    const r = x.kind === 'team' ? rec[x.it.id] : undefined;
+    const fix = r && r !== '0-0' ? r : '';
+    const sub = x.kind === 'team' ? teamSub(x.it, t) : `${t(x.it.k === 'mlb' ? 'bb.country.us' : 'bb.country.mx')}`;
     return (
       <View key={key} style={[s.sgr, !last && { borderBottomWidth: 1, borderBottomColor: v.border }]}>
         <Pressable onPress={() => open(x)} accessibilityRole="button" accessibilityLabel={name} style={({ pressed }) => [s.sgm, pressed && { opacity: 0.6 }]}>
           <View style={[s.sgi, { backgroundColor: v.surface }]}>
-            {x.kind === 'team' ? <BbCrest team={x.it} size={x.it.noLogo ? 34 : 28} /> : <BbLeagueLogo k={x.it.k} size={26} />}
+            {x.kind === 'team' ? <BbCrest team={x.it} size={x.it.noLogo ? 40 : 32} /> : <BbLeagueLogo k={x.it.k} size={32} />}
           </View>
           <View style={s.tx}>
             <Text numberOfLines={1} style={[s.name, { color: v.t1 }]}>{name}</Text>
-            <Text numberOfLines={1} style={[s.sub, { color: v.t3 }]}>{sub}</Text>
+            {fix ? (
+              <View style={s.fx}>
+                <Text numberOfLines={1} style={[s.sub, s.fxS, { color: v.t3 }]}>{sub}</Text>
+                <Text numberOfLines={1} style={[s.sub, { color: v.t3 }]}>{`· ${fix}`}</Text>
+              </View>
+            ) : (
+              <Text numberOfLines={1} style={[s.sub, { color: v.t3 }]}>{sub}</Text>
+            )}
           </View>
         </Pressable>
         {on && x.kind === 'league' && (
@@ -166,10 +176,12 @@ const s = StyleSheet.create({
   list: { paddingTop: 10, paddingBottom: 26 },
   sgr: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingRight: 12 },
   sgm: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 11, paddingVertical: 10, paddingLeft: 14 },
-  sgi: { width: 38, height: 38, borderRadius: 10, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  sgi: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   tx: { flex: 1, minWidth: 0 },
-  name: { fontSize: 14, fontWeight: '700', lineHeight: lh(14) },
-  sub: { fontSize: 11, lineHeight: lh(11) },
+  name: { fontSize: 15, fontWeight: '700', lineHeight: lh(15) },
+  sub: { fontSize: 12, lineHeight: lh(12) },
+  fx: { flexDirection: 'row', gap: 3 },
+  fxS: { flexShrink: 1, minWidth: 0 },
   pin: { width: 30, height: 30, alignItems: 'center', justifyContent: 'center', opacity: 0.8 },
   pinT: { fontSize: 13, lineHeight: lh(13) },
 });

@@ -95,6 +95,12 @@ export interface Season {
   teams: Record<string, BbT>;
   /** LMP: inicio de la segunda vuelta (s). */
   half2From: number | null;
+  /**
+   * Temporada anterior (`pastSeason`): la tabla oficial de cada equipo, ya comprobada. Con ella, `games` solo trae la
+   * postemporada: el récord y los promedios salen de aquí y lo que se calcula con los juegos (tabla, marcadores) no se
+   * muestra.
+   */
+  official?: Record<string, Stand>;
 }
 
 export const DURS = 3 * 3600;
@@ -200,11 +206,62 @@ export function buildSeason(ix: BbSeasonIndexDoc, half2From: number | null): Sea
   return { leagueId: ix.leagueId, lg, season: ix.season, label: ix.seasonLabel || ix.season, games, by, series, teams, half2From };
 }
 
+/** Lo que `pastSeason` lee de una temporada anterior (`BbhSeason` de services/baseball/history.ts). */
+export interface PastData {
+  T: Record<string, [string, string, string, number, string, string]>;
+  st: Record<string, { w: number; l: number; rf: number; ra: number; hw: number; hl: number; aw: number; al: number; h: number; hn: number; e: number; sho: number; r1w: number; r1l: number }>;
+  po: Array<{ k: string; gs: Array<{ id: number; ts: number; a: number; h: number; as: number; hs: number; x: number }> }>;
+}
+
+/**
+ * Una temporada anterior para la pantalla del juego, armada con lo que la app ya trae comprobado contra las tablas
+ * oficiales: los equipos como eran (nombre, siglas y escudo de entonces; sin estadio, que pudo ser otro), su récord
+ * oficial y las series de postemporada con sus marcadores. Del servidor solo llega la pizarra del juego que se abre:
+ * el proveedor mezcla la pretemporada con la temporada regular de esos años, así que no se calcula nada con ella.
+ */
+export function pastSeason(leagueId: string, lg: BbLg, season: string, label: string, d: PastData): Season {
+  const teams: Record<string, BbT> = {};
+  for (const id in d.T) {
+    const H = d.T[id], info = bbTeamInfo(lg, id, H[0]);
+    teams[id] = {
+      id, club: info.club || id, lg, a: H[2], s: H[1], n: H[0], c: info.color || '#64748b', c2: info.color2 || '#94a3b8', ven: '', city: '',
+      conf: lg === 'lmp' ? 'G' : H[4] ?? '', div: H[5] ?? '', noLogo: H[3] ? true : !!info.noLogo, logo: bbLogo(id), as: false, alt: null,
+    };
+  }
+  const series: SeriesRow[] = [];
+  const games: BG[] = [];
+  d.po.forEach((p, k) => {
+    const wins = (t: number) => p.gs.filter(x => (x.as > x.hs ? x.a : x.h) === t).length;
+    const top = p.gs.length ? Math.max(wins(p.gs[0].a), wins(p.gs[0].h)) : 0;
+    series.push({ kind: p.k as BbKind, best: top * 2 - 1, ids: p.gs.map(x => String(x.id)) });
+    for (const x of p.gs) {
+      games.push({
+        id: String(x.id), ts: x.ts, a: String(x.a), h: String(x.h), st: 'final', kind: p.k as BbKind, k, lg,
+        ai: [], hi: [], ax: x.x ? 0 : null, hx: x.x ? 0 : null, aH: null, aE: null, hH: null, hE: null, as: x.as, hs: x.hs,
+      });
+    }
+  });
+  games.sort((x, y) => x.ts - y.ts || Number(x.id) - Number(y.id));
+  const by: Record<string, BG> = {};
+  for (const g of games) by[g.id] = g;
+  const official: Record<string, Stand> = {};
+  for (const id in d.st) {
+    const r = d.st[id], n = r.w + r.l;
+    official[id] = {
+      t: id, w: r.w, l: r.l, rf: r.rf, ra: r.ra, hw: r.hw, hl: r.hl, aw: r.aw, al: r.al, h: r.h, e: r.e, hn: r.hn,
+      r1w: r.r1w, r1l: r.r1l, xw: 0, xl: 0, sho: r.sho, shd: 0, res: [], inF: Array(9).fill(0), inA: Array(9).fill(0),
+      n, pct: n ? r.w / n : 0, stk: '',
+    };
+  }
+  return { leagueId, lg, season, label, games, by, series, teams, half2From: null, official };
+}
+
 /** Pone el juego del documento (lo último del vivo) en la temporada, para que tabla, series y historial lo cuenten igual. */
 export function withGame(S: Season, g: BG): Season {
   const prev = S.by[g.id];
   if (!prev) return S;
-  const merged = { ...g, k: prev.k };
+  // En una temporada anterior la fase y los equipos los dice la serie del paquete (el documento llega sin fase).
+  const merged = { ...g, k: prev.k, ...(S.official ? { kind: prev.kind, a: prev.a, h: prev.h } : {}) };
   const games = S.games.map(x => (x.id === g.id ? merged : x));
   return { ...S, games, by: { ...S.by, [g.id]: merged } };
 }
@@ -359,7 +416,7 @@ export function standOf(S: Season, gs: BG[]): Record<string, Stand> {
   }
   return o;
 }
-export const stand = (S: Season) => memo(S, 'st', () => standOf(S, regular(S)));
+export const stand = (S: Season) => S.official ?? memo(S, 'st', () => standOf(S, regular(S)));
 
 const h2hD = (gs: BG[], a: string, b: string) => { let d = 0; for (const g of gs) if (has(g, a) && has(g, b)) d += won(g) === a ? 1 : -1; return d; };
 const byV = (gs: BG[]) => (a: Stand, b: Stand) => b.pct - a.pct || h2hD(gs, b.t, a.t) || b.rf / (b.ra || 1) - a.rf / (a.ra || 1);

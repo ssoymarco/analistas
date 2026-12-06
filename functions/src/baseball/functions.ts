@@ -22,6 +22,7 @@ import { laBaseball } from '../la/live';
 import { BACKFILL_TOKEN } from '../diagnostics';
 import { APISPORTS_BASEBALL_KEY, bbQuota } from './apisports';
 import { dispatchBaseballEvents } from './notify';
+import { sweepSportEstadio } from '../sport-estadio';
 import { handleOnDemand } from './on-demand';
 import { syncOdds } from './odds';
 import { pollBaseballLive } from './poll-live';
@@ -49,6 +50,8 @@ export const bbPollLive = onSchedule(
         onEvents: async evs => { await dispatchBaseballEvents(evs); },
         onPoll: (games, first) => laBaseball(games, { deep: first }),
       });
+      // Modo Estadio of the three sports: unmute and delete the sessions whose game ended.
+      await sweepSportEstadio();
     } finally {
       await store.releaseLease('poll');
     }
@@ -108,7 +111,8 @@ export const bbDaily = onSchedule(
 
 export const bbOnDemand = onCall(
   {
-    timeoutSeconds: 60,
+    // Loading a whole season with its game rows (a league out of season) writes about 2,500 documents.
+    timeoutSeconds: 120,
     memory: '512MiB',
     region: REGION,
     secrets: [APISPORTS_BASEBALL_KEY],

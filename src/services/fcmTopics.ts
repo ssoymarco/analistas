@@ -51,6 +51,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fcmReady } from './fcmInit';
 import { addBreadcrumb, Sentry } from './sentry';
 import { FbTopics } from '../../functions/src/shared/football/model';
+import { getFollowMute, loadFollowMute, setFollowMute } from './followMute';
 
 /**
  * Wrapper around messaging().subscribeToTopic that:
@@ -326,6 +327,9 @@ export async function subscribeTeamTopics(
   bucket: DelayBucket = 'd0',
   events: TeamEventClass[] = ALL_TEAM_EVENT_CLASSES,
 ): Promise<void> {
+  // Avisos apagados con la campana de Siguiendo: se sigue, pero sin temas.
+  await loadFollowMute();
+  if (getFollowMute().has(`t${teamId}`)) return;
   const subscribed = await readSubscribedTopics();
   const wanted     = new Set(topicsForTeam(teamId, bucket, events));
 
@@ -355,6 +359,8 @@ export async function subscribeTeamTopics(
 }
 
 export async function unsubscribeTeamTopics(teamId: string): Promise<void> {
+  // Dejar de seguir borra la campana apagada: si se vuelve a seguir, avisa.
+  setFollowMute(`t${teamId}`, false);
   const subscribed = await readSubscribedTopics();
   // BLINDADO (auditoría 10 jul 2026): NO filtrar por el caché local. Si el
   // caché se perdió sin desuscribir (wipe de FCM_INIT_VERSION, fallo de
@@ -414,6 +420,8 @@ export async function unsubscribeLeagueTopics(_leagueId: string): Promise<void> 
 }
 
 export async function subscribePlayerTopics(playerId: string): Promise<void> {
+  await loadFollowMute();
+  if (getFollowMute().has(`p${playerId}`)) return;
   const subscribed = await readSubscribedTopics();
   const wanted = topicsForPlayer(playerId);
   const toAdd = wanted.filter(t => !subscribed.has(t));
@@ -425,6 +433,7 @@ export async function subscribePlayerTopics(playerId: string): Promise<void> {
 }
 
 export async function unsubscribePlayerTopics(playerId: string): Promise<void> {
+  setFollowMute(`p${playerId}`, false);
   const subscribed = await readSubscribedTopics();
   // Blindado: sin filtro por caché (ver unsubscribeTeamTopics).
   const topics = topicsForPlayer(playerId);
@@ -667,11 +676,15 @@ async function doReconcileSubscriptions(args: ReconcileArgs): Promise<void> {
   // antes se suscribía SIEMPRE el paquete completo y los toggles eran
   // decorativos. Con el master apagado, wanted queda vacío y el sweep de
   // abajo desuscribe todo.
+  // La campana de Siguiendo (services/followMute.ts): lo apagado se sigue, pero
+  // no entra en `wanted`; el barrido de abajo le quita sus temas.
+  await loadFollowMute();
+  const muted = getFollowMute();
   const wanted = new Set<string>();
   if (enabled) {
-    for (const id of args.teamIds)   topicsForTeam(id, bucket, teamEvents).forEach(t => wanted.add(t));
+    for (const id of args.teamIds)   if (!muted.has(`t${id}`)) topicsForTeam(id, bucket, teamEvents).forEach(t => wanted.add(t));
     // leagueIds intentionally skipped — display-only.
-    for (const id of args.playerIds) topicsForPlayer(id).forEach(t => wanted.add(t));
+    for (const id of args.playerIds) if (!muted.has(`p${id}`)) topicsForPlayer(id).forEach(t => wanted.add(t));
     for (const id of args.rivalTeamIds ?? []) {
       for (const ev of rivalEvents) wanted.add(RIVAL_TOPIC_BY_EVENT[ev](id));
     }

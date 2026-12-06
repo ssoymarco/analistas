@@ -3,7 +3,7 @@
 // igual si llega con cuadro blanco o recortada. Sin foto: silueta propia. Donde el proveedor no
 // da ninguna foto (NBA): las iniciales sobre el mismo círculo. En F1 el fondo es el color de la
 // escudería. En oscuro el círculo sigue claro, con el brillo un poco abajo.
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Image, View } from 'react-native';
 import type { StyleProp, ViewStyle } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
@@ -14,6 +14,8 @@ const BG_LIGHT = '#e6efe8';
 const BG_DARK = '#d6dad7';
 const SIL = '#b4c0b7';
 const INI = '#5c6b61';
+/** Fotos de NFL ya medidas: verdadera = foto real, falsa = cartel del proveedor. */
+const NFL_REAL = new Map<string, boolean>();
 
 export interface CaraJugadorProps {
   /** Dirección de la foto; vacía o sin cargar → silueta (o iniciales). */
@@ -31,7 +33,25 @@ export interface CaraJugadorProps {
 export function CaraJugador({ uri, size, initials, bg, silColor, style }: CaraJugadorProps) {
   const v = useV2();
   const [failed, setFailed] = useState(false);
-  const has = !!uri && !failed;
+  // El proveedor de NFL, cuando no tiene foto, manda un cartel «image not available» (150×150;
+  // las fotos reales miden 250×194): hasta saber el tamaño no se pinta, y si es el cartel va la silueta.
+  // El tamaño se pide con `Image.getSize` (el de `onLoad` no es fiable en iOS) y se recuerda.
+  const nfl = !!uri && uri.includes('/american-football/players/');
+  const [real, setReal] = useState<boolean | undefined>(() => (nfl ? NFL_REAL.get(uri!) : true));
+  useEffect(() => {
+    if (!nfl) { setReal(true); return; }
+    const known = NFL_REAL.get(uri!);
+    setReal(known);
+    if (known !== undefined) return;
+    let alive = true;
+    Image.getSize(
+      uri!,
+      (w, h) => { const ok = !(w === h && w <= 150); NFL_REAL.set(uri!, ok); if (alive) setReal(ok); },
+      () => { if (alive) setReal(false); },
+    );
+    return () => { alive = false; };
+  }, [uri, nfl]);
+  const has = !!uri && !failed && real === true;
   const back = bg ?? (v.isDark ? BG_DARK : BG_LIGHT);
   return (
     <View

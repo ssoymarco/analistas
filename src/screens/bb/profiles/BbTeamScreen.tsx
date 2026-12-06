@@ -4,8 +4,11 @@
 // la franja (LMP: récord, tabla general y puntos; MLB y LMB: récord, lugar y racha),
 // seguir y Modo Rival, y las pestañas Resumen, Juegos, Números y Tabla.
 //
-// Todo sale del índice de la temporada (bb_season_index), como el prototipo: la
-// tabla, las series, los números y el calendario se calculan con las pizarras.
+// Todo sale del índice de la temporada (bb_season_index), como el prototipo: las
+// series, los números y el calendario se calculan con las pizarras. El lugar de la
+// franja y la mini tabla «En la tabla» salen de la tabla del servidor (bb_standings),
+// la misma de la pestaña Tabla y del perfil de liga; mientras llega o si el servidor
+// aún no la tiene, se calculan aquí con los juegos.
 // La temporada es la misma que muestra la pantalla de la liga (`bbCurrentSeason`).
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -25,7 +28,9 @@ import { ordinal } from '../../../utils/ordinal';
 import { mixColor } from '../../match/resumen/calc';
 import type { BbStackParams } from '../../../navigation/AppNavigator';
 import { useBbTeamSeason } from '../../../services/baseball/game';
-import type { BbLeagueKey } from '../../../services/baseball/read';
+import { getBbStandings, type BbLeagueKey } from '../../../services/baseball/read';
+import type { BbStandingsDoc } from '../../../services/baseball/types';
+import { useLoad } from '../../nfl/profiles/util';
 import {
   Cap, FollowBtn, FormDots, H2, Kv, Legend, Pc, Pch, Pcb, SLabel, Strip, Tile, Tiles, hbox,
 } from '../../bk/profiles/parts';
@@ -55,6 +60,8 @@ interface Ctx {
   S: Season; tid: string; nav: Nav; ord: (n: number) => string; innOrd: (n: number) => string;
   dateShort: (ts: number) => string; timeOf: (ts: number) => string; cardDate: (g: BG) => string;
   openGame: (id: string) => void; openTeam: (id: string) => void; goTable: () => void;
+  /** La tabla del servidor, si ya llegó. */
+  srv: BbStandingsDoc | null;
 }
 
 export function BbTeamScreen({ route }: { route: { params: { teamId: string } } }) {
@@ -71,6 +78,10 @@ export function BbTeamScreen({ route }: { route: { params: { teamId: string } } 
   const rival = useBbRival(tid);
   const [tab, setTab] = useState<Tab>('resumen');
   const [sheet, setSheet] = useState(false);
+  const srv = useLoad(
+    () => (S ? getBbStandings(S.leagueId, S.season) : Promise.resolve(null)),
+    [S?.leagueId, S?.season],
+  ).data ?? null;
 
   const lang = i18n.language;
   const months = t('dates.monthsShort', { returnObjects: true }) as string[];
@@ -97,6 +108,7 @@ export function BbTeamScreen({ route }: { route: { params: { teamId: string } } 
     openGame: id => navigation.push('BbMatch', { gameId: id }),
     openTeam: id => { if (id !== tid) navigation.push('BbTeam', { teamId: id }); },
     goTable: () => setTab('tabla'),
+    srv,
   };
 
   // Charros: sus dos ligas, primero la que se está jugando.
@@ -114,12 +126,12 @@ export function BbTeamScreen({ route }: { route: { params: { teamId: string } } 
   const strip = k === 'lmp'
     ? [
       { value: n ? `${st.w}-${st.l}` : '—', label: t('bbt.record') },
-      { value: n ? ord(placeOf(S, tid)) : '—', label: t('bbt.general') },
+      { value: n ? ord(srvPlace(srv, S, tid) || placeOf(S, tid)) : '—', label: t('bbt.general') },
       { value: n ? fpt(st.pts) : '—', label: t('bbt.points') },
     ]
     : [
       { value: n ? `${st.w}-${st.l}` : '—', label: t('bbt.record') },
-      { value: n ? ord(placeOf(S, tid)) : '—', label: t(`bbt.confStrip.${tm.conf}`) },
+      { value: n ? ord(srvPlace(srv, S, tid) || placeOf(S, tid)) : '—', label: t(`bbt.confStrip.${tm.conf}`) },
       { value: st?.stk || '—', label: t('bbt.streak') },
     ];
 
@@ -316,6 +328,37 @@ function SeasonLine({ x }: { x: TeamX }) {
   );
 }
 
+/**
+ * El grupo de la tabla del servidor donde se lee al equipo: en la LMP, la de puntos; en la LMB, su zona; en la MLB,
+ * su liga para el lugar (`place`) y su división para la mini tabla.
+ */
+function srvGroup(srv: BbStandingsDoc | null, S: Season, tid: string, place: boolean) {
+  if (!srv || srv.leagueId !== S.leagueId || srv.season !== S.season) return null;
+  const kinds = S.lg === 'lmp' ? ['points'] : S.lg === 'lmb' ? ['zone'] : place ? ['league'] : ['division'];
+  return srv.groups.find(g => kinds.includes(g.kind) && g.rows.some(r => r.teamId === tid)) ?? null;
+}
+
+/** El lugar del equipo según el servidor (0 si no está). */
+function srvPlace(srv: BbStandingsDoc | null, S: Season, tid: string): number {
+  const g = srvGroup(srv, S, tid, true);
+  return g ? g.rows.findIndex(r => r.teamId === tid) + 1 : 0;
+}
+
+/** Las filas de la mini tabla en el orden y con las cifras del servidor (null si no está o le falta un equipo). */
+function srvMini(srv: BbStandingsDoc | null, S: Season, tid: string): Stand[] | null {
+  const g = srvGroup(srv, S, tid, false);
+  if (!g) return null;
+  const local = stand(S);
+  const rows: Stand[] = [];
+  for (const r of g.rows) {
+    const z = local[r.teamId];
+    if (!z) return null;
+    const pts = (r as { points?: number }).points;
+    rows.push({ ...z, w: r.won, l: r.lost, ...(pts != null ? { pts } : {}) });
+  }
+  return rows;
+}
+
 /** La mini tabla de «En la tabla» (`table.mini`), con Pts en la LMP y JD en las demás. */
 function MiniTable({ c, rows }: { c: Ctx; rows: Stand[] }) {
   const v = useV2();
@@ -395,7 +438,8 @@ function Resumen({ c, st }: { c: Ctx; st: Stand | undefined }) {
   const body: React.ReactNode[] = [];
   if (n && st && x) {
     const sd = seeds(S, tm.conf);
-    const mini = k === 'mlb' ? teamsOf(S).filter(y => T(S, y).conf === tm.conf && T(S, y).div === tm.div).map(y => stand(S)[y]).sort(byPct) : sd.order;
+    const mini = srvMini(c.srv, S, tid)
+      ?? (k === 'mlb' ? teamsOf(S).filter(y => T(S, y).conf === tm.conf && T(S, y).div === tm.div).map(y => stand(S)[y]).sort(byPct) : sd.order);
     const dif = st.inF.map((q, i) => q - st.inA[i]), hi = Math.max(...dif), lo = Math.min(...dif);
     const l10 = st.res.slice(-10);
     const rl = raceLine(S, tid, t, c.ord);
@@ -558,7 +602,7 @@ function OppRow({ c, o, r }: { c: Ctx; o: string; r: [number, number] }) {
   const v = useV2();
   return (
     <Pressable onPress={() => c.openTeam(o)} accessibilityRole="button" style={[s.lrow, { borderTopColor: v.border2 }]}>
-      <Crest team={T(c.S, o)} size={26} />
+      <View style={{ width: 44, height: 44, padding: 4 }}><Crest team={T(c.S, o)} size={36} /></View>
       <Text numberOfLines={1} style={[s.lrowB, { color: v.t1 }]}>{T(c.S, o).s}</Text>
       <Text style={[s.lrowV, { color: v.t1 }]}>{`${r[0]}-${r[1]}`}</Text>
     </Pressable>
@@ -709,6 +753,6 @@ const s = StyleSheet.create({
   moB: { fontSize: 10.5, fontWeight: '700', lineHeight: lh(10.5) },
 
   lrow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 9, paddingHorizontal: 14, borderTopWidth: 1 },
-  lrowB: { flex: 1, minWidth: 0, fontSize: 14, fontWeight: '700', lineHeight: lh(14) },
+  lrowB: { flex: 1, minWidth: 0, fontSize: 15, fontWeight: '700', lineHeight: lh(15) },
   lrowV: { minWidth: 56, paddingHorizontal: 6, textAlign: 'right', fontSize: 15, fontWeight: '800', lineHeight: lh(15), fontVariant: ['tabular-nums'] },
 });

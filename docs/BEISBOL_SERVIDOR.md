@@ -62,7 +62,7 @@ estos documentos: las pantallas de béisbol vienen después, copiadas del protot
 | `bbSync` | cada 15 min | Calendario completo de cada liga en temporada (1 consulta por liga), series, índice, tablas, compuerta | 96 al día por liga activa |
 | `bbSyncOdds` | cada 30 min | Momios de las ligas con juego por empezar en las próximas 16 h | hasta 48 al día por liga (MLB y LMP) |
 | `bbDaily` | 10:17 UTC | Ventanas de temporada | 4 |
-| `bbOnDemand` | a pedido | Cara a cara (12 h de caché), temporada pasada (una vez) | 1 |
+| `bbOnDemand` | a pedido | Cara a cara (12 h de caché). Temporada que el calendario no lleva (`{ kind: 'season' }`, una vez): la de una liga fuera de temporada (la que la app muestra hoy, con todos sus juegos) o una pasada (solo índice y tabla). Un juego que no está guardado (`{ kind: 'game', gameId }`, una vez): de la temporada que se muestra carga la temporada; de una pasada, solo su pizarra, sin estadio ni fase | 1–2 |
 | `bbAdmin` | operador | `seasons`, `sync`, `standings`, `odds`, `winprob` | según la acción |
 
 ## 4. Presupuesto (cuenta de béisbol, 7,500 al día)

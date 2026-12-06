@@ -46,6 +46,8 @@ import { bbCompLabel } from '../bb/labels';
 import { useBbFavDays } from '../bb/home/useBbFav';
 import type { BbGameDoc } from '../../services/baseball/types';
 import { F1FavCard, F1LiveTag, F1NotFollowingNote, useF1FavDays, useF1FavRow, type F1FavItem } from '../f1/home/F1Fav';
+import { SwipeView, shiftIsoDay } from '../../ui/v2/SwipeView';
+import { haptics } from '../../utils/haptics';
 
 /** Un renglón de Favoritos: un partido de fútbol, de básquetbol, de la NFL o de béisbol, o una sesión de Motor. */
 type FavItem =
@@ -72,6 +74,9 @@ export function MioScreen() {
   const tabBarScroll = useTabBarScrollProps();
   const { streakDays } = useUserStats();
   const [selectedDate, setSelectedDate] = useState(() => isoDay(new Date()));
+  // Deslizar el dedo a los lados: el día de al lado.
+  const prevDay = useCallback(() => { haptics.selection(); setSelectedDate(d => shiftIsoDay(d, -1)); }, []);
+  const nextDay = useCallback(() => { haptics.selection(); setSelectedDate(d => shiftIsoDay(d, 1)); }, []);
   const [menuOpen, setMenuOpen] = useState(false);
   const [showCalendar, setShowCalendar] = useState(false);
   const fav = useFavDays(selectedDate);
@@ -146,6 +151,7 @@ export function MioScreen() {
         </View>
       )}
 
+      <SwipeView style={{ flex: 1 }} onPrev={prevDay} onNext={nextDay}>
       <ScrollView {...tabBarScroll} style={{ flex: 1, backgroundColor: v.bg }} showsVerticalScrollIndicator={false}>
         <View style={s.list}>
           {loading ? null : list.length ? (
@@ -182,6 +188,7 @@ export function MioScreen() {
         </View>
         <View style={{ height: 80 }} />
       </ScrollView>
+      </SwipeView>
 
       <CalendarPicker
         visible={showCalendar}

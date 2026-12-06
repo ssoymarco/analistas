@@ -168,7 +168,8 @@ prototipo muestra y la app todavía no puede llenar con datos reales **se oculta
   las de tiros de esquina, tarjeta roja y primer gol que tenía la app anterior.
 - **Los porcentajes que se ven después de votar son de muestra, no votos reales** (antes eran un sorteo por partido).
   Para que sean reales hay que guardar y contar los votos en el servidor. **Por decidir con el dueño.**
-- «Hacia dónde se inclina» (lectura de los momios): **oculto hoy**, el servidor no guarda momios. La pieza está lista.
+- «Hacia dónde se inclina» (lectura del mercado): la pieza está lista; el servidor ya arma el dato (ver «Hacia dónde
+  se inclina en fútbol», 6-dic-2026) y falta subirlo.
 - «Cómo llegan»: lugar, G-E-P, últimos 5 y goles por partido. Faltan «En casa / De visitante», «Partidos sin recibir
   gol» y «Partidos sin anotar» (el servidor no los guarda). En copas sin tabla solo salen los últimos 5.
 - «Últimos enfrentamientos», «Información» y el botón verde «Seguir solo este partido» (abre la misma hoja de avisos
@@ -259,7 +260,7 @@ faltan remates al arco, pases, intercepciones, regates y faltas recibidas por ju
 
 **Siguiendo** (`src/screens/siguiendo/`): una sola lista como en el prototipo (Equipos, Jugadores, Ligas y torneos, «Tus
 rivales» con «Quitar» y sugerencias en carrusel), buscador y estado vacío. La lista no se reacomoda mientras se está en
-ella. Sale la campana por equipo o jugador (la app no puede guardar avisos apagados para uno solo). Los filtros por
+ella. La campana por equipo o jugador se agregó el 6-dic-2026 (ver «Campana por renglón en Siguiendo»). Los filtros por
 deporte están hechos y aparecen cuando haya más de un deporte. Se quitaron las tres pestañas con deslizamiento.
 
 **Preguntas para el dueño** (además de las del partido):
@@ -482,6 +483,265 @@ cuando lleguen las pantallas rediseñadas). El dueño la instaló el 4-dic-2026:
 del prototipo; pidió verla más oscura (ajuste de arriba, por actualización por aire).
 
 Sigue por confirmar en el iPhone: que se pueda llegar al final de cada lista sin que la barra tape el último renglón.
+
+## Pendientes al 6-dic-2026
+
+Lo que sigue, en orden. Cada paso del dueño es un comando en la Terminal de su Mac.
+
+### Los hace el dueño en su computadora
+
+1. **Diagnóstico de avisos** (solo lee, y manda un aviso de prueba a la Beta). Al terminar copia el reporte al
+   portapapeles: se pega en la conversación.
+   ```bash
+   cd ~/analistas-v2 && git pull && scripts/diagnostico-avisos.sh
+   ```
+2. **Llave de avisos de Apple (APNs) para «Analistas Beta»**, si el diagnóstico confirma que falta: Firebase →
+   Configuración del proyecto → Cloud Messaging → app de Apple `app.analistas.beta` → subir la llave `.p8` (la misma
+   de la app de la tienda sirve si las dos son de la misma cuenta de Apple: la llave es de la cuenta, no de la app). Sin ella no llega nada a la Beta: ni
+   notificaciones, ni actualizaciones de la tarjeta de la pantalla bloqueada, ni su arranque solo.
+3. **Modo Estadio de NBA, NFL y béisbol y estadísticas de la NBA Cup en el servidor** (despliegue; necesita su
+   permiso):
+   ```bash
+   cd ~/analistas-v2 && scripts/subir-estadio.sh
+   ```
+4. **Actualización por aire de la Beta** con todo lo que está en la rama y aún no llega al teléfono: listas y caras de
+   jugadores, Modo Estadio de los demás deportes, Siguiendo y búsqueda con todos los deportes, temporadas pasadas de
+   béisbol, arreglos de la pantalla de bloqueo y el marcador centrado:
+   ```bash
+   cd ~/analistas-v2 && scripts/ota-beta.sh "Listas, Modo Estadio, Siguiendo y arreglos" ios
+   ```
+   Se aplica al abrir la app por segunda vez.
+5. **Compilación nueva de iPhone** cuando toque: lleva el arreglo de la isla expandida y el del marcador de tres
+   cifras cortado en la tarjeta de la pantalla de bloqueo (no llegan por aire).
+
+### Avisos y pantalla de bloqueo (después del diagnóstico)
+
+- **Hecho el 6-dic-2026 (1:40 am):** el diagnóstico confirmó «Invalid APNs credential» en cada envío; el dueño subió
+  la llave de APNs (`4RW796U47Y`) a la app Beta en Firebase y el aviso de prueba ya fue aceptado por Apple.
+- Las tarjetas que ya no existen en el teléfono («Invalid Live Activity Token») ahora cierran su registro; antes se
+  reintentaban cada minuto por horas. Sale con `scripts/subir-futbol.sh`.
+- **388 avisos rechazados por ritmo** (`message-rate-exceeded`, 5-dic de 12:33 a 1:16 pm): con el sábado lleno salían
+  demasiados envíos juntos y Firebase rechazó parte; ese código no estaba en la lista de reintentos, así que se
+  perdieron. Corregido el 6-dic: se reintenta (1, 3 y 8 s, escalonado) y los partidos más grandes salen primero.
+  No se sabe de qué partidos eran. **Requiere `scripts/subir-futbol.sh`.**
+- El diagnóstico ya no se llena con los rechazos de la pantalla de bloqueo: la sección 4a muestra a qué hora detectó
+  y avisó el servidor cada jugada.
+
+- Probar en el iPhone, ya con avisos: la tarjeta de un equipo que sigues aparece sola 15 min antes; se actualiza con
+  el teléfono bloqueado; encenderla a mano en los últimos 15 min funciona; los escudos de fútbol son los correctos.
+  Los tres arreglos de la app están en la rama **sin probar en teléfono**.
+- **Tiempo de entrega** (pedido del dueño, 5-dic-2026: otra app avisó el gol un minuto antes). Corregido el 6-dic lo
+  que dependía de nosotros: lo que pasa en el partido (gol, roja, silbatazo) sale en cuanto se detecta, antes de las
+  consultas de detalle al proveedor y de las escrituras, que en la primera vuelta de cada minuto tardaban segundos.
+  Recordatorios y alineaciones salen al final, como antes. **Requiere `scripts/subir-futbol.sh`.** Falta medirlo con
+  un partido (diagnóstico contra capturas de la otra app) y guardar la hora del evento y la del envío (H9 de
+  `NOTIFICACIONES_REGLAS.md`) para medirlo siempre. Si aun así llegamos después, lo que queda es del proveedor.
+- El servidor ya anota el código con que falla cada envío a un teléfono (`deliver-delayed-push.ts`); sale en el
+  siguiente despliegue.
+- **Tres partidos «en vivo» desde el 2-dic** (1640092, 1640093, 1582164). Causa: el proveedor los listó unos minutos
+  como en juego (dos eran de octubre y hoy los da por no presentación; el otro, del 21-nov, terminado 2–2); el sondeo
+  escribió el renglón y lo soltó en el acto por viejo, y la sincronización solo mira de ayer a +14 días. Corregido
+  el 6-dic: el sondeo ignora un «en vivo» con inicio de hace más de un día, y cada 5 min se corrige cualquier
+  renglón «en vivo» con más de 12 h (una consulta al proveedor solo si hay alguno). Se cierran solos al desplegar.
+  **Requiere `scripts/subir-futbol.sh`.**
+- El arranque remoto de la tarjeta (push-to-start por FCM) nunca se ha visto funcionar en un iPhone real.
+- Tarjeta de F1: se mide con la carrera del 6-dic.
+
+### Marcador corrido a la izquierda (corregido el 6-dic-2026, sin ver en teléfono)
+
+Captura del dueño: Tomateros–Charros en vivo, la columna izquierda de 61 y la derecha de 173 en vez de 117 y 117.
+Causa: la pantalla estaba abierta cuando el juego pasó de «por empezar» a «en vivo»; React reaprovechaba las cajas del
+encabezado y la columna derecha se quedaba con el ancho del «VS» de antes (112), que el motor de medidas conserva como
+base: (234 − 112) / 2 = 61. Pasaba igual en NBA y NFL. Arreglo: `key` distinta en los dos encabezados (`pre`,
+`live`) de béisbol, NBA, NFL y fútbol, para que se armen de cero. Cerrar y abrir el juego también lo corregía.
+
+### Celtics–Pistons en vivo (capturas del dueño, 5-dic-2026, 9:09 a 9:11 pm)
+
+El servidor dio el final a las 9:10:52 pm; el último punto fue a las 9:07:50. Lo que se vio y su causa:
+
+- **Favoritos: «EN VIVO» sin marcador.** La tarjeta de NBA no tenía marcador en vivo (el prototipo solo trae «EN
+  VIVO» porque no tiene partidos de NBA en vivo); NFL, béisbol y fútbol sí. Corregido: marcador y cuarto en rojo
+  («4C · 5 min»), como las demás. **Para pasar al prototipo.**
+- **«4C · 0 min».** El proveedor da el minuto en curso (1 a 12): en el último minuto la resta da cero. Ahora dice
+  «4C · <1 min» (tarjeta y encabezado, misma función `bkLiveLabel`).
+- **Gráfica con «Final» durante el 4.º cuarto.** El último punto decía «Final» con el partido en juego. Ahora dice
+  «4C» hasta que termina.
+- **Encabezado sin «Cuartos de final» ni récords a las 9:09** (sí a las 9:11): salen de la tabla y del calendario,
+  que se leen aparte y aún no llegaban (señal débil). Se agregó un segundo intento a los 4 s si la lectura falla.
+- **«Sin estadísticas» al terminar.** Dos causas. (1) Servidor: los partidos de la NBA Cup (liga 422 del proveedor)
+  estaban excluidos de las estadísticas; el proveedor sí las da (comprobado con los cuartos del 4 y 5 de dic).
+  Corregido en `functions/src/basketball/boxes.ts`; sale con `scripts/subir-estadio.sh` y `bkSync` repone los
+  últimos 3 días. Sus cifras no se suman a los promedios de temporada (son otra liga en el proveedor): por decidir
+  si deben contar. (2) App: recién terminado aún no hay cifras; ahora dice «Estadísticas en camino. Las de cada
+  jugador y de cada equipo llegan unos minutos después del final.» durante las 8 h siguientes al inicio (texto
+  nuevo, en los 7 idiomas).
+- **Pantalla de bloqueo: «… – 103».** Con tres cifras de cada lado el marcador mide ~120 pt y el sistema le daba un
+  tercio de la fila (~114): recortaba el número izquierdo. Corregido en el widget (`ScoreCenter` con ancho propio);
+  **necesita compilación nueva**.
+
+### Cinco observaciones del dueño (6-dic-2026, corregidas sin ver en teléfono)
+
+1. **Cartel «image not available» en NFL.** El proveedor lo manda cuando no tiene foto (150×150; las reales miden
+   250×194). `CaraJugador` lo reconoce por el tamaño y pinta la silueta común. Solo aplica a direcciones de NFL.
+2. **Leyenda de «Hacia dónde se inclina».** En fútbol, NBA, NFL y béisbol (el bloque ya existe en los cuatro) ahora dice
+   «Probabilidad estimada con datos del mercado. Es información, no una recomendación.», en los 7 idiomas. Los dos textos de béisbol que
+   decían «el mercado publica los momios el día del juego» ahora dicen «los datos del mercado se publican el día del
+   juego» (decisión del dueño, 6-dic-2026).
+3. **Guardar la imagen de alineaciones.** La vista previa medía 0 de alto y la captura fallaba en silencio: la tarjeta
+   ahora tiene alto de reserva y, si la captura falla, se avisa. Falta verlo en el teléfono.
+4. **Perfiles de jugador de fútbol vacíos.** El servidor rechazaba toda petición de la app («Daily data budget
+   reached»): la reserva para el sondeo en vivo (5 consultas por minuto de partido) era mayor que lo que le queda a la
+   cuenta en un día lleno. Se bajó a 4.2 (lo medido: 4.4 por minuto con todo incluido). **Requiere
+   `scripts/subir-futbol.sh`.** El límite de fondo son las 7,500 consultas al día. Además la pantalla ya no muestra
+   ceros cuando la ficha no llega: dice que no se pudo cargar.
+5. **Iniciales en NBA.** El proveedor no da fotos de jugadores de NBA (iniciales por diseño). En NFL hay foto donde el
+   proveedor la tiene.
+
+### Deslizar el dedo a los lados (pedido del dueño, 6-dic-2026; sin ver en teléfono)
+
+«En todas las pantallas posibles… hazlo profesional.» Una sola pieza, `src/ui/v2/SwipeView.tsx`. Cambia con un quinto
+del ancho de la pantalla o con un deslizón rápido. Lo que se desliza por dentro (carruseles, cancha, cuadros) conserva
+su gesto. El prototipo no lo tiene (es una página web).
+
+La primera versión sacaba el contenido de la pantalla apagándolo; al dueño no le gustó (dejaba un hueco negro). Ahora
+el contenido solo cede un poco bajo el dedo y lo nuevo aparece en su sitio con una entrada breve. La otra opción, si
+tampoco gusta: páginas pegadas una a la otra (se ve la vecina mientras arrastras), que pide armar dos páginas a la vez
+en cada pantalla.
+
+- **Día de al lado:** Favoritos, Fútbol, NBA y Béisbol. **Semana:** NFL. **Gran Premio:** Motor.
+- **Pestaña de al lado:** partido (los cinco deportes) y perfiles de equipo, liga y jugador de todos los deportes.
+- **Sin gesto, a propósito:** Siguiendo y Noticias (sus fichas son filtros, no páginas vecinas) y Perfil.
+- Por ver en teléfono: que no estorbe al desplazamiento vertical ni al gesto de «volver» desde el borde izquierdo.
+
+### Campana por renglón en Siguiendo (hecha el 6-dic-2026, sin ver en teléfono)
+
+Como `sigRow` del prototipo: lo que sigues lleva su campana (verde = avisa; gris tachada = apagada) y abajo sale «Avisos
+de X apagados. Sigue apareciendo en Favoritos.». Las ligas llevan el pin (no avisan), salvo la Fórmula 1.
+
+- Se guarda en el teléfono (`src/services/followMute.ts`) con la clave del renglón. Lo apagado se queda sin temas de
+  avisos: fútbol en `fcmTopics.ts`, los demás en `sportTopicsCore.ts` (probado con 12 casos). No cambia el servidor.
+- Dejar de seguir borra la marca: si se vuelve a seguir, avisa.
+- No toca la tarjeta de la pantalla de bloqueo ni Favoritos. Con Modo Estadio encendido en un partido de un equipo
+  apagado, los avisos retrasados de ese partido sí llegan (los pidió para ese partido). En la búsqueda general no hay
+  campana.
+
+### Lugar y mini tabla del equipo de béisbol desde el servidor (hecho el 6-dic-2026, sin ver en teléfono)
+
+En `BbTeamScreen`, el lugar de la franja y la mini tabla «En la tabla» salen de `bb_standings` (la misma tabla de la
+pestaña Tabla y del perfil de liga): LMP, la tabla de puntos; LMB, la zona del equipo; MLB, su liga para el lugar y
+su división para la mini tabla. Mientras llega, o si el servidor aún no tiene esa temporada (hoy solo existe la LMP
+2026-27), se calcula con los juegos como antes.
+
+### Abrir los juegos de eliminatoria de temporadas pasadas de béisbol (hecho el 6-dic-2026, falta subir el servidor)
+
+Las fichas de cada serie en «Temporadas anteriores» (`BbPastLeague`) abren el juego completo, como promete el prototipo.
+
+- **Servidor** (`bbOnDemand`, `{ kind: 'game', gameId }`): la primera vez que alguien abre un juego terminado de una
+  temporada pasada, baja su pizarra (1 consulta de la cuenta de béisbol, una sola vez) y la guarda en `bb_games`. No
+  guarda nada de la temporada: en esos años el proveedor mezcla la pretemporada con la temporada regular (2016: 316
+  juegos de marzo cuentan como regulares) y la tabla saldría mal. Se sube con `scripts/subir-beisbol.sh`.
+- **App**: la pantalla del juego pide el juego si no está guardado (`useBbGame`) y arma la temporada con lo que la app
+  ya trae comprobado (`pastSeason` en `bb/match/model.ts`, con `services/baseball/history.ts`): equipos con el nombre,
+  las siglas y el escudo de entonces (Cleveland Indians, Mariachis de Guadalajara), récord oficial, y la serie con sus
+  marcadores. Sin estadio (pudo ser otro) y sin la pestaña Tabla (está en el perfil de la liga con el formato de ese
+  año); «Qué tan común fue el marcador» no sale porque no hay juegos regulares.
+- Los dos juegos que el proveedor no tiene (Serie Mundial 2020 juego 6 y 2025 juego 7, agregados a mano) no se abren.
+- Comprobado con cinco juegos reales (MLB 2016 y 2020, LMB 2021 y 2023, LMP 2019-20). Sin ver en teléfono. Antes de
+  subir el servidor, la ficha abre la pantalla y dice que no se encontró el juego.
+
+### MLB y LMB no cargaban fuera de temporada (arreglado el 6-dic-2026, falta subir el servidor)
+
+El dueño buscó MLB: la liga decía «Aún no hay datos de esta temporada» y los equipos «No encontramos este equipo». El
+calendario del servidor solo lleva las ligas en temporada, y el servidor de béisbol se subió cuando la MLB y la LMB ya
+habían terminado: su 2026 (la que la app muestra hasta marzo) nunca se cargó.
+
+- **Servidor**: `bbOnDemand { kind: 'season' }` carga la temporada de una liga fuera de temporada (antes la confundía
+  con «en curso» si el proveedor seguía en ese año, como la LMB) y, si es la que la app muestra hoy, también escribe
+  todos sus juegos (`bb_meta/rows_{liga}_{año}` lo marca). Abrir un juego de esa temporada que no esté guardado la carga.
+- **App**: si falta el índice o la tabla de la temporada que se muestra, se le pide al servidor una vez por sesión
+  (`askBbSeason` en `services/baseball/read.ts`) y se vuelve a leer.
+- La MLB 2026 se cargó a mano el mismo día (índice y tabla, sin juegos) con la función pública; la LMB y los juegos de
+  la MLB esperan a que se suba el servidor.
+
+### «Hacia dónde se inclina» en fútbol (hecho el 6-dic-2026, falta subir el servidor)
+
+El dueño lo pidió en todos los deportes. Ya salía en NFL, NBA y béisbol (cuando el mercado publica; en béisbol, mientras
+tanto, el cálculo propio). En fútbol la pieza estaba hecha y oculta porque el servidor no bajaba el mercado. Motor no lo
+tendrá: el proveedor no da ese dato.
+
+- **Servidor**: la previa del partido (`fb_match_previews`, `ensureMatchPreview`) lleva `odds`: el consenso (mediana
+  entre casas, sin nombrar ninguna) de ganador, goles más/menos, anotan los dos, marcador exacto (los 5 más probables)
+  y ganador al descanso. Una consulta más por previa armada, solo antes del inicio y a 14 días o menos; al empezar el
+  partido se queda la última. Hoy se arman 11–15 previas al día, así que son 11–15 consultas diarias de la cuenta de
+  fútbol. Se sube con `scripts/subir-futbol.sh`.
+- **App**: `mappers.ts` pasa `preview.odds` al detalle; `Market.tsx` y `marketReading.ts` no cambian.
+- Comprobado con una muestra real (Serie A, 9 casas): 42 % local, 31 % empate, 28 % visitante, 2.5 goles esperados,
+  marcador 1–1. Las previas ya guardadas lo traen cuando se renuevan.
+
+### Selector de jornadas del perfil de liga (cambio pedido por el dueño, 6-dic-2026; falta llevarlo al prototipo)
+
+En la pestaña Partidos de la liga de fútbol (`league/panes/PartidosPane.tsx`), distinto del prototipo a propósito:
+
+- Flechas: botón redondo con el trazo de «volver», centrado (antes un «‹ ›» de texto pegado a la izquierda).
+- Encabezado de cada día con la fecha completa: «Viernes, 4 de diciembre» (antes «VIE 4 DIC»), en el idioma de la app.
+- Rango de la jornada: «Del 4 al 7 de diciembre · en curso» (antes «vie 4 dic a lun 7 dic»); entre dos meses, «Del 28
+  de noviembre al 1 de diciembre»; un solo día, la fecha completa. Textos `lx.rangeSameMonth` y `lx.rangeFull` en los
+  siete idiomas. Sin ver en teléfono.
+
+### Encabezado del partido de fútbol sin «Local · 12.º» (cambio pedido por el dueño, 6-dic-2026; falta llevarlo al prototipo)
+
+Debajo del nombre de cada equipo ya no sale la línea «Local · 12.º» / «Visitante · 6.º» (`match/MatchScreen.tsx`).
+Distinto del prototipo a propósito. El lugar en la tabla se sigue calculando: lo usa la tarjeta de la pantalla de bloqueo.
+
+### Franja de estadísticas de la tarjeta de fútbol en partidos pequeños (6-dic-2026)
+
+La franja «Posesión · A puerta · Córners · Amarillas» de la Live Activity sale cuando el partido trae estadísticas en
+vivo. Hasta hoy el servidor solo las pedía para los partidos prioritarios (popularidad ≥ 20), así que en ligas pequeñas
+nunca salía.
+
+- `fbPollLive` ahora pide también las de los partidos pequeños **que alguien tiene en una Live Activity**: una consulta
+  para hasta 20 partidos cada 4 minutos (`watchedDue` en `football/pace.ts`). Si el proveedor no da estadísticas de esa
+  liga (pasa en muchas: Liga 1 de Indonesia, por ejemplo), vuelve a preguntar cada 15 minutos. Se apaga con la misma
+  guarda de cuota que el resto (menos de 300 consultas en el día).
+- Si la liga no tiene estadísticas, la tarjeta sale sin franja: no hay de dónde sacarlas.
+- **Necesita subir el servidor** (`scripts/subir-futbol.sh`). Comprobado con `scripts/fb-tests/la.check.js`; sin ver en
+  teléfono.
+
+### Esqueletos de carga de la versión 2 (6-dic-2026)
+
+El dueño notó que al cambiar de día salía un esqueleto de la versión 1 (azulado, `#252840`, con las formas de las
+pantallas viejas). El prototipo no tiene esqueletos (sus datos ya están en la página), así que no hay de dónde
+copiarlos: cada uno calca las medidas de la pieza real que reemplaza y usa los grises neutros de la versión 2.
+`src/components/Skeleton.tsx` se rehízo entero:
+
+- `SkeletonPartidos`: tarjetas de liga con sus partidos (medidas de `LeagueSection` y `MatchCard`). Inicio de fútbol
+  y, nuevo, de NBA, NFL y béisbol, que antes se quedaban en blanco mientras cargaban.
+- `SkeletonPane`: bloques de una pestaña de detalle (medidas de `Blk`). Partido, equipo y jugador de fútbol, y los
+  perfiles de NBA, NFL, béisbol y F1, que antes mostraban una rueda de carga o dos cuadros lisos.
+- `SkeletonMatch`: un partido del que aún no se sabe nada (NBA, NFL, béisbol). `SkeletonTable`: las tablas de NBA y NFL.
+- `SkeletonNoticias`: portada y lista; Noticias antes se quedaba en blanco.
+- Los nombres de la versión 1 (`SkeletonMatchDetail`, etc.) siguen existiendo solo para que compilen las pantallas
+  viejas, que ya no se montan (`src/screens/*Screen.tsx` y `src/screens/matchDetail/`, salvo `CoachDetailModal`).
+- Se quedan como texto, a propósito: «Cargando la temporada…» de las temporadas pasadas (dice qué está cargando).
+- Vistos dibujados en navegador (claro y oscuro); sin ver en teléfono.
+
+### Decisiones que faltan del dueño
+
+- Reloj de la tarjeta de fútbol: con segundos o solo «67'».
+- Ficha blanca detrás de los escudos en la tarjeta.
+- Los textos nuevos anotados en `MULTIDEPORTE_PENDIENTES.md`.
+- Anuncios: se deciden al final.
+
+### Por construir
+
+- Modo Estadio de Motor (renglón en la lista, opciones en la campana del Gran Premio y ficha en su tarjeta). No es
+  solo un renglón: falta la parte del servidor. Los avisos de Motor salen con condiciones de temas que ya usan los
+  cinco temas que permite FCM, así que no cabe un tema de silencio más. La idea: el servidor suscribe el teléfono a
+  `f1_off_{sesión}` de las sesiones del Gran Premio y entrega tarde por token, evaluando la condición de cada aviso
+  contra los temas guardados de ese teléfono; los recordatorios no se retrasan. La temporada 2026 terminó el 6 de
+  diciembre: se construye antes del primer Gran Premio de 2027 (marzo).
+- Beta para otras personas (TestFlight) y Android.
+- Complemento de WordPress.
 
 ## Cuidados
 

@@ -261,6 +261,64 @@ async function main() {
   check('bbSync: índice, tabla y compuerta', !!(await store2.get('bb_season_index/22_2026')) && !!(await store2.get('bb_standings/22_2026')) && Array.isArray((await store2.get('bb_meta/liveGate')).entries));
   void apis;
 
+  // ── A pedido: la temporada de una liga fuera de temporada y un juego que no está guardado ────────────────────
+  const lmbRaw = api('games_21_2026');
+  const asked = [];
+  global.fetch = async url => {
+    const u = new URL(url); const id = u.searchParams.get('id'); const lgq = u.searchParams.get('league');
+    asked.push(id ? `id=${id}` : `${lgq}_${u.searchParams.get('season')}`);
+    const body = id ? [...mlb, ...lmbRaw, ...lmpRaw].filter(g => String(g.id) === id) : lgq === '1' ? mlb : lgq === '21' ? lmbRaw : lgq === '22' ? lmpRaw : [];
+    return { status: 200, ok: true, headers: new Map([['x-ratelimit-requests-remaining', '7000']]), json: async () => ({ errors: [], response: body }) };
+  };
+  // Diciembre de 2026: la MLB (el proveedor ya va en 2027) y la LMB (sigue en 2026, terminada) están fuera de temporada;
+  // la app todavía muestra su 2026. La LMP está en temporada.
+  const seasonsDoc = at => ({ path: 'bb_meta/seasons', data: { leagues: { '1': { season: '2027', start: '2027-03-25', end: '2027-11-01' }, '21': { season: '2026', start: '2026-04-16', end: '2026-09-15' }, '22': { season: '2026', start: '2026-10-14', end: '2026-12-31' } }, at } });
+  const store3 = memStore(clock2);
+  await store3.set([seasonsDoc(clock2.ms)]);
+  eq('temporada que se muestra', [onDemand.shownSeason('1', Date.UTC(2026, 11, 6)), onDemand.shownSeason('1', Date.UTC(2027, 1, 20)), onDemand.shownSeason('1', Date.UTC(2027, 2, 2)), onDemand.shownSeason('22', Date.UTC(2027, 0, 15)), onDemand.shownSeason('22', Date.UTC(2027, 8, 2))], ['2026', '2026', '2027', '2026', '2027']);
+  const rowsOf = st => [...st.docs.keys()].filter(k => k.startsWith('bb_games/')).length;
+  let od = await onDemand.handleOnDemand(store3, { kind: 'season', leagueId: '1', season: '2026' });
+  check(`MLB fuera de temporada: 1 consulta, índice, tabla y sus ${mlb.length} juegos (${rowsOf(store3)})`, od.ok && od.calls === 1 && rowsOf(store3) === mlb.length && !!(await store3.get('bb_season_index/1_2026')) && !!(await store3.get('bb_standings/1_2026')));
+  od = await onDemand.handleOnDemand(store3, { kind: 'season', leagueId: '1', season: '2026' });
+  eq('MLB fuera de temporada: la segunda vez, sin consultas', [od.source, od.calls, asked.length], ['cache', 0, 1]);
+  // El índice ya estaba (se cargó antes sin juegos): se vuelve a bajar una vez para escribirlos.
+  for (const k of [...store3.docs.keys()]) if (k.startsWith('bb_games/') || k === 'bb_meta/rows_1_2026') store3.docs.delete(k);
+  od = await onDemand.handleOnDemand(store3, { kind: 'season', leagueId: '1', season: '2026' });
+  check('MLB con índice pero sin juegos: se escriben todos', od.source === 'fetched' && rowsOf(store3) === mlb.length);
+  od = await onDemand.handleOnDemand(store3, { kind: 'season', leagueId: '21', season: '2026' });
+  check(`LMB terminada (el proveedor sigue en 2026): se carga (${od.source}, ${od.calls})`, od.ok && od.source === 'fetched' && od.calls === 1 && !!(await store3.get('bb_season_index/21_2026')));
+  const before = asked.length;
+  od = await onDemand.handleOnDemand(store3, { kind: 'season', leagueId: '22', season: '2026' });
+  eq('LMP en temporada: la lleva el calendario, sin consultas', [od.ok, od.source, asked.length - before], [true, 'cache', 0]);
+
+  // Un juego de la temporada que se muestra, sin nada guardado: baja el juego y con él la temporada.
+  const store4 = memStore(clock2);
+  await store4.set([seasonsDoc(clock2.ms)]);
+  const whole = mapping.mapSeason(mlb, '1', '2026', now22);
+  const lastG = whole.docs.filter(d => d.status === 'finished' && d.series).pop();
+  od = await onDemand.handleOnDemand(store4, { kind: 'game', gameId: lastG.id });
+  eq('juego de la temporada que se muestra: 2 consultas y queda como en el calendario', [od.ok, od.calls, await store4.get(`bb_games/${lastG.id}`)], [true, 2, JSON.parse(JSON.stringify(lastG))]);
+
+  // Abril de 2027: la MLB 2026 ya es temporada pasada (las fichas de «Temporadas anteriores»).
+  const clock5 = { ms: Date.UTC(2027, 3, 10) };
+  const store5 = memStore(clock5);
+  await store5.set([seasonsDoc(clock5.ms)]);
+  asked.length = 0;
+  const old = mlb.filter(g => g.status.short === 'FT' && g.scores.home.total != null).pop();
+  od = await onDemand.handleOnDemand(store5, { kind: 'game', gameId: String(old.id) });
+  eq('juego pasado: 1 consulta, solo por su id', [od.ok, od.calls, asked], [true, 1, [`id=${old.id}`]]);
+  const want = JSON.parse(JSON.stringify(mapping.mapGame(old, { nowSec: clock5.ms / 1000 }))); delete want.venue;
+  eq('juego pasado: la pizarra del juego, sin estadio', await store5.get(`bb_games/${old.id}`), want);
+  check('juego pasado: no guarda nada de la temporada', [...store5.docs.keys()].filter(k => !k.startsWith('bb_meta/')).length === 1);
+  od = await onDemand.handleOnDemand(store5, { kind: 'game', gameId: String(old.id) });
+  eq('juego pasado: la segunda vez, sin consultas', [od.ok, od.source, od.calls, asked.length], [true, 'cache', 0, 1]);
+  const pend = mlb.find(g => g.status.short !== 'FT');
+  if (pend) { od = await onDemand.handleOnDemand(store5, { kind: 'game', gameId: String(pend.id) }); check('juego pasado sin terminar: nada', !od.ok && !(await store5.get(`bb_games/${pend.id}`))); }
+  od = await onDemand.handleOnDemand(store5, { kind: 'game', gameId: '999999999' });
+  check('juego que no existe: nada', !od.ok && od.calls === 1);
+  eq('juego: pedido mal hecho', (await onDemand.handleOnDemand(store5, { kind: 'game', gameId: 'x1' })).source, 'invalid');
+  global.fetch = realFetch;
+
   // ── Momios y cara a cara ──────────────────────────────────────────────────
   const o = JSON.parse(fs.readFileSync(fs.readdirSync(path.join(tmp, 'bb_lmp_1202')).filter(f => f.includes('odds')).map(f => path.join(tmp, 'bb_lmp_1202', f))[0], 'utf8'));
   const rd = odds.readOdds(o, 1);

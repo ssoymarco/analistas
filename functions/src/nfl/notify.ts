@@ -10,8 +10,8 @@
  * environment variable NFL_PUSH_ENABLED=true (functions/.env). Until the app
  * subscribes to the nfl_* topics there is nobody to send to.
  *
- * Pending (docs/NFL_SERVIDOR.md): Modo Estadio delays (Cloud Tasks like
- * football's deliverDelayedPush), and not sending N7 to a device that already
+ * Modo Estadio: sport-estadio.ts (delayed copies by token).
+ * Pending (docs/NFL_SERVIDOR.md): not sending N7 to a device that already
  * gets N4 of that team (the rule says it must not be duplicated: needs the
  * device's settings, not just topics).
  */
@@ -44,5 +44,9 @@ export async function dispatchNflEvents(events: NflEvent[]): Promise<number> {
   const { sendFcm } = require('../football/notify') as typeof import('../football/notify');
   await Promise.all(events.map(e =>
     sendFcm({ condition: conditionFor(e) }, { title: e.title, body: e.body }, e.data, e.dedupId)));
+  // Modo Estadio: the devices muted for a game get their copies by token, a few minutes late.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { dispatchSportEstadio } = require('../sport-estadio') as typeof import('../sport-estadio');
+  await dispatchSportEstadio('nfl', events);
   return events.length;
 }

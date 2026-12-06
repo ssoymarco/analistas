@@ -310,8 +310,10 @@ export const SEND_RETRY_MAX_SEC = 90;
 export function retryableFcmError(err: unknown): boolean {
   const code = String((err as { code?: string })?.code ?? '');
   if (/invalid-argument|registration-token-not-registered|invalid-registration|mismatched-credential|third-party-auth|payload-size|invalid-recipient|sender-id-mismatch/.test(code)) return false;
-  if (/internal-error|server-unavailable|unknown-error|quota-exceeded|unavailable|network|timeout|deadline/.test(code)) return true;
-  return /ECONNRESET|ETIMEDOUT|EAI_AGAIN|ENOTFOUND|socket hang up|503|502|500|429/i.test(String(err));
+  // `message-rate-exceeded` («Resource has been exhausted»): too many sends at once. On 5-dic-2026, 388 pushes
+  // were refused that way in 43 minutes of a full Saturday and, not being in this list, were lost without a retry.
+  if (/internal-error|server-unavailable|unknown-error|quota-exceeded|rate-exceeded|unavailable|network|timeout|deadline/.test(code)) return true;
+  return /ECONNRESET|ETIMEDOUT|EAI_AGAIN|ENOTFOUND|socket hang up|503|502|500|429|Resource has been exhausted/i.test(String(err));
 }
 
 /**
@@ -327,7 +329,8 @@ export async function withSendRetry<T>(send: () => Promise<T>, waitsMs: readonly
     } catch (err) {
       const wait = waitsMs[attempt];
       if (wait == null || !retryableFcmError(err) || Date.now() - started + wait > SEND_RETRY_MAX_SEC * 1000) throw err;
-      await new Promise(r => setTimeout(r, wait));
+      // Spread out: sends refused together must not come back together.
+      await new Promise(r => setTimeout(r, Math.round(wait * (1 + Math.random() * 0.5))));
     }
   }
 }
@@ -538,7 +541,9 @@ export async function dispatchFootballChanges(
     ? deps.queue
     : (ESTADIO_DELAY_ENABLED ? getFunctions().taskQueue<DelayedPushPayload>('deliverDelayedPush') : null);
 
-  for (const c of changes) {
+  // Biggest matches first: if FCM starts refusing sends in a burst, theirs are already out.
+  // (Stable: the changes of one match keep their order.)
+  for (const c of [...changes].sort((a, b) => (b.popularity ?? 0) - (a.popularity ?? 0))) {
     const copy = buildCopy(c);
     const data = payloadFor(c);
     const dedupId = dedupFor(c);

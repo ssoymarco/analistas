@@ -17,6 +17,7 @@ import { BackIcon } from '../../../ui/v2/icons';
 import { TeamLogo } from '../../../ui/v2/TeamLogo';
 import { reportTabBarScroll, useTabBarSpace } from '../../../navigation/tabBar';
 import { haptics } from '../../../utils/haptics';
+import { SwipeView } from '../../../ui/v2/SwipeView';
 import { PTabs } from './parts';
 
 /** Desde cuánto desplazamiento aparece el nombre chico arriba (`top.compact`). */
@@ -95,7 +96,11 @@ export function Shell<K extends string>({
       >
         <View style={s.phero} onLayout={e => { heroH.current = e.nativeEvent.layout.height; }}>{hero}</View>
         {tabs ? <PTabs tabs={tabs} value={tab} onChange={goTab} auto={tabsAuto} /> : <View />}
-        <View style={s.pane}>{children}</View>
+        {tabs ? (
+          <SwipeView style={s.pane} keys={tabs.map(x => x.key)} current={tab} onChange={goTab}>{children}</SwipeView>
+        ) : (
+          <View style={s.pane}>{children}</View>
+        )}
       </ScrollView>
       {overlay}
     </SafeAreaView>

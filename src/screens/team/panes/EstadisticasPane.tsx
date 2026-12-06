@@ -6,7 +6,8 @@
 // «Lo que genera y lo que le generan» (goles esperados partido a partido) no
 // se dibuja: haría falta leer el detalle de cada uno de sus últimos partidos.
 import React from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { SkeletonPane } from '../../../components/Skeleton';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../../ui/Text';
 import { lh, useV2 } from '../../../theme/v2';
@@ -23,7 +24,7 @@ export function EstadisticasPane({ teamId, data, color, leagueName }: TeamPanePr
   const { t } = useTranslation();
   const { stats: st, loading } = useTeamStats(teamId, data.info.currentSeasonId, true);
 
-  if (loading) return <ActivityIndicator color={v.t3} style={{ marginTop: 24 }} />;
+  if (loading) return <SkeletonPane />;
   if (!st || !st.played?.total) return <Note strong={t('tx.stats.noneStrong')}>{t('tx.stats.none')}</Note>;
 
   const gf = sixBuckets(st.goalsForByMinute), ga = sixBuckets(st.goalsAgainstByMinute);
