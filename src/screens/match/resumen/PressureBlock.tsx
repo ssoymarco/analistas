@@ -1,7 +1,7 @@
 // «Índice de presión» (prototipo: `pressure` y `wave` de `fb.js`): la onda
 // minuto a minuto con el local arriba y el visitante abajo, los goles y las
 // rojas en su minuto, el dominio del partido y una frase.
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Path, Rect } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
@@ -20,8 +20,26 @@ const SVG_H = CH - PAD * 2;
 const H = 44;        // alto del dibujo en sus propias unidades
 const MID = H / 2;
 const AMP = MID - 3;
+const MARK = 15;     // ancho que ocupa un balón: dos goles seguidos no se enciman
 const GOALS = new Set<MatchEvent['type']>(['goal', 'penalty-goal', 'own-goal']);
 const REDS = new Set<MatchEvent['type']>(['red', 'second-yellow']);
+
+/**
+ * Dónde va cada marca (en puntos, ya ordenadas por minuto): en su minuto, pero sin
+ * encimarse con la anterior ni salirse del bloque. Antes dos o tres goles seguidos
+ * salían uno sobre otro y el de los últimos minutos quedaba cortado por el borde
+ * (capturas del dueño, 6-dic-2026).
+ */
+export function spreadMarks(xs: number[], width: number): number[] {
+  const lo = MARK / 2, hi = Math.max(lo, width - MARK / 2);
+  const out = xs.map(x => Math.min(hi, Math.max(lo, x)));
+  for (let i = 1; i < out.length; i++) out[i] = Math.max(out[i], out[i - 1] + MARK);
+  if (out.length && out[out.length - 1] > hi) {
+    out[out.length - 1] = hi;
+    for (let i = out.length - 2; i >= 0; i--) out[i] = Math.min(out[i], out[i + 1] - MARK);
+  }
+  return out;
+}
 
 function WaveChart({
   wave,
@@ -52,15 +70,26 @@ function WaveChart({
 
   const xht = last >= 46 ? (Math.max(45, off) / N) * 100 : null;
   const xnow = X(last);
-  const marks = events
-    .filter(e => GOALS.has(e.type) || REDS.has(e.type))
-    .map(e => ({ e, x: X(Math.min(last, Math.max(start, e.minute))), goal: GOALS.has(e.type) }));
+  // El ancho real de la gráfica: las marcas se acomodan en puntos.
+  const [width, setWidth] = useState(0);
+  const marks = useMemo(() => {
+    if (!width) return [];
+    const all = events
+      .filter(e => GOALS.has(e.type) || REDS.has(e.type))
+      .map(e => ({ e, px: (((Math.min(last, Math.max(start, e.minute)) - 0.5) / N) * width), goal: GOALS.has(e.type) }))
+      .sort((a, b) => a.px - b.px);
+    return (['home', 'away'] as const).flatMap(side => {
+      const mine = all.filter(m => m.e.team === side);
+      const xs = spreadMarks(mine.map(m => m.px), width);
+      return mine.map((m, i) => ({ ...m, px: xs[i] }));
+    });
+  }, [events, start, last, N, width]);
   const ticks = [15, 30, 60, 75, 90].filter(m => m >= start && m <= last);
   const y = (units: number) => PAD + (units / H) * SVG_H;
 
   return (
     <View style={s.wv}>
-      <View style={s.ch}>
+      <View style={s.ch} onLayout={e => setWidth(e.nativeEvent.layout.width)}>
         <Svg width="100%" height={SVG_H} viewBox={`0 0 100 ${H}`} preserveAspectRatio="none">
           {!!off && <Rect x={0} y={0} width={(off / N) * 100} height={H} fill={v.surface} />}
           <Path d={path(1)} fill={colors.home} opacity={0.92} />
@@ -80,8 +109,8 @@ function WaveChart({
             <View style={[s.dot, { backgroundColor: v.live }]} />
           </View>
         )}
-        {marks.map(({ e, x, goal }) => (
-          <View key={e.id} style={[s.mkWrap, { left: `${x}%` }, e.team === 'home' ? { top: 1 } : { bottom: 1 }]}>
+        {marks.map(({ e, px, goal }) => (
+          <View key={e.id} style={[s.mkWrap, { left: px }, e.team === 'home' ? { top: 0 } : { bottom: 0 }]}>
             {goal ? <Text allowFontScaling={false} style={s.mk}>⚽</Text> : <View style={s.rd} />}
           </View>
         ))}
@@ -169,8 +198,9 @@ const s = StyleSheet.create({
   nw: { position: 'absolute', width: 1.5, marginLeft: -0.75 },
   dotWrap: { position: 'absolute', top: CH / 2 - 7.5, width: 15, height: 15, marginLeft: -7.5, borderRadius: 7.5, alignItems: 'center', justifyContent: 'center' },
   dot: { width: 9, height: 9, borderRadius: 4.5 },
-  mkWrap: { position: 'absolute', width: 24, marginLeft: -12, alignItems: 'center', opacity: 0.92 },
-  mk: { fontSize: 12, lineHeight: 12 },
+  // El renglón del balón es más alto que su letra: con el mismo alto el emoji salía recortado arriba.
+  mkWrap: { position: 'absolute', width: 24, height: PAD - 1, marginLeft: -12, alignItems: 'center', justifyContent: 'center', opacity: 0.92 },
+  mk: { fontSize: 12, lineHeight: 16 },
   rd: { width: 7, height: 10, borderRadius: 1.5, backgroundColor: '#ef4444', boxShadow: '0px 0px 0px 1px rgba(0,0,0,0.3)' },
   axl: { height: 14, marginTop: 2 },
   axWrap: { position: 'absolute', top: 0, width: 40, marginLeft: -20, alignItems: 'center' },
