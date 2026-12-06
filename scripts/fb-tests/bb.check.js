@@ -180,8 +180,8 @@ async function main() {
   eq('E8 rival', evs.find(e => e.kind === 'rival').title, '😈 Yankees perdió');
   evs = detect.detectGameEvents({ ...mem0, st: 'IN9', as: 0, hs: 4 }, G({ status: 'finished', statusShort: 'FT', inning: null, awayScore: 0, homeScore: 4, winner: 'home', kind: 'ws', series: { ...series, kind: 'ws', best: 7, n: 6, of: 6 } }), { ...mem0 }, { away: 2, home: 4 });
   eq('E8 el más fuerte: eliminado', evs.find(e => e.kind === 'rival').title, '😈 Yankees queda eliminado');
-  eq('E1 recordatorio', [detect.reminderEvent(G({ status: 'scheduled' }), 15).title, notify.conditionFor(detect.reminderEvent(G({}), 5))],
-    ['⏰ Yankees vs Dodgers empieza en 15 min', "('bb_team_25_reminder' in topics || 'bb_team_18_reminder' in topics || 'bb_game_9' in topics) && 'bb_lead_5' in topics && !('bb_mute_9' in topics)"]);
+  eq('E1 recordatorio', [detect.reminderEvent(G({ status: 'scheduled' }), 15).title, detect.reminderEvent(G({ status: 'scheduled' }), 15).body, notify.conditionFor(detect.reminderEvent(G({}), 5))],
+    ['⏰ Está por empezar', 'Yankees vs Dodgers · MLB · en 15 min', "('bb_team_25_reminder' in topics || 'bb_team_18_reminder' in topics || 'bb_game_9' in topics) && 'bb_lead_5' in topics && !('bb_mute_9' in topics)"]);
   {
     const pb = detect.detectGameEvents({ ...mem0, st: 'NS', as: null, hs: null }, G({ inning: 1, half: 0 }), { ...mem0 })[0];
     eq('E2 play ball: el título solo y abajo el juego y la liga', [pb.title, pb.body], ['⚾ ¡Play ball!', 'Yankees en Dodgers · MLB']);

@@ -77,7 +77,7 @@ const teams = (g: BbGameDoc, f: (id: string) => string, game = true) =>
   [f(club(g.away)), f(club(g.home)), ...(game ? [BbTopics.game(g.id)] : [])];
 
 export function reminderEvent(g: BbGameDoc, lead: ReminderLead = 15): BbEvent {
-  const e = ev('reminder', g, `⏰ ${g.away.shortName} vs ${g.home.shortName} empieza en ${lead} min`, leagueName(g.leagueId),
+  const e = ev('reminder', g, '⏰ Está por empezar', [`${g.away.shortName} vs ${g.home.shortName}`, leagueName(g.leagueId), `en ${lead} min`].filter(Boolean).join(' · '),
     teams(g, BbTopics.teamReminder), String(lead));
   e.require = BbTopics.lead(lead);
   return e;

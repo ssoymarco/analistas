@@ -121,7 +121,7 @@ function playTitle(type: string, team: string): string {
 
 /** N1: one per lead (30 / 15 / 5 min); only the devices that chose that lead hold `nfl_lead_{n}`. */
 export function reminderEvent(g: NflGameDoc, lead: ReminderLead = 15): NflEvent {
-  const e = ev('reminder', g, `⏰ ${matchup(g)} empieza en ${lead} min`, tag(g), teamTopics(g, NflTopics.teamReminder), String(lead));
+  const e = ev('reminder', g, '⏰ Está por empezar', [matchup(g), g.roundLabel, `en ${lead} min`].filter(Boolean).join(' · '), teamTopics(g, NflTopics.teamReminder), String(lead));
   e.require = NflTopics.lead(lead);
   return e;
 }

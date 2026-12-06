@@ -104,7 +104,7 @@ function ev(kind: BkEventKind, g: BkGameDoc, title: string, body: string, topics
 
 /** B1: one per lead (30 / 15 / 5 min); only the devices that chose that lead hold `bk_lead_{n}`. */
 export function reminderEvent(g: BkGameDoc, lead: ReminderLead = 15): BkEvent {
-  const e = ev('reminder', g, `⏰ ${matchup(g)} empieza en ${lead} min`, g.league, teamTopics(g, BkTopics.teamReminder), String(lead));
+  const e = ev('reminder', g, '⏰ Está por empezar', [matchup(g), g.league, `en ${lead} min`].filter(Boolean).join(' · '), teamTopics(g, BkTopics.teamReminder), String(lead));
   e.require = BkTopics.lead(lead);
   return e;
 }

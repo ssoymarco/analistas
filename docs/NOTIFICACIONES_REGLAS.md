@@ -156,7 +156,7 @@ gran noche) quedaron como se propusieron.
 
 | N.º | Evento | Aviso | Interruptor | Quién lo recibe | Modo Estadio |
 | --- | --- | --- | --- | --- | --- |
-| B1 | Recordatorio, a los 5, 15 o 30 min que elegiste en «¿Cuánto antes?» | ⏰ Lakers vs Celtics empieza en 15 min | Recordatorio | Seguidores y quien sigue solo ese partido | No |
+| B1 | Recordatorio, a los 5, 15 o 30 min que elegiste en «¿Cuánto antes?» | ⏰ Está por empezar · abajo: Lakers vs Celtics · NBA · en 15 min (decisión del dueño, 6-dic-2026) | Recordatorio | Seguidores y quien sigue solo ese partido | No |
 | B2 | Empieza | 🏀 ¡Empieza! · abajo: Lakers vs Celtics · NBA (decisión del dueño, 6-dic-2026) | Inicio del partido | Seguidores | No |
 | B3 | Cierre apretado: una vez por partido, la primera vez que en el último cuarto la diferencia es de 5 puntos o menos con 5 minutos o menos por jugar. También si se va a tiempo extra. | 🔥 Cierre apretado · Lakers 98-96 Celtics · 4.º cuarto | Cierre apretado | Seguidores | Sí |
 | B4 | Final | 🏁 Final · Lakers 110-104 Celtics | Final del partido | Seguidores | Sí |
@@ -171,7 +171,7 @@ Sin aviso por cada canasta (serían cientos por partido).
 
 | N.º | Evento | Aviso | Interruptor | Quién lo recibe | Modo Estadio |
 | --- | --- | --- | --- | --- | --- |
-| N1 | Recordatorio, a los 5, 15 o 30 min que elegiste en «¿Cuánto antes?» | ⏰ Chiefs en Rams empieza en 15 min | Recordatorio | Seguidores y quien sigue solo ese partido | No |
+| N1 | Recordatorio, a los 5, 15 o 30 min que elegiste en «¿Cuánto antes?» | ⏰ Está por empezar · abajo: Chiefs en Rams · Semana 13 · en 15 min (decisión del dueño, 6-dic-2026) | Recordatorio | Seguidores y quien sigue solo ese partido | No |
 | N2 | Inactivos confirmados (90 min antes) | 📋 Inactivos de Chiefs en Rams · con los nombres de los más importantes | Inactivos confirmados | Seguidores | No |
 | N3 | Empieza | 🏈 ¡Patada inicial! · abajo: Chiefs en Rams · Semana 13 (decisión del dueño, 6-dic-2026) | Inicio del partido | Seguidores | No |
 | N4 | Anotación: touchdown, gol de campo o safety (el punto extra va dentro del mismo aviso) | 🏈 ¡Touchdown de Chiefs! · abajo solo: Chiefs 14-7 Rams · 2.º cuarto (sin anotador ni jugada; decisión del dueño, 6-dic-2026) | Anotaciones | Seguidores y quien sigue solo ese partido (sin duplicar) | Sí |
@@ -185,7 +185,7 @@ Sin aviso por cada canasta (serían cientos por partido).
 
 | N.º | Evento | Aviso | Interruptor | Quién lo recibe | Modo Estadio |
 | --- | --- | --- | --- | --- | --- |
-| E1 | Recordatorio | ⏰ Yankees vs Dodgers empieza en 15 min (visitante primero, como los demás avisos; decisión del dueño, 6-dic-2026) | Recordatorio | Seguidores | No |
+| E1 | Recordatorio | ⏰ Está por empezar · abajo: Yankees vs Dodgers · MLB · en 15 min (visitante primero, como los demás avisos; decisión del dueño, 6-dic-2026) | Recordatorio | Seguidores | No |
 | E2 | Empieza | ⚾ ¡Play ball! · abajo: Yankees en Dodgers · MLB (decisión del dueño, 6-dic-2026) | Inicio del juego | Seguidores | No |
 | E3 | Cada carrera (apagado de fábrica: pueden ser muchos) | ⚾ Carrera de Dodgers · Yankees 2-3 Dodgers · baja de la 5.ª | Cada carrera | Seguidores | Sí |
 | E4 | Cambio de ventaja: un equipo toma la delantera o empata | 🔄 Dodgers le da la vuelta · Yankees 2-3 Dodgers · baja de la 5.ª | Cambio de ventaja | Seguidores | Sí |

@@ -820,6 +820,20 @@ Bajo el marcador de fútbol, el balón que separa a los goleadores de cada equip
 lo pidió **centrado a lo alto** de la lista (`fbgsBall` en `MatchScreen.tsx`); los nombres siguen alineados arriba.
 **Falta llevarlo al prototipo** (`.fbgs i` de `fb.css`).
 
+### Índice de presión: balones encimados y cortados (captura del dueño, 6-dic-2026; visto en vista previa)
+
+Dos o tres goles seguidos salían uno sobre otro, el de los últimos minutos quedaba cortado por el borde del bloque y el
+emoji salía recortado arriba. Ahora cada marca va en su minuto pero con su propio ancho, sin encimarse ni salirse
+(`spreadMarks` en `resumen/PressureBlock.tsx`), y el renglón del balón es más alto que su letra.
+
+### Recordatorio más corto en NBA, NFL y béisbol (decisión del dueño, 6-dic-2026)
+
+El título «⏰ Lakers vs Thunder empieza en 15 min» se cortaba en la pantalla de bloqueo. Ahora, como el de fútbol: arriba
+**«⏰ Está por empezar»** y abajo **«Lakers vs Thunder · NBA · en 15 min»** (NFL: «Chiefs en Rams · Semana 13 · en 15
+min»; béisbol: «Yankees vs Dodgers · MLB · en 15 min»). Los minutos se quedaron abajo porque la persona elige 5, 15 o
+30. Motor no cambió. **Falta publicarlo** (`scripts/avisos-deportes.sh` y `scripts/subir-beisbol.sh`) y llevar los
+textos al prototipo.
+
 ### Decisiones que faltan del dueño
 
 - Reloj de la tarjeta de fútbol: con segundos o solo «67'».
