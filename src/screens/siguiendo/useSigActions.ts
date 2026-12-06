@@ -6,6 +6,7 @@ import { useCallback, useMemo } from 'react';
 import { useNavigation, type NavigationProp, type ParamListBase } from '@react-navigation/native';
 import { useFavorites, type SportFollowSport } from '../../contexts/FavoritesContext';
 import { getRivals, setRival } from '../../services/sportRivals';
+import { setFollowMute } from '../../services/followMute';
 import { setGpBell, toggleGameBell, useSportNotif } from '../../services/sportNotif';
 import { defKinds, stt } from '../f1/home/f1Model';
 import { sigKey, type SigItem } from './useSigCatalog';
@@ -56,6 +57,8 @@ export function useSigActions() {
 
   const toggle = useCallback(
     (it: SigItem) => {
+      // Dejar de seguir un evento borra su campana apagada (lo demás lo borra quien deja de seguirlo).
+      if (it.ev) setFollowMute(it.key, false);
       if (it.ev?.kind === 'game') {
         // Seguir solo este partido o dejar de seguirlo (la campana sin equipo seguido, `ngf`).
         toggleGameBell(it.ev.sp, it.ev.id, it.ev.ts, false);

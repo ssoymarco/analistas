@@ -259,7 +259,7 @@ faltan remates al arco, pases, intercepciones, regates y faltas recibidas por ju
 
 **Siguiendo** (`src/screens/siguiendo/`): una sola lista como en el prototipo (Equipos, Jugadores, Ligas y torneos, «Tus
 rivales» con «Quitar» y sugerencias en carrusel), buscador y estado vacío. La lista no se reacomoda mientras se está en
-ella. Sale la campana por equipo o jugador (la app no puede guardar avisos apagados para uno solo). Los filtros por
+ella. La campana por equipo o jugador se agregó el 6-dic-2026 (ver «Campana por renglón en Siguiendo»). Los filtros por
 deporte están hechos y aparecen cuando haya más de un deporte. Se quitaron las tres pestañas con deslizamiento.
 
 **Preguntas para el dueño** (además de las del partido):
@@ -612,6 +612,18 @@ en cada pantalla.
 - **Sin gesto, a propósito:** Siguiendo y Noticias (sus fichas son filtros, no páginas vecinas) y Perfil.
 - Por ver en teléfono: que no estorbe al desplazamiento vertical ni al gesto de «volver» desde el borde izquierdo.
 
+### Campana por renglón en Siguiendo (hecha el 6-dic-2026, sin ver en teléfono)
+
+Como `sigRow` del prototipo: lo que sigues lleva su campana (verde = avisa; gris tachada = apagada) y abajo sale «Avisos
+de X apagados. Sigue apareciendo en Favoritos.». Las ligas llevan el pin (no avisan), salvo la Fórmula 1.
+
+- Se guarda en el teléfono (`src/services/followMute.ts`) con la clave del renglón. Lo apagado se queda sin temas de
+  avisos: fútbol en `fcmTopics.ts`, los demás en `sportTopicsCore.ts` (probado con 12 casos). No cambia el servidor.
+- Dejar de seguir borra la marca: si se vuelve a seguir, avisa.
+- No toca la tarjeta de la pantalla de bloqueo ni Favoritos. Con Modo Estadio encendido en un partido de un equipo
+  apagado, los avisos retrasados de ese partido sí llegan (los pidió para ese partido). En la búsqueda general no hay
+  campana.
+
 ### Decisiones que faltan del dueño
 
 - Reloj de la tarjeta de fútbol: con segundos o solo «67'».
@@ -621,7 +633,6 @@ en cada pantalla.
 
 ### Por construir
 
-- Campana por renglón en Siguiendo.
 - Renglón de Motor en la lista de Modo Estadio.
 - Abrir los juegos de eliminatoria de temporadas pasadas de béisbol.
 - «Lugar» y mini tabla de la pantalla de equipo de béisbol: todavía se calculan en la app.

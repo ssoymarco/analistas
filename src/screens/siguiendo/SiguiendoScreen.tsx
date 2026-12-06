@@ -48,6 +48,8 @@ import { useSigCatalog, type SigItem, type SigType } from './useSigCatalog';
 import { SIG_SPORTS, sortByPop, useSportSigItems } from './sportCatalog';
 import { useSigActions } from './useSigActions';
 import { setRival, useRivalSet, type RivalSport } from '../../services/sportRivals';
+import { setFollowMute, useFollowMute } from '../../services/followMute';
+import { Toast, useToast } from '../noticias/Parts';
 
 const spOf = (it: SigItem): SportId => it.sp ?? 'fb';
 
@@ -173,6 +175,15 @@ export function SiguiendoScreen({ showChips }: Props) {
   const nfol = (l: SigItem[]) => l.filter(isFol).length;
   const inSp = (it: SigItem) => sport === 'all' || spOf(it) === sport;
 
+  // La campana de cada renglón (`data-smute`): apaga o enciende sus avisos y lo dice abajo, como el prototipo.
+  const mutedKeys = useFollowMute();
+  const [toast, showToast] = useToast();
+  const bell = (it: SigItem) => {
+    const on = mutedKeys.has(it.key);
+    setFollowMute(it.key, !on);
+    showToast(t(on ? 'sx.bellOn' : 'sx.bellOff', { n: it.name }));
+  };
+
   const rows = (items: SigItem[]) =>
     items.map((it, i) => {
       const followed = isFol(it);
@@ -186,8 +197,11 @@ export function SiguiendoScreen({ showChips }: Props) {
           followingLabel={followingLabel}
           followLabel={followLabel}
           pinnedLabel={pinnedLabel}
+          muted={mutedKeys.has(it.key)}
+          bellLabel={t('sx.bell', { n: it.name })}
           onOpen={() => open(it)}
           onToggle={() => toggle(it)}
+          onBell={() => bell(it)}
         />
       );
     });
@@ -419,6 +433,7 @@ export function SiguiendoScreen({ showChips }: Props) {
       >
         {body}
       </ScrollView>
+      <Toast message={toast} />
     </SafeAreaView>
   );
 }

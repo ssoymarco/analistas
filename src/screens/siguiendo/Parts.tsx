@@ -129,8 +129,13 @@ interface RowProps {
   followingLabel: string;
   followLabel: string;
   pinnedLabel: string;
+  /** Avisos apagados con su campana (se sigue, pero no avisa). */
+  muted?: boolean;
+  bellLabel?: string;
   onOpen: () => void;
   onToggle: () => void;
+  /** Sin ella no hay campana (la búsqueda general). */
+  onBell?: () => void;
 }
 
 export const SigRow = React.memo(function SigRow({
@@ -141,8 +146,11 @@ export const SigRow = React.memo(function SigRow({
   followingLabel,
   followLabel,
   pinnedLabel,
+  muted,
+  bellLabel,
   onOpen,
   onToggle,
+  onBell,
 }: RowProps) {
   const v = useV2();
   return (
@@ -163,14 +171,33 @@ export const SigRow = React.memo(function SigRow({
           </Text>
         </View>
       </Pressable>
-      {/* Las ligas no mandan avisos: seguirlas solo las fija arriba en su deporte. */}
-      {followed && item.type === 'league' && (
+      {/* Las ligas no mandan avisos: seguirlas solo las fija arriba en su deporte (`quiet` del prototipo; la F1 sí avisa).
+          Lo demás lleva su campana (`.bl`): apagar los avisos sin dejar de seguir. */}
+      {followed && (item.type === 'league' && item.sp !== 'f1' ? (
         <View style={s.pin} accessibilityLabel={pinnedLabel}>
           <Text allowFontScaling={false} style={s.pinT}>
             📌
           </Text>
         </View>
-      )}
+      ) : onBell ? (
+        <Pressable
+          onPress={() => {
+            haptics.selection();
+            onBell();
+          }}
+          hitSlop={{ top: 8, bottom: 8, left: 4, right: 2 }}
+          accessibilityRole="switch"
+          accessibilityLabel={bellLabel}
+          accessibilityState={{ checked: !muted }}
+          style={[s.bl, { backgroundColor: muted ? v.surface : v.emeraldDim }]}
+        >
+          <Svg width={15} height={15} viewBox="0 0 24 24" fill={muted ? 'none' : v.emerald} stroke={muted ? v.t3 : v.emerald} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+            <Path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8" />
+            <Path d="M10.3 21a2 2 0 0 0 3.4 0" />
+            {muted && <Path d="M4 4l16 16" />}
+          </Svg>
+        </Pressable>
+      ) : null)}
       <FollowButton followed={followed} label={followed ? followingLabel : followLabel} onPress={onToggle} name={item.name} />
     </View>
   );
@@ -425,6 +452,7 @@ const s = StyleSheet.create({
   tx: { flex: 1, minWidth: 0 },
   name: { fontSize: 15, fontWeight: '700', lineHeight: lh(15) },
   sub: { fontSize: 12, lineHeight: lh(12) },
+  bl: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   pin: { width: 30, height: 30, alignItems: 'center', justifyContent: 'center', opacity: 0.8 },
   pinT: { fontSize: 13, lineHeight: lh(13) },
   sgf: { width: 96, alignItems: 'center', paddingVertical: 7, borderRadius: 15, borderWidth: 1.5 },

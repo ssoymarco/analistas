@@ -31,6 +31,8 @@ export interface SportTopicsInput {
   nowSec: number;
   /** Partidos con Modo Estadio (services/sportEstadio.ts): el servidor puso su tema de silencio y no se quita. */
   held?: { bk: string[]; nfl: string[]; bb: string[] };
+  /** La campana de Siguiendo (services/followMute.ts): claves de lo que se sigue con los avisos apagados. */
+  muted?: string[];
 }
 
 const F1_GROUPS: F1SessionGroup[] = ['fp', 'q', 'spr', 'race'];
@@ -46,6 +48,10 @@ export function sportTopics(x: SportTopicsInput): { wanted: Set<string>; known: 
   const ids = (sp: 'bk' | 'nfl' | 'f1' | 'bb', kind: 'team' | 'player' | 'league') => followIds(x.followedSportKeys, sp, kind);
   const live = (m: Record<string, number>, span: number) => Object.entries(m).filter(([, ts]) => ts + span > x.nowSec).map(([id]) => id);
   const { prefs } = x.state;
+  // Lo apagado con la campana de Siguiendo conserva sus temas en `known` (para quitarlos) y no entra en `wanted`.
+  const mu = new Set(x.muted ?? []);
+  const snd = (sp: string, kind: string, id: string) => !mu.has(`${sp}:${kind}:${id}`);
+  const evOn = (sp: string, id: string) => !mu.has(`ev:${sp}:${id}`);
 
   // ── Básquetbol ──
   {
@@ -55,16 +61,16 @@ export function sportTopics(x: SportTopicsInput): { wanted: Set<string>; known: 
     const teams = ids('bk', 'team');
     const games = live(x.state.games.bk, GAME_SPAN_SEC.bk);
     // «¿Cuánto antes?»: el servidor manda un recordatorio por cada antelación y solo llega con la elegida.
-    for (const m of LEADS) add(BkTopics.lead(m), (teams.length > 0 || games.length > 0) && p.rem && p.lead === m);
+    for (const m of LEADS) add(BkTopics.lead(m), (teams.some(id => snd('bk', 'team', id)) || games.some(id => evOn('bk', id))) && p.rem && p.lead === m);
     for (const id of teams) {
-      add(BkTopics.teamReminder(id), p.rem);
-      add(BkTopics.teamStart(id), p.start);
-      add(BkTopics.teamClose(id), p.close);
-      add(BkTopics.teamFinal(id), p.end);
+      add(BkTopics.teamReminder(id), p.rem && snd('bk', 'team', id));
+      add(BkTopics.teamStart(id), p.start && snd('bk', 'team', id));
+      add(BkTopics.teamClose(id), p.close && snd('bk', 'team', id));
+      add(BkTopics.teamFinal(id), p.end && snd('bk', 'team', id));
     }
-    for (const id of ids('bk', 'player')) add(BkTopics.playerNight(id), p.player);
+    for (const id of ids('bk', 'player')) add(BkTopics.playerNight(id), p.player && snd('bk', 'player', id));
     for (const id of x.rivals.bk) add(BkTopics.rival(id), p.rival);
-    for (const id of games) add(BkTopics.game(id), true);
+    for (const id of games) add(BkTopics.game(id), evOn('bk', id));
     for (const id of live(x.state.mutes.bk, GAME_SPAN_SEC.bk)) { const t = BkTopics.mute(id); known.add(t); wanted.add(t); }
     for (const id of x.held?.bk ?? []) wanted.add(BkTopics.mute(id));
   }
@@ -76,18 +82,18 @@ export function sportTopics(x: SportTopicsInput): { wanted: Set<string>; known: 
     const add = (t: string, ok: boolean) => { known.add(t); if (on && ok) wanted.add(t); };
     const teams = ids('nfl', 'team');
     const games = live(x.state.games.nfl, GAME_SPAN_SEC.nfl);
-    for (const m of LEADS) add(NflTopics.lead(m), (teams.length > 0 || games.length > 0) && p.rem && p.lead === m);
+    for (const m of LEADS) add(NflTopics.lead(m), (teams.some(id => snd('nfl', 'team', id)) || games.some(id => evOn('nfl', id))) && p.rem && p.lead === m);
     for (const id of teams) {
-      add(NflTopics.teamReminder(id), p.rem);
-      add(NflTopics.teamInactives(id), p.inact);
-      add(NflTopics.teamStart(id), p.start);
-      add(NflTopics.teamScoring(id), p.score);
-      add(NflTopics.teamClose(id), p.close);
-      add(NflTopics.teamFinal(id), p.end);
+      add(NflTopics.teamReminder(id), p.rem && snd('nfl', 'team', id));
+      add(NflTopics.teamInactives(id), p.inact && snd('nfl', 'team', id));
+      add(NflTopics.teamStart(id), p.start && snd('nfl', 'team', id));
+      add(NflTopics.teamScoring(id), p.score && snd('nfl', 'team', id));
+      add(NflTopics.teamClose(id), p.close && snd('nfl', 'team', id));
+      add(NflTopics.teamFinal(id), p.end && snd('nfl', 'team', id));
     }
-    for (const id of ids('nfl', 'player')) add(NflTopics.player(id), p.player);
+    for (const id of ids('nfl', 'player')) add(NflTopics.player(id), p.player && snd('nfl', 'player', id));
     for (const id of x.rivals.nfl) add(NflTopics.rival(id), p.rival);
-    for (const id of games) add(NflTopics.game(id), true);
+    for (const id of games) add(NflTopics.game(id), evOn('nfl', id));
     for (const id of live(x.state.mutes.nfl, GAME_SPAN_SEC.nfl)) { const t = NflTopics.mute(id); known.add(t); wanted.add(t); }
     for (const id of x.held?.nfl ?? []) wanted.add(NflTopics.mute(id));
   }
@@ -99,18 +105,18 @@ export function sportTopics(x: SportTopicsInput): { wanted: Set<string>; known: 
     const add = (t: string, ok: boolean) => { known.add(t); if (on && ok) wanted.add(t); };
     const teams = ids('bb', 'team');
     const games = live(x.state.games.bb, GAME_SPAN_SEC.bb);
-    for (const m of LEADS) add(BbTopics.lead(m), (teams.length > 0 || games.length > 0) && p.rem && p.lead === m);
+    for (const m of LEADS) add(BbTopics.lead(m), (teams.some(id => snd('bb', 'team', id)) || games.some(id => evOn('bb', id))) && p.rem && p.lead === m);
     for (const id of teams) {
-      add(BbTopics.teamReminder(id), p.rem);
-      add(BbTopics.teamStart(id), p.start);
-      add(BbTopics.teamRuns(id), p.runs);
-      add(BbTopics.teamFlip(id), p.flip);
-      add(BbTopics.teamClose(id), p.close);
-      add(BbTopics.teamExtra(id), p.extra);
-      add(BbTopics.teamFinal(id), p.end);
+      add(BbTopics.teamReminder(id), p.rem && snd('bb', 'team', id));
+      add(BbTopics.teamStart(id), p.start && snd('bb', 'team', id));
+      add(BbTopics.teamRuns(id), p.runs && snd('bb', 'team', id));
+      add(BbTopics.teamFlip(id), p.flip && snd('bb', 'team', id));
+      add(BbTopics.teamClose(id), p.close && snd('bb', 'team', id));
+      add(BbTopics.teamExtra(id), p.extra && snd('bb', 'team', id));
+      add(BbTopics.teamFinal(id), p.end && snd('bb', 'team', id));
     }
     for (const id of x.rivals.bb) add(BbTopics.rival(id), p.rival);
-    for (const id of games) add(BbTopics.game(id), true);
+    for (const id of games) add(BbTopics.game(id), evOn('bb', id));
     for (const id of live(x.state.mutes.bb, GAME_SPAN_SEC.bb)) { const t = BbTopics.mute(id); known.add(t); wanted.add(t); }
     for (const id of x.held?.bb ?? []) wanted.add(BbTopics.mute(id));
   }
@@ -120,10 +126,19 @@ export function sportTopics(x: SportTopicsInput): { wanted: Set<string>; known: 
     const p = prefs.f1;
     const on = x.enabled && p.on;
     const add = (t: string, ok: boolean) => { known.add(t); if (on && ok) wanted.add(t); };
-    const all = x.followedSportKeys.includes('f1:league:f1');
-    const drivers = ids('f1', 'player');
-    const teams = ids('f1', 'team');
-    const bells = Object.values(x.state.gps).filter(g => g.until > x.nowSec);
+    // Con la campana apagada, la liga, un piloto, una escudería o un Gran Premio se quedan sin sus temas (y no cuentan
+    // para los temas comunes); los temas de lo apagado siguen en `known` para quitarlos.
+    const allF = x.followedSportKeys.includes('f1:league:f1');
+    const all = allF && snd('f1', 'league', 'f1');
+    const driversF = ids('f1', 'player');
+    const teamsF = ids('f1', 'team');
+    const drivers = driversF.filter(id => snd('f1', 'player', id));
+    const teams = teamsF.filter(id => snd('f1', 'team', id));
+    const bellsF = Object.entries(x.state.gps).filter(([, g]) => g.until > x.nowSec);
+    const bells = bellsF.filter(([gid]) => evOn('f1', gid)).map(([, g]) => g);
+    for (const id of driversF) known.add(F1Topics.driver(id));
+    for (const id of teamsF) known.add(F1Topics.team(id));
+    for (const [, g] of bellsF) for (const id of Object.values(g.s)) known.add(F1Topics.session(id));
     const sessions = bells.flatMap(g => Object.values(g.s));
     const offs = bells.flatMap(g => Object.values(g.o ?? {}));
     const rivals = x.rivals.f1;
