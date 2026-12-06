@@ -745,8 +745,12 @@ lectura cada 20 s, 3,384 llamadas, un solo error del proveedor (14:00:28).**
   (`rankings/fastestlaps` vacío), tiempo de carrera de cada piloto, neumáticos, banderas, auto de seguridad y clima.
 - **Cuánto tarda el resultado final**: el tiempo de carrera de cada piloto, el lugar de salida (`grid`) y las vueltas
   rápidas (21 filas) aparecieron entre 52 y 57 minutos después del final (entre 15:24 y 15:29 UTC). **Los campeonatos**
-  (`rankings/drivers` y `rankings/teams`) **y las paradas seguían sin publicarse 2 h 13 min después** (16:45 UTC).
-  El resultado final se vuelve a bajar más tarde.
+  (`rankings/drivers` y `rankings/teams`) **y las paradas en pits** (`pitstops`, 36 filas) **tardaron entre 2 h 13 min y
+  4 h 13 min** (no estaban a las 16:45 UTC; a las 18:45 sí). Para el servidor: el resultado se puede mostrar al
+  terminar (orden y diferencias ya están), y una hora después se completa con tiempos y vueltas rápidas; la tabla del
+  campeonato **se calcula con los resultados** (coincide punto por punto con la del proveedor) en vez de esperarla.
+- **El campo `pits` de la tabla de la carrera no es confiable**: seguía en 0 para todos cuando `pitstops` ya traía las
+  36 paradas (y en Hungría se quedó en 0 para siempre). Las paradas de cada piloto se cuentan desde `pitstops`.
 - La parrilla (`rankings/startinggrid`) ya estaba publicada a las 12:51 del día de la carrera (el sábado no).
 - Resultado: 1 Verstappen, 2 Piastri +1.672, 3 Antonelli +2.315, 4 Norris +8.790, 5 Russell +9.533, 6 Hamilton
   +15.802. Antonelli es campeón.
@@ -761,8 +765,8 @@ OpenF1). El servidor guarda cada lectura de `rankings/races` mientras la carrera
 alcanza: unas 180 llamadas por carrera) y con eso arma el lugar de cada piloto por vuelta. Límites:
 - Solo existe para las carreras que el servidor haya visto en vivo: **desde la primera carrera de 2027**. Las
   carreras pasadas no tienen flujo en la app (el proveedor no entrega posiciones por vuelta después).
-- **Sin marcas de pits en vivo** (el proveedor no las da durante la carrera). Si publica las paradas después, se
-  agregan al flujo de la carrera ya terminada; falta comprobar si las publica y cuándo.
+- **Sin marcas de pits en vivo** (el proveedor no las da durante la carrera). Las publica de 2 a 4 horas después:
+  entonces se agregan al flujo de la carrera ya terminada (así está Abu Dabi en el prototipo).
 - Si a un piloto le falta una vuelta (pasó 3 veces en 1,154), se une el punto anterior con el siguiente.
 - En el prototipo el flujo de las carreras pasadas sigue saliendo de OpenF1 (`flujo.py`, solo para el diseño); el de
   Abu Dabi se arma con la medición propia (`flujo_propio.py mediciones/abudabi-race.tar.gz 2622`), que es como se
@@ -772,12 +776,13 @@ alcanza: unas 180 llamadas por carrera) y con eso arma el lugar de cada piloto p
 ### F1: pendientes
 - [x] Medir el vivo en Abu Dabi (prácticas, clasificación y carrera medidas, ver arriba).
 - [ ] Diseñar la vista en vivo de F1 (y los avisos durante la carrera) con lo que la medición dice que sí llega.
-- [ ] Cargar el resultado de Abu Dabi en el prototipo (cierra la tabla final de «temporada terminada»): el 6-dic a las
-      15:24 UTC el proveedor aún no actualizaba campeonatos, tiempos, paradas ni vueltas rápidas; se vuelve a bajar
-      cuando los publique.
+- [x] Cargar el resultado de Abu Dabi en el prototipo (cierra la tabla final de «temporada terminada»): hecho y
+      publicado el 6-dic-2026 a las 19:00 UTC, con el flujo de Abu Dabi armado con la medición propia. Tabla final:
+      Antonelli 442, Verstappen 341, Russell 292, Norris 286, Hamilton 283; Mercedes 734, Ferrari 545, McLaren 486,
+      Red Bull 485.
 - [x] Fuente del flujo de la carrera para la app: lecturas propias de API-Sports durante la carrera (ver arriba).
-- [ ] Comprobar si el proveedor publica las paradas en pits y la vuelta rápida de Abu Dabi después de la carrera, y
-      cuánto tarda.
+- [x] Comprobar si el proveedor publica las paradas en pits y la vuelta rápida después de la carrera: sí (vuelta
+      rápida, cerca de 1 hora; paradas, de 2 a 4 horas).
 - [ ] Trazados para la app: marcar a mano meta, sentido, sectores y números de curva sobre la forma con licencia
       MIT (ver condiciones de uso arriba); faltan las curvas de Madrid y Sepang.
 - [ ] Backend `f1_*`: calendario, resultados por sesión, tabla calculada, topics por Gran Premio

@@ -62,11 +62,13 @@ incrusta `../multideporte/app.js` como módulo para las pantallas de partido, eq
 | `v2_pruebas.js` | Prueba automática: recorre todas las pantallas y revisa contraste, restos de azul, desbordes y errores con cada tema y paleta, y qué textos se cortan con cada tipografía (`node v2_pruebas.js`, con el prototipo servido en el puerto 8766). |
 | `build.py` | Une estilos compartidos + `f1.css` + `nfl.css` + `bb.css` + `fb.css` + `fbp.css` + `fbh.css` + `ap.css` + `v2.css` + `app.js` + `nfl.js` + `bb.js` + `fb.js` + `fbp.js` + `fbh.js` + `ap.js` + el módulo de NBA + `v2.js` en `proto/index.html`. |
 | `fetch.py` | Descarga la temporada del proveedor a una carpeta `api/` (no está en el repositorio). Respeta ~300 llamadas por minuto. |
-| `prep.py` | Arma `proto/data.json` e `img/` desde `api/`. Incluye las tablas propias (abreviaturas, países, colores, nombres en español). |
+| `prep.py` | Arma `proto/data.json` e `img/` desde `api/` (`prep.py api <carpeta de imágenes originales>`; si falta el original de una imagen se queda la ya armada). Incluye las tablas propias (abreviaturas, países, colores, nombres en español). Cuenta las paradas de cada piloto desde `pitstops` cuando la tabla de la carrera las trae en 0 (pasa recién terminada la carrera y en Hungría). |
+| `hist_f1.json` | Podio y pole de cada circuito de 2012 a 2024 (ya no cambian), para que `prep.py` no tenga que volver a pedir 13 temporadas. |
 | `hist.py` | Descarga podio y pole de cada carrera 2012-2024 (ganadores anteriores por circuito). |
 | `tracks.py` | Dibuja los trazados propios (`proto/tracks.json`): forma del catálogo abierto `bacinger/f1-circuits`, sectores/meta/sentido de OpenF1 y curvas de datos de la comunidad. |
 | `telemetria.py` | Baja de OpenF1 una vuelta de carrera por circuito con sus tiempos de sector. |
-| `flujo.py` | Posición vuelta por vuelta de cada carrera (`proto/flow.json`), desde OpenF1. |
+| `flujo.py` | Posición vuelta por vuelta de cada carrera (`proto/flow.json`), desde OpenF1. | Solo para el prototipo (carreras anteriores a Abu Dabi).
+| `flujo_propio.py` | El flujo de una carrera armado solo con una medición propia del proveedor (`flujo_propio.py mediciones/abudabi-race.tar.gz 2622`): el lugar de cada piloto en la primera lectura en que ya completó cada vuelta. Así lo hará el servidor de la app. Correrlo después de `flujo.py` y de `prep.py`. |
 | `favoritos.py` | Partidos reales de fútbol y NBA para la pantalla de Favoritos (`proto/fav.json`). |
 | `medir.py` | Consulta una sesión cada 10 s y registra cada cambio, para medir qué tan seguido actualiza el proveedor en vivo. |
 
