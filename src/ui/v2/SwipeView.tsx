@@ -75,8 +75,8 @@ export function SwipeView<K extends string>(props: TabsProps<K> | StepProps) {
         x.setValue(dir * 16);
         o.setValue(0.25);
         Animated.parallel([
-          Animated.timing(x, { toValue: 0, duration: 180, easing: Easing.out(Easing.cubic), useNativeDriver: false }),
-          Animated.timing(o, { toValue: 1, duration: 180, easing: Easing.out(Easing.quad), useNativeDriver: false }),
+          Animated.timing(x, { toValue: 0, duration: 170, easing: Easing.out(Easing.cubic), useNativeDriver: false }),
+          Animated.timing(o, { toValue: 1, duration: 170, easing: Easing.out(Easing.quad), useNativeDriver: false }),
         ]).start(() => { busy.current = false; });
       },
       onPanResponderTerminate: back,
