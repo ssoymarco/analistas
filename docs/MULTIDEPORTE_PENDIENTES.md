@@ -589,6 +589,8 @@ Aprobado por el dueño (2-dic-2026): el inicio de F1 completo. Por confirmar: lo
   nosotros; nada tomado de OpenF1 ni de MultiViewer.
 - **Flujo de la carrera**: solo si se puede construir con lo que API-Sports entregue en vivo (se decide con la
   medición de Abu Dabi). Si no, no va; el dueño lo acepta. No se usa OpenF1 en la app.
+  **Resultado de la medición (6-dic-2026): sí se puede**, guardando las lecturas en vivo; va desde 2027 y sin
+  marcas de pits en vivo (ver «F1: medición del vivo», Carrera).
 - **El deporte se llama «Motor»** y «Fórmula 1» es la liga dentro de él, igual que Básquetbol → NBA. Evita usar
   la marca como nombre de sección y deja lugar a otras categorías. Sin logotipo de F1, sin su tipografía y sin
   la palabra «oficial»; conviene un aviso de «app no afiliada» y que un abogado revise marcas antes de publicar.
@@ -720,13 +722,58 @@ lectura cada 20 s, 3,384 llamadas, un solo error del proveedor (14:00:28).**
   resultado de Q3, Q2 y Q1 (sin sanciones).
 - Pole: Hadjar 1:23.956; luego Antonelli, Russell, Verstappen y Piastri.
 
-Falta: la carrera (dom 6-dic). Con la carrera se sabrá si llegan la vuelta
-actual, las paradas y las posiciones en pista, que es lo que decide la vista en vivo y el flujo de la carrera.
+**Carrera (dom 6-dic, 13:00 UTC, id 2622)**, medida completa de 12:51 a 15:24 UTC, una lectura cada 10 s
+(2,754 llamadas, 0 errores; guardada en `mediciones/abudabi-race.tar.gz`):
+- **Estado** (`races?id=2622`): `Scheduled` → `Live` a las **13:04:23** → `Completed` a las **14:32:33**, en la misma
+  lectura en que el líder llegó a la vuelta 58. `laps.current` vacío toda la carrera (solo el total, 58);
+  `fastest_lap` y clima vacíos. **La vuelta actual no viene en el estado: se toma de las vueltas del líder en la tabla.**
+- **La tabla sí va en vivo** (`rankings/races?race=2622`): antes de la salida trae la parrilla (22 filas, sin
+  diferencias); a las 13:04:13 ya traía el orden real con diferencias (vuelta 0) y a las 13:06:23 la vuelta 1.
+  Cada fila trae **lugar, vueltas y diferencia con el líder** («+1.672», «+1 LAP», «+2 LAPS»). `time`, `grid` y `pits`
+  vacíos durante la carrera y 52 minutos después.
+- **Cada cuánto cambia**: 86 cambios en 88 minutos de carrera. Dos ritmos: cada 40-50 s (58 veces) o cada 90-100 s
+  (28 veces); mediana 50 s. Es decir, **una o dos lecturas nuevas por vuelta** (la vuelta dura unos 90 s). En cada
+  cambio se mueven casi todas las diferencias (mediana 18 de 22 filas) y unas 2 filas de lugar.
+- **Se vieron las 58 vueltas del líder y 1,151 de 1,154 vueltas-piloto (99.7 %)**: solo faltó la vuelta 36 de tres
+  pilotos. Guardando cada lectura se tiene el lugar de cada piloto en cada vuelta.
+- **Los abandonos no vienen marcados.** El piloto baja al fondo de la tabla en la lectura siguiente y se queda con su
+  última vuelta y su última diferencia (Lindblad en la vuelta 0, Bottas en la 23, Bortoleto en la 36). Se deduce:
+  bajó al fondo y sus vueltas ya no avanzan mientras las del líder sí.
+- **Siglas**: algunos pilotos llegan con siglas raras o sin ellas (Lindblad «MUL», Bortoleto «NNO», Câmara sin
+  siglas). Hacen falta siglas propias por piloto.
+- **Lo que no llegó en vivo ni 52 minutos después**: paradas en pits (`pitstops?race=2622` vacío), vuelta rápida
+  (`rankings/fastestlaps` vacío), tiempo de carrera de cada piloto, neumáticos, banderas, auto de seguridad y clima.
+- **Los campeonatos no se movieron en los 52 minutos siguientes** (`rankings/drivers` y `rankings/teams` seguían con
+  los puntos de antes de la carrera). El resultado final se vuelve a bajar más tarde.
+- La parrilla (`rankings/startinggrid`) ya estaba publicada a las 12:51 del día de la carrera (el sábado no).
+- Resultado: 1 Verstappen, 2 Piastri +1.672, 3 Antonelli +2.315, 4 Norris +8.790, 5 Russell +9.533, 6 Hamilton
+  +15.802. Antonelli es campeón.
+
+**Qué se puede hacer en vivo con esto (carrera):** orden, vuelta (X de 58) y diferencias, refrescados una o dos veces
+por vuelta; quién abandonó (deducido); el flujo de la carrera creciendo vuelta a vuelta. **Qué no:** paradas en pits,
+neumáticos, vuelta rápida, banderas y clima en vivo. En prácticas y clasificación: tabla de tiempos con uno a varios
+minutos de retraso (ver arriba).
+
+**Flujo de la carrera: sí va, solo con API-Sports** (resultado de la medición; cumple la decisión del dueño, sin
+OpenF1). El servidor guarda cada lectura de `rankings/races` mientras la carrera está `Live` (una lectura cada 30 s
+alcanza: unas 180 llamadas por carrera) y con eso arma el lugar de cada piloto por vuelta. Límites:
+- Solo existe para las carreras que el servidor haya visto en vivo: **desde la primera carrera de 2027**. Las
+  carreras pasadas no tienen flujo en la app (el proveedor no entrega posiciones por vuelta después).
+- **Sin marcas de pits en vivo** (el proveedor no las da durante la carrera). Si publica las paradas después, se
+  agregan al flujo de la carrera ya terminada; falta comprobar si las publica y cuándo.
+- Si a un piloto le falta una vuelta (pasó 3 veces en 1,154), se une el punto anterior con el siguiente.
+- En el prototipo el flujo de las carreras pasadas sigue saliendo de OpenF1 (`flujo.py`, solo para el diseño); el de
+  Abu Dabi se arma con la medición propia, que es como se verá en la app.
 
 ### F1: pendientes
-- [ ] Medir el vivo en Abu Dabi (Práctica 1 ya medida, ver arriba) y diseñar la vista en vivo (y los avisos durante la carrera).
-- [ ] Cargar el resultado de Abu Dabi en el prototipo (cierra la tabla final de «temporada terminada»).
-- [ ] Decidir la fuente del flujo de la carrera para la app (ver arriba).
+- [x] Medir el vivo en Abu Dabi (prácticas, clasificación y carrera medidas, ver arriba).
+- [ ] Diseñar la vista en vivo de F1 (y los avisos durante la carrera) con lo que la medición dice que sí llega.
+- [ ] Cargar el resultado de Abu Dabi en el prototipo (cierra la tabla final de «temporada terminada»): el 6-dic a las
+      15:24 UTC el proveedor aún no actualizaba campeonatos, tiempos, paradas ni vueltas rápidas; se vuelve a bajar
+      cuando los publique.
+- [x] Fuente del flujo de la carrera para la app: lecturas propias de API-Sports durante la carrera (ver arriba).
+- [ ] Comprobar si el proveedor publica las paradas en pits y la vuelta rápida de Abu Dabi después de la carrera, y
+      cuánto tarda.
 - [ ] Trazados para la app: marcar a mano meta, sentido, sectores y números de curva sobre la forma con licencia
       MIT (ver condiciones de uso arriba); faltan las curvas de Madrid y Sepang.
 - [ ] Backend `f1_*`: calendario, resultados por sesión, tabla calculada, topics por Gran Premio
