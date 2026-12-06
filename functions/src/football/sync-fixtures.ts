@@ -32,7 +32,7 @@ import { afGet, quotaState } from './apisports';
 import type { AfFixtureCore } from './apisports-types';
 import type { FbChange } from './live-detect';
 import { isFinishedShort, isLiveShort, mapFixtureToMatch, omitRedCardsWhenUnknown } from './mapping';
-import { healLateFinals, isLateFinalTransition, type LateFinalCandidate } from './late-finals';
+import { healLateFinals, healStuckLive, isLateFinalTransition, type LateFinalCandidate } from './late-finals';
 import { dispatchFootballChanges } from './notify';
 import {
   commitSets, loadDateFingerprints, matchWrite, rowHash, saveDateFingerprints,
@@ -183,6 +183,8 @@ export async function syncFootballFixtures(explicitDates?: string[], nowMs = Dat
   // Matches the provider corrected straight to FT: complete their detail (events,
   // lineups, stats) — the date endpoint only carries the score. See late-finals.ts.
   await healLateFinals(lateFinals, nowSec);
+  // Rows the live feed left at «live» for good (see late-finals.ts).
+  await healStuckLive(nowSec);
 
   if (delayChanges.length) {
     await dispatchFootballChanges(delayChanges).catch(err =>

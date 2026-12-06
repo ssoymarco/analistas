@@ -44,7 +44,7 @@ for id in $IDS; do MATCH_FILTER="${MATCH_FILTER:+$MATCH_FILTER OR }jsonPayload.m
 
 echo "Leyendo la bitácora del servidor (tarda un poco)…" >&2
 gcloud logging read \
-  "resource.labels.service_name=\"fbpolllive\" AND timestamp>=\"$SINCE\" AND ($MATCH_FILTER)" \
+  "resource.labels.service_name=\"fbpolllive\" AND timestamp>=\"$SINCE\" AND ($MATCH_FILTER) AND NOT jsonPayload.message:\"liveActivities\" AND NOT textPayload:\"liveActivities\"" \
   --project "$PROJECT" --limit 600 --format json > "$LOGS1" 2>/dev/null || echo "[]" > "$LOGS1"
 gcloud logging read \
   "resource.labels.service_name=\"fbpolllive\" AND timestamp>=\"$SINCE\" AND (severity>=WARNING OR jsonPayload.message:\"liveActivities\" OR textPayload:\"liveActivities\" OR jsonPayload.message:\"la auto\" OR textPayload:\"la auto\" OR jsonPayload.message:\"fbPollLive: done\")" \
@@ -207,7 +207,7 @@ else:
         print("temas de fútbol:", ", ".join(fb[:40]) or "NINGUNO")
         print("otros:", ", ".join([t for t in topics if not t.startswith('fb_')][:30]) or "ninguno")
     else:
-        print("no se pudieron leer los temas:", st, json.dumps(res)[:300])
+        print(f"temas del teléfono: Google no deja leerlos con esta cuenta (respuesta {st}); no afecta a los avisos.")
     if no_test:
         print("aviso de prueba: omitido (SIN_PRUEBA)")
     else:

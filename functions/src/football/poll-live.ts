@@ -26,7 +26,7 @@
  *      (finished/abandoned — 1 call per 20). A match that left the feed while
  *      still "in play" (storm suspension) is re-checked every 5 min for up to
  *      3 h so its final whistle still gets a push.
- *   2. diff vs snapshot → changes → push notifications
+ *   2. diff vs snapshot → changes → push notifications, sent at once
  *   3. write changed rows to fb_matches; Live Activities updates
  * Once per invocation (first poll):
  *   4. pre-match reminders (Firestore query, no API call)
@@ -41,6 +41,7 @@ import * as logger from 'firebase-functions/logger';
 import { db } from '../admin-init';
 import type { FbMatchDetailDoc, FbMatchDoc, FbPressure } from '../shared/football/model';
 import { afGet, quotaState } from './apisports';
+import { isGhostLive } from './late-finals';
 import type { AfFixtureFull } from './apisports-types';
 import {
   detectChanges, detectReminders, emptyEntry, REMINDER_WINDOW_SEC, type FbChange, type Snapshot, type UpcomingMatch,
@@ -277,7 +278,9 @@ async function runPoll(
   opts: { enrich: boolean; firstOfMinute: boolean; estadioExtraSec?: number },
 ): Promise<number> {
   // 1. Live feed + matches missing from it.
-  const feed = await afGet<AfFixtureFull[]>('/fixtures', { live: 'all' });
+  // An old fixture the feed lists as in play for a few minutes (provider glitch) is not a live match.
+  const feed = (await afGet<AfFixtureFull[]>('/fixtures', { live: 'all' }))
+    .filter(f => !isGhostLive(f.fixture.timestamp, nowSec));
   const inFeed = new Set(feed.map(f => String(f.fixture.id)));
   const missing = Object.entries(store.matches).filter(([id, e]) => !inFeed.has(id) && (isInPlayEntry(e.st) || !!e.fh));
   // Just left the feed → re-fetch now. Already known to be gone (suspension) →
@@ -304,6 +307,21 @@ async function runPoll(
     }
   }
   store.matches = { ...store.matches, ...next };
+
+  // What just happened in a match (goal, red card, whistle) goes out now, ahead
+  // of the Firestore reads, the detail calls to the provider and the row writes
+  // below: on the first poll of the minute those took seconds (owner, 5-dic-2026:
+  // another app announced a goal first). The latches are persisted BEFORE
+  // sending so a crash mid-dispatch can't re-send. Reminders and lineups, found
+  // further down, go out at the end as before.
+  const estadioExtraSec = opts.estadioExtraSec ?? 0;
+  const sentEarly = changes.length;
+  let early: Promise<void> | null = null;
+  if (sentEarly) {
+    await saveLiveSnapshot(store);
+    early = dispatchFootballChanges(changes.slice(), { estadioExtraSec })
+      .catch(err => logger.error('fbPollLive: dispatch failed', { err: String(err) }));
+  }
 
   // 4. Reminders + upcoming docs for Live Activities (once per minute).
   let upcomingDocs: FbMatchDoc[] = [];
@@ -351,9 +369,10 @@ async function runPoll(
   if (writes.length) await commitSets(writes);
 
   prune(store, nowSec);
-  // Persist latches BEFORE sending so a crash mid-dispatch can't re-send.
+  // Persist latches BEFORE sending (reminders, lineups) so a crash mid-dispatch can't re-send.
   await saveLiveSnapshot(store);
-  await dispatchFootballChanges(changes, { estadioExtraSec: opts.estadioExtraSec ?? 0 });
+  if (early) await early;
+  await dispatchFootballChanges(changes.slice(sentEarly), { estadioExtraSec });
   for (const { f, row } of lineupPushes) {
     const starters = (f.lineups ?? []).flatMap(l => (l.startXI ?? []).map(s => ({
       playerId: s.player.id, name: s.player.name, teamId: String(l.team.id),

@@ -519,21 +519,30 @@ Lo que sigue, en orden. Cada paso del dueño es un comando en la Terminal de su 
   la llave de APNs (`4RW796U47Y`) a la app Beta en Firebase y el aviso de prueba ya fue aceptado por Apple.
 - Las tarjetas que ya no existen en el teléfono («Invalid Live Activity Token») ahora cierran su registro; antes se
   reintentaban cada minuto por horas. Sale con `scripts/subir-futbol.sh`.
-- Por investigar: 388 avisos por tema rechazados por ritmo (`message-rate-exceeded`) el 5-dic de 12:33 a 1:16 pm.
-- Por ajustar: el diagnóstico se llena con los rechazos y no muestra a qué hora detectó el servidor cada jugada.
+- **388 avisos rechazados por ritmo** (`message-rate-exceeded`, 5-dic de 12:33 a 1:16 pm): con el sábado lleno salían
+  demasiados envíos juntos y Firebase rechazó parte; ese código no estaba en la lista de reintentos, así que se
+  perdieron. Corregido el 6-dic: se reintenta (1, 3 y 8 s, escalonado) y los partidos más grandes salen primero.
+  No se sabe de qué partidos eran. **Requiere `scripts/subir-futbol.sh`.**
+- El diagnóstico ya no se llena con los rechazos de la pantalla de bloqueo: la sección 4a muestra a qué hora detectó
+  y avisó el servidor cada jugada.
 
 - Probar en el iPhone, ya con avisos: la tarjeta de un equipo que sigues aparece sola 15 min antes; se actualiza con
   el teléfono bloqueado; encenderla a mano en los últimos 15 min funciona; los escudos de fútbol son los correctos.
   Los tres arreglos de la app están en la rama **sin probar en teléfono**.
-- **Tiempo de entrega** (pedido del dueño, 5-dic-2026: otra app avisó el gol un minuto antes). Con el reporte del
-  diagnóstico se compara la hora en que el servidor detectó cada jugada contra las capturas de la otra app (gol
-  11:50 am, inicio 2:00 pm, gol 2:45 pm). Lo que depende de nosotros: en la primera consulta de cada minuto el aviso
-  espera a las consultas de detalle y a las escrituras; se puede mandar antes de eso. Falta también guardar la hora
-  del evento y la del envío (H9 de `NOTIFICACIONES_REGLAS.md`) para medirlo siempre.
+- **Tiempo de entrega** (pedido del dueño, 5-dic-2026: otra app avisó el gol un minuto antes). Corregido el 6-dic lo
+  que dependía de nosotros: lo que pasa en el partido (gol, roja, silbatazo) sale en cuanto se detecta, antes de las
+  consultas de detalle al proveedor y de las escrituras, que en la primera vuelta de cada minuto tardaban segundos.
+  Recordatorios y alineaciones salen al final, como antes. **Requiere `scripts/subir-futbol.sh`.** Falta medirlo con
+  un partido (diagnóstico contra capturas de la otra app) y guardar la hora del evento y la del envío (H9 de
+  `NOTIFICACIONES_REGLAS.md`) para medirlo siempre. Si aun así llegamos después, lo que queda es del proveedor.
 - El servidor ya anota el código con que falla cada envío a un teléfono (`deliver-delayed-push.ts`); sale en el
   siguiente despliegue.
-- Tres partidos de ligas menores se quedaron «en vivo» en `fb_matches` desde el 2-dic (1640092, 1640093, 1582164):
-  hay que cerrarlos y revisar por qué el barrido de finales no los tomó.
+- **Tres partidos «en vivo» desde el 2-dic** (1640092, 1640093, 1582164). Causa: el proveedor los listó unos minutos
+  como en juego (dos eran de octubre y hoy los da por no presentación; el otro, del 21-nov, terminado 2–2); el sondeo
+  escribió el renglón y lo soltó en el acto por viejo, y la sincronización solo mira de ayer a +14 días. Corregido
+  el 6-dic: el sondeo ignora un «en vivo» con inicio de hace más de un día, y cada 5 min se corrige cualquier
+  renglón «en vivo» con más de 12 h (una consulta al proveedor solo si hay alguno). Se cierran solos al desplegar.
+  **Requiere `scripts/subir-futbol.sh`.**
 - El arranque remoto de la tarjeta (push-to-start por FCM) nunca se ha visto funcionar en un iPhone real.
 - Tarjeta de F1: se mide con la carrera del 6-dic.
 
