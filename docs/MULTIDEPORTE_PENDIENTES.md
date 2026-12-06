@@ -318,10 +318,25 @@ de isla (compacta, expandida, mínima).
 - **NFL sin reloj también dentro de la app (decisión del dueño, 5-dic-2026):** la tarjeta del día y el partido en vivo
   dicen solo «3.er cuarto» (`ckTxt` en `nfl.js`). El reloj de cada anotación en la lista de anotaciones se queda: es
   un dato de la jugada, no un reloj que corre.
-- **NBA: el minuto se queda por ahora y se mide.** No hubo NBA el sábado 5; se mide el domingo 6-dic (cuatro partidos
-  desde las 20:30 UTC) con `bk_medir.py` (una consulta cada 15 s para todos los partidos). No hay reloj oficial contra
-  el cual comparar: se mide cada cuánto cambia el minuto en juego, los huecos sin cambio y los saltos de más de un
-  minuto. Si se atrasa más de un minuto con frecuencia, se quita también.
+- **NBA: el minuto se queda por ahora y se mide.** Medido el domingo 6-dic-2026, de 20:20 a 23:40 UTC, con
+  `bk_medir.py` (una consulta cada 15 s para los cuatro partidos; guardado en `mediciones/bk_1206.tar.gz`): Suns en
+  Rockets completo, Bucks en Jazz hasta el minuto 8 del tercer cuarto, y el primer cuarto de Magic en Cavaliers y de
+  Wizards en Knicks. No hay reloj oficial contra el cual comparar (la liga no deja leer el suyo desde aquí).
+  - **El minuto llega en orden**: 97 cambios de minuto, ninguno saltó más de uno; los 10 cuartos que se vieron empezar
+    arrancaron en 1 y los 7 que se vieron completos llegaron a 12. Una sola vez retrocedió (de 9 a 8 durante 30 s: una
+    copia vieja). Nunca faltó el minuto en una lectura en juego. El proveedor refresca cada 30 s.
+  - **Es el minuto del cuarto que se está jugando** (1 a 12), no el tiempo que falta. En el descanso se queda en 12 unos
+    segundos y luego pasa a 0.
+  - **Se queda parado lo que dura el juego parado**: lo normal es que un minuto de reloj dure 2 minutos reales, y llegó a durar 7.8
+    (minuto 10 del último cuarto de Suns en Rockets). Sin segundos no se distingue «parado» de «atrasado».
+  - **Al final de los cuartos va atrasado**: en 4 de los 7 finales de cuarto el «minuto 12» apareció apenas 30 s antes
+    de que el cuarto terminara (en 1, 60 s; en 2, 90 s). El último minuto de un cuarto no puede durar menos de 60 s
+    reales y normalmente dura de 1.5 a 3 minutos, así que ahí el minuto iba **al menos medio minuto atrás, y lo más
+    probable es que uno o dos**. A media partida solo una vez se vio lo mismo (un minuto que duró 30 s reales
+    después de uno de casi 4: venía atrasado y se emparejó).
+  - **Conclusión**: sirve para saber por dónde va el cuarto (principio, mitad, final), no para el cierre de un partido
+    apretado, que es cuando más se mira. Recomendación al dueño: quitarlo del vivo, igual que en NFL, o dejarlo solo
+    como avance aproximado. **Falta la decisión del dueño.**
 - **Dynamic Island**: compacta = escudo y marcador a cada lado de la cámara (Motor: tu piloto y la vuelta);
   expandida = escudos y marcador a los lados de la cámara, el estado justo debajo y abajo lo último y la franja;
   mínima = solo el marcador (Motor: «P8»). La isla es siempre negra y nada se dibuja sobre la cámara.

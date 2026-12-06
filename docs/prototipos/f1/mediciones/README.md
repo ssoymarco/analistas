@@ -1,4 +1,4 @@
-# Mediciones en vivo de API-Sports (F1, NFL y béisbol)
+# Mediciones en vivo de API-Sports (F1, NFL, béisbol y NBA)
 
 Cada archivo `.tar.gz` es una sesión medida con `../medir.py`: `cambios.log` (cada cambio con su hora UTC) y una
 copia de cada respuesta del proveedor en el momento en que cambió.
@@ -39,3 +39,13 @@ Rico. Trae también los momios de cada juego (`DD_HHMMSS_odds_ID.json`, uno por 
 está en `docs/MULTIDEPORTE_PENDIENTES.md`, «Béisbol: medición del vivo». `../bb_live_prep.py` la convierte en las lecturas
 en vivo del prototipo (`proto/bb_live.json`), ya sin las copias viejas que a veces sirve el proveedor. Desde el 5-dic-2026
 la LMP es liga completa en el prototipo y esos cinco juegos se reproducen como juegos reales de su calendario.
+
+## NBA
+
+`../bk_medir.py <minutos> <carpeta> <fecha UTC>` consulta todos los partidos del día cada 15 s con una sola llamada y
+guarda en `cambios.jsonl` cada cambio de estado, minuto o marcador con su hora; `../bk_medir.py resumen <carpeta>`
+escribe `resumen.txt`. Sirve para saber qué tan al día llega el minuto del cuarto (el proveedor no da segundos).
+
+`bk_1206.tar.gz`: domingo 6-dic-2026, de 20:20 a 23:40 UTC. Suns en Rockets completo (535628), Bucks en Jazz hasta el
+tercer cuarto (535629) y el primer cuarto de Magic en Cavaliers (535630) y de Wizards en Knicks (535631). El resultado
+está en `docs/MULTIDEPORTE_PENDIENTES.md`, sección Live Activities, «NBA: el minuto se queda por ahora y se mide».
