@@ -3,9 +3,12 @@
 // Decisión del dueño (6-dic-2026: «en todas las pantallas posibles… hazlo profesional»);
 // el prototipo no lo tiene porque es una página web.
 //
-// Cómo se siente:
-//  - El contenido acompaña al dedo y se va apagando; al soltar, sale por ese lado y lo
-//    nuevo entra por el otro. Si de ese lado no hay nada, se resiste y regresa.
+// Cómo se siente (segunda versión, 6-dic-2026: al dueño no le gustó que el contenido se
+// fuera de la pantalla apagándose y dejara un hueco negro):
+//  - El contenido casi no se mueve: cede un poco bajo el dedo (un tercio de lo que avanza,
+//    48 px como mucho) para que se note que responde, sin apagarse ni dejar hueco.
+//  - Al soltar, lo nuevo aparece en su sitio de inmediato, con una entrada breve (16 px y
+//    un parpadeo suave). Si de ese lado no hay nada, apenas cede y regresa.
 //  - Cuenta un gesto horizontal (más ancho que alto por 1.4) desde los 10 px; cambia con
 //    un quinto del ancho de la pantalla, o con un deslizón rápido aunque sea corto.
 //  - Lo que se desliza por dentro (carruseles, cancha, cuadros, tablas anchas) se queda
@@ -18,7 +21,11 @@ const START = 10; // px horizontales para empezar a seguir al dedo
 const RATIO = 1.4; // cuánto más ancho que alto debe ser el gesto
 const FLICK = 0.32; // px/ms: un deslizón rápido…
 const FLICK_MIN = 22; // …que haya avanzado al menos esto
-const EDGE = 0.22; // resistencia cuando de ese lado no hay nada
+const GIVE = 0.33; // cuánto cede el contenido bajo el dedo…
+const GIVE_MAX = 48; // …y hasta dónde
+const EDGE = 0.1; // cuando de ese lado no hay nada
+const EDGE_MAX = 14;
+const clamp = (n: number, max: number) => Math.max(-max, Math.min(max, n));
 
 type Common = { children: React.ReactNode; style?: StyleProp<ViewStyle>; disabled?: boolean };
 type TabsProps<K extends string> = Common & { keys: readonly K[]; current: K; onChange: (key: K) => void };
@@ -27,6 +34,7 @@ type StepProps = Common & { onPrev?: (() => void) | null; onNext?: (() => void) 
 export function SwipeView<K extends string>(props: TabsProps<K> | StepProps) {
   const { width } = useWindowDimensions();
   const x = useRef(new Animated.Value(0)).current;
+  const o = useRef(new Animated.Value(1)).current;
   const busy = useRef(false);
   const live = useRef({ props, width });
   live.current = { props, width };
@@ -52,7 +60,7 @@ export function SwipeView<K extends string>(props: TabsProps<K> | StepProps) {
       onPanResponderMove: (_, g) => {
         // El dedo va a la izquierda (dx < 0) para ver lo siguiente.
         const can = step(g.dx < 0 ? 1 : -1);
-        x.setValue(can ? g.dx : g.dx * EDGE);
+        x.setValue(can ? clamp(g.dx * GIVE, GIVE_MAX) : clamp(g.dx * EDGE, EDGE_MAX));
       },
       onPanResponderRelease: (_, g) => {
         const w = live.current.width;
@@ -63,20 +71,20 @@ export function SwipeView<K extends string>(props: TabsProps<K> | StepProps) {
         const flick = Math.abs(g.vx) > FLICK && Math.abs(g.dx) > FLICK_MIN && Math.sign(g.vx) === Math.sign(g.dx);
         if (!fn || !(far || flick)) { back(); return; }
         busy.current = true;
-        Animated.timing(x, { toValue: -dir * w * 0.45, duration: 110, easing: Easing.in(Easing.quad), useNativeDriver: false }).start(() => {
-          fn();
-          x.setValue(dir * w * 0.22);
-          Animated.timing(x, { toValue: 0, duration: 190, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start(() => { busy.current = false; });
-        });
+        fn();
+        x.setValue(dir * 16);
+        o.setValue(0.25);
+        Animated.parallel([
+          Animated.timing(x, { toValue: 0, duration: 180, easing: Easing.out(Easing.cubic), useNativeDriver: false }),
+          Animated.timing(o, { toValue: 1, duration: 180, easing: Easing.out(Easing.quad), useNativeDriver: false }),
+        ]).start(() => { busy.current = false; });
       },
       onPanResponderTerminate: back,
     }).panHandlers;
-  }, [x]);
+  }, [x, o]);
 
-  const lim = width * 0.45;
-  const opacity = x.interpolate({ inputRange: [-lim, 0, lim], outputRange: [0.1, 1, 0.1], extrapolate: 'clamp' });
   return (
-    <Animated.View style={[props.style, { opacity, transform: [{ translateX: x }] }]} {...handlers}>
+    <Animated.View style={[props.style, { opacity: o, transform: [{ translateX: x }] }]} {...handlers}>
       {props.children}
     </Animated.View>
   );

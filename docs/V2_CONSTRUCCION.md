@@ -589,10 +589,14 @@ El servidor dio el final a las 9:10:52 pm; el último punto fue a las 9:07:50. L
 
 ### Deslizar el dedo a los lados (pedido del dueño, 6-dic-2026; sin ver en teléfono)
 
-«En todas las pantallas posibles… hazlo profesional.» Una sola pieza, `src/ui/v2/SwipeView.tsx`: el contenido acompaña
-al dedo y se apaga, al soltar sale por ese lado y lo nuevo entra por el otro; si de ese lado no hay nada, se resiste y
-regresa. Cambia con un quinto del ancho de la pantalla o con un deslizón rápido. Lo que se desliza por dentro
-(carruseles, cancha, cuadros) conserva su gesto. El prototipo no lo tiene (es una página web).
+«En todas las pantallas posibles… hazlo profesional.» Una sola pieza, `src/ui/v2/SwipeView.tsx`. Cambia con un quinto
+del ancho de la pantalla o con un deslizón rápido. Lo que se desliza por dentro (carruseles, cancha, cuadros) conserva
+su gesto. El prototipo no lo tiene (es una página web).
+
+La primera versión sacaba el contenido de la pantalla apagándolo; al dueño no le gustó (dejaba un hueco negro). Ahora
+el contenido solo cede un poco bajo el dedo y lo nuevo aparece en su sitio con una entrada breve. La otra opción, si
+tampoco gusta: páginas pegadas una a la otra (se ve la vecina mientras arrastras), que pide armar dos páginas a la vez
+en cada pantalla.
 
 - **Día de al lado:** Favoritos, Fútbol, NBA y Béisbol. **Semana:** NFL. **Gran Premio:** Motor.
 - **Pestaña de al lado:** partido (los cinco deportes) y perfiles de equipo, liga y jugador de todos los deportes.
