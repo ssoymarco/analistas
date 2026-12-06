@@ -29,6 +29,7 @@ import { getLeagueDisplayName } from '../../config/leagues';
 import { MODO_RIVAL_ENABLED } from '../../config/features';
 import { DOWNLOAD_URL } from '../../config/site';
 import { leagueLogoFor } from '../../services/football/leagueData';
+import { SwipeView } from '../../ui/v2/SwipeView';
 import { haptics } from '../../utils/haptics';
 import { rawMatchColors } from '../../utils/matchColors';
 import { translateNationalTeam } from '../../utils/nationalTeams';
@@ -108,6 +109,7 @@ export function TeamScreen({ route }: Props) {
     if (data?.standings.length) list.push({ key: 'tabla', label: t('tx.tabs.tabla') });
     return list;
   }, [data?.squad.length, data?.standings.length, info?.currentSeasonId, info?.national, t]);
+  const tabKeys = useMemo(() => tabs.map(x => x.key), [tabs]);
   const cur: TeamTabKey = tabs.some(x => x.key === tab) ? tab : 'resumen';
 
   const goTab = useCallback((key: TeamTabKey) => {
@@ -260,7 +262,7 @@ export function TeamScreen({ route }: Props) {
         </View>
 
         {/* 2 · Contenido de la pestaña */}
-        <View style={s.pane}>
+        <SwipeView style={s.pane} keys={tabKeys} current={cur} onChange={goTab}>
           {!paneProps ? (
             loading ? <SkeletonTeamDetail /> : <Note strong={t('tx.errorStrong')}>{error ? t('tx.error') : ''}</Note>
           ) : cur === 'resumen' ? (
@@ -274,7 +276,7 @@ export function TeamScreen({ route }: Props) {
           ) : (
             <TablaPane {...paneProps} />
           )}
-        </View>
+        </SwipeView>
       </ScrollView>
 
       <RivalSheet

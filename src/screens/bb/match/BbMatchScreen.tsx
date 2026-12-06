@@ -43,7 +43,7 @@ import { ordinal } from '../../../utils/ordinal';
 import { mixColor } from '../../match/resumen/calc';
 import { Toast, useToast } from '../../noticias/Parts';
 import { PageScrollContext } from '../../../ui/v2/Cuadro';
-import { useSwipeTabs } from '../../../ui/v2/useSwipeTabs';
+import { SwipeView } from '../../../ui/v2/SwipeView';
 import { EstadioChip, LockPill, ModesRow, WhenChip } from '../../../ui/v2/LockPill';
 import { useSportEstadioUi } from '../../../components/SportEstadio';
 import { useLockScreen } from '../../../services/lockScreen';
@@ -177,7 +177,7 @@ export function BbMatchScreen({ route }: { route: { params: { gameId: number | s
     setTab(key);
     if (scrollY.current > headH.current) scrollRef.current?.scrollTo({ y: headH.current, animated: false });
   }, []);
-  const swipe = useSwipeTabs(tabs.map(x => x.key), tab, goTab);
+  const tabKeys = useMemo(() => tabs.map(x => x.key), [tabs]);
 
   // ── Marcador compacto al desplazar ──
   const compactAt = final || live ? 118 : 150;
@@ -467,7 +467,7 @@ export function BbMatchScreen({ route }: { route: { params: { gameId: number | s
 
         {/* 2 · Contenido */}
         <PageScrollContext.Provider value={pageScroll}>
-          <View style={s.pane} {...swipe}>{pane}</View>
+          <SwipeView style={s.pane} keys={tabKeys} current={tab} onChange={goTab}>{pane}</SwipeView>
         </PageScrollContext.Provider>
       </ScrollView>
     </>,

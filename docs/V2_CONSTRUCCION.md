@@ -587,6 +587,18 @@ El servidor dio el final a las 9:10:52 pm; el último punto fue a las 9:07:50. L
 5. **Iniciales en NBA.** El proveedor no da fotos de jugadores de NBA (iniciales por diseño). En NFL hay foto donde el
    proveedor la tiene.
 
+### Deslizar el dedo a los lados (pedido del dueño, 6-dic-2026; sin ver en teléfono)
+
+«En todas las pantallas posibles… hazlo profesional.» Una sola pieza, `src/ui/v2/SwipeView.tsx`: el contenido acompaña
+al dedo y se apaga, al soltar sale por ese lado y lo nuevo entra por el otro; si de ese lado no hay nada, se resiste y
+regresa. Cambia con un quinto del ancho de la pantalla o con un deslizón rápido. Lo que se desliza por dentro
+(carruseles, cancha, cuadros) conserva su gesto. El prototipo no lo tiene (es una página web).
+
+- **Día de al lado:** Favoritos, Fútbol, NBA y Béisbol. **Semana:** NFL. **Gran Premio:** Motor.
+- **Pestaña de al lado:** partido (los cinco deportes) y perfiles de equipo, liga y jugador de todos los deportes.
+- **Sin gesto, a propósito:** Siguiendo y Noticias (sus fichas son filtros, no páginas vecinas) y Perfil.
+- Por ver en teléfono: que no estorbe al desplazamiento vertical ni al gesto de «volver» desde el borde izquierdo.
+
 ### Decisiones que faltan del dueño
 
 - Reloj de la tarjeta de fútbol: con segundos o solo «67'».

@@ -50,7 +50,7 @@ import { HistorialPane } from './panes/HistorialPane';
 import { useGameBell } from '../../avisos/GameBell';
 import { Toast, useToast } from '../../noticias/Parts';
 import { PageScrollContext } from '../../../ui/v2/Cuadro';
-import { useSwipeTabs } from '../../../ui/v2/useSwipeTabs';
+import { SwipeView } from '../../../ui/v2/SwipeView';
 import { EstadioChip, LockPill, ModesRow, WhenChip } from '../../../ui/v2/LockPill';
 import { useSportEstadioUi } from '../../../components/SportEstadio';
 import { nflLiveLabel } from '../home/nflLabels';
@@ -141,7 +141,7 @@ export function NflMatchScreen({ route }: { route: { params: { gameId: number | 
     setTab(key);
     if (scrollY.current > headH.current) scrollRef.current?.scrollTo({ y: headH.current, animated: false });
   }, []);
-  const swipe = useSwipeTabs(tabs.map(x => x.key), tab, goTab);
+  const tabKeys = useMemo(() => tabs.map(x => x.key), [tabs]);
 
   // Plantel y reporte de lesiones: la previa y Alineaciones los usan; el resumen, para el puesto y número de la figura.
   const teams = useNflTeams(view ? [view.L.id, view.R.id] : [], !!view);
@@ -442,7 +442,7 @@ export function NflMatchScreen({ route }: { route: { params: { gameId: number | 
 
         {/* 2 · Contenido */}
         <PageScrollContext.Provider value={pageScroll}>
-          <View style={s.pane} {...swipe}>{pane}</View>
+          <SwipeView style={s.pane} keys={tabKeys} current={tab} onChange={goTab}>{pane}</SwipeView>
         </PageScrollContext.Provider>
       </ScrollView>
     </>,

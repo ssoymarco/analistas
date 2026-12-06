@@ -1,7 +1,8 @@
 import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
-import { View, ScrollView, TouchableOpacity, RefreshControl, Animated, Platform, PanResponder } from 'react-native';
+import { View, ScrollView, TouchableOpacity, RefreshControl, Animated, Platform } from 'react-native';
 import { Text } from '../ui/Text';
 import * as Haptics from 'expo-haptics';
+import { SwipeView } from '../ui/v2/SwipeView';
 import { useFocusEffect } from '@react-navigation/native';
 import AdMobBanner from '../components/AdMobBanner';
 import MediumRectangleBannerAd from '../components/MediumRectangleBannerAd';
@@ -417,16 +418,8 @@ export const PartidosScreen: React.FC = () => {
     setSelectedDate(prev => shiftISODate(prev, delta));
     setActiveTab('todos');
   }, []);
-  const daySwipe = useRef(
-    PanResponder.create({
-      onMoveShouldSetPanResponder: (_, g) =>
-        Math.abs(g.dx) > 24 && Math.abs(g.dx) > Math.abs(g.dy) * 1.6,
-      onPanResponderRelease: (_, g) => {
-        if (g.dx <= -55) changeDay(1);       // swipe ← : next day
-        else if (g.dx >= 55) changeDay(-1);  // swipe → : previous day
-      },
-    }),
-  ).current;
+  const prevDay = useCallback(() => changeDay(-1), [changeDay]);
+  const nextDay = useCallback(() => changeDay(1), [changeDay]);
 
   // ── Tab press → jump to today ──────────────────────────────────────────────
   // When the user taps the "Partidos" tab while already on it (from any date),
@@ -486,7 +479,7 @@ export const PartidosScreen: React.FC = () => {
 
       {/* Live auto-refresh indicator removed */}
 
-      <View style={{ flex: 1 }} {...daySwipe.panHandlers}>
+      <SwipeView style={{ flex: 1 }} onPrev={prevDay} onNext={nextDay}>
       <ScrollView {...tabBarScroll}
         style={{ flex: 1, backgroundColor: c.bg }}
         showsVerticalScrollIndicator={false}
@@ -672,7 +665,7 @@ export const PartidosScreen: React.FC = () => {
         )}
         <View style={{ height: 80 }} />
       </ScrollView>
-      </View>
+      </SwipeView>
 
       <CalendarPicker visible={showCalendar} selectedDate={selectedDate} onSelectDate={handleCalendarSelect} onClose={() => setShowCalendar(false)} onGoToday={() => { handleGoToday(); setShowCalendar(false); }} />
 

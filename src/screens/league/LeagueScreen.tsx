@@ -33,6 +33,7 @@ import { getLeagueConfig, getLeagueDisplayName, isCopyrightSensitiveLeague } fro
 import { leagueShareUrl } from '../../config/site';
 import { isCupLeague, peekCurrentSeasonId, peekLeagueLogo } from '../../services/football/catalog';
 import { overlayMatches } from '../../services/football/mappers';
+import { SwipeView } from '../../ui/v2/SwipeView';
 import { haptics } from '../../utils/haptics';
 import { isImageUri } from '../../utils/imageUri';
 import { translateLeagueCountry } from '../../utils/nationalTeams';
@@ -136,6 +137,9 @@ export const LeagueScreen: React.FC<Props> = ({ route }) => {
 
   const [tabKey, setTabKey] = useState<LeagueTabKey | null>(null);
   const tab = tabs.some(x => x.key === tabKey) ? (tabKey as LeagueTabKey) : tabs[0].key;
+
+  const tabKeys = useMemo(() => tabs.map(x => x.key), [tabs]);
+  const goTab = useCallback((key: LeagueTabKey) => { haptics.selection(); setTabKey(key); }, []);
 
   // Al cambiar de temporada se vuelve a la primera pestaña.
   useEffect(() => { setTabKey(null); }, [seasonId]);
@@ -246,7 +250,7 @@ export const LeagueScreen: React.FC<Props> = ({ route }) => {
                 return (
                   <Pressable
                     key={x.key}
-                    onPress={() => { haptics.selection(); setTabKey(x.key); }}
+                    onPress={() => goTab(x.key)}
                     accessibilityRole="tab"
                     accessibilityState={{ selected: on }}
                     style={[s.pt, { borderBottomColor: on ? v.accent : 'transparent' }]}
@@ -261,7 +265,7 @@ export const LeagueScreen: React.FC<Props> = ({ route }) => {
 
         {/* 2 · Contenido de la pestaña */}
         {!loading && (
-          <View style={s.pane}>
+          <SwipeView style={s.pane} keys={tabKeys} current={tab} onChange={goTab}>
             {tab === 'tabla' ? (
               <TablaPane
                 leagueId={leagueId}
@@ -282,7 +286,7 @@ export const LeagueScreen: React.FC<Props> = ({ route }) => {
             ) : (
               <EquiposPane teams={data?.teams ?? []} isFollowing={id => isFollowingTeam(String(id))} onPressTeam={openTeam} />
             )}
-          </View>
+          </SwipeView>
         )}
       </ScrollView>
 

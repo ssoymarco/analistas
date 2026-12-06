@@ -34,6 +34,8 @@ import { BkCard, BkLiveBadge } from './BkCard';
 import { BkEmptyDay } from './BkEmptyDay';
 import { bkCompLabel } from './bkLabels';
 import { useBkCounts, useBkDay, useBkIndexes } from './useBkDay';
+import { SwipeView, shiftIsoDay } from '../../../ui/v2/SwipeView';
+import { haptics } from '../../../utils/haptics';
 
 function isoDay(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -59,6 +61,9 @@ export function BkHomeScreen() {
   const tabBarScroll = useTabBarScrollProps();
   const { streakDays } = useUserStats();
   const [selectedDate, setSelectedDate] = useState(() => isoDay(new Date()));
+  // Deslizar el dedo a los lados: el día de al lado.
+  const prevDay = useCallback(() => { haptics.selection(); setSelectedDate(d => shiftIsoDay(d, -1)); }, []);
+  const nextDay = useCallback(() => { haptics.selection(); setSelectedDate(d => shiftIsoDay(d, 1)); }, []);
   const [menuOpen, setMenuOpen] = useState(false);
   const [showCalendar, setShowCalendar] = useState(false);
   const offset = daysFromToday(selectedDate);
@@ -138,6 +143,7 @@ export function BkHomeScreen() {
         </View>
       )}
 
+      <SwipeView style={{ flex: 1 }} onPrev={prevDay} onNext={nextDay}>
       <ScrollView {...tabBarScroll} style={{ flex: 1, backgroundColor: v.bg }} showsVerticalScrollIndicator={false}>
         <View style={s.list}>
           {loading ? null : groups.length ? (
@@ -184,6 +190,7 @@ export function BkHomeScreen() {
         </View>
         <View style={{ height: 80 }} />
       </ScrollView>
+      </SwipeView>
 
       <CalendarPicker
         visible={showCalendar}

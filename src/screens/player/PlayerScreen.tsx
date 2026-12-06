@@ -21,6 +21,7 @@ import { useFavorites } from '../../contexts/FavoritesContext';
 import { reportTabBarScroll, useTabBarSpace } from '../../navigation/tabBar';
 import type { PartidosStackParamList } from '../../navigation/AppNavigator';
 import { DOWNLOAD_URL } from '../../config/site';
+import { SwipeView } from '../../ui/v2/SwipeView';
 import { haptics } from '../../utils/haptics';
 import { usePlayerProfile } from './usePlayerProfile';
 import { f1, totals, type LogEntry } from './model';
@@ -192,7 +193,7 @@ export function PlayerScreen({ route }: Props) {
         </View>
 
         {/* 2 · Contenido de la pestaña */}
-        <View style={s.pane}>
+        <SwipeView style={s.pane} keys={TABS} current={tab} onChange={goTab}>
           {loading ? (
             <>
               <View style={[s.skel, { backgroundColor: v.card, height: 150 }]} />
@@ -211,7 +212,7 @@ export function PlayerScreen({ route }: Props) {
           ) : (
             <TrayectoriaPane {...paneProps} />
           )}
-        </View>
+        </SwipeView>
       </ScrollView>
     </SafeAreaView>
   );

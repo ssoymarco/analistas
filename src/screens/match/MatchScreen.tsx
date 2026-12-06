@@ -53,7 +53,7 @@ import { EstadisticasPane } from './panes/EstadisticasPane';
 import { TablaPane } from './panes/TablaPane';
 import { HistorialPane } from './panes/HistorialPane';
 import { PageScrollContext } from '../../ui/v2/Cuadro';
-import { useSwipeTabs } from '../../ui/v2/useSwipeTabs';
+import { SwipeView } from '../../ui/v2/SwipeView';
 import { EstadioChip, LockPill, ModesRow, WhenChip } from '../../ui/v2/LockPill';
 import { useLockScreen } from '../../services/lockScreen';
 import { fbLockSpec } from '../../services/lockScreen/builders';
@@ -233,7 +233,7 @@ export const MatchScreen: React.FC<Props> = ({ route }) => {
     // Si las pestañas ya están pegadas arriba, la nueva empieza desde su principio.
     if (scrollY.current > headH.current) scrollRef.current?.scrollTo({ y: headH.current, animated: false });
   }, []);
-  const swipe = useSwipeTabs(tabs.map(x => x.key), tab, goTab);
+  const tabKeys = useMemo(() => tabs.map(x => x.key), [tabs]);
 
   // ── Marcador compacto al desplazar ────────────────────────────────────────
   const [compact, setCompact] = useState(false);
@@ -499,7 +499,7 @@ export const MatchScreen: React.FC<Props> = ({ route }) => {
 
         {/* 2 · Contenido de la pestaña */}
         <PageScrollContext.Provider value={pageScroll}>
-        <View style={s.pane} {...swipe}>
+        <SwipeView style={s.pane} keys={tabKeys} current={tab} onChange={goTab}>
           {loading && !detail ? (
             <SkeletonMatchDetail />
           ) : tab === 'resumen' ? (
@@ -513,7 +513,7 @@ export const MatchScreen: React.FC<Props> = ({ route }) => {
           ) : (
             <HistorialPane {...paneProps} />
           )}
-        </View>
+        </SwipeView>
         </PageScrollContext.Provider>
       </ScrollView>
 

@@ -32,7 +32,7 @@ import { SEARCH_IN_TAB_BAR, useTabBarScrollProps } from '../../../navigation/tab
 import { setSportStatus } from '../../../navigation/sportSheet';
 import type { PartidosStackParamList } from '../../../navigation/AppNavigator';
 import { Toast, useToast } from '../../noticias/Parts';
-import { currentGP, gpState, seasonOver, startGP, tableAt } from './f1Model';
+import { currentGP, gpState, rounds, seasonOver, startGP, tableAt } from './f1Model';
 import { F1_ALL_KEY, f1DriverKey, f1MenuText, f1TeamKey, useF1Follows, useF1Gp, useF1Season, useNow } from './useF1Home';
 import { F1Strip } from './F1Strip';
 import { F1Hero } from './F1Hero';
@@ -45,6 +45,8 @@ import { F1PickSheet, F1TrackSheet } from './F1Sheets';
 import { F1BellSheet } from './F1BellSheet';
 import type { F1GpRow } from '../../../services/f1/types';
 import { F1Calendar } from './F1Calendar';
+import { SwipeView } from '../../../ui/v2/SwipeView';
+import { haptics } from '../../../utils/haptics';
 
 export function F1HomeScreen() {
   const v = useV2();
@@ -98,6 +100,15 @@ export function F1HomeScreen() {
       return id;
     });
   }, [start]);
+
+  // Deslizar el dedo a los lados: el Gran Premio de al lado, en el orden de la tira.
+  const gpKeys = useMemo(() => {
+    if (!sd) return [];
+    const ks = rounds(sd).map(g => g.id);
+    if (seasonOver(sd, minute)) ks.push('final');
+    return ks;
+  }, [sd, minute]);
+  const swipeGp = useCallback((id: string) => { haptics.selection(); pick(id); }, [pick]);
 
   const openGp = useCallback((gpId: string, tab?: string) => navigation.navigate('F1Gp', tab ? { gpId, tab } : { gpId }), [navigation]);
   const openDriver = useCallback((driverId: string) => navigation.navigate('F1Driver', { driverId }), [navigation]);
@@ -234,10 +245,12 @@ export function F1HomeScreen() {
       <StatusBar style={v.isDark ? 'light' : 'dark'} />
       {header}
       {!!sd && !!sel && <F1Strip sd={sd} now={now} selected={sel} onSelect={pick} onCalendar={() => setCal(true)} />}
+      <SwipeView style={{ flex: 1 }} keys={gpKeys} current={sel ?? ''} onChange={swipeGp}>
       <ScrollView ref={scroll} {...tabBarScroll} style={{ flex: 1, backgroundColor: v.bg }} showsVerticalScrollIndicator={false}>
         <View style={s.list}>{body}</View>
         <View style={{ height: 80 }} />
       </ScrollView>
+      </SwipeView>
       {!!sd && picked != null && picked !== start && <GoTodayButton onPress={goToday} />}
       {!!sd && !!tb && (
         <F1PickSheet visible={sheet === 'pick'} onClose={() => setSheet(null)} sd={sd} tb={tb} isOn={isOn} onToggle={toggle} />
