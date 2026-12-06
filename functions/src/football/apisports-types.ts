@@ -325,6 +325,15 @@ export interface AfInjuryEntry {
 
 interface AfPct { home: string | null; away: string | null }
 
+/** /odds?fixture= — one entry per fixture; every bookmaker with its bets. */
+export interface AfOddsEntry {
+  bookmakers: Array<{
+    id: number;
+    name: string;
+    bets: Array<{ id: number; name: string; values: Array<{ value: string | number; odd: string }> }>;
+  }>;
+}
+
 /** /predictions?fixture= */
 export interface AfPredictionEntry {
   predictions: {

@@ -168,7 +168,8 @@ prototipo muestra y la app todavía no puede llenar con datos reales **se oculta
   las de tiros de esquina, tarjeta roja y primer gol que tenía la app anterior.
 - **Los porcentajes que se ven después de votar son de muestra, no votos reales** (antes eran un sorteo por partido).
   Para que sean reales hay que guardar y contar los votos en el servidor. **Por decidir con el dueño.**
-- «Hacia dónde se inclina» (lectura de los momios): **oculto hoy**, el servidor no guarda momios. La pieza está lista.
+- «Hacia dónde se inclina» (lectura del mercado): la pieza está lista; el servidor ya arma el dato (ver «Hacia dónde
+  se inclina en fútbol», 6-dic-2026) y falta subirlo.
 - «Cómo llegan»: lugar, G-E-P, últimos 5 y goles por partido. Faltan «En casa / De visitante», «Partidos sin recibir
   gol» y «Partidos sin anotar» (el servidor no los guarda). En copas sin tabla solo salen los últimos 5.
 - «Últimos enfrentamientos», «Información» y el botón verde «Seguir solo este partido» (abre la misma hoja de avisos
@@ -661,6 +662,21 @@ habían terminado: su 2026 (la que la app muestra hasta marzo) nunca se cargó.
   (`askBbSeason` en `services/baseball/read.ts`) y se vuelve a leer.
 - La MLB 2026 se cargó a mano el mismo día (índice y tabla, sin juegos) con la función pública; la LMB y los juegos de
   la MLB esperan a que se suba el servidor.
+
+### «Hacia dónde se inclina» en fútbol (hecho el 6-dic-2026, falta subir el servidor)
+
+El dueño lo pidió en todos los deportes. Ya salía en NFL, NBA y béisbol (cuando el mercado publica; en béisbol, mientras
+tanto, el cálculo propio). En fútbol la pieza estaba hecha y oculta porque el servidor no bajaba el mercado. Motor no lo
+tendrá: el proveedor no da ese dato.
+
+- **Servidor**: la previa del partido (`fb_match_previews`, `ensureMatchPreview`) lleva `odds`: el consenso (mediana
+  entre casas, sin nombrar ninguna) de ganador, goles más/menos, anotan los dos, marcador exacto (los 5 más probables)
+  y ganador al descanso. Una consulta más por previa armada, solo antes del inicio y a 14 días o menos; al empezar el
+  partido se queda la última. Hoy se arman 11–15 previas al día, así que son 11–15 consultas diarias de la cuenta de
+  fútbol. Se sube con `scripts/subir-futbol.sh`.
+- **App**: `mappers.ts` pasa `preview.odds` al detalle; `Market.tsx` y `marketReading.ts` no cambian.
+- Comprobado con una muestra real (Serie A, 9 casas): 42 % local, 31 % empate, 28 % visitante, 2.5 goles esperados,
+  marcador 1–1. Las previas ya guardadas lo traen cuando se renuevan.
 
 ### Decisiones que faltan del dueño
 

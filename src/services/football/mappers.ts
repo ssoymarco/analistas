@@ -369,7 +369,8 @@ export function detailFromFb(
       ? lineupFromFb(detail?.lineups?.away) : probableFromFb(preview.probable.away),
     homePlayerRatings: homeRatings,
     awayPlayerRatings: awayRatings,
-    odds: [],
+    // La lectura del mercado («Hacia dónde se inclina»): el consenso que arma el servidor, sin casas.
+    odds: preview?.odds ?? [],
     h2h: {
       homeTeam: match.homeTeam.name,
       awayTeam: match.awayTeam.name,

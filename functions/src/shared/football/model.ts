@@ -603,6 +603,17 @@ export interface FbMatchPreviewDoc extends FbCached {
   /** Unix ms of the last form fetch (form is refreshed less often than absences). */
   formFetchedAt: number;
   venue: FbVenue | null;
+  /**
+   * Market reading for «Hacia dónde se inclina»: the consensus (median across bookmakers) of the few markets the app
+   * reads. Never names a bookmaker (owner decision). Absent or empty until the market publishes; frozen at kick-off.
+   */
+  odds?: FbOddsMarket[];
+}
+
+/** One market of the consensus: the provider's bet name and its options ("Home", "Over 2.5", "1:0") with the median odd. */
+export interface FbOddsMarket {
+  name: string;
+  options: { label: string; value: number }[];
 }
 
 // ── Team ─────────────────────────────────────────────────────────────────────

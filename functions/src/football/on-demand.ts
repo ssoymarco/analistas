@@ -40,7 +40,7 @@ import type {
 } from '../shared/football/model';
 import { afGet, quotaState } from './apisports';
 import type {
-  AfCoachEntry, AfFixtureCore, AfFixtureFull, AfInjuryEntry, AfLeagueFull, AfPlayerProfileEntry,
+  AfCoachEntry, AfFixtureCore, AfFixtureFull, AfInjuryEntry, AfLeagueFull, AfOddsEntry, AfPlayerProfileEntry,
   AfPlayerSeasonEntry, AfPlayerTeamsEntry, AfPredictionEntry, AfSidelinedEntry, AfSquadEntry,
   AfStandingsResponse, AfTeamEntry, AfTeamSeasonStats, AfTopPlayerEntry, AfTransferEntry, AfTrophyEntry, AfVenue,
 } from './apisports-types';
@@ -48,7 +48,7 @@ import {
   isFinishedShort, isLiveShort, mapFixtureToDetail, mapFixtureToMatch, mapStandings, mapTopPlayers,
 } from './mapping';
 import {
-  capFixtures, mapAbsences, mapCareerSeason, mapCoach, mapForm, mapH2H, mapLeague, mapPlayer, mapPrediction,
+  capFixtures, mapAbsences, mapCareerSeason, mapCoach, mapForm, mapH2H, mapLeague, mapOdds, mapPlayer, mapPrediction,
   mapSearchPlayers, mapSearchTeams, mapSidelined, mapTeam, mapTeamStats, mapTransfers, mapTrophies, mapVenue,
   toFixtureLite,
 } from './on-demand-mapping';
@@ -438,18 +438,25 @@ export async function ensureMatchPreview(id: number, nowMs: number): Promise<FbM
   // Form "as of now" is only meaningful around the match itself.
   const formRelevant = row.timestamp * 1000 > nowMs - 2 * DAY_MS;
 
-  // 4 calls + at most 1 for the probable XIs' previous matches (usually 0).
-  return cached<FbMatchPreviewDoc>(path, nowMs, 5, async prev => {
+  // The market («Hacia dónde se inclina»): it publishes up to two weeks before kick-off and is frozen once it starts.
+  const wantOdds = !started && row.timestamp * 1000 - nowMs < 14 * DAY_MS;
+
+  // 5 calls + at most 1 for the probable XIs' previous matches (usually 0).
+  return cached<FbMatchPreviewDoc>(path, nowMs, 6, async prev => {
     const formFresh = !!prev && nowMs - (prev.formFetchedAt ?? 0) < 12 * 3_600_000;
     const wantForm = formRelevant && !formFresh;
 
-    const [pred, injuries, homeLast, awayLast, venue] = await Promise.all([
+    const [pred, injuries, homeLast, awayLast, venue, oddsRes] = await Promise.all([
       afGet<AfPredictionEntry[]>('/predictions', { fixture: id }).catch(() => [] as AfPredictionEntry[]),
       afGet<AfInjuryEntry[]>('/injuries', { fixture: id }).catch(() => [] as AfInjuryEntry[]),
       wantForm ? afGet<AfFixtureCore[]>('/fixtures', { team: homeId, last: 6 }).catch(() => null) : Promise.resolve(null),
       wantForm ? afGet<AfFixtureCore[]>('/fixtures', { team: awayId, last: 6 }).catch(() => null) : Promise.resolve(null),
       ensureVenue(row.venueId, nowMs),
+      wantOdds ? afGet<AfOddsEntry[]>('/odds', { fixture: id }).catch(() => null) : Promise.resolve(null),
     ]);
+    // A failed or empty reading keeps the last one (the market does not unpublish).
+    const fresh = oddsRes ? mapOdds(oddsRes[0]) : [];
+    const odds = fresh.length ? fresh : (prev?.odds ?? []);
 
     const beforeThis = (list: AfFixtureCore[] | undefined) =>
       (list ?? []).filter(f => f.fixture.id !== id && f.fixture.timestamp < row.timestamp);
@@ -477,6 +484,7 @@ export async function ensureMatchPreview(id: number, nowMs: number): Promise<FbM
         form,
         formFetchedAt: homeLast || awayLast ? nowMs : (prev?.formFetchedAt ?? 0),
         venue,
+        ...(odds.length ? { odds } : {}),
       },
       ttlMs: matchPreviewTtlMs(row, nowMs),
     };
