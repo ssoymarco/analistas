@@ -320,10 +320,28 @@ private func statusText(_ attrs: LAAttrs, _ state: LAState, short: Bool) -> Stri
 }
 
 /// Hora de inicio «20:00» (24 h, como la app) y si es hoy.
-private func kickoffClock(_ ts: Double) -> String {
+/// Hora de inicio en dos partes. Reloj de 24 horas: «19:00». De 12 horas: «7:00» y aparte «p.m.».
+/// Con «HH:mm» a secas el sistema la reescribía a 12 horas en los teléfonos que lo usan y salía
+/// «5:00 p. m.» en letra grande, que no cabe («5:00 p....», iPhone del dueño, 6-dic-2026).
+private func kickoffParts(_ ts: Double) -> (clock: String, ampm: String?) {
+  let date = Date(timeIntervalSince1970: ts)
+  let template = DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: Locale.current) ?? ""
+  let twelve = template.contains("a")
   let f = DateFormatter()
-  f.dateFormat = "HH:mm"
-  return f.string(from: Date(timeIntervalSince1970: ts))
+  f.locale = Locale(identifier: "en_US_POSIX")
+  f.dateFormat = twelve ? "h:mm" : "HH:mm"
+  let clock = f.string(from: date)
+  guard twelve else { return (clock, nil) }
+  let names = DateFormatter()
+  names.locale = Locale.current
+  let pm = Calendar.current.component(.hour, from: date) >= 12
+  return (clock, (pm ? names.pmSymbol : names.amSymbol) ?? (pm ? "PM" : "AM"))
+}
+
+/// La hora completa en una línea de texto: «19:00» o «7:00 p.m.».
+private func kickoffClock(_ ts: Double) -> String {
+  let k = kickoffParts(ts)
+  return k.ampm.map { "\(k.clock) \($0)" } ?? k.clock
 }
 
 private func kickoffDay(_ attrs: LAAttrs, _ ts: Double) -> String {
@@ -703,7 +721,14 @@ struct ScoreCenter: View {
     if state.isPre {
       VStack(spacing: 0) {
         if let ts = state.kickoffAt {
-          num(kickoffClock(ts), 30).frame(height: 30)
+          let k = kickoffParts(ts)
+          HStack(alignment: .firstTextBaseline, spacing: 3) {
+            num(k.clock, 30)
+            if let ap = k.ampm {
+              Text(ap).font(Font2.geist(10)).foregroundStyle(.white.opacity(0.6))
+            }
+          }
+          .frame(height: 30)
           Text(kickoffDay(attrs, ts))
             .font(Font2.geist(9.5))
             .tracking(0.76)
@@ -715,8 +740,8 @@ struct ScoreCenter: View {
         }
       }
       .foregroundStyle(.white)
-      // Ancho propio, como el marcador: con reloj de 12 horas («3:25 p.m.») la hora no cabía en
-      // su tercio de la fila y salía «3:25 p....» (iPhone del dueño, 6-dic-2026).
+      // Ancho propio, como el marcador. Con reloj de 12 horas la hora va grande y «p.m.» chico a
+      // su lado (ver kickoffParts): entera en letra grande no cabía ni dejaba sitio a los nombres.
       .lineLimit(1)
       .fixedSize(horizontal: true, vertical: false)
       .layoutPriority(1)
@@ -1324,7 +1349,7 @@ struct CompactTrailing: View {
       }
       .padding(.trailing, 2)
     } else if state.isPre {
-      num(state.kickoffAt.map(kickoffClock) ?? "VS", 17, bold: true)
+      num(state.kickoffAt.map { kickoffParts($0).clock } ?? "VS", 17, bold: true)
         .foregroundStyle(.white)
         .padding(.trailing, 2)
     } else {

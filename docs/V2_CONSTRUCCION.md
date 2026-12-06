@@ -793,6 +793,21 @@ enteraba. En el prototipo (`gf` de `fb.js`) la campana no abre nada: sigue el pa
 - La prueba de reglas (`scripts/fb-tests/reglas.check.js`, teléfono K) ahora sigue el partido por este camino: 1,241
   avisos esperados, 1,241 recibidos.
 
+### Hora de inicio cortada en la tarjeta (captura del dueño, 6-dic-2026; sin compilar ni ver en teléfono)
+
+En los juegos por empezar la tarjeta decía «5:00 p....» con «HOY» encimado y recortaba el nombre del equipo
+(«Tomate…»). El prototipo escribe la hora en 24 horas («19:00»); la tarjeta pedía ese formato sin fijar la región y el
+sistema lo reescribe a 12 horas en los teléfonos que lo usan, así que salía «5:00 p. m.» en letra de 30, que no cabe.
+
+- **Ahora** (`targets/live-activity/index.swift`, `kickoffParts`): con reloj de 24 horas, «17:00» como el prototipo; con
+  reloj de 12 horas, **«5:00» grande y «p.m.» chico a su lado**. En la isla compacta va solo «5:00». Sustituye al
+  arreglo anterior (darle ancho propio), que dejaba la hora entera pero sin sitio para los nombres.
+- La variante de 12 horas no existe en el prototipo: **falta llevarla.**
+- **Necesita compilación** del iPhone (el widget no viaja por actualización OTA). No se pudo compilar aquí.
+- En la misma captura Charros y Mayos salían con siglas y Tomateros y Águilas con escudo: es el caso de «Tarjeta sin
+  escudos» de arriba (equipos que no sigues en una tarjeta que arrancó el servidor); se corrige con la actualización
+  que guarda los escudos del partido. Si después de publicarla sigue pasando, hay que guardarlos antes del partido.
+
 ### Decisiones que faltan del dueño
 
 - Reloj de la tarjeta de fútbol: con segundos o solo «67'».
