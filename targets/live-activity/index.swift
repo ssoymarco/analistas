@@ -683,6 +683,8 @@ struct ScoreNumber: View {
     let hex = right ? attrs.away.colorHex : attrs.home.colorHex
     num("\(mineScore)", size)
       .monospacedDigit()
+      .lineLimit(1)
+      .fixedSize(horizontal: true, vertical: false)
       .foregroundStyle(lost && !hot ? Color.white.opacity(0.5) : .white)
       .padding(.horizontal, pad)
       .background(
@@ -721,6 +723,11 @@ struct ScoreCenter: View {
         num("–", 22).foregroundStyle(.white.opacity(0.4)).offset(y: -2)
         ScoreNumber(attrs: attrs, state: state, right: true, size: size, pad: small ? 2 : 4)
       }
+      // Ancho propio: sin esto el sistema reparte la fila en tercios y, con tres cifras de
+      // cada lado (117–103, ~120 pt), recortaba el número de la izquierda a «…» (iPhone del
+      // dueño, 5-dic-2026). Los nombres ceden el espacio.
+      .fixedSize(horizontal: true, vertical: false)
+      .layoutPriority(1)
       .frame(height: 42)
     }
   }

@@ -50,7 +50,7 @@ export function ResumenPane(p: BkPaneProps) {
       ) : view.status === 'live' ? (
         <LiveNote />
       ) : (
-        <NoBox />
+        <NoBox startTs={view.game.timestamp} />
       )}
       <InfoBlk view={view} comp={p.comp} dateLong={p.dateLong} timeOf={p.timeOf} />
     </>

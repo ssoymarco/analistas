@@ -1275,6 +1275,8 @@ const es = {
     liveNoteBody: 'Las de cada jugador y de cada equipo aparecen cuando termina el partido.',
     noBoxStrong: 'Sin estadísticas.',
     noBoxBody: 'No están disponibles para este partido.',
+    boxSoonStrong: 'Estadísticas en camino.',
+    boxSoonBody: 'Las de cada jugador y de cada equipo llegan unos minutos después del final.',
     info: 'Información',
     arena: 'Arena',
     start: 'Inicio',

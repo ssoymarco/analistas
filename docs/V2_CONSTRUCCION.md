@@ -498,7 +498,8 @@ Lo que sigue, en orden. Cada paso del dueño es un comando en la Terminal de su 
    Configuración del proyecto → Cloud Messaging → app de Apple `app.analistas.beta` → subir la llave `.p8` (la misma
    de la app de la tienda sirve si las dos son de la misma cuenta de Apple: la llave es de la cuenta, no de la app). Sin ella no llega nada a la Beta: ni
    notificaciones, ni actualizaciones de la tarjeta de la pantalla bloqueada, ni su arranque solo.
-3. **Modo Estadio de NBA, NFL y béisbol en el servidor** (despliegue; necesita su permiso):
+3. **Modo Estadio de NBA, NFL y béisbol y estadísticas de la NBA Cup en el servidor** (despliegue; necesita su
+   permiso):
    ```bash
    cd ~/analistas-v2 && scripts/subir-estadio.sh
    ```
@@ -509,7 +510,8 @@ Lo que sigue, en orden. Cada paso del dueño es un comando en la Terminal de su 
    cd ~/analistas-v2 && scripts/ota-beta.sh "Listas, Modo Estadio, Siguiendo y arreglos" ios
    ```
    Se aplica al abrir la app por segunda vez.
-5. **Compilación nueva de iPhone** cuando toque: lleva el arreglo de la isla expandida (no llega por aire).
+5. **Compilación nueva de iPhone** cuando toque: lleva el arreglo de la isla expandida y el del marcador de tres
+   cifras cortado en la tarjeta de la pantalla de bloqueo (no llegan por aire).
 
 ### Avisos y pantalla de bloqueo (después del diagnóstico)
 
@@ -535,6 +537,30 @@ Causa: la pantalla estaba abierta cuando el juego pasó de «por empezar» a «e
 encabezado y la columna derecha se quedaba con el ancho del «VS» de antes (112), que el motor de medidas conserva como
 base: (234 − 112) / 2 = 61. Pasaba igual en NBA y NFL. Arreglo: `key` distinta en los dos encabezados (`pre`,
 `live`) de béisbol, NBA, NFL y fútbol, para que se armen de cero. Cerrar y abrir el juego también lo corregía.
+
+### Celtics–Pistons en vivo (capturas del dueño, 5-dic-2026, 9:09 a 9:11 pm)
+
+El servidor dio el final a las 9:10:52 pm; el último punto fue a las 9:07:50. Lo que se vio y su causa:
+
+- **Favoritos: «EN VIVO» sin marcador.** La tarjeta de NBA no tenía marcador en vivo (el prototipo solo trae «EN
+  VIVO» porque no tiene partidos de NBA en vivo); NFL, béisbol y fútbol sí. Corregido: marcador y cuarto en rojo
+  («4C · 5 min»), como las demás. **Para pasar al prototipo.**
+- **«4C · 0 min».** El proveedor da el minuto en curso (1 a 12): en el último minuto la resta da cero. Ahora dice
+  «4C · <1 min» (tarjeta y encabezado, misma función `bkLiveLabel`).
+- **Gráfica con «Final» durante el 4.º cuarto.** El último punto decía «Final» con el partido en juego. Ahora dice
+  «4C» hasta que termina.
+- **Encabezado sin «Cuartos de final» ni récords a las 9:09** (sí a las 9:11): salen de la tabla y del calendario,
+  que se leen aparte y aún no llegaban (señal débil). Se agregó un segundo intento a los 4 s si la lectura falla.
+- **«Sin estadísticas» al terminar.** Dos causas. (1) Servidor: los partidos de la NBA Cup (liga 422 del proveedor)
+  estaban excluidos de las estadísticas; el proveedor sí las da (comprobado con los cuartos del 4 y 5 de dic).
+  Corregido en `functions/src/basketball/boxes.ts`; sale con `scripts/subir-estadio.sh` y `bkSync` repone los
+  últimos 3 días. Sus cifras no se suman a los promedios de temporada (son otra liga en el proveedor): por decidir
+  si deben contar. (2) App: recién terminado aún no hay cifras; ahora dice «Estadísticas en camino. Las de cada
+  jugador y de cada equipo llegan unos minutos después del final.» durante las 8 h siguientes al inicio (texto
+  nuevo, en los 7 idiomas).
+- **Pantalla de bloqueo: «… – 103».** Con tres cifras de cada lado el marcador mide ~120 pt y el sistema le daba un
+  tercio de la fila (~114): recortaba el número izquierdo. Corregido en el widget (`ScoreCenter` con ancho propio);
+  **necesita compilación nueva**.
 
 ### Decisiones que faltan del dueño
 

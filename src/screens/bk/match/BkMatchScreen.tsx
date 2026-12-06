@@ -30,11 +30,12 @@ import { bkPairColors } from '../../../config/bkTeamColors';
 import { formatMatchTime } from '../../../utils/formatMatchTime';
 import { haptics } from '../../../utils/haptics';
 import { bkLocalTime } from '../../../services/basketball/read';
-import { minutesLeft, type BkTeamRef } from '../../../services/basketball/types';
+import type { BkTeamRef } from '../../../services/basketball/types';
 import { mixColor } from '../../match/resumen/calc';
 import type { BkKo, BkPaneProps, BkTabKey } from './ctx';
 import { usePoIndex } from './cuadro';
 import { cupRound, indexRows, playoffSeries, shortSeason, standingRow, toView, type BkView } from './model';
+import { bkLiveLabel } from '../home/bkLabels';
 import { useBkGame, useBkIndex, useBkStandings } from './useBkGame';
 import { LineScore } from './pieces/LineScore';
 import { ResumenPane } from './panes/ResumenPane';
@@ -469,12 +470,7 @@ function statusLabel(view: BkView, t: TFunction): string {
   const st = String(g.statusShort);
   if (view.status === 'final') return st === 'AOT' || view.periods > 4 ? t('bkm.finalOT') : t('bkm.final');
   if (g.status === 'interrupted') return t('matchStatus.suspended');
-  if (st === 'HT') return t('bkm.halfTime');
-  if (st === 'BT') return (g.period ?? 0) > 4 ? t('bkm.endOT') : t('bkm.endQ', { q: g.period ?? view.periods });
-  const q = g.period ?? view.periods;
-  const min = minutesLeft(g);
-  if (q > 4) return min == null ? t('bkm.ot') : t('bkm.liveOT', { min });
-  return min == null ? t('bkm.liveQNoClock', { q }) : t('bkm.liveQ', { q, min });
+  return bkLiveLabel(g, t);
 }
 
 /** Línea de competencia: «NBA · Temporada regular», «NBA · Playoffs · Primera ronda · Juego 3», «NBA Cup · Semifinales». */

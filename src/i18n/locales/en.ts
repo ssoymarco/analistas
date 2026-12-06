@@ -1267,6 +1267,8 @@ const en: TranslationKeys = {
     liveNoteBody: 'Player and team stats show up when the game ends.',
     noBoxStrong: 'No stats.',
     noBoxBody: 'They are not available for this game.',
+    boxSoonStrong: 'Stats on the way.',
+    boxSoonBody: 'Player and team stats arrive a few minutes after the final.',
     info: 'Information',
     arena: 'Arena',
     start: 'Tip-off',

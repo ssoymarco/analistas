@@ -18,7 +18,7 @@ export function EquiposPane(p: BkPaneProps) {
   const { view, detail } = p;
   const a = detail?.awayBox ?? null;
   const b = detail?.homeBox ?? null;
-  if (view.status !== 'final' || !a || !b) return view.status === 'final' ? <NoBox /> : <LiveNote />;
+  if (view.status !== 'final' || !a || !b) return view.status === 'final' ? <NoBox startTs={view.game.timestamp} /> : <LiveNote />;
 
   const shot = (key: string, label: string, m: (x: BkTeamBox) => number | null, att: (x: BkTeamBox) => number | null): CmpItem | null => {
     const am = m(a), aa = att(a), bm = m(b), ba = att(b);

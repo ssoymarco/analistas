@@ -19,6 +19,7 @@ import { useTimeFormat } from '../../../contexts/TimeFormatContext';
 import { formatMatchTime } from '../../../utils/formatMatchTime';
 import { bkLocalTime } from '../../../services/basketball/read';
 import type { BkGameDoc, BkTeamRef } from '../../../services/basketball/types';
+import { bkLiveLabel } from './bkLabels';
 
 /** «EN VIVO» con su punto que late (`liveB` del prototipo). */
 export function BkLiveBadge() {
@@ -75,7 +76,7 @@ export function BkCard({ game, last, meta, why, onPress }: {
   // Visitante primero: el de la izquierda es `awayTeam`.
   const lw = fin && as! > hs!;
   const rw = fin && hs! > as!;
-  const wide = fin || (halted && scored) || (!live && timeFormat === '12h');
+  const wide = fin || ((halted || live) && scored) || (!live && timeFormat === '12h');
 
   let center: React.ReactNode;
   if ((fin || halted) && scored) {
@@ -89,6 +90,19 @@ export function BkCard({ game, last, meta, why, onPress }: {
         <Text style={[s.stt, { color: halted ? v.amber : v.t3 }, halted && s.sttB]}>
           {halted ? t(haltedKey(String(game.statusShort))) : t('bkh.final')}
         </Text>
+      </>
+    );
+  } else if (live && scored) {
+    // En vivo: el marcador y el cuarto en rojo, como en las tarjetas de NFL, béisbol y fútbol
+    // (el prototipo solo trae «EN VIVO» porque no tiene partidos de NBA en vivo).
+    center = (
+      <>
+        <View style={s.sc}>
+          <Text style={[s.num, { color: v.t1 }]}>{as}</Text>
+          <Text style={[s.dash, { color: v.t3 }]}>—</Text>
+          <Text style={[s.num, { color: v.t1 }]}>{hs}</Text>
+        </View>
+        <Text numberOfLines={1} style={[s.stt, s.sttB, { color: v.live }]}>{bkLiveLabel(game, t)}</Text>
       </>
     );
   } else if (live) {

@@ -1263,6 +1263,8 @@ const tr: TranslationKeys = {
     liveNoteBody: 'Her oyuncunun ve takımın istatistikleri maç bitince görünür.',
     noBoxStrong: 'İstatistik yok.',
     noBoxBody: 'Bu maç için mevcut değil.',
+    boxSoonStrong: 'İstatistikler yolda.',
+    boxSoonBody: 'Her oyuncunun ve takımın istatistikleri maç bittikten birkaç dakika sonra gelir.',
     info: 'Bilgi',
     arena: 'Salon',
     start: 'Başlangıç',

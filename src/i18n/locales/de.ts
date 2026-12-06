@@ -1266,6 +1266,8 @@ const de: TranslationKeys = {
     liveNoteBody: 'Die Werte jedes Spielers und jedes Teams erscheinen, wenn das Spiel vorbei ist.',
     noBoxStrong: 'Keine Statistiken.',
     noBoxBody: 'Für dieses Spiel sind sie nicht verfügbar.',
+    boxSoonStrong: 'Statistiken unterwegs.',
+    boxSoonBody: 'Die Werte jedes Spielers und jedes Teams kommen wenige Minuten nach Spielende.',
     info: 'Informationen',
     arena: 'Halle',
     start: 'Beginn',

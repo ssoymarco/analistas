@@ -5,12 +5,12 @@
  * provider. Owner decision: only NBA (+ NBA Cup final) and LNBP.
  *
  *   NBA       id 12   season "2026-2027"   12-minute quarters   box scores ✓  odds ✓
- *   NBA Cup   id 422  season 2026 (number) only the final weekend; no box scores
+ *   NBA Cup   id 422  season 2026 (number) knock-out rounds; box scores ✓ (not added to season lines)
  *   LNBP      id 63   season "2026-2027"   FIBA 10-minute quarters  box scores ✓ (since 2025-26)
  *
- * NBA Cup group games and the knock-out rounds before the final are listed
- * by the provider inside the NBA league (12) and count for the record; only
- * the final weekend lives in league 422.
+ * NBA Cup group games are listed by the provider inside the NBA league (12)
+ * and count for the record; the knock-out rounds live in league 422 (in 2026
+ * the quarter-finals of 4 and 5 December were already there).
  */
 
 import type { BkTeamRef } from '../shared/basketball/model';

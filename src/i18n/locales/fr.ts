@@ -1266,6 +1266,8 @@ const fr: TranslationKeys = {
     liveNoteBody: 'Celles de chaque joueur et de chaque équipe apparaissent à la fin du match.',
     noBoxStrong: 'Pas de statistiques.',
     noBoxBody: 'Elles ne sont pas disponibles pour ce match.',
+    boxSoonStrong: 'Statistiques en route.',
+    boxSoonBody: 'Celles de chaque joueur et de chaque équipe arrivent quelques minutes après la fin.',
     info: 'Informations',
     arena: 'Salle',
     start: 'Coup d\'envoi',
