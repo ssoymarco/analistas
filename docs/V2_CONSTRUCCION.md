@@ -624,6 +624,13 @@ de X apagados. Sigue apareciendo en Favoritos.». Las ligas llevan el pin (no av
   apagado, los avisos retrasados de ese partido sí llegan (los pidió para ese partido). En la búsqueda general no hay
   campana.
 
+### Lugar y mini tabla del equipo de béisbol desde el servidor (hecho el 6-dic-2026, sin ver en teléfono)
+
+En `BbTeamScreen`, el lugar de la franja y la mini tabla «En la tabla» salen de `bb_standings` (la misma tabla de la
+pestaña Tabla y del perfil de liga): LMP, la tabla de puntos; LMB, la zona del equipo; MLB, su liga para el lugar y
+su división para la mini tabla. Mientras llega, o si el servidor aún no tiene esa temporada (hoy solo existe la LMP
+2026-27), se calcula con los juegos como antes.
+
 ### Decisiones que faltan del dueño
 
 - Reloj de la tarjeta de fútbol: con segundos o solo «67'».
@@ -633,10 +640,13 @@ de X apagados. Sigue apareciendo en Favoritos.». Las ligas llevan el pin (no av
 
 ### Por construir
 
-- Renglón de Motor en la lista de Modo Estadio.
+- Modo Estadio de Motor (renglón en la lista, opciones en la campana del Gran Premio y ficha en su tarjeta). No es
+  solo un renglón: falta la parte del servidor. Los avisos de Motor salen con condiciones de temas que ya usan los
+  cinco temas que permite FCM, así que no cabe un tema de silencio más. La idea: el servidor suscribe el teléfono a
+  `f1_off_{sesión}` de las sesiones del Gran Premio y entrega tarde por token, evaluando la condición de cada aviso
+  contra los temas guardados de ese teléfono; los recordatorios no se retrasan. La temporada 2026 terminó el 6 de
+  diciembre: se construye antes del primer Gran Premio de 2027 (marzo).
 - Abrir los juegos de eliminatoria de temporadas pasadas de béisbol.
-- «Lugar» y mini tabla de la pantalla de equipo de béisbol: todavía se calculan en la app.
-- «Su camino en la tabla» y el cuadro de eliminatorias dentro del partido (ya diseñados en el prototipo).
 - Beta para otras personas (TestFlight) y Android.
 - Complemento de WordPress.
 
