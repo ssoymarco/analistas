@@ -704,7 +704,7 @@ nunca salía.
   liga (pasa en muchas: Liga 1 de Indonesia, por ejemplo), vuelve a preguntar cada 15 minutos. Se apaga con la misma
   guarda de cuota que el resto (menos de 300 consultas en el día).
 - Si la liga no tiene estadísticas, la tarjeta sale sin franja: no hay de dónde sacarlas.
-- **Necesita subir el servidor** (`scripts/subir-futbol.sh`). Comprobado con `scripts/fb-tests/la.check.js`; sin ver en
+- Servidor subido el 6-dic-2026 (`scripts/subir-futbol.sh`). Comprobado con `scripts/fb-tests/la.check.js`; sin ver en
   teléfono.
 
 ### Esqueletos de carga de la versión 2 (6-dic-2026)
@@ -734,8 +734,8 @@ copiarlos: cada uno calca las medidas de la pieza real que reemplaza y usa los g
 - `functions/src/nfl/detect.ts`; tabla de `docs/NOTIFICACIONES_REGLAS.md` al día. **Necesita subir el servidor**
   (`scripts/avisos-deportes.sh`; subido el 6-dic-2026).
 - Los avisos de inicio de NBA y béisbol se igualaron el mismo día: «🏀 ¡Empieza!» con «Lakers vs Celtics · NBA» abajo y
-  «⚾ ¡Play ball!» con «Yankees en Dodgers · MLB» abajo (la liga se queda porque hay varias). **Necesita subir**
-  `scripts/avisos-deportes.sh` (NBA) y `scripts/subir-beisbol.sh` (béisbol).
+  «⚾ ¡Play ball!» con «Yankees en Dodgers · MLB» abajo (la liga se queda porque hay varias). Subidos el 6-dic-2026
+  (`scripts/avisos-deportes.sh` y `scripts/subir-beisbol.sh`).
 
 ### Marcador viejo al volver a la app (6-dic-2026, sin ver en teléfono)
 
