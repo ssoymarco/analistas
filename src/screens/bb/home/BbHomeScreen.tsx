@@ -15,6 +15,7 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { Text } from '../../../ui/Text';
 import { lh, useV2 } from '../../../theme/v2';
+import { SkeletonPartidos } from '../../../components/Skeleton';
 import { SportHeader } from '../../../components/v2/SportHeader';
 import { SportMenu } from '../../../components/v2/SportMenu';
 import { GoTodayButton, GO_TODAY_MIN_DAYS } from '../../../components/v2/GoTodayButton';
@@ -178,7 +179,7 @@ export function BbHomeScreen() {
       <SwipeView style={{ flex: 1 }} onPrev={prevDay} onNext={nextDay}>
       <ScrollView {...tabBarScroll} style={{ flex: 1, backgroundColor: v.bg }} showsVerticalScrollIndicator={false}>
         <View style={s.list}>
-          {loading ? null : sections.length ? (
+          {loading ? <SkeletonPartidos /> : sections.length ? (
             <>
               {sections.map(sec => {
                 const hasLive = sec.games.some(g => g.status === 'live');

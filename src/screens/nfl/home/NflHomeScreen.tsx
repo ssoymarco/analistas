@@ -18,6 +18,7 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { Text } from '../../../ui/Text';
 import { lh, useV2 } from '../../../theme/v2';
+import { SkeletonPartidos } from '../../../components/Skeleton';
 import { SportHeader } from '../../../components/v2/SportHeader';
 import { SportMenu } from '../../../components/v2/SportMenu';
 import { GoTodayButton } from '../../../components/v2/GoTodayButton';
@@ -155,7 +156,7 @@ export function NflHomeScreen() {
       <SwipeView style={{ flex: 1 }} keys={weekKeys} current={week?.key ?? ''} onChange={swipeWeek}>
       <ScrollView {...tabBarScroll} style={{ flex: 1, backgroundColor: v.bg }} showsVerticalScrollIndicator={false}>
         <View style={s.list}>
-          {ix === undefined || (week && loading) ? null : days.length ? (
+          {ix === undefined || (week && loading) ? <SkeletonPartidos /> : days.length ? (
             <>
               {days.map(d => (
                 <View key={d.key} style={[s.sec, { backgroundColor: v.card }]}>

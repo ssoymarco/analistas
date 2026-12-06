@@ -27,7 +27,7 @@ import { lh, useV2 } from '../../../theme/v2';
 import { RoundButton } from '../../../ui/v2/RoundButton';
 import { BackIcon, ShareIcon, SportIcon } from '../../../ui/v2/icons';
 import { Note } from '../../../ui/v2/Blk';
-import { SkeletonMatchDetail } from '../../../components/Skeleton';
+import { SkeletonPane } from '../../../components/Skeleton';
 import { useFavorites } from '../../../contexts/FavoritesContext';
 import { useTimeFormat } from '../../../contexts/TimeFormatContext';
 import { reportTabBarScroll, useTabBarSpace } from '../../../navigation/tabBar';
@@ -181,7 +181,7 @@ export function F1GpScreen({ route }: { route: { params: Params } }) {
       <>
         <View style={s.top}>{back}</View>
         <View style={s.pane}>
-          {loading ? <SkeletonMatchDetail /> : <Note strong={t('f1g.notFoundB')}>{t('f1g.notFound')}</Note>}
+          {loading ? <SkeletonPane /> : <Note strong={t('f1g.notFoundB')}>{t('f1g.notFound')}</Note>}
         </View>
       </>,
     );

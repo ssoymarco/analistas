@@ -21,7 +21,7 @@ import { RoundButton } from '../../../ui/v2/RoundButton';
 import { BackIcon, BellIcon, CheckIcon, ClockIcon, ShareIcon } from '../../../ui/v2/icons';
 import { TeamLogo } from '../../../ui/v2/TeamLogo';
 import { Note } from '../../../ui/v2/Blk';
-import { SkeletonMatchDetail } from '../../../components/Skeleton';
+import { SkeletonMatch, SkeletonPane, SkeletonTable } from '../../../components/Skeleton';
 import { useFavorites, sportFollowKey } from '../../../contexts/FavoritesContext';
 import { useTimeFormat } from '../../../contexts/TimeFormatContext';
 import { reportTabBarScroll, useTabBarSpace } from '../../../navigation/tabBar';
@@ -221,7 +221,7 @@ export function BkMatchScreen({ route }: { route: { params: { gameId: number | s
       <>
         <View style={s.top}>{back}</View>
         <View style={s.pane}>
-          {loading ? <SkeletonMatchDetail /> : <Note strong={t('bkm.notFoundStrong')}>{t('bkm.notFoundBody')}</Note>}
+          {loading ? <SkeletonMatch /> : <Note strong={t('bkm.notFoundStrong')}>{t('bkm.notFoundBody')}</Note>}
         </View>
       </>,
     );
@@ -310,10 +310,10 @@ export function BkMatchScreen({ route }: { route: { params: { gameId: number | s
 
   const pane = (() => {
     if (tab === 'resumen') return sched ? <PreviaPane {...paneProps} /> : <ResumenPane {...paneProps} />;
-    if ((tab === 'jug' || tab === 'stats') && detail === undefined) return <SkeletonMatchDetail />;
+    if ((tab === 'jug' || tab === 'stats') && detail === undefined) return <SkeletonPane />;
     if (tab === 'jug') return <JugadoresPane {...paneProps} />;
     if (tab === 'stats') return <EquiposPane {...paneProps} />;
-    if (tab === 'tabla') return standings === undefined && !(ko && view.past) ? <SkeletonMatchDetail /> : <TablaPane {...paneProps} />;
+    if (tab === 'tabla') return standings === undefined && !(ko && view.past) ? <SkeletonTable /> : <TablaPane {...paneProps} />;
     return <HistorialPane {...paneProps} />;
   })();
 

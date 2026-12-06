@@ -5,7 +5,8 @@
 // carrera por carrera, contra su compañero y el siguiente Gran Premio),
 // Resultados (cada Gran Premio) y Trayectoria (ficha, carrera y equipos).
 import React, { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { SkeletonPane } from '../../../components/Skeleton';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../../ui/Text';
 import { lh, useV2 } from '../../../theme/v2';
@@ -61,7 +62,7 @@ export function F1DriverScreen({ route }: { route: { params: { driverId: string 
   if (!doc || !p || !dr) {
     return (
       <F1Shell top={top} head={null} tabs={null} tab={tab} onTab={setTab}>
-        {doc === undefined ? <ActivityIndicator color={v.t3} style={{ marginTop: 24 }} /> : <Note>{t('f1p.noData')}</Note>}
+        {doc === undefined ? <SkeletonPane /> : <Note>{t('f1p.noData')}</Note>}
       </F1Shell>
     );
   }

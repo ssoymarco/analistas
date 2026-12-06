@@ -32,7 +32,7 @@ import { RoundButton } from '../../../ui/v2/RoundButton';
 import { BackIcon, BellIcon, CheckIcon, ClockIcon, ShareIcon } from '../../../ui/v2/icons';
 import { TeamLogo } from '../../../ui/v2/TeamLogo';
 import { Note } from '../../../ui/v2/Blk';
-import { SkeletonMatchDetail } from '../../../components/Skeleton';
+import { SkeletonMatch } from '../../../components/Skeleton';
 import { useFavorites } from '../../../contexts/FavoritesContext';
 import { useTimeFormat } from '../../../contexts/TimeFormatContext';
 import { reportTabBarScroll, useTabBarSpace } from '../../../navigation/tabBar';
@@ -266,7 +266,7 @@ export function BbMatchScreen({ route }: { route: { params: { gameId: number | s
       <>
         <View style={s.top}>{back}</View>
         <View style={s.pane}>
-          {loading || (game && season === undefined) ? <SkeletonMatchDetail /> : <Note strong={t('bbm.notFoundStrong')}>{t('bbm.notFoundBody')}</Note>}
+          {loading || (game && season === undefined) ? <SkeletonMatch /> : <Note strong={t('bbm.notFoundStrong')}>{t('bbm.notFoundBody')}</Note>}
         </View>
       </>,
     );

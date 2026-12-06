@@ -20,7 +20,7 @@ import { scoreFont } from '../../theme/fonts';
 import { RoundButton } from '../../ui/v2/RoundButton';
 import { BackIcon, BellIcon, CheckIcon, ClockIcon, ShareIcon } from '../../ui/v2/icons';
 import { TeamLogo } from '../../ui/v2/TeamLogo';
-import { SkeletonMatchDetail } from '../../components/Skeleton';
+import { SkeletonPane } from '../../components/Skeleton';
 import { MatchNotificationsSheet } from '../../components/MatchNotificationsSheet';
 import { EstadioSheet } from '../../components/EstadioSheet';
 import { useFixtureDetail } from '../../hooks/useFixtureDetail';
@@ -496,7 +496,7 @@ export const MatchScreen: React.FC<Props> = ({ route }) => {
         <PageScrollContext.Provider value={pageScroll}>
         <SwipeView style={s.pane} keys={tabKeys} current={tab} onChange={goTab}>
           {loading && !detail ? (
-            <SkeletonMatchDetail />
+            <SkeletonPane />
           ) : tab === 'resumen' ? (
             pre ? <PreviaPane {...paneProps} /> : <ResumenPane {...paneProps} />
           ) : tab === 'alin' ? (

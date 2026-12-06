@@ -26,7 +26,7 @@ import { RoundButton } from '../../../ui/v2/RoundButton';
 import { BackIcon, BellIcon, CheckIcon, ClockIcon, ShareIcon } from '../../../ui/v2/icons';
 import { TeamLogo } from '../../../ui/v2/TeamLogo';
 import { Note } from '../../../ui/v2/Blk';
-import { SkeletonMatchDetail } from '../../../components/Skeleton';
+import { SkeletonMatch, SkeletonPane, SkeletonTable } from '../../../components/Skeleton';
 import { useFavorites, sportFollowKey } from '../../../contexts/FavoritesContext';
 import { useTimeFormat } from '../../../contexts/TimeFormatContext';
 import { reportTabBarScroll, useTabBarSpace } from '../../../navigation/tabBar';
@@ -218,7 +218,7 @@ export function NflMatchScreen({ route }: { route: { params: { gameId: number | 
       <>
         <View style={s.top}>{back}</View>
         <View style={s.pane}>
-          {loading ? <SkeletonMatchDetail /> : <Note strong={t('nflm.notFoundStrong')}>{t('nflm.notFoundBody')}</Note>}
+          {loading ? <SkeletonMatch /> : <Note strong={t('nflm.notFoundStrong')}>{t('nflm.notFoundBody')}</Note>}
         </View>
       </>,
     );
@@ -297,9 +297,9 @@ export function NflMatchScreen({ route }: { route: { params: { gameId: number | 
 
   const pane = (() => {
     if (tab === 'resumen') return sched ? <PreviaPane {...paneProps} /> : <ResumenPane {...paneProps} />;
-    if (tab === 'stats') return detail === undefined ? <SkeletonMatchDetail /> : <StatsPane {...paneProps} />;
-    if (tab === 'alin') return teams === undefined || (!sched && detail === undefined) ? <SkeletonMatchDetail /> : <AlinPane {...paneProps} />;
-    if (tab === 'tabla') return standings === undefined ? <SkeletonMatchDetail /> : <TablaPane {...paneProps} />;
+    if (tab === 'stats') return detail === undefined ? <SkeletonPane /> : <StatsPane {...paneProps} />;
+    if (tab === 'alin') return teams === undefined || (!sched && detail === undefined) ? <SkeletonPane /> : <AlinPane {...paneProps} />;
+    if (tab === 'tabla') return standings === undefined ? <SkeletonTable /> : <TablaPane {...paneProps} />;
     return <HistorialPane {...paneProps} />;
   })();
 

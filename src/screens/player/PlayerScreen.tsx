@@ -14,6 +14,7 @@ import type { NativeStackNavigationProp, NativeStackScreenProps } from '@react-n
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../ui/Text';
 import { lh, useV2 } from '../../theme/v2';
+import { SkeletonPane } from '../../components/Skeleton';
 import { RoundButton } from '../../ui/v2/RoundButton';
 import { BackIcon, ShareIcon } from '../../ui/v2/icons';
 import { TeamLogo } from '../../ui/v2/TeamLogo';
@@ -195,10 +196,7 @@ export function PlayerScreen({ route }: Props) {
         {/* 2 · Contenido de la pestaña */}
         <SwipeView style={s.pane} keys={TABS} current={tab} onChange={goTab}>
           {loading ? (
-            <>
-              <View style={[s.skel, { backgroundColor: v.card, height: 150 }]} />
-              <View style={[s.skel, { backgroundColor: v.card, height: 210 }]} />
-            </>
+            <SkeletonPane />
           ) : failed ? (
             <View style={[s.fail, { backgroundColor: v.card }]}>
               <Text style={{ color: v.t2, fontSize: 13, lineHeight: 19, textAlign: 'center' }}>{t('px.loadFailed')}</Text>
@@ -247,6 +245,5 @@ const s = StyleSheet.create({
   pt: { flexGrow: 1, alignItems: 'center', paddingTop: 12, paddingHorizontal: 12, paddingBottom: 10, borderBottomWidth: 2 },
   ptText: { fontSize: 13, lineHeight: lh(13) },
   pane: { gap: 12, paddingTop: 14, paddingHorizontal: 16, paddingBottom: 30 },
-  skel: { borderRadius: 14, opacity: 0.6 },
   fail: { borderRadius: 14, paddingVertical: 28, paddingHorizontal: 20 },
 });

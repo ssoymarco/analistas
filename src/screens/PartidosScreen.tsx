@@ -494,9 +494,7 @@ export const PartidosScreen: React.FC = () => {
         )}
         <View style={{ height: 12 }} />
         {loading || (filteredLeagues.length === 0 && pendingOtherCount > 0) ? (
-          <View style={{ paddingTop: 8 }}>
-            <SkeletonPartidos />
-          </View>
+          <SkeletonPartidos />
         ) : filteredLeagues.length === 0 ? (
           <EmptyDay
             today={isToday(selectedDate)}

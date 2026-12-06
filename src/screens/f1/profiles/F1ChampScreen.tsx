@@ -4,7 +4,8 @@
 // (con los líderes), Por carrera y Evolución; una anterior, Tabla, Carreras y
 // Escuderías, tal como terminó. Pilotos / Constructores se elige arriba del panel.
 import React, { useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { SkeletonPane } from '../../../components/Skeleton';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../../ui/Text';
 import { lh, useV2 } from '../../../theme/v2';
@@ -71,7 +72,7 @@ export function F1ChampScreen({ route }: { route?: { params?: { season?: string;
   );
 
   let pane: React.ReactNode;
-  if (doc === undefined) pane = <ActivityIndicator color={v.t3} style={{ marginTop: 24 }} />;
+  if (doc === undefined) pane = <SkeletonPane />;
   else if (!doc || !p) pane = <Note>{t('f1p.noData')}</Note>;
   else if (past && hist.loading) pane = <Note>{t('f1p.past.loading', { season: seasonWord(season, t) })}</Note>;
   else if (past && !hd) pane = <Note strong={t('f1p.past.failStrong')}>{t('f1p.past.failText')}</Note>;

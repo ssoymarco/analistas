@@ -707,6 +707,24 @@ nunca salía.
 - **Necesita subir el servidor** (`scripts/subir-futbol.sh`). Comprobado con `scripts/fb-tests/la.check.js`; sin ver en
   teléfono.
 
+### Esqueletos de carga de la versión 2 (6-dic-2026)
+
+El dueño notó que al cambiar de día salía un esqueleto de la versión 1 (azulado, `#252840`, con las formas de las
+pantallas viejas). El prototipo no tiene esqueletos (sus datos ya están en la página), así que no hay de dónde
+copiarlos: cada uno calca las medidas de la pieza real que reemplaza y usa los grises neutros de la versión 2.
+`src/components/Skeleton.tsx` se rehízo entero:
+
+- `SkeletonPartidos`: tarjetas de liga con sus partidos (medidas de `LeagueSection` y `MatchCard`). Inicio de fútbol
+  y, nuevo, de NBA, NFL y béisbol, que antes se quedaban en blanco mientras cargaban.
+- `SkeletonPane`: bloques de una pestaña de detalle (medidas de `Blk`). Partido, equipo y jugador de fútbol, y los
+  perfiles de NBA, NFL, béisbol y F1, que antes mostraban una rueda de carga o dos cuadros lisos.
+- `SkeletonMatch`: un partido del que aún no se sabe nada (NBA, NFL, béisbol). `SkeletonTable`: las tablas de NBA y NFL.
+- `SkeletonNoticias`: portada y lista; Noticias antes se quedaba en blanco.
+- Los nombres de la versión 1 (`SkeletonMatchDetail`, etc.) siguen existiendo solo para que compilen las pantallas
+  viejas, que ya no se montan (`src/screens/*Screen.tsx` y `src/screens/matchDetail/`, salvo `CoachDetailModal`).
+- Se quedan como texto, a propósito: «Cargando la temporada…» de las temporadas pasadas (dice qué está cargando).
+- Vistos dibujados en navegador (claro y oscuro); sin ver en teléfono.
+
 ### Decisiones que faltan del dueño
 
 - Reloj de la tarjeta de fútbol: con segundos o solo «67'».

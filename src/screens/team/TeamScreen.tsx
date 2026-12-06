@@ -20,7 +20,7 @@ import { RoundButton } from '../../ui/v2/RoundButton';
 import { BackIcon, ShareIcon } from '../../ui/v2/icons';
 import { TeamLogo } from '../../ui/v2/TeamLogo';
 import { Note } from '../../ui/v2/Blk';
-import { SkeletonTeamDetail } from '../../components/Skeleton';
+import { SkeletonPane } from '../../components/Skeleton';
 import { useTeamDetail } from '../../hooks/useTeamDetail';
 import { useFavorites } from '../../contexts/FavoritesContext';
 import { reportTabBarScroll, useTabBarSpace } from '../../navigation/tabBar';
@@ -264,7 +264,7 @@ export function TeamScreen({ route }: Props) {
         {/* 2 · Contenido de la pestaña */}
         <SwipeView style={s.pane} keys={tabKeys} current={cur} onChange={goTab}>
           {!paneProps ? (
-            loading ? <SkeletonTeamDetail /> : <Note strong={t('tx.errorStrong')}>{error ? t('tx.error') : ''}</Note>
+            loading ? <SkeletonPane /> : <Note strong={t('tx.errorStrong')}>{error ? t('tx.error') : ''}</Note>
           ) : cur === 'resumen' ? (
             <ResumenPane {...paneProps} />
           ) : cur === 'partidos' ? (
