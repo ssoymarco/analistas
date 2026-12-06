@@ -111,7 +111,8 @@ export const bbDaily = onSchedule(
 
 export const bbOnDemand = onCall(
   {
-    timeoutSeconds: 60,
+    // Loading a whole season with its game rows (a league out of season) writes about 2,500 documents.
+    timeoutSeconds: 120,
     memory: '512MiB',
     region: REGION,
     secrets: [APISPORTS_BASEBALL_KEY],

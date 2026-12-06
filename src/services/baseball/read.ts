@@ -24,7 +24,8 @@
 import {
   collection, doc, getCountFromServer, getDoc, onSnapshot, query, where, type Unsubscribe,
 } from 'firebase/firestore';
-import { db } from '../firebase';
+import { getFunctions, httpsCallable } from 'firebase/functions';
+import app, { db } from '../firebase';
 import { localDayRange } from '../football/base';
 import {
   BB_COL, BB_LG_OF, bbClubOf, bbProviderId, bbSeasonKey, bbSeasonLabel, bbTeamInfo, parseIndexGame,
@@ -185,6 +186,26 @@ const TTL_MS = 10 * 60 * 1000;
 const indexCache = new Map<string, { at: number; value: BbSeasonIndex | null }>();
 const indexInFlight = new Map<string, Promise<BbSeasonIndex | null>>();
 
+const seasonAsked = new Map<string, Promise<boolean>>();
+
+/**
+ * La temporada que hoy se muestra de una liga, cuando el servidor no la tiene: una liga fuera de temporada (la MLB en
+ * diciembre) no la lleva el calendario del servidor, así que se le pide una vez (`bbOnDemand`, `kind: 'season'`: baja
+ * la temporada con sus juegos, 1 consulta, una sola vez para todos). Una vez por sesión; `true` si quedó guardada.
+ */
+export function askBbSeason(leagueId: string, season: string): Promise<boolean> {
+  if (!BB_LKS.some(k => BB_LEAGUE_ID[k] === leagueId) || season !== bbCurrentSeason(bbLeagueKeyOfId(leagueId))) return Promise.resolve(false);
+  const key = bbSeasonKey(leagueId, season);
+  let p = seasonAsked.get(key);
+  if (!p) {
+    const fn = httpsCallable<{ kind: 'season'; leagueId: string; season: string }, { ok: boolean; source: string }>(
+      getFunctions(app, 'us-central1'), 'bbOnDemand', { timeout: 90_000 });
+    p = fn({ kind: 'season', leagueId, season }).then(res => !!res.data?.ok && res.data.source === 'fetched').catch(() => false);
+    seasonAsked.set(key, p);
+  }
+  return p;
+}
+
 /** El calendario de una temporada (null si el servidor no lo tiene). */
 export function getBbSeasonIndex(leagueId: string, season: string): Promise<BbSeasonIndex | null> {
   const key = bbSeasonKey(leagueId, season);
@@ -193,7 +214,8 @@ export function getBbSeasonIndex(leagueId: string, season: string): Promise<BbSe
   const pending = indexInFlight.get(key);
   if (pending) return pending;
   const p = getDoc(doc(db, BB_COL.seasonIndex, key))
-    .then(snap => {
+    .then(async first => {
+      const snap = !first.exists() && (await askBbSeason(leagueId, season)) ? await getDoc(doc(db, BB_COL.seasonIndex, key)) : first;
       const value = snap.exists() ? readIndex(snap.data() as BbSeasonIndexDoc, leagueId, season) : null;
       indexCache.set(key, { at: Date.now(), value });
       return value;
@@ -355,7 +377,8 @@ export function getBbStandings(leagueId: string, season: string): Promise<BbStan
   const pending = standInFlight.get(key);
   if (pending) return pending;
   const p = getDoc(doc(db, BB_COL.standings, key))
-    .then(snap => {
+    .then(async first => {
+      const snap = !first.exists() && (await askBbSeason(leagueId, season)) ? await getDoc(doc(db, BB_COL.standings, key)) : first;
       const value = snap.exists() ? (snap.data() as BbStandingsDoc) : null;
       standCache.set(key, { at: Date.now(), value });
       return value;

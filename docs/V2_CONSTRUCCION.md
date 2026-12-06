@@ -648,6 +648,20 @@ Las fichas de cada serie en «Temporadas anteriores» (`BbPastLeague`) abren el 
 - Comprobado con cinco juegos reales (MLB 2016 y 2020, LMB 2021 y 2023, LMP 2019-20). Sin ver en teléfono. Antes de
   subir el servidor, la ficha abre la pantalla y dice que no se encontró el juego.
 
+### MLB y LMB no cargaban fuera de temporada (arreglado el 6-dic-2026, falta subir el servidor)
+
+El dueño buscó MLB: la liga decía «Aún no hay datos de esta temporada» y los equipos «No encontramos este equipo». El
+calendario del servidor solo lleva las ligas en temporada, y el servidor de béisbol se subió cuando la MLB y la LMB ya
+habían terminado: su 2026 (la que la app muestra hasta marzo) nunca se cargó.
+
+- **Servidor**: `bbOnDemand { kind: 'season' }` carga la temporada de una liga fuera de temporada (antes la confundía
+  con «en curso» si el proveedor seguía en ese año, como la LMB) y, si es la que la app muestra hoy, también escribe
+  todos sus juegos (`bb_meta/rows_{liga}_{año}` lo marca). Abrir un juego de esa temporada que no esté guardado la carga.
+- **App**: si falta el índice o la tabla de la temporada que se muestra, se le pide al servidor una vez por sesión
+  (`askBbSeason` en `services/baseball/read.ts`) y se vuelve a leer.
+- La MLB 2026 se cargó a mano el mismo día (índice y tabla, sin juegos) con la función pública; la LMB y los juegos de
+  la MLB esperan a que se suba el servidor.
+
 ### Decisiones que faltan del dueño
 
 - Reloj de la tarjeta de fútbol: con segundos o solo «67'».

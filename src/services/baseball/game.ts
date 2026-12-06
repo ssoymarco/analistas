@@ -32,7 +32,7 @@ import {
 } from './types';
 import { buildSeason, pastSeason, type Season } from '../../screens/bb/match/model';
 import { bbhEntry, bbhSeason } from './history';
-import { bbCurrentSeason, bbLeagueKeyOfId } from './read';
+import { askBbSeason, bbCurrentSeason, bbLeagueKeyOfId } from './read';
 
 const REGION = 'us-central1';
 const CALL_TIMEOUT_MS = 25_000;
@@ -181,10 +181,13 @@ export async function loadSeason(leagueId: string, season: string): Promise<Seas
   const key = bbSeasonKey(leagueId, season);
   const past = pastOf(leagueId, season);
   if (past) return past;
-  const [ix, st] = await Promise.all([
-    readBb<BbSeasonIndexDoc>(`${BB_COL.seasonIndex}/${key}`),
-    readBb<BbStandingsDoc>(`${BB_COL.standings}/${key}`),
+  const read = (maxAgeMs?: number) => Promise.all([
+    readBb<BbSeasonIndexDoc>(`${BB_COL.seasonIndex}/${key}`, maxAgeMs),
+    readBb<BbStandingsDoc>(`${BB_COL.standings}/${key}`, maxAgeMs),
   ]);
+  let [ix, st] = await read();
+  // Liga fuera de temporada: el servidor no la tiene hasta que alguien la pide.
+  if (!ix && (await askBbSeason(leagueId, season))) [ix, st] = await read(0);
   if (!ix) return null;
   const prev = seasons.get(key);
   // El mismo índice: la misma temporada (lo calculado se guarda en ella).
