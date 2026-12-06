@@ -63,6 +63,10 @@ def weekend(rs):
                 s['grid'] = [[x['driver']['id'], (x['team'] or {}).get('id'), x['position'], x['time']] for x in get(f"rankings/startinggrid?race={r['id']}") or []]
                 s['fast'] = [[x['driver']['id'], x['position'], x['lap'], x['time'], num(x['avg_speed'])] for x in get(f"rankings/fastestlaps?race={r['id']}") or []]
                 s['pits'] = [[x['driver']['id'], x['stops'], x['lap'], x['time'], x['total_time']] for x in get(f"pitstops?race={r['id']}") or []]
+                if s['pits'] and not any(x[7] for x in s['R']):      # recién terminada: la tabla aún trae 0 paradas y las paradas ya están
+                    n = {}
+                    for x in s['pits']: n[x[0]] = max(n.get(x[0], 0), x[1] or 0)
+                    for x in s['R']: x[7] = n.get(x[0], 0)
         elif s['k'] == 'race': s['laps'] = r['laps']['total']
         out.append(s)
     for s in out:
@@ -104,11 +108,18 @@ for y in range(2025, 2011, -1):                # ganadores anteriores en el mism
         for g in G:
             if g['cid'] == r['circuit']['id'] and not g.get('x'):
                 g.setdefault('H', []).append([y] + [x['driver']['id'] for x in res[:3]] + [grid[0]['driver']['id'] if grid else None])
+if os.path.exists(S + '/hist_f1.json'):          # 2012-2024 ya no cambian: guardados aparte para no volver a pedir 13 temporadas
+    HF = json.load(open(S + '/hist_f1.json'))
+    for i, n in HF['N'].items(): NAMES.setdefault(int(i), tuple(n))
+    for g in G:
+        if g.get('x'): continue
+        have = {h[0] for h in g.get('H', [])}; add = [h for h in HF['H'].get(str(g['cid']), []) if h[0] not in have]
+        if add: g['H'] = sorted(g.get('H', []) + add, key=lambda h: -h[0])
 used = {x[0] for g in G for s in g['S'] for x in s.get('R', [])} | {d for p in prev.values() for d in p['pod']} | {x['driver']['id'] for x in get('rankings/drivers?season=2026')} | {d for g in G for h in g.get('H', []) for d in h[1:] if d}
 from PIL import Image
 def webp(src, dst, w):
     try: im = Image.open(IMG + src).convert('RGBA')
-    except Exception: return 0
+    except Exception: return int(os.path.exists(S + '/proto/img/' + dst))      # sin el original: se queda la imagen ya armada
     if im.width > w: im = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
     im.save(S + '/proto/img/' + dst, 'WEBP', quality=82, method=6); return 1
 D = {}
