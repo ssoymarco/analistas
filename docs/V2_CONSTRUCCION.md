@@ -574,8 +574,9 @@ El servidor dio el final a las 9:10:52 pm; el último punto fue a las 9:07:50. L
 1. **Cartel «image not available» en NFL.** El proveedor lo manda cuando no tiene foto (150×150; las reales miden
    250×194). `CaraJugador` lo reconoce por el tamaño y pinta la silueta común. Solo aplica a direcciones de NFL.
 2. **Leyenda de «Hacia dónde se inclina».** En fútbol, NBA, NFL y béisbol (el bloque ya existe en los cuatro) ahora dice
-   «Probabilidad estimada con datos del mercado. Es información, no una recomendación.», en los 7 idiomas. Quedan dos
-   textos de béisbol que dicen «el mercado publica los momios el día del juego» (`noLineBody`, `leanNoteBody`).
+   «Probabilidad estimada con datos del mercado. Es información, no una recomendación.», en los 7 idiomas. Los dos textos de béisbol que
+   decían «el mercado publica los momios el día del juego» ahora dicen «los datos del mercado se publican el día del
+   juego» (decisión del dueño, 6-dic-2026).
 3. **Guardar la imagen de alineaciones.** La vista previa medía 0 de alto y la captura fallaba en silencio: la tarjeta
    ahora tiene alto de reserva y, si la captura falla, se avisa. Falta verlo en el teléfono.
 4. **Perfiles de jugador de fútbol vacíos.** El servidor rechazaba toda petición de la app («Daily data budget
