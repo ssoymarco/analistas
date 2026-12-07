@@ -452,6 +452,8 @@ export function matchFingerprint(d: Partial<FbMatchDoc>): string {
     d.homeYellowCards, d.awayYellowCards, d.liveStats?.join(','),
     d.venueName, d.referee, d.round, d.league,
     d.liveClock?.periodStartedAt, d.liveClock?.periodMinuteOffset,
+    // Only when the row carries it: the fingerprints of every other row stay as they were.
+    ...(d.finalHoldAt === undefined ? [] : [`h${d.finalHoldAt}`]),
   ].map(v => (v === undefined ? '~' : String(v))).join('|');
 }
 

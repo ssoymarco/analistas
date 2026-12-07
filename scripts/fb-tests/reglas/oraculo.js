@@ -101,6 +101,13 @@ function eventosDe(p) {
     if (r.st === 'P' && !visto.pen) { visto.pen = true; pon({ tipo: 'penaltiesStart', fila: 'F20' }); }
     if (['SUSP', 'INT', 'ABD'].includes(r.st) && ['1H', '2H', 'ET', 'P', 'LIVE'].includes(a.st) && !visto.susp) { visto.susp = true; pon({ tipo: 'matchSuspended', fila: 'F21' }); }
 
+    // Eliminatoria empatada que llega a «terminado» a los 90: «Fin de los 90 minutos» en el acto, una vez
+    // (dueño, 7-dic-2026); el «Final» de verdad sale después de la espera, o viene la prórroga.
+    if (r.st === 'FT' && [...EN_JUEGO, 'SUSP', 'INT'].includes(a.st) && g[0] === g[1] && !visto.r90
+        && ELIMINATORIA(p.meta.liga.round) && !SIN_PRORROGA(p.meta.liga)) {
+      visto.r90 = true; pon({ tipo: 'regulationEnd', fila: 'F27' });
+    }
+
     if (i === iFinal) {
       // Eliminatoria empatada en «terminado»: el «Final» sale después de la espera (si no vino la prórroga).
       const espera = r.st === 'FT' && g[0] === g[1] && ELIMINATORIA(p.meta.liga.round) && !SIN_PRORROGA(p.meta.liga) ? ESPERA_FINAL : 0;
@@ -146,7 +153,7 @@ function eventosDe(p) {
 const PREVIOS = new Set(['lineups', 'playerLineup', 'matchReminder', 'kickoffDelayed', 'matchStart']);
 const INTERRUPTOR = {
   goal: 'goals', goalCancelled: 'goals', redCard: 'redCards', redCardCancelled: 'redCards', yellowCard: 'yellowCards',
-  substitution: 'substitutions', halftime: 'fases', secondHalfStart: 'fases', extraTimeStart: 'fases', penaltiesStart: 'fases',
+  substitution: 'substitutions', halftime: 'fases', secondHalfStart: 'fases', extraTimeStart: 'fases', penaltiesStart: 'fases', regulationEnd: 'fases',
   matchSuspended: 'fases', matchEnd: 'fases', matchStart: 'matchStart', kickoffDelayed: 'matchStart', lineups: 'lineups',
   matchReminder: 'matchReminder',
 };
@@ -218,6 +225,7 @@ const TITULO = {
   yellowCard: /^🟨 Tarjeta amarilla$/u,
   substitution: /^🔄 Cambios? · .+$/u,
   extraTimeStart: /^⏱️ ¡Prórroga!$/u,
+  regulationEnd: /^⏱️ Fin de los 90 minutos$/u,
   penaltiesStart: /^🥅 ¡Tanda de penales!$/u,
   matchSuspended: /^⚠️ Partido suspendido$/u,
   matchReminder: /^⏰ ¡El partido comienza pronto!$/u,

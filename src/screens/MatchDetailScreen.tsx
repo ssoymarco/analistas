@@ -700,6 +700,8 @@ export const MatchDetailScreen: React.FC<Props> = ({ route }) => {
                     ? t('matchStatus.halfTimeLong')
                     : displayMatch.stateLabel === 'ETB'
                     ? t('matchStatus.etBreak')
+                    : displayMatch.stateLabel === 'R90'
+                    ? t('matchStatus.regulationEnd')
                     : displayMatch.stateLabel === 'PEN'
                     ? `EN VIVO · ${t('matchStatus.penalties', { defaultValue: 'Penales' })}`
                     : `EN VIVO · ${liveClock ?? `${displayMatch.minute ?? displayMatch.time}'`}`}
@@ -1010,6 +1012,8 @@ export const MatchDetailScreen: React.FC<Props> = ({ route }) => {
                   ? t('matchStatus.halfTimeLong')
                   : displayMatch.stateLabel === 'ETB'
                   ? t('matchStatus.etBreak')
+                  : displayMatch.stateLabel === 'R90'
+                  ? t('matchStatus.regulationEnd')
                   : displayMatch.stateLabel === 'PEN'
                   ? t('matchStatus.penalties', { defaultValue: 'Penales' })
                   : liveClock ?? `${displayMatch.minute ?? displayMatch.time}'`

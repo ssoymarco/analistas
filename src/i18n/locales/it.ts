@@ -3473,6 +3473,7 @@ const it: TranslationKeys = {
   // ── Match statuses ─────────────────────────────────────────────────────────
   matchStatus: {
     etBreak: 'Supplementari',
+    regulationEnd: "Fine dei 90'",
     finished: 'FT',
     live: 'IN DIRETTA',
     halfTime: 'PT',

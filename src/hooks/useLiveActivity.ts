@@ -69,6 +69,7 @@ export function phaseFromMatch(match: Match): LiveActivityPhase {
     case '2T':   return '2H';
     case 'ET':   return 'ET';
     case 'ETB':  return 'ET'; // break pre/entre prórroga
+    case 'R90':  return 'ET'; // el «Final» en espera: la tarjeta sigue abierta (espejo del servidor)
     case 'PEN':  return 'PEN';
     case 'SUSP':
     case 'INT':  return 'SUSP';
@@ -235,7 +236,10 @@ export function buildLiveScoreAttributes(match: Match): LiveScoreAttributes {
 
 export function buildActivityState(match: Match): MatchActivityState {
   const phase = phaseFromMatch(match);
-  const anchor = match.liveClock;
+  // Descanso de la prórroga y «Final» en espera: fase 'ET' sin reloj ni minuto (espejo del servidor).
+  const held = match.stateLabel === 'R90';
+  const isBreak = held || match.stateLabel === 'ETB';
+  const anchor = isBreak ? undefined : match.liveClock;
   const ticks = TICKING.has(phase) && !!anchor && anchor.periodStartedAt > 0;
   return {
     homeScore: match.homeScore ?? 0,
@@ -246,7 +250,7 @@ export function buildActivityState(match: Match): MatchActivityState {
     // Fallback sin ancla (espejo de buildStateFromMatchDoc del server):
     // minuto estático en el widget cuando la fase corre pero SM no manda
     // el ancla del período (amistosos de bajo perfil).
-    minute: !ticks && TICKING.has(phase) && typeof match.minute === 'number'
+    minute: !ticks && !isBreak && TICKING.has(phase) && typeof match.minute === 'number'
       ? match.minute
       : undefined,
     kickoffAt: phase === 'pre' ? kickoffUnixSeconds(match) : undefined,
@@ -259,6 +263,9 @@ export function buildActivityState(match: Match): MatchActivityState {
     // (espejo de buildStateFromMatchDoc). Sin esto, cada actualización local
     // con el app abierta borraba la línea que el push acababa de pintar.
     lastEventText: phase !== 'pre' && match.lastEvent ? match.lastEvent : undefined,
+    // El mismo texto que manda el servidor (el widget lo pinta en vez del de la fase).
+    status: held ? "Fin de los 90'" : undefined,
+    statusShort: held ? "90'" : undefined,
     ...(phase !== 'pre' ? richState(match) : {}),
   };
 }

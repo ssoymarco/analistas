@@ -159,7 +159,8 @@ export function computeLiveMinuteSeconds(
   }
   // 'ETB' = terminaron los 90', viene prórroga (o entre tiempos extra) —
   // reloj congelado, el caller pinta la etiqueta "Tiempos extra".
-  if (match.stateLabel === 'ETB') {
+  // 'R90' = igual, pero aún no se sabe si habrá prórroga (el «Final» en espera).
+  if (match.stateLabel === 'ETB' || match.stateLabel === 'R90') {
     return { minute: 90, seconds: 0, isHalfTime: true, isStoppage: false };
   }
 

@@ -930,15 +930,37 @@ Semifinal de vuelta, global 1-1. El aviso de Analistas llegó unos 10 minutos de
   - un partido de **ida** tampoco espera (`first-leg.ts › hasReturnLeg`: los mismos equipos se vuelven a ver en la
     misma ronda). Antes, una ida empatada también salía 8 minutos tarde.
   Siguen esperando 8 minutos las eliminatorias que sí pueden seguir (partido único empatado, o vuelta con el global
-  empatado fuera de la Liguilla). **Decisión pendiente del dueño:** en esos casos, avisar al momento «Fin de los 90
-  minutos» y después el final verdadero, o seguir esperando.
+  empatado fuera de la Liguilla). El dueño eligió (7-dic-2026) avisar al momento «Fin de los 90 minutos» y después
+  el final verdadero: ver la sección siguiente.
 - **El resto (1 a 3 minutos) es del proveedor**, que confirma el final después del silbatazo; es lo que se vio en la
   tarjeta de la pantalla de bloqueo, que no espera. Desde aquí no se puede quitar.
-- Pendiente visto al revisar: en iPhone la tarjeta se cierra con el «terminado» de los 90; si el partido sigue a
-  prórroga, esa tarjeta ya no se actualiza (una tarjeta cerrada no se puede reabrir). Falta mantenerla abierta
-  mientras el «Final» está en espera.
+- Visto al revisar: en iPhone la tarjeta se cerraba con el «terminado» de los 90; si el partido seguía a prórroga,
+  esa tarjeta ya no se actualizaba (una tarjeta cerrada no se puede reabrir). Arreglado en la sección siguiente.
 - Pruebas: `la.check.js` y `reglas.check.js` (el guion «América 1-1 Monterrey, vuelta de cuartos» ahora espera el
   final al momento). Pide `scripts/subir-futbol.sh`.
+
+### «Fin de los 90 minutos» y la tarjeta en la prórroga (dueño, 7-dic-2026: «Opción A, y arregla la tarjeta en prórroga»; sin publicar)
+
+Una eliminatoria empatada al acabar los 90 puede seguir a prórroga o penales; el proveedor la marca «terminado» y
+minutos después «prórroga». Mientras tanto el «Final» espera hasta 8 minutos (H18). Ahora, durante esa espera:
+
+- **Aviso nuevo (fila F27 de `NOTIFICACIONES_REGLAS.md`):** «⏱️ Fin de los 90 minutos · América 1-1 Monterrey · Liga MX»
+  (en la vuelta, con el global: «1-0 (global 2-2)»). Sale al momento y una sola vez; después llega «¡Prórroga!» o,
+  pasada la espera, «Final del partido». Mismo interruptor que el final («Desarrollo y final») y mismo retraso de
+  Modo Estadio. Tipo `regulationEnd` en `live-detect.ts` (seguro `f.r90`), texto y ruta en `notify.ts`.
+  Como todos los avisos de fútbol del servidor, también llega a la app en producción.
+- **La fila del partido** lleva `finalHoldAt` (desde cuándo espera; `null` al terminar la espera). `isFinalHeld`
+  (`shared/football/model.ts`) lo da por vencido a los 12 minutos, por si nunca se borrara.
+- **La app** trata ese rato como partido en juego: `matchFromFb` lo entrega «en vivo» con `stateLabel` `R90` y la
+  lista y el encabezado dicen «Fin de los 90'» (texto nuevo `matchStatus.regulationEnd`, 7 idiomas) en vez de «Final».
+- **La tarjeta de la pantalla de bloqueo** ya no se cierra a los 90: viaja como la fase de prórroga sin reloj, con el
+  texto «Fin de los 90'» (el widget ya pinta `status` si viene; **no hace falta compilación nueva**), vibra «Fin de
+  los 90 minutos», luego «Tiempo extra» si la hay, y solo se cierra con el final de verdad. Servidor
+  `football/live-activities.ts`; espejo en `useLiveActivity.ts`; Android, `liveScoreNotification.ts`.
+- Donde no hay espera (victoria, partido de ida, cuartos y semifinales de la Liguilla) nada cambia.
+- Pruebas: `la.check.js` y `reglas.check.js` (guiones nuevos 900008 y 900009; fila F27).
+- Pide `scripts/subir-futbol.sh` y una actualización de la app (OTA).
+- **Para llevar al prototipo:** el estado «Fin de los 90'» en la lista y en el encabezado del partido.
 
 ### Decisiones que faltan del dueño
 

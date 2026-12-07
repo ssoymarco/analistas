@@ -319,7 +319,7 @@ export function attachFCMHandlers(): () => void {
     matchDelayed: 'matchStart',   // retraso pre-partido (SM movió starting_at)
     kickoffDelayed: 'matchStart', // retraso pre-partido (SM movió el state_id)
     halftime: 'halftime', secondHalfStart: 'halftime',
-    matchEnd: 'matchEnd', extraTimeStart: 'matchEnd', penaltiesStart: 'matchEnd',
+    matchEnd: 'matchEnd', regulationEnd: 'matchEnd', extraTimeStart: 'matchEnd', penaltiesStart: 'matchEnd',
     matchSuspended: 'matchEnd',
     redCard: 'redCards', redCardCancelled: 'redCards',
     yellowCard: 'yellowCards', substitution: 'substitutions',

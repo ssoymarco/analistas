@@ -3499,6 +3499,7 @@ const es = {
   // ── Match statuses ─────────────────────────────────────────────────────────
   matchStatus: {
     etBreak: 'Tiempos extra',
+    regulationEnd: "Fin de los 90'",
     finished: 'FT',
     live: 'EN VIVO',
     halfTime: 'MT',

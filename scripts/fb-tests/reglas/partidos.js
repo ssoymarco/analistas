@@ -143,7 +143,42 @@ function guiones() {
     [6600],
   ]);
 
-  return [completo, goleada, retraso, suspendido, tarde, sub17, vuelta];
+  // Final a partido único empatada a los 90 (dueño, 7-dic-2026, «opción A»): «Fin de los 90 minutos» en el acto;
+  // el proveedor dice «terminado» y cinco minutos después aparece la prórroga. Un solo «Final», el de verdad.
+  const prorroga = guion(900008, 'América 2-1 Monterrey, final: fin de los 90, prórroga y final', metaMx([201, 101], {
+    liga: { ...LIGA_MX, round: 'Apertura - Final' },
+  }), [
+    [-60],
+    [0, s => { s.st = '1H'; s.el = 1; s.g = [0, 0]; }],
+    [1200, s => { s.el = 20; s.g = [0, 1]; s.ev.push(ev(20, MTY, 'Goal', 'Normal Goal', 'L. Orellano')); }],
+    [2700, s => { s.st = 'HT'; s.el = 45; }],
+    [3600, s => { s.st = '2H'; s.el = 46; }],
+    [5400, s => { s.el = 76; s.g = [1, 1]; s.ev.push(ev(76, AME, 'Goal', 'Normal Goal', 'H. Martín')); }],
+    [6300, s => { s.st = 'FT'; s.el = 90; }],
+    [6360],
+    [6600, s => { s.st = 'ET'; s.el = 91; }],
+    [7500, s => { s.el = 105; s.g = [2, 1]; s.ev.push(ev(105, AME, 'Goal', 'Normal Goal', 'H. Martín')); }],
+    [8700, s => { s.st = 'AET'; s.el = 120; }],
+    [8760],
+  ]);
+
+  // La misma final sin prórroga a la vista: «Fin de los 90 minutos» y, pasada la espera, el «Final».
+  const sinProrroga = guion(900009, 'América 1-1 Monterrey, final: fin de los 90 y el final tras la espera', metaMx([201, 101], {
+    liga: { ...LIGA_MX, round: 'Apertura - Final' },
+  }), [
+    [-60],
+    [0, s => { s.st = '1H'; s.el = 1; s.g = [0, 0]; }],
+    [1200, s => { s.el = 20; s.g = [0, 1]; s.ev.push(ev(20, MTY, 'Goal', 'Normal Goal', 'L. Orellano')); }],
+    [2700, s => { s.st = 'HT'; s.el = 45; }],
+    [3600, s => { s.st = '2H'; s.el = 46; }],
+    [5400, s => { s.el = 76; s.g = [1, 1]; s.ev.push(ev(76, AME, 'Goal', 'Normal Goal', 'H. Martín')); }],
+    [6300, s => { s.st = 'FT'; s.el = 90; }],
+    [6360],
+    [6780],                                                                                   // 8 minutos después: se acabó la espera
+    [6840],
+  ]);
+
+  return [completo, goleada, retraso, suspendido, tarde, sub17, vuelta, prorroga, sinProrroga];
 }
 
 module.exports = { grabados, guiones };

@@ -107,7 +107,7 @@ const CLASS_OF: Partial<Record<FbChangeType, EstadioClass>> = {
   redCard: 'cards', redCardCancelled: 'cards',
   yellowCard: 'yellow',
   substitution: 'subs',
-  halftime: 'live', secondHalfStart: 'live', matchEnd: 'live', extraTimeStart: 'live',
+  halftime: 'live', secondHalfStart: 'live', matchEnd: 'live', regulationEnd: 'live', extraTimeStart: 'live',
   penaltiesStart: 'live', matchSuspended: 'live',
   matchStart: 'kickoff', kickoffDelayed: 'kickoff',
   lineups: 'lineups',

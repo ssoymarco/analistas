@@ -3470,6 +3470,7 @@ const tr: TranslationKeys = {
   // ── Match statuses ─────────────────────────────────────────────────────────
   matchStatus: {
     etBreak: 'Uzatma',
+    regulationEnd: "90' bitti",
     finished: 'MS',
     live: 'CANLI',
     halfTime: 'DY',

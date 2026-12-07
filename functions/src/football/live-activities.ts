@@ -26,7 +26,7 @@
 
 import { admin, db } from '../admin-init';
 import * as logger from 'firebase-functions/logger';
-import type { FbMatchDoc } from '../shared/football/model';
+import { isFinalHeld, type FbMatchDoc } from '../shared/football/model';
 import {
   LIVE_ACTIVITY_CONTRACT_V2,
   type LiveActivityPhase,
@@ -55,6 +55,10 @@ const TICKING: ReadonlySet<LiveActivityPhase> = new Set(['1H', '2H', 'ET']);
  *  API-Sports no tiene un estado "retrasado": un retraso es un kickoff nuevo
  *  con status NS → la Activity se queda en previa con la hora nueva. */
 function phaseFromMatchDoc(m: MatchDoc): LiveActivityPhase {
+  // «Final» en espera (H18): eliminatoria empatada a los 90, puede irse a la prórroga. La tarjeta
+  // NO se cierra (en iPhone una tarjeta cerrada ya no se reabre): viaja como el descanso previo a
+  // la prórroga, con su texto «Fin de los 90'».
+  if (isFinalHeld(m)) return 'ET';
   switch (m.statusShort) {
     case 'TBD':
     case 'NS':   return 'pre';
@@ -102,7 +106,8 @@ function buildBaseState(m: MatchDoc): MatchActivityState {
   // ya instalados, pero JAMÁS con reloj ni minuto: el break no corre. Sin este
   // guard, un ancla vieja (merge:true) mantenía el timer contando en pleno
   // descanso (ARG-SUI 11 jul 2026) y el minuto estático mandaba basura (45').
-  const isBreak = m.statusShort === 'BT';
+  const held = isFinalHeld(m);
+  const isBreak = m.statusShort === 'BT' || held;
   const anchor = isBreak ? undefined : m.liveClock;
   const ticks = TICKING.has(phase) && !!anchor && anchor.periodStartedAt > 0;
   return {
@@ -129,8 +134,15 @@ function buildBaseState(m: MatchDoc): MatchActivityState {
     // bajo el marcador desde su primera versión, pero nadie la llenaba. La
     // calcula el poller (mapping.lastEventLine) y vive en el doc del partido.
     lastEventText: phase !== 'pre' && m.lastEvent ? m.lastEvent : undefined,
+    // Solo en la espera del «Final»: el widget pinta este texto en vez del de la fase.
+    status: held ? HELD_STATUS : undefined,
+    statusShort: held ? HELD_STATUS_SHORT : undefined,
   };
 }
+
+/** Texto de la tarjeta mientras el «Final» de una eliminatoria empatada está en espera (H18). */
+export const HELD_STATUS = "Fin de los 90'";
+const HELD_STATUS_SHORT = "90'";
 
 /** Elementos de la clave que describen marcador, fase, reloj y última jugada. */
 const CORE_KEY_LENGTH = 10;
@@ -147,8 +159,12 @@ export function stateKey(s: MatchActivityState): string {
     s.possHome ?? -1, s.sotHome ?? -1, s.sotAway ?? -1, s.cornersHome ?? -1, s.cornersAway ?? -1,
     s.yellowHome ?? -1, s.yellowAway ?? -1,
     s.aggHome ?? -1, s.aggAway ?? -1,
+    s.status ?? '',
   ]);
 }
+
+/** Posición de `status` en la clave (el último elemento). */
+const STATUS_KEY_INDEX = 23;
 
 /** Lado que acaba de anotar respecto a lo último entregado (0 local, 1 visitante), o null. */
 export function scoringSide(prevKey: string | undefined, s: MatchActivityState): number | null {
@@ -188,15 +204,19 @@ export function isContextOnlyChange(prevKey: string | undefined, key: string): b
 // inicial, no un evento; (b) la fase 'pre' — no hay nada que anunciar antes
 // del kickoff. El estado previo viene del lastState (formato de stateKey).
 
-function alertForTransition(
+export function alertForTransition(
   prevKey: string | undefined,
   s: MatchActivityState,
   m: MatchDoc,
 ): { title: string; body: string } | null {
   let prev: [number, number, string] | null = null;
+  let prevHeld = false;   // lo último enviado era «Fin de los 90'» (el «Final» en espera)
   try {
     const arr = prevKey ? (JSON.parse(prevKey) as unknown[]) : null;
-    if (Array.isArray(arr)) prev = [Number(arr[0]), Number(arr[1]), String(arr[2])];
+    if (Array.isArray(arr)) {
+      prev = [Number(arr[0]), Number(arr[1]), String(arr[2])];
+      prevHeld = arr[STATUS_KEY_INDEX] === HELD_STATUS;
+    }
   } catch { /* lastState ilegible → tratar como primer push */ }
 
   if (!prev) return null;          // sync inicial: silencioso
@@ -213,6 +233,10 @@ function alertForTransition(
   // Solo un CAMBIO de fase avisa. Un push dentro de la misma fase (nueva
   // última jugada, re-ancla del reloj, minuto estático) actualiza en silencio;
   // antes cualquier push durante el 2T volvía a vibrar "¡Arranca el 2do tiempo!".
+  // El «Final» en espera viaja como fase 'ET': se distingue por su texto.
+  const held = s.status === HELD_STATUS;
+  if (held) return prevHeld ? null : { title: 'Fin de los 90 minutos', body: score };
+  if (prevHeld && s.phase === 'ET') return { title: 'Tiempo extra', body: score };
   if (prev[2] === s.phase) return null;
   switch (s.phase) {
     // El inicio: solo si lo último enviado era la previa (igual que en los demás deportes).

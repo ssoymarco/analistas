@@ -126,6 +126,11 @@ export function buildCopy(c: FbChange): Copy {
       const all = (c.subs?.length ? c.subs.map(x => one(x.off, x.on)) : [one(c.playerName, c.relatedPlayerName)]).filter(Boolean);
       return { title: `🔄 ${all.length > 1 ? 'Cambios' : 'Cambio'} · ${sideName(c)}`, body: `${min(c)}${all.join(' · ')}`.trim() || scoreLine(c) };
     }
+    case 'regulationEnd': {
+      // A knockout match level after 90 minutes: its «Final» waits for extra time (H18), this one does not.
+      const agg = c.aggregate ? ` (global ${c.aggregate[0]}-${c.aggregate[1]})` : '';
+      return { title: '⏱️ Fin de los 90 minutos', body: `${H(c)} ${c.homeScore}-${c.awayScore}${agg} ${A(c)} · ${L(c)}` };
+    }
     case 'extraTimeStart':
       return { title: '⏱️ ¡Prórroga!', body: `${scoreLine(c)} · ${L(c)}` };
     case 'penaltiesStart':
@@ -180,6 +185,7 @@ export function route(c: FbChange): Route {
     case 'halftime':
     case 'secondHalfStart':
     case 'matchEnd':
+    case 'regulationEnd':
     case 'extraTimeStart':
     case 'penaltiesStart':
     case 'matchSuspended':   return { bucketed: { topic: FbTopics.live, teams: [h, a], delayed: true } };

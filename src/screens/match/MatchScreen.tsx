@@ -125,6 +125,9 @@ export const MatchScreen: React.FC<Props> = ({ route }) => {
         ? t('mx.shell.halfTime')
         : m.stateLabel === 'ETB'
           ? t('matchStatus.etBreak')
+          // Eliminatoria empatada a los 90: aún no se sabe si hay prórroga (el «Final» en espera).
+          : m.stateLabel === 'R90'
+          ? t('matchStatus.regulationEnd')
           : m.stateLabel === 'PEN'
             // La tanda en curso lleva su cuenta: «Penales 3–2».
             ? [t('matchStatus.penalties'), typeof m.homePenScore === 'number' && typeof m.awayPenScore === 'number'

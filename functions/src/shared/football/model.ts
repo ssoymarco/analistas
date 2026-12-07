@@ -104,6 +104,12 @@ export interface FbMatchDoc {
    * so later writes keep it.
    */
   firstLeg?: { home: number; away: number } | null;
+  /**
+   * H18: unix seconds since this knockout match has been «FT» while level — it may still go to
+   * extra time, so its «Final» is on hold and the app and the Live Activity show «Fin de los 90'»
+   * instead of «Final». null once the hold is over. Stale after `FINAL_HOLD_SHOWN_SEC`.
+   */
+  finalHoldAt?: number | null;
 
   status: FbMatchStatus;
   statusShort: FbStatusShort | string;
@@ -420,6 +426,22 @@ export type FbOnDemandKind =
   | 'player' | 'playerExtras' | 'playerCareer' | 'teamDetails' | 'coach' | 'venue'
   | 'league' | 'leagueFixtures' | 'standings' | 'topPlayers'
   | 'search' | 'legacyPlayers';
+
+/** A «Final» is never on hold longer than this (the server holds it 8 minutes; the rest is margin). */
+export const FINAL_HOLD_SHOWN_SEC = 12 * 60;
+
+/**
+ * H18: is this match «FT» only for now? A knockout match level after 90 minutes may still go to
+ * extra time or penalties; while the server holds its «Final», the app and the Live Activity show
+ * «Fin de los 90'» and treat it as still in play. The time limit covers a flag that was never cleared.
+ */
+export function isFinalHeld(
+  d: { statusShort?: string | null; finalHoldAt?: number | null },
+  nowSec: number = Date.now() / 1000,
+): boolean {
+  return d.statusShort === 'FT' && typeof d.finalHoldAt === 'number' && d.finalHoldAt > 0 &&
+    nowSec - d.finalHoldAt < FINAL_HOLD_SHOWN_SEC;
+}
 
 /** Team crest URL (API-Sports media CDN) — lets slim rows omit the logo. */
 export function fbTeamLogo(teamId: string | number): string {

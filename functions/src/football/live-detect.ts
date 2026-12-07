@@ -73,6 +73,8 @@ export function drawStands(leagueId: string | number | null | undefined, round: 
 export type FbChangeType =
   | 'goal' | 'goalCancelled' | 'matchStart' | 'halftime' | 'secondHalfStart'
   | 'matchEnd' | 'extraTimeStart' | 'penaltiesStart' | 'redCard' | 'redCardCancelled'
+  /** The 90 minutes of a knockout match ended level: it may go on, so the «Final» is on hold (H18). */
+  | 'regulationEnd'
   | 'yellowCard' | 'substitution' | 'matchSuspended' | 'kickoffDelayed'
   | 'matchReminder' | 'lineups'
   /** A goal's scorer, when it isn't the one named in the `goal` change: the
@@ -109,7 +111,7 @@ export interface FbChange {
   minute?: number | null;
   homePenScore?: number | null;
   awayPenScore?: number | null;
-  /** matchEnd of a return leg: the aggregate score [home, away]. */
+  /** matchEnd / regulationEnd of a return leg: the aggregate score [home, away]. */
   aggregate?: [number, number];
   /** matchEnd: the match was decided in extra time (no shootout). */
   afterExtraTime?: boolean;
@@ -179,6 +181,8 @@ export interface SnapEntry {
   f: {
     start?: true; ht?: true; h2?: true; et?: true; pen?: true; susp?: true;
     end?: true; rival?: true; rem?: true; lin?: true;
+    /** «Fin de los 90 minutos» already sent (and the row has carried `finalHold`). */
+    r90?: true;
   };
 }
 
@@ -449,8 +453,18 @@ export function detectChanges(fixtures: FixtureWithEvents[], prev: Snapshot, now
       // No wait where the match cannot go on: a first leg, or a round whose ties are not
       // settled on the pitch (drawStands).
       const mayGoOn = level && !cur.lg && isKnockoutRound(f.league?.round) && !drawStands(f.league?.id, f.league?.round);
-      if (cur.st === 'FT' && mayGoOn) cur.fh = nowSec;
-      else fullTime();
+      if (cur.st === 'FT' && mayGoOn) {
+        cur.fh = nowSec;
+        // Owner (7-dic-2026, «opción A»): say at once that the 90 minutes are over; the real
+        // «Final» (or «¡Prórroga!») follows when it is known.
+        if (!cur.f.r90) {
+          push({
+            ...base, type: 'regulationEnd', minute: null,
+            ...(cur.fl ? { aggregate: [cur.hs + cur.fl[0], cur.as + cur.fl[1]] as [number, number] } : {}),
+          });
+          cur.f.r90 = true;
+        }
+      } else fullTime();
     } else if (cur.fh && !cur.f.end && isFinishedShort(cur.st)) {
       if (nowSec - cur.fh >= KNOCKOUT_FINAL_HOLD_SEC) fullTime();
     } else if (isFinishedShort(cur.st) && !cur.ft) {

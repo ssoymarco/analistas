@@ -399,6 +399,69 @@ async function main() {
     check('tarjeta: al llegar la ida se manda (cambia la clave)',
       fbLa.stateKey(fbLa.buildStateFromMatchDoc(doc('2H', 1, 0), 2)) !== fbLa.stateKey(fbLa.buildStateFromMatchDoc(doc('2H', 1, 0, { firstLeg: { home: 0, away: 0 } }), 2)));
     eq('aviso del final normal: sin paréntesis', notify.buildCopy(fin(undefined, 2, 1).end).body, 'Guadalajara 2-1 Monterrey · Liga MX');
+
+    // ── «Fin de los 90 minutos» y la tarjeta mientras el «Final» espera (dueño, 7-dic-2026) ──
+    // Final de Liga MX 1-1 tras un 1-1: empate global, puede haber prórroga.
+    const s0 = detect.detectChanges([fx('2H', 1, 1)], {}, 5000).next;
+    s0['2'].fl = [1, 1];
+    const r1 = detect.detectChanges([fx('FT', 1, 1)], s0, 5060);
+    const n90 = r1.changes.filter(c => c.type === 'regulationEnd');
+    eq('fin de los 90: sale al momento, una vez, sin «Final»',
+      [n90.length, r1.changes.some(c => c.type === 'matchEnd'), r1.next['2'].fh], [1, false, 5060]);
+    eq('fin de los 90: el texto', notify.buildCopy(n90[0]),
+      { title: '⏱️ Fin de los 90 minutos', body: 'Guadalajara 1-1 (global 2-2) Monterrey · Liga MX' });
+    eq('fin de los 90: sin ida, sin paréntesis', notify.buildCopy({ ...n90[0], aggregate: undefined }).body, 'Guadalajara 1-1 Monterrey · Liga MX');
+    eq('fin de los 90: mismo interruptor y Modo Estadio que el «Final»',
+      [JSON.stringify(notify.route(n90[0])) === JSON.stringify(notify.route({ ...n90[0], type: 'matchEnd' })),
+       notify.dedupFor(n90[0]) !== notify.dedupFor({ ...n90[0], type: 'matchEnd' })], [true, true]);
+    const r2 = detect.detectChanges([fx('FT', 1, 1)], r1.next, 5120);
+    eq('durante la espera: ni otro «fin de los 90» ni «Final»', r2.changes.map(c => c.type), []);
+    const r3 = detect.detectChanges([fx('FT', 1, 1)], r2.next, 5060 + 8 * 60);
+    eq('pasada la espera sin prórroga: el «Final» de verdad', [r3.changes.map(c => c.type), !!r3.next['2'].fh], [['matchEnd'], false]);
+    const r4 = detect.detectChanges([fx('ET', 1, 1)], r2.next, 5300);
+    eq('si viene la prórroga: «¡Prórroga!» y se suelta la espera', [r4.changes.map(c => c.type), !!r4.next['2'].fh], [['extraTimeStart'], false]);
+    const r5 = detect.detectChanges([fx('AET', 2, 1)], detect.detectChanges([fx('ET', 2, 1)], r4.next, 6000).next, 6600);
+    eq('y al acabar la prórroga: un solo «Final», sin repetir el de los 90',
+      r5.changes.filter(c => c.type === 'matchEnd' || c.type === 'regulationEnd').map(c => c.type), ['matchEnd']);
+    eq('donde no hay espera no hay «fin de los 90» (victoria, Liguilla, ida)',
+      [detect.detectChanges([fx('FT', 2, 1)], detect.detectChanges([fx('2H', 2, 1)], {}, 5000).next, 5060).changes.map(c => c.type),
+       detect.detectChanges([fx('FT', 1, 1, { id: 262, round: 'Apertura - Semi-finals' })], detect.detectChanges([fx('2H', 1, 1, { id: 262, round: 'Apertura - Semi-finals' })], {}, 5000).next, 5060).changes.map(c => c.type)],
+      [['matchEnd', 'rivalLoss'], ['matchEnd']]);
+
+    // La fila lleva desde cuándo espera el «Final»; la huella cambia al empezar y al terminar la espera.
+    const mapping = lib('football/mapping.js');
+    const fp = extra => mapping.matchFingerprint({ statusShort: 'FT', homeScore: 1, awayScore: 1, ...extra });
+    check('fila: la espera cambia la huella al empezar y al terminar', fp({}) !== fp({ finalHoldAt: 5060 }) && fp({ finalHoldAt: 5060 }) !== fp({ finalHoldAt: null }));
+    eq('fila: sin el dato, la huella de siempre', fp({}), mapping.matchFingerprint({ statusShort: 'FT', homeScore: 1, awayScore: 1, finalHoldAt: undefined }));
+    const model = lib('shared/football/model.js');
+    eq('en espera: solo «FT», con el dato y sin pasar de 12 minutos',
+      [model.isFinalHeld({ statusShort: 'FT', finalHoldAt: 5060 }, 5100), model.isFinalHeld({ statusShort: 'FT', finalHoldAt: null }, 5100),
+       model.isFinalHeld({ statusShort: 'FT' }, 5100), model.isFinalHeld({ statusShort: 'ET', finalHoldAt: 5060 }, 5100),
+       model.isFinalHeld({ statusShort: 'FT', finalHoldAt: 5060 }, 5060 + 12 * 60)],
+      [true, false, false, false, false]);
+
+    // La tarjeta: en la espera NO es «Final» (no se cierra): fase de prórroga sin reloj y su texto.
+    const ahora = Math.floor(Date.now() / 1000);
+    const enJuego = fbLa.buildStateFromMatchDoc(doc('2H', 1, 1, { liveClock: { periodStartedAt: ahora - 2700, periodMinuteOffset: 45 } }), 3);
+    const espera = fbLa.buildStateFromMatchDoc(doc('FT', 1, 1, { finalHoldAt: ahora - 30, minute: 90, liveClock: { periodStartedAt: ahora - 2700, periodMinuteOffset: 45 } }), 3);
+    eq('tarjeta en la espera: sigue abierta, sin reloj, «Fin de los 90\'»',
+      [espera.phase, espera.status, espera.statusShort, espera.periodStartedAt, espera.minute], ['ET', "Fin de los 90'", "90'", undefined, undefined]);
+    const finReal = fbLa.buildStateFromMatchDoc(doc('FT', 1, 1, { finalHoldAt: null }), 3);
+    const finViejo = fbLa.buildStateFromMatchDoc(doc('FT', 1, 1, { finalHoldAt: ahora - 13 * 60 }), 3);
+    eq('tarjeta: acabada la espera (o con el dato viejo) es «Final»', [finReal.phase, finReal.status, finViejo.phase], ['FT', undefined, 'FT']);
+    const prorroga = fbLa.buildStateFromMatchDoc(doc('ET', 1, 1, { finalHoldAt: null, liveClock: { periodStartedAt: ahora - 60, periodMinuteOffset: 90 } }), 3);
+    const descanso = fbLa.buildStateFromMatchDoc(doc('BT', 1, 1, { finalHoldAt: null }), 3);
+    const k = x => fbLa.stateKey(x);
+    const m = doc('FT', 1, 1);
+    eq('tarjeta: vibra «Fin de los 90 minutos» al entrar en la espera, y no otra vez',
+      [fbLa.alertForTransition(k(enJuego), espera, m), fbLa.alertForTransition(k(espera), espera, m)],
+      [{ title: 'Fin de los 90 minutos', body: 'GUA 1 - 1 MON' }, null]);
+    eq('tarjeta: de la espera a la prórroga (o a su descanso) avisa «Tiempo extra», una vez',
+      [fbLa.alertForTransition(k(espera), prorroga, m).title, fbLa.alertForTransition(k(espera), descanso, m).title, fbLa.alertForTransition(k(descanso), prorroga, m)],
+      ['Tiempo extra', 'Tiempo extra', null]);
+    eq('tarjeta: de la espera al «Final» de verdad', fbLa.alertForTransition(k(espera), finReal, m).title, 'Final del partido');
+    check('tarjeta: la espera, su final y la prórroga son tres estados distintos (se mandan)',
+      new Set([k(enJuego), k(espera), k(finReal), k(prorroga), k(descanso)]).size === 5);
   }
 
   console.log(failed ? `\n${failed} FAIL` : '\nTodo bien.');

@@ -167,6 +167,8 @@ export const MatchCard: React.FC<MatchCardProps> = ({ match, onPress, last }) =>
                 ? t('matchStatus.halfTime')
                 : match.stateLabel === 'ETB'
                 ? t('matchStatus.etBreak')
+                : match.stateLabel === 'R90'
+                ? t('matchStatus.regulationEnd')
                 : match.stateLabel === 'PEN'
                 ? [t('matchStatus.penalties'), hasPens ? `${match.homePenScore}-${match.awayPenScore}` : ''].filter(Boolean).join(' ')
                 : liveMinuteLabel}

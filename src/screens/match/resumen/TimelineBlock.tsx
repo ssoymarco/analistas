@@ -165,7 +165,7 @@ export function TimelineBlock({ match, detail, phase }: Pick<MatchPaneProps, 'ma
   const half = !live ? 9
     : match.stateLabel === 'HT' ? 0
     : match.stateLabel === '1T' ? 1
-    : match.stateLabel === '2T' ? 2
+    : match.stateLabel === '2T' || match.stateLabel === 'R90' ? 2
     : match.stateLabel === 'ET' || match.stateLabel === 'ETB' ? 3
     : match.stateLabel === 'PEN' ? 4
     : (match.minute ?? 0) > 45 ? 2 : 1;

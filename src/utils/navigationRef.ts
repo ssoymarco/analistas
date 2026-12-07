@@ -190,7 +190,7 @@ export function buildMatchStubFromPayload(
       };
 
     // goal, goalCancelled, halftime, redCard, yellowCard, substitution,
-    // extraTimeStart, penaltiesStart, matchSuspended → match is in progress.
+    // regulationEnd, extraTimeStart, penaltiesStart, matchSuspended → match is in progress.
     default:
       return {
         ...base, id: matchId, homeScore, awayScore, status: 'live',

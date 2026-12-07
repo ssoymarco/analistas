@@ -187,6 +187,10 @@ function mapRows(fixtures: AfFixtureFull[], store: StoredSnapshot, nowSec: numbe
     if (entry?.ls) doc.liveStats = entry.ls;
     // The first leg found when the match showed up (first-leg.ts): the Live Activity reads it from here.
     if (entry?.fl) doc.firstLeg = { home: entry.fl[0], away: entry.fl[1] };
+    // «Final» on hold (H18): the row says since when, and says so again (null) once it is over —
+    // rows are merged, an absent field would leave the old value.
+    if (entry?.fh) doc.finalHoldAt = entry.fh;
+    else if (entry?.f.r90) doc.finalHoldAt = null;
     docs.push(doc);
     if (entry) {
       if (doc.liveClock) entry.lc = [doc.liveClock.periodStartedAt, doc.liveClock.periodMinuteOffset];

@@ -8,7 +8,7 @@
  */
 
 import {
-  fbSeasonKey, fbTeamLogo,
+  fbSeasonKey, fbTeamLogo, isFinalHeld,
   type FbAbsence, type FbEvent, type FbFixtureLite, type FbFormRow, type FbH2HRow, type FbLineup, type FbProbableLineup,
   type FbMatchDetailDoc, type FbMatchDoc, type FbMatchPreviewDoc, type FbPlayerRating,
   type FbStandingsDoc, type FbStandingsGroup, type FbTeamRef, type FbTopPlayer,
@@ -55,10 +55,13 @@ function timeDisplay(status: MatchStatus, short: string, minute: number | null |
 
 export function matchFromFb(d: FbMatchDoc): Match {
   const short = String(d.statusShort ?? 'NS');
-  const status = statusFromShort(short);
+  // A knockout match level after 90 minutes whose «Final» the server still holds (it may go to
+  // extra time): for the app it is in play, with the label «Fin de los 90'» (`stateLabel` 'R90').
+  const held = isFinalHeld(d);
+  const status = held ? 'live' : statusFromShort(short);
   const live = status === 'live';
   // During a shootout the clock is stopped: no minute, so cards show "PEN".
-  const minute = live && short !== 'P' ? (d.minute ?? undefined) : undefined;
+  const minute = live && short !== 'P' && !held ? (d.minute ?? undefined) : undefined;
   const hasPens = typeof d.homePenScore === 'number' && typeof d.awayPenScore === 'number';
   const m: Match = {
     id: String(d.id),
@@ -67,7 +70,7 @@ export function matchFromFb(d: FbMatchDoc): Match {
     homeScore: d.homeScore ?? 0,
     awayScore: d.awayScore ?? 0,
     status,
-    time: timeDisplay(status, short, minute, d.timestamp),
+    time: held ? "90'" : timeDisplay(status, short, minute, d.timestamp),
     minute,
     league: d.league,
     leagueLogo: d.leagueLogo || undefined,
@@ -94,9 +97,9 @@ export function matchFromFb(d: FbMatchDoc): Match {
     liveStats: d.liveStats ?? undefined,
     homeRedCards: d.homeRedCards || undefined,
     awayRedCards: d.awayRedCards || undefined,
-    stateLabel: live || status === 'interrupted' ? stateLabelFromShort(short) : undefined,
+    stateLabel: held ? 'R90' : live || status === 'interrupted' ? stateLabelFromShort(short) : undefined,
     stateId: DEAD_STATE_ID[short],
-    liveClock: live ? (d.liveClock ?? undefined) : undefined,
+    liveClock: live && !held ? (d.liveClock ?? undefined) : undefined,
     venueId: d.venueId ?? undefined,
     venueName: d.venueName ?? undefined,
     venueCity: d.venueCity ?? undefined,

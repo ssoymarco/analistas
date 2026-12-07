@@ -3473,6 +3473,7 @@ const fr: TranslationKeys = {
   // ── Match statuses ─────────────────────────────────────────────────────────
   matchStatus: {
     etBreak: 'Prolongation',
+    regulationEnd: "Fin des 90'",
     finished: 'FT',
     live: 'EN DIRECT',
     halfTime: 'MT',

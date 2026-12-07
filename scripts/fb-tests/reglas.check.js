@@ -316,7 +316,7 @@ const NOMBRE = { falta: 'No llegó', sobra: 'Llegó y no debía', hora: 'A otra 
   }
 
   console.log('\n── Filas de la tabla que se probaron ──');
-  const todas = Array.from({ length: 26 }, (_, i) => 'F' + (i + 1));
+  const todas = Array.from({ length: 27 }, (_, i) => 'F' + (i + 1));
   for (const k of todas) {
     const f = filasTot.get(k);
     console.log(f ? `  ${k.padEnd(3)} ${String(f.llegaron).padStart(4)} de ${String(f.esperados).padStart(4)} avisos llegaron · con ${[...f.origen].sort().join(' y ')}` : `  ${k.padEnd(3)} sin probar`);

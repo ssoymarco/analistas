@@ -63,7 +63,7 @@ export interface Match {
   liveStats?: number[];
   homeRedCards?: number;  // number of players sent off (red/second-yellow)
   awayRedCards?: number;
-  stateLabel?: string;    // "1T" | "HT" | "2T" | "ET" | "ETB" | "PEN" | "SUSP" | "INT" — live state
+  stateLabel?: string;    // "1T" | "HT" | "2T" | "ET" | "ETB" | "PEN" | "SUSP" | "INT" — live state. "R90": fin de los 90' de una eliminatoria empatada, el «Final» en espera
   /** Dead-state code read by utils/deadState.ts: 10 postponed · 12 cancelled ·
    *  15 abandoned · 16 delayed. Undefined for matches that were (or will be) played. */
   stateId?: number;
