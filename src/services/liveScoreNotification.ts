@@ -159,7 +159,9 @@ export async function showOrUpdateLiveScore(
             ? ` · ${state.penHome}-${state.penAway} pen`
             : ` · ${state.penHome}-${state.penAway}`
           : '';
-      body = `${phaseLabel(state.phase)}${pens}`;
+      const agg = typeof state.aggHome === 'number' && typeof state.aggAway === 'number'
+        ? ` · Global ${state.aggHome}-${state.aggAway}` : '';
+      body = `${phaseLabel(state.phase)}${pens}${agg}`;
     } else {
       // NBA, NFL, béisbol y Motor: el mismo dato que la Live Activity (sin reloj
       // en NBA y NFL; en béisbol «▲ 7.ª · Carrera de Yankees en la 7.ª», con el

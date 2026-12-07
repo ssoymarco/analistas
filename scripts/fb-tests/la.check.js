@@ -375,6 +375,15 @@ async function main() {
       'Guadalajara 1-1 (global 2-2, pen. 4-3) Monterrey · Liga MX');
     const aet = fin(undefined, 2, 1, 'AET');
     eq('aviso del final tras la prórroga', notify.buildCopy(aet.end).body, 'Guadalajara 2-1 (prórroga) Monterrey · Liga MX');
+    // La tarjeta: el global es la ida más el marcador; antes de empezar, la ida; sin ida, nada.
+    const doc = (short, hs, as, extra = {}) => ({ id: '2', statusShort: short, homeScore: hs, awayScore: as, timestamp: 1000,
+      homeTeam: chi, awayTeam: mty, league: 'Liga MX', ...extra });
+    const st = (d, v = 2) => { const x = fbLa.buildStateFromMatchDoc(d, v); return [x.aggHome, x.aggAway]; };
+    eq('tarjeta: global en vivo, antes de empezar y sin ida',
+      [st(doc('2H', 1, 0, { firstLeg: { home: 1, away: 2 } })), st(doc('NS', 0, 0, { firstLeg: { home: 1, away: 2 } })), st(doc('2H', 1, 0)), st(doc('2H', 1, 0, { firstLeg: null }))],
+      [[2, 2], [1, 2], [undefined, undefined], [undefined, undefined]]);
+    check('tarjeta: al llegar la ida se manda (cambia la clave)',
+      fbLa.stateKey(fbLa.buildStateFromMatchDoc(doc('2H', 1, 0), 2)) !== fbLa.stateKey(fbLa.buildStateFromMatchDoc(doc('2H', 1, 0, { firstLeg: { home: 0, away: 0 } }), 2)));
     eq('aviso del final normal: sin paréntesis', notify.buildCopy(fin(undefined, 2, 1).end).body, 'Guadalajara 2-1 Monterrey · Liga MX');
   }
 

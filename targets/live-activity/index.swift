@@ -47,6 +47,9 @@ struct MatchActivityAttributes: ActivityAttributes {
     /// Tanda de penales — «Penales · 4-2» (en vivo) / «Final · 4-2 pen».
     var penHome: Int?
     var penAway: Int?
+    /// Fútbol, vuelta de una eliminatoria: el marcador global (la ida más este partido).
+    var aggHome: Int?
+    var aggAway: Int?
     /// Lo último que pasó (una línea), ya redactado. Antes de empezar: el estadio.
     var lastEventText: String?
     // ── v2 (fútbol) ──
@@ -317,6 +320,12 @@ private func statusText(_ attrs: LAAttrs, _ state: LAState, short: Bool) -> Stri
     base += state.phase == "FT" ? " · \(ph)-\(pa) pen" : " · \(ph)-\(pa)"
   }
   return base
+}
+
+/// «Global 2–1»: solo fútbol, en la vuelta de una eliminatoria a dos partidos (dueño, 6-dic-2026).
+private func aggregateText(_ attrs: LAAttrs, _ state: LAState) -> String? {
+  guard attrs.isFootball, let h = state.aggHome, let a = state.aggAway else { return nil }
+  return "Global \(h)–\(a)"
 }
 
 /// Hora de inicio «20:00» (24 h, como la app) y si es hoy.
@@ -747,11 +756,26 @@ struct ScoreCenter: View {
       .layoutPriority(1)
     } else {
       let small = smallScore(attrs, state)
-      let size: CGFloat = small ? 35 : 40
-      HStack(spacing: small ? 3 : 5) {
-        ScoreNumber(attrs: attrs, state: state, right: false, size: size, pad: small ? 2 : 4)
-        num("–", 22).foregroundStyle(.white.opacity(0.4)).offset(y: -2)
-        ScoreNumber(attrs: attrs, state: state, right: true, size: size, pad: small ? 2 : 4)
+      // Con global, el marcador baja a 30 y el global va debajo, en el mismo sitio y con la misma
+      // letra que «HOY» antes de empezar: la fila sigue midiendo 42 y la tarjeta no crece.
+      let agg = aggregateText(attrs, state)
+      let size: CGFloat = agg != nil ? 30 : (small ? 35 : 40)
+      VStack(spacing: 0) {
+        HStack(spacing: small || agg != nil ? 3 : 5) {
+          ScoreNumber(attrs: attrs, state: state, right: false, size: size, pad: small || agg != nil ? 2 : 4)
+          num("–", agg != nil ? 18 : 22).foregroundStyle(.white.opacity(0.4)).offset(y: -2)
+          ScoreNumber(attrs: attrs, state: state, right: true, size: size, pad: small || agg != nil ? 2 : 4)
+        }
+        .frame(height: agg != nil ? 30 : 42)
+        if let agg = agg {
+          Text(agg)
+            .font(Font2.geist(9.5))
+            .tracking(0.76)
+            .textCase(.uppercase)
+            .foregroundStyle(.white.opacity(0.6))
+            .lineLimit(1)
+            .frame(height: 11)
+        }
       }
       // Ancho propio: sin esto el sistema reparte la fila en tercios y, con tres cifras de
       // cada lado (117–103, ~120 pt), recortaba el número de la izquierda a «…» (iPhone del
@@ -1211,7 +1235,12 @@ struct Below: View {
 
   /// En la isla: «Hoy 20:00 · Estadio».
   private var preEvent: String? {
-    let venue = state.lastEventText.flatMap { $0.isEmpty ? nil : $0 }
+    let place0 = state.lastEventText.flatMap { $0.isEmpty ? nil : $0 }
+    // Antes de empezar el global es el resultado de la ida: va junto al estadio.
+    let venue: String? = {
+      guard let agg = aggregateText(attrs, state) else { return place0 }
+      return place0.map { "\($0) · \(agg)" } ?? agg
+    }()
     guard island else { return venue }
     guard let ts = state.kickoffAt else { return venue }
     let place = venue.map { " · " + ($0.components(separatedBy: " · ").first ?? $0) } ?? ""

@@ -185,6 +185,8 @@ function mapRows(fixtures: AfFixtureFull[], store: StoredSnapshot, nowSec: numbe
     // Stats come from the enrichment pass (every 2-4 min); the row keeps the
     // last ones in between so the Live Activity state doesn't flicker.
     if (entry?.ls) doc.liveStats = entry.ls;
+    // The first leg found when the match showed up (first-leg.ts): the Live Activity reads it from here.
+    if (entry?.fl) doc.firstLeg = { home: entry.fl[0], away: entry.fl[1] };
     docs.push(doc);
     if (entry) {
       if (doc.liveClock) entry.lc = [doc.liveClock.periodStartedAt, doc.liveClock.periodMinuteOffset];
@@ -332,12 +334,15 @@ async function runPoll(
 
   // 4. Reminders + upcoming docs for Live Activities (once per minute).
   let upcomingDocs: FbMatchDoc[] = [];
+  /** Knockout matches about to start whose first leg has not been looked up yet. */
+  let upcomingLegs: FbMatchDoc[] = [];
   if (opts.firstOfMinute) {
     try {
       // Reminders go up to 30 minutes ahead (H1); Live Activities keep their 16.
       const ahead = await loadUpcomingDocs(nowSec, REMINDER_WINDOW_SEC);
       changes.push(...detectReminders(ahead.map(toUpcoming), store.matches, nowSec));
       upcomingDocs = ahead.filter(d => d.timestamp <= nowSec + 16 * 60);
+      upcomingLegs = ahead.filter(d => d.firstLeg === undefined && isKnockoutRound(d.round));
     } catch (err) {
       logger.warn('fbPollLive: upcoming query failed', { err: String(err) });
     }
@@ -398,18 +403,23 @@ async function runPoll(
     }
   }
 
-  // The first leg of the knockout matches that just showed up (once per match; at most
-  // FIRST_LEG_PER_MINUTE lookups a minute, the rest wait for the next one). See first-leg.ts.
+  // The first leg of the knockout matches that just showed up, and of the ones about to start
+  // (their Live Activity and the app's header show the aggregate before kick-off). Once per match:
+  // the row keeps `firstLeg` (null = looked up, there is none) and the snapshot `fl`. At most
+  // FIRST_LEG_PER_MINUTE lookups a minute, the rest wait for the next one. See first-leg.ts.
   if (opts.firstOfMinute) {
-    const pending = docs
-      .filter(d => !!store.matches[String(d.id)] && store.matches[String(d.id)].fl === undefined && isKnockoutRound(d.round))
+    const live = docs.filter(d => !!store.matches[String(d.id)] && store.matches[String(d.id)].fl === undefined && isKnockoutRound(d.round));
+    const pending = [...live, ...upcomingLegs.filter(d => !live.some(x => String(x.id) === String(d.id)))]
       .sort((x, y) => (y.popularity ?? 0) - (x.popularity ?? 0))
       .slice(0, FIRST_LEG_PER_MINUTE);
     await Promise.all(pending.map(async d => {
       try {
         const leg = await findFirstLeg(d);
-        store.matches[String(d.id)].fl = leg ?? 0;
-        if (leg) writes.push({ path: `${COL.matches}/${d.id}`, data: { firstLeg: { home: leg[0], away: leg[1] } } });
+        const firstLeg = leg ? { home: leg[0], away: leg[1] } : null;
+        const entry = store.matches[String(d.id)];
+        if (entry) entry.fl = leg ?? 0;
+        d.firstLeg = firstLeg;   // the same object goes to the Live Activities below
+        writes.push({ path: `${COL.matches}/${d.id}`, data: { firstLeg } });
       } catch (err) {
         logger.warn('fbPollLive: first leg lookup failed', { id: d.id, err: String(err) });
       }

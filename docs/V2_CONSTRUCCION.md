@@ -870,7 +870,12 @@ suspendidos o aplazados. El prototipo no tiene nada de esto: **falta llevarlo al
   - en el aviso del final: «Guadalajara 1-0 (global 2-2, pen. 4-3) Monterrey · Liga MX».
   Con la ida conocida, el «Final» de una eliminatoria espera (H18) cuando lo empatado es el **global**, no el
   partido: un 1-0 tras un 0-1 sigue a la prórroga; un 1-1 tras un 2-0 se acabó y sale de inmediato.
-  Falta: el global en la tarjeta de la pantalla de bloqueo (pide compilación) y en la llave del torneo ya estaba.
+  En la tarjeta de la pantalla de bloqueo (pedido del dueño el mismo día; **sin compilar ni ver en teléfono**): con
+  global, el marcador baja de 40 a 30 y debajo va «GLOBAL 2–1», en el sitio y con la letra de «HOY» antes de empezar
+  (la fila sigue midiendo 42 y la tarjeta no crece). Antes de empezar va junto al estadio: «Estadio Akron · Global
+  0–0». Campos nuevos del estado: `aggHome` / `aggAway` (servidor, app, módulo nativo y widget). Para que la tarjeta
+  lo tenga antes del inicio, el servidor busca la ida también en los partidos que empiezan en la próxima media hora.
+  En la llave del torneo ya estaba.
 - **Penales.** Ya estaban: aviso «🥅 ¡Tanda de penales!», sección de la tanda en el minuto a minuto, «Final · penales
   4–2» en el encabezado, «(pen. 4-3)» en el aviso del final y en la tarjeta de bloqueo. Se agregó la cuenta de la
   tanda **en curso** («Penales 3–2») en el encabezado y en la lista (antes la lista decía «PEN» a secas), y el que

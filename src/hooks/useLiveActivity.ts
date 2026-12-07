@@ -252,6 +252,9 @@ export function buildActivityState(match: Match): MatchActivityState {
     kickoffAt: phase === 'pre' ? kickoffUnixSeconds(match) : undefined,
     penHome: typeof match.homePenScore === 'number' ? match.homePenScore : undefined,
     penAway: typeof match.awayPenScore === 'number' ? match.awayPenScore : undefined,
+    // El global de la vuelta (espejo del servidor): la ida más el marcador; antes de empezar, la ida.
+    aggHome: match.firstLeg ? (match.homeScore ?? 0) + match.firstLeg.home : undefined,
+    aggAway: match.firstLeg ? (match.awayScore ?? 0) + match.firstLeg.away : undefined,
     // Última jugada clave — la escribe el servidor en el doc del partido
     // (espejo de buildStateFromMatchDoc). Sin esto, cada actualización local
     // con el app abierta borraba la línea que el push acababa de pintar.

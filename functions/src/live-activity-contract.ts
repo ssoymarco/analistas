@@ -63,6 +63,10 @@ export interface MatchActivityState {
   /** Tanda de penales (solo cuando aplica) → "PENALES · 4-2" / "FINAL · 4-2 pen". */
   penHome?: number;
   penAway?: number;
+  /** Fútbol, vuelta de una eliminatoria a dos partidos: el marcador global (la ida más este
+   *  partido; antes de empezar, la ida). La tarjeta lo pinta debajo del marcador: «GLOBAL 2–1». */
+  aggHome?: number;
+  aggAway?: number;
   lastEventText?: string;
   /** ── Contrato v2 (widget rediseñado, build 1.5.0+) — todos opcionales ──────
    *  Los widgets viejos ignoran estas keys; el nuevo tolera su ausencia. */

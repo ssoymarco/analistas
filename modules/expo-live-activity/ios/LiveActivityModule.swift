@@ -53,6 +53,9 @@ struct MatchActivityAttributes: ActivityAttributes {
     /// Tanda de penales — «Penales · 4-2» (en vivo) / «Final · 4-2 pen».
     var penHome: Int?
     var penAway: Int?
+    /// Fútbol, vuelta de una eliminatoria: el marcador global (la ida más este partido).
+    var aggHome: Int?
+    var aggAway: Int?
     /// Lo último que pasó (una línea), ya redactado. Antes de empezar: el estadio.
     var lastEventText: String?
     // ── v2 (fútbol) ──

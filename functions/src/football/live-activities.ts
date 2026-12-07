@@ -122,6 +122,9 @@ function buildBaseState(m: MatchDoc): MatchActivityState {
     kickoffAt: phase === 'pre' ? kickoffUnixSeconds(m) : undefined,
     penHome: typeof m.homePenScore === 'number' ? m.homePenScore : undefined,
     penAway: typeof m.awayPenScore === 'number' ? m.awayPenScore : undefined,
+    // El global de la vuelta de una eliminatoria: la ida más el marcador (antes de empezar, la ida).
+    aggHome: m.firstLeg ? (m.homeScore ?? 0) + m.firstLeg.home : undefined,
+    aggAway: m.firstLeg ? (m.awayScore ?? 0) + m.firstLeg.away : undefined,
     // Última jugada clave ("⚽ 36' Berterame (Monterrey)") — el widget la pinta
     // bajo el marcador desde su primera versión, pero nadie la llenaba. La
     // calcula el poller (mapping.lastEventLine) y vive en el doc del partido.
@@ -143,6 +146,7 @@ export function stateKey(s: MatchActivityState): string {
     s.homeRed ?? 0, s.awayRed ?? 0, s.homeEvents ?? '', s.awayEvents ?? '',
     s.possHome ?? -1, s.sotHome ?? -1, s.sotAway ?? -1, s.cornersHome ?? -1, s.cornersAway ?? -1,
     s.yellowHome ?? -1, s.yellowAway ?? -1,
+    s.aggHome ?? -1, s.aggAway ?? -1,
   ]);
 }
 
