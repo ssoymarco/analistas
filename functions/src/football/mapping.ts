@@ -189,6 +189,19 @@ export function lastEventLine(f: { teams: AfFixtureCore['teams']; events?: AfEve
   return line;
 }
 
+/**
+ * "⭐ Figura: Á. Correa · 9.4" — the card's last line once the match is over (`fin` of la.js): the
+ * best-rated player. Null while in play, or when the provider sent no ratings with this reading
+ * (then the last goal stays).
+ */
+export function figureLine(f: { fixture?: { status?: { short?: string } }; players?: Array<{ players: AfPlayerMatchStats[] }> }): string | null {
+  const short = f.fixture?.status?.short ?? '';
+  if (short !== 'FT' && short !== 'AET' && short !== 'PEN') return null;
+  const best = (f.players ?? []).flatMap(block => mapRatings(block)).sort((a, b) => b.rating - a.rating)[0];
+  if (!best || !best.name) return null;
+  return `⭐ Figura: ${shortPlayer(best.name)} · ${best.rating.toFixed(1)}`;
+}
+
 /** "Henry Martín" → "H. Martín"; one-word and already-short names stay. */
 function shortPlayer(name: string | null | undefined): string {
   const parts = (name ?? '').trim().split(/\s+/).filter(Boolean);
@@ -196,19 +209,47 @@ function shortPlayer(name: string | null | undefined): string {
   return `${parts[0][0]}. ${parts.slice(1).join(' ')}`;
 }
 
-/** Longest per-side line the Live Activity fits in two short rows. */
+/** Longest row of a side the Live Activity keeps (the card clips what doesn't fit). */
 const SIDE_LINE_MAX = 44;
 
+/** "Henry Martín" / "H. Martín" → "Martín": the card's rows have room for the surname only (`l` / `r` of la.js). */
+function surname(name: string | null | undefined): string {
+  return shortPlayer(name).replace(/^.\. /, '');
+}
+
+/** One row of the card: clipped on its own, so a long first row doesn't eat the second. */
+const sideRow = (icon: string, items: string[]): string => {
+  const row = `${icon} ${items.join(', ')}`;
+  return row.length > SIDE_LINE_MAX ? `${row.slice(0, SIDE_LINE_MAX - 1)}…` : row;
+};
+
+/** Split in two rows of about the same length, keeping the order (one scorer each when there are two). */
+function twoRows(items: string[]): string[][] {
+  if (items.length < 2) return [items];
+  let best = 1;
+  let bestLen = Infinity;
+  for (let k = 1; k < items.length; k++) {
+    const len = Math.max(items.slice(0, k).join(', ').length, items.slice(k).join(', ').length);
+    if (len < bestLen) { bestLen = len; best = k; }
+  }
+  return [items.slice(0, best), items.slice(best)];
+}
+
 /**
- * Each side's key events in one line for the Live Activity: scorers with their
- * minutes ("⚽ H. Martín 52', 78'"), then players sent off ("🟥 R. Chávez 11'").
+ * Each side's key events for the Live Activity, as the prototype's card (`D.fb` of la.js) — up to
+ * two rows, one per line:
+ *  - in play, nobody sent off: the scorers over the two rows ("⚽ Paulinho 12'" / "⚽ Angulo 64'");
+ *  - in play, someone sent off: the scorers in the first row ("⚽ Paulinho 12', Angulo 64'") and
+ *    the players sent off in the second ("🟥 Gallardo 71'");
+ *  - over: one row with the scorers (the card needs the other row for its last line).
  * Own goals go to the side they count for — the provider is not consistent
  * about which team it files them under, so the reading that adds up to the
  * real score is the one used.
  */
 export function sideEventLines(
-  f: { teams: AfFixtureCore['teams']; goals?: AfFixtureCore['goals']; events?: AfEvent[] },
+  f: { teams: AfFixtureCore['teams']; goals?: AfFixtureCore['goals']; events?: AfEvent[]; fixture?: { status?: { short?: string } } },
 ): { homeEvents: string | null; awayEvents: string | null } {
+  const over = isFinishedShort(f.fixture?.status?.short ?? '');
   const events = (f.events ?? [])
     .filter(e => !isShootoutEvent(e))
     .map((e, i) => ({ e, i }))
@@ -228,17 +269,21 @@ export function sideEventLines(
     for (const e of goals) {
       if (goalIsHome(e) !== home) continue;
       const tag = isOwn(e) ? ' (ag)' : /penalty/i.test(e.detail) ? ' (p)' : '';
-      const who = `${shortPlayer(e.player?.name) || 'Gol'}${isOwn(e) ? ' (ag)' : ''}`;
+      const who = `${surname(e.player?.name) || 'Gol'}${isOwn(e) ? ' (ag)' : ''}`;
       const at = `${eventMinute(e).trim()}${tag === ' (p)' ? ' (p)' : ''}`;
       scorers.set(who, [...(scorers.get(who) ?? []), at]);
     }
-    const parts: string[] = [];
-    if (scorers.size) parts.push(`⚽ ${[...scorers].map(([who, at]) => `${who} ${at.join(', ')}`).join(' · ')}`);
-    const reds = events.filter(e => isRedCardEvent(e) && (e.team?.id === homeId) === home);
-    if (reds.length) parts.push(`🟥 ${reds.map(e => `${shortPlayer(e.player?.name)} ${eventMinute(e).trim()}`.trim()).join(' · ')}`);
-    if (!parts.length) return null;
-    const line = parts.join('\n');
-    return line.length > SIDE_LINE_MAX * 2 ? `${line.slice(0, SIDE_LINE_MAX * 2 - 1)}…` : line;
+    const scored = [...scorers].map(([who, at]) => `${who} ${at.join(', ')}`);
+    const reds = events
+      .filter(e => isRedCardEvent(e) && (e.team?.id === homeId) === home)
+      .map(e => `${surname(e.player?.name)} ${eventMinute(e).trim()}`.trim());
+    const rows: string[] = [];
+    if (scored.length) {
+      if (over || reds.length) rows.push(sideRow('⚽', scored));
+      else for (const part of twoRows(scored)) rows.push(sideRow('⚽', part));
+    }
+    if (reds.length && !(over && scored.length)) rows.push(sideRow('🟥', reds));
+    return rows.length ? rows.join('\n') : null;
   };
   return { homeEvents: lineFor(true), awayEvents: lineFor(false) };
 }
@@ -360,7 +405,7 @@ export function mapFixtureToMatch(f: AfFixtureCore & { events?: AfEvent[] }, opt
     awayPenScore: score.penalty.away,
     homeRedCards: countBy(f.events, homeId, isRedCardEvent),
     awayRedCards: countBy(f.events, awayId, isRedCardEvent),
-    lastEvent: lastEventLine(f),
+    lastEvent: figureLine(f) ?? lastEventLine(f),
     ...sideEventLines(f),
     homeYellowCards: countBy(f.events, homeId, isYellowCardEvent),
     awayYellowCards: countBy(f.events, awayId, isYellowCardEvent),

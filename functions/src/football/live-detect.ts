@@ -242,6 +242,10 @@ export function snapEntryFor(f: FixtureWithEvents, prev?: SnapEntry): SnapEntry 
   if (prev?.se) e.se = prev.se;
   if (prev?.rm) e.rm = prev.rm;
   if (prev?.fh) e.fh = prev.fh;
+  // The live statistics of the last enrichment: without this the entry rebuilt at the next reading
+  // dropped them, so the row never carried them while in play and the Live Activity had no strip
+  // (possession, shots on target, corners) until the match was over (owner's capture, 6-dic-2026).
+  if (prev?.ls) e.ls = prev.ls;
   return e;
 }
 

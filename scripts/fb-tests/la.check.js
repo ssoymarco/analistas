@@ -290,6 +290,40 @@ async function main() {
     check('tarjetas abiertas de fútbol: solo ids numéricos y sin las terminadas', open.includes('1622860') && !open.includes('1622861') && open.every(id => /^\d+$/.test(id)), JSON.stringify(open));
   }
 
+  // ── Fútbol: la tarjeta como el prototipo (franja en vivo, goleadores en dos renglones, Figura) ──
+  {
+    const detect = lib('football/live-detect.js');
+    const mapping = lib('football/mapping.js');
+    const teams = { home: { id: 1, name: 'River Plate' }, away: { id: 2, name: 'Independiente' } };
+    const fx = (short, events, extra = {}) => ({
+      fixture: { id: 9, timestamp: 1000, status: { short } }, teams, goals: { home: 0, away: 0 }, events, ...extra,
+    });
+    const goal = (team, name, min) => ({ type: 'Goal', detail: 'Normal Goal', team: { id: team }, player: { name }, time: { elapsed: min } });
+    const red = (team, name, min) => ({ type: 'Card', detail: 'Red Card', team: { id: team }, player: { name }, time: { elapsed: min } });
+
+    // Las estadísticas de la última lectura de detalle siguen en la siguiente lectura del marcador.
+    const prev = { ...detect.snapEntryFor(fx('2H', [])), ls: [55, 7, 4, 4, 2] };
+    eq('la franja no se pierde entre lecturas', detect.snapEntryFor(fx('2H', []), prev).ls, [55, 7, 4, 4, 2]);
+
+    const two = [goal(1, 'Paulinho', 12), goal(1, 'Jesús Angulo', 64), goal(2, 'Ángel Rotondi', 31)];
+    eq('en vivo: un goleador por renglón', mapping.sideEventLines({ ...fx('2H', two), goals: { home: 2, away: 1 } }),
+      { homeEvents: "⚽ Paulinho 12'\n⚽ Angulo 64'", awayEvents: "⚽ Rotondi 31'" });
+    eq('en vivo con expulsado: goles arriba, roja abajo',
+      mapping.sideEventLines({ ...fx('2H', [...two, red(1, 'Jesús Gallardo', 71)]), goals: { home: 2, away: 1 } }).homeEvents,
+      "⚽ Paulinho 12', Angulo 64'\n🟥 Gallardo 71'");
+    const many = [goal(1, 'Sebastián Driussi', 14), goal(1, 'Ángel Correa', 30), goal(1, 'Ángel Correa', 49), goal(1, 'Ángel Correa', 61),
+      goal(1, 'Ángel Correa', 64), goal(1, 'Lucas Silva', 88)];
+    eq('en vivo, tres goleadores: repartidos en dos renglones', mapping.sideEventLines({ ...fx('2H', many), goals: { home: 6, away: 0 } }).homeEvents,
+      "⚽ Driussi 14'\n⚽ Correa 30', 49', 61', 64', Silva 88'");
+    eq('al final: un solo renglón con los goles', mapping.sideEventLines({ ...fx('FT', [...two, red(1, 'Jesús Gallardo', 71)]), goals: { home: 2, away: 1 } }).homeEvents,
+      "⚽ Paulinho 12', Angulo 64'");
+
+    const rated = (name, rating) => ({ player: { id: 1, name }, statistics: [{ games: { rating: String(rating), minutes: 90 } }] });
+    const players = [{ players: [rated('Ángel Correa', 9.4), rated('Lucas Silva', 7.1)] }, { players: [rated('Santiago Montiel', 7.8)] }];
+    eq('Figura al final, y solo al final', [mapping.figureLine(fx('FT', [], { players })), mapping.figureLine(fx('2H', [], { players })), mapping.figureLine(fx('FT', []))],
+      ['⭐ Figura: Á. Correa · 9.4', null, null]);
+  }
+
   console.log(failed ? `\n${failed} FAIL` : '\nTodo bien.');
   process.exit(failed ? 1 : 0);
 }

@@ -837,6 +837,24 @@ min»; béisbol: «Yankees vs Dodgers · MLB · en 15 min»). Los minutos se que
 30. Motor no cambió. **Falta publicarlo** (`scripts/avisos-deportes.sh` y `scripts/subir-beisbol.sh`) y llevar los
 textos al prototipo.
 
+### Tarjeta de fútbol sin los datos del prototipo (capturas del dueño, 6-dic-2026; falta publicar y ver en teléfono)
+
+El dueño comparó la tarjeta real de River–Independiente con la del prototipo (`D.fb` de `la.js`): faltaba la franja
+(posesión, a puerta, córners, amarillas), los goleadores salían en un solo renglón cortado y al final no decía la Figura.
+
+- **Franja: era un error del servidor.** Las estadísticas en vivo se guardaban en la memoria del partido y la lectura
+  siguiente la reconstruía sin ellas (`snapEntryFor` no las copiaba), así que el renglón del partido nunca las tenía
+  mientras se jugaba; solo quedaban al terminar, cuando la tarjeta ya se había cerrado. Comprobado el 7-dic con los
+  partidos en vivo: ninguno las tenía, ni los de MLS. Ya se conservan. (El arreglo anterior, pedirlas también para los
+  partidos pequeños, era necesario pero no bastaba por esto mismo.)
+- **Goleadores** (`sideEventLines`), como el prototipo: solo el apellido; en vivo, repartidos en dos renglones («⚽
+  Paulinho 12'» / «⚽ Angulo 64'»); con un expulsado, los goles arriba y la roja abajo; al final, un solo renglón.
+- **Figura al final** (`figureLine`): «⭐ Figura: Á. Correa · 9.4» en lugar del último gol, cuando el proveedor ya mandó
+  las calificaciones junto con el final. Si no las mandó a tiempo, se queda el último gol (la tarjeta se cierra con el
+  final y ya no se puede cambiar).
+- Todo es del servidor: **se publica con `scripts/subir-futbol.sh`**, sin compilación. Pruebas en
+  `scripts/fb-tests/la.check.js`.
+
 ### Decisiones que faltan del dueño
 
 - Reloj de la tarjeta de fútbol: con segundos o solo «67'».
