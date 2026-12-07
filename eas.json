@@ -80,6 +80,7 @@
       "ios": {
         "appleId": "marquitojr92@gmail.com",
         "appleTeamId": "BW7A8F89D2",
+        "bundleIdentifier": "app.analistas.beta",
         "appName": "Analistas Beta",
         "sku": "analistas-beta",
         "language": "es-MX"
