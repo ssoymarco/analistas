@@ -419,7 +419,7 @@ Xcode 27 sin probar antes.
 - **Cambios con piezas nativas** (una librería nueva, permisos, íconos, fuentes, el widget): hay que compilar otra
   vez (pasos 3 y 4). Conviene juntarlos para compilar pocas veces.
 
-### TestFlight: la Beta para otras personas (preparado el 7-dic-2026; falta la primera compilación)
+### TestFlight: la Beta para otras personas (primera compilación, 2.0.0 (10), subida el 7-dic-2026; falta invitar probadores)
 
 La Beta de siempre (perfil `beta`) se firma para teléfonos registrados uno por uno. Para repartirla por TestFlight
 se compila igual pero firmada para la tienda:
@@ -428,8 +428,9 @@ se compila igual pero firmada para la tienda:
   `distribution: store`. Al ser el mismo canal, `scripts/ota-beta.sh` actualiza por igual la Beta instalada por
   enlace y la de TestFlight.
 - **Envío `testflight`**: la manda a App Store Connect como una app aparte, «Analistas Beta» (`app.analistas.beta`),
-  que nunca se publica en la tienda. La primera vez Expo crea ese registro; después conviene anotar su número
-  (`ascAppId`) en el perfil para que no vuelva a preguntar.
+  que nunca se publica en la tienda. Su número en App Store Connect es 6843904377 (el de la app de la tienda es
+  6767097258). El perfil lleva fijos ese número y el identificador: sin ellos, `eas submit` suelto leía la
+  configuración sin `APP_VARIANT` y mandó la primera compilación a la app de la tienda (Apple la rechazó sola).
 - **Comando:** `scripts/testflight.sh` (compila y envía; no toca la app de la tienda). La compilación aparece en
   App Store Connect → TestFlight unos 10 a 15 minutos después de terminar.
 - Instalar la de TestFlight en un iPhone que ya tiene la Beta por enlace la **reemplaza** (mismo identificador) y
