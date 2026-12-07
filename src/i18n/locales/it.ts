@@ -3481,6 +3481,7 @@ const it: TranslationKeys = {
     postponed: 'Rinviato',
     cancelled: 'Cancellato',
     suspended: 'Sospeso',
+    extraShort: 'd.t.s.',
     interrupted: 'Interrotto',
     interruptedLong: 'INTERROTTO',
     delayed: 'Posticipato',

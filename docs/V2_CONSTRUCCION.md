@@ -855,6 +855,38 @@ El dueño comparó la tarjeta real de River–Independiente con la del prototipo
 - Todo es del servidor: **se publica con `scripts/subir-futbol.sh`**, sin compilación. Pruebas en
   `scripts/fb-tests/la.check.js`.
 
+### Marcador global, penales, prórroga y partidos que no se juegan (petición del dueño, 6-dic-2026; sin publicar ni ver en teléfono)
+
+El dueño pidió el **marcador global** en los partidos que lo ameritan («en la ida no, pero en la vuelta sí… quizá
+como un paréntesis debajo del marcador») y preguntó si estamos preparados para penales, prórrogas y partidos
+suspendidos o aplazados. El prototipo no tiene nada de esto: **falta llevarlo al prototipo**.
+
+- **Global.** El proveedor no lo da. El servidor busca la ida (mismos dos equipos, misma ronda de la misma
+  competencia, hasta tres semanas antes y terminada en sus 90 minutos) cuando el partido de vuelta aparece en vivo, y
+  la anota en el partido (`firstLeg`, `functions/src/football/first-leg.ts`). Se ve como «(Global 2-1)»:
+  - en el encabezado del partido, debajo del estado; **antes de empezar** también (debajo de la cuenta regresiva), con
+    el resultado de la ida que ya traía la Previa;
+  - en la tarjeta de la lista (Partidos y Favoritos), en vivo y al final;
+  - en el aviso del final: «Guadalajara 1-0 (global 2-2, pen. 4-3) Monterrey · Liga MX».
+  Con la ida conocida, el «Final» de una eliminatoria espera (H18) cuando lo empatado es el **global**, no el
+  partido: un 1-0 tras un 0-1 sigue a la prórroga; un 1-1 tras un 2-0 se acabó y sale de inmediato.
+  Falta: el global en la tarjeta de la pantalla de bloqueo (pide compilación) y en la llave del torneo ya estaba.
+- **Penales.** Ya estaban: aviso «🥅 ¡Tanda de penales!», sección de la tanda en el minuto a minuto, «Final · penales
+  4–2» en el encabezado, «(pen. 4-3)» en el aviso del final y en la tarjeta de bloqueo. Se agregó la cuenta de la
+  tanda **en curso** («Penales 3–2») en el encabezado y en la lista (antes la lista decía «PEN» a secas), y el que
+  gana la tanda va en negritas en la lista.
+- **Prórroga.** Ya estaba el aviso «⏱️ ¡Prórroga!» y «Final · tras prórroga» en el encabezado. Se agregó
+  «Final · prórroga» en la lista y «(prórroga)» en el aviso del final.
+- **Suspendido / aplazado / cancelado.** Ya estaban los avisos (aplazado, retrasado, suspendido) y las etiquetas.
+  Se corrigió: la lista mostraba «0 – 0» con «Aplazado» (ahora solo la etiqueta, sin marcador); el encabezado de un
+  partido suspendido decía «EN VIVO · Interrumpido» en rojo (ahora «Suspendido» o «Interrumpido» en ámbar, sin
+  «EN VIVO»); la tarjeta de bloqueo de un partido aplazado avisaba «Final del partido 0 - 0» (ahora «Partido
+  aplazado» y se va en un minuto).
+- Sin hacer, por decisión propia: no hay aviso de «Partido cancelado» (un cancelado falso del proveedor sería peor que
+  no avisar) ni de «Se reanuda el partido».
+- Vista previa de la tarjeta de la lista hecha en el navegador; lo demás, con las pruebas del servidor
+  (`scripts/fb-tests/la.check.js`). Pide `scripts/subir-futbol.sh` y una actualización de la app.
+
 ### Decisiones que faltan del dueño
 
 - Reloj de la tarjeta de fútbol: con segundos o solo «67'».

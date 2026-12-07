@@ -3478,6 +3478,7 @@ const tr: TranslationKeys = {
     postponed: 'Ertelendi',
     cancelled: 'İptal',
     suspended: 'Askıya Alındı',
+    extraShort: 'uz.',
     interrupted: 'Kesildi',
     interruptedLong: 'KESİLDİ',
     delayed: 'Gecikmeli',

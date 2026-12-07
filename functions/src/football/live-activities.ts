@@ -217,6 +217,11 @@ function alertForTransition(
     case 'PEN':  return { title: '¡Tanda de penales!', body: score };
     case 'SUSP': return { title: 'Partido suspendido', body: score };
     case 'FT': {
+      // No se jugó (o no se terminó): no es un «Final del partido 0 - 0».
+      const vs = `${m.homeTeam?.shortName ?? ''} vs ${m.awayTeam?.shortName ?? ''}`;
+      if (m.statusShort === 'PST') return { title: 'Partido aplazado', body: vs };
+      if (m.statusShort === 'CANC') return { title: 'Partido cancelado', body: vs };
+      if (m.statusShort === 'ABD') return { title: 'Partido suspendido', body: score };
       const pens = typeof s.penHome === 'number' && typeof s.penAway === 'number'
         ? ` (${s.penHome}-${s.penAway} pen)` : '';
       return { title: 'Final del partido', body: score + pens };
@@ -240,6 +245,7 @@ async function sendIos(
   isEnd: boolean,
   alert: { title: string; body: string } | null,
   lowPriority = false,
+  lingerSec = END_LINGER_SEC,
 ): Promise<boolean> {
   if (!reg.fcmToken || !reg.activityPushToken) return false; // token aún no llega
   const nowSec = Math.floor(Date.now() / 1000);
@@ -253,7 +259,7 @@ async function sendIos(
   if (alert) {
     aps.alert = { title: alert.title, body: alert.body, sound: 'default' };
   }
-  if (isEnd) aps['dismissal-date'] = nowSec + END_LINGER_SEC;
+  if (isEnd) aps['dismissal-date'] = nowSec + lingerSec;
 
   const message = {
     token: reg.fcmToken,
@@ -437,7 +443,9 @@ export async function sendLiveActivityUpdates(
         const isEnd = state.phase === 'FT';
         const delivered = data.platform === 'ios'
           ? await sendIos(data, state, isEnd, alertForTransition(data.lastState, state, match),
-              isContextOnlyChange(data.lastState, key))
+              isContextOnlyChange(data.lastState, key),
+              // Aplazado o cancelado: la tarjeta (que diría «Final 0 - 0») se va en un minuto.
+              match.statusShort === 'PST' || match.statusShort === 'CANC' ? 60 : undefined)
           : await sendAndroid(data, state, isEnd, match);
         // Sin token todavía → NO estampar lastState: el próximo poll reintenta
         // y entrega el estado vigente en cuanto el token llegue (catch-up).

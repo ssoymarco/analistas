@@ -324,6 +324,53 @@ async function main() {
       ['⭐ Figura: Á. Correa · 9.4', null, null]);
   }
 
+  // ── Fútbol: el global de una eliminatoria a dos partidos (el resultado de la ida) ──
+  {
+    const detect = lib('football/live-detect.js');
+    const firstLeg = lib('football/first-leg.js');
+    const notify = lib('football/notify.js');
+    const T = (id, name) => ({ id: String(id), name, shortName: name.slice(0, 3).toUpperCase(), logo: '' });
+    const row = (id, ts, home, away, hs, as, extra = {}) => ({
+      id: String(id), leagueId: '262', round: 'Apertura - Semi-finals', timestamp: ts, statusShort: 'FT',
+      homeTeam: home, awayTeam: away, homeScore: hs, awayScore: as, ...extra,
+    });
+    const chi = T(2278, 'Guadalajara'), mty = T(2282, 'Monterrey'), ame = T(2287, 'América');
+    const day = 86_400;
+    const vuelta = row(2, 10 * day, chi, mty, 0, 0, { statusShort: '1H' });
+    eq('la ida, vista desde el local de la vuelta', firstLeg.pickFirstLeg(vuelta, [row(1, 7 * day, mty, chi, 2, 1), vuelta]), [1, 2]);
+    eq('sin ida no hay global: otro rival, otra ronda, hace un mes, o una ida que se fue a penales',
+      [[row(1, 7 * day, mty, ame, 2, 1)], [row(1, 7 * day, mty, chi, 2, 1, { round: 'Apertura - Quarter-finals' })],
+        [row(1, -20 * day, mty, chi, 2, 1)], [row(1, 7 * day, mty, chi, 1, 1, { statusShort: 'PEN' })], []]
+        .map(rows => firstLeg.pickFirstLeg(vuelta, rows)), [null, null, null, null, null]);
+
+    const fx = (short, hs, as) => ({
+      fixture: { id: 2, timestamp: 1000, status: { short, elapsed: 90, extra: null, long: '' }, periods: { first: null, second: null }, venue: { id: null, name: null, city: null }, referee: null, date: '2026-12-07T02:07:00+00:00', timezone: 'UTC' },
+      league: { id: 262, name: 'Liga MX', country: 'Mexico', season: 2026, round: 'Apertura - Semi-finals', logo: '', flag: '' },
+      teams: { home: { id: 2278, name: 'Guadalajara', logo: '', winner: null }, away: { id: 2282, name: 'Monterrey', logo: '', winner: null } },
+      goals: { home: hs, away: as },
+      score: { halftime: { home: null, away: null }, fulltime: { home: null, away: null }, extratime: { home: null, away: null }, penalty: { home: null, away: null } },
+      events: [],
+    });
+    // Termina con ida conocida `fl`: ¿sale el «Final» ya, o espera por si hay prórroga?
+    const fin = (fl, hs, as, short = 'FT') => {
+      const snap = detect.detectChanges([fx('2H', hs, as)], {}, 5000).next;
+      if (fl !== undefined) snap['2'].fl = fl;
+      const r = detect.detectChanges([fx(short, hs, as)], snap, 5060);
+      return { end: r.changes.find(c => c.type === 'matchEnd'), hold: !!r.next['2'].fh, fl: r.next['2'].fl };
+    };
+    const gana = fin([1, 2], 1, 0);
+    eq('1-0 tras un 1-2: global empatado, el «Final» espera', [!!gana.end, gana.hold, gana.fl], [false, true, [1, 2]]);
+    const empata = fin([2, 0], 1, 1);
+    eq('1-1 tras un 2-0: se acabó, con su global', [empata.hold, empata.end && empata.end.aggregate], [false, [3, 1]]);
+    eq('sin ida: como antes (empate en eliminatoria espera, victoria no)', [fin(0, 1, 1).hold, fin(undefined, 1, 1).hold, fin(0, 1, 0).hold], [true, true, false]);
+    eq('aviso del final con global', notify.buildCopy(empata.end).body, 'Guadalajara 1-1 (global 3-1) Monterrey · Liga MX');
+    eq('aviso del final: global y penales', notify.buildCopy({ ...empata.end, aggregate: [2, 2], homePenScore: 4, awayPenScore: 3 }).body,
+      'Guadalajara 1-1 (global 2-2, pen. 4-3) Monterrey · Liga MX');
+    const aet = fin(undefined, 2, 1, 'AET');
+    eq('aviso del final tras la prórroga', notify.buildCopy(aet.end).body, 'Guadalajara 2-1 (prórroga) Monterrey · Liga MX');
+    eq('aviso del final normal: sin paréntesis', notify.buildCopy(fin(undefined, 2, 1).end).body, 'Guadalajara 2-1 Monterrey · Liga MX');
+  }
+
   console.log(failed ? `\n${failed} FAIL` : '\nTodo bien.');
   process.exit(failed ? 1 : 0);
 }

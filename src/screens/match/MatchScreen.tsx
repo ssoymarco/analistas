@@ -120,13 +120,15 @@ export const MatchScreen: React.FC<Props> = ({ route }) => {
   const clock = !live
     ? ''
     : m.status === 'interrupted'
-      ? t('matchStatus.interrupted')
+      ? t(m.statusShort === 'SUSP' ? 'matchStatus.suspended' : 'matchStatus.interrupted')
       : m.stateLabel === 'HT'
         ? t('mx.shell.halfTime')
         : m.stateLabel === 'ETB'
           ? t('matchStatus.etBreak')
           : m.stateLabel === 'PEN'
-            ? t('matchStatus.penalties')
+            // La tanda en curso lleva su cuenta: «Penales 3–2».
+            ? [t('matchStatus.penalties'), typeof m.homePenScore === 'number' && typeof m.awayPenScore === 'number'
+                ? `${m.homePenScore}–${m.awayPenScore}` : ''].filter(Boolean).join(' ')
             : (liveDisplay && formatLiveMinute(liveDisplay)) || (typeof m.minute === 'number' ? `${m.minute}'` : '');
 
   // ── Textos del encabezado ─────────────────────────────────────────────────
@@ -157,6 +159,8 @@ export const MatchScreen: React.FC<Props> = ({ route }) => {
     : hasPens
       ? m.homePenScore! > m.awayPenScore! ? 'away' : 'home'
       : m.homeScore > m.awayScore ? 'away' : m.awayScore > m.homeScore ? 'home' : null;
+  // Suspendido o interrumpido: el balón no rueda, así que no dice «EN VIVO» ni va en rojo.
+  const halted = live && m.status === 'interrupted';
   const statusLine = deadKey
     ? t(deadKey)
     : final
@@ -167,7 +171,13 @@ export const MatchScreen: React.FC<Props> = ({ route }) => {
             : m.statusShort === 'AET' ? t('mx.shell.afterExtra') : '',
           shortDate,
         ].filter(Boolean).join(' · ')
-      : t('mx.shell.liveClock', { clock });
+      : halted ? clock : t('mx.shell.liveClock', { clock });
+  // El global de una eliminatoria a dos partidos: solo en la vuelta (decisión del dueño, 6-dic-2026).
+  // Antes de empezar es el resultado de la ida; después, la ida más el marcador.
+  const leg = deadKey ? undefined : m.firstLeg ?? detail?.firstLeg;
+  const aggText = leg
+    ? `(${t('matches.aggregate')} ${leg.home + (pre ? 0 : m.homeScore)}–${leg.away + (pre ? 0 : m.awayScore)})`
+    : '';
   const countdownText = !countdown
     ? ''
     : countdown.isPast
@@ -424,6 +434,7 @@ export const MatchScreen: React.FC<Props> = ({ route }) => {
                   ) : (
                     <Text allowFontScaling={false} numberOfLines={1} style={[s.cd, { color: v.emerald }]}>{countdownText}</Text>
                   )}
+                  {!!aggText && <Text numberOfLines={1} style={[s.st, { color: v.t3, marginTop: 4 }]}>{aggText}</Text>}
                 </View>
                 {side(m.awayTeam, awayName, true)}
                 {followBtn(m.awayTeam, awayName, false)}
@@ -442,12 +453,8 @@ export const MatchScreen: React.FC<Props> = ({ route }) => {
                     <Text allowFontScaling={false} style={[s.dash, { color: v.t3 }]}>–</Text>
                     {scoreNum(m.awayScore, loser === 'away')}
                   </View>
-                  <Text style={[s.st, { color: live ? v.live : v.t3 }]}>{statusLine}</Text>
-                  {!!detail?.aggregateScore && (
-                    <Text style={[s.st, { color: v.t3, marginTop: 2 }]}>
-                      ({detail.aggregateScore.home}-{detail.aggregateScore.away} {t('matches.aggregateAbbr')})
-                    </Text>
-                  )}
+                  <Text style={[s.st, { color: halted ? v.amber : live ? v.live : v.t3 }]}>{statusLine}</Text>
+                  {!!aggText && <Text style={[s.st, { color: v.t3, marginTop: 2 }]}>{aggText}</Text>}
                 </View>
                 <View style={s.sidew}>
                   {side(m.awayTeam, awayName, false)}

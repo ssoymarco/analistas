@@ -44,10 +44,11 @@ import { afGet, quotaState } from './apisports';
 import { isGhostLive } from './late-finals';
 import type { AfFixtureFull } from './apisports-types';
 import {
-  detectChanges, detectReminders, emptyEntry, REMINDER_WINDOW_SEC, type FbChange, type Snapshot, type UpcomingMatch,
+  detectChanges, detectReminders, emptyEntry, isKnockoutRound, REMINDER_WINDOW_SEC, type FbChange, type Snapshot, type UpcomingMatch,
 } from './live-detect';
 import { sweepEstadioSessions } from './estadio';
 import { checkFeedStalls } from './feed-stall';
+import { findFirstLeg } from './first-leg';
 import { openFootballActivityIds, sendLiveActivityUpdates } from './live-activities';
 import { laFootballAuto } from '../la/fb';
 import {
@@ -71,6 +72,8 @@ const MAX_DETAIL_BATCHES = 3;
 /** Post-final settle passes, seconds after the final whistle. */
 const SETTLE_AFTER_SEC = [120, 300, 600, 1200];
 /** Matches that left the feed mid-game: re-check cadence and give-up horizon. */
+/** First-leg lookups per minute (two small Firestore queries each). */
+const FIRST_LEG_PER_MINUTE = 10;
 const GONE_RECHECK_SEC = 300;
 const GONE_MAX_SEC = 3 * 3600;
 
@@ -393,6 +396,24 @@ async function runPoll(
       writes.push(detailWrite(await cleanDetail(mapFixtureToDetail(f, prevPressure.get(id) ?? null))));
       store.enrichedAt[id] = nowSec;
     }
+  }
+
+  // The first leg of the knockout matches that just showed up (once per match; at most
+  // FIRST_LEG_PER_MINUTE lookups a minute, the rest wait for the next one). See first-leg.ts.
+  if (opts.firstOfMinute) {
+    const pending = docs
+      .filter(d => !!store.matches[String(d.id)] && store.matches[String(d.id)].fl === undefined && isKnockoutRound(d.round))
+      .sort((x, y) => (y.popularity ?? 0) - (x.popularity ?? 0))
+      .slice(0, FIRST_LEG_PER_MINUTE);
+    await Promise.all(pending.map(async d => {
+      try {
+        const leg = await findFirstLeg(d);
+        store.matches[String(d.id)].fl = leg ?? 0;
+        if (leg) writes.push({ path: `${COL.matches}/${d.id}`, data: { firstLeg: { home: leg[0], away: leg[1] } } });
+      } catch (err) {
+        logger.warn('fbPollLive: first leg lookup failed', { id: d.id, err: String(err) });
+      }
+    }));
   }
 
   if (writes.length) await commitSets(writes);

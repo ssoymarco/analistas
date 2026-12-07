@@ -81,8 +81,17 @@ export const MatchCard: React.FC<MatchCardProps> = ({ match, onPress, last }) =>
   const showCity = !!venueCity && !!venueName
     && !venueName.toLowerCase().includes(venueCity.toLowerCase());
 
-  const homeWon = isFinished && match.homeScore > match.awayScore;
-  const awayWon = isFinished && match.awayScore > match.homeScore;
+  // Aplazado o cancelado: no se jugó, así que no hay marcador que mostrar (antes decía «0 – 0 · Aplazado»).
+  const deadKey = isFinished ? deadStateLabelKey(match.stateId) : null;
+  const notPlayed = !!deadKey && (match.statusShort === 'PST' || match.statusShort === 'CANC');
+  const hasPens = typeof match.homePenScore === 'number' && typeof match.awayPenScore === 'number';
+  // Gana quien ganó la tanda, aunque el marcador quede empatado.
+  const homeGoals = hasPens && match.homeScore === match.awayScore ? match.homePenScore! : match.homeScore;
+  const awayGoals = hasPens && match.homeScore === match.awayScore ? match.awayPenScore! : match.awayScore;
+  const homeWon = isFinished && !deadKey && homeGoals > awayGoals;
+  const awayWon = isFinished && !deadKey && awayGoals > homeGoals;
+  // El global, solo en la vuelta de una eliminatoria a dos partidos y con el balón ya rodando.
+  const leg = (isLive || isInterrupted || (isFinished && !deadKey)) ? match.firstLeg : undefined;
 
   // Shared 1-Hz tick — advances the minute locally between API polls so the
   // list view never freezes at the minute it was first loaded. We only
@@ -115,7 +124,13 @@ export const MatchCard: React.FC<MatchCardProps> = ({ match, onPress, last }) =>
 
         {/* Score / Time (center) */}
         <View style={[s.center, timeFormat === '12h' && { width: 98 }]}>
-          {isScheduled ? (
+          {notPlayed ? (
+            <View style={[s.timePill, { backgroundColor: v.surface, maxWidth: '100%', paddingHorizontal: 6 }]}>
+              <Text style={[s.timePillText, { color: v.t3 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+                {t(deadKey!)}
+              </Text>
+            </View>
+          ) : isScheduled ? (
             match.stateId === 16 ? (
               <View style={[s.timePill, { backgroundColor: 'rgba(245,158,11,0.12)' }]}>
                 <Text style={[s.timePillText, { color: v.amber }]} numberOfLines={1}>
@@ -152,6 +167,8 @@ export const MatchCard: React.FC<MatchCardProps> = ({ match, onPress, last }) =>
                 ? t('matchStatus.halfTime')
                 : match.stateLabel === 'ETB'
                 ? t('matchStatus.etBreak')
+                : match.stateLabel === 'PEN'
+                ? [t('matchStatus.penalties'), hasPens ? `${match.homePenScore}-${match.awayPenScore}` : ''].filter(Boolean).join(' ')
                 : liveMinuteLabel}
             </Text>
           )}
@@ -167,21 +184,26 @@ export const MatchCard: React.FC<MatchCardProps> = ({ match, onPress, last }) =>
           )}
           {isInterrupted && (
             <Text style={[s.liveMin, { color: v.amber }]}>
-              {t('matchStatus.interrupted')}
+              {t(match.statusShort === 'SUSP' ? 'matchStatus.suspended' : 'matchStatus.interrupted')}
             </Text>
           )}
-          {isFinished && (
-            <Text style={[s.ftLabel, { color: v.t3 }]}>
+          {isFinished && !notPlayed && (
+            <Text style={[s.ftLabel, { color: v.t3 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
               {/* Cancelado/Aplazado si SM marcó el partido muerto (ver
                   utils/deadState.ts); si no, resultado normal. FotMob-style
                   inline shootout: "Final · 4-2 pen" para tandas. */}
-              {(() => {
-                const deadKey = deadStateLabelKey(match.stateId);
-                if (deadKey) return t(deadKey);
-                return typeof match.homePenScore === 'number' && typeof match.awayPenScore === 'number'
-                  ? `Final · ${match.homePenScore}-${match.awayPenScore} pen`
-                  : 'Final';
-              })()}
+              {deadKey
+                ? t(deadKey)
+                : hasPens
+                  ? `${t('mx.shell.final')} · ${match.homePenScore}-${match.awayPenScore} pen`
+                  : match.statusShort === 'AET'
+                    ? `${t('mx.shell.final')} · ${t('matchStatus.extraShort')}`
+                    : t('mx.shell.final')}
+            </Text>
+          )}
+          {!!leg && (
+            <Text style={[s.ftLabel, { color: v.t3 }]} numberOfLines={1}>
+              ({t('matches.aggregate')} {leg.home + match.homeScore}-{leg.away + match.awayScore})
             </Text>
           )}
         </View>

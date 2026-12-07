@@ -3481,6 +3481,7 @@ const de: TranslationKeys = {
     postponed: 'Verschoben',
     cancelled: 'Abgesagt',
     suspended: 'Unterbrochen',
+    extraShort: 'n.V.',
     interrupted: 'Unterbrochen',
     interruptedLong: 'UNTERBROCHEN',
     delayed: 'Verzögert',

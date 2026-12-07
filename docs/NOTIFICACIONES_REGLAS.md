@@ -103,7 +103,7 @@ objetivo más exigente y pidió bajar todo lo posible; lo que de verdad se logra
 | F19 | Prórroga | ⏱️ ¡Prórroga! · América 1-1 Monterrey · Liga MX | Desarrollo y final | Seguidores | Sí |
 | F20 | Tanda de penales | 🥅 ¡Tanda de penaltis! · América 1-1 Monterrey · Liga MX | Desarrollo y final | Seguidores | Sí |
 | F21 | Partido suspendido | ⚠️ Partido suspendido · América 0-0 Monterrey | Desarrollo y final | Seguidores | Sí |
-| F22 | Final | 🏁 Final del partido · América 0-2 Monterrey · Liga MX. Con penales: «1-1 (pen. 4-3)». | Desarrollo y final | Seguidores | Sí |
+| F22 | Final | 🏁 Final del partido · América 0-2 Monterrey · Liga MX. Con penales: «1-1 (pen. 4-3)». Decidido en la prórroga: «2-1 (prórroga)». En la vuelta de una eliminatoria a dos partidos lleva el global: «1-0 (global 2-2, pen. 4-3)» (dueño, 6-dic-2026). | Desarrollo y final | Seguidores | Sí |
 
 ### Modo Rival
 

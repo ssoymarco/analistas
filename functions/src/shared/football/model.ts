@@ -97,6 +97,13 @@ export interface FbMatchDoc {
    * [home possession %, shots on goal home, away, corners home, away].
    */
   liveStats?: number[] | null;
+  /**
+   * Only on the return leg of a two-legged tie: the first leg's goals, as goals of THIS
+   * match's home and away teams. The aggregate is this plus the score. Written once by the
+   * live poller when the match first shows up (football/first-leg.ts); the rows are merged,
+   * so later writes keep it.
+   */
+  firstLeg?: { home: number; away: number } | null;
 
   status: FbMatchStatus;
   statusShort: FbStatusShort | string;

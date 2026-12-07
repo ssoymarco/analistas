@@ -3483,6 +3483,7 @@ const en: TranslationKeys = {
     postponed: 'Postponed',
     cancelled: 'Cancelled',
     suspended: 'Suspended',
+    extraShort: 'AET',
     interrupted: 'Interrupted',
     interruptedLong: 'INTERRUPTED',
     delayed: 'Delayed',

@@ -92,6 +92,10 @@ export interface FbChange {
   minute?: number | null;
   homePenScore?: number | null;
   awayPenScore?: number | null;
+  /** matchEnd of a return leg: the aggregate score [home, away]. */
+  aggregate?: [number, number];
+  /** matchEnd: the match was decided in extra time (no shootout). */
+  afterExtraTime?: boolean;
   /** Red cards per side at the moment of a redCard (VAR guard for delayed buckets). */
   homeRedCards?: number;
   awayRedCards?: number;
@@ -150,6 +154,8 @@ export interface SnapEntry {
   gc?: number;
   /** Compact live stats from the last enrichment (see FbMatchDoc.liveStats). */
   ls?: number[];
+  /** Return leg of a two-legged tie: the first leg's goals [this home, this away]; 0 = looked up, there is none. */
+  fl?: [number, number] | 0;
   /** One-time latches. */
   f: {
     start?: true; ht?: true; h2?: true; et?: true; pen?: true; susp?: true;
@@ -246,6 +252,7 @@ export function snapEntryFor(f: FixtureWithEvents, prev?: SnapEntry): SnapEntry 
   // dropped them, so the row never carried them while in play and the Live Activity had no strip
   // (possession, shots on target, corners) until the match was over (owner's capture, 6-dic-2026).
   if (prev?.ls) e.ls = prev.ls;
+  if (prev?.fl !== undefined) e.fl = prev.fl;
   return e;
 }
 
@@ -392,7 +399,11 @@ export function detectChanges(fixtures: FixtureWithEvents[], prev: Snapshot, now
     // Only a real final status counts (FT/AET/PEN/AWD/WO) and only for a match
     // we saw in play — never a "Final del partido" for one that didn't start.
     const fullTime = () => {
-      push({ ...base, type: 'matchEnd', minute: null });
+      push({
+        ...base, type: 'matchEnd', minute: null,
+        ...(cur.fl ? { aggregate: [cur.hs + cur.fl[0], cur.as + cur.fl[1]] as [number, number] } : {}),
+        ...(cur.st === 'AET' ? { afterExtraTime: true } : {}),
+      });
       cur.f.end = true;
       delete cur.fh;
       if (!cur.f.rival && cur.hs !== cur.as && cur.st !== 'AWD' && cur.st !== 'WO') {
@@ -412,7 +423,10 @@ export function detectChanges(fixtures: FixtureWithEvents[], prev: Snapshot, now
       cur.ft = nowSec;
       // H18: a knockout match level after 90 minutes may still go to extra
       // time or penalties — hold its «Final» (sent below once the hold is over).
-      if (cur.st === 'FT' && cur.hs === cur.as && isKnockoutRound(f.league?.round)) cur.fh = nowSec;
+      // In a return leg what has to be level is the aggregate: 1-0 after a 0-1 goes on,
+      // 1-1 after a 2-0 is over.
+      const level = cur.fl ? cur.hs + cur.fl[0] === cur.as + cur.fl[1] : cur.hs === cur.as;
+      if (cur.st === 'FT' && level && isKnockoutRound(f.league?.round)) cur.fh = nowSec;
       else fullTime();
     } else if (cur.fh && !cur.f.end && isFinishedShort(cur.st)) {
       if (nowSec - cur.fh >= KNOCKOUT_FINAL_HOLD_SEC) fullTime();

@@ -85,6 +85,7 @@ export function matchFromFb(d: FbMatchDoc): Match {
     awayScoreHT: d.awayScoreHT ?? undefined,
     homePenScore: hasPens ? d.homePenScore! : undefined,
     awayPenScore: hasPens ? d.awayPenScore! : undefined,
+    firstLeg: d.firstLeg ? { home: Number(d.firstLeg.home) || 0, away: Number(d.firstLeg.away) || 0 } : undefined,
     lastEvent: d.lastEvent || undefined,
     homeEvents: d.homeEvents || undefined,
     awayEvents: d.awayEvents || undefined,
@@ -299,16 +300,15 @@ function predictionsFromFb(p: FbMatchPreviewDoc['prediction']): MatchPrediction[
 }
 
 /**
- * Aggregate of a two-legged tie, when this match is the return leg: the
- * previous meeting of the same teams in the same competition round, played in
- * the last 3 weeks. Scored from the current home team's perspective.
+ * The first leg of a two-legged tie, found in the head-to-head list: same competition, same
+ * round, at most three weeks before. As goals of THIS match's home and away teams. Undefined
+ * for a first leg, a single-leg tie or a league match.
  */
-export function aggregateFromH2H(
-  match: Pick<Match, 'leagueId' | 'roundLabel' | 'timestamp' | 'homeScore' | 'awayScore' | 'status' | 'homeTeam'>,
+export function firstLegFromH2H(
+  match: Pick<Match, 'leagueId' | 'roundLabel' | 'timestamp' | 'homeTeam'>,
   h2h: FbH2HRow[],
 ): { home: number; away: number } | undefined {
   if (parseRound(match.roundLabel).kind !== 'knockout' || !match.timestamp) return undefined;
-  if (match.status === 'scheduled') return undefined;
   const firstLeg = h2h.find(r =>
     String(r.leagueId) === String(match.leagueId) &&
     (r.round ?? '') === (match.roundLabel ?? '') &&
@@ -317,9 +317,19 @@ export function aggregateFromH2H(
   if (!firstLeg) return undefined;
   const sameOrientation = String(firstLeg.homeTeam.id) === String(match.homeTeam.id);
   return {
-    home: match.homeScore + (sameOrientation ? firstLeg.homeScore : firstLeg.awayScore),
-    away: match.awayScore + (sameOrientation ? firstLeg.awayScore : firstLeg.homeScore),
+    home: sameOrientation ? firstLeg.homeScore : firstLeg.awayScore,
+    away: sameOrientation ? firstLeg.awayScore : firstLeg.homeScore,
   };
+}
+
+/** The aggregate of a return leg that is being played or is over (see firstLegFromH2H). */
+export function aggregateFromH2H(
+  match: Pick<Match, 'leagueId' | 'roundLabel' | 'timestamp' | 'homeScore' | 'awayScore' | 'status' | 'homeTeam'>,
+  h2h: FbH2HRow[],
+): { home: number; away: number } | undefined {
+  if (match.status === 'scheduled') return undefined;
+  const leg = firstLegFromH2H(match, h2h);
+  return leg && { home: match.homeScore + leg.home, away: match.awayScore + leg.away };
 }
 
 /** "César Ramos, Mexico" → name + nationality (API-Sports appends the country to some referees). */
@@ -391,6 +401,7 @@ export function detailFromFb(
         }
       : undefined,
     aggregateScore: preview ? aggregateFromH2H(match, preview.h2h) : undefined,
+    firstLeg: match.firstLeg ?? (preview ? firstLegFromH2H(match, preview.h2h) : undefined),
   };
 }
 

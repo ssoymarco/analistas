@@ -103,8 +103,15 @@ export function buildCopy(c: FbChange): Copy {
     case 'secondHalfStart':
       return { title: '¡Arranca el segundo tiempo!', body: `${scoreLine(c)} · ${L(c)}` };
     case 'matchEnd': {
-      const pen = c.homePenScore != null && c.awayPenScore != null ? ` (pen. ${c.homePenScore}-${c.awayPenScore})` : '';
-      return { title: '🏁 Final del partido', body: `${H(c)} ${c.homeScore}-${c.awayScore}${pen} ${A(c)} · ${L(c)}` };
+      // «1-1 (pen. 4-3)», «2-1 (prórroga)», and in a return leg the aggregate first: «1-0 (global 2-2, pen. 4-3)».
+      const notes = [
+        c.aggregate ? `global ${c.aggregate[0]}-${c.aggregate[1]}` : '',
+        c.homePenScore != null && c.awayPenScore != null
+          ? `pen. ${c.homePenScore}-${c.awayPenScore}`
+          : c.afterExtraTime ? 'prórroga' : '',
+      ].filter(Boolean);
+      const note = notes.length ? ` (${notes.join(', ')})` : '';
+      return { title: '🏁 Final del partido', body: `${H(c)} ${c.homeScore}-${c.awayScore}${note} ${A(c)} · ${L(c)}` };
     }
     case 'redCard':
       return { title: '🟥 TARJETA ROJA', body: `${min(c)}${c.playerName ? c.playerName + ' ' : ''}(${sideName(c)}) · ${scoreLine(c)}`.trim() };

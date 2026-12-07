@@ -49,6 +49,9 @@ export interface Match {
    *  (including normal FT, AET-only, scheduled, etc.). */
   homePenScore?: number;
   awayPenScore?: number;
+  /** Solo en la vuelta de una eliminatoria a dos partidos: los goles de la ida de este local y este
+   *  visitante. El global es esto más el marcador. Lo escribe el servidor (football/first-leg.ts). */
+  firstLeg?: { home: number; away: number };
   /** Última jugada clave en una línea ("⚽ 36' Berterame (Monterrey)") — la escribe el servidor. */
   lastEvent?: string;
   /** Jugadas clave de cada lado en una línea ("⚽ H. Martín 52', 78'") — las escribe el servidor. */
@@ -539,4 +542,6 @@ export interface MatchDetail {
    * to aggregate yet. Scored from the current match's home-team perspective.
    */
   aggregateScore?: { home: number; away: number };
+  /** The first leg of that tie, as goals of this match's home and away teams (known before kickoff too). */
+  firstLeg?: { home: number; away: number };
 }

@@ -3508,6 +3508,7 @@ const es = {
     postponed: 'Aplazado',
     cancelled: 'Cancelado',
     suspended: 'Suspendido',
+    extraShort: 'prórroga',
     interrupted: 'Interrumpido',
     interruptedLong: 'INTERRUMPIDO',
     delayed: 'Retrasado',

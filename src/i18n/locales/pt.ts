@@ -3481,6 +3481,7 @@ const pt: TranslationKeys = {
     postponed: 'Adiado',
     cancelled: 'Cancelado',
     suspended: 'Suspenso',
+    extraShort: 'prorr.',
     interrupted: 'Interrompido',
     interruptedLong: 'INTERROMPIDO',
     delayed: 'Atrasado',
