@@ -28,7 +28,7 @@ import {
   type MatchActivityAttributes,
   type MatchActivityState,
 } from '../live-activity-contract';
-import { EVENT_SEC, HOT_SEC, LABELS_ES, bkColors, clean, quarterLine, quarterName, surname } from './common';
+import { EVENT_SEC, HOT_SEC, LABELS_ES, bkColors, clean, quarterLine, quarterName, surname, wasPre } from './common';
 
 /** El visitante va a la izquierda en todas las ligas, como en la pantalla del partido de la app. */
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -238,8 +238,10 @@ export function buildBkState(
     core,
     end: ph.end,
     alert(prevCore) {
-      if (!prevCore || !ph.end || prevCore === core) return null;
-      return { title: g.statusShort === 'CANC' ? 'Partido cancelado' : '🏁 Final', body: label };
+      if (!prevCore || prevCore === core) return null;
+      if (ph.end) return { title: g.statusShort === 'CANC' ? 'Partido cancelado' : '🏁 Final', body: label };
+      if (ph.phase === 'LIVE' && wasPre(prevCore)) return { title: '🏀 ¡Empieza!', body: `${L.shortName} vs ${R.shortName}` };
+      return null;
     },
   };
 }

@@ -27,7 +27,7 @@ import {
   type MatchActivityAttributes,
   type MatchActivityState,
 } from '../live-activity-contract';
-import { EVENT_SEC, HOT_SEC, LABELS_ES, clean, ord } from './common';
+import { EVENT_SEC, HOT_SEC, LABELS_ES, clean, ord, wasPre } from './common';
 import type { Built } from './bk';
 
 export const f1Key = (sessionId: string) => liveActivityKey('f1', sessionId);
@@ -218,6 +218,8 @@ export function buildF1State(
     alert(prevCore) {
       if (!prevCore || prevCore === core) return null;
       if (end && st === 'Final') return { title: '🏁 Bandera a cuadros', body: winner ? `Gana ${short(names, winner)}` : 'Final' };
+      // Solo las sesiones con vueltas (carrera y sprint): una práctica no tiene «luces fuera».
+      if (phase === 'LIVE' && laps > 0 && wasPre(prevCore)) return { title: '🚦 ¡Luces fuera!', body: `${laps} vueltas` };
       return null;
     },
   };

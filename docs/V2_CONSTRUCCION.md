@@ -887,6 +887,24 @@ suspendidos o aplazados. El prototipo no tiene nada de esto: **falta llevarlo al
 - Vista previa de la tarjeta de la lista hecha en el navegador; lo demás, con las pruebas del servidor
   (`scripts/fb-tests/la.check.js`). Pide `scripts/subir-futbol.sh` y una actualización de la app.
 
+### La tarjeta de bloqueo no avisaba del inicio (reporte del dueño, 6-dic-2026; sin publicar ni ver en teléfono)
+
+Clippers–Timberwolves: el dueño tenía solo la tarjeta de la pantalla de bloqueo (sin campana y sin seguir a ninguno
+de los dos) y a las 6:12 p. m., con el partido ya empezado, no había recibido nada.
+
+- Qué pasó: el proveedor marcó el partido «en vivo» a las 6:13:14 (primera lectura guardada en
+  `bk_game_details/535632`), minuto y medio después del salto real. Y el aviso «🏀 ¡Empieza!» solo sale para quien
+  sigue a un equipo o tiene la campana del partido; la tarjeta, sola, cambiaba a «en vivo» sin sonar (en básquetbol,
+  béisbol y F1 solo sonaba en el final; en fútbol, en goles y cambios de tiempo, pero no en el inicio).
+- Arreglo: la tarjeta avisa cuando pasa de la previa a en vivo, en los cinco deportes y con el mismo título que su
+  aviso normal: «⚽ ¡Empieza el partido!», «🏀 ¡Empieza!», «🏈 ¡Patada inicial!», «⚾ ¡Play ball!», «🚦 ¡Luces
+  fuera!» (solo carrera y sprint). `functions/src/la/common.ts › wasPre`. Quien además sigue al equipo recibe los dos
+  (el aviso y el de la tarjeta), como ya pasaba con el final.
+- El retraso del proveedor (1 a 2 minutos en NBA) no se puede quitar desde aquí.
+- De paso: «Por empezar» salía cortado («Por empez…») en el encabezado de básquetbol; ahora se encoge para caber.
+- Pide `scripts/avisos-deportes.sh`, `scripts/subir-futbol.sh` y `scripts/subir-beisbol.sh`. **Falta llevarlo al
+  prototipo.**
+
 ### Decisiones que faltan del dueño
 
 - Reloj de la tarjeta de fútbol: con segundos o solo «67'».

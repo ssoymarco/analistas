@@ -396,7 +396,7 @@ export function BkMatchScreen({ route }: { route: { params: { gameId: number | s
                 {side(L, 'away')}
                 <View style={s.midPre}>
                   <Text allowFontScaling={false} style={[s.vs, { color: v.t3 }]}>VS</Text>
-                  <Text allowFontScaling={false} numberOfLines={1} style={[s.cd, { color: view.dead ? v.amber : v.emerald }]}>{cd}</Text>
+                  <Text allowFontScaling={false} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={[s.cd, { color: view.dead ? v.amber : v.emerald }]}>{cd}</Text>
                 </View>
                 {side(R, 'home')}
                 {follow(R, false)}

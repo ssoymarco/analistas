@@ -133,6 +133,10 @@ async function main() {
   const fin = bk.buildBkState({ ...live, status: 'finished', statusShort: 'FT', winner: 'away', homeScore: 112, awayScore: 118 }, det, null, now);
   eq('NBA final: figura del que ganó', [fin.state.phase, fin.end, fin.state.lastEventText], ['FT', true, '⭐ Dončić · 31 pts · 8 reb · 9 ast']);
   check('NBA final: avisa una vez', !!fin.alert(lv.core) && fin.alert(fin.core) === null && fin.alert(null) === null);
+  // El inicio: la tarjeta que estaba en la previa avisa al pasar a en vivo (una sola vez).
+  const q1 = bk.buildBkState({ ...live, statusShort: 'Q1', period: 1, clockMinute: 1, homeScore: 2, awayScore: 2, homeQuarters: [2], awayQuarters: [2] }, null, null, now);
+  eq('NBA: la tarjeta avisa del inicio', [q1.alert(pre.core), q1.alert(q1.core), q1.alert(null), lv.alert(q1.core)],
+    [{ title: '🏀 ¡Empieza!', body: 'Lakers vs Rockets' }, null, null, null]);
   check('NBA canasta normal no es urgente (una por minuto)', bk.buildBkState({ ...live, homeScore: 93 }, det, null, now).core === lv.core);
   const lnbp = bk.bkAttributes({ ...g, leagueId: '63', league: 'LNBP' }, null);
   eq('LNBP: también el visitante a la izquierda (como la app)', lnbp.home.name, 'Lakers');
@@ -156,6 +160,9 @@ async function main() {
   eq('NFL en vivo: el lado que anotó, encendido', nl.state.hot, 1);
   eq('NFL franja', nl.state.stats, [{ k: 'Yardas', a: '287', b: '312' }, { k: '1.º y 10', a: '15', b: '18' }, { k: 'Pérdidas', a: '1', b: '0' }]);
   const before = nfl.buildNflState({ ...ng, homeScore: 13 }, nd, null, now);
+  const nIni = nfl.buildNflState({ ...ng, status: 'scheduled', statusShort: 'NS', homeScore: 0, awayScore: 0, quarter: null }, null, null, now);
+  const nq1 = nfl.buildNflState({ ...ng, statusShort: 'Q1', quarter: 1, homeScore: 0, awayScore: 0 }, null, null, now);
+  eq('NFL: la tarjeta avisa del inicio', [nIni.state.phase, (nq1.alert(nIni.core) || {}).title, nq1.alert(nq1.core)], ['pre', '🏈 ¡Patada inicial!', null]);
   check('NFL anotación: urgente y con aviso', before.core !== nl.core && /Touchdown de Rams/.test((nl.alert(before.core) || {}).title || ''));
   const nf = nfl.buildNflState({ ...ng, status: 'finished', statusShort: 'FT', winner: 'away', awayScore: 27, homeScore: 23, players: undefined },
     { ...nd, players: [qb('1', 'P. Mahomes', '17', 40, 312, 3)] }, null, now);

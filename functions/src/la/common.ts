@@ -137,6 +137,16 @@ export function decodeSent(raw: string | undefined | null): SentMark | null {
   return null;
 }
 
+/**
+ * ¿Lo último enviado era la previa? `at` = posición de la fase en el núcleo de ese deporte.
+ * Con esto la tarjeta avisa cuando empieza el partido (dueño, 6-dic-2026: tenía la tarjeta del
+ * Clippers–Timberwolves en la pantalla de bloqueo y no se enteró del inicio).
+ */
+export function wasPre(prevCore: string | null, at = 0): boolean {
+  if (!prevCore) return false;
+  try { return (JSON.parse(prevCore) as unknown[])[at] === 'pre'; } catch { return false; }
+}
+
 export type SendDecision = 'now' | 'wait' | 'same';
 
 /**

@@ -211,6 +211,10 @@ function alertForTransition(
   // antes cualquier push durante el 2T volvía a vibrar "¡Arranca el 2do tiempo!".
   if (prev[2] === s.phase) return null;
   switch (s.phase) {
+    // El inicio: solo si lo último enviado era la previa (igual que en los demás deportes).
+    case '1H':   return prev[2] === 'pre'
+      ? { title: '⚽ ¡Empieza el partido!', body: `${m.homeTeam?.shortName ?? ''} vs ${m.awayTeam?.shortName ?? ''}` }
+      : null;
     case 'HT':   return { title: 'Medio tiempo', body: score };
     case '2H':   return { title: '¡Arranca el 2do tiempo!', body: score };
     case 'ET':   return { title: 'Tiempo extra', body: score };

@@ -24,7 +24,7 @@ import { liveActivityKey, type LiveActivityPhaseV3, type MatchActivityAttributes
 import { liveView } from '../baseball/live';
 import { seriesText, type SeriesCount } from '../baseball/detect';
 import { leagueName } from '../baseball/mapping';
-import { EVENT_SEC, HOT_SEC, LABELS_ES, bbColors, clean } from './common';
+import { EVENT_SEC, HOT_SEC, LABELS_ES, bbColors, clean, wasPre } from './common';
 import type { Built } from './bk';
 
 export const bbKey = (id: string) => liveActivityKey('bb', id);
@@ -132,8 +132,10 @@ export function buildBbState(
     core,
     end: ph.end,
     alert(prevCore) {
-      if (!prevCore || !ph.end || prevCore === core) return null;
-      return { title: g.status === 'canceled' ? 'Juego cancelado' : '🏁 Final', body: label };
+      if (!prevCore || prevCore === core) return null;
+      if (ph.end) return { title: g.status === 'canceled' ? 'Juego cancelado' : '🏁 Final', body: label };
+      if (ph.phase === 'LIVE' && wasPre(prevCore)) return { title: '⚾ ¡Play ball!', body: `${names[0]} vs ${names[1]}` };
+      return null;
     },
   };
 }

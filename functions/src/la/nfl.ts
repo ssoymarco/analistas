@@ -26,7 +26,7 @@ import {
   type MatchActivityAttributes,
   type MatchActivityState,
 } from '../live-activity-contract';
-import { HOT_SEC, LABELS_ES, clean, nflColors, quarterLine, quarterName, surname } from './common';
+import { HOT_SEC, LABELS_ES, clean, nflColors, quarterLine, quarterName, surname, wasPre } from './common';
 import type { Built } from './bk';
 
 export const nflKey = (id: string) => liveActivityKey('nfl', id);
@@ -195,6 +195,7 @@ export function buildNflState(
       let prev: [number, number] | null = null;
       try { const p = JSON.parse(prevCore) as unknown[]; prev = [Number(p[0]), Number(p[1])]; } catch { /* */ }
       if (ph.end) return { title: ph.status === 'Final' || ph.status === 'Final · TE' ? '🏁 Final' : `NFL · ${ph.status}`, body: line };
+      if (ph.phase === 'LIVE' && wasPre(prevCore, 2)) return { title: '🏈 ¡Patada inicial!', body: `${L.shortName} vs ${R.shortName}` };
       if (prev && (sl > prev[0] || sr > prev[1])) {
         const plays = d?.plays ?? [];
         const last = plays[plays.length - 1];
