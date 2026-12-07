@@ -446,7 +446,11 @@ Avance (7-dic-2026):
   (`somosanalistas.com/politica-privacidad/`) y notas para el revisor. **Sin «Sign-in required»**: se entra como
   invitado desde la bienvenida.
 - Grupo externo «Probadores» creado con la compilación 10 y su texto «What to Test»; mandada a revisión
-  («Waiting for Review»). Falta: que Apple la apruebe y decidir invitar por correo o por enlace público.
+  («Waiting for Review»). Falta que Apple la apruebe.
+- **Decisión del dueño (7-dic-2026): enlace público con tope de 100 probadores** (grupo «Probadores» → Testers →
+  Public Link, al aprobarse la compilación).
+- Guía para probadores (cómo instalar, qué probar, lo que no funciona y cómo mandar comentarios): documento en
+  https://claude.ai/artifact/WmqAHdG9ZVQny1uNhvUtaT (privado hasta que el dueño lo comparta).
 
 ### Límites conocidos de la Beta
 
@@ -1020,8 +1024,8 @@ terminar») solo listaba los partidos de NFL y béisbol y los Grandes Premios. F
   `f1_off_{sesión}` de las sesiones del Gran Premio y entrega tarde por token, evaluando la condición de cada aviso
   contra los temas guardados de ese teléfono; los recordatorios no se retrasan. La temporada 2026 terminó el 6 de
   diciembre: se construye antes del primer Gran Premio de 2027 (marzo).
-- Beta para otras personas: TestFlight está preparado (ver «TestFlight: la Beta para otras personas»); falta la
-  primera compilación, invitar probadores y la guía de qué probar. Android sigue pendiente.
+- Beta para otras personas: compilación 10 en revisión de Apple; al aprobarse, activar el enlace público (tope 100)
+  y compartirlo con la guía (ver «TestFlight: la Beta para otras personas»). Android sigue pendiente.
 - Complemento de WordPress.
 
 ## Cuidados
