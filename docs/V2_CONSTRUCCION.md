@@ -419,7 +419,7 @@ Xcode 27 sin probar antes.
 - **Cambios con piezas nativas** (una librería nueva, permisos, íconos, fuentes, el widget): hay que compilar otra
   vez (pasos 3 y 4). Conviene juntarlos para compilar pocas veces.
 
-### TestFlight: la Beta para otras personas (primera compilación, 2.0.0 (10), subida el 7-dic-2026; falta invitar probadores)
+### TestFlight: la Beta para otras personas (primera compilación, 2.0.0 (10), subida el 7-dic-2026; en revisión de Apple)
 
 La Beta de siempre (perfil `beta`) se firma para teléfonos registrados uno por uno. Para repartirla por TestFlight
 se compila igual pero firmada para la tienda:
@@ -438,6 +438,15 @@ se compila igual pero firmada para la tienda:
 - **Quién la puede instalar:** probadores internos (personas agregadas a la cuenta de App Store Connect, hasta 100,
   sin revisión) o externos (por correo o enlace público, hasta 10,000; la primera compilación pasa una revisión
   corta de Apple). Decisión del dueño, pendiente.
+
+Avance (7-dic-2026):
+- El dueño instaló la 2.0.0 (10) desde TestFlight como probador interno (grupo «Team (Expo)», lo crea Expo al
+  enviar). Funciona.
+- Test Information llenada: descripción, correo de comentarios, sitio (`somosanalistas.com`), política de privacidad
+  (`somosanalistas.com/politica-privacidad/`) y notas para el revisor. **Sin «Sign-in required»**: se entra como
+  invitado desde la bienvenida.
+- Grupo externo «Probadores» creado con la compilación 10 y su texto «What to Test»; mandada a revisión
+  («Waiting for Review»). Falta: que Apple la apruebe y decidir invitar por correo o por enlace público.
 
 ### Límites conocidos de la Beta
 
