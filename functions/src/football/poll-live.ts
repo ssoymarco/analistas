@@ -48,7 +48,7 @@ import {
 } from './live-detect';
 import { sweepEstadioSessions } from './estadio';
 import { checkFeedStalls } from './feed-stall';
-import { findFirstLeg } from './first-leg';
+import { findTie } from './first-leg';
 import { openFootballActivityIds, sendLiveActivityUpdates } from './live-activities';
 import { laFootballAuto } from '../la/fb';
 import {
@@ -414,10 +414,14 @@ async function runPoll(
       .slice(0, FIRST_LEG_PER_MINUTE);
     await Promise.all(pending.map(async d => {
       try {
-        const leg = await findFirstLeg(d);
+        const tie = await findTie(d);
+        const leg = tie.firstLeg;
         const firstLeg = leg ? { home: leg[0], away: leg[1] } : null;
         const entry = store.matches[String(d.id)];
-        if (entry) entry.fl = leg ?? 0;
+        if (entry) {
+          entry.fl = leg ?? 0;
+          if (tie.isFirstLeg) entry.lg = 1;
+        }
         d.firstLeg = firstLeg;   // the same object goes to the Live Activities below
         writes.push({ path: `${COL.matches}/${d.id}`, data: { firstLeg } });
       } catch (err) {

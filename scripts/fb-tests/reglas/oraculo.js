@@ -21,6 +21,11 @@ const MARGEN_RECORDATORIO = 0.5;
  * (H18; en Leverkusen–Leipzig la prórroga apareció 6 minutos después del «terminado»).
  */
 const ESPERA_FINAL = 8 * 60;
+/**
+ * Donde el empate no se juega: cuartos y semifinales de la Liguilla (Liga MX, Expansión y Femenil), en las que
+ * avanza el mejor ubicado de la tabla. Ahí el «Final» no espera (Guadalajara 1-1 Monterrey, 6-dic-2026).
+ */
+const SIN_PRORROGA = liga => ['262', '263', '673'].includes(String(liga && liga.id)) && /quarter|semi/i.test((liga && liga.round) || '');
 const ELIMINATORIA = r => !/regular season|group|league (stage|phase)|apertura - \d|clausura - \d/i.test(r || '')
   && /round of \d|1\/\d|quarter|semi|final|knock.?out|play.?offs?|preliminary|qualifying|replay|\d+(st|nd|rd|th) round/i.test(r || '');
 /** Goleada del rival: por 3 goles o más (decisión del dueño, 3-dic-2026). */
@@ -98,7 +103,7 @@ function eventosDe(p) {
 
     if (i === iFinal) {
       // Eliminatoria empatada en «terminado»: el «Final» sale después de la espera (si no vino la prórroga).
-      const espera = r.st === 'FT' && g[0] === g[1] && ELIMINATORIA(p.meta.liga.round) ? ESPERA_FINAL : 0;
+      const espera = r.st === 'FT' && g[0] === g[1] && ELIMINATORIA(p.meta.liga.round) && !SIN_PRORROGA(p.meta.liga) ? ESPERA_FINAL : 0;
       pon({ tipo: 'matchEnd', fila: 'F22', t: r.t + espera });
       if (g[0] !== g[1] && r.st !== 'AWD' && r.st !== 'WO') {
         const s = g[0] < g[1] ? 'home' : 'away', grande = Math.abs(g[0] - g[1]) >= GOLEADA;

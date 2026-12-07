@@ -919,6 +919,27 @@ título y texto dos veces en 30 segundos cuenta como el mismo aviso (`src/servic
 No se pudo ver en los registros del servidor por qué ese final salió dos veces (desde aquí no hay acceso): queda
 pendiente si se repite con la app cerrada.
 
+### El «Final» llegó 10 minutos tarde en Guadalajara 1-1 Monterrey (captura del dueño, 6-dic-2026; sin publicar)
+
+Semifinal de vuelta, global 1-1. El aviso de Analistas llegó unos 10 minutos después que el de otra app.
+
+- **8 de esos minutos eran nuestros.** La regla H18 hace esperar el «Final» de una eliminatoria empatada por si viene
+  prórroga (el proveedor dice «terminado» a los 90 y hasta 6 minutos después «prórroga»). Pero aquí no podía haberla:
+  en cuartos y semifinales de la Liguilla avanza el mejor ubicado de la tabla. Arreglo en `live-detect.ts`:
+  - `drawStands`: cuartos y semifinales de Liga MX, Expansión y Femenil nunca esperan;
+  - un partido de **ida** tampoco espera (`first-leg.ts › hasReturnLeg`: los mismos equipos se vuelven a ver en la
+    misma ronda). Antes, una ida empatada también salía 8 minutos tarde.
+  Siguen esperando 8 minutos las eliminatorias que sí pueden seguir (partido único empatado, o vuelta con el global
+  empatado fuera de la Liguilla). **Decisión pendiente del dueño:** en esos casos, avisar al momento «Fin de los 90
+  minutos» y después el final verdadero, o seguir esperando.
+- **El resto (1 a 3 minutos) es del proveedor**, que confirma el final después del silbatazo; es lo que se vio en la
+  tarjeta de la pantalla de bloqueo, que no espera. Desde aquí no se puede quitar.
+- Pendiente visto al revisar: en iPhone la tarjeta se cierra con el «terminado» de los 90; si el partido sigue a
+  prórroga, esa tarjeta ya no se actualiza (una tarjeta cerrada no se puede reabrir). Falta mantenerla abierta
+  mientras el «Final» está en espera.
+- Pruebas: `la.check.js` y `reglas.check.js` (el guion «América 1-1 Monterrey, vuelta de cuartos» ahora espera el
+  final al momento). Pide `scripts/subir-futbol.sh`.
+
 ### Decisiones que faltan del dueño
 
 - Reloj de la tarjeta de fútbol: con segundos o solo «67'».

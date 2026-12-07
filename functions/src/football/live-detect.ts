@@ -53,6 +53,23 @@ export function isKnockoutRound(round: string | null | undefined): boolean {
   return /round of \d|1\/\d|quarter|semi|final|knock.?out|play.?offs?|preliminary|qualifying|replay|\d+(st|nd|rd|th) round/i.test(r);
 }
 
+/**
+ * Knockout rounds where a draw on aggregate does NOT go to extra time or penalties, so the
+ * «Final» must not wait (H18). Liga MX and its sister leagues: in the quarter-finals and
+ * semi-finals of the Liguilla the better-placed team of the table goes through; only the
+ * final has extra time. Guadalajara 1-1 Monterrey (semi-final, aggregate 1-1, 6-dic-2026):
+ * the «Final» went out 8 minutes late for nothing. Pure.
+ */
+const NO_EXTRA_TIME: Record<string, RegExp> = {
+  262: /quarter|semi/i,   // Liga MX
+  263: /quarter|semi/i,   // Liga de Expansión MX
+  673: /quarter|semi/i,   // Liga MX Femenil
+};
+export function drawStands(leagueId: string | number | null | undefined, round: string | null | undefined): boolean {
+  const re = NO_EXTRA_TIME[String(leagueId ?? '')];
+  return !!re && re.test(String(round ?? ''));
+}
+
 export type FbChangeType =
   | 'goal' | 'goalCancelled' | 'matchStart' | 'halftime' | 'secondHalfStart'
   | 'matchEnd' | 'extraTimeStart' | 'penaltiesStart' | 'redCard' | 'redCardCancelled'
@@ -156,6 +173,8 @@ export interface SnapEntry {
   ls?: number[];
   /** Return leg of a two-legged tie: the first leg's goals [this home, this away]; 0 = looked up, there is none. */
   fl?: [number, number] | 0;
+  /** First leg of a two-legged tie (the teams meet again in the same round): a draw stands, no hold. */
+  lg?: 1;
   /** One-time latches. */
   f: {
     start?: true; ht?: true; h2?: true; et?: true; pen?: true; susp?: true;
@@ -253,6 +272,7 @@ export function snapEntryFor(f: FixtureWithEvents, prev?: SnapEntry): SnapEntry 
   // (possession, shots on target, corners) until the match was over (owner's capture, 6-dic-2026).
   if (prev?.ls) e.ls = prev.ls;
   if (prev?.fl !== undefined) e.fl = prev.fl;
+  if (prev?.lg) e.lg = prev.lg;
   return e;
 }
 
@@ -426,7 +446,10 @@ export function detectChanges(fixtures: FixtureWithEvents[], prev: Snapshot, now
       // In a return leg what has to be level is the aggregate: 1-0 after a 0-1 goes on,
       // 1-1 after a 2-0 is over.
       const level = cur.fl ? cur.hs + cur.fl[0] === cur.as + cur.fl[1] : cur.hs === cur.as;
-      if (cur.st === 'FT' && level && isKnockoutRound(f.league?.round)) cur.fh = nowSec;
+      // No wait where the match cannot go on: a first leg, or a round whose ties are not
+      // settled on the pitch (drawStands).
+      const mayGoOn = level && !cur.lg && isKnockoutRound(f.league?.round) && !drawStands(f.league?.id, f.league?.round);
+      if (cur.st === 'FT' && mayGoOn) cur.fh = nowSec;
       else fullTime();
     } else if (cur.fh && !cur.f.end && isFinishedShort(cur.st)) {
       if (nowSec - cur.fh >= KNOCKOUT_FINAL_HOLD_SEC) fullTime();

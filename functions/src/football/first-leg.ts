@@ -40,14 +40,34 @@ export function pickFirstLeg(m: TieMatch, rows: Candidate[]): [number, number] |
   return String(leg.homeTeam.id) === home ? [leg.homeScore, leg.awayScore] : [leg.awayScore, leg.homeScore];
 }
 
+/**
+ * Is `m` the FIRST leg of a two-legged tie? True when the same two teams meet again later in
+ * the same round of the same competition (and that match is not called off). A first leg never
+ * goes to extra time: its «Final» must not wait (H18). Pure — exported for tests.
+ */
+export function hasReturnLeg(m: TieMatch, rows: Candidate[]): boolean {
+  const pair = [String(m.homeTeam.id), String(m.awayTeam.id)].sort().join('-');
+  return rows.some(r =>
+    String(r.id) !== String(m.id) &&
+    String(r.leagueId) === String(m.leagueId) && (r.round ?? '') === (m.round ?? '') &&
+    r.statusShort !== 'CANC' && r.statusShort !== 'PST' &&
+    r.timestamp > m.timestamp && r.timestamp - m.timestamp < MAX_GAP_SEC &&
+    [String(r.homeTeam.id), String(r.awayTeam.id)].sort().join('-') === pair);
+}
+
+/** What the poller needs to know about a knockout match: its first leg, or that it is one. */
+export interface TieInfo { firstLeg: [number, number] | null; isFirstLeg: boolean }
+
 /** Reads the candidates (two small queries, equality only: no composite index needed). */
-export async function findFirstLeg(m: TieMatch): Promise<[number, number] | null> {
-  if (!m.round) return null;
+export async function findTie(m: TieMatch): Promise<TieInfo> {
+  if (!m.round) return { firstLeg: null, isFirstLeg: false };
   const byHome = (teamId: string) => db.collection(COL.matches)
     .where('leagueId', '==', String(m.leagueId))
     .where('round', '==', m.round)
     .where('homeTeam.id', '==', String(teamId))
     .limit(6).get();
   const [a, b] = await Promise.all([byHome(m.awayTeam.id), byHome(m.homeTeam.id)]);
-  return pickFirstLeg(m, [...a.docs, ...b.docs].map(d => d.data() as FbMatchDoc));
+  const rows = [...a.docs, ...b.docs].map(d => d.data() as FbMatchDoc);
+  const firstLeg = pickFirstLeg(m, rows);
+  return { firstLeg, isFirstLeg: !firstLeg && hasReturnLeg(m, rows) };
 }
