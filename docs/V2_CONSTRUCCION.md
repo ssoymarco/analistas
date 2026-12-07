@@ -419,6 +419,25 @@ Xcode 27 sin probar antes.
 - **Cambios con piezas nativas** (una librería nueva, permisos, íconos, fuentes, el widget): hay que compilar otra
   vez (pasos 3 y 4). Conviene juntarlos para compilar pocas veces.
 
+### TestFlight: la Beta para otras personas (preparado el 7-dic-2026; falta la primera compilación)
+
+La Beta de siempre (perfil `beta`) se firma para teléfonos registrados uno por uno. Para repartirla por TestFlight
+se compila igual pero firmada para la tienda:
+
+- **Perfil `testflight`** de `eas.json`: lo mismo que `beta` (`APP_VARIANT=beta`, Xcode 26, canal `beta`) con
+  `distribution: store`. Al ser el mismo canal, `scripts/ota-beta.sh` actualiza por igual la Beta instalada por
+  enlace y la de TestFlight.
+- **Envío `testflight`**: la manda a App Store Connect como una app aparte, «Analistas Beta» (`app.analistas.beta`),
+  que nunca se publica en la tienda. La primera vez Expo crea ese registro; después conviene anotar su número
+  (`ascAppId`) en el perfil para que no vuelva a preguntar.
+- **Comando:** `scripts/testflight.sh` (compila y envía; no toca la app de la tienda). La compilación aparece en
+  App Store Connect → TestFlight unos 10 a 15 minutos después de terminar.
+- Instalar la de TestFlight en un iPhone que ya tiene la Beta por enlace la **reemplaza** (mismo identificador) y
+  conserva sesión y favoritos.
+- **Quién la puede instalar:** probadores internos (personas agregadas a la cuenta de App Store Connect, hasta 100,
+  sin revisión) o externos (por correo o enlace público, hasta 10,000; la primera compilación pasa una revisión
+  corta de Apple). Decisión del dueño, pendiente.
+
 ### Límites conocidos de la Beta
 
 - **Compras (Hazte Titular)**: los productos están dados de alta para la app de la tienda; en la Beta la compra no se
@@ -991,7 +1010,8 @@ terminar») solo listaba los partidos de NFL y béisbol y los Grandes Premios. F
   `f1_off_{sesión}` de las sesiones del Gran Premio y entrega tarde por token, evaluando la condición de cada aviso
   contra los temas guardados de ese teléfono; los recordatorios no se retrasan. La temporada 2026 terminó el 6 de
   diciembre: se construye antes del primer Gran Premio de 2027 (marzo).
-- Beta para otras personas (TestFlight) y Android.
+- Beta para otras personas: TestFlight está preparado (ver «TestFlight: la Beta para otras personas»); falta la
+  primera compilación, invitar probadores y la guía de qué probar. Android sigue pendiente.
 - Complemento de WordPress.
 
 ## Cuidados

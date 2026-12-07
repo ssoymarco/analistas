@@ -46,6 +46,20 @@
       },
       "channel": "beta"
     },
+    "testflight": {
+      "distribution": "store",
+      "autoIncrement": true,
+      "ios": {
+        "buildConfiguration": "Release",
+        "image": "macos-sequoia-15.6-xcode-26.0"
+      },
+      "env": {
+        "APP_VARIANT": "beta",
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true",
+        "SENTRY_ALLOW_FAILURE": "true"
+      },
+      "channel": "beta"
+    },
     "production": {
       "autoIncrement": true,
       "ios": {
@@ -62,6 +76,15 @@
     }
   },
   "submit": {
+    "testflight": {
+      "ios": {
+        "appleId": "marquitojr92@gmail.com",
+        "appleTeamId": "BW7A8F89D2",
+        "appName": "Analistas Beta",
+        "sku": "analistas-beta",
+        "language": "es-MX"
+      }
+    },
     "production": {
       "ios": {
         "appleId": "marquitojr92@gmail.com",
