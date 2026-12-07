@@ -376,7 +376,12 @@ export function attachFCMHandlers(): () => void {
     if (!remoteMessage.notification) return;
 
     // ── Foreground dedup ──
-    const dedupId = buildDedupId(remoteMessage.data as Record<string, unknown> | undefined);
+    // Básquetbol, NFL, béisbol y Motor no traen `matchId`: sin esto no tenían filtro y un aviso
+    // que llegaba dos veces con la app abierta se veía doble («Final · Bills 24-26 Patriots»,
+    // captura del dueño, 6-dic-2026). El mismo texto dos veces en 30 segundos es el mismo aviso.
+    const data = remoteMessage.data as Record<string, unknown> | undefined;
+    const dedupId = buildDedupId(data)
+      ?? `${data?.sport ?? ''}|${data?.type ?? ''}|${remoteMessage.notification.title ?? ''}|${remoteMessage.notification.body ?? ''}`;
     if (dedupId) {
       const now = Date.now();
       const last = recentlyShown.get(dedupId);

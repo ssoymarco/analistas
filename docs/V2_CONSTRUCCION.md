@@ -905,6 +905,15 @@ de los dos) y a las 6:12 p. m., con el partido ya empezado, no había recibido n
 - Pide `scripts/avisos-deportes.sh`, `scripts/subir-futbol.sh` y `scripts/subir-beisbol.sh`. **Falta llevarlo al
   prototipo.**
 
+### Aviso doble con la app abierta en NBA, NFL, béisbol y Motor (captura del dueño, 6-dic-2026; sin ver en teléfono)
+
+«🏁 Final · Bills 24-26 Patriots» salió dos veces. Con la app cerrada, iOS junta dos avisos iguales en uno (llevan
+el mismo identificador). Con la app **abierta** el aviso lo pinta la app, y su filtro de repetidos solo servía para
+fútbol: buscaba `matchId` y los demás deportes mandan `gameId`. Ahora, para lo que no trae `matchId`, el mismo
+título y texto dos veces en 30 segundos cuenta como el mismo aviso (`src/services/fcmInit.ts`).
+No se pudo ver en los registros del servidor por qué ese final salió dos veces (desde aquí no hay acceso): queda
+pendiente si se repite con la app cerrada.
+
 ### Decisiones que faltan del dueño
 
 - Reloj de la tarjeta de fútbol: con segundos o solo «67'».
