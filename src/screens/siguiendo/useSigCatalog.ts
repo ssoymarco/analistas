@@ -68,8 +68,13 @@ export interface SigItem {
   round?: boolean;
   /** Pantalla que abre. */
   route?: { name: string; params?: object };
-  /** «Solo un evento»: un partido de NFL o béisbol con su campana, o un Gran Premio (se sigue con la campana). */
-  ev?: { kind: 'game'; sp: GameBellSport; id: string; ts: number } | { kind: 'gp'; g: F1GpRow };
+  /**
+   * «Solo un evento»: un partido con su campana (básquetbol, NFL o béisbol), un partido de fútbol
+   * seguido solo (se guarda en los partidos seguidos uno por uno) o un Gran Premio.
+   */
+  ev?: { kind: 'game'; sp: GameBellSport; id: string; ts: number }
+    | { kind: 'fb'; id: string; homeTeamId: string; awayTeamId: string }
+    | { kind: 'gp'; g: F1GpRow };
 }
 
 export const sigKey = (type: SigType, id: string | number): string => `${type[0]}${id}`;

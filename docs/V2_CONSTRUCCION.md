@@ -788,8 +788,8 @@ enteraba. En el prototipo (`gf` de `fb.js`) la campana no abre nada: sigue el pa
 - **La hoja vieja ya no se abre** desde la pantalla del partido. Elegir tipo por tipo qué avisa un solo partido deja de
   estar a la vista (no existe en el prototipo); los ajustes que alguien ya hubiera guardado se siguen respetando y la
   campana los quita al dejar de seguir. Si el dueño lo quiere de vuelta, se dibuja primero en el prototipo.
-- **Falta:** que el partido de fútbol seguido así salga en «Solo un evento» de Siguiendo (hoy solo salen los de NFL,
-  NBA y béisbol).
+- El partido de fútbol seguido así ya sale en «Solo un evento» de Siguiendo (7-dic-2026, ver «Partidos seguidos con
+  campana en Siguiendo»).
 - La prueba de reglas (`scripts/fb-tests/reglas.check.js`, teléfono K) ahora sigue el partido por este camino: 1,241
   avisos esperados, 1,241 recibidos.
 
@@ -919,7 +919,7 @@ título y texto dos veces en 30 segundos cuenta como el mismo aviso (`src/servic
 No se pudo ver en los registros del servidor por qué ese final salió dos veces (desde aquí no hay acceso): queda
 pendiente si se repite con la app cerrada.
 
-### El «Final» llegó 10 minutos tarde en Guadalajara 1-1 Monterrey (captura del dueño, 6-dic-2026; sin publicar)
+### El «Final» llegó 10 minutos tarde en Guadalajara 1-1 Monterrey (captura del dueño, 6-dic-2026; publicado el 7-dic-2026)
 
 Semifinal de vuelta, global 1-1. El aviso de Analistas llegó unos 10 minutos después que el de otra app.
 
@@ -939,7 +939,7 @@ Semifinal de vuelta, global 1-1. El aviso de Analistas llegó unos 10 minutos de
 - Pruebas: `la.check.js` y `reglas.check.js` (el guion «América 1-1 Monterrey, vuelta de cuartos» ahora espera el
   final al momento). Pide `scripts/subir-futbol.sh`.
 
-### «Fin de los 90 minutos» y la tarjeta en la prórroga (dueño, 7-dic-2026: «Opción A, y arregla la tarjeta en prórroga»; sin publicar)
+### «Fin de los 90 minutos» y la tarjeta en la prórroga (dueño, 7-dic-2026: «Opción A, y arregla la tarjeta en prórroga»; publicado el 7-dic-2026, sin ver en un partido real)
 
 Una eliminatoria empatada al acabar los 90 puede seguir a prórroga o penales; el proveedor la marca «terminado» y
 minutos después «prórroga». Mientras tanto el «Final» espera hasta 8 minutos (H18). Ahora, durante esa espera:
@@ -959,8 +959,22 @@ minutos después «prórroga». Mientras tanto el «Final» espera hasta 8 minut
   `football/live-activities.ts`; espejo en `useLiveActivity.ts`; Android, `liveScoreNotification.ts`.
 - Donde no hay espera (victoria, partido de ida, cuartos y semifinales de la Liguilla) nada cambia.
 - Pruebas: `la.check.js` y `reglas.check.js` (guiones nuevos 900008 y 900009; fila F27).
-- Pide `scripts/subir-futbol.sh` y una actualización de la app (OTA).
+- El dueño ya corrió `scripts/subir-futbol.sh` y publicó la actualización de la app (7-dic-2026).
 - **Para llevar al prototipo:** el estado «Fin de los 90'» en la lista y en el encabezado del partido.
+
+### Partidos seguidos con campana en Siguiendo (7-dic-2026; sin publicar ni ver en teléfono)
+
+«Solo un evento» (aprobado el 2-dic-2026: «un Gran Premio o un partido seguido con campana, que se quita solo al
+terminar») solo listaba los partidos de NFL y béisbol y los Grandes Premios. Faltaban dos deportes:
+
+- **Fútbol:** el partido que sigues solo con su campana (ninguno de los dos equipos) sale como «Guadalajara vs
+  Monterrey · sáb 12 dic · se quita solo al terminar», con ⚽, y abre el partido. Sale de los partidos seguidos uno
+  por uno (`favoriteIds`), solo los que no han terminado; se relee al volver a la pestaña
+  (`sportCatalog.tsx › useFbEventItems`). «Siguiendo» lo deja de seguir igual que la campana del partido (y avisa al
+  servidor, `matchSession.ts`); la campana del renglón lo silencia como desde su pantalla (`toggleMatchMute`).
+- **Básquetbol:** el partido con campana sale como los de NFL («Lakers en Celtics», 🏀).
+- **Para llevar al prototipo:** en `catalog()` solo NFL y béisbol agregan sus partidos; faltan fútbol y básquetbol.
+- Pide una actualización de la app (OTA); nada del servidor.
 
 ### Decisiones que faltan del dueño
 

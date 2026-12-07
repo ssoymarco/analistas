@@ -27,6 +27,7 @@ import { Text, TextInput } from '../../ui/Text';
 import { lh, useV2 } from '../../theme/v2';
 import { SearchIcon, type SportId } from '../../ui/v2/icons';
 import { useFavorites } from '../../contexts/FavoritesContext';
+import { useNotificationPrefs } from '../../contexts/NotificationPrefsContext';
 import { useTabBarScrollProps } from '../../navigation/tabBar';
 import type { FavoritosStackParamList } from '../../navigation/AppNavigator';
 import { MODO_RIVAL_ENABLED } from '../../config/features';
@@ -45,7 +46,7 @@ import {
   type SportChip,
 } from './Parts';
 import { useSigCatalog, type SigItem, type SigType } from './useSigCatalog';
-import { SIG_SPORTS, sortByPop, useSportSigItems } from './sportCatalog';
+import { SIG_SPORTS, sortByPop, useFbEventItems, useSportSigItems } from './sportCatalog';
 import { useSigActions } from './useSigActions';
 import { setRival, useRivalSet, type RivalSport } from '../../services/sportRivals';
 import { setFollowMute, useFollowMute } from '../../services/followMute';
@@ -77,6 +78,7 @@ export function SiguiendoScreen({ showChips }: Props) {
   const tabBarScroll = useTabBarScrollProps();
   const { followedTeamIds, followedPlayerIds, followedLeagueIds, rivalTeamIds, toggleRivalTeam } = useFavorites();
   const { followedKeys, isFol, toggle: toggleItem, open: openItem } = useSigActions();
+  const { isMatchMuted, toggleMatchMute } = useNotificationPrefs();
 
   const chips = showChips ?? BUILT_SPORTS.length > 1;
   const [sport, setSport] = useState<'all' | SportId>(chips ? 'all' : BUILT_SPORTS[0] ?? 'fb');
@@ -97,11 +99,12 @@ export function SiguiendoScreen({ showChips }: Props) {
     query: remoteQuery,
   });
   const sportItems = useSportSigItems();
+  const fbEvents = useFbEventItems();
   const built = useMemo(() => new Set<SportId>(BUILT_SPORTS), []);
   /** Todo lo que se puede seguir, de los deportes que ya están en la app. */
   const cat = useMemo(
-    () => [...catalog.teams, ...catalog.players, ...catalog.leagues, ...sportItems.filter(it => built.has(spOf(it)))],
-    [catalog.teams, catalog.players, catalog.leagues, sportItems, built],
+    () => [...catalog.teams, ...catalog.players, ...catalog.leagues, ...fbEvents, ...sportItems.filter(it => built.has(spOf(it)))],
+    [catalog.teams, catalog.players, catalog.leagues, fbEvents, sportItems, built],
   );
 
   // ── La foto de lo seguido (`S.snap`): decide qué va en la lista y qué en los sugeridos ──
@@ -178,9 +181,12 @@ export function SiguiendoScreen({ showChips }: Props) {
   // La campana de cada renglón (`data-smute`): apaga o enciende sus avisos y lo dice abajo, como el prototipo.
   const mutedKeys = useFollowMute();
   const [toast, showToast] = useToast();
+  // Un partido de fútbol seguido solo se silencia como desde su pantalla (el servidor es quien le avisa).
+  const isMuted = (it: SigItem) => (it.ev?.kind === 'fb' ? isMatchMuted(it.ev.id) : mutedKeys.has(it.key));
   const bell = (it: SigItem) => {
-    const on = mutedKeys.has(it.key);
-    setFollowMute(it.key, !on);
+    const on = isMuted(it);
+    if (it.ev?.kind === 'fb') toggleMatchMute(it.ev.id);
+    else setFollowMute(it.key, !on);
     showToast(t(on ? 'sx.bellOn' : 'sx.bellOff', { n: it.name }));
   };
 
@@ -197,7 +203,7 @@ export function SiguiendoScreen({ showChips }: Props) {
           followingLabel={followingLabel}
           followLabel={followLabel}
           pinnedLabel={pinnedLabel}
-          muted={mutedKeys.has(it.key)}
+          muted={isMuted(it)}
           bellLabel={t('sx.bell', { n: it.name })}
           onOpen={() => open(it)}
           onToggle={() => toggle(it)}

@@ -5,6 +5,8 @@
 import { useCallback, useMemo } from 'react';
 import { useNavigation, type NavigationProp, type ParamListBase } from '@react-navigation/native';
 import { useFavorites, type SportFollowSport } from '../../contexts/FavoritesContext';
+import { useNotificationPrefs } from '../../contexts/NotificationPrefsContext';
+import { scheduleMatchSessionSync } from '../../services/matchSession';
 import { getRivals, setRival } from '../../services/sportRivals';
 import { setFollowMute } from '../../services/followMute';
 import { setGpBell, toggleGameBell, useSportNotif } from '../../services/sportNotif';
@@ -27,7 +29,9 @@ export function useSigActions() {
     followedPlayerIds, isFollowingPlayer, toggleFollowPlayer,
     followedLeagueIds, isFollowingLeague, toggleFollowLeague,
     followedSportKeys, isFollowingSport, toggleFollowSport,
+    favoriteIds, isFavorite, toggleFavorite,
   } = useFavorites();
+  const { isMatchMuted, toggleMatchMute } = useNotificationPrefs();
   const notif = useSportNotif();
 
   /** Las claves de todo lo que sigues (fútbol con `sigKey`, los demás con su clave). */
@@ -38,21 +42,25 @@ export function useSigActions() {
         ...followedPlayerIds.map(id => sigKey('player', id)),
         ...followedLeagueIds.map(id => sigKey('league', id)),
         ...followedSportKeys,
+        ...favoriteIds.map(id => evKey('fb', id)),
+        ...Object.keys(notif.games.bk).map(id => evKey('bk', id)),
         ...Object.keys(notif.games.nfl).map(id => evKey('nfl', id)),
         ...Object.keys(notif.games.bb).map(id => evKey('bb', id)),
         ...Object.entries(notif.gps).filter(([, b]) => Object.keys(b.s).length).map(([id]) => evKey('f1', id)),
       ]),
-    [followedTeamIds, followedPlayerIds, followedLeagueIds, followedSportKeys, notif.games, notif.gps],
+    [followedTeamIds, followedPlayerIds, followedLeagueIds, followedSportKeys, favoriteIds, notif.games, notif.gps],
   );
 
   const isFol = useCallback(
     (it: SigItem) =>
       it.ev
-        ? it.ev.kind === 'game' ? it.ev.id in notif.games[it.ev.sp] : Object.keys(notif.gps[it.ev.g.id]?.s ?? {}).length > 0
+        ? it.ev.kind === 'game' ? it.ev.id in notif.games[it.ev.sp]
+          : it.ev.kind === 'fb' ? isFavorite(it.ev.id)
+          : Object.keys(notif.gps[it.ev.g.id]?.s ?? {}).length > 0
         : it.fkey
         ? isFollowingSport(it.fkey)
         : it.type === 'team' ? isFollowingTeam(it.id) : it.type === 'player' ? isFollowingPlayer(it.id) : isFollowingLeague(it.id),
-    [notif, isFollowingSport, isFollowingTeam, isFollowingPlayer, isFollowingLeague],
+    [notif, isFavorite, isFollowingSport, isFollowingTeam, isFollowingPlayer, isFollowingLeague],
   );
 
   const toggle = useCallback(
@@ -62,6 +70,13 @@ export function useSigActions() {
       if (it.ev?.kind === 'game') {
         // Seguir solo este partido o dejar de seguirlo (la campana sin equipo seguido, `ngf`).
         toggleGameBell(it.ev.sp, it.ev.id, it.ev.ts, false);
+      } else if (it.ev?.kind === 'fb') {
+        // Lo mismo que la campana del partido (`useMatchBell`): entra o sale de los partidos seguidos
+        // uno por uno y el servidor se entera (services/matchSession.ts). Al dejarlo, su silencio se borra.
+        const { id, homeTeamId, awayTeamId } = it.ev;
+        if (isFavorite(id) && isMatchMuted(id)) toggleMatchMute(id);
+        toggleFavorite(id);
+        scheduleMatchSessionSync({ id, homeTeamId, awayTeamId });
       } else if (it.ev?.kind === 'gp') {
         // `setFol` de un Gran Premio: sus sesiones por omisión que faltan, o ninguna.
         const g = it.ev.g;
@@ -80,7 +95,7 @@ export function useSigActions() {
       else if (it.type === 'player') toggleFollowPlayer(it.id);
       else toggleFollowLeague(it.id);
     },
-    [notif, isFollowingSport, toggleFollowSport, toggleFollowTeam, toggleFollowPlayer, toggleFollowLeague],
+    [notif, isFavorite, toggleFavorite, isMatchMuted, toggleMatchMute, isFollowingSport, toggleFollowSport, toggleFollowTeam, toggleFollowPlayer, toggleFollowLeague],
   );
 
   /** Abre su perfil. Devuelve false si no hay a dónde ir. */

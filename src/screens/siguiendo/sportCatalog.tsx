@@ -6,7 +6,10 @@
 //   - Motor: los pilotos y las escuderías en el orden del campeonato, y la Fórmula 1.
 // Lo que sigues se guarda con «deporte:tipo:id» y esa misma clave es la `key` del renglón.
 // Los calendarios y la temporada de F1 ya se leen en sus inicios; aquí se reusan (con su caché).
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
+import { doc, getDoc } from 'firebase/firestore';
+import type { TFunction } from 'i18next';
 import { View } from 'react-native';
 import { Image } from 'expo-image';
 import { useTranslation } from 'react-i18next';
@@ -31,6 +34,10 @@ import { bbCatalogLeagues, bbCatalogTeams } from '../bb/catalog';
 import { BbCrest, BbLeagueLogo } from '../bb/Crest';
 import { useF1Season } from '../f1/home/useF1Home';
 import { Dv, TeamLogo as F1TeamLogo } from '../f1/home/F1Bits';
+import { db } from '../../services/firebase';
+import { matchFromFb } from '../../services/football/mappers';
+import type { FbMatchDoc } from '../../../functions/src/shared/football/model';
+import type { Match } from '../../data/types';
 import type { SigItem } from './useSigCatalog';
 
 /** Orden de los deportes en «Todo» y en la búsqueda (`SPN`). */
@@ -59,7 +66,57 @@ function Emoji({ e, size }: { e: string; size: number }) {
 const ini2 = (n: string) => n.split(/\s+/).map(w => w[0] ?? '').slice(0, 2).join('').toUpperCase();
 
 /** Claves de los eventos sueltos: un partido con su campana o un Gran Premio. */
-export const evKey = (sp: 'nfl' | 'bb' | 'f1', id: string) => `ev:${sp}:${id}`;
+export const evKey = (sp: 'fb' | 'bk' | 'nfl' | 'bb' | 'f1', id: string) => `ev:${sp}:${id}`;
+
+/** «sáb 12 dic · se quita solo al terminar». */
+const evSubOf = (ts: number, t: TFunction) => {
+  const iso = new Date(ts * 1000).toISOString();
+  return t('sx.evGone', { d: `${dwl(iso, t)} ${dm(iso, t)}` });
+};
+
+/** Cuántos partidos de fútbol seguidos uno por uno se revisan (los más recientes). */
+const MAX_FB_EVENTS = 30;
+
+/**
+ * Los partidos de fútbol que sigues solo con su campana (ninguno de los dos equipos), para «Solo un
+ * evento». Se guardan en los partidos seguidos uno por uno (`FavoritesContext`); aquí salen los que
+ * no han terminado, como los de los demás deportes. Se releen al volver a la pestaña.
+ */
+export function useFbEventItems(): SigItem[] {
+  const { t } = useTranslation();
+  const { favoriteIds } = useFavorites();
+  const ids = useMemo(() => favoriteIds.slice(-MAX_FB_EVENTS), [favoriteIds]);
+  const idsKey = ids.join(',');
+  const [list, setList] = useState<Match[]>([]);
+  const [tick, setTick] = useState(0);
+  useFocusEffect(useCallback(() => { setTick(n => n + 1); }, []));
+  useEffect(() => {
+    if (!idsKey) { setList([]); return; }
+    let alive = true;
+    Promise.all(idsKey.split(',').map(id =>
+      getDoc(doc(db, 'fb_matches', id))
+        .then(s => (s.exists() ? matchFromFb(s.data() as FbMatchDoc) : null))
+        .catch(() => null)))
+      .then(l => { if (alive) setList(l.filter((m): m is Match => !!m)); });
+    return () => { alive = false; };
+  }, [idsKey, tick]);
+
+  return useMemo(() => {
+    const now = Date.now() / 1000;
+    const followed = new Set(ids);
+    return list
+      // Sin terminar; y uno «programado» de hace más de un día ya no se va a jugar así.
+      .filter(m => followed.has(m.id) && m.status !== 'finished' && (m.timestamp ?? 0) > now - 86_400)
+      .sort((a, b) => (a.timestamp ?? 0) - (b.timestamp ?? 0))
+      .map<SigItem>(m => ({
+        key: evKey('fb', m.id), id: m.id, sp: 'fb', type: 'event',
+        name: `${m.homeTeam.shortName || m.homeTeam.name} vs ${m.awayTeam.shortName || m.awayTeam.name}`,
+        sub: evSubOf(m.timestamp ?? now, t), aliases: [m.homeTeam.name, m.awayTeam.name, m.league ?? ''],
+        icon: s => <Emoji e="⚽" size={s} />, route: { name: 'MatchDetail', params: { match: m } },
+        ev: { kind: 'fb', id: m.id, homeTeamId: m.homeTeam.id, awayTeamId: m.awayTeam.id },
+      }));
+  }, [list, ids, t]);
+}
 
 function SportGlyph({ sport, size }: { sport: SportId; size: number }) {
   const v = useV2();
@@ -165,6 +222,19 @@ export function useSportSigItems(): SigItem[] {
       });
     }
 
+    // Partidos sueltos con su campana (se quitan solos al terminar).
+    const evSub = (ts: number) => evSubOf(ts, t);
+    for (const [gid, ts] of Object.entries(notif.games.bk)) {
+      let g: BkSeasonIndex['games'][number] | undefined, ix: BkSeasonIndex | undefined;
+      for (const x of bk) { const y = x.games.find(r => r.id === gid); if (y) { g = y; ix = x; break; } }
+      if (!g || !ix) continue;
+      const a = ix.teams[g.awayId], h = ix.teams[g.homeId];
+      out.push({
+        key: evKey('bk', gid), id: gid, sp: 'bk', type: 'event', name: t('sx.evName', { a: a?.shortName || a?.name || '', h: h?.shortName || h?.name || '' }), sub: evSub(ts),
+        icon: s => <Emoji e="🏀" size={s} />, route: { name: 'BkMatch', params: { gameId: Number(gid) } }, ev: { kind: 'game', sp: 'bk', id: gid, ts },
+      });
+    }
+
     // ── NFL ──
     const nflTeams = Object.values(nfl?.teams ?? {}).map<SigItem>(tm => {
       const key = sportFollowKey('nfl', 'team', tm.id);
@@ -191,8 +261,6 @@ export function useSportSigItems(): SigItem[] {
         round: true, icon: s => <CaraJugador uri={p.photo} size={s} />, route: { name: 'NflPlayer', params: { playerId: Number(id) } },
       });
     }
-    // Partidos sueltos con su campana (se quitan solos al terminar).
-    const evSub = (ts: number) => { const iso = new Date(ts * 1000).toISOString(); return t('sx.evGone', { d: `${dwl(iso, t)} ${dm(iso, t)}` }); };
     for (const [gid, ts] of Object.entries(notif.games.nfl)) {
       const g = nfl?.games.find(x => x.id === gid);
       if (!g || !nfl) continue;
