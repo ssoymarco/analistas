@@ -2,8 +2,11 @@
 // `onboard`, `jersey`; ap.css: `.apoh`, `.apop`, `.apob`, `.apof`, `.aposp`,
 // `.apolv`, `.apotr`, `.apot`, `.apor`, `.apopc`, `.apowl`, `.apoes`, `.apocu`,
 // `.apocf`, `.orb`; f1.css: `.swr`, `.sw`, `.tile`).
-import React from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  AccessibilityInfo, Animated, Easing, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions,
+  type StyleProp, type ViewStyle,
+} from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
 import Svg, { Path, Text as SvgText } from 'react-native-svg';
@@ -24,6 +27,60 @@ export function pickedBg(v: V2Tokens): string {
   const b = hex(v.card);
   const c = a.map((x, i) => Math.round(x * 0.09 + b[i] * 0.91));
   return `rgb(${c[0]},${c[1]},${c[2]})`;
+}
+
+// ── Movimiento ───────────────────────────────────────────────────────────────
+// Todo con `Animated` (ya viene en la app) y en el hilo nativo. Quien tiene «Reducir movimiento»
+// encendido en su teléfono ve las pantallas quietas.
+
+const LOGO = require('../../../assets/logo-white.png');
+
+export function useReduceMotion(): boolean {
+  const [off, setOff] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    AccessibilityInfo.isReduceMotionEnabled().then(x => alive && setOff(!!x)).catch(() => {});
+    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', x => setOff(!!x));
+    return () => { alive = false; sub.remove(); };
+  }, []);
+  return off;
+}
+
+/** Entra subiendo un poco y apareciendo. `delay` escalona varias piezas. */
+export function FadeIn({ delay = 0, dy = 14, style, children }: { delay?: number; dy?: number; style?: StyleProp<ViewStyle>; children: React.ReactNode }) {
+  const a = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.timing(a, { toValue: 1, duration: 360, delay, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  }, [a, delay]);
+  return (
+    <Animated.View style={[style, { opacity: a, transform: [{ translateY: a.interpolate({ inputRange: [0, 1], outputRange: [dy, 0] }) }] }]}>
+      {children}
+    </Animated.View>
+  );
+}
+
+/** Un valor que va y viene entre 0 y 1 sin parar (respirar, flotar). */
+function usePingPong(ms: number, on: boolean): Animated.Value {
+  const a = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (!on) { a.setValue(0); return; }
+    const loop = Animated.loop(Animated.sequence([
+      Animated.timing(a, { toValue: 1, duration: ms, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+      Animated.timing(a, { toValue: 0, duration: ms, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+    ]));
+    loop.start();
+    return () => loop.stop();
+  }, [a, ms, on]);
+  return a;
+}
+
+/** Un valor que sigue a `on` con rebote (0 ↔ 1). */
+function useSpring(on: boolean): Animated.Value {
+  const a = useRef(new Animated.Value(on ? 1 : 0)).current;
+  useEffect(() => {
+    Animated.spring(a, { toValue: on ? 1 : 0, friction: 6, tension: 140, useNativeDriver: true }).start();
+  }, [a, on]);
+  return a;
 }
 
 // ── Botón grande del pie (`.apof .cta`) y enlace gris (`.apolk`) ──────────────
@@ -84,7 +141,9 @@ export function Shell({ step, title, sub, onBack, backLabel, skipLabel, onSkip, 
         </RoundButton>
         <View style={s.apop} accessibilityRole="progressbar" accessibilityValue={{ min: 1, max: 8, now: step }}>
           {Array.from({ length: 8 }).map((_, j) => (
-            <View key={j} style={[s.apopI, { backgroundColor: j < step ? v.brand : v.border }]} />
+            <View key={j} style={[s.apopI, { backgroundColor: v.border }]}>
+              {j < step && (j === step - 1 ? <ProgressFill key={step} color={v.brand} /> : <View style={[s.apopF, { backgroundColor: v.brand }]} />)}
+            </View>
           ))}
         </View>
         {skipLabel && onSkip ? (
@@ -96,13 +155,24 @@ export function Shell({ step, title, sub, onBack, backLabel, skipLabel, onSkip, 
         )}
       </View>
       <ScrollView style={s.flex} contentContainerStyle={s.apob} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-        <Text style={[s.h1, { color: v.t1 }]}>{title}</Text>
-        <Text style={[s.sub, { color: v.t2 }]}>{sub}</Text>
-        {children}
+        <FadeIn key={step} style={s.apobIn}>
+          <Text style={[s.h1, { color: v.t1 }]}>{title}</Text>
+          <Text style={[s.sub, { color: v.t2 }]}>{sub}</Text>
+          {children}
+        </FadeIn>
       </ScrollView>
       <Footer foot={foot}>{footer}</Footer>
     </Screen>
   );
+}
+
+/** La rayita del paso al que se acaba de llegar: se llena de izquierda a derecha. */
+function ProgressFill({ color }: { color: string }) {
+  const a = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.timing(a, { toValue: 1, duration: 420, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  }, [a]);
+  return <Animated.View style={[s.apopF, { backgroundColor: color, transformOrigin: 'left', transform: [{ scaleX: a }] }]} />;
 }
 
 /** Fondo, área segura arriba y teclado. */
@@ -132,40 +202,80 @@ export function Footer({ children, foot }: { children: React.ReactNode; foot?: s
 
 export function Check({ on }: { on: boolean }) {
   const v = useV2();
+  const a = useSpring(on);
   return (
-    <View style={[s.ck, on ? { backgroundColor: v.brand, borderColor: v.brand } : { borderColor: v.t3 }]}>
-      {on && <CheckIcon size={14} color={v.onBrand} />}
+    <View style={[s.ck, { borderColor: v.t3 }]}>
+      <Animated.View style={[s.ckOn, { backgroundColor: v.brand, opacity: a, transform: [{ scale: a.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] }) }] }]}>
+        <CheckIcon size={14} color={v.onBrand} />
+      </Animated.View>
     </View>
   );
 }
 
-// ── 1 · El círculo de deportes con la «A» (`.orb`) ───────────────────────────
+// ── 1 · El escudo de Analistas con los deportes girando alrededor (`.orb`) ───
 
 const ORB_SPORTS: SportId[] = ['fb', 'bk', 'nfl', 'bb', 'f1'];
+const ORB_R = 92;
 
-export function Orb() {
+function OrbIcon({ sport, angle, spin, enter, on }: { sport: SportId; angle: number; spin: Animated.Value; enter: Animated.Value; on: boolean }) {
   const v = useV2();
+  const hi = useSpring(on);
+  return (
+    <Animated.View
+      style={[
+        s.orbArm,
+        {
+          opacity: enter,
+          transform: [
+            { rotate: spin.interpolate({ inputRange: [0, 1], outputRange: [`${angle}deg`, `${angle + 360}deg`] }) },
+            { translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [0, -ORB_R] }) },
+            { rotate: spin.interpolate({ inputRange: [0, 1], outputRange: [`${-angle}deg`, `${-angle - 360}deg`] }) },
+            { scale: hi.interpolate({ inputRange: [0, 1], outputRange: [1, 1.22] }) },
+          ],
+        },
+      ]}
+    >
+      <View style={[s.orbI, { backgroundColor: v.card, borderColor: v.border }]}>
+        <SportIcon sport={sport} size={25.3} color={v.t1} />
+      </View>
+      <Animated.View style={[s.orbI, s.orbHi, { backgroundColor: v.brand, borderColor: v.brand, opacity: hi }]}>
+        <SportIcon sport={sport} size={25.3} color={v.onBrand} />
+      </Animated.View>
+    </Animated.View>
+  );
+}
+
+/** `active`: el deporte que se enciende en este momento (la pantalla lo va cambiando). */
+export function Orb({ active }: { active?: SportId }) {
+  const v = useV2();
+  const still = useReduceMotion();
+  const spin = useRef(new Animated.Value(0)).current;
+  const enter = useRef(new Animated.Value(0)).current;
+  const breathe = usePingPong(1800, !still);
+  useEffect(() => {
+    Animated.spring(enter, { toValue: 1, friction: 7, tension: 50, delay: 120, useNativeDriver: true }).start();
+  }, [enter]);
+  useEffect(() => {
+    if (still) return;
+    const loop = Animated.loop(Animated.timing(spin, { toValue: 1, duration: 38_000, easing: Easing.linear, useNativeDriver: true }));
+    loop.start();
+    return () => loop.stop();
+  }, [spin, still]);
   return (
     <View style={s.orb}>
-      {ORB_SPORTS.map((sp, j) => {
-        const a = (j * 72 * Math.PI) / 180;
-        return (
-          <View
-            key={sp}
-            style={[
-              s.orbI,
-              { left: 95 + 86 * Math.sin(a) - 23, top: 95 - 86 * Math.cos(a) - 23, backgroundColor: v.card, borderColor: v.border },
-            ]}
-          >
-            <SportIcon sport={sp} size={25.3} color={v.t1} />
-          </View>
-        );
-      })}
-      <View style={[s.orbA, { backgroundColor: v.brand }]}>
-        <Text allowFontScaling={false} style={[s.orbAT, { color: v.onBrand }]}>
-          A
-        </Text>
-      </View>
+      <Animated.View style={[s.orbRing, { borderColor: v.border, opacity: enter }]} />
+      <Animated.View
+        style={[
+          s.orbGlow,
+          { backgroundColor: v.brand, opacity: breathe.interpolate({ inputRange: [0, 1], outputRange: [0.1, 0.26] }), transform: [{ scale: breathe.interpolate({ inputRange: [0, 1], outputRange: [1, 1.3] }) }] },
+        ]}
+      />
+      {ORB_SPORTS.map((sp, j) => (
+        <OrbIcon key={sp} sport={sp} angle={j * 72} spin={spin} enter={enter} on={sp === active} />
+      ))}
+      <Animated.View style={[s.orbA, { backgroundColor: v.brand, transform: [{ scale: breathe.interpolate({ inputRange: [0, 1], outputRange: [1, 1.05] }) }] }]}>
+        <Image source={LOGO} style={s.orbLogo} contentFit="contain" tintColor={v.onBrand} />
+      </Animated.View>
     </View>
   );
 }
@@ -220,57 +330,70 @@ export function SportOption({
   );
 }
 
-// ── 3 · Nivel de afición: tarjeta y riel de 4 puntos (`.apolv`, `.apotr`) ────
+// ── 3 · Nivel de afición: cuatro tarjetas; la elegida se abre y enseña sus avisos ──
 
-export function LevelCard({ emoji, sport, name, desc }: { emoji: string; sport?: SportId; name: string; desc: string }) {
+/** Las barritas de «intensidad» (1 a 4). */
+function Meter({ level, on }: { level: number; on: boolean }) {
   const v = useV2();
   return (
-    <View style={[s.lv, { backgroundColor: v.card }]}>
-      {sport ? (
-        <View style={s.lvIc}>
-          <SportIcon sport={sport} size={64.4} color={v.t1} />
-        </View>
-      ) : (
-        <Text allowFontScaling={false} style={s.lvE}>
-          {emoji}
-        </Text>
-      )}
-      <Text style={[s.lvB, { color: v.t1 }]}>{name}</Text>
-      <Text style={[s.lvP, { color: v.t2 }]}>{desc}</Text>
+    <View style={s.mt}>
+      {[0, 1, 2, 3].map(j => (
+        <View key={j} style={[s.mtI, { height: 7 + j * 4, backgroundColor: j <= level ? (on ? v.brand : v.t3) : v.border }]} />
+      ))}
     </View>
   );
 }
 
-export function LevelTrack({ labels, value, onChange }: { labels: string[]; value: number; onChange: (i: number) => void }) {
+export function LevelOption({ emoji, name, desc, level, on, onPress, children }: {
+  emoji: string; name: string; desc: string; level: number; on: boolean; onPress: () => void;
+  /** Lo que se ve solo en la elegida: de qué le avisamos. */
+  children?: React.ReactNode;
+}) {
+  const v = useV2();
+  const a = useSpring(on);
+  return (
+    <Pressable
+      onPress={() => {
+        haptics.selection();
+        onPress();
+      }}
+      accessibilityRole="radio"
+      accessibilityLabel={`${name}. ${desc}`}
+      accessibilityState={{ checked: on }}
+      style={[s.lo, on ? { borderColor: v.emerald, backgroundColor: pickedBg(v) } : { borderColor: v.border, backgroundColor: v.card }]}
+    >
+      <View style={s.loR}>
+        <Animated.Text allowFontScaling={false} style={[s.loE, { transform: [{ scale: a.interpolate({ inputRange: [0, 1], outputRange: [1, 1.25] }) }] }]}>
+          {emoji}
+        </Animated.Text>
+        <View style={s.tx}>
+          <Text numberOfLines={1} style={[s.spB, { color: v.t1 }]}>
+            {name}
+          </Text>
+          <Text style={[s.loS, { color: on ? v.t2 : v.t3 }]}>{desc}</Text>
+        </View>
+        <Meter level={level} on={on} />
+      </View>
+      {on && children}
+    </Pressable>
+  );
+}
+
+/** «Te avisaremos de:» y sus etiquetas, dentro de la tarjeta elegida. */
+export function LevelAlerts({ label, items }: { label: string; items: string[] }) {
   const v = useV2();
   return (
-    <View style={s.tr} accessibilityRole="radiogroup">
-      <View style={[s.trLine, { backgroundColor: v.border }]} />
-      {labels.map((l, j) => {
-        const on = j <= value;
-        const cur = j === value;
-        return (
-          <Pressable
-            key={l}
-            onPress={() => {
-              haptics.selection();
-              onChange(j);
-            }}
-            accessibilityRole="radio"
-            accessibilityState={{ checked: cur }}
-            style={s.trB}
-          >
-            <View style={s.trDotBox}>
-              {cur && <View style={[s.trHalo, { backgroundColor: v.brand }]} />}
-              <View style={[s.trDot, on ? { backgroundColor: v.brand, borderColor: v.brand } : { backgroundColor: v.surface, borderColor: v.border }]} />
-            </View>
-            <Text numberOfLines={1} style={[s.trT, { color: cur ? v.t1 : v.t3 }]}>
-              {l}
-            </Text>
-          </Pressable>
-        );
-      })}
-    </View>
+    <FadeIn dy={6} style={[s.la, { borderTopColor: v.border }]}>
+      <Text style={[s.laL, { color: v.t3 }]}>{label}</Text>
+      <View style={s.laC}>
+        {items.map(x => (
+          <View key={x} style={[s.laI, { backgroundColor: v.surface, borderColor: v.border }]}>
+            <CheckIcon size={10} color={v.emerald} />
+            <Text style={[s.laT, { color: v.t1 }]}>{x}</Text>
+          </View>
+        ))}
+      </View>
+    </FadeIn>
   );
 }
 
@@ -359,6 +482,22 @@ export function PickRow({ item, on, first, tag, onPress }: { item: SigItem; on: 
       )}
       <Check on={on} />
     </Pressable>
+  );
+}
+
+/** Encabezado de un grupo por deporte («⚽ Fútbol · 3»), cuando se eligió más de uno. */
+export function SportHead({ sport, name, count }: { sport: SportId; name: string; count?: number }) {
+  const v = useV2();
+  return (
+    <View style={s.sh}>
+      <SportIcon sport={sport} size={16} color={v.t2} />
+      <Text style={[s.shT, { color: v.t2 }]}>{name}</Text>
+      {!!count && (
+        <View style={[s.shN, { backgroundColor: v.brand }]}>
+          <Text allowFontScaling={false} style={[s.shNT, { color: v.onBrand }]}>{count}</Text>
+        </View>
+      )}
+    </View>
   );
 }
 
@@ -513,27 +652,154 @@ export function SignInButton({ label, kind, onPress, disabled }: { label: string
   );
 }
 
-// ── 10 · Confeti, cuadritos de cifras y rótulo (`.apocf`, `.tiles.c3`, `.apol`) ──
+// ── 10 · Confeti que cae, el escudo, cifras que cuentan y lo que sigues ──────
 
 const CONFETTI = ['#00E096', '#ff8a1f', '#f5b301', '#60a5fa', '#f87171'];
+const CONFETTI_N = 28;
+
+function ConfettiPiece({ j, width }: { j: number; width: number }) {
+  const a = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.timing(a, { toValue: 1, duration: 2400 + ((j * 131) % 1400), delay: (j * 67) % 900, easing: Easing.in(Easing.quad), useNativeDriver: true }).start();
+  }, [a, j]);
+  const x = ((j * 37) % 100) / 100 * width;
+  const sway = ((j % 2 ? 1 : -1) * (18 + ((j * 13) % 30)));
+  return (
+    <Animated.View
+      style={[
+        s.cfI,
+        j % 3 === 0 && s.cfRound,
+        {
+          left: x,
+          top: -20,
+          backgroundColor: CONFETTI[j % 5],
+          opacity: a.interpolate({ inputRange: [0, 0.75, 1], outputRange: [0.95, 0.9, 0] }),
+          transform: [
+            { translateY: a.interpolate({ inputRange: [0, 1], outputRange: [0, 520] }) },
+            { translateX: a.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, sway, 0] }) },
+            { rotate: a.interpolate({ inputRange: [0, 1], outputRange: [`${j * 47}deg`, `${j * 47 + (j % 2 ? 540 : -540)}deg`] }) },
+          ],
+        },
+      ]}
+    />
+  );
+}
 
 export function Confetti() {
+  const { width } = useWindowDimensions();
+  const still = useReduceMotion();
+  if (still) {
+    return (
+      <View style={[s.cf, s.cfStill]}>
+        {Array.from({ length: 14 }).map((_, j) => (
+          <View key={j} style={[s.cfI, { left: `${(j * 37) % 100}%`, top: `${(j * 53) % 70}%`, backgroundColor: CONFETTI[j % 5], transform: [{ rotate: `${j * 47}deg` }] }]} />
+        ))}
+      </View>
+    );
+  }
   return (
     <View style={s.cf}>
-      {Array.from({ length: 14 }).map((_, j) => (
-        <View
-          key={j}
-          style={[
-            s.cfI,
-            {
-              left: `${(j * 37) % 100}%`,
-              top: `${(j * 53) % 70}%`,
-              backgroundColor: CONFETTI[j % 5],
-              transform: [{ rotate: `${j * 47}deg` }],
-            },
-          ]}
-        />
+      {Array.from({ length: CONFETTI_N }).map((_, j) => (
+        <ConfettiPiece key={j} j={j} width={width} />
       ))}
+    </View>
+  );
+}
+
+/** El escudo de Analistas que llega con rebote, su palomita y una onda que se abre. */
+export function DoneBadge() {
+  const v = useV2();
+  const pop = useRef(new Animated.Value(0)).current;
+  const ring = useRef(new Animated.Value(0)).current;
+  const ck = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.sequence([
+      Animated.spring(pop, { toValue: 1, friction: 5, tension: 90, useNativeDriver: true }),
+      Animated.parallel([
+        Animated.spring(ck, { toValue: 1, friction: 5, tension: 160, useNativeDriver: true }),
+        Animated.timing(ring, { toValue: 1, duration: 900, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
+      ]),
+    ]).start();
+    const id = setTimeout(() => haptics.success(), 350);
+    return () => clearTimeout(id);
+  }, [pop, ring, ck]);
+  return (
+    <View style={s.db}>
+      <Animated.View
+        style={[
+          s.dbRing,
+          { borderColor: v.brand, opacity: ring.interpolate({ inputRange: [0, 0.2, 1], outputRange: [0, 0.6, 0] }), transform: [{ scale: ring.interpolate({ inputRange: [0, 1], outputRange: [0.8, 1.9] }) }] },
+        ]}
+      />
+      <Animated.View style={[s.dbT, { backgroundColor: v.brand, opacity: pop, transform: [{ scale: pop.interpolate({ inputRange: [0, 1], outputRange: [0.3, 1] }) }] }]}>
+        <Image source={LOGO} style={s.dbLogo} contentFit="contain" tintColor={v.onBrand} />
+      </Animated.View>
+      <Animated.View style={[s.dbCk, { backgroundColor: v.t1, borderColor: v.bg, opacity: ck, transform: [{ scale: ck }] }]}>
+        <CheckIcon size={14} color={v.bg} />
+      </Animated.View>
+    </View>
+  );
+}
+
+/** Una cifra que cuenta desde cero. */
+function CountUp({ to, style }: { to: number; style: StyleProp<import('react-native').TextStyle> }) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (to <= 0) { setN(0); return; }
+    const a = new Animated.Value(0);
+    const id = a.addListener(({ value }) => setN(Math.round(value)));
+    Animated.timing(a, { toValue: to, duration: 900, delay: 350, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
+    return () => a.removeListener(id);
+  }, [to]);
+  return (
+    <Text allowFontScaling={false} style={style}>
+      {n}
+    </Text>
+  );
+}
+
+/** Lo que eligió, a la vista: sus deportes y los escudos y caras de lo que sigue. */
+export function FollowSummary({ title, sports, items }: { title: string; sports: { id: SportId; name: string }[]; items: SigItem[] }) {
+  const v = useV2();
+  const MAX = 6;
+  const shown = items.slice(0, MAX);
+  const rest = items.length - shown.length;
+  return (
+    <View style={[s.fs, { backgroundColor: v.card }]}>
+      <Text style={[s.apol, s.fsL, { color: v.t3 }]}>{title}</Text>
+      <View style={s.fsC}>
+        {sports.map(sp => (
+          <View key={sp.id} style={[s.fsI, { backgroundColor: v.surface, borderColor: v.border }]}>
+            <SportIcon sport={sp.id} size={15} color={v.t1} />
+            <Text style={[s.laT, { color: v.t1 }]}>{sp.name}</Text>
+          </View>
+        ))}
+      </View>
+      {shown.length > 0 && (
+        <View style={s.fsA}>
+          {shown.map((it, j) => (
+            <FadeIn key={it.key} delay={500 + j * 80} dy={8} style={[s.fsAv, { borderColor: v.card, backgroundColor: v.card }, j > 0 && s.fsOver]}>
+              <SigAvatar item={it} />
+            </FadeIn>
+          ))}
+          {rest > 0 && (
+            <View style={[s.fsMore, s.fsOver, { backgroundColor: v.surface, borderColor: v.card }]}>
+              <Text allowFontScaling={false} style={[s.fsMoreT, { color: v.t2 }]}>+{rest}</Text>
+            </View>
+          )}
+        </View>
+      )}
+    </View>
+  );
+}
+
+/** Un renglón de estado («🔔 Los avisos están activados»). */
+export function StatusRow({ emoji, text }: { emoji: string; text: string }) {
+  const v = useV2();
+  return (
+    <View style={[s.st, { backgroundColor: v.surface }]}>
+      <Text allowFontScaling={false} style={s.stE}>{emoji}</Text>
+      <Text style={[s.stT, { color: v.t2 }]}>{text}</Text>
     </View>
   );
 }
@@ -544,9 +810,7 @@ export function Tiles({ items }: { items: { value: number; label: string }[] }) 
     <View style={s.tiles}>
       {items.map(it => (
         <View key={it.label} style={[s.tl, { backgroundColor: v.surface, borderColor: v.border }]}>
-          <Text allowFontScaling={false} style={[s.tlB, { color: v.t1 }]}>
-            {it.value}
-          </Text>
+          <CountUp to={it.value} style={[s.tlB, { color: v.t1 }]} />
           <Text numberOfLines={1} style={[s.tlS, { color: v.t3 }]}>
             {it.label}
           </Text>
@@ -568,7 +832,9 @@ const s = StyleSheet.create({
   // `.apoh`, `.apop`, `.apos`
   apoh: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingTop: 12, paddingHorizontal: 14, paddingBottom: 6 },
   apop: { flex: 1, flexDirection: 'row', gap: 4 },
-  apopI: { flex: 1, height: 4, borderRadius: 2 },
+  apopI: { flex: 1, height: 4, borderRadius: 2, overflow: 'hidden' },
+  apopF: { flex: 1, borderRadius: 2 },
+  apobIn: { gap: 14 },
   apos: { minWidth: 52, alignItems: 'flex-end' },
   aposT: { fontSize: 13.5, fontWeight: '700', lineHeight: lh(13.5), textAlign: 'right' },
 
@@ -586,37 +852,45 @@ const s = StyleSheet.create({
   lkT: { fontSize: 14, fontWeight: '700', lineHeight: lh(14), textAlign: 'center' },
 
   ck: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  ckOn: { position: 'absolute', top: -2, left: -2, width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
 
-  orb: { width: 190, height: 190, alignItems: 'center', justifyContent: 'center' },
-  orbI: { position: 'absolute', width: 46, height: 46, borderRadius: 23, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  orb: { width: 230, height: 230, alignItems: 'center', justifyContent: 'center' },
+  orbRing: { position: 'absolute', width: ORB_R * 2, height: ORB_R * 2, borderRadius: ORB_R, borderWidth: 1, borderStyle: 'dashed' },
+  orbGlow: { position: 'absolute', width: 96, height: 96, borderRadius: 48 },
+  orbArm: { position: 'absolute', left: 115 - 23, top: 115 - 23, width: 46, height: 46 },
+  orbI: { width: 46, height: 46, borderRadius: 23, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  orbHi: { position: 'absolute', top: 0, left: 0 },
   orbA: {
-    width: 84,
-    height: 84,
-    borderRadius: 26,
+    width: 92,
+    height: 92,
+    borderRadius: 28,
     alignItems: 'center',
     justifyContent: 'center',
     boxShadow: '0px 10px 40px rgba(0,224,150,0.45)',
   },
-  orbAT: { fontSize: 44, fontWeight: '900', lineHeight: 63.8 },
+  orbLogo: { width: 58, height: 66 },
 
   sp: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 16, borderWidth: 1.5 },
   spE: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   spB: { fontSize: 16, fontWeight: '800', lineHeight: lh(16) },
   spS: { fontSize: 12, lineHeight: lh(12) },
 
-  lv: { alignItems: 'center', gap: 4, paddingVertical: 26, paddingHorizontal: 16, borderRadius: 20 },
-  lvIc: { height: 64.4, justifyContent: 'center' },
-  lvE: { fontSize: 56, lineHeight: 61.6 },
-  lvB: { fontSize: 24, fontWeight: '800', lineHeight: lh(24), letterSpacing: -0.3 },
-  lvP: { fontSize: 14, lineHeight: lh(14), textAlign: 'center' },
+  lo: { padding: 14, borderRadius: 16, borderWidth: 1.5 },
+  loR: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  loE: { width: 40, fontSize: 28, lineHeight: 36, textAlign: 'center' },
+  loS: { fontSize: 12.5, lineHeight: 17 },
+  mt: { flexDirection: 'row', alignItems: 'flex-end', gap: 3 },
+  mtI: { width: 5, borderRadius: 2 },
+  la: { marginTop: 12, paddingTop: 12, borderTopWidth: 1, gap: 8 },
+  laL: { fontSize: 10.5, fontWeight: '800', lineHeight: lh(10.5), letterSpacing: 0.6, textTransform: 'uppercase' },
+  laC: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  laI: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingVertical: 5, paddingHorizontal: 9, borderRadius: 12, borderWidth: 1 },
+  laT: { fontSize: 12, fontWeight: '700', lineHeight: lh(12) },
 
-  tr: { flexDirection: 'row', marginTop: 6, marginHorizontal: 4 },
-  trLine: { position: 'absolute', left: '12.5%', right: '12.5%', top: 11, height: 4, borderRadius: 2 },
-  trB: { flex: 1, alignItems: 'center', gap: 8 },
-  trDotBox: { width: 26, height: 26, alignItems: 'center', justifyContent: 'center' },
-  trHalo: { position: 'absolute', width: 36, height: 36, borderRadius: 18, opacity: 0.28 },
-  trDot: { width: 26, height: 26, borderRadius: 13, borderWidth: 2 },
-  trT: { fontSize: 11.5, fontWeight: '700', lineHeight: lh(11.5) },
+  sh: { flexDirection: 'row', alignItems: 'center', gap: 7, marginTop: 6, marginBottom: -4 },
+  shT: { fontSize: 13, fontWeight: '800', lineHeight: lh(13), letterSpacing: 0.2 },
+  shN: { minWidth: 18, height: 18, paddingHorizontal: 5, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
+  shNT: { fontSize: 11, fontWeight: '800', lineHeight: 14 },
 
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   tile: { alignItems: 'center', gap: 8, paddingTop: 14, paddingHorizontal: 6, paddingBottom: 12, borderRadius: 14, borderWidth: 1.5 },
@@ -678,8 +952,30 @@ const s = StyleSheet.create({
   siG: { fontSize: 16, fontWeight: '900', lineHeight: lh(16) },
   siT: { fontSize: 14.5, fontWeight: '700', lineHeight: lh(14.5) },
 
-  cf: { position: 'absolute', top: 0, left: 0, right: 0, height: 210, overflow: 'hidden', pointerEvents: 'none' },
+  cf: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, overflow: 'hidden', pointerEvents: 'none' },
+  cfStill: { bottom: undefined, height: 210 },
   cfI: { position: 'absolute', width: 8, height: 14, borderRadius: 2, opacity: 0.85 },
+  cfRound: { width: 9, height: 9, borderRadius: 5 },
+
+  db: { width: 120, height: 104, alignItems: 'center', justifyContent: 'center' },
+  dbRing: { position: 'absolute', width: 92, height: 92, borderRadius: 30, borderWidth: 2 },
+  dbT: { width: 92, height: 92, borderRadius: 28, alignItems: 'center', justifyContent: 'center', boxShadow: '0px 10px 40px rgba(0,224,150,0.45)' },
+  dbLogo: { width: 58, height: 66 },
+  dbCk: { position: 'absolute', right: 6, bottom: 0, width: 30, height: 30, borderRadius: 15, borderWidth: 3, alignItems: 'center', justifyContent: 'center' },
+
+  fs: { alignSelf: 'stretch', gap: 12, padding: 14, borderRadius: 16 },
+  fsL: { marginBottom: 0 },
+  fsC: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  fsI: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 10, borderRadius: 14, borderWidth: 1 },
+  fsA: { flexDirection: 'row', alignItems: 'center' },
+  fsAv: { borderRadius: 24, borderWidth: 2 },
+  fsOver: { marginLeft: -10 },
+  fsMore: { width: 48, height: 48, borderRadius: 24, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  fsMoreT: { fontSize: 13, fontWeight: '800', lineHeight: lh(13) },
+
+  st: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 11, paddingHorizontal: 14, borderRadius: 14 },
+  stE: { fontSize: 17, lineHeight: lh(17) },
+  stT: { flex: 1, fontSize: 12.5, lineHeight: 17.5 },
 
   tiles: { flexDirection: 'row', gap: 8, alignSelf: 'stretch' },
   tl: { flex: 1, alignItems: 'center', paddingVertical: 12, paddingHorizontal: 6, borderRadius: 12, borderWidth: 1 },

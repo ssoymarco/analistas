@@ -292,6 +292,20 @@ oculta. Las rutas conservan su nombre; las pantallas anteriores quedan en el rep
   tiene hoy 5 notas.
 - **Búsqueda global** (`src/screens/buscar/`) y **bienvenida** (`src/screens/bienvenida/`, 10 pasos): al terminar se
   sigue lo elegido y se abre en Favoritos. Si se omite el paso de avisos, se apagan. No hay «Usar mi correo».
+  - **Bienvenida, decisiones del dueño del 8-dic-2026 (hechas en la app; falta llevarlas al prototipo):**
+    el escudo de Analistas en lugar de la «A», con los íconos de los deportes girando y encendiéndose uno por uno
+    (debajo dice qué trae cada deporte); «¿Qué tan aficionado eres?» son cuatro tarjetas con barras de intensidad y la
+    elegida enseña de qué te avisa; «Elige tus colores» tiene pestaña para cada deporte elegido (NBA y LNBP, NFL,
+    béisbol, escuderías); «Sigue a tus figuras» va por deporte elegido (`src/screens/bienvenida/obData.tsx`): en fútbol
+    Messi, Cristiano y Neymar siempre arriba, luego los de tus equipos y los de tu país; pilotos de la parrilla
+    (Verstappen, Hamilton, Leclerc, Norris, Pérez, Alonso primero); estrellas de NFL y NBA de una lista hecha a mano
+    (por id, con el equipo que tengan en nuestros datos); béisbol no tiene jugadores para seguir. «De tu equipo» sale
+    cuando juega en un equipo elegido un paso antes. Ochoa ya no se sugiere (retirado). «Competencias»: logotipos
+    oficiales de las ligas (sobre blanco en modo oscuro; también en Siguiendo), el Mundial al final (conserva su emoji
+    por ser marca protegida), las ligas por deporte y sugeridas en México: Liga MX, Champions, Premier y LaLiga.
+    «Todo listo»: escudo con rebote, confeti que cae, cifras que cuentan y «Lo que sigues» con los escudos y caras.
+    Las pantallas entran con un desvanecido y la barra de avance se llena; con «Reducir movimiento» todo queda quieto.
+    Pendiente: la vista previa («Así se ve tu Analistas») solo enseña partidos de fútbol.
 - **Perfil, Racha, Hazte Titular e ícono** (`src/screens/perfil/`): invitado, con cuenta y Titular, con sus hojas
   (idioma, sobre Analistas, cerrar sesión, eliminar cuenta, privacidad y términos). Se conservan restaurar compras,
   eliminar cuenta con confirmación y los textos legales. Oculto: «Deportes que ves» (después de la 2.0). El tema «Sistema» y las redes (Facebook, Instagram, TikTok, YouTube) se agregaron el 6-dic-2026.

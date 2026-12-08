@@ -279,7 +279,6 @@ export const POPULAR_PLAYER_NAMES: PopularPlayerSpec[] = [
   { name: 'Santiago Giménez', country: 'Mexico', id: 94562 },
   { name: 'Raúl Jiménez', country: 'Mexico', id: 2887 },
   { name: 'Julián Quiñones', country: 'Mexico', id: 35532 },
-  { name: 'Guillermo Ochoa', country: 'Mexico', id: 2098 },
   { name: 'Hirving Lozano', country: 'Mexico', id: 248 },
 ];
 
@@ -373,7 +372,6 @@ export const PLAYER_POPULARITY: Record<string, number> = {
   'Weston McKennie':          45,  // boosted in US
   // ── Tier F: Local heroes (20-44) ──────────────────────────────────────────
   'Folarin Balogun':          43,  // US boost
-  'Guillermo Ochoa':          40,  // MX boost (legend, retiring)
   'Julián Quiñones':          38,  // MX/COL dual-nat
   'Hirving Lozano':           28,  // bajó por poca actividad
 };
@@ -385,7 +383,6 @@ export const PLAYER_POPULARITY_BY_COUNTRY: Record<string, Record<string, number>
     'Santiago Giménez':       103, // top scorer Liga MX historia + Milan
     'Raúl Jiménez':           102, // capitán selección
     'Edson Álvarez':           96, // midfield titular MX
-    'Guillermo Ochoa':         88, // legend
     'Julián Quiñones':         60,
   },
   // 🇦🇷 Argentina — Messi super-boost, then locals

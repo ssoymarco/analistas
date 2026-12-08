@@ -137,6 +137,5 @@ export const POPULAR_PLAYERS: PopularItem[] = [
   { id: '94562', name: 'Santiago Giménez',       subtitle: 'AC Milan · México',                          emoji: '🇲🇽', apiId: 94562, image: fbPlayerPhoto(94562) },
   { id: '2887', name: 'Raúl Jiménez',           subtitle: 'Fulham · México',                            emoji: '🇲🇽', apiId: 2887, image: fbPlayerPhoto(2887) },
   { id: '35532', name: 'Julián Quiñones',        subtitle: 'Al-Qadsiah · México',                        emoji: '🇲🇽', apiId: 35532, image: fbPlayerPhoto(35532) },
-  { id: '2098', name: 'Guillermo Ochoa',        subtitle: 'AVS · México',                               emoji: '🇲🇽', apiId: 2098, image: fbPlayerPhoto(2098) },
   { id: '248', name: 'Hirving Lozano',         subtitle: 'San Diego FC · México',                      emoji: '🇲🇽', apiId: 248, image: fbPlayerPhoto(248) },
 ];

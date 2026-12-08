@@ -79,7 +79,7 @@ export const COUNTRY_PRESETS: Record<string, CountryPreset> = {
     localClubIds: [2287, 2278, 2295, 2286, 2279, 2282, 2281, 2292, 2285, 2283], // AME, GUA, CAZ, PUM, TUA, MNT, TOL, PCH, SLA, ATS
     // Removed: Chicharito (apenas juega), Luis Romo, Hirving Lozano (poca actividad).
     // Si quieres recuperarlos: vienen vía search del repertorio global.
-    localPlayerNames: ['Santiago Giménez', 'Raúl Jiménez', 'Edson Álvarez', 'Guillermo Ochoa'],
+    localPlayerNames: ['Santiago Giménez', 'Raúl Jiménez', 'Edson Álvarez'],
     suggestedLeagueIds:  [1, 262, 2, 39, 140, 253],     // Mundial, Liga MX, Champions, Premier, La Liga, MLS
     secondaryLeagueIds:  [3, 16, 78, 135, 61, 94, 848], // Europa, CCC, Bundes, Serie A, Ligue 1, Liga Portugal, Conference
   },

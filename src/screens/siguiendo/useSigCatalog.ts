@@ -36,7 +36,12 @@ import { useUserCountry } from '../../hooks/useUserCountry';
 import { isImageUri } from '../../utils/imageUri';
 import { translateLeagueCountry } from '../../utils/nationalTeams';
 import { normalize } from '../../utils/normalize';
+import { isCopyrightSensitiveLeague } from '../../config/leagues';
+import { leagueLogoFor } from '../../services/football/leagueData';
 import { POPULAR_LEAGUES, POPULAR_PLAYERS, POPULAR_TEAMS, type PopularItem } from './popular';
+
+/** El Mundial (liga 1). */
+export const WORLD_CUP_ID = '1';
 
 export type SigType = 'team' | 'player' | 'league' | 'event';
 
@@ -50,7 +55,7 @@ export interface SigItem {
   sub: string;
   /** Escudo o foto. */
   image?: string;
-  /** Bandera de la liga (las ligas no llevan logotipo aquí, como en el prototipo). */
+  /** Bandera de la liga, para las que no pueden mostrar su logotipo. */
   emoji?: string;
   /** Palabras ocultas para la búsqueda. */
   aliases?: string[];
@@ -322,11 +327,9 @@ export function useSigCatalog({ teamIds, playerIds, leagueIds, query }: Args): S
     const curated = new Map<string, PopularItem>();
     POPULAR_LEAGUES.forEach(l => curated.set(l.id, l));
 
-    const ids = [
-      ...buildOnboardingLeagueOrder(country, language).order.map(String),
-      ...POPULAR_LEAGUES.map(l => l.id),
-      ...smLeagues.map(l => String(l.id)),
-    ];
+    // El Mundial ya pasó: no va primero (decisión del dueño), queda después de las curadas.
+    const first = [...buildOnboardingLeagueOrder(country, language).order.map(String), ...POPULAR_LEAGUES.map(l => l.id)].filter(id => id !== WORLD_CUP_ID);
+    const ids = [...first, WORLD_CUP_ID, ...smLeagues.map(l => String(l.id))];
     const out: SigItem[] = [];
     for (const id of ids) {
       const meta = curated.get(id);
@@ -340,6 +343,8 @@ export function useSigCatalog({ teamIds, playerIds, leagueIds, query }: Args): S
         name: sm?.name ?? meta?.name ?? '',
         sub: meta?.subtitle ?? (sm?.country ? translateLeagueCountry(sm.country) : ''),
         emoji: meta?.emoji ?? (sm?.flag || '🏆'),
+        // El logotipo oficial (decisión del dueño); las ligas de marca protegida siguen con su emoji.
+        image: isCopyrightSensitiveLeague(id) ? undefined : img(sm?.image) ?? leagueLogoFor(id),
         seasonId: sm?.seasonId,
         aliases: [...(meta?.searchAliases ?? []), ...(sm?.searchAliases ?? [])],
       });

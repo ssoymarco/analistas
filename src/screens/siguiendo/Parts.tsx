@@ -35,7 +35,14 @@ export function SigAvatar({ item, big }: { item: SigItem; big?: boolean }) {
   // Jugador: la cara común, en círculo y sin el cuadro (`.sgi:has(.jf)`); sin foto, la silueta.
   if (item.type === 'player') return <CaraJugador uri={hasImage ? item.image : null} size={box} />;
   let inner: React.ReactNode;
-  if (item.type === 'league') {
+  if (item.type === 'league' && hasImage) {
+    // El logotipo oficial, sobre blanco en modo oscuro (muchos son oscuros y no se verían).
+    return (
+      <View style={[s.sgi, { width: box, height: box, borderRadius: radius, backgroundColor: v.isDark ? '#ffffff' : v.surface }]}>
+        <Image source={{ uri: item.image }} style={{ width: 30, height: 30 }} contentFit="contain" recyclingKey={item.image} onError={() => setFailed(true)} />
+      </View>
+    );
+  } else if (item.type === 'league') {
     inner = (
       <Text allowFontScaling={false} style={s.em}>
         {item.emoji || '🏆'}
