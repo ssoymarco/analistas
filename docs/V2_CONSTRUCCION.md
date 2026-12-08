@@ -1041,8 +1041,8 @@ cuando iba 2-1) y no salieron avisos ni actualizaciones de la tarjeta de bloqueo
   las 4:03 pm, sin desplegar nada.
 - Cómo se diagnosticó: la fila del partido en `fb_matches` (su `updateTime`) y
   `gcloud logging read 'resource.labels.service_name="fbpolllive" AND timestamp>="…"' --project analistas-8ba26`.
-- Pendiente del dueño: agregar una forma de pago alternativa en la cuenta de facturación (hoy solo PayPal) para que
-  un cobro fallido no apague el servidor.
+- El dueño agregó una tarjeta como forma de pago alternativa el mismo día (antes solo había PayPal), para que un
+  cobro fallido no apague el servidor.
 
 ## Cuidados
 
