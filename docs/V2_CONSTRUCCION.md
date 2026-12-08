@@ -1028,6 +1028,22 @@ terminar») solo listaba los partidos de NFL y béisbol y los Grandes Premios. F
   y compartirlo con la guía (ver «TestFlight: la Beta para otras personas»). Android sigue pendiente.
 - Complemento de WordPress.
 
+## Caída del servidor por facturación (8-dic-2026)
+
+De las 3:27 a las 4:03 pm (centro de México; 21:27 a 22:03 UTC) el servidor completo estuvo apagado, en plena jornada
+de Champions: los marcadores de la app de la tienda y de la Beta se quedaron congelados (Barcelona–City en 1-0 al 70'
+cuando iba 2-1) y no salieron avisos ni actualizaciones de la tarjeta de bloqueo.
+
+- Causa: falló el cobro por PayPal de la cuenta de facturación de Google Cloud y Google desactivó la facturación del
+  proyecto `analistas-8ba26`. La bitácora de `fbPollLive` decía «The request failed because billing is disabled for
+  this project». No fue el código ni el saldo de consultas (iban 4,794 de 7,500).
+- Arreglo: el dueño pagó el saldo (MXN 170.78); Google restauró la cuenta a las 3:58 pm y el servidor volvió solo a
+  las 4:03 pm, sin desplegar nada.
+- Cómo se diagnosticó: la fila del partido en `fb_matches` (su `updateTime`) y
+  `gcloud logging read 'resource.labels.service_name="fbpolllive" AND timestamp>="…"' --project analistas-8ba26`.
+- Pendiente del dueño: agregar una forma de pago alternativa en la cuenta de facturación (hoy solo PayPal) para que
+  un cobro fallido no apague el servidor.
+
 ## Cuidados
 
 - No correr `scripts/ota.sh` (producción) desde esta rama. Para la Beta se usa solo `scripts/ota-beta.sh`.
