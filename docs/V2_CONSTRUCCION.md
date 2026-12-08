@@ -419,7 +419,7 @@ Xcode 27 sin probar antes.
 - **Cambios con piezas nativas** (una librería nueva, permisos, íconos, fuentes, el widget): hay que compilar otra
   vez (pasos 3 y 4). Conviene juntarlos para compilar pocas veces.
 
-### TestFlight: la Beta para otras personas (primera compilación, 2.0.0 (10), subida el 7-dic-2026; en revisión de Apple)
+### TestFlight: la Beta para otras personas (2.0.0 (10), aprobada por Apple el 8-dic-2026; enlace público activo)
 
 La Beta de siempre (perfil `beta`) se firma para teléfonos registrados uno por uno. Para repartirla por TestFlight
 se compila igual pero firmada para la tienda:
@@ -449,6 +449,7 @@ Avance (7-dic-2026):
   («Waiting for Review»). Falta que Apple la apruebe.
 - **Decisión del dueño (7-dic-2026): enlace público con tope de 100 probadores** (grupo «Probadores» → Testers →
   Public Link, al aprobarse la compilación).
+- **Aprobada por Apple el 8-dic-2026.** Enlace público de TestFlight: https://testflight.apple.com/join/5jhSUg8U
 - Guía para probadores (cómo instalar, qué probar, lo que no funciona y cómo mandar comentarios): documento en
   https://claude.ai/artifact/WmqAHdG9ZVQny1uNhvUtaT (privado hasta que el dueño lo comparta).
 
@@ -1024,8 +1025,8 @@ terminar») solo listaba los partidos de NFL y béisbol y los Grandes Premios. F
   `f1_off_{sesión}` de las sesiones del Gran Premio y entrega tarde por token, evaluando la condición de cada aviso
   contra los temas guardados de ese teléfono; los recordatorios no se retrasan. La temporada 2026 terminó el 6 de
   diciembre: se construye antes del primer Gran Premio de 2027 (marzo).
-- Beta para otras personas: compilación 10 en revisión de Apple; al aprobarse, activar el enlace público (tope 100)
-  y compartirlo con la guía (ver «TestFlight: la Beta para otras personas»). Android sigue pendiente.
+- Beta para otras personas: en iPhone ya está abierta por enlace público (ver «TestFlight: la Beta para otras
+  personas»). Android sigue pendiente.
 - Complemento de WordPress.
 
 ## Caída del servidor por facturación (8-dic-2026)
