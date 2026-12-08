@@ -175,18 +175,50 @@ imágenes compartidas no llevan audio; en redes cada quien pone su música.
 Para que salga en diciembre, la etapa 1 debe empezar ya. Fecha sugerida de salida: entre el 17 y el 20 de
 diciembre, cuando ya terminaron las finales del Apertura; con fecha de corte de datos el día anterior.
 
-## Decisiones que faltan del dueño
+## Decisiones del dueño (8-dic-2026): no se vuelven a discutir
 
-1. **Página web que también se abre desde la app** (propuesta) o solo dentro de la app.
-2. **Nombre.** No puede llamarse «Wrapped». Ideas: «Mi 2026», «Tu Año Analistas», «Analistas Recap 2026».
-3. **Dirección:** `analistasapp.com/2026` o parecida. Hace falta saber dónde está hospedado ese sitio (¿Cloudflare,
-   como la página de descarga?).
-4. **Permiso para la descarga única de fútbol** (menos de 1,200 consultas, de madrugada, con tope).
-5. **Jugadores:** el dueño dijo «no elegirán más de 50 diferentes». Falta confirmar si es un catálogo cerrado de
-   unos 50 jugadores (y quién arma la lista) o un tope por usuario.
-6. **Tono:** ¿se vale el humor picante («El Montado», burlas al rival) o se queda en positivo?
-7. **Música:** que la proponga Claude con su licencia, o que la elija el dueño.
-8. **Fecha de salida** y si se anuncia antes en redes o se suelta de golpe (Spotify no lo anuncia).
+1. **Dónde vive:** dentro de la app, en la versión 2. No habrá página web pública. Quien tenga la versión 1 actualiza;
+   quien lo quiera, baja la app. (Esto cambia la «Propuesta principal» de arriba: ya no es una página que también se
+   abre desde la app, sino algo que solo existe dentro de la app.)
+2. **Nombre:** «Sports Recap 2026».
+3. **Enlace para compartir:** `get.analistasapp.com` (manda a la tienda de apps según el teléfono). El dominio está en
+   GoDaddy; no se usa el sitio web.
+4. **Descarga de fútbol:** aprobada, y puede ser más grande que la propuesta, repartida en 3 o 4 días. No corre prisa:
+   la Liga MX termina el domingo siguiente. Cada tanda se le propone antes con su número de consultas.
+5. **Jugadores:** catálogo cerrado de 50 a 100 figuras, sin bajar miles: los más famosos de México, nominados al Balón
+   de Oro, históricos (Cristiano, Messi, Neymar), goleadores de las mejores ligas y los mejores porteros.
+6. **Tono:** se vale el humor picante, «mientras sea sano».
+7. **Música:** la pone Claude con licencia; si el dueño encuentra una mejor, avisa. En el prototipo es una pista propia,
+   generada con el sintetizador del navegador (no usa grabaciones de nadie, no necesita licencia).
+8. **Fecha de salida:** entre el 17 y el 20 de diciembre, con corte de datos el día anterior.
+
+### Lo que sigue abierto
+
+- Si se anuncia antes en redes o se suelta de golpe.
+- La versión 2 de la app hoy solo existe como beta (TestFlight, sin beta de Android): para que el público lo vea
+  tiene que estar en las tiendas antes de la fecha de salida.
+- Cómo se mete en la app: recomendado, la misma pieza del prototipo (una página HTML) mostrada dentro de la app, para
+  no rehacer las animaciones en pantallas nativas.
+- La suscripción de datos de fútbol vence el 23-dic-2026: la descarga debe ocurrir antes o renovarse.
+- Los escudos y fotos del prototipo son los mismos que usa la app. Falta decidir si las imágenes para compartir
+  (que salen de la app hacia redes) los llevan o usan dibujos propios, por la regla de legalidad primero.
+
+## Etapa 1: hecha (8-dic-2026)
+
+Prototipo navegable en `recap/` (ver `recap/README.md`). Un solo archivo HTML, sin servidor.
+
+- **Datos reales, cero consultas al proveedor.** Todo salió de lo que el servidor ya guarda (lectura pública) y, para
+  enero a junio de NBA y NFL, de los archivos guardados del prototipo común (solo lectura).
+- **Muestra:** 11 equipos (América, México, Lakers, Warriors, Celtics, Cowboys, Chiefs, 49ers, Steelers, Dodgers,
+  Yankees) y 4 figuras (Checo Pérez, Luka Dončić, Messi, Kimi Antonelli).
+- **Tarjetas:** selección, portada, pregunta 1, año en números, un cromo por equipo, mejor y peor día, mes por mes,
+  índice de sufrimiento, pregunta 2, un cromo por figura, bestia negra y cliente, tipo de aficionado y tarjeta final.
+  Cada una tiene su imagen vertical para compartir (1080 × 1920, dibujada en el teléfono).
+- **Faltó en esta etapa:** la tarjeta de «top X %» (necesita datos de toda la liga), los goleadores de México (su
+  detalle de partidos no está guardado: 1 consulta de fútbol lo resuelve) y los equipos sin año completo guardado
+  (Chivas, Real Madrid, Barcelona).
+- **Fútbol, ojo:** las estadísticas «de temporada» de un jugador mezclan torneos que no son del año calendario. En la
+  etapa 2 los goles de cada jugador se sacan de los eventos de los partidos, que ya vienen con el jugador.
 
 ## Reglas que siguen valiendo
 

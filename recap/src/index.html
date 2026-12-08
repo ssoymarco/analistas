@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sports Recap 2026 · Analistas (prototipo, etapa 1)</title>
+<meta name="claude:search" content="Prototipo navegable del resumen anual de deportes de Analistas: eliges equipos y jugadores y ves tu 2026 en tarjetas verticales con datos reales.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05070d">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/*CSS*/
+</style>
+</head>
+<body>
+<div class="sala"><div class="stage"><div class="em">
+
+  <main class="feed" id="feed" aria-label="Tu resumen de 2026"></main>
+
+  <div class="hud fuera" id="hud">
+    <div class="marca"><img class="logo-marca" alt=""><span>Analistas<em>Sports Recap 2026</em></span></div>
+    <button class="son" id="son" aria-label="Encender o apagar la música"><span class="eq"><i></i><i></i><i></i></span></button>
+    <div class="riel" id="riel" aria-hidden="true"></div>
+    <button class="share" id="share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Compartir</button>
+    <div class="desliza" id="desliza">Desliza hacia arriba</div>
+  </div>
+
+  <section class="pick on" id="pick" aria-label="Elige tus equipos">
+    <div class="bg"><i></i><i></i><i></i></div>
+    <div class="marca"><img class="logo-marca" alt=""><span>Analistas<em>Sports Recap 2026</em></span></div>
+    <div class="scroll">
+      <h1>Tu año<br><em>deportivo</em></h1>
+      <p class="p">Elige a los tuyos y te contamos cómo les fue en 2026. Con datos reales y sin anestesia.</p>
+      <div id="grupos"></div>
+      <div class="grupo"><h3>¿Cómo te llamas? <span>opcional</span></h3>
+        <div class="campo"><input id="nombre" type="text" maxlength="18" autocomplete="given-name" placeholder="Tu nombre, para tu portada" aria-label="Tu nombre"></div></div>
+    </div>
+    <div class="pie">
+      <button class="cta" id="ver"><span id="verTxt">Ver mi 2026</span></button>
+      <div class="nota">Prototipo: 11 equipos y 4 figuras de muestra. En la versión final estarán todos. Con música.</div>
+    </div>
+  </section>
+
+  <div class="hoja" id="hoja" role="dialog" aria-label="Imagen para compartir">
+    <img id="hojaImg" alt="Tu tarjeta lista para compartir">
+    <div class="p" id="hojaTxt"></div>
+    <div class="fila"><button class="cta" id="hojaEnviar">Enviar</button><button class="cta sec" id="hojaCerrar">Cerrar</button></div>
+  </div>
+
+</div></div></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="grad-suf" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1fe08f"/><stop offset=".5" stop-color="#ffd93b"/><stop offset="1" stop-color="#ff4b3e"/></linearGradient>
+</defs></svg>
+<script>
+/*DATOS*/
+</script>
+<script>
+/*JS*/
+</script>
+</body>
+</html>
