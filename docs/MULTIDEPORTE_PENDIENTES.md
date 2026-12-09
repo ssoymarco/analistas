@@ -1218,3 +1218,8 @@ Detalle en `docs/REDISENO_V2.md`, «Paso 4 · Fútbol», y lo que hace hoy la ap
 - Lista de comprobación de la guía: **cumplida** (inicio, partido, vivo, perfiles, búsqueda, Favoritos). Falta revisar
   Siguiendo y notificaciones de fútbol con jugadores y ligas nuevas, y la Live Activity.
 
+### Toda la app: sin rachas (decisión del dueño, 9-dic-2026)
+
+- El dueño quitó la racha diaria de toda la app: el botón «N 🔥» del encabezado de cada deporte, la tarjeta del Perfil y
+  la pantalla «Tu racha» (logros, recuperaciones, aviso de la noche). En la app v2 ya no existe el código.
+- **Pendiente en el prototipo:** quitar lo mismo (encabezado `.hdr`, tarjeta `.aprc` del Perfil y `streak()` de `ap.js`).

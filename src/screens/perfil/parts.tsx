@@ -1,4 +1,4 @@
-// Piezas del Perfil y de las pantallas que abre (Racha, Hazte Titular, Ícono),
+// Piezas del Perfil y de las pantallas que abre (Hazte Titular, Ícono),
 // copiadas del prototipo (docs/prototipos/f1/ap.js y ap.css, «Paso 5»):
 // la barra de arriba de un detalle (`.top`), el título de sección (`.slabel`),
 // la tarjeta de renglones (`.sec`) con su renglón (`.mrw.nrow`), los botones de
@@ -32,10 +32,6 @@ import { RoundButton } from '../../ui/v2/RoundButton';
 import { BackIcon } from '../../ui/v2/icons';
 
 const IOS = Platform.OS === 'ios';
-
-/** Naranja de la racha (`#ff8a1f`) y el tono oscuro de lo que va encima. */
-export const ORANGE = '#ff8a1f';
-export const ON_ORANGE = '#1f1000';
 
 /** Mezcla dos colores #rrggbb como `color-mix(in srgb, a p%, b)`. */
 export function mix(a: string, b: string, p: number): string {

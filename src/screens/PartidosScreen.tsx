@@ -7,7 +7,6 @@ import { useFocusEffect } from '@react-navigation/native';
 import AdMobBanner from '../components/AdMobBanner';
 import MediumRectangleBannerAd from '../components/MediumRectangleBannerAd';
 import { ADMOB_ENABLED, FIXED_BOTTOM_AD_ENABLED } from '../config/features';
-import { useUserStats } from '../contexts/UserStatsContext';
 import { SkeletonPartidos } from '../components/Skeleton';
 import { SportHeader } from '../components/v2/SportHeader';
 import { SportMenu } from '../components/v2/SportMenu';
@@ -79,7 +78,6 @@ export const PartidosScreen: React.FC = () => {
   const tabBarScroll = useTabBarScrollProps();
   const { isDark } = useDarkMode();
   const navigation = useNavigation<NativeStackNavigationProp<PartidosStackParamList>>();
-  const { streakDays } = useUserStats();
   const [selectedDate, setSelectedDate] = useState(todayISO());
   const [activeTab, setActiveTab] = useState<FilterTab>('todos');
   const [bannerKey, setBannerKey] = useState(0);
@@ -438,13 +436,11 @@ export const PartidosScreen: React.FC = () => {
     <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
 
-      {/* ── Encabezado del deporte (versión 2): título con menú, racha y campana ── */}
+      {/* ── Encabezado del deporte (versión 2): título con menú y campana ── */}
       <SportHeader
         sport="fb"
         menuOpen={sportMenuOpen}
         onToggleMenu={() => setSportMenuOpen(o => !o)}
-        streakDays={streakDays}
-        onPressStreak={() => navigation.navigate('Streak')}
         onPressBell={() => navigation.navigate('NotificationSettings', { sport: 'fb' })}
         // En iPhone con iOS 26 la búsqueda vive en la barra inferior.
         onPressSearch={SEARCH_IN_TAB_BAR ? undefined : () => navigation.navigate('GlobalSearch')}

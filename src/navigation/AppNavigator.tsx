@@ -28,7 +28,6 @@ import { PlayerScreen as PlayerDetailScreen } from '../screens/player/PlayerScre
 import { LeagueScreen as LeagueDetailScreen } from '../screens/league/LeagueScreen';
 import { BuscarScreen as GlobalSearchScreen } from '../screens/buscar/BuscarScreen';
 import { AvisosScreen as NotificationSettingsScreen } from '../screens/avisos/AvisosScreen';
-import { RachaScreen as StreakScreen } from '../screens/perfil/RachaScreen';
 import { BkMatchScreen } from '../screens/bk/match/BkMatchScreen';
 import { BkTeamScreen } from '../screens/bk/profiles/BkTeamScreen';
 import { BkLeagueScreen } from '../screens/bk/profiles/BkLeagueScreen';
@@ -117,7 +116,6 @@ export type PartidosStackParamList = {
   };
   GlobalSearch: undefined;
   NotificationSettings: { sport?: 'fb' | 'bk' | 'nfl' | 'f1' | 'bb' } | undefined;
-  Streak: undefined;
 } & BkStackParams & NflStackParams & F1StackParams & BbStackParams;
 
 /**
@@ -166,7 +164,6 @@ export type PerfilStackParamList = {
   PerfilHome: undefined;
   HazteTitular: { source?: 'icon' | 'momios' | 'promo' | 'level_badge' } | undefined;
   AppIcon: undefined;
-  Streak: undefined;
   NotificationSettings: { sport?: 'fb' | 'bk' | 'nfl' | 'f1' | 'bb' } | undefined;
 };
 
@@ -409,15 +406,6 @@ function PartidosNavigator() {
           gestureDirection: 'vertical',
         }}
       />
-      <PartidosStack.Screen
-        name="Streak"
-        component={StreakScreen}
-        options={{
-          animation: 'slide_from_bottom',
-          gestureEnabled: true,
-          gestureDirection: 'vertical',
-        }}
-      />
     </PartidosStack.Navigator>
   );
 }
@@ -497,15 +485,6 @@ function PerfilNavigator() {
       <PerfilStack.Screen name="PerfilHome" component={PerfilScreen} />
       <PerfilStack.Screen name="HazteTitular" component={HazteTitularScreen} options={detailScreenOpts} />
       <PerfilStack.Screen name="AppIcon" component={AppIconScreen} options={detailScreenOpts} />
-      <PerfilStack.Screen
-        name="Streak"
-        component={StreakScreen}
-        options={{
-          animation: 'slide_from_bottom',
-          gestureEnabled: true,
-          gestureDirection: 'vertical',
-        }}
-      />
       <PerfilStack.Screen
         name="NotificationSettings"
         component={NotificationSettingsScreen}

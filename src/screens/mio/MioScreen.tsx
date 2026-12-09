@@ -23,7 +23,6 @@ import { SportMenu } from '../../components/v2/SportMenu';
 import { GoTodayButton, GO_TODAY_MIN_DAYS } from '../../components/v2/GoTodayButton';
 import { DateNavigator, formatFullDate } from '../../components/DateNavigator';
 import { CalendarPicker } from '../../components/CalendarPicker';
-import { useUserStats } from '../../contexts/UserStatsContext';
 import { SEARCH_IN_TAB_BAR, useTabBarScrollProps } from '../../navigation/tabBar';
 import { setSportStatus, useSportStatus } from '../../navigation/sportSheet';
 import { setCurrentSport } from '../../navigation/currentSport';
@@ -72,7 +71,6 @@ export function MioScreen() {
   const { t } = useTranslation();
   const navigation = useNavigation<NativeStackNavigationProp<PartidosStackParamList>>();
   const tabBarScroll = useTabBarScrollProps();
-  const { streakDays } = useUserStats();
   const [selectedDate, setSelectedDate] = useState(() => isoDay(new Date()));
   // Deslizar el dedo a los lados: el día de al lado.
   const prevDay = useCallback(() => { haptics.selection(); setSelectedDate(d => shiftIsoDay(d, -1)); }, []);
@@ -126,8 +124,6 @@ export function MioScreen() {
         sport="mio"
         menuOpen={menuOpen}
         onToggleMenu={() => setMenuOpen(o => !o)}
-        streakDays={streakDays}
-        onPressStreak={() => navigation.navigate('Streak')}
         onPressBell={() => navigation.navigate('NotificationSettings')}
         onPressSearch={SEARCH_IN_TAB_BAR ? undefined : () => navigation.navigate('GlobalSearch')}
       />

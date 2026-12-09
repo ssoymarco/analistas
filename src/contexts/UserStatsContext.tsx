@@ -1,8 +1,9 @@
 // ── User Stats Context ───────────────────────────────────────────────────────
-// Tracks user engagement metrics: matches viewed, news read, daily streak,
-// streak recoveries (3/month like TikTok), and streak notification preference.
-// Also tracks time-windowed stats (last 7 / 30 days) and a yearly Wrapped
-// aggregate. All data persists via AsyncStorage.
+// Tracks user engagement metrics: matches viewed and news read, with
+// time-windowed stats (last 7 / 30 days) and a yearly Wrapped aggregate.
+// All data persists via AsyncStorage.
+// La racha diaria se quitó por decisión del dueño (9-dic-2026): lo que guardó
+// en el teléfono se borra al abrir la app (`LEGACY_STREAK_KEYS`).
 
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -12,21 +13,25 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 const KEYS = {
   matchesViewed: 'analistas_matches_viewed',
   newsRead: 'analistas_news_read',
-  streakDays: 'analistas_streak_days',
-  lastActiveDate: 'analistas_last_active_date',
   viewedMatchIds: 'analistas_viewed_match_ids',
   readNewsIds: 'analistas_read_news_ids',
-  activeDates: 'analistas_active_dates',
-  recoveriesUsed: 'analistas_streak_recoveries_used',
-  recoveryMonth: 'analistas_streak_recovery_month',
-  streakNotify: 'analistas_streak_notify',
   // New keys
-  longestStreak: '@analistas_longest_streak',
   goalsFromFavorites: '@analistas_goals_from_favorites',
   liveMatchesViewed: '@analistas_live_matches_viewed',
   matchEvents: '@analistas_match_events',
   newsEvents: '@analistas_news_events',
 };
+
+/** Lo que guardaba la racha: ya no se usa y se borra del teléfono. */
+const LEGACY_STREAK_KEYS = [
+  'analistas_streak_days',
+  'analistas_last_active_date',
+  'analistas_active_dates',
+  'analistas_streak_recoveries_used',
+  'analistas_streak_recovery_month',
+  'analistas_streak_notify',
+  '@analistas_longest_streak',
+];
 
 function wrappedKey(year: number): string {
   return `@analistas_wrapped_${year}`;
@@ -55,7 +60,6 @@ type WrappedYearStats = {
   liveMatchesViewed: number;
   goalsFromFavorites: number;
   newsRead: number;
-  longestStreak: number;
   worldCupMatches: number;
   firstOpenDate: string; // ISO date
 };
@@ -65,7 +69,6 @@ const WORLD_CUP_LEAGUE_IDS = new Set(['1', 'copa_del_mundo', 'world_cup', 'fifa_
 
 // ── Constants ────────────────────────────────────────────────────────────────
 
-const MAX_RECOVERIES_PER_MONTH = 3;
 const MAX_EVENTS = 500;
 const PURGE_DAYS = 90;
 
@@ -76,26 +79,8 @@ function todayISO(): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-function yesterdayISO(): string {
-  const d = new Date();
-  d.setDate(d.getDate() - 1);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
-
-function currentMonthStr(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-}
-
 function currentYear(): number {
   return new Date().getFullYear();
-}
-
-/** Count whole days between two ISO dates (exclusive of start, inclusive of end). */
-function daysBetween(a: string, b: string): number {
-  const da = new Date(a + 'T12:00:00');
-  const db = new Date(b + 'T12:00:00');
-  return Math.round((db.getTime() - da.getTime()) / (1000 * 60 * 60 * 24));
 }
 
 function isWithinDays(ts: number, days: number): boolean {
@@ -139,7 +124,6 @@ function emptyWrapped(year: number): WrappedYearStats {
     liveMatchesViewed: 0,
     goalsFromFavorites: 0,
     newsRead: 0,
-    longestStreak: 0,
     worldCupMatches: 0,
     firstOpenDate: todayISO(),
   };
@@ -151,20 +135,14 @@ interface UserStatsContextType {
   // ── Existing (backward-compatible) ──────────────────────────────────────
   matchesViewed: number;
   newsRead: number;
-  streakDays: number;
-  activeDates: string[];
-  recoveriesRemaining: number;
-  streakNotifyEnabled: boolean;
   incrementMatchesViewed: (matchId: string) => void;
   incrementNewsRead: (articleId: string) => void;
-  setStreakNotify: (enabled: boolean) => void;
   resetStats: () => Promise<void>;
   // ── New computed values ──────────────────────────────────────────────────
   matchesThisWeek: number;
   matchesThisMonth: number;
   newsThisWeek: number;
   newsThisMonth: number;
-  longestStreak: number;
   goalsFromFavorites: number;
   liveMatchesViewed: number;
   // ── New tracking functions ───────────────────────────────────────────────
@@ -178,19 +156,13 @@ interface UserStatsContextType {
 const UserStatsContext = createContext<UserStatsContextType>({
   matchesViewed: 0,
   newsRead: 0,
-  streakDays: 1,
-  activeDates: [],
-  recoveriesRemaining: MAX_RECOVERIES_PER_MONTH,
-  streakNotifyEnabled: false,
   incrementMatchesViewed: () => {},
   incrementNewsRead: () => {},
-  setStreakNotify: () => {},
   resetStats: async () => {},
   matchesThisWeek: 0,
   matchesThisMonth: 0,
   newsThisWeek: 0,
   newsThisMonth: 0,
-  longestStreak: 0,
   goalsFromFavorites: 0,
   liveMatchesViewed: 0,
   trackMatchOpened: async () => {},
@@ -206,10 +178,6 @@ export const UserStatsProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   // Existing state
   const [matchesViewed, setMatchesViewed] = useState(0);
   const [newsRead, setNewsRead] = useState(0);
-  const [streakDays, setStreakDays] = useState(1);
-  const [activeDates, setActiveDates] = useState<string[]>([]);
-  const [recoveriesRemaining, setRecoveriesRemaining] = useState(MAX_RECOVERIES_PER_MONTH);
-  const [streakNotifyEnabled, setStreakNotifyEnabled] = useState(false);
   const [viewedMatchIds, setViewedMatchIds] = useState<Set<string>>(new Set());
   const [readNewsIds, setReadNewsIds] = useState<Set<string>>(new Set());
   const [ready, setReady] = useState(false);
@@ -219,7 +187,6 @@ export const UserStatsProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const [matchesThisMonth, setMatchesThisMonth] = useState(0);
   const [newsThisWeek, setNewsThisWeek] = useState(0);
   const [newsThisMonth, setNewsThisMonth] = useState(0);
-  const [longestStreak, setLongestStreak] = useState(0);
   const [goalsFromFavorites, setGoalsFromFavorites] = useState(0);
   const [liveMatchesViewed, setLiveMatchesViewed] = useState(0);
 
@@ -228,12 +195,6 @@ export const UserStatsProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const matchEventsRef = useRef<MatchEvent[]>([]);
   const newsEventsRef = useRef<NewsEvent[]>([]);
   const wrappedRef = useRef<WrappedYearStats>(emptyWrapped(currentYear()));
-  const streakDaysRef = useRef(1);
-  const longestStreakRef = useRef(0);
-
-  // Keep refs in sync with state
-  useEffect(() => { streakDaysRef.current = streakDays; }, [streakDays]);
-  useEffect(() => { longestStreakRef.current = longestStreak; }, [longestStreak]);
 
   // ── Load persisted stats on mount ────────────────────────────────────────
 
@@ -244,41 +205,26 @@ export const UserStatsProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         const results = await AsyncStorage.multiGet([
           KEYS.matchesViewed,
           KEYS.newsRead,
-          KEYS.streakDays,
-          KEYS.lastActiveDate,
           KEYS.viewedMatchIds,
           KEYS.readNewsIds,
-          KEYS.activeDates,
-          KEYS.recoveriesUsed,
-          KEYS.recoveryMonth,
-          KEYS.streakNotify,
-          // New keys
-          KEYS.longestStreak,
           KEYS.goalsFromFavorites,
           KEYS.liveMatchesViewed,
           KEYS.matchEvents,
           KEYS.newsEvents,
           wrappedKey(year),
         ]);
+        AsyncStorage.multiRemove(LEGACY_STREAK_KEYS).catch(() => {});
 
         const savedMatches = parseInt(results[0][1] ?? '0', 10) || 0;
         const savedNews = parseInt(results[1][1] ?? '0', 10) || 0;
-        let savedStreak = parseInt(results[2][1] ?? '1', 10) || 1;
-        const lastActive = results[3][1] ?? '';
-        const savedViewedIds: string[] = results[4][1] ? JSON.parse(results[4][1]) : [];
-        const savedReadIds: string[] = results[5][1] ? JSON.parse(results[5][1]) : [];
-        let savedActiveDates: string[] = results[6][1] ? JSON.parse(results[6][1]) : [];
-        let recUsed = parseInt(results[7][1] ?? '0', 10) || 0;
-        let recMonth = results[8][1] ?? '';
-        const notify = results[9][1] === 'true';
-        // New fields
-        const savedLongestStreak = parseInt(results[10][1] ?? '0', 10) || 0;
-        const savedGoalsFromFavorites = parseInt(results[11][1] ?? '0', 10) || 0;
-        const savedLiveMatchesViewed = parseInt(results[12][1] ?? '0', 10) || 0;
-        let savedMatchEvents: MatchEvent[] = results[13][1] ? JSON.parse(results[13][1]) : [];
-        let savedNewsEvents: NewsEvent[] = results[14][1] ? JSON.parse(results[14][1]) : [];
-        const savedWrapped: WrappedYearStats = results[15][1]
-          ? JSON.parse(results[15][1])
+        const savedViewedIds: string[] = results[2][1] ? JSON.parse(results[2][1]) : [];
+        const savedReadIds: string[] = results[3][1] ? JSON.parse(results[3][1]) : [];
+        const savedGoalsFromFavorites = parseInt(results[4][1] ?? '0', 10) || 0;
+        const savedLiveMatchesViewed = parseInt(results[5][1] ?? '0', 10) || 0;
+        let savedMatchEvents: MatchEvent[] = results[6][1] ? JSON.parse(results[6][1]) : [];
+        let savedNewsEvents: NewsEvent[] = results[7][1] ? JSON.parse(results[7][1]) : [];
+        const savedWrapped: WrappedYearStats = results[8][1]
+          ? JSON.parse(results[8][1])
           : emptyWrapped(year);
 
         // ── Purge old events (90-day rolling window) ──
@@ -290,77 +236,6 @@ export const UserStatsProvider: React.FC<{ children: React.ReactNode }> = ({ chi
           [KEYS.newsEvents, JSON.stringify(savedNewsEvents)],
         ]);
 
-        // ── Reset recoveries if new month ──
-        const curMonth = currentMonthStr();
-        if (recMonth !== curMonth) {
-          recUsed = 0;
-          recMonth = curMonth;
-          await AsyncStorage.setItem(KEYS.recoveriesUsed, '0');
-          await AsyncStorage.setItem(KEYS.recoveryMonth, curMonth);
-        }
-
-        // ── Streak logic with recoveries ──
-        const today = todayISO();
-        const yesterday = yesterdayISO();
-
-        if (lastActive === today) {
-          // Already active today — no change
-        } else if (lastActive === yesterday) {
-          // Active yesterday — streak continues
-          savedStreak += 1;
-          if (!savedActiveDates.includes(today)) {
-            savedActiveDates = [...savedActiveDates, today].slice(-60);
-          }
-          await AsyncStorage.setItem(KEYS.streakDays, String(savedStreak));
-          await AsyncStorage.setItem(KEYS.lastActiveDate, today);
-          await AsyncStorage.setItem(KEYS.activeDates, JSON.stringify(savedActiveDates));
-        } else if (lastActive) {
-          // Missed one or more days — try auto-recovery
-          const missed = daysBetween(lastActive, today) - 1;
-          const recsAvailable = MAX_RECOVERIES_PER_MONTH - recUsed;
-
-          if (missed > 0 && missed <= recsAvailable) {
-            recUsed += missed;
-            savedStreak += 1;
-            if (!savedActiveDates.includes(today)) {
-              savedActiveDates = [...savedActiveDates, today].slice(-60);
-            }
-            await AsyncStorage.multiSet([
-              [KEYS.streakDays, String(savedStreak)],
-              [KEYS.lastActiveDate, today],
-              [KEYS.activeDates, JSON.stringify(savedActiveDates)],
-              [KEYS.recoveriesUsed, String(recUsed)],
-            ]);
-          } else {
-            // Too many missed days or no recoveries — streak breaks
-            savedStreak = 1;
-            if (!savedActiveDates.includes(today)) {
-              savedActiveDates = [...savedActiveDates, today].slice(-60);
-            }
-            await AsyncStorage.multiSet([
-              [KEYS.streakDays, '1'],
-              [KEYS.lastActiveDate, today],
-              [KEYS.activeDates, JSON.stringify(savedActiveDates)],
-            ]);
-          }
-        } else {
-          // Very first launch ever
-          savedStreak = 1;
-          savedActiveDates = [today];
-          await AsyncStorage.multiSet([
-            [KEYS.streakDays, '1'],
-            [KEYS.lastActiveDate, today],
-            [KEYS.activeDates, JSON.stringify(savedActiveDates)],
-          ]);
-        }
-
-        // ── Update longestStreak if current streak is bigger ──
-        let effectiveLongest = savedLongestStreak;
-        if (savedStreak > effectiveLongest) {
-          effectiveLongest = savedStreak;
-          await AsyncStorage.setItem(KEYS.longestStreak, String(effectiveLongest));
-        }
-
         // ── Compute windowed counts ──
         const windowed = computeWindowedCounts(savedMatchEvents, savedNewsEvents);
 
@@ -368,19 +243,12 @@ export const UserStatsProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         matchEventsRef.current = savedMatchEvents;
         newsEventsRef.current = savedNewsEvents;
         wrappedRef.current = savedWrapped;
-        streakDaysRef.current = savedStreak;
-        longestStreakRef.current = effectiveLongest;
 
         // ── Set state ──
         setMatchesViewed(savedMatches);
         setNewsRead(savedNews);
-        setStreakDays(savedStreak);
-        setActiveDates(savedActiveDates);
-        setRecoveriesRemaining(MAX_RECOVERIES_PER_MONTH - recUsed);
-        setStreakNotifyEnabled(notify);
         setViewedMatchIds(new Set(savedViewedIds));
         setReadNewsIds(new Set(savedReadIds));
-        setLongestStreak(effectiveLongest);
         setGoalsFromFavorites(savedGoalsFromFavorites);
         setLiveMatchesViewed(savedLiveMatchesViewed);
         setMatchesThisWeek(windowed.matchesThisWeek);
@@ -429,11 +297,6 @@ export const UserStatsProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     });
   }, []);
 
-  const setStreakNotify = useCallback((enabled: boolean) => {
-    setStreakNotifyEnabled(enabled);
-    AsyncStorage.setItem(KEYS.streakNotify, String(enabled));
-  }, []);
-
   // ── New tracking: match opened ───────────────────────────────────────────
 
   const trackMatchOpened = useCallback(async (params: {
@@ -465,15 +328,6 @@ export const UserStatsProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       });
     }
 
-    // Update longestStreak if current streak is bigger
-    const curStreak = streakDaysRef.current;
-    const curLongest = longestStreakRef.current;
-    if (curStreak > curLongest) {
-      longestStreakRef.current = curStreak;
-      setLongestStreak(curStreak);
-      AsyncStorage.setItem(KEYS.longestStreak, String(curStreak));
-    }
-
     // Update Wrapped yearly stats
     const year = currentYear();
     const wrapped = { ...wrappedRef.current };
@@ -485,9 +339,6 @@ export const UserStatsProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     wrapped.matchesViewed += 1;
     if (params.isLive) wrapped.liveMatchesViewed += 1;
     if (WORLD_CUP_LEAGUE_IDS.has(params.leagueId)) wrapped.worldCupMatches += 1;
-    if (longestStreakRef.current > wrapped.longestStreak) {
-      wrapped.longestStreak = longestStreakRef.current;
-    }
     wrappedRef.current = wrapped;
 
     // Persist
@@ -557,29 +408,23 @@ export const UserStatsProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const resetStats = useCallback(async () => {
     setMatchesViewed(0);
     setNewsRead(0);
-    setStreakDays(1);
-    setActiveDates([]);
-    setRecoveriesRemaining(MAX_RECOVERIES_PER_MONTH);
-    setStreakNotifyEnabled(false);
     setViewedMatchIds(new Set());
     setReadNewsIds(new Set());
     setMatchesThisWeek(0);
     setMatchesThisMonth(0);
     setNewsThisWeek(0);
     setNewsThisMonth(0);
-    setLongestStreak(0);
     setGoalsFromFavorites(0);
     setLiveMatchesViewed(0);
 
     matchEventsRef.current = [];
     newsEventsRef.current = [];
-    streakDaysRef.current = 1;
-    longestStreakRef.current = 0;
     wrappedRef.current = emptyWrapped(currentYear());
 
     const year = currentYear();
     await AsyncStorage.multiRemove([
       ...Object.values(KEYS),
+      ...LEGACY_STREAK_KEYS,
       wrappedKey(year),
     ]);
   }, []);
@@ -595,20 +440,14 @@ export const UserStatsProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       // Existing
       matchesViewed,
       newsRead,
-      streakDays,
-      activeDates,
-      recoveriesRemaining,
-      streakNotifyEnabled,
       incrementMatchesViewed,
       incrementNewsRead,
-      setStreakNotify,
       resetStats,
       // New
       matchesThisWeek,
       matchesThisMonth,
       newsThisWeek,
       newsThisMonth,
-      longestStreak,
       goalsFromFavorites,
       liveMatchesViewed,
       trackMatchOpened,

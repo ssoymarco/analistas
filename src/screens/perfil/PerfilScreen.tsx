@@ -4,7 +4,7 @@
 //
 // Todo lo que hace va a lo que la app ya tenía: inicio de sesión con Apple y
 // Google (sobre la cuenta de invitado), editar perfil, tema, formato de hora,
-// idioma, ajustes de notificaciones, racha, compras de Titular, ícono, compartir,
+// idioma, ajustes de notificaciones, compras de Titular, ícono, compartir,
 // calificar, contacto, textos legales, liberar espacio, cerrar sesión y borrar
 // la cuenta (con la palabra de confirmación).
 //
@@ -18,7 +18,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { LinearGradient } from 'expo-linear-gradient';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
 import { useTranslation } from 'react-i18next';
@@ -42,10 +41,9 @@ import { APP_STORE_URL, CONTACT_EMAIL, PLAY_STORE_URL, SITE_HOST, SITE_URL } fro
 import { EditProfileModal } from '../../components/EditProfileModal';
 import i18n, { LANGUAGE_STORAGE_KEY } from '../../i18n';
 import { haptics } from '../../utils/haptics';
-import { Apup, Appr, Chevron, IconPic, Ldc, ON_ORANGE, ORANGE, Row, SLabel, Sec, Tile, Tiles, UserIcon, hborder, ps } from './parts';
+import { Apup, Appr, Chevron, IconPic, Ldc, Row, SLabel, Sec, Tile, Tiles, UserIcon, hborder, ps } from './parts';
 import { AboutSheet, DeleteSheet, LANGS, LangSheet, LegalSheet, LogoutSheet } from './PerfilSheets';
 import { appIconOf, useAppIcon } from './appIcons';
-import { enteredOn, thisWeek } from './streak';
 import { useProInfo } from './useProInfo';
 
 type Nav = NativeStackNavigationProp<PerfilStackParamList>;
@@ -70,7 +68,7 @@ export function PerfilScreen() {
   const { resetOnboarding } = useOnboarding();
   const { isProUser, storeReady } = useSubscription();
   const { followedTeamIds, followedPlayerIds, followedLeagueIds } = useFavorites();
-  const { streakDays, activeDates, matchesThisWeek, matchesThisMonth, newsThisWeek, newsThisMonth } = useUserStats();
+  const { matchesThisWeek, matchesThisMonth, newsThisWeek, newsThisMonth } = useUserStats();
   const { timeFormat, setTimeFormat } = useTimeFormat();
   const icon = useAppIcon();
 
@@ -108,13 +106,6 @@ export function PerfilScreen() {
     },
     [lang],
   );
-
-  // ── Semana de la racha ──
-  const week = useMemo(() => {
-    const was = enteredOn(new Set(activeDates), streakDays);
-    const labels = t('pfx.weekDays').split(',');
-    return thisWeek().map(({ date, back }, i) => ({ label: labels[i] ?? '', ok: back >= 0 && was(date, back), today: back === 0 }));
-  }, [activeDates, streakDays, t]);
 
   // ── Acciones ──
   const goTitular = useCallback((source?: 'icon' | 'promo' | 'level_badge') => navigation.navigate('HazteTitular', source ? { source } : undefined), [navigation]);
@@ -344,35 +335,6 @@ export function PerfilScreen() {
       <ScrollView {...tabBarScroll} style={s.scroll} contentContainerStyle={ps.pane} showsVerticalScrollIndicator={false}>
         {account}
 
-        {/* Racha */}
-        <Pressable onPress={() => navigation.navigate('Streak')} accessibilityRole="button" style={({ pressed }) => pressed && { opacity: 0.85 }}>
-          <View style={[s.aprc, { backgroundColor: v.card }]}>
-            <LinearGradient
-              colors={['rgba(255,122,0,0.2)', 'rgba(255,122,0,0.05)']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={StyleSheet.absoluteFill}
-            />
-            <View style={s.aprcTop}>
-              <Text style={s.aprcFl}>🔥</Text>
-              <View style={s.aprcTx}>
-                <Text numberOfLines={1} style={[s.aprcB, { color: v.t1 }]}>{t('pfx.streakDays', { count: streakDays })}</Text>
-                <Text style={[s.aprcS, { color: v.t2 }]}>{t('pfx.streakNext', { n: streakDays + 1 })}</Text>
-              </View>
-            </View>
-            <View style={s.wk}>
-              {week.map((d, i) => (
-                <View key={i} style={s.wkD}>
-                  <View style={[s.wkI, d.ok ? { backgroundColor: ORANGE, borderColor: ORANGE } : { borderColor: hborder(v) }]}>
-                    {d.ok && <Text style={s.wkTick}>✓</Text>}
-                  </View>
-                  <Text style={[s.wkL, { color: d.today ? v.t1 : v.t3 }]}>{d.label}</Text>
-                </View>
-              ))}
-            </View>
-          </View>
-        </Pressable>
-
         {/* Tu actividad */}
         <View style={[s.apst, { backgroundColor: v.card }]}>
           <View style={s.apstH}>
@@ -552,17 +514,6 @@ const s = StyleSheet.create({
   aplvB: { fontSize: 14.5, fontWeight: '800', lineHeight: lh(14.5) },
   aplvS: { fontSize: 11.5, lineHeight: lh(11.5) },
 
-  aprc: { padding: 14, borderRadius: 16, overflow: 'hidden' },
-  aprcTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  aprcFl: { fontSize: 28, lineHeight: 34 },
-  aprcTx: { flex: 1, minWidth: 0 },
-  aprcB: { fontSize: 16.5, fontWeight: '800', lineHeight: lh(16.5) },
-  aprcS: { fontSize: 12, lineHeight: lh(12) },
-  wk: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 12 },
-  wkD: { alignItems: 'center', gap: 4 },
-  wkI: { width: 26, height: 26, borderRadius: 13, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
-  wkTick: { fontSize: 12, fontWeight: '900', lineHeight: lh(12), color: ON_ORANGE },
-  wkL: { fontSize: 10, fontWeight: '700', lineHeight: lh(10) },
 
   apst: { borderRadius: 14, padding: 14, gap: 10 },
   apstH: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },

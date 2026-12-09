@@ -22,7 +22,6 @@ import { GoTodayButton, GO_TODAY_MIN_DAYS } from '../../../components/v2/GoToday
 import { shortDay } from '../../../components/v2/home/EmptyDay';
 import { DateNavigator, formatFullDate } from '../../../components/DateNavigator';
 import { CalendarPicker } from '../../../components/CalendarPicker';
-import { useUserStats } from '../../../contexts/UserStatsContext';
 import { useFavorites } from '../../../contexts/FavoritesContext';
 import { SEARCH_IN_TAB_BAR, useTabBarScrollProps } from '../../../navigation/tabBar';
 import { setSportStatus } from '../../../navigation/sportSheet';
@@ -80,7 +79,6 @@ export function BbHomeScreen() {
   const { t } = useTranslation();
   const navigation = useNavigation<NativeStackNavigationProp<PartidosStackParamList>>();
   const tabBarScroll = useTabBarScrollProps();
-  const { streakDays } = useUserStats();
   const { isFollowingSport } = useFavorites();
   const [selectedDate, setSelectedDate] = useState(() => isoDay(new Date()));
   // Deslizar el dedo a los lados: el día de al lado.
@@ -150,8 +148,6 @@ export function BbHomeScreen() {
         sport="bb"
         menuOpen={menuOpen}
         onToggleMenu={() => setMenuOpen(o => !o)}
-        streakDays={streakDays}
-        onPressStreak={() => navigation.navigate('Streak')}
         onPressBell={() => navigation.navigate('NotificationSettings', { sport: 'bb' })}
         onPressSearch={SEARCH_IN_TAB_BAR ? undefined : () => navigation.navigate('BbSearch')}
       />

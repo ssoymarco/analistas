@@ -1,6 +1,7 @@
 // Piezas chicas de las pestañas del partido de básquetbol, con las medidas del
 // prototipo: el renglón de comparación de «Cómo llegan» (`.vs`), el bloque
 // Información (`infoBlk`) y las notas de «en vivo» y «sin estadísticas».
+import { localizeVenueName } from '../../../../utils/cityI18n';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -33,7 +34,7 @@ export function InfoBlk({ view, comp, dateLong, timeOf }: Pick<BkPaneProps, 'vie
   const g = view.game;
   return (
     <Blk title={t('bkm.info')}>
-      <Kv first label={t('bkm.arena')} value={g.venue || '—'} />
+      <Kv first label={t('bkm.arena')} value={g.venue ? localizeVenueName(g.venue) : '—'} />
       <Kv label={t('bkm.start')} value={`${dateLong(g.timestamp)} · ${timeOf(g.timestamp)}`} />
       <Kv last label={t('bkm.competition')} value={comp} />
     </Blk>

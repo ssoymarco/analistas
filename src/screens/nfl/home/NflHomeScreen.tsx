@@ -22,7 +22,6 @@ import { SkeletonPartidos } from '../../../components/Skeleton';
 import { SportHeader } from '../../../components/v2/SportHeader';
 import { SportMenu } from '../../../components/v2/SportMenu';
 import { GoTodayButton } from '../../../components/v2/GoTodayButton';
-import { useUserStats } from '../../../contexts/UserStatsContext';
 import { SEARCH_IN_TAB_BAR, useTabBarScrollProps } from '../../../navigation/tabBar';
 import { setSportStatus } from '../../../navigation/sportSheet';
 import type { PartidosStackParamList } from '../../../navigation/AppNavigator';
@@ -59,7 +58,6 @@ export function NflHomeScreen() {
   const { t } = useTranslation();
   const navigation = useNavigation<NativeStackNavigationProp<PartidosStackParamList>>();
   const tabBarScroll = useTabBarScrollProps();
-  const { streakDays } = useUserStats();
   const [menuOpen, setMenuOpen] = useState(false);
   const [picked, setPicked] = useState<string | null>(null);
 
@@ -122,8 +120,6 @@ export function NflHomeScreen() {
         sport="nfl"
         menuOpen={menuOpen}
         onToggleMenu={() => setMenuOpen(o => !o)}
-        streakDays={streakDays}
-        onPressStreak={() => navigation.navigate('Streak')}
         onPressBell={() => navigation.navigate('NotificationSettings', { sport: 'nfl' })}
         onPressSearch={SEARCH_IN_TAB_BAR ? undefined : () => navigation.navigate('GlobalSearch')}
       />

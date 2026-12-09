@@ -1,5 +1,6 @@
 // Bloque «Información» del partido (Previa y Resumen): competencia, inicio,
 // estadio y árbitro. Lo que no se sabe no se muestra.
+import { localizeCityName, localizeVenueName } from '../../../utils/cityI18n';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Blk, Kv } from '../../../ui/v2/Blk';
@@ -26,8 +27,8 @@ export function InfoBlock({ match, detail }: Pick<MatchPaneProps, 'match' | 'det
     kickoff = `${days[start.getDay()].toLowerCase()} ${start.getDate()} ${months[start.getMonth()]} ${start.getFullYear()} · ${formatMatchTime(hhmm, timeFormat)}`;
   }
 
-  const venueName = detail?.venue?.name || match.venueName || '';
-  const venueCity = detail?.venue?.city || match.venueCity || '';
+  const venueName = localizeVenueName(detail?.venue?.name || match.venueName || '');
+  const venueCity = localizeCityName(detail?.venue?.city || match.venueCity || '');
   const venue = [venueName, venueCity].filter(Boolean).join(' · ');
   const referee = detail?.referee?.name || '';
 

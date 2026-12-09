@@ -27,6 +27,8 @@ import * as Notifications from 'expo-notifications';
 import { useTranslation } from 'react-i18next';
 import { Text, TextInput } from '../../ui/Text';
 import { useV2 } from '../../theme/v2';
+import { useObPreview, type ObPreviewItem } from './obPreview';
+import { NATIONAL_TEAM_LEAGUE_NAME } from '../../services/football/popular';
 import { SearchIcon, type SportId } from '../../ui/v2/icons';
 import { Note } from '../../ui/v2/Blk';
 import { MatchCard } from '../../components/MatchCard';
@@ -336,6 +338,15 @@ export function BienvenidaScreen() {
     };
   }, [step, teamsKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Los demás deportes elegidos: una tarjeta de cada uno. Con ellos, de fútbol salen dos (lo que viene y lo último).
+  const obPrev = useObPreview(step === 'vista' || step === 'listo', sports, spTeams);
+  const fbPrev = useMemo(
+    () => (sports.length > 1
+      ? [preview.find(p => p.badge !== 'last'), preview.find(p => p.badge === 'last')].filter((p): p is PreviewItem => !!p)
+      : preview),
+    [preview, sports.length],
+  );
+
   // ── Cuenta ──
   const signIn = useCallback(
     async (method: 'apple' | 'google'): Promise<boolean> => {
@@ -410,18 +421,20 @@ export function BienvenidaScreen() {
     sub: string,
     body: React.ReactNode,
     footer: React.ReactNode,
-    opt: { skip?: () => void; foot?: string } = {},
+    opt: { skip?: () => void; foot?: string; footerBehindKeyboard?: boolean; scrollKey?: string; back?: () => void } = {},
   ) => (
     <Shell
       step={i}
       title={title}
       sub={sub}
-      onBack={back}
+      onBack={opt.back ?? back}
       backLabel={backLabel}
       skipLabel={opt.skip ? skipLabel : undefined}
       onSkip={opt.skip}
       footer={footer}
       foot={opt.foot}
+      footerBehindKeyboard={opt.footerBehindKeyboard}
+      scrollKey={opt.scrollKey}
     >
       {body}
     </Shell>
@@ -436,6 +449,15 @@ export function BienvenidaScreen() {
       <MatchCard match={p.match} last />
     </PreviewCard>
   );
+
+  const badgeOf = (tone: 'live' | 'next' | 'last') => t(tone === 'live' ? 'bx.obViewLive' : tone === 'next' ? 'bx.obViewNext' : 'bx.obViewLast');
+  const spPreviewCard = (p: ObPreviewItem) => (
+    <PreviewCard key={p.key} tone={p.tone} badge={badgeOf(p.tone)}>
+      {p.node}
+    </PreviewCard>
+  );
+  // En el orden en que se eligieron los deportes.
+  const previewCards = sports.flatMap(sp => (sp === 'fb' ? fbPrev.map(previewCard) : obPrev.filter(p => p.sp === sp).map(spPreviewCard)));
 
   let content: React.ReactNode;
   switch (step) {
@@ -538,6 +560,15 @@ export function BienvenidaScreen() {
       const all: (SigItem | BbCatTeam)[] = isBb ? bbTeamList : isFb ? teamList : spTeamList(tspOn);
       const shown = more || nq ? all : all.slice(0, TEAMS_FIRST);
       const tileW = Math.floor((width - 40 - 16) / 3);
+      const at = teamSports.indexOf(tspOn);
+      const nextSp = at >= 0 && at < teamSports.length - 1 ? teamSports[at + 1] : null;
+      const prevSp = at > 0 ? teamSports[at - 1] : null;
+      const goSport = (sp: SportId) => {
+        setTsp(sp);
+        setMore(false);
+        setQ('');
+        setRemoteQ('');
+      };
       content = shell(
         t('bx.obTeamsTitle'),
         t('bx.obTeamsSub'),
@@ -550,7 +581,7 @@ export function BienvenidaScreen() {
                   key: id, label: sportName(id), sport: id, count: id === 'fb' ? teams.length : spCount(spTeams, id),
                 }))}
                 activeKey={tspOn}
-                onChange={k => { setTsp(k as SportId); setMore(false); }}
+                onChange={k => goSport(k as SportId)}
               />
             </View>
           )}
@@ -596,7 +627,15 @@ export function BienvenidaScreen() {
                   onPress={() => setSpTeams(prev => toggle(prev, it.key))}
                 />
               )) : (shown as SigItem[]).map(it => (
-                <TeamTile key={it.key} item={it} width={tileW} on={teams.includes(it.id)} onPress={() => setTeams(prev => toggle(prev, it.id))} />
+                <TeamTile
+                  key={it.key}
+                  item={it}
+                  // «México» sola no dice si es el país o su equipo: las selecciones lo llevan escrito.
+                  tag={it.sub === NATIONAL_TEAM_LEAGUE_NAME ? t('bx.obNational') : undefined}
+                  width={tileW}
+                  on={teams.includes(it.id)}
+                  onPress={() => setTeams(prev => toggle(prev, it.id))}
+                />
               ))
             ) : (
               <View style={s.full}>
@@ -610,8 +649,14 @@ export function BienvenidaScreen() {
             </Pressable>
           )}
         </>,
-        <Cta label={contN(nTeams)} onPress={next} />,
-        { skip: next },
+        // Con varios deportes el botón lleva al siguiente («Siguiente: Básquetbol») y solo el último
+        // continúa (decisión del dueño, 9-dic-2026): así nadie se salta los equipos de un deporte.
+        nextSp ? (
+          <Cta label={t('bx.obNextSport', { sport: sportName(nextSp) })} onPress={() => goSport(nextSp)} />
+        ) : (
+          <Cta label={contN(nTeams)} onPress={next} />
+        ),
+        { skip: next, scrollKey: tspOn, back: prevSp ? () => goSport(prevSp) : undefined },
       );
       break;
     }
@@ -714,8 +759,8 @@ export function BienvenidaScreen() {
         t('bx.obViewTitle'),
         t('bx.obViewSub'),
         <>
-          {preview.length ? (
-            <View style={s.gap10}>{preview.map(previewCard)}</View>
+          {previewCards.length ? (
+            <View style={s.gap10}>{previewCards}</View>
           ) : (
             <Note strong={t('bx.obViewNoneStrong')}>{t(nTeams ? 'bx.obViewNone' : 'bx.obViewNoneTeams')}</Note>
           )}
@@ -857,6 +902,8 @@ export function BienvenidaScreen() {
             next();
           }}
         />,
+        // Al escribir el nombre, «Continuar sin cuenta» no sube con el teclado: se tocaba sin querer.
+        { footerBehindKeyboard: true },
       );
       break;
     }
@@ -896,10 +943,10 @@ export function BienvenidaScreen() {
             <FadeIn delay={450} style={s.stretch}>
               <FollowSummary title={t('bx.obDoneYours')} sports={sports.map(id => ({ id, name: sportName(id) }))} items={followItems} />
             </FadeIn>
-            {preview.length > 0 && (
+            {previewCards.length > 0 && (
               <FadeIn delay={550} style={[s.stretch, s.gap14]}>
                 <Label text={t('bx.obDoneFirst')} />
-                {previewCard(preview[0])}
+                {previewCards[0]}
               </FadeIn>
             )}
             <FadeIn delay={650} style={[s.stretch, s.gap8]}>

@@ -12,6 +12,8 @@
  * casing exactly. If a city has multiple common English spellings, add both.
  */
 
+import i18n from '../i18n';
+
 const CITY_NAME_ES: Readonly<Record<string, string>> = {
   // North America
   'Mexico City':       'Ciudad de México',
@@ -61,11 +63,40 @@ const CITY_NAME_ES: Readonly<Record<string, string>> = {
   'Doha':              'Doha',
 };
 
+const isSpanish = () => (i18n.language || 'es').toLowerCase().startsWith('es');
+
 /**
  * Returns the Spanish localization of a city name, or the original string
- * if no mapping exists. Pure function — safe to call on any string.
+ * if no mapping exists or the app is not in Spanish.
  */
 export function localizeCityName(city: string): string {
-  if (!city) return city;
+  if (!city || !isSpanish()) return city;
   return CITY_NAME_ES[city] ?? city;
+}
+
+/** Nombres que el proveedor manda recortados o que no siguen la regla de «Stadium». */
+const VENUE_FIX: Readonly<Record<string, string>> = {
+  Golden: 'Golden 1 Center',
+};
+const VENUE_NAME_ES: Readonly<Record<string, string>> = {
+  'Olympic Stadium': 'Estadio Olímpico',
+  'National Stadium': 'Estadio Nacional',
+  'Stadium of Light': 'Stadium of Light',
+};
+
+/**
+ * El nombre de un estadio como se dice en español: «Emirates Stadium» → «Estadio Emirates»,
+ * «London Stadium» → «Estadio de Londres» (decisión del dueño, 9-dic-2026). Solo toca los que
+ * terminan en «Stadium»; «Old Trafford», «Allianz Arena» o «Camp Nou» quedan igual. En otros
+ * idiomas se deja el nombre del proveedor.
+ */
+export function localizeVenueName(name: string): string {
+  const raw = (name || '').trim();
+  const fixed = VENUE_FIX[raw] ?? raw;
+  if (!fixed || !isSpanish()) return fixed;
+  if (VENUE_NAME_ES[fixed]) return VENUE_NAME_ES[fixed];
+  const m = /^(.+?)\s+Stadium$/i.exec(fixed);
+  if (!m) return fixed;
+  const base = m[1].replace(/^The\s+/i, '');
+  return CITY_NAME_ES[base] ? `Estadio de ${CITY_NAME_ES[base]}` : `Estadio ${base}`;
 }

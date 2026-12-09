@@ -320,7 +320,21 @@ oculta. Las rutas conservan su nombre; las pantallas anteriores quedan en el rep
     `assets/nba/<id del jugador>.webp` (300×300) y se listan en `src/services/basketball/photos.ts`
     (`bkPlayerPhoto`). Se ven en la bienvenida, en «Siguiendo» y en los perfiles de NBA (jugador, plantilla y
     líderes). Para agregar una: guardar el archivo con el id y sumar su renglón en `photos.ts`.
-- **Perfil, Racha, Hazte Titular e ícono** (`src/screens/perfil/`): invitado, con cuenta y Titular, con sus hojas
+  - **Segunda ronda del 9-dic-2026** (decisiones del dueño tras probar la 2.0.0 (11); llevar al prototipo):
+    en «Elige tus colores» las selecciones llevan «Selección» bajo el nombre y, con varios deportes, el botón dice
+    «Siguiente: Básquetbol» y lleva al siguiente deporte (solo el último continúa; la flecha de volver regresa al
+    deporte anterior). «Así se ve tu Analistas» muestra una tarjeta por cada deporte elegido (`obPreview.tsx`:
+    el partido en vivo, el próximo o el último de tus equipos; si no elegiste equipo de ese deporte, el de la liga;
+    en Motor la sesión en curso, la próxima o la última carrera) y de fútbol dos cuando hay más deportes. En
+    «¿Cómo te llamas?» el enlace «Continuar sin cuenta» ya no sube con el teclado. Estadios y ciudades salen en
+    español en las tarjetas y en la ficha del partido (`localizeVenueName` / `localizeCityName` de
+    `src/utils/cityI18n.ts`: «Estadio Emirates · Londres»; solo cambia los que terminan en «Stadium»; en otros
+    idiomas queda el nombre del proveedor). Las tarjetas de básquetbol llevan la arena (el proveedor no da la ciudad).
+  - **Sin rachas** (decisión del dueño, 9-dic-2026): se quitó de toda la app el botón del encabezado, la tarjeta del
+    Perfil, la pantalla «Tu racha» y sus textos; `UserStatsContext` ya no la calcula y borra del teléfono lo que
+    guardaba. También se borraron `src/screens/StreakScreen.tsx` y `src/screens/PerfilScreen.tsx`, pantallas de la
+    versión 1 que ya nadie abría.
+- **Perfil, Hazte Titular e ícono** (`src/screens/perfil/`; la Racha se quitó el 9-dic-2026): invitado, con cuenta y Titular, con sus hojas
   (idioma, sobre Analistas, cerrar sesión, eliminar cuenta, privacidad y términos). Se conservan restaurar compras,
   eliminar cuenta con confirmación y los textos legales. Oculto: «Deportes que ves» (después de la 2.0). El tema «Sistema» y las redes (Facebook, Instagram, TikTok, YouTube) se agregaron el 6-dic-2026.
   Quien no es Titular ya puede ver los íconos (con candado), como el prototipo.

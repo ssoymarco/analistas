@@ -1,6 +1,7 @@
 // Encabezado del inicio de un deporte, igual al del prototipo (`.hdr`):
 // a la izquierda el ícono y el nombre del deporte con una flecha, que abren el
-// menú «Cambiar de deporte»; a la derecha la racha y la campana.
+// menú «Cambiar de deporte»; a la derecha la campana (la racha se quitó por
+// decisión del dueño, 9-dic-2026).
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -14,8 +15,6 @@ interface SportHeaderProps {
   sport: SportId;
   menuOpen: boolean;
   onToggleMenu: () => void;
-  streakDays: number;
-  onPressStreak: () => void;
   onPressBell: () => void;
   /** Solo donde la búsqueda no vive en la barra inferior (Android, iOS anterior a 26). */
   onPressSearch?: () => void;
@@ -25,8 +24,6 @@ export function SportHeader({
   sport,
   menuOpen,
   onToggleMenu,
-  streakDays,
-  onPressStreak,
   onPressBell,
   onPressSearch,
 }: SportHeaderProps) {
@@ -56,14 +53,6 @@ export function SportHeader({
       </Pressable>
 
       <View style={s.right}>
-        <Pressable
-          onPress={onPressStreak}
-          style={({ pressed }) => [s.streak, pressed && { opacity: 0.7 }]}
-          accessibilityRole="button"
-          accessibilityLabel={`${t('streak.title', { defaultValue: 'Racha' })}: ${streakDays}`}
-        >
-          <Text style={s.streakText}>{streakDays} 🔥</Text>
-        </Pressable>
         <RoundButton onPress={onPressBell} accessibilityLabel={t('notifications.title')}>
           {color => <BellIcon size={18} color={color} />}
         </RoundButton>
@@ -100,6 +89,4 @@ const s = StyleSheet.create({
   chev: { marginLeft: -4 },
   chevOpen: { transform: [{ rotate: '180deg' }] },
   right: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  streak: { paddingVertical: 5, paddingHorizontal: 8, borderRadius: 12, backgroundColor: 'rgba(255,122,0,0.13)' },
-  streakText: { fontSize: 14, fontWeight: '800', lineHeight: lh(14), color: '#ff7a00' },
 });

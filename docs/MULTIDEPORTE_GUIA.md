@@ -42,7 +42,8 @@ revisa esta lista completa; lo que el deporte no pueda tener se anota con su mot
 
 **Inicio del deporte**
 - [ ] Título desplegable y primera pestaña con su nombre e ícono; texto de estado en el menú de deportes («Semana 13», «● En vivo»).
-- [ ] Encabezado igual: racha, campana (abre las notificaciones de ese deporte) y búsqueda.
+- [ ] Encabezado igual: campana (abre las notificaciones de ese deporte) y búsqueda. **Sin racha**: el dueño la quitó de
+      toda la app el 9-dic-2026 (ver `MULTIDEPORTE_PENDIENTES.md`).
 - [ ] Calendario con su conteo, en la unidad del deporte (día, semana, Gran Premio), y la línea de fecha debajo.
 - [ ] **Botón flotante «↩ Hoy»** para volver a hoy, a la semana o al Gran Premio en curso.
 - [ ] Acceso a la liga (tabla) desde el inicio.

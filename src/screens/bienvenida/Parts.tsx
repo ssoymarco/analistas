@@ -4,7 +4,7 @@
 // `.apocf`, `.orb`; f1.css: `.swr`, `.sw`, `.tile`).
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  AccessibilityInfo, Animated, Easing, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions,
+  AccessibilityInfo, Animated, Easing, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions,
   type StyleProp, type ViewStyle,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -128,11 +128,32 @@ interface ShellProps {
   footer: React.ReactNode;
   /** Texto chico bajo el botón. */
   foot?: string;
+  /** Con el teclado abierto el pie no sube: se queda detrás (para que no se toque sin querer al escribir). */
+  footerBehindKeyboard?: boolean;
+  /** Al cambiar, la pantalla vuelve arriba (otro deporte en el mismo paso). */
+  scrollKey?: string;
   children: React.ReactNode;
 }
 
-export function Shell({ step, title, sub, onBack, backLabel, skipLabel, onSkip, footer, foot, children }: ShellProps) {
+/** Si el teclado está abierto. */
+function useKeyboardOpen(): boolean {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const ios = Platform.OS === 'ios';
+    const a = Keyboard.addListener(ios ? 'keyboardWillShow' : 'keyboardDidShow', () => setOpen(true));
+    const b = Keyboard.addListener(ios ? 'keyboardWillHide' : 'keyboardDidHide', () => setOpen(false));
+    return () => { a.remove(); b.remove(); };
+  }, []);
+  return open;
+}
+
+export function Shell({ step, title, sub, onBack, backLabel, skipLabel, onSkip, footer, foot, footerBehindKeyboard, scrollKey, children }: ShellProps) {
   const v = useV2();
+  const kb = useKeyboardOpen();
+  const scroll = useRef<ScrollView>(null);
+  useEffect(() => {
+    scroll.current?.scrollTo({ y: 0, animated: false });
+  }, [scrollKey]);
   return (
     <Screen>
       <View style={s.apoh}>
@@ -154,14 +175,21 @@ export function Shell({ step, title, sub, onBack, backLabel, skipLabel, onSkip, 
           <View style={s.apos} />
         )}
       </View>
-      <ScrollView style={s.flex} contentContainerStyle={s.apob} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+      <ScrollView
+        ref={scroll}
+        style={s.flex}
+        contentContainerStyle={s.apob}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        showsVerticalScrollIndicator={false}
+      >
         <FadeIn key={step} style={s.apobIn}>
           <Text style={[s.h1, { color: v.t1 }]}>{title}</Text>
           <Text style={[s.sub, { color: v.t2 }]}>{sub}</Text>
           {children}
         </FadeIn>
       </ScrollView>
-      <Footer foot={foot}>{footer}</Footer>
+      {!(footerBehindKeyboard && kb) && <Footer foot={foot}>{footer}</Footer>}
     </Screen>
   );
 }

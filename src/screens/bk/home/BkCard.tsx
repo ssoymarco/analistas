@@ -12,7 +12,8 @@ import { useTranslation } from 'react-i18next';
 import { Text } from '../../../ui/Text';
 import { lh, useV2 } from '../../../theme/v2';
 import { scoreFont } from '../../../theme/fonts';
-import { SportIcon } from '../../../ui/v2/icons';
+import { SportIcon, StadiumIcon } from '../../../ui/v2/icons';
+import { localizeVenueName } from '../../../utils/cityI18n';
 import { PulseDot } from '../../../ui/v2/PulseDot';
 import { AnimatedPressable } from '../../../components/AnimatedPressable';
 import { useTimeFormat } from '../../../contexts/TimeFormatContext';
@@ -76,6 +77,8 @@ export function BkCard({ game, last, meta, why, onPress }: {
   // Visitante primero: el de la izquierda es `awayTeam`.
   const lw = fin && as! > hs!;
   const rw = fin && hs! > as!;
+  // La arena donde se juega (decisión del dueño, 9-dic-2026; el prototipo no la trae).
+  const venue = game.venue ? localizeVenueName(game.venue) : '';
   const wide = fin || ((halted || live) && scored) || (!live && timeFormat === '12h');
 
   let center: React.ReactNode;
@@ -140,6 +143,12 @@ export function BkCard({ game, last, meta, why, onPress }: {
         <View style={[s.ctr, wide && s.wide]}>{center}</View>
         <Team team={game.homeTeam} right win={rw} />
       </View>
+      {!!venue && (
+        <View style={s.vn}>
+          <StadiumIcon size={13} color={v.t3} />
+          <Text numberOfLines={1} style={[s.vnText, { color: v.t3 }]}>{venue}</Text>
+        </View>
+      )}
     </AnimatedPressable>
   );
 }
@@ -168,5 +177,7 @@ const s = StyleSheet.create({
   tp: { borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4 },
   tpText: { fontSize: 13, fontWeight: '600', lineHeight: lh(13) },
   live: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  vn: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6 },
+  vnText: { fontSize: 11, fontWeight: '500', lineHeight: lh(11), letterSpacing: 0.15, flexShrink: 1 },
   liveText: { fontSize: 9, fontWeight: '800', lineHeight: lh(9), letterSpacing: 0.72 },
 });
