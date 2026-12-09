@@ -316,7 +316,7 @@ oculta. Las rutas conservan su nombre; las pantallas anteriores quedan en el rep
     El logotipo de la Fórmula 1 va **solo en la bienvenida** (renglón «Fórmula 1» de «Competencias»,
     `assets/f1-logo.png`); en el resto de la app sigue sin logotipo, como está anotado en
     `MULTIDEPORTE_PENDIENTES.md`. Fotos de la NBA: el proveedor no las da; el dueño entrega las de 20 jugadores
-    (no se toman de NBA.com) y los demás siguen con iniciales. Llegaron 19 (falta Nikola Jokić, id 621): van en
+    (no se toman de NBA.com) y los demás siguen con iniciales. Llegaron las 20 (Jokić, id 621, al final): van en
     `assets/nba/<id del jugador>.webp` (300×300) y se listan en `src/services/basketball/photos.ts`
     (`bkPlayerPhoto`). Se ven en la bienvenida, en «Siguiendo» y en los perfiles de NBA (jugador, plantilla y
     líderes). Para agregar una: guardar el archivo con el id y sumar su renglón en `photos.ts`.

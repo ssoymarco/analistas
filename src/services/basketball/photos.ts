@@ -6,6 +6,7 @@ const PHOTOS: Record<string, number> = {
   '526': require('../../../assets/nba/526.webp'),
   '608': require('../../../assets/nba/608.webp'),
   '612': require('../../../assets/nba/612.webp'),
+  '621': require('../../../assets/nba/621.webp'),
   '661': require('../../../assets/nba/661.webp'),
   '722': require('../../../assets/nba/722.webp'),
   '730': require('../../../assets/nba/730.webp'),
