@@ -13,7 +13,7 @@ import { Text } from '../../../../ui/Text';
 import { lh, useV2 } from '../../../../theme/v2';
 import { Blk } from '../../../../ui/Blk';
 import type { F1ResultRow, F1SessionDoc } from '../../../../services/f1/types';
-import { mixColor } from '../../../match/resumen/calc';
+import { mixColor } from '../../../fb/match/resumen/calc';
 import type { GpCtx, SesSub } from '../ctx';
 import { gapOf, lastDone, nextSession, out, ptsOf, rowsOf, startOf, stt } from '../model';
 import { Card, Cap, Dv, Tk, Wait } from '../pieces/Atoms';

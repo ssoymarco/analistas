@@ -13,7 +13,7 @@ import { ShareIcon } from '../../../../ui/icons';
 import { TeamLogo } from '../../../../ui/TeamLogo';
 import { lh, useV2 } from '../../../../theme/v2';
 import { bkLum } from '../../../../config/bkTeamColors';
-import { ShareBanner } from '../../../match/alin/ShareBanner';
+import { ShareBanner } from '../../../fb/match/alin/ShareBanner';
 import type { BkTeamRef } from '../../../../services/basketball/types';
 import { initials } from '../model';
 

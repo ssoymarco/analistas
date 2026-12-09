@@ -15,7 +15,7 @@ import { Image } from 'expo-image';
 import { Silueta } from '../../../../ui/CaraJugador';
 import { Text } from '../../../../ui/Text';
 import { lh, useV2 } from '../../../../theme/v2';
-import { mixColor } from '../../../match/resumen/calc';
+import { mixColor } from '../../../fb/match/resumen/calc';
 import type { F1Driver } from '../../../../services/f1/types';
 import { cdText } from '../model';
 

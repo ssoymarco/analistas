@@ -25,7 +25,7 @@ import { PulseDot } from '../../../ui/PulseDot';
 import { useTimeFormat } from '../../../contexts/TimeFormatContext';
 import { formatMatchTime } from '../../../utils/formatMatchTime';
 import { ordinal } from '../../../utils/ordinal';
-import { mixColor } from '../../match/resumen/calc';
+import { mixColor } from '../../fb/match/resumen/calc';
 import type { BbStackParams } from '../../../navigation/AppNavigator';
 import { useBbTeamSeason } from '../../../services/baseball/game';
 import { getBbStandings, type BbLeagueKey } from '../../../services/baseball/read';

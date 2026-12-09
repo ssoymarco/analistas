@@ -11,7 +11,7 @@ import { Text } from '../../../ui/Text';
 import { lh, useV2, type V2Tokens } from '../../../theme/v2';
 import { scoreFont } from '../../../theme/fonts';
 import { Blk } from '../../../ui/Blk';
-import { TSeg, SubH } from '../../team/parts';
+import { TSeg, SubH } from '../../fb/team/parts';
 import { Cap, FollowBtn, H2, H4, LBox, LRow, Legend, Pc, Pch, Strip, Tile, Tiles } from '../../bk/profiles/parts';
 import { Shell } from '../../bk/profiles/Shell';
 import { bbLeagueLogo, bbTeamLite, type BbLeagueKey } from '../../../services/baseball/read';

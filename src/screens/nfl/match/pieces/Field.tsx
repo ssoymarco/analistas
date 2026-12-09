@@ -16,7 +16,7 @@ import { CaraJugador } from '../../../../ui/CaraJugador';
 import { TeamLogo } from '../../../../ui/TeamLogo';
 import { lh, useV2 } from '../../../../theme/v2';
 import { nflLum } from '../../../../config/nflTeamColors';
-import { ShareBanner } from '../../../match/alin/ShareBanner';
+import { ShareBanner } from '../../../fb/match/alin/ShareBanner';
 import type { NflTeamRef } from '../../../../services/nfl/types';
 import { lastName, type NflPlayerInfo } from '../model';
 

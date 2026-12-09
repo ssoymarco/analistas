@@ -10,7 +10,7 @@ import { Text } from '../../../../ui/Text';
 import { Note } from '../../../../ui/Blk';
 import { lh, useV2 } from '../../../../theme/v2';
 import { TSeg } from '../../../bk/match/pieces/TSeg';
-import { mixColor } from '../../../match/resumen/calc';
+import { mixColor } from '../../../fb/match/resumen/calc';
 import {
   CONFS, DIVS, PTS, T, VN, byPct, f1, fpt, gb, gbTxt, general, pct3, regOver, seeds, stand, teamsOf,
   type Season, type Stand,

@@ -9,7 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { Text } from '../../../../ui/Text';
 import { Blk, Kv, Note } from '../../../../ui/Blk';
 import { lh, useV2 } from '../../../../theme/v2';
-import { FormDots } from '../../../match/previa/FormDots';
+import { FormDots } from '../../../fb/match/previa/FormDots';
 import { Cap, Prob } from '../../../nfl/match/pieces/Bits';
 import type { BbPaneProps } from '../ctx';
 import {

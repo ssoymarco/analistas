@@ -9,7 +9,7 @@ import { Text } from '../../../../ui/Text';
 import { Blk, Kv, Sides } from '../../../../ui/Blk';
 import { lh, useV2 } from '../../../../theme/v2';
 import { scoreFont } from '../../../../theme/fonts';
-import { FormDots } from '../../../match/previa/FormDots';
+import { FormDots } from '../../../fb/match/previa/FormDots';
 import {
   BK_COL,
   readPlayerGame,

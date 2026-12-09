@@ -36,7 +36,7 @@ import { formatMatchTime } from '../../../utils/formatMatchTime';
 import { haptics } from '../../../utils/haptics';
 import { fitName } from '../../../utils/fitName';
 import { NFL_COL, type NflStandingsDoc, type NflTeamRef, type NflTeamStatsDoc } from '../../../services/nfl/types';
-import { mixColor } from '../../match/resumen/calc';
+import { mixColor } from '../../fb/match/resumen/calc';
 import type { NflPaneProps, NflTabKey } from './ctx';
 import { boxOf, indexRows, playerBook, recordOf, timeline, toView, type NflView } from './model';
 import { useNflDoc, useNflGame, useNflTeams } from './useNflGame';

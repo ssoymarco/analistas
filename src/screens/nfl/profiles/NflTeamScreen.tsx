@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { Note } from '../../../ui/Blk';
 import { ordinal } from '../../../utils/ordinal';
 import { nflTeamColor } from '../../../config/nflTeamColors';
-import { TSeg } from '../../team/parts';
+import { TSeg } from '../../fb/team/parts';
 import type { NflIndexGameRow, NflPlayerDoc, NflPlayerSeasonDoc, NflStandingRow, NflStandingsDoc, NflTeamSeasonTotals } from '../../../services/nfl/types';
 import type { NflSeasonIndex } from '../../../services/nfl/read';
 import { Cap, FollowBtn, H2, HeroLine, Kv, LBox, LRow, Pc, Pch, Pcb, SLabel, Strip } from '../../bk/profiles/parts';

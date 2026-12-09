@@ -41,7 +41,7 @@ import { formatMatchTime } from '../../../utils/formatMatchTime';
 import { haptics } from '../../../utils/haptics';
 import { fitName } from '../../../utils/fitName';
 import { ordinal } from '../../../utils/ordinal';
-import { mixColor } from '../../match/resumen/calc';
+import { mixColor } from '../../fb/match/resumen/calc';
 import { Toast, useToast } from '../../noticias/Parts';
 import { PageScrollContext } from '../../../ui/Cuadro';
 import { SwipeView } from '../../../ui/SwipeView';

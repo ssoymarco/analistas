@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { Text } from '../../../../ui/Text';
 import { Blk, Kv } from '../../../../ui/Blk';
 import { lh, useV2 } from '../../../../theme/v2';
-import { FormDots } from '../../../match/previa/FormDots';
+import { FormDots } from '../../../fb/match/previa/FormDots';
 import { NFL_COL, type NflOddsDoc, type NflTeamRef, type NflTeamSeasonTotals } from '../../../../services/nfl/types';
 import type { NflPaneProps } from '../ctx';
 import {

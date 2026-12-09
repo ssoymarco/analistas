@@ -10,7 +10,7 @@ import { TeamLogo } from '../../../../ui/TeamLogo';
 import { lh, useV2 } from '../../../../theme/v2';
 import { nflLum } from '../../../../config/nflTeamColors';
 import type { NflTeamGameStats, NflTeamRef } from '../../../../services/nfl/types';
-import { mixColor } from '../../../match/resumen/calc';
+import { mixColor } from '../../../fb/match/resumen/calc';
 import { VsRow } from '../../../bk/match/pieces/Bits';
 import { CmpRows, type CmpItem } from '../../../bk/match/pieces/Rows';
 import type { NflPaneProps } from '../ctx';

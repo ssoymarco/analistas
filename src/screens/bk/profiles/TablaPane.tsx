@@ -6,8 +6,8 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useV2 } from '../../../theme/v2';
-import { TSeg } from '../../team/parts';
-import { SubH } from '../../match/tabla/Parts';
+import { TSeg } from '../../fb/team/parts';
+import { SubH } from '../../fb/match/tabla/Parts';
 import type { BkStandingRow } from '../../../services/basketball/types';
 import { Cap, Legend, Pc, Pch } from './parts';
 import { StandTable, WideTable, RaceRow, type StRow } from './table';

@@ -208,7 +208,7 @@ Cómo quedó en el prototipo (5-dic-2026), para copiarlo 1:1 a la app:
 - **F1:** no aplica (no son dos equipos).
 - En el prototipo, fútbol solo lo muestra en LaLiga y Premier League porque son las ligas con la temporada completa
   cargada; en la app sale de los mismos datos que la gráfica del perfil (`evolution()` en
-  `src/screens/team/logic.ts`), sin gastar consultas.
+  `src/screens/fb/team/logic.ts`), sin gastar consultas.
 
 ### Cuadro de eliminatorias dentro del partido (pedido del dueño, 5-dic-2026; **diseñado en el prototipo**)
 Pedido: en la pestaña Tabla de un partido de eliminatoria (Liguilla, Champions, copas, playoffs de NBA, NBA Cup y
@@ -216,7 +216,7 @@ NFL), el cuadro se ve **igual que la pestaña «Liguilla» / «Cuadro» del perf
 resaltada. Ya está en el prototipo; para copiarlo 1:1:
 
 - **Pieza común `cuadro(o)`** (`docs/prototipos/f1/app.js`; estilos `.fqbr` en `fbp.css`). Mismo marcado que el cuadro
-  del perfil de liga (la app ya lo tiene en `src/screens/league/Bracket.tsx`, `CuadroPane`: se reusa). Lo nuevo:
+  del perfil de liga (la app ya lo tiene en `src/screens/fb/league/Bracket.tsx`, `CuadroPane`: se reusa). Lo nuevo:
   - **Llave resaltada**: borde de 2 px del color de marca (`.tie.cur`) y, dentro, el renglón del partido abierto en
     negritas (`.legs .on`); ese renglón no se toca (ya estás ahí).
   - **Orden**: la llave del partido va primera en su columna y sus rondas anteriores quedan a su altura (el camino del
@@ -256,7 +256,7 @@ resaltada. Ya está en el prototipo; para copiarlo 1:1:
 ### Zonas de las tablas de fútbol (corrección pedida por el dueño, 5-dic-2026)
 El dueño vio mal señalada la tabla de la Premier: el descenso salía como «Champions League» porque «Championship»
 se leía como «Champions». Se revisaron todas las ligas con las descripciones reales del proveedor y se corrigió en
-la app (`src/screens/match/tabla/zones.ts`). Reglas:
+la app (`src/screens/fb/match/tabla/zones.ts`). Reglas:
 - Cada lugar se pinta con lo que dice el proveedor; el nombre del torneo continental va tal cual (Champions
   League, Europa League, Conference League, Libertadores, Sudamericana, AFC, CAF, Concacaf).
 - **Segundas divisiones** (Championship, Segunda, 2. Bundesliga…): verde «Ascenso» para el ascenso directo y azul

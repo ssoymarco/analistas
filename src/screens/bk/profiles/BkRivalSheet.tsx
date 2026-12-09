@@ -1,5 +1,5 @@
 // Hoja «😈 Modo Rival» de un equipo de básquetbol: la misma hoja que la de fútbol
-// (`screens/team/RivalSheet.tsx`, `sheet()` con `rv:` en el prototipo) con los avisos
+// (`screens/fb/team/RivalSheet.tsx`, `sheet()` con `rv:` en el prototipo) con los avisos
 // de básquetbol (`RVA.bk`): cuando pierde, cuando le dan una paliza y cuando queda
 // eliminado. Los textos comunes son los de fútbol (`tx.rival.*`).
 import React, { useEffect, useRef, useState } from 'react';

@@ -8,6 +8,11 @@ ve en el enlace de Claude). No se inventa ni se rediseña nada: medidas, colores
 sacan del código del prototipo. Si algo del prototipo no convence, primero se cambia en el prototipo y luego en la app,
 para que sigan iguales. Si algo no se puede igualar por una limitación del teléfono, se le dice al dueño.
 
+**Regla de orden y limpieza (dueño, 9-dic-2026):** no se deja código muerto y cada cosa va en su carpeta. El mapa de
+carpetas y la regla completa están en `docs/ESTRUCTURA.md`. Ese día se limpió todo lo de la versión 1 que ya no se
+usaba; las rutas de archivos que esta bitácora menciona de antes pueden haber cambiado de carpeta (fútbol vive en
+`src/screens/fb/`, y `components/v2` y `ui/v2` ya son `components/` y `ui/`).
+
 Rama de trabajo: `claude/kind-bell-sp4xrr`. La app de la tienda (1.5.0) sale de `master` y no se toca desde aquí.
 
 ## Avance
@@ -89,13 +94,13 @@ ojo.
 - `src/theme/v2.ts`: `useV2()`, las variables de color del prototipo con sus mismos valores (incluye azul, verde y
   rojo de «en vivo», que en la paleta anterior eran otros) y `lh()` para el alto de renglón (1.45, como el prototipo).
   La paleta anterior (`useThemeColors`) se queda para las pantallas que aún no se rehacen.
-- `src/ui/v2/Glass.tsx`: la superficie de vidrio (barra y botones; hojas y menús). En Android es opaca.
-- `src/ui/v2/icons.tsx`: los dibujos del prototipo con `react-native-svg` (deportes, campana, calendario…).
-- `src/ui/v2/RoundButton.tsx`: el botón redondo de 38 del encabezado.
+- `src/ui/Glass.tsx`: la superficie de vidrio (barra y botones; hojas y menús). En Android es opaca.
+- `src/ui/icons.tsx`: los dibujos del prototipo con `react-native-svg` (deportes, campana, calendario…).
+- `src/ui/RoundButton.tsx`: el botón redondo de 38 del encabezado.
 - `src/config/sports.ts`: los deportes en el orden del menú y cuáles están construidos (`built`).
 
 **Hecho**
-- **Encabezado del deporte** (`src/components/v2/SportHeader.tsx`) en Partidos: ícono y nombre del deporte con flecha,
+- **Encabezado del deporte** (`src/components/SportHeader.tsx`) en Partidos: ícono y nombre del deporte con flecha,
   racha y campana de vidrio.
 - **Menú «Cambiar de deporte» desde el título** (`SportMenu.tsx`): panel de vidrio en iPhone, menú de Material 3 en
   Android. Junto a Fútbol dice lo de hoy («41 partidos hoy», «● En vivo», «Sin partidos hoy»). Los deportes que aún
@@ -104,20 +109,20 @@ ojo.
 - Los textos nuevos están en los siete idiomas (`sports.*`).
 
 - **Pantalla Partidos igual al prototipo** (4-dic-2026):
-  - **Filtros** (`src/components/v2/Pills.tsx`): van dentro de la lista (se desplazan con ella), solo al ver hoy y
+  - **Filtros** (`src/components/Pills.tsx`): van dentro de la lista (se desplazan con ella), solo al ver hoy y
     solo los que tienen partidos («Todos» siempre). La cuenta de «En vivo» conserva su rojo.
   - **Grupo de liga** (`LeagueSection.tsx`): «LaLiga · Jornada 23» (`splitLeagueByRound` parte la liga por jornada o
-    fase), «EN VIVO» con punto que late (`src/ui/v2/PulseDot.tsx`), a la derecha «Tabla ›» (copas: «Ver ›»). Más de
+    fase), «EN VIVO» con punto que late (`src/ui/PulseDot.tsx`), a la derecha «Tabla ›» (copas: «Ver ›»). Más de
     12 partidos → se ven 8 y «Ver más partidos (n)».
   - **Renglón de partido** (`MatchCard.tsx`): colores del prototipo, solo se atenúa el marcador del que perdió, una
     sola tarjeta roja con número si son varias, y el renglón del estadio solo en copas.
   - **Tira de días** (`DateNavigator.tsx`): cada día cercano dice cuántos partidos tiene. La cuenta sale de
     `src/hooks/useDayCounts.ts`: una cuenta de la base de datos por día (sin bajar los partidos), **sin consultar al
     proveedor**, guardada 10 minutos. Los días que el servidor no mantiene al día se quedan sin cuenta.
-  - **«↩ Hoy»** (`src/components/v2/GoTodayButton.tsx`): píldora verde de vidrio sobre la barra, al estar a 3 días o
+  - **«↩ Hoy»** (`src/components/GoTodayButton.tsx`): píldora verde de vidrio sobre la barra, al estar a 3 días o
     más de hoy.
 - **«▴» y hoja «Cambiar de deporte»**: la primera pestaña dice «Partidos ▴» estando en su inicio y, al tocarla ahí,
-  abre la hoja (`src/components/v2/SportSheet.tsx`; estado en `src/navigation/sportSheet.ts`). Con pantallas abiertas
+  abre la hoja (`src/components/SportSheet.tsx`; estado en `src/navigation/sportSheet.ts`). Con pantallas abiertas
   encima, tocarla regresa al inicio como antes. La hoja y el menú del título comparten renglones (`SportRows`) y lo
   que se dice junto a cada deporte (`setSportStatus`, lo publica el inicio de cada deporte).
 
@@ -133,7 +138,7 @@ ojo.
 
 ## Fase 2: fútbol rediseñado (en curso)
 
-### Pantalla del partido (`src/screens/match/`)
+### Pantalla del partido (`src/screens/fb/match/`)
 
 Sustituye a `MatchDetailScreen.tsx` (la ruta sigue llamándose `MatchDetail`). Es `game()` de `fb.js`.
 
@@ -151,7 +156,7 @@ Sustituye a `MatchDetailScreen.tsx` (la ruta sigue llamándose `MatchDetail`). E
   generado de `fb.json`). Si los dos se parecen, el visitante usa su alterno. Los equipos que no están en la tabla
   usan rojo y verde. **Pendiente:** que el servidor guarde el color de cada equipo (el proveedor lo da con la
   alineación) para no depender de la tabla.
-- **Piezas comunes nuevas** (`src/ui/v2/Blk.tsx`): bloque, título, fila de equipos, selector, dato → valor, nota y
+- **Piezas comunes nuevas** (`src/ui/Blk.tsx`): bloque, título, fila de equipos, selector, dato → valor, nota y
   rótulo. `TeamLogo.tsx`: escudo o logotipo. `RoundButton` acepta tamaño (38, 36, 34) y estado encendido.
 - **Lo que cambia respecto a la app anterior** (así está en el prototipo): no hay avisos emergentes al seguir a un
   equipo ni al activar Modo Estadio (el modo activo se ve en una pastilla sobre el encabezado), ni botón «volver
@@ -228,7 +233,7 @@ Igual que el partido: copiados del código del prototipo, comparados lado a lado
 datos se oculta. Las rutas siguen llamándose igual (`TeamDetail`, `LeagueDetail`, `PlayerDetail`, `FavoritosHome`);
 las pantallas anteriores quedan en el repositorio sin usarse hasta que el dueño confirme las nuevas.
 
-**Perfil de equipo** (`src/screens/team/`): cabecera con «+ Seguir» y «Modo Rival» (con la hoja del prototipo, que sale
+**Perfil de equipo** (`src/screens/fb/team/`): cabecera con «+ Seguir» y «Modo Rival» (con la hoja del prototipo, que sale
 cada vez que se activa), franja de lugar, puntos, G-E-P y últimos 5, y las pestañas Resumen, Partidos, Plantilla,
 Estadísticas y Tabla.
 - Ocultos por falta de datos: «Sus figuras» y «Altas y bajas» (Resumen), el orden y las columnas de la Plantilla (los
@@ -239,7 +244,7 @@ Estadísticas y Tabla.
 - Se quitaron: la pestaña de cuadro de las selecciones en el Mundial, deslizar entre pestañas, la tarjeta de compartir
   tabla y los avisos emergentes.
 
-**Perfil de liga** (`src/screens/league/`): cabecera con la pastilla «Temporada ⌄» y su hoja, seguir, y las pestañas
+**Perfil de liga** (`src/screens/fb/league/`): cabecera con la pastilla «Temporada ⌄» y su hoja, seguir, y las pestañas
 Clasificación (con «La carrera por el primer lugar»), Cuadro (copas, de octavos a la final), Partidos (jornada con
 flechas), Líderes (Goles, Asistencias, Amarillas) y Equipos. Comparado con LaLiga, Liga MX, Libertadores, Champions y
 Copa del Rey.
@@ -248,13 +253,13 @@ Copa del Rey.
 - Se quitaron: la franja de cifras, deslizar entre pestañas, el botón «Volver a hoy» y las pestañas separadas de
   goleadores y asistentes. Se conservan los grupos de las copas y el nombre «Liguilla».
 
-**Perfil de jugador** (`src/screens/player/`): cabecera con foto y dorsal, «+ Seguir», franja de partidos, goles,
+**Perfil de jugador** (`src/screens/fb/player/`): cabecera con foto y dorsal, «+ Seguir», franja de partidos, goles,
 asistencias y calificación, y las pestañas Resumen, Estadísticas, Partidos y Trayectoria (la trayectoria real por
 temporadas y equipos).
 - Ocultos por falta de datos: la gráfica de calificación partido a partido y la lista de Partidos (el servidor no
   guarda el registro por jugador; sale «Sin partidos con detalle»), títulos, traspasos y lesiones.
 
-**Hoja «En este partido»** (`src/screens/player/sheet/`): se abre al tocar la Figura del partido (ahora con su «›») o a
+**Hoja «En este partido»** (`src/screens/fb/player/sheet/`): se abre al tocar la Figura del partido (ahora con su «›») o a
 un jugador de la alineación o la banca; «Ver su perfil ›» lleva al perfil. Del detalle solo sale «Duelos ganados»:
 faltan remates al arco, pases, intercepciones, regates y faltas recibidas por jugador.
 
@@ -275,7 +280,7 @@ deporte están hechos y aparecen cuando haya más de un deporte. Se quitaron las
 Mismo método: copiado del código del prototipo, comparado lado a lado en oscuro y claro, lo que no tiene datos se
 oculta. Las rutas conservan su nombre; las pantallas anteriores quedan en el repositorio sin usarse.
 
-- **Día sin partidos** (`src/components/v2/home/EmptyDay.tsx`): «Este día no hay partidos» con «‹ Último día con
+- **Día sin partidos** (`src/components/home/EmptyDay.tsx`): «Este día no hay partidos» con «‹ Último día con
   partidos» y «Próximo día con partidos ›». Los días se buscan con dos lecturas de la base de datos
   (`useHomeJumpDays`), nunca al proveedor. El calendario se queda como estaba: el prototipo no lo rediseña. Arreglo de
   paso: un día cuyas ligas principales estaban vacías decía «no hay partidos» aunque hubiera en otras ligas.
@@ -411,7 +416,7 @@ cambian el widget nativo; por OTA solo llega la parte de la app y el botón no a
 - **Módulo** (`modules/expo-live-activity`): arranque remoto (push-to-start, iOS 17.2+), tokens de las tarjetas que
   arranca el servidor, escudos por equipo en el grupo de apps.
 - **App**: botón «Pantalla de bloqueo» + / ✓ («Aviso fijo» en Android) en la fila de modos de fútbol, NBA, NFL y el
-  Gran Premio (`src/ui/v2/LockPill.tsx`, `src/services/lockScreen/`); encendido si sigues a alguno; tope de tres;
+  Gran Premio (`src/ui/LockPill.tsx`, `src/services/lockScreen/`); encendido si sigues a alguno; tope de tres;
   `laDevices/{uid}_{dispositivo}` para las automáticas; aviso fijo de Android en los cuatro deportes; enlace
   `analistas://la/{clave}`. NFL sin reloj también en la app («3.er cuarto»).
 - **Servidor** (`functions/src/la/`, `docs/LIVE_ACTIVITIES_SERVIDOR.md`): apagado hasta correr
@@ -661,7 +666,7 @@ El servidor dio el final a las 9:10:52 pm; el último punto fue a las 9:07:50. L
 
 ### Deslizar el dedo a los lados (pedido del dueño, 6-dic-2026; sin ver en teléfono)
 
-«En todas las pantallas posibles… hazlo profesional.» Una sola pieza, `src/ui/v2/SwipeView.tsx`. Cambia con un quinto
+«En todas las pantallas posibles… hazlo profesional.» Una sola pieza, `src/ui/SwipeView.tsx`. Cambia con un quinto
 del ancho de la pantalla o con un deslizón rápido. Lo que se desliza por dentro (carruseles, cancha, cuadros) conserva
 su gesto. El prototipo no lo tiene (es una página web).
 
@@ -837,7 +842,7 @@ campana abría la hoja «Notificaciones de este partido» de la versión anterio
 y «Listo» no la cerraba); abrirla y cerrarla sin mover un interruptor no seguía nada, así que el servidor nunca se
 enteraba. En el prototipo (`gf` de `fb.js`) la campana no abre nada: sigue el partido con un toque.
 
-- **Ahora** (`src/screens/match/useMatchBell.ts`), igual que básquetbol, NFL y béisbol:
+- **Ahora** (`src/screens/fb/match/useMatchBell.ts`), igual que básquetbol, NFL y béisbol:
   - No sigues a ninguno de los dos equipos: un toque **sigue solo ese partido** y sale el aviso del prototipo («Sigues
     solo este partido: inicio, goles y final. Aparecerá en Favoritos hasta que termine.»); otro toque lo deja de seguir.
   - Sigues a uno de los dos: la campana está encendida; un toque **silencia** ese partido y otro lo reactiva (regla C5).

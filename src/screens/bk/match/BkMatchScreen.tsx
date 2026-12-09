@@ -32,7 +32,7 @@ import { haptics } from '../../../utils/haptics';
 import { fitName } from '../../../utils/fitName';
 import { bkLocalTime } from '../../../services/basketball/read';
 import type { BkTeamRef } from '../../../services/basketball/types';
-import { mixColor } from '../../match/resumen/calc';
+import { mixColor } from '../../fb/match/resumen/calc';
 import type { BkKo, BkPaneProps, BkTabKey } from './ctx';
 import { usePoIndex } from './cuadro';
 import { cupRound, indexRows, playoffSeries, shortSeason, standingRow, toView, type BkView } from './model';

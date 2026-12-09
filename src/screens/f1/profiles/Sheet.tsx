@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { Text } from '../../../ui/Text';
 import { lh, useV2 } from '../../../theme/v2';
 import { Glass } from '../../../ui/Glass';
-import { withAlpha } from '../../league/SeasonPill';
+import { withAlpha } from '../../fb/league/SeasonPill';
 
 const IOS = Platform.OS === 'ios';
 

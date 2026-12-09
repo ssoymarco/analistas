@@ -190,7 +190,7 @@ function usuariosDe(p) {
     { id: 'H2', desc: 'Local de rival y jugadores, con Modo Estadio de 3 min', rivales: [L], jugadores: J, estadio: 3 },
     { id: 'I', desc: 'No sigue nada de este partido', equipos: ['999999'], prefs: TODO },
     { id: 'J', desc: 'Sigue al local con el interruptor general apagado', equipos: [L], prefs: { ...TODO, notificationsEnabled: false } },
-    // La campana del partido lo guarda en los partidos seguidos uno por uno (src/screens/match/useMatchBell.ts).
+    // La campana del partido lo guarda en los partidos seguidos uno por uno (src/screens/fb/match/useMatchBell.ts).
     { id: 'K', desc: 'No sigue a ningún equipo; encendió la campana del partido', campana: true, prefs: TODO },
     { id: 'M', desc: 'Sigue a jugadores y silenció el partido', jugadores: J, silenciado: true },
     { id: 'O', desc: 'Sigue al local con los interruptores de fábrica', equipos: [L] },
