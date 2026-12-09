@@ -14,6 +14,7 @@ import { normalize } from '../../utils/normalize';
 import { BK_LEAGUES } from '../../services/basketball/types';
 import type { BkPlayerSeasonDoc } from '../../services/basketball/types';
 import type { NflPlayerDoc } from '../../services/nfl/types';
+import { bkPlayerPhoto } from '../../services/basketball/photos';
 import { findPlayerSeason } from '../bk/profiles/data';
 import { getPlayers as getNflPlayers } from '../nfl/profiles/data';
 import { sortByPop, useSportSigItems } from '../siguiendo/sportCatalog';
@@ -21,8 +22,12 @@ import type { SigItem } from '../siguiendo/useSigCatalog';
 
 /** NFL: Mahomes, Allen, Lamar Jackson, Burrow, Hurts, Kelce, Barkley, Jefferson, Prescott, McCaffrey, Rodgers, Chase, Lamb, Henry. */
 const NFL_STARS = ['1197', '1414', '291', '683', '830', '1215', '219', '2319', '2076', '1348', '1050', '690', '2088', '373'];
-/** NBA: LeBron, Curry, Dončić, Jokić, Giannis, Gilgeous-Alexander, Wembanyama, Tatum, Durant, Edwards, Embiid, Brunson. */
-const NBA_STARS = ['747', '661', '612', '621', '807', '878', '985', '526', '939', '820', '910', '856'];
+/**
+ * NBA: LeBron, Curry, Durant, Giannis, Dončić, Jokić, Tatum, Jáquez (mexicano-estadounidense), Embiid,
+ * Gilgeous-Alexander, Wembanyama, Edwards, Irving, Harden, Leonard, Davis, Lillard, Booker, Morant y Brunson.
+ * Son los que llevan foto (services/basketball/photos.ts).
+ */
+const NBA_STARS = ['747', '661', '939', '807', '612', '621', '526', '793', '910', '878', '985', '820', '608', '722', '730', '745', '804', '932', '762', '856'];
 /** Motor: apellidos de los pilotos más seguidos (los demás van en el orden del campeonato). */
 const F1_STARS = ['verstappen', 'hamilton', 'leclerc', 'norris', 'perez', 'alonso', 'piastri', 'russell', 'sainz', 'colapinto'];
 
@@ -121,7 +126,7 @@ export function useObSportData(sports: SportId[]): ObSportData {
       const item: SigItem = {
         key, fkey: key, id, sp: 'bk', type: 'player', name,
         sub: teamName('bk', d.teamId) ?? 'NBA',
-        round: true, icon: s => <CaraJugador initials={ini2(name)} size={s} />,
+        round: true, icon: s => <CaraJugador initials={ini2(name)} source={bkPlayerPhoto(id)} size={s} />,
       };
       return { item, teamKey: sportFollowKey('bk', 'team', d.teamId) };
     });

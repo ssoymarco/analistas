@@ -65,7 +65,7 @@ export function BkPlayerScreen({ route }: { route: { params: { playerId: number 
   const full = p?.full ?? '';
   const hero = p && d ? (
     <>
-      <Ava name={ini(full)} />
+      <Ava name={ini(full)} pid={pid} />
       <H2 size="big">{full}</H2>
       <View style={s.aff}>
         {!!team && (

@@ -377,6 +377,7 @@ function Lideres({ leaders, leagueId, season, index, teams }: {
             inPad
             rank={n + 1}
             av={ini(nm(r.playerId, r.name))}
+            pid={r.playerId}
             name={nm(r.playerId, r.name)}
             sub={teams[r.teamId]?.shortName || teams[r.teamId]?.name || ''}
             subLogo={teams[r.teamId]?.logo}

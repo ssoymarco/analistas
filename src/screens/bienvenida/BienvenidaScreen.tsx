@@ -116,7 +116,7 @@ const ALERT_KEY: Record<AlertId, string> = { rec: 'Rec', ini: 'Ini', ano: 'Ano',
 
 /** Equipos que se ven antes de «Mostrar más», jugadores que se ofrecen y ligas sugeridas que ya van elegidas. */
 const TEAMS_FIRST = 12;
-const MAX_FIGS = 14;
+const MAX_FIGS = 20;
 const PRESELECT_LEAGUES = 4;
 /** Figuras que se ven de cada deporte antes de «Mostrar más», según cuántos deportes traen figuras. */
 const figsFirst = (n: number) => (n <= 1 ? 12 : n === 2 ? 8 : 6);

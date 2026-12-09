@@ -21,6 +21,7 @@ import { Text } from '../../ui/Text';
 import { useSportNotif } from '../../services/sportNotif';
 import { getBbLeaguesNow, bbIndexesOf, type BbSeasonIndex } from '../../services/baseball/read';
 import { getLeaders as getNflLeaders, getPlayers as getNflPlayers } from '../nfl/profiles/data';
+import { bkPlayerPhoto } from '../../services/basketball/photos';
 import { findPlayerSeason } from '../bk/profiles/data';
 import { gpState } from '../f1/home/f1Model';
 import { dm, dwl, gpRange } from '../f1/home/f1Labels';
@@ -217,7 +218,7 @@ export function useSportSigItems(): SigItem[] {
       const key = sportFollowKey('bk', 'player', id);
       out.push({
         key, fkey: key, id, sp: 'bk', type: 'player', name: d.name, sub: bkTeamName(d.teamId) || (d.leagueId === BK_LEAGUES.lnbp.id ? 'LNBP' : 'NBA'),
-        aliases: [d.fullName], round: true, icon: s => <CaraJugador initials={ini2(d.fullName || d.name)} size={s} />,
+        aliases: [d.fullName], round: true, icon: s => <CaraJugador initials={ini2(d.fullName || d.name)} source={bkPlayerPhoto(id)} size={s} />,
         route: { name: 'BkPlayer', params: { playerId: Number(id) } },
       });
     }

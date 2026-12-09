@@ -246,6 +246,7 @@ function Resumen({ k, leagueId, chip, cal, seq, teams, model, players, phases, a
               <LRow
                 key={f}
                 av={ini(p.full)}
+                pid={p.id}
                 name={p.full}
                 sub={t(`bkp.stat.${f}`)}
                 value={f1(avg(p, f))}
@@ -409,6 +410,7 @@ function Plantilla({ docs, roster, phases }: {
               <PRow
                 key={p.id}
                 av={ini(p.full)}
+                pid={p.id}
                 name={p.short}
                 sub={info.get(p.id)?.country ?? ''}
                 cells={[String(p.gp), f1(avg(p, 'pts')), f1(avg(p, 'reb')), f1(avg(p, 'ast'))]}

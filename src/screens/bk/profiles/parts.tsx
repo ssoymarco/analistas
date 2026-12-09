@@ -10,6 +10,7 @@ import { Text } from '../../../ui/Text';
 import { lh, useV2, type V2Tokens } from '../../../theme/v2';
 import { scoreFont } from '../../../theme/fonts';
 import { CaraJugador } from '../../../ui/v2/CaraJugador';
+import { bkPlayerPhoto } from '../../../services/basketball/photos';
 import { TeamLogo } from '../../../ui/v2/TeamLogo';
 
 /** `--hbox` y `--hborder` del prototipo. */
@@ -37,8 +38,8 @@ export function LBox({ logo, xl }: { logo: string; xl?: boolean }) {
 }
 
 /** Iniciales del jugador sobre la cara común, círculo de 96 (`.ava.jf.in`). */
-export function Ava({ name }: { name: string }) {
-  return <CaraJugador size={96} initials={name} />;
+export function Ava({ name, pid }: { name: string; pid?: string }) {
+  return <CaraJugador size={96} initials={name} source={bkPlayerPhoto(pid)} />;
 }
 
 export function H2({ children, size = 'n' }: { children: React.ReactNode; size?: 'n' | 'big' | 'xl' }) {
@@ -232,13 +233,13 @@ export function DashLine({ color, width = 1.5 }: { color: string; width?: number
 // ── Renglones ───────────────────────────────────────────────────────────────
 
 /** Iniciales sobre la cara común (`.av.jf.in`, 44 px). */
-export function Av({ text }: { text: string }) {
-  return <CaraJugador size={44} initials={text} />;
+export function Av({ text, pid }: { text: string; pid?: string }) {
+  return <CaraJugador size={44} initials={text} source={bkPlayerPhoto(pid)} />;
 }
 
 /** Renglón de líder (`.lrow`): lugar, iniciales, nombre con su línea y el valor. */
-export function LRow({ rank, av, avNode, name, sub, subLogo, value, onPress, inPad }: {
-  rank?: number; av?: string; avNode?: React.ReactNode; name: string; sub: string; subLogo?: string;
+export function LRow({ rank, av, pid, avNode, name, sub, subLogo, value, onPress, inPad }: {
+  rank?: number; av?: string; /** Id del jugador, para su foto si la hay. */ pid?: string; avNode?: React.ReactNode; name: string; sub: string; subLogo?: string;
   value: string; onPress?: () => void; inPad?: boolean;
 }) {
   const v = useV2();
@@ -254,7 +255,7 @@ export function LRow({ rank, av, avNode, name, sub, subLogo, value, onPress, inP
       {rank != null && (
         <Text allowFontScaling={false} style={[s.rk, { color: rkColor }, top && { fontWeight: '900' }]}>{rank}</Text>
       )}
-      {avNode ?? <Av text={av ?? ''} />}
+      {avNode ?? <Av text={av ?? ''} pid={pid} />}
       <View style={s.tx}>
         <Text numberOfLines={1} style={[s.txB, { color: v.t1 }]}>{name}</Text>
         <View style={s.txSmall}>

@@ -20,6 +20,8 @@ const NFL_REAL = new Map<string, boolean>();
 export interface CaraJugadorProps {
   /** Dirección de la foto; vacía o sin cargar → silueta (o iniciales). */
   uri?: string | null;
+  /** Foto que va dentro de la app (NBA: las que entrega el dueño). Gana sobre `uri` y las iniciales. */
+  source?: number;
   size: number;
   /** Iniciales en lugar de silueta (NBA). */
   initials?: string;
@@ -30,7 +32,7 @@ export interface CaraJugadorProps {
   style?: StyleProp<ViewStyle>;
 }
 
-export function CaraJugador({ uri, size, initials, bg, silColor, style }: CaraJugadorProps) {
+export function CaraJugador({ uri, source, size, initials, bg, silColor, style }: CaraJugadorProps) {
   const v = useV2();
   const [failed, setFailed] = useState(false);
   // El proveedor de NFL, cuando no tiene foto, manda un cartel «image not available» (150×150;
@@ -61,7 +63,9 @@ export function CaraJugador({ uri, size, initials, bg, silColor, style }: CaraJu
         style,
       ]}
     >
-      {has ? (
+      {source ? (
+        <Image source={source} resizeMode="cover" style={[{ width: size, height: size }, { mixBlendMode: 'multiply' } as object]} />
+      ) : has ? (
         <Image
           source={{ uri: uri! }}
           onError={() => setFailed(true)}

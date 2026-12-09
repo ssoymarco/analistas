@@ -105,11 +105,11 @@ export function QTable({ head, rows, first = 2, firstW, strong = [] }: {
 }
 
 /** Renglón de un jugador de la plantilla: iniciales, nombre, país y cuatro cifras. */
-export function PRow({ av, name, sub, cells, onPress }: { av: string; name: string; sub: string; cells: string[]; onPress: () => void }) {
+export function PRow({ av, pid, name, sub, cells, onPress }: { av: string; pid?: string; name: string; sub: string; cells: string[]; onPress: () => void }) {
   const v = useV2();
   return (
     <Pressable onPress={onPress} accessibilityRole="button" style={[s.prow, { borderTopColor: v.border2 }]}>
-      <Av text={av} />
+      <Av text={av} pid={pid} />
       <View style={s.tx}>
         <Text numberOfLines={1} style={[s.txB, { color: v.t1 }]}>{name}</Text>
         <Text numberOfLines={1} style={[s.txSmall, { color: v.t3 }]}>{sub}</Text>
