@@ -1087,6 +1087,17 @@ su enlace. El dueño limpiará las notas viejas en WordPress y pidió dejar list
 - `BodyImage` (`screens/noticias/NewsScreen.tsx`) abre ese destino al tocarla.
 - Pendiente de llevar al prototipo.
 
+### El minuto de fútbol iba adelantado (captura del dueño, 9-dic-2026: Palmeiras 2-1 Toluca, 89' en la app y 85' reales; sin desplegar)
+
+El reloj del partido se ancla al inicio de cada tiempo. El servidor tomaba ese inicio de las horas que da el
+proveedor (`periods`), pero son nominales: `first` es la hora programada y `second` es esa hora más 60 minutos
+(comprobado con el partido real). Si el segundo tiempo empieza 4 minutos tarde, el reloj va 4 minutos adelantado.
+
+- `liveClockFor` (`functions/src/football/mapping.ts`) ancla ahora con el minuto que da el proveedor (`elapsed`) y
+  solo usa esas horas cuando coinciden con él. Afecta al minuto de la tarjeta, de la pantalla del partido y de la
+  pantalla de bloqueo.
+- Es cambio de servidor: falta desplegar `fbPollLive` y `fbSyncFixtures` con permiso del dueño.
+
 ### Decisiones que faltan del dueño
 
 - Reloj de la tarjeta de fútbol: con segundos o solo «67'».

@@ -315,10 +315,15 @@ export function countBy(events: AfEvent[] | undefined, teamId: number, pred: (e:
 // ── Live clock ───────────────────────────────────────────────────────────────
 
 /**
- * Anchor for client-side minute extrapolation. Uses the API's period start
- * timestamps when present; for extra time (no timestamps) derives the anchor
- * from `elapsed` but keeps the previous anchor while still in the same period
- * so the client clock doesn't jitter between polls.
+ * Anchor for client-side minute extrapolation, derived from the provider's
+ * `elapsed` minute. While still in the same period the previous anchor is
+ * kept, so the client clock doesn't jitter between polls.
+ *
+ * The provider's period timestamps are NOT trusted on their own: they are
+ * nominal (`first` = the scheduled kick-off, `second` = `first` + 60 min), so
+ * a second half that starts 4 minutes late showed 89' when the match was in
+ * 85' (owner capture, Palmeiras 2-1 Toluca, 9-dic-2026). They are used only
+ * when they agree with `elapsed` — then they are the exact second.
  */
 export function liveClockFor(
   f: AfFixtureCore,
@@ -328,8 +333,6 @@ export function liveClockFor(
   const short = f.fixture.status.short;
   const elapsed = f.fixture.status.elapsed ?? 0;
   const extra = f.fixture.status.extra ?? 0;
-  // The live feed usually leaves `periods` null while the match is running,
-  // so most anchors are derived from the elapsed minute.
   const p = f.fixture.periods ?? { first: null, second: null };
   let offset: number;
   let periodEnd: number;
@@ -341,16 +344,17 @@ export function liveClockFor(
     periodEnd = offset + 15;
   } else return null;
 
-  if (started) return { periodStartedAt: started, periodMinuteOffset: offset };
-
   const estimate = nowSec - Math.max(0, elapsed + extra - offset) * 60;
+  // In stoppage time without `extra`, elapsed freezes at the period end: the estimate says nothing there.
+  const inStoppageWithoutExtra = elapsed >= periodEnd && !extra;
+  // `elapsed` is a whole minute, so the estimate can be up to a minute late; more than that is a real difference.
+  const agrees = (t: number) => Math.abs(t - estimate) <= 90;
   if (prev && prev.periodMinuteOffset === offset) {
-    // Keep the existing anchor (stable client clock) unless it drifted by more
-    // than ~1.5 min. Never re-anchor during stoppage time without `extra`:
-    // elapsed freezes at the period end there and would drag the clock back.
-    const inStoppageWithoutExtra = elapsed >= periodEnd && !extra;
-    if (inStoppageWithoutExtra || Math.abs(prev.periodStartedAt - estimate) <= 90) return prev;
+    // Keep the existing anchor (stable client clock) unless it drifted. Never
+    // re-anchor during stoppage time without `extra`: it would drag the clock back.
+    if (inStoppageWithoutExtra || agrees(prev.periodStartedAt)) return prev;
   }
+  if (started && !inStoppageWithoutExtra && agrees(started)) return { periodStartedAt: started, periodMinuteOffset: offset };
   return { periodStartedAt: estimate, periodMinuteOffset: offset };
 }
 
