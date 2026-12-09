@@ -92,7 +92,7 @@ export const LeagueScreen: React.FC<Props> = ({ route }) => {
   const { result: cupGroups, loading: groupsLoading } = useCupGroupStandings(isCup ? seasonId || null : null);
 
   // Marcadores de ahora sobre el calendario guardado (solo en la temporada en curso).
-  const { matches: liveNow } = useLivescores(!past);
+  const { matches: liveNow } = useLivescores(leagueId, !past);
   const matches = useMemo<Match[]>(
     () => (past ? season.matches : overlayMatches(season.matches, liveNow.filter(m => String(m.leagueId ?? '') === String(leagueId)))),
     [season.matches, liveNow, past, leagueId],

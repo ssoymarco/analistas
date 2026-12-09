@@ -33,7 +33,7 @@ export function TablaPane({ teamId, data }: TeamPaneProps) {
   const { info, standings } = data;
 
   // Partidos en juego de esta liga: la tabla ya los cuenta (una eliminatoria no la mueve).
-  const { matches: liveNow } = useLivescores(true);
+  const { matches: liveNow } = useLivescores(info.leagueId);
   const games = useMemo<LiveGame[]>(
     () =>
       liveNow

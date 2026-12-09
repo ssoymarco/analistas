@@ -79,7 +79,7 @@ export function TablaPane({ match, standings: fromScreen }: MatchPaneProps) {
   const cupHasTable = !standingsLoading && standings.length > 0;
 
   // ── Partidos en juego de esta competencia: la tabla ya los cuenta ──────────
-  const { matches: liveNow } = useLivescores(true);
+  const { matches: liveNow } = useLivescores(match.leagueId);
   const games = useMemo<LiveGame[]>(() => {
     const list = match.status === 'live' ? [match, ...liveNow.filter(m => m.id !== match.id)] : liveNow.filter(m => m.id !== match.id);
     return list

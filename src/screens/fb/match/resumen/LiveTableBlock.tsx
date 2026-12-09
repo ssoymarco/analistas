@@ -22,7 +22,7 @@ export function LiveTableBlock({ match, standings, phase, goTab }: Pick<MatchPan
   const { t, i18n } = useTranslation();
   const v = useV2();
   const on = phase === 'live' && standings.length > 0 && countsForTable(match.roundLabel);
-  const { matches: liveNow } = useLivescores(on);
+  const { matches: liveNow } = useLivescores(match.leagueId, on);
 
   const rows = useMemo(() => {
     if (!on) return null;

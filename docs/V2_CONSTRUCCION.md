@@ -1063,6 +1063,19 @@ El dueño pidió una app mucho más rápida y aprobó los dos primeros pasos y l
 - Faltan los pasos 3 a 6 (precargar, arranque más ligero, listas largas, menos escuchas): no aprobados todavía.
 - Probado: tipos, prueba de la memoria con disco simulado y paquete de iOS. No se ha visto en un teléfono.
 
+### Velocidad: la tabla en vivo solo escucha su liga (dueño, 9-dic-2026: «haz el punto 1»; sin publicar ni ver en teléfono)
+
+Revisión de las escuchas en vivo (sin cambios): ninguna se queda abierta al cerrar su pantalla; lo que sobra son
+pantallas que siguen montadas por debajo (el inicio bajo un partido, Noticias y Siguiendo ya visitadas). Pausarlas es
+la parte arriesgada y el dueño decidió no tocarla por ahora.
+
+- Lo único que se cambió: la tabla en vivo y el calendario de la liga de fútbol (`useLivescores`) escuchaban todos
+  los partidos en vivo del mundo para quedarse con los de una liga. Ahora `subscribeLeagueLivescores` escucha solo
+  los partidos de esa liga alrededor de la hora actual (6 h atrás, 12 h adelante), con el índice que ya usa el
+  calendario. No hace falta configurar nada en el servidor.
+- Para probar: con un partido de liga en vivo, la pestaña Tabla del partido, la tabla en Resumen, la tabla del equipo
+  y el calendario de la liga deben seguir moviéndose solos.
+
 ### Decisiones que faltan del dueño
 
 - Reloj de la tarjeta de fútbol: con segundos o solo «67'».

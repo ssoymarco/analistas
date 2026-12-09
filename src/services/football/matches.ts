@@ -385,34 +385,39 @@ export async function getLivescores(): Promise<Match[]> {
   return snap.docs.map(d => matchFromFb(d.data() as FbMatchDoc));
 }
 
-/** Real-time: matches in play right now, all leagues. */
-export function subscribeLivescores(
+/** How far back a match of the league can have kicked off and still be in play (extra time, a long stoppage). */
+const LIVE_BACK_SEC = 6 * 3600;
+/** Matches that kick off while the screen stays open are picked up too. */
+const LIVE_AHEAD_SEC = 12 * 3600;
+
+/**
+ * Real-time: the matches of ONE league in play right now (the live table and
+ * the league calendar only need their own league). Listens to the league's
+ * matches around now — a handful of documents, with the index the calendar
+ * already uses — instead of every live match in the world.
+ */
+export function subscribeLeagueLivescores(
+  leagueId: string | number,
   onChange: (matches: Match[]) => void,
   onError?: (err: Error) => void,
 ): Unsubscribe {
-  let live = false;
-  let painted = false;
-  let closed = false;
-  // A saved list of live matches is only worth painting while it is still fresh.
-  const hit = peekCache<Match[]>(listKey('live'));
-  if (hit && isLiveFresh(hit.at)) {
-    Promise.resolve().then(() => { if (!live && !closed) { painted = true; onChange(hit.data); } });
-  }
-  const unsub = onSnapshot(
-    query(collection(db, MATCHES), where('status', 'in', LIVE_STATUSES)),
+  const now = Math.floor(Date.now() / 1000);
+  return onSnapshot(
+    query(
+      collection(db, MATCHES),
+      where('leagueId', '==', String(leagueId)),
+      where('timestamp', '>=', now - LIVE_BACK_SEC),
+      where('timestamp', '<', now + LIVE_AHEAD_SEC),
+      orderBy('timestamp', 'asc'),
+    ),
     snap => {
-      if (isOfflineEmpty(snap)) {
-        if (!painted && !live) onChange([]);
-        return;
-      }
-      live = true;
-      const matches = snap.docs.map(d => matchFromFb(d.data() as FbMatchDoc));
-      onChange(matches);
-      putCache(listKey('live'), matches);
+      if (isOfflineEmpty(snap)) return;
+      onChange(snap.docs
+        .map(d => matchFromFb(d.data() as FbMatchDoc))
+        .filter(m => LIVE_STATUSES.includes(m.status)));
     },
     err => onError?.(err),
   );
-  return () => { closed = true; unsub(); };
 }
 
 // ── Match detail ─────────────────────────────────────────────────────────────

@@ -1,66 +1,22 @@
-// ── useLivescores — matches in play right now, in real time ─────────────────
+// ── useLivescores — the matches of one league in play right now, in real time ─
 //
-// A Firestore listener on `fb_matches` (status live/interrupted, all leagues).
-// The backend's live poller writes every score/minute change, so the UI gets
-// it pushed — no client polling.
-import { useState, useEffect, useRef, useCallback } from 'react';
-import { getLivescores, subscribeLivescores } from '../services/football/matches';
+// A Firestore listener on the league's matches around now (see
+// subscribeLeagueLivescores). The backend's live poller writes every
+// score/minute change, so the UI gets it pushed — no client polling. Only the
+// league on screen is listened to (owner decision, 9-dic-2026): before, every
+// live match in the world arrived here just to be filtered out.
+import { useEffect, useState } from 'react';
+import { subscribeLeagueLivescores } from '../services/football/matches';
 import type { Match } from '../data/types';
 
-interface UseLivescoresResult {
-  matches: Match[];
-  loading: boolean;
-  error: string | null;
-  refresh: () => void;
-}
+const NONE: Match[] = [];
 
-export function useLivescores(enabled = true): UseLivescoresResult {
-  const [matches, setMatches] = useState<Match[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError]     = useState<string | null>(null);
-  const isMounted             = useRef(true);
-
+export function useLivescores(leagueId: string | number | null | undefined, enabled = true): { matches: Match[] } {
+  const id = enabled && leagueId ? String(leagueId) : '';
+  const [state, setState] = useState<{ id: string; matches: Match[] }>({ id, matches: NONE });
   useEffect(() => {
-    isMounted.current = true;
-    return () => { isMounted.current = false; };
-  }, []);
-
-  // Manual refresh — only matters if the listener dropped (it re-reads once).
-  const refresh = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const data = await getLivescores();
-      if (isMounted.current) setMatches(data);
-    } catch (err) {
-      if (isMounted.current) setError(err instanceof Error ? err.message : 'Error loading livescores');
-    } finally {
-      if (isMounted.current) setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!enabled) {
-      setMatches([]);
-      setLoading(false);
-      return;
-    }
-    setLoading(true);
-    setError(null);
-    return subscribeLivescores(
-      data => {
-        if (!isMounted.current) return;
-        setMatches(data);
-        setLoading(false);
-        setError(null);
-      },
-      err => {
-        if (!isMounted.current) return;
-        setError(err.message);
-        setLoading(false);
-      },
-    );
-  }, [enabled]);
-
-  return { matches, loading, error, refresh };
+    if (!id) return;
+    return subscribeLeagueLivescores(id, matches => setState({ id, matches }), () => {});
+  }, [id]);
+  return { matches: state.id === id ? state.matches : NONE };
 }
