@@ -15,7 +15,7 @@ export function MetaLine({ match }: { match: Match }) {
   const v = useV2();
   const { t } = useTranslation();
   const name = getLeagueDisplayName(match.leagueId, match.league);
-  const round = roundDisplayName(match.roundLabel, t);
+  const round = roundDisplayName(match.roundLabel, t, match.leagueId);
   const flag = getLeagueDisplayFlag(match.leagueId, match.leagueLogo || '🏆');
   return (
     <View style={s.meta}>

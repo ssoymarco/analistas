@@ -138,7 +138,7 @@ export const MatchScreen: React.FC<Props> = ({ route }) => {
   const leagueName = isFriendliesLeague(m.league || match.league)
     ? t('league.friendly')
     : getLeagueDisplayName(m.leagueId ?? match.leagueId, m.league || match.league);
-  const roundName = roundDisplayName(m.roundLabel ?? match.roundLabel, t);
+  const roundName = roundDisplayName(m.roundLabel ?? match.roundLabel, t, m.leagueId ?? match.leagueId);
   const title = roundName ? `${leagueName} · ${roundName}` : leagueName;
   const kickoff = formatMatchTime(m.time, timeFormat);
   const { dayLabel, shortDate, isToday } = useMemo(() => {

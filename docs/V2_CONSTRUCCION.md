@@ -1098,6 +1098,13 @@ proveedor (`periods`), pero son nominales: `first` es la hora programada y `seco
   pantalla de bloqueo.
 - Es cambio de servidor: falta desplegar `fbPollLive` y `fbSyncFixtures` con permiso del dueño.
 
+### Nombre oficial de las rondas de la Copa Intercontinental (dueño, 9-dic-2026; sin publicar ni ver en teléfono)
+
+El proveedor llama «Round of 16», «Quarter-finals» y «Semi-finals» a lo que la FIFA llama primera ronda, segunda
+ronda y Copa Challenger. `roundDisplayName` (`utils/roundLabel.ts`) recibe ahora la liga y, para las de
+`LEAGUE_STAGE_KEY`, usa el nombre del organizador (`league.stages.firstRound`, `secondRound`, `challengerCup`, en los
+7 idiomas). «Semi-finals» es el nombre que se espera del proveedor para la Copa Challenger: confirmar cuando se juegue.
+
 ### Decisiones que faltan del dueño
 
 - Reloj de la tarjeta de fútbol: con segundos o solo «67'».

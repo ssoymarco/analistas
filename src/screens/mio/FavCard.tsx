@@ -17,7 +17,7 @@ export function FavCard({ match, last, onPress }: { match: Match; last: boolean;
   const v = useV2();
   const { t } = useTranslation();
   const name = getLeagueDisplayName(match.leagueId, match.league);
-  const round = roundDisplayName(match.roundLabel, t);
+  const round = roundDisplayName(match.roundLabel, t, match.leagueId);
   const flag = getLeagueDisplayFlag(match.leagueId, match.leagueLogo || '🏆');
   return (
     <View style={[s.card, !last && { borderBottomWidth: 1, borderBottomColor: v.border }]}>

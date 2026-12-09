@@ -26,7 +26,7 @@ export function MatchRow({ m, first, onPress }: { m: RecentMatch; first?: boolea
   const res = resOf(m);
   const rivalName = translateNationalTeam(m.isHome ? m.awayName : m.homeName);
   // Los amistosos llegan como «Club Friendlies 1»: el prototipo dice «Amistoso».
-  const round = /friendl/i.test(m.match?.roundLabel ?? '') ? t('tx.partidos.friendly') : roundDisplayName(m.match?.roundLabel, t);
+  const round = /friendl/i.test(m.match?.roundLabel ?? '') ? t('tx.partidos.friendly') : roundDisplayName(m.match?.roundLabel, t, m.match?.leagueId);
   const gf = m.isHome ? m.homeScore : m.awayScore;
   const ga = m.isHome ? m.awayScore : m.homeScore;
   const pens = typeof m.match?.homePenScore === 'number' && typeof m.match?.awayPenScore === 'number';

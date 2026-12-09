@@ -3801,6 +3801,9 @@ const tr: TranslationKeys = {
       semiFinals: 'Yarı Final',
       final: 'Final',
       thirdPlace: 'Üçüncülük',
+      firstRound: 'Birinci tur',
+      secondRound: 'İkinci tur',
+      challengerCup: 'Challenger Kupası',
     },
     zones: {
       championsLeague: 'Şampiyonlar Ligi',

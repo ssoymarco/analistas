@@ -3872,6 +3872,9 @@ const es = {
       semiFinals: 'Semifinales',
       final: 'Final',
       thirdPlace: 'Tercer Lugar',
+      firstRound: 'Primera ronda',
+      secondRound: 'Segunda ronda',
+      challengerCup: 'Copa Challenger',
     },
     // Zone legends
     zones: {

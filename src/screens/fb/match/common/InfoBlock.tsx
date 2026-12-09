@@ -15,7 +15,7 @@ export function InfoBlock({ match, detail }: Pick<MatchPaneProps, 'match' | 'det
   const { timeFormat } = useTimeFormat();
 
   const league = isFriendliesLeague(match.league) ? t('league.friendly') : getLeagueDisplayName(match.leagueId, match.league);
-  const round = roundDisplayName(match.roundLabel, t);
+  const round = roundDisplayName(match.roundLabel, t, match.leagueId);
 
   // «mié 2 dic 2026 · 12:00», en la hora del teléfono.
   const start = match.timestamp ? new Date(match.timestamp * 1000) : null;

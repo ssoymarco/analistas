@@ -51,7 +51,7 @@ export function splitLeagueByRound(
   if (league.id.startsWith('__')) return [{ league, round: '', key: league.id }];
   const groups: { league: LeagueWithMatches; round: string; key: string }[] = [];
   for (const m of league.matches) {
-    const round = roundDisplayName(m.roundLabel, t);
+    const round = roundDisplayName(m.roundLabel, t, m.leagueId);
     let g = groups.find(x => x.round === round);
     if (!g) groups.push((g = { league: { ...league, matches: [] }, round, key: `${league.id}|${round}` }));
     g.league.matches.push(m);

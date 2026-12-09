@@ -3804,6 +3804,9 @@ const fr: TranslationKeys = {
       semiFinals: 'Demi-Finales',
       final: 'Finale',
       thirdPlace: 'Troisième Place',
+      firstRound: 'Premier tour',
+      secondRound: 'Deuxième tour',
+      challengerCup: 'Coupe Challenger',
     },
     zones: {
       championsLeague: 'Ligue des Champions',

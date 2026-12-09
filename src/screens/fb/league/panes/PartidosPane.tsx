@@ -63,7 +63,7 @@ export function PartidosPane({ leagueId, matches, past, onPressMatch }: {
 
   // Nombre de la ronda; si la temporada tiene dos torneos, con el suyo delante.
   const info = parseRound(round.label);
-  const base = roundDisplayName(round.label, t) || info.base || t('lx.tabMatches');
+  const base = roundDisplayName(round.label, t, round.matches[0]?.leagueId) || info.base || t('lx.tabMatches');
   const title = phases.length > 1 && info.phase ? `${info.phase} · ${base}` : base;
 
   const byDay = new Map<string, Match[]>();

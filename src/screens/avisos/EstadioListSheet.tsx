@@ -155,7 +155,7 @@ function EstadioMatch({ match }: { match: Match }) {
   };
 
   const league = getLeagueDisplayName(match.leagueId, match.league);
-  const round = roundDisplayName(match.roundLabel, t);
+  const round = roundDisplayName(match.roundLabel, t, match.leagueId);
   const line = [league, round, whenLabel(match, t, timeFormat)].filter(Boolean).join(' · ');
 
   return (
