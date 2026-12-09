@@ -170,7 +170,7 @@ export interface NewsArticle {
 /** Un bloque del cuerpo de una nota (Noticias v2). */
 export type NewsBlock =
   | { k: 'p' | 'h' | 'q'; text: string }
-  | { k: 'img'; src: string; caption?: string; ratio?: number }
+  | { k: 'img'; src: string; caption?: string; ratio?: number; /** A dónde lleva al tocarla (un banner dentro de la nota). */ link?: string }
   | { k: 'vid'; host: string; url?: string };
 
 // ── Player & Team Detail ──────────────────────────────────────────────────────

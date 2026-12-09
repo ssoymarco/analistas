@@ -75,10 +75,10 @@ function decodeNumericEntity(m: string): string {
 // ── El cuerpo en bloques (Noticias v2) ───────────────────────────────────────
 // Mismas reglas con las que el prototipo pasó la nota real del sitio a bloques:
 // un párrafo todo en negritas es un subtítulo (el primero, la entradilla); los
-// párrafos vacíos se saltan; cada imagen lleva su proporción y su pie; un video
+// párrafos vacíos se saltan; cada imagen lleva su proporción, su pie y, si venía dentro de un enlace, a dónde lleva; un video
 // incrustado se vuelve el botón «Ver el video».
 
-const BLOCK_RE = /<(p|h[1-6]|blockquote|figure|ul|ol)\b[^>]*>([\s\S]*?)<\/\1>|<img\b[^>]*>|<iframe\b[^>]*>[\s\S]*?<\/iframe>/gi;
+const BLOCK_RE = /<(p|h[1-6]|blockquote|figure|ul|ol)\b[^>]*>([\s\S]*?)<\/\1>|<a\b[^>]*>\s*<img\b[^>]*>\s*<\/a>|<img\b[^>]*>|<iframe\b[^>]*>[\s\S]*?<\/iframe>/gi;
 const VIDEO_HOSTS: Record<string, string> = {
   youtube: 'YouTube', 'youtu.be': 'YouTube', vimeo: 'Vimeo', spotify: 'Spotify', tiktok: 'TikTok',
   twitter: 'X', 'x.com': 'X', instagram: 'Instagram', facebook: 'Facebook',
@@ -96,7 +96,11 @@ function imageBlock(html: string, caption = ''): NewsBlock | null {
   if (!src) return null;
   const w = parseFloat(attr(tag, 'width')), h = parseFloat(attr(tag, 'height'));
   const ratio = w > 0 && h > 0 ? Math.round((w / h) * 1000) / 1000 : undefined;
-  return { k: 'img', src, ...(caption ? { caption } : {}), ...(ratio ? { ratio } : {}) };
+  // Una imagen envuelta en un enlace (un banner puesto en la nota) se puede tocar. El enlace que WordPress
+  // pone hacia la propia foto («enlazar al archivo») no cuenta.
+  const href = toHttps(html.match(/<a\b[^>]*\shref=["']([^"']+)["'][^>]*>\s*(?:<(?!\/a)[^>]+>\s*)*<img\b/i)?.[1] ?? '').replace(/&amp;/g, '&');
+  const link = /^https:\/\//i.test(href) && href !== src && !/\.(jpe?g|png|gif|webp|avif)(\?|#|$)/i.test(href) ? href : '';
+  return { k: 'img', src, ...(caption ? { caption } : {}), ...(ratio ? { ratio } : {}), ...(link ? { link } : {}) };
 }
 
 /** «Ver el video» y dónde se abre; la dirección de YouTube va a la página del video, no al reproductor incrustado. */
@@ -119,7 +123,7 @@ export function htmlToBlocks(html: string): { blocks: NewsBlock[]; lead?: string
   let lead: string | undefined;
   for (const m of html.matchAll(BLOCK_RE)) {
     const whole = m[0], tag = (m[1] ?? whole.slice(1, whole.search(/[\s>]/))).toLowerCase(), inner = m[2] ?? '';
-    if (tag === 'img') { const b = imageBlock(whole); if (b) blocks.push(b); continue; }
+    if (tag === 'img' || tag === 'a') { const b = imageBlock(whole); if (b) blocks.push(b); continue; }
     if (tag === 'iframe') { const b = videoBlock(whole); if (b) blocks.push(b); continue; }
     if (tag === 'figure') {
       if (/<iframe\b|wp-block-embed/i.test(inner) || /wp-block-embed/i.test(whole)) {

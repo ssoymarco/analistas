@@ -42,19 +42,31 @@ import { Cover, Kicker, MarkIcon, NewsList, PlayIcon, SectionHead, Toast, useToa
 const REACT = ['🔥', '❤️', '😮', '👏', '😂', '😤'];
 // ── Un bloque del cuerpo (`.apbody`) ─────────────────────────────────────────
 
-function BodyImage({ src, caption, ratio }: { src: string; caption?: string; ratio?: number }) {
+function BodyImage({ src, caption, ratio, link }: { src: string; caption?: string; ratio?: number; link?: string }) {
   const v = useV2();
   const [failed, setFailed] = useState(false);
   if (!isImageUri(src) || failed) return null;
+  const image = (
+    <Image
+      source={{ uri: src }}
+      style={[s.figImg, { aspectRatio: ratio || 1.6, backgroundColor: v.surface }]}
+      contentFit="cover"
+      transition={150}
+      onError={() => setFailed(true)}
+    />
+  );
   return (
     <View style={s.fig}>
-      <Image
-        source={{ uri: src }}
-        style={[s.figImg, { aspectRatio: ratio || 1.6, backgroundColor: v.surface }]}
-        contentFit="cover"
-        transition={150}
-        onError={() => setFailed(true)}
-      />
+      {/* Una imagen con enlace (un banner puesto en la nota) abre su destino al tocarla. */}
+      {link ? (
+        <Pressable
+          onPress={() => { haptics.light(); Linking.openURL(link).catch(() => {}); }}
+          accessibilityRole="link"
+          style={({ pressed }) => pressed && { opacity: 0.7 }}
+        >
+          {image}
+        </Pressable>
+      ) : image}
       {!!caption && <Text style={[s.figcap, { color: v.t3 }]}>{caption}</Text>}
     </View>
   );
@@ -73,7 +85,7 @@ function Block({ b }: { b: NewsBlock }) {
         </View>
       );
     case 'img':
-      return <BodyImage src={b.src} caption={b.caption} ratio={b.ratio} />;
+      return <BodyImage src={b.src} caption={b.caption} ratio={b.ratio} link={b.link} />;
     case 'vid': {
       const url = b.url;
       if (!url) return null;

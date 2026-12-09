@@ -1076,6 +1076,17 @@ la parte arriesgada y el dueño decidió no tocarla por ahora.
 - Para probar: con un partido de liga en vivo, la pestaña Tabla del partido, la tabla en Resumen, la tabla del equipo
   y el calendario de la liga deben seguir moviéndose solos.
 
+### Noticias: una imagen con enlace dentro de la nota se puede tocar (dueño, 9-dic-2026; sin publicar ni ver en teléfono)
+
+Captura del dueño: en una nota de 2022 se veían banners (Prime Video, Codere) que no respondían al toque. No eran
+anuncios de la app: eran imágenes con enlace pegadas en el cuerpo de la nota en WordPress, y la app las dibujaba sin
+su enlace. El dueño limpiará las notas viejas en WordPress y pidió dejar listo que los banners se puedan tocar.
+
+- `htmlToBlocks` (`services/wordpressApi.ts`) guarda a dónde lleva una imagen envuelta en un enlace (`link` del
+  bloque `img`); el enlace hacia la propia foto («enlazar al archivo») no cuenta.
+- `BodyImage` (`screens/noticias/NewsScreen.tsx`) abre ese destino al tocarla.
+- Pendiente de llevar al prototipo.
+
 ### Decisiones que faltan del dueño
 
 - Reloj de la tarjeta de fútbol: con segundos o solo «67'».
