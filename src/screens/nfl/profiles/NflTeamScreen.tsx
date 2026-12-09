@@ -4,7 +4,7 @@
 import React, { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { Note } from '../../../ui/v2/Blk';
+import { Note } from '../../../ui/Blk';
 import { ordinal } from '../../../utils/ordinal';
 import { nflTeamColor } from '../../../config/nflTeamColors';
 import { TSeg } from '../../team/parts';

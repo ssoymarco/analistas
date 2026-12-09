@@ -6,7 +6,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../../../ui/Text';
-import { Blk, Kv, Note } from '../../../../ui/v2/Blk';
+import { Blk, Kv, Note } from '../../../../ui/Blk';
 import { lh, useV2 } from '../../../../theme/v2';
 import type { BkPaneProps } from '../ctx';
 

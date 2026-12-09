@@ -240,17 +240,6 @@ export function SkeletonNoticias() {
   );
 }
 
-// ── Nombres de la versión 1 ──────────────────────────────────────────────────
-// Los usan las pantallas viejas, que ya no se montan pero siguen en el repositorio.
-
-export const SkeletonMatchDetail = SkeletonPane;
-export const SkeletonTeamDetail = SkeletonPane;
-export const SkeletonPlayerDetail = SkeletonPane;
-export const SkeletonPerfil = SkeletonPane;
-export const SkeletonFavoritos = SkeletonPane;
-export const SkeletonSearch = SkeletonPane;
-export const SkeletonLeagueDetail = () => <SkeletonTable />;
-
 // ── Estilos ──────────────────────────────────────────────────────────────────
 
 const sk = StyleSheet.create({

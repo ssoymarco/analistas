@@ -11,7 +11,7 @@ import { Image } from 'expo-image';
 import { useTranslation } from 'react-i18next';
 import { lh, useV2 } from '../theme/v2';
 import { scoreFont } from '../theme/fonts';
-import { StadiumIcon } from '../ui/v2/icons';
+import { StadiumIcon } from '../ui/icons';
 import { AnimatedPressable } from './AnimatedPressable';
 import { useLiveTick, computeLiveMinuteSeconds, formatLiveMinute } from '../hooks/useLiveTick';
 import { useFeedStalled } from '../hooks/useFeedStalled';

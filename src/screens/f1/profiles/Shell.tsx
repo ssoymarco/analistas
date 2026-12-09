@@ -10,7 +10,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useV2 } from '../../../theme/v2';
 import { reportTabBarScroll, useTabBarSpace } from '../../../navigation/tabBar';
 import { haptics } from '../../../utils/haptics';
-import { SwipeView } from '../../../ui/v2/SwipeView';
+import { SwipeView } from '../../../ui/SwipeView';
 import { PTabs } from '../../bk/profiles/parts';
 
 export function F1Shell<K extends string>({

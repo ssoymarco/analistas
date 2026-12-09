@@ -4,7 +4,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../../ui/Text';
-import { Blk, Sides } from '../../../ui/v2/Blk';
+import { Blk, Sides } from '../../../ui/Blk';
 import { lh, useV2 } from '../../../theme/v2';
 import { ordinal } from '../../../utils/ordinal';
 import type { LeagueStanding, Team } from '../../../data/types';

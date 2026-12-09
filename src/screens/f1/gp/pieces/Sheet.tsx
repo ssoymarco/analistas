@@ -7,8 +7,8 @@ import { Animated, Easing, Modal, Platform, Pressable, ScrollView, StyleSheet, V
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '../../../../ui/Text';
 import { lh, useV2 } from '../../../../theme/v2';
-import { Glass } from '../../../../ui/v2/Glass';
-import { TeamLogo } from '../../../../ui/v2/TeamLogo';
+import { Glass } from '../../../../ui/Glass';
+import { TeamLogo } from '../../../../ui/TeamLogo';
 import type { GpCtx } from '../ctx';
 import { Dv, Tk } from './Atoms';
 

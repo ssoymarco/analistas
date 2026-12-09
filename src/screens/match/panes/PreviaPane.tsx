@@ -2,10 +2,10 @@
 // momios, cómo llegan, bajas, últimos enfrentamientos, información y el botón
 // para seguir solo este partido. Lo que la app no sabe no se muestra.
 import React, { useMemo } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../../ui/Text';
-import { Blk } from '../../../ui/v2/Blk';
+import { Blk } from '../../../ui/Blk';
 import { lh, useV2 } from '../../../theme/v2';
 import { haptics } from '../../../utils/haptics';
 import { translateNationalTeam } from '../../../utils/nationalTeams';

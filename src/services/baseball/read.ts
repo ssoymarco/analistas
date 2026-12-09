@@ -22,7 +22,13 @@
  */
 
 import {
-  collection, doc, getCountFromServer, getDoc, onSnapshot, query, where, type Unsubscribe,
+  collection,
+  doc,
+  getDoc,
+  onSnapshot,
+  query,
+  where,
+  type Unsubscribe,
 } from 'firebase/firestore';
 import { getFunctions, httpsCallable } from 'firebase/functions';
 import app, { db } from '../firebase';
@@ -111,12 +117,6 @@ export function subscribeBbGamesByDay(
     },
     err => onError?.(err),
   );
-}
-
-/** Cuántos juegos hay hoy (una lectura agregada, sin bajar los juegos). */
-export async function countBbGamesByDay(localDate: string): Promise<number> {
-  const snap = await getCountFromServer(dayQuery(localDate));
-  return snap.data().count;
 }
 
 // ── Calendario de la temporada ───────────────────────────────────────────────
@@ -224,11 +224,6 @@ export function getBbSeasonIndex(leagueId: string, season: string): Promise<BbSe
     .finally(() => indexInFlight.delete(key));
   indexInFlight.set(key, p);
   return p;
-}
-
-/** Lo que ya está guardado, sin leer nada. */
-export function cachedBbSeasonIndex(leagueId: string, season: string): BbSeasonIndex | null | undefined {
-  return indexCache.get(bbSeasonKey(leagueId, season))?.value;
 }
 
 /** Lo que sabe la app de una liga hoy: su temporada en curso (o la última) y, si ya terminó, la siguiente. */
@@ -387,10 +382,6 @@ export function getBbStandings(leagueId: string, season: string): Promise<BbStan
     .finally(() => standInFlight.delete(key));
   standInFlight.set(key, p);
   return p;
-}
-
-export function cachedBbStandings(leagueId: string, season: string): BbStandingsDoc | null | undefined {
-  return standCache.get(bbSeasonKey(leagueId, season))?.value;
 }
 
 /** Desde cuándo se juega la segunda vuelta de la LMP en curso (null si no hay fecha). */

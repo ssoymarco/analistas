@@ -11,7 +11,7 @@ import React, { useRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '../../../../ui/Text';
 import { lh, useV2 } from '../../../../theme/v2';
-import { Blk } from '../../../../ui/v2/Blk';
+import { Blk } from '../../../../ui/Blk';
 import type { F1ResultRow, F1SessionDoc } from '../../../../services/f1/types';
 import { mixColor } from '../../../match/resumen/calc';
 import type { GpCtx, SesSub } from '../ctx';

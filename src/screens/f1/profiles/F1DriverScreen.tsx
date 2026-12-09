@@ -10,7 +10,7 @@ import { SkeletonPane } from '../../../components/Skeleton';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../../ui/Text';
 import { lh, useV2 } from '../../../theme/v2';
-import { Blk, Kv, Note } from '../../../ui/v2/Blk';
+import { Blk, Kv, Note } from '../../../ui/Blk';
 import { DOWNLOAD_URL } from '../../../config/site';
 import { haptics } from '../../../utils/haptics';
 import { FollowBtn, H2, Legend, Pc, SLabel, Tiles } from '../../bk/profiles/parts';

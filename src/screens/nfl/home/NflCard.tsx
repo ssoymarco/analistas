@@ -14,7 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { Text } from '../../../ui/Text';
 import { lh, useV2 } from '../../../theme/v2';
 import { scoreFont } from '../../../theme/fonts';
-import { SportIcon, StadiumIcon } from '../../../ui/v2/icons';
+import { SportIcon, StadiumIcon } from '../../../ui/icons';
 import { AnimatedPressable } from '../../../components/AnimatedPressable';
 import { useTimeFormat } from '../../../contexts/TimeFormatContext';
 import { formatMatchTime } from '../../../utils/formatMatchTime';

@@ -109,15 +109,6 @@ export async function getBkGame(gameId: string | number): Promise<BkGameDoc | nu
   return snap.exists() ? (snap.data() as BkGameDoc) : null;
 }
 
-/** Un partido, en vivo. */
-export function subscribeBkGame(gameId: string | number, onChange: (g: BkGameDoc | null) => void): Unsubscribe {
-  return onSnapshot(
-    doc(db, BK_COL.games, String(gameId)),
-    s => onChange(s.exists() ? (s.data() as BkGameDoc) : null),
-    () => {},
-  );
-}
-
 // ── Calendario de la temporada ───────────────────────────────────────────────
 
 export interface BkSeasonIndex {
@@ -151,11 +142,6 @@ export function getBkSeasonIndex(leagueId: string, season: string): Promise<BkSe
     .finally(() => indexInFlight.delete(key));
   indexInFlight.set(key, p);
   return p;
-}
-
-/** Lo que ya está guardado, sin leer nada. */
-export function cachedBkSeasonIndex(leagueId: string, season: string): BkSeasonIndex | null | undefined {
-  return indexCache.get(bkSeasonKey(leagueId, season))?.value;
 }
 
 /** Los calendarios de las temporadas en curso de todas las ligas. */

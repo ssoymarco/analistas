@@ -4,11 +4,11 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../../../ui/Text';
-import { TeamLogo } from '../../../ui/v2/TeamLogo';
+import { TeamLogo } from '../../../ui/TeamLogo';
 import { lh, useV2 } from '../../../theme/v2';
 import type { Team } from '../../../data/types';
 import { useTranslation } from 'react-i18next';
-import { CaraJugador } from '../../../ui/v2/CaraJugador';
+import { CaraJugador } from '../../../ui/CaraJugador';
 import type { LineupPlayer } from '../../../data/types';
 import { shortPlayerName } from './logic';
 import { AssistMark, CardMark, GoalMark, Rt } from './Marks';

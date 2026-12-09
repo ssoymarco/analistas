@@ -12,7 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { View } from 'react-native';
-import { Note } from '../../../ui/v2/Blk';
+import { Note } from '../../../ui/Blk';
 import { TSeg } from '../../bk/match/pieces/TSeg';
 import { useStandings } from '../../../hooks/useStandings';
 import { useLivescores } from '../../../hooks/useLivescores';

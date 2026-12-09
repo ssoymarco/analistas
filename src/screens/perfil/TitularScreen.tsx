@@ -17,7 +17,7 @@ import { useTranslation } from 'react-i18next';
 import { Text } from '../../ui/Text';
 import { lh, useV2 } from '../../theme/v2';
 import { scoreFont } from '../../theme/fonts';
-import { Blk } from '../../ui/v2/Blk';
+import { Blk } from '../../ui/Blk';
 import { useTabBarScrollProps } from '../../navigation/tabBar';
 import { useSubscription } from '../../contexts/SubscriptionContext';
 import { haptics } from '../../utils/haptics';

@@ -7,8 +7,8 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../../ui/Text';
 import { lh, useV2 } from '../../../theme/v2';
-import { Note } from '../../../ui/v2/Blk';
-import { TeamLogo } from '../../../ui/v2/TeamLogo';
+import { Note } from '../../../ui/Blk';
+import { TeamLogo } from '../../../ui/TeamLogo';
 import { ordinal } from '../../../utils/ordinal';
 import { nflTeamColor } from '../../../config/nflTeamColors';
 import {

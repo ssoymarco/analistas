@@ -10,7 +10,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../../ui/Text';
 import { lh, useV2 } from '../../../theme/v2';
-import { shortDay } from '../../../components/v2/home/EmptyDay';
+import { shortDay } from '../../../components/home/EmptyDay';
 import {
   bbChampion, bbIndexWinner, bbInSeason, bbLocalDay, bbNextGame, type BbLeagueKey, type BbLeagueNow,
 } from '../../../services/baseball/read';

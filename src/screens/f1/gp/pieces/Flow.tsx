@@ -11,7 +11,7 @@ import Svg, { Circle, Line, Path, Text as SvgText } from 'react-native-svg';
 import { Text } from '../../../../ui/Text';
 import { lh, useV2 } from '../../../../theme/v2';
 import { fonts } from '../../../../theme/fonts';
-import { BlkTitle } from '../../../../ui/v2/Blk';
+import { BlkTitle } from '../../../../ui/Blk';
 import type { F1FlowDoc, F1SessionDoc } from '../../../../services/f1/types';
 import type { GpCtx } from '../ctx';
 import { Cap, More, Tk } from './Atoms';

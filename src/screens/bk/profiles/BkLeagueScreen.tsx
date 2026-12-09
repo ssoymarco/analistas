@@ -8,7 +8,7 @@ import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../../ui/Text';
 import { lh, useV2 } from '../../../theme/v2';
-import { Note } from '../../../ui/v2/Blk';
+import { Note } from '../../../ui/Blk';
 import { TSeg } from '../../team/parts';
 import { SeasonPill, seasonWord } from '../../league/SeasonPill';
 import { SeasonSheet } from '../../league/SeasonSheet';
@@ -31,7 +31,7 @@ import { Shell } from './Shell';
 import { Loading } from './BkTeamScreen';
 import { useBkFollow } from './follow';
 import { useBkNav, useDates, useLoad } from './util';
-import { TeamLogo } from '../../../ui/v2/TeamLogo';
+import { TeamLogo } from '../../../ui/TeamLogo';
 
 type Tab = 'tabla' | 'playoffs' | 'partidos' | 'lideres' | 'equipos';
 const leagueLogo = (id: string) => `https://media.api-sports.io/basketball/leagues/${id}.png`;

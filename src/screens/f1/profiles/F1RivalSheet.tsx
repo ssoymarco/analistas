@@ -9,7 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../../ui/Text';
 import { lh, useV2 } from '../../../theme/v2';
-import { Glass } from '../../../ui/v2/Glass';
+import { Glass } from '../../../ui/Glass';
 
 const IOS = Platform.OS === 'ios';
 const ROWS = {

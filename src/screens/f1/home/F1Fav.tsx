@@ -12,7 +12,7 @@ import { StyleSheet, Text as RNText, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../../ui/Text';
 import { lh, useV2 } from '../../../theme/v2';
-import { SportIcon } from '../../../ui/v2/icons';
+import { SportIcon } from '../../../ui/icons';
 import { AnimatedPressable } from '../../../components/AnimatedPressable';
 import { useTimeFormat } from '../../../contexts/TimeFormatContext';
 import { BkLiveBadge } from '../../bk/home/BkCard';

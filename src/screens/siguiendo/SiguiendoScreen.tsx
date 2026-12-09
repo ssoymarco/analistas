@@ -25,7 +25,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { Text, TextInput } from '../../ui/Text';
 import { lh, useV2 } from '../../theme/v2';
-import { SearchIcon, type SportId } from '../../ui/v2/icons';
+import { SearchIcon, type SportId } from '../../ui/icons';
 import { useFavorites } from '../../contexts/FavoritesContext';
 import { useNotificationPrefs } from '../../contexts/NotificationPrefsContext';
 import { useTabBarScrollProps } from '../../navigation/tabBar';

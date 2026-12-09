@@ -9,9 +9,9 @@ import { Pressable, StyleSheet, View, type StyleProp, type TextStyle, type ViewS
 import { Text } from '../../../ui/Text';
 import { lh, useV2, type V2Tokens } from '../../../theme/v2';
 import { scoreFont } from '../../../theme/fonts';
-import { CaraJugador } from '../../../ui/v2/CaraJugador';
+import { CaraJugador } from '../../../ui/CaraJugador';
 import { bkPlayerPhoto } from '../../../services/basketball/photos';
-import { TeamLogo } from '../../../ui/v2/TeamLogo';
+import { TeamLogo } from '../../../ui/TeamLogo';
 
 /** `--hbox` y `--hborder` del prototipo. */
 export const hbox = (v: V2Tokens) => (v.isDark ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.05)');

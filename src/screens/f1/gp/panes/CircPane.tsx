@@ -5,7 +5,7 @@ import React, { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../../../../ui/Text';
 import { lh, useV2 } from '../../../../theme/v2';
-import { Blk, Kv, Note } from '../../../../ui/v2/Blk';
+import { Blk, Kv, Note } from '../../../../ui/Blk';
 import { parseHistoryLine } from '../../../../services/f1/types';
 import { F1_TRACKS } from '../../../../config/f1Tracks';
 import type { GpCtx } from '../ctx';

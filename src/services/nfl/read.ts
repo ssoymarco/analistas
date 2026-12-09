@@ -132,19 +132,6 @@ export function nflCurrentWeek(ix: NflSeasonIndex, nowSec = Date.now() / 1000): 
   return ix.weeks.find(w => w.games[w.games.length - 1].timestamp + 30 * 3600 > nowSec) ?? ix.weeks[ix.weeks.length - 1];
 }
 
-/** Partidos por día local de los equipos dados (sin cancelados), para la tira de Favoritos. */
-export function nflTeamDayCounts(ix: NflSeasonIndex, teamIds: string[]): Record<string, number> {
-  const ids = new Set(teamIds);
-  const out: Record<string, number> = {};
-  if (!ids.size) return out;
-  for (const g of ix.games) {
-    if (g.statusShort === 'CANC' || !(ids.has(g.homeId) || ids.has(g.awayId))) continue;
-    const k = nflLocalDay(g.timestamp);
-    out[k] = (out[k] ?? 0) + 1;
-  }
-  return out;
-}
-
 // ── Partidos en vivo: una semana o un día ────────────────────────────────────
 
 const rangeCache = new Map<string, NflGameDoc[]>();
@@ -203,11 +190,6 @@ export function subscribeNflWeek(
 
 const dayKey = (localDate: string) => `d:${localDate}`;
 
-/** Lo último que se vio de un día. */
-export function cachedNflDay(localDate: string): NflGameDoc[] | undefined {
-  return rangeCache.get(dayKey(localDate));
-}
-
 /** Los partidos de un día local, en vivo (para Favoritos). */
 export function subscribeNflGamesByDay(
   localDate: string,
@@ -222,13 +204,4 @@ export function subscribeNflGamesByDay(
 export async function getNflGame(gameId: string | number): Promise<NflGameDoc | null> {
   const snap = await getDoc(doc(db, NFL_COL.games, String(gameId)));
   return snap.exists() ? (snap.data() as NflGameDoc) : null;
-}
-
-/** Un partido, en vivo. */
-export function subscribeNflGame(gameId: string | number, onChange: (g: NflGameDoc | null) => void): Unsubscribe {
-  return onSnapshot(
-    doc(db, NFL_COL.games, String(gameId)),
-    s => onChange(s.exists() ? (s.data() as NflGameDoc) : null),
-    () => {},
-  );
 }

@@ -9,7 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { useFavorites, sportFollowIds } from '../../../contexts/FavoritesContext';
 import { Text } from '../../../ui/Text';
 import { lh, useV2 } from '../../../theme/v2';
-import { Blk } from '../../../ui/v2/Blk';
+import { Blk } from '../../../ui/Blk';
 import { Cap, Pc, SLabel } from '../../bk/profiles/parts';
 import { Chh, Chr, Dv, LeaderTile, Small, Split, TLogo, Tk, series } from './parts';
 import { leaders, split, teamColor, teamName, useF1Nav, type Prep } from './data';

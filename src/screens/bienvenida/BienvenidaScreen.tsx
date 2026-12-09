@@ -29,8 +29,8 @@ import { Text, TextInput } from '../../ui/Text';
 import { useV2 } from '../../theme/v2';
 import { useObPreview, type ObPreviewItem } from './obPreview';
 import { NATIONAL_TEAM_LEAGUE_NAME } from '../../services/football/popular';
-import { SearchIcon, type SportId } from '../../ui/v2/icons';
-import { Note } from '../../ui/v2/Blk';
+import { SearchIcon, type SportId } from '../../ui/icons';
+import { Note } from '../../ui/Blk';
 import { MatchCard } from '../../components/MatchCard';
 import { useOnboarding } from '../../contexts/OnboardingContext';
 import { useFavorites } from '../../contexts/FavoritesContext';
@@ -55,7 +55,7 @@ import { WORLD_CUP_ID, useSigCatalog, type SigItem } from '../siguiendo/useSigCa
 import { SportChips } from '../siguiendo/Parts';
 import { bbCatalogTeams, type BbCatTeam } from '../bb/catalog';
 import { BbCrest } from '../bb/Crest';
-import { SportIcon } from '../../ui/v2/icons';
+import { SportIcon } from '../../ui/icons';
 import { useObSportData } from './obData';
 import {
   Card,

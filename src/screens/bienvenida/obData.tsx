@@ -7,8 +7,8 @@
 // Todo se sigue con las claves por deporte («nfl:player:1197»), como en el resto de la app.
 import React, { useEffect, useMemo, useState } from 'react';
 import { Image } from 'expo-image';
-import type { SportId } from '../../ui/v2/icons';
-import { CaraJugador } from '../../ui/v2/CaraJugador';
+import type { SportId } from '../../ui/icons';
+import { CaraJugador } from '../../ui/CaraJugador';
 import { sportFollowKey } from '../../contexts/FavoritesContext';
 import { normalize } from '../../utils/normalize';
 import { BK_LEAGUES } from '../../services/basketball/types';

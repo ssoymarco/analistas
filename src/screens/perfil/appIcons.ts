@@ -37,8 +37,6 @@ export const APP_ICONS: { key: string; label: string; source: ImageSourcePropTyp
 // Nombre de la app → nombre registrado en app.json (los de color van por su archivo).
 const NATIVE_KEY: Record<string, string> = { Aguilas: 'America', Rebano: 'Chivas', Blaugrana: 'Barca', Clasico: 'Version2' };
 
-export const canChangeAppIcon = (): boolean => !!setAppIconNative;
-
 /** El ícono puesto ahora, con el nombre que ve la app. */
 export function currentAppIcon(): string {
   let native = 'DEFAULT';

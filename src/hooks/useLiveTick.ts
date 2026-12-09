@@ -210,18 +210,6 @@ export function computeLiveMinuteSeconds(
   };
 }
 
-/** Format a live clock for the detail-view header.
- *  Regular play  → "M:SS'" (smooth ticking)
- *  Stoppage time → "N+M'"  (broadcast convention, no seconds) */
-export function formatLiveClock(display: LiveDisplayTime): string | null {
-  if (display.isHalfTime) return null; // caller renders HT label
-  if (display.isStoppage && display.periodCap !== undefined && display.stoppageMinute !== undefined) {
-    return `${display.periodCap}+${display.stoppageMinute}'`;
-  }
-  if (display.minute === undefined) return null;
-  return `${display.minute}:${String(display.seconds).padStart(2, '0')}'`;
-}
-
 /** Format just the minute label for compact views (list, hero).
  *  Regular play  → "M'"
  *  Stoppage time → "N+M'" */

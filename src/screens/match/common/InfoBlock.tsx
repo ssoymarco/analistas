@@ -3,7 +3,7 @@
 import { localizeCityName, localizeVenueName } from '../../../utils/cityI18n';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Blk, Kv } from '../../../ui/v2/Blk';
+import { Blk, Kv } from '../../../ui/Blk';
 import { useTimeFormat } from '../../../contexts/TimeFormatContext';
 import { getLeagueDisplayName, isFriendliesLeague } from '../../../config/leagues';
 import { formatMatchTime } from '../../../utils/formatMatchTime';

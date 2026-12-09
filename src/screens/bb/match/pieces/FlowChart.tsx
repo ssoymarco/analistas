@@ -10,7 +10,7 @@ import Svg, { Circle, ClipPath, Defs, G, Line, Polygon, Polyline, Rect, Text as 
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { Text } from '../../../../ui/Text';
-import { Blk } from '../../../../ui/v2/Blk';
+import { Blk } from '../../../../ui/Blk';
 import { lh, useV2 } from '../../../../theme/v2';
 import { fonts } from '../../../../theme/fonts';
 import { Cap, Tiles } from '../../../nfl/match/pieces/Bits';

@@ -7,9 +7,9 @@
 // Playoffs del perfil de liga.
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { TeamLogo } from '../../../ui/v2/TeamLogo';
-import { Note } from '../../../ui/v2/Blk';
-import { Cuadro, type CuadroCol } from '../../../ui/v2/Cuadro';
+import { TeamLogo } from '../../../ui/TeamLogo';
+import { Note } from '../../../ui/Blk';
+import { Cuadro, type CuadroCol } from '../../../ui/Cuadro';
 import type { BkIndexGameRow, BkSeasonIndexDoc, BkTeamRef } from '../../../services/basketball/types';
 import { readIndexGame } from '../../../services/basketball/types';
 import type { BkSeasonIndex } from '../../../services/basketball/read';

@@ -111,23 +111,12 @@ export function cachedF1CurrentSeason(): F1SeasonDoc | null | undefined {
   if (cur === undefined) return undefined;
   return cur ? cachedF1Season(cur.season) : null;
 }
-
-// ── Gran Premio ──────────────────────────────────────────────────────────────
-
-export function getF1Gp(gpId: string): Promise<F1GpDoc | null> {
-  return load<F1GpDoc>(F1_COL.gp, gpId);
-}
 export function cachedF1Gp(gpId: string): F1GpDoc | null | undefined {
   return cached<F1GpDoc>(F1_COL.gp, gpId);
 }
 /** Un Gran Premio en vivo (las filas cambian mientras corre una sesión). */
 export function subscribeF1Gp(gpId: string, onChange: (g: F1GpDoc | null) => void, onError?: (e: Error) => void): Unsubscribe {
   return listen<F1GpDoc>(F1_COL.gp, gpId, onChange, onError);
-}
-
-/** Flujo de la carrera (null: no hay, p. ej. carreras de antes de encender el servidor). */
-export function getF1Flow(gpId: string): Promise<F1FlowDoc | null> {
-  return load<F1FlowDoc>(F1_COL.flow, gpId);
 }
 export function cachedF1Flow(gpId: string): F1FlowDoc | null | undefined {
   return cached<F1FlowDoc>(F1_COL.flow, gpId);
@@ -143,12 +132,6 @@ const HISTORY_TTL_MS = 24 * 60 * 60 * 1000;
 export function getF1HistoryIndex(): Promise<F1HistoryIndexDoc | null> {
   return load<F1HistoryIndexDoc>(F1_COL.history, 'index', HISTORY_TTL_MS);
 }
-export function cachedF1HistoryIndex(): F1HistoryIndexDoc | null | undefined {
-  return cached<F1HistoryIndexDoc>(F1_COL.history, 'index');
-}
 export function getF1HistorySeason(season: string): Promise<F1HistorySeasonDoc | null> {
   return load<F1HistorySeasonDoc>(F1_COL.history, season, HISTORY_TTL_MS);
-}
-export function cachedF1HistorySeason(season: string): F1HistorySeasonDoc | null | undefined {
-  return cached<F1HistorySeasonDoc>(F1_COL.history, season);
 }

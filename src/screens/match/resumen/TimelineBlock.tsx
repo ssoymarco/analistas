@@ -5,7 +5,7 @@ import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../../ui/Text';
-import { Blk, Mark, Seg, Sides } from '../../../ui/v2/Blk';
+import { Blk, Mark, Seg, Sides } from '../../../ui/Blk';
 import { lh, useV2 } from '../../../theme/v2';
 import type { MatchEvent } from '../../../data/types';
 import type { MatchPaneProps } from '../types';

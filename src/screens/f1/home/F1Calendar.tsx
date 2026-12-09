@@ -12,8 +12,8 @@ import { BackHandler, Pressable, ScrollView, StyleSheet, Text as RNText, View } 
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../../ui/Text';
 import { lh, useV2 } from '../../../theme/v2';
-import { RoundButton } from '../../../ui/v2/RoundButton';
-import { BackIcon, SportIcon } from '../../../ui/v2/icons';
+import { RoundButton } from '../../../ui/RoundButton';
+import { BackIcon, SportIcon } from '../../../ui/icons';
 import { useTimeFormat } from '../../../contexts/TimeFormatContext';
 import { useTabBarScrollProps } from '../../../navigation/tabBar';
 import { BkLiveBadge } from '../../bk/home/BkCard';

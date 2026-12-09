@@ -11,7 +11,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../../ui/Text';
 import { lh, useV2 } from '../../../theme/v2';
-import { Note } from '../../../ui/v2/Blk';
+import { Note } from '../../../ui/Blk';
 import { TSeg } from '../../team/parts';
 import { SubH } from '../../match/tabla/Parts';
 import { Cap, DashLine, Legend } from '../../bk/profiles/parts';

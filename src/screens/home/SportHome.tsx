@@ -7,7 +7,7 @@
 import React, { useEffect, useLayoutEffect } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
-import { PartidosScreen } from '../PartidosScreen';
+import { PartidosScreen } from '../partidos/PartidosScreen';
 import { MioScreen } from '../mio/MioScreen';
 import { BkHomeScreen } from '../bk/home/BkHomeScreen';
 import { NflHomeScreen, nflMenuText } from '../nfl/home/NflHomeScreen';

@@ -48,7 +48,7 @@ import type { ColorPalette } from '../theme/colors';
 import { fonts } from '../theme/fonts';
 import { SEARCH_IN_TAB_BAR, TabBarSpaceContext, androidTabBarColors, tabBarSpaceFor } from './tabBar';
 import { GlassTabBar } from './GlassTabBar';
-import { SportSheet } from '../components/v2/SportSheet';
+import { SportSheet } from '../components/SportSheet';
 import { openSportSheet } from './sportSheet';
 import type { Match, NewsArticle } from '../data/types';
 
@@ -188,9 +188,6 @@ export type RootTabParamList = {
   Perfil: undefined;
   Buscar: undefined;
 };
-
-// Keep for backward compat (MatchDetailScreen imports this)
-export type RootStackParamList = PartidosStackParamList;
 
 const PartidosStack  = createNativeStackNavigator<PartidosStackParamList>();
 const FavoritosStack = createNativeStackNavigator<FavoritosStackParamList>();

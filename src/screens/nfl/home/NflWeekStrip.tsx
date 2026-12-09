@@ -10,7 +10,7 @@ import { ScrollView, StyleSheet, TouchableOpacity, View, type LayoutChangeEvent 
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../../ui/Text';
 import { lh, useV2 } from '../../../theme/v2';
-import { CalendarIcon } from '../../../ui/v2/icons';
+import { CalendarIcon } from '../../../ui/icons';
 import { haptics } from '../../../utils/haptics';
 import type { NflWeek } from '../../../services/nfl/read';
 import { nflRangeText, nflWeekLabel } from './nflLabels';

@@ -86,11 +86,6 @@ export async function getSearchableTeams(): Promise<SearchableTeam[]> {
   return POPULAR_TEAMS;
 }
 
-/** Popular national teams — instant. */
-export async function getSearchableNationalTeams(): Promise<SearchableTeam[]> {
-  return POPULAR_NATIONAL_TEAMS;
-}
-
 const TEAM_INDEX_CACHE_KEY = 'fb_team_index_v1';
 
 async function loadTeamIndex(): Promise<SearchableTeam[]> {
@@ -127,10 +122,6 @@ export async function getAllSearchableTeams(): Promise<SearchableTeam[]> {
 
 /** Popular players — instant. Anyone else is found through `searchRemote`. */
 export async function getSearchablePlayers(): Promise<SearchablePlayer[]> {
-  return POPULAR_PLAYERS;
-}
-
-export async function getAllSearchablePlayers(): Promise<SearchablePlayer[]> {
   return POPULAR_PLAYERS;
 }
 

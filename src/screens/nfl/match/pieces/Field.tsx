@@ -7,19 +7,18 @@
 // botón para compartirlo como imagen.
 import React, { useCallback, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Image } from 'expo-image';
 import Svg, { G, Line, Rect, Text as SvgText } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../../../ui/Text';
-import { BlkTitle } from '../../../../ui/v2/Blk';
-import { ShareIcon } from '../../../../ui/v2/icons';
-import { CaraJugador } from '../../../../ui/v2/CaraJugador';
-import { TeamLogo } from '../../../../ui/v2/TeamLogo';
+import { BlkTitle } from '../../../../ui/Blk';
+import { ShareIcon } from '../../../../ui/icons';
+import { CaraJugador } from '../../../../ui/CaraJugador';
+import { TeamLogo } from '../../../../ui/TeamLogo';
 import { lh, useV2 } from '../../../../theme/v2';
 import { nflLum } from '../../../../config/nflTeamColors';
 import { ShareBanner } from '../../../match/alin/ShareBanner';
 import type { NflTeamRef } from '../../../../services/nfl/types';
-import { initials, lastName, type NflPlayerInfo } from '../model';
+import { lastName, type NflPlayerInfo } from '../model';
 
 let ViewShot: any = null;
 let Sharing: any = null;

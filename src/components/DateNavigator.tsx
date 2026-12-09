@@ -4,7 +4,7 @@ import { Text } from '../ui/Text';
 import { useTranslation } from 'react-i18next';
 import i18n from '../i18n';
 import { lh, useV2 } from '../theme/v2';
-import { CalendarIcon } from '../ui/v2/icons';
+import { CalendarIcon } from '../ui/icons';
 import { haptics } from '../utils/haptics';
 
 const SCREEN_WIDTH = Dimensions.get('window').width;

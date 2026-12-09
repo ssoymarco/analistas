@@ -5,7 +5,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../../../ui/Text';
-import { TeamLogo } from '../../../../ui/v2/TeamLogo';
+import { TeamLogo } from '../../../../ui/TeamLogo';
 import { lh, useV2 } from '../../../../theme/v2';
 import type { NflView } from '../model';
 

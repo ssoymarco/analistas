@@ -15,7 +15,7 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../ui/Text';
 import { lh, useV2 } from '../../theme/v2';
-import { SportIcon } from '../../ui/v2/icons';
+import { SportIcon } from '../../ui/icons';
 import { useTabBarScrollProps } from '../../navigation/tabBar';
 import { AvisosTop, NavRow, Pc, Sec, SLabel, SwRow } from './parts';
 import { PermissionRow } from './PermissionRow';

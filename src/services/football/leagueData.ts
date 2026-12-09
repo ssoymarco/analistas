@@ -136,10 +136,6 @@ export async function getTopPlayers(seasonId: number): Promise<TopPlayersByCateg
   }
 }
 
-export async function getTopScorers(seasonId: number): Promise<TopPlayerRow[]> {
-  return (await getTopPlayers(seasonId)).goals;
-}
-
 // ── Season calendar ──────────────────────────────────────────────────────────
 
 const HOUR = 3600;

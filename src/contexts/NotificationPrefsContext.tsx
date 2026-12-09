@@ -59,11 +59,6 @@ export type MatchEventPrefKey =
   | 'matchReminder' | 'goals' | 'matchStart' | 'halftime' | 'matchEnd'
   | 'lineups' | 'yellowCards' | 'redCards' | 'substitutions' | 'var';
 
-export const MATCH_EVENT_KEYS: MatchEventPrefKey[] = [
-  'matchReminder', 'goals', 'matchStart', 'halftime', 'matchEnd',
-  'lineups', 'redCards', 'yellowCards', 'substitutions', 'var',
-];
-
 export type MatchEventOverrides = Record<string /* matchId */, Partial<Record<MatchEventPrefKey, boolean>>>;
 
 // Defaults aligned with the notification spec the user signed off on

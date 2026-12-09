@@ -3,16 +3,15 @@
 // fila de equipos (`.sides`), la barra de reparto (`.prob`), las cifras en
 // recuadro (`.tiles`), la tarjeta con encabezado (`.pc` / `.pch`), el rótulo de
 // grupo (`.nfgh`), el lugar en la liga (`.rkt`) y la nota al pie (`.cap`).
-import React, { useState } from 'react';
-import { Image } from 'expo-image';
+import React from 'react';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { Text } from '../../../../ui/Text';
-import { TeamLogo } from '../../../../ui/v2/TeamLogo';
-import { CaraJugador } from '../../../../ui/v2/CaraJugador';
+import { TeamLogo } from '../../../../ui/TeamLogo';
+import { CaraJugador } from '../../../../ui/CaraJugador';
 import { lh, useV2 } from '../../../../theme/v2';
 import type { NflTeamRef } from '../../../../services/nfl/types';
-import { initials, type NflPlayerInfo } from '../model';
+import { type NflPlayerInfo } from '../model';
 
 /** El balón dibujado de la liga (el proveedor no tiene logotipo de la NFL). */
 export function NflBall({ size = 16, color }: { size?: number; color?: string }) {

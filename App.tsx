@@ -25,7 +25,7 @@ import { OfflineBanner } from './src/components/OfflineBanner';
 import UpdateModal from './src/components/UpdateModal';
 import { useVersionCheck } from './src/hooks/useVersionCheck';
 import { handleEstadioNotificationResponse, initialize } from './src/services/notifications';
-import { initializeFCM, initializeFCMAtStartup, attachFCMHandlers } from './src/services/fcmInit';
+import { initializeFCMAtStartup, attachFCMHandlers } from './src/services/fcmInit';
 import { openPushNotification } from './src/utils/navigationRef';
 import { requestMatchMuteFromNotification } from './src/contexts/NotificationPrefsContext';
 import { initDeepLinks } from './src/utils/deepLinks';

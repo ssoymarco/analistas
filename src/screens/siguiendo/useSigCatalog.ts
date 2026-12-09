@@ -11,7 +11,7 @@
 //   - al buscar tres letras o más, la búsqueda del servidor suma sus respuestas.
 import type React from 'react';
 import { useEffect, useMemo, useState } from 'react';
-import type { SportId } from '../../ui/v2/icons';
+import type { SportId } from '../../ui/icons';
 import type { GameBellSport } from '../../services/sportNotif';
 import type { F1GpRow } from '../../services/f1/types';
 import {

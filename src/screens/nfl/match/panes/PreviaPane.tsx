@@ -6,7 +6,7 @@ import React, { useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../../../ui/Text';
-import { Blk, Kv } from '../../../../ui/v2/Blk';
+import { Blk, Kv } from '../../../../ui/Blk';
 import { lh, useV2 } from '../../../../theme/v2';
 import { FormDots } from '../../../match/previa/FormDots';
 import { NFL_COL, type NflOddsDoc, type NflTeamRef, type NflTeamSeasonTotals } from '../../../../services/nfl/types';
@@ -16,7 +16,6 @@ import {
   findByName,
   formOf,
   injOf,
-  initials,
   lastName,
   lineupOf,
   named,
@@ -28,15 +27,15 @@ import {
   type InjRow,
 } from '../model';
 import { useNflDoc, useNflPlayerSeasons } from '../useNflGame';
-import { CaraJugador } from '../../../../ui/v2/CaraJugador';
+import { CaraJugador } from '../../../../ui/CaraJugador';
 import { Face, GroupHead, Pc, Prob, Rank, Reason, TeamSides } from '../pieces/Bits';
 import { NflPredictions } from '../pieces/NflPredictions';
 import { useInjText } from '../pieces/injText';
 import { InfoBlk, subOf } from './ResumenPane';
 import { FollowGameCta } from '../../../avisos/GameBell';
 import { MeetingLine, useMeetings } from './HistorialPane';
-import { TablePath } from '../../../../ui/v2/TablePath';
-import { TeamLogo } from '../../../../ui/v2/TeamLogo';
+import { TablePath } from '../../../../ui/TablePath';
+import { TeamLogo } from '../../../../ui/TeamLogo';
 import { nflTablePath } from '../tablePath';
 
 const f1 = (x: number) => (Math.round(x * 10) / 10).toFixed(1);

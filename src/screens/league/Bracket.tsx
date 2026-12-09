@@ -4,8 +4,8 @@
 // partido de eliminatoria, donde su llave va resaltada.
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { TeamLogo } from '../../ui/v2/TeamLogo';
-import { Cuadro, ChampionCard as CuadroChampion, type CuadroCol, type CuadroTie } from '../../ui/v2/Cuadro';
+import { TeamLogo } from '../../ui/TeamLogo';
+import { Cuadro, ChampionCard as CuadroChampion, type CuadroCol, type CuadroTie } from '../../ui/Cuadro';
 import { translateNationalTeam } from '../../utils/nationalTeams';
 import type { CupLeg, CupRound, CupTie } from '../../services/football/rounds';
 import type { Team } from '../../data/types';

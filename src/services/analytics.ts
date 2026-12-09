@@ -69,22 +69,3 @@ export async function logScreenView(screenName: string): Promise<void> {
     addBreadcrumb('analytics', `logScreenView failed: ${screenName}`);
   }
 }
-
-/** Tag the current user with a stable id (the Firebase auth uid or anon id) so
- *  Analytics can compute returning-user retention. Never logs PII. */
-export async function setAnalyticsUserId(userId: string | null): Promise<void> {
-  try {
-    await analytics().setUserId(userId);
-  } catch {
-    /* no-op */
-  }
-}
-
-/** Set a user property (e.g. favorite team, fan level) for segmentation. */
-export async function setAnalyticsUserProperty(name: string, value: string | null): Promise<void> {
-  try {
-    await analytics().setUserProperty(name, value);
-  } catch {
-    /* no-op */
-  }
-}

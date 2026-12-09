@@ -98,11 +98,6 @@ function hexToRgb(hex: string): [number, number, number] {
   ];
 }
 
-function luminance(hex: string): number {
-  const [r, g, b] = hexToRgb(hex);
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b; // 0..255
-}
-
 /** Perceptual-ish RGB distance (0 = identical, ~441 = black↔white). */
 function colorDistance(a: string, b: string): number {
   const [r1, g1, b1] = hexToRgb(a);

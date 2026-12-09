@@ -6,7 +6,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../ui/Text';
 import { useV2 } from '../../theme/v2';
-import { ChevronDownIcon } from '../../ui/v2/icons';
+import { ChevronDownIcon } from '../../ui/icons';
 
 type T = (key: string, opts?: Record<string, unknown>) => string;
 

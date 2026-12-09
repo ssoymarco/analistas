@@ -4,22 +4,17 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../../ui/Text';
-import { Blk } from '../../../ui/v2/Blk';
-import { CaraJugador } from '../../../ui/v2/CaraJugador';
+import { Blk } from '../../../ui/Blk';
+import { CaraJugador } from '../../../ui/CaraJugador';
 import { fbPlayerPhoto } from '../../../../functions/src/shared/football/model';
-import { TeamLogo } from '../../../ui/v2/TeamLogo';
+import { TeamLogo } from '../../../ui/TeamLogo';
 import { lh, useV2 } from '../../../theme/v2';
 import { scoreFont } from '../../../theme/fonts';
 import { TEAM_KIT_COLORS } from '../../../config/teamKitColors';
 import { DEFAULT_AWAY, DEFAULT_HOME, teamColor } from '../../../utils/teamColors';
 import type { PlayerRating, Team } from '../../../data/types';
 import type { MatchPaneProps } from '../types';
-import { alphaColor, mixColor } from './calc';
 import { Cap, RatingChip } from './Bits';
-
-/** Iniciales: la primera letra de las dos primeras palabras. */
-const initials = (n: string) =>
-  n.replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ ]/g, '').split(' ').filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
 
 const POS_KEY: Record<string, string> = { POR: 'posG', DEF: 'posD', MED: 'posM', DEL: 'posF' };
 

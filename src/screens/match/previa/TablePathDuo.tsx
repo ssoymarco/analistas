@@ -5,8 +5,8 @@
 // mismo que usa el perfil de equipo: no gasta consultas al proveedor.
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { TeamLogo } from '../../../ui/v2/TeamLogo';
-import { TablePath } from '../../../ui/v2/TablePath';
+import { TeamLogo } from '../../../ui/TeamLogo';
+import { TablePath } from '../../../ui/TablePath';
 import { isCupLeague } from '../../../services/football/catalog';
 import { parseRound } from '../../../services/football/rounds';
 import { useLeagueFixtures } from '../../team/hooks';

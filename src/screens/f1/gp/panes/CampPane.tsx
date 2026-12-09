@@ -5,7 +5,7 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../../../../ui/Text';
 import { lh, useV2 } from '../../../../theme/v2';
-import { TeamLogo } from '../../../../ui/v2/TeamLogo';
+import { TeamLogo } from '../../../../ui/TeamLogo';
 import { F1_POINTS } from '../../../../services/f1/types';
 import type { GpCtx } from '../ctx';
 import { afterGP, beforeGP, hasRes, type TEntry, type TTable } from '../model';

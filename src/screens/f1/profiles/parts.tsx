@@ -8,12 +8,12 @@
 import React from 'react';
 import { Pressable, StyleSheet, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { Image } from 'expo-image';
-import { Silueta } from '../../../ui/v2/CaraJugador';
+import { Silueta } from '../../../ui/CaraJugador';
 import { Text } from '../../../ui/Text';
 import { lh, useV2, type V2Tokens } from '../../../theme/v2';
 import { scoreFont } from '../../../theme/fonts';
-import { RoundButton } from '../../../ui/v2/RoundButton';
-import { BackIcon, ShareIcon, SportIcon } from '../../../ui/v2/icons';
+import { RoundButton } from '../../../ui/RoundButton';
+import { BackIcon, ShareIcon, SportIcon } from '../../../ui/icons';
 
 // ── Colores ─────────────────────────────────────────────────────────────────
 

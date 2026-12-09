@@ -11,7 +11,7 @@
 // NBA pasa a abrir en Favoritos.
 import { useEffect, useSyncExternalStore } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import type { SportId } from '../ui/v2/icons';
+import type { SportId } from '../ui/icons';
 import { useFavorites } from '../contexts/FavoritesContext';
 
 const CHOSEN_KEY = 'v2.chosenSport';
@@ -28,10 +28,6 @@ const subscribe = (l: () => void) => {
   };
 };
 const notify = () => listeners.forEach(l => l());
-
-export function getCurrentSport(): SportId {
-  return current;
-}
 
 /**
  * Cambia el deporte que se ve. `remember`: la persona lo eligió (menú, hoja,

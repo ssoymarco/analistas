@@ -18,7 +18,12 @@ import type {
   MatchPrediction, MatchStatus, MissingPlayer, PlayerRating, Team, TeamFormEntry,
 } from '../../data/types';
 import {
-  DEAD_STATE_ID, localDateOf, localTimeOf, displayTeam, shortNameFor, statusFromShort, stateLabelFromShort,
+  DEAD_STATE_ID,
+  localDateOf,
+  localTimeOf,
+  displayTeam,
+  statusFromShort,
+  stateLabelFromShort,
   utcStringOf,
 } from './base';
 import { parseRound } from './rounds';

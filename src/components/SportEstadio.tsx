@@ -7,7 +7,7 @@ import React, { useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../ui/Text';
-import { RoundButton } from '../ui/v2/RoundButton';
+import { RoundButton } from '../ui/RoundButton';
 import { haptics } from '../utils/haptics';
 import { EstadioSheet } from './EstadioSheet';
 import { startSportEstadio, stopSportEstadio, useSportEstadio, type SpEstadioSport } from '../services/sportEstadio';

@@ -1,7 +1,7 @@
 // Día sin partidos de básquetbol, igual al del prototipo (`.empty.es` y `.jmp`
 // de `bkHome()`): el balón, «Hoy no hay partidos de NBA» / «Este día no hay
 // partidos de NBA» y dos botones para saltar al último y al próximo día con
-// partidos. Es la pieza de fútbol (components/v2/home/EmptyDay) con el balón y
+// partidos. Es la pieza de fútbol (components/home/EmptyDay) con el balón y
 // la frase del básquetbol.
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';

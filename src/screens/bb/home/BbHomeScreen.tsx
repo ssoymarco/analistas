@@ -16,10 +16,10 @@ import type { TFunction } from 'i18next';
 import { Text } from '../../../ui/Text';
 import { lh, useV2 } from '../../../theme/v2';
 import { SkeletonPartidos } from '../../../components/Skeleton';
-import { SportHeader } from '../../../components/v2/SportHeader';
-import { SportMenu } from '../../../components/v2/SportMenu';
-import { GoTodayButton, GO_TODAY_MIN_DAYS } from '../../../components/v2/GoTodayButton';
-import { shortDay } from '../../../components/v2/home/EmptyDay';
+import { SportHeader } from '../../../components/SportHeader';
+import { SportMenu } from '../../../components/SportMenu';
+import { GoTodayButton, GO_TODAY_MIN_DAYS } from '../../../components/GoTodayButton';
+import { shortDay } from '../../../components/home/EmptyDay';
 import { DateNavigator, formatFullDate } from '../../../components/DateNavigator';
 import { CalendarPicker } from '../../../components/CalendarPicker';
 import { useFavorites } from '../../../contexts/FavoritesContext';
@@ -38,7 +38,7 @@ import { BB_LEAGUE_SHORT, bbStage } from '../labels';
 import { BbCard, bbUnplayedToast } from './BbCard';
 import { BbOffRows, BbOffSeason, bbOutLeagues } from './BbOff';
 import { useBbCounts, useBbDay, useBbLeagues, useLmpHalf2 } from './useBbHome';
-import { SwipeView, shiftIsoDay } from '../../../ui/v2/SwipeView';
+import { SwipeView, shiftIsoDay } from '../../../ui/SwipeView';
 import { haptics } from '../../../utils/haptics';
 
 function isoDay(d: Date): string {

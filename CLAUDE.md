@@ -1,5 +1,17 @@
 # Analistas
 
+## Orden y limpieza del código (regla del dueño, 9-dic-2026)
+
+Antes de escribir código, lee `docs/ESTRUCTURA.md`. Es obligatoria para cualquier persona o IA.
+
+- **No se deja código muerto.** Lo que se reemplaza o se quita de la app se borra en el mismo cambio, completo: pantalla,
+  ruta, piezas, servicios, textos en los 7 idiomas, imágenes y lo guardado en el teléfono. Git guarda el historial.
+- **No se construye encima de lo viejo ni se duplica.** Primero se busca si ya existe una pieza que lo haga.
+- **Cada cosa en su carpeta**, según el mapa de `docs/ESTRUCTURA.md`. Sin carpetas ni nombres de transición («v2»,
+  «nuevo», «old»).
+- Antes de terminar un cambio: `npx tsc --noEmit` y `npx tsc --noEmit --noUnusedLocals` sin nada nuevo, y ningún
+  archivo de `src/` sin que alguien lo importe.
+
 ## Multideporte
 
 Antes de diseñar o construir cualquier deporte (o de tocar el prototipo en `docs/prototipos/f1/`), lee

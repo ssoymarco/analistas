@@ -17,7 +17,6 @@ import type { NflPaneProps } from '../ctx';
 import {
   depthOf,
   everyone,
-  GOF,
   GRPS,
   injOf,
   lineupOf,

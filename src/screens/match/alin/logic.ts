@@ -2,7 +2,7 @@
 // (`pitch`, `pshort`, `rtCls` y `paneAlin` de `fb.js`).
 import { TEAM_KIT_COLORS } from '../../../config/teamKitColors';
 import { DEFAULT_AWAY, DEFAULT_HOME, teamColor } from '../../../utils/teamColors';
-import type { LineupPlayer, MatchEvent, MatchLineup, Team } from '../../../data/types';
+import type { LineupPlayer, MatchLineup, Team } from '../../../data/types';
 
 /** Color de la calificación: 8+ destacado, 7 bien, 6 regular, menos flojo. */
 export const RATING_COLORS = { a: '#059669', b: '#2563eb', c: '#b45309', d: '#b91c1c' } as const;
@@ -13,15 +13,6 @@ export const ratingClass = (v: number): RatingClass => (v >= 8 ? 'a' : v >= 7 ? 
 /** El color propio de cada equipo en la cancha (sin corregir si se parecen: cada mitad es de un equipo). */
 export function pitchColor(team: Team, isHome: boolean): string {
   return TEAM_KIT_COLORS[Number(team.id)]?.[0] ?? teamColor(team.shortName) ?? (isHome ? DEFAULT_HOME : DEFAULT_AWAY);
-}
-
-/** Número oscuro sobre colores claros y blanco sobre los demás. */
-export function numberColor(hex: string): string {
-  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
-  if (!m) return '#fff';
-  const n = parseInt(m[1], 16);
-  const lum = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
-  return lum > 0.62 ? '#111' : '#fff';
 }
 
 const PARTICLE = /^(de|del|da|dos|di|van|von|der|den|ten|el|al|la|le|mac|mc|st\.?)$/i;
@@ -90,13 +81,6 @@ export const f1 = (x: number) => (Math.round(x * 10) / 10).toFixed(1);
 /** Sin formación (o con titulares sin lugar en ella) no hay dónde poner a cada uno: van en lista. */
 export function hasNoGrid(lineups: MatchLineup[]): boolean {
   return lineups.some(l => !l.formation || l.formation === '?' || l.starters.some(p => !p.formationRow));
-}
-
-/** Minuto en que entró cada suplente (por nombre, como llega en los cambios). */
-export function enteredAt(events: MatchEvent[], side: 'home' | 'away'): Map<string, number> {
-  const m = new Map<string, number>();
-  for (const e of events) if (e.type === 'sub' && e.team === side && e.player) m.set(e.player, e.minute);
-  return m;
 }
 
 /** Titulares por línea para la lista sin formación. */

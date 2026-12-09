@@ -9,7 +9,7 @@ import Svg, { Circle, G, Line, Path, Rect, Text as SvgText } from 'react-native-
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { Text } from '../../../../ui/Text';
-import { Blk } from '../../../../ui/v2/Blk';
+import { Blk } from '../../../../ui/Blk';
 import { lh, useV2 } from '../../../../theme/v2';
 import { fonts } from '../../../../theme/fonts';
 import { Cap } from '../../../nfl/match/pieces/Bits';

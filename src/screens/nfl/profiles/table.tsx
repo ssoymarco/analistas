@@ -7,7 +7,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../../ui/Text';
 import { lh, useV2 } from '../../../theme/v2';
-import { TeamLogo } from '../../../ui/v2/TeamLogo';
+import { TeamLogo } from '../../../ui/TeamLogo';
 import { TSeg } from '../../team/parts';
 import { SubH } from '../../match/tabla/Parts';
 import { ordinal } from '../../../utils/ordinal';

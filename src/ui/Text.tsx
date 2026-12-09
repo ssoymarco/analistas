@@ -6,7 +6,6 @@
 // familia (por ejemplo las cifras condensadas de un marcador), se respeta.
 import React from 'react';
 import {
-  Animated,
   StyleSheet,
   Text as RNText,
   TextInput as RNTextInput,
@@ -29,9 +28,6 @@ export const TextInput = React.forwardRef<RNTextInput, TextInputProps>(function 
 ) {
   return <RNTextInput ref={ref} {...rest} style={[base.text, style]} />;
 });
-
-/** Sustituye a `Animated.Text`. */
-export const AnimatedText = Animated.createAnimatedComponent(Text);
 
 // Los mismos nombres sirven como tipo (por ejemplo en `useRef<TextInput>`).
 export type Text = RNText;

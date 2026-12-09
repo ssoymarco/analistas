@@ -6,8 +6,8 @@
 // partido de postemporada y la pestaña Playoffs del perfil de liga.
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { TeamLogo } from '../../../ui/v2/TeamLogo';
-import { Cuadro, type CuadroCol } from '../../../ui/v2/Cuadro';
+import { TeamLogo } from '../../../ui/TeamLogo';
+import { Cuadro, type CuadroCol } from '../../../ui/Cuadro';
 import type { NflIndexGameRow, NflIndexTeam } from '../../../services/nfl/types';
 
 /** Las rondas del cuadro por la clave de su semana (el Pro Bowl no entra). */

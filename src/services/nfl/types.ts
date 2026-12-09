@@ -77,15 +77,11 @@ import {
   parsePlayerGame,
   parseRound,
   parseScoreSample,
-  parseStatsSample,
-  parseTeamGame,
   type NflIndexGame,
   type NflPlayerGame,
   type NflRound,
   type NflScoreSample,
   type NflStage,
-  type NflStatsSample,
-  type NflTeamGame,
 } from '../../../functions/src/shared/nfl/model';
 
 /** Lectura de una semana de nfl_season_index.rounds. */
@@ -151,24 +147,6 @@ export function readScoreSample(raw: NflScoreSample): NflScoreSampleRow {
   return { at: s[0], quarter: s[1], clockLeft: s[2] < 0 ? null : s[2], home: s[3], away: s[4] };
 }
 
-/** Lectura de las estadísticas de equipo en vivo (nfl_game_details.statsTimeline): base del índice de presión por tramo. */
-export interface NflStatsSampleRow {
-  at: number;
-  quarter: number;
-  clockLeft: number | null;
-  home: { yards: number; firstDowns: number; plays: number; redZoneAtt: number; sacks: number; turnovers: number };
-  away: { yards: number; firstDowns: number; plays: number; redZoneAtt: number; sacks: number; turnovers: number };
-}
-
-export function readStatsSample(raw: NflStatsSample): NflStatsSampleRow {
-  const s = parseStatsSample(raw);
-  return {
-    at: s[0], quarter: s[1], clockLeft: s[2] < 0 ? null : s[2],
-    home: { yards: s[3], firstDowns: s[5], plays: s[7], redZoneAtt: s[9], sacks: s[11], turnovers: s[13] },
-    away: { yards: s[4], firstDowns: s[6], plays: s[8], redZoneAtt: s[10], sacks: s[12], turnovers: s[14] },
-  };
-}
-
 /** Lectura de un partido del registro de un jugador (nfl_player_seasons.games): el `log` del prototipo. */
 export interface NflPlayerGameRow {
   gameId: string;
@@ -197,38 +175,4 @@ export function readPlayerGame(gameId: string, raw: NflPlayerGame): NflPlayerGam
 /** Partidos de un jugador ordenados por fecha. */
 export function playerGamesSorted(games: Record<string, NflPlayerGame>): NflPlayerGameRow[] {
   return Object.entries(games ?? {}).map(([id, raw]) => readPlayerGame(id, raw)).sort((a, b) => a.timestamp - b.timestamp);
-}
-
-/** Lectura de un partido de un equipo (nfl_team_seasons.games). */
-export interface NflTeamGameRow {
-  gameId: string;
-  timestamp: number;
-  opponentId: string;
-  isHome: boolean;
-  stage: NflStage;
-  /** pf pa yds ydsA pas pasA rus rusA to tk sk skA m3 a3 mr ar. */
-  stats: Record<string, number>;
-}
-
-export function readTeamGame(gameId: string, raw: NflTeamGame): NflTeamGameRow {
-  const v = parseTeamGame(raw);
-  const stats: Record<string, number> = {};
-  for (const [k, x] of Object.entries(v)) {
-    if (['ts', 'oppId', 'isHome', 'stage'].includes(k)) continue;
-    stats[k] = Number(x) || 0;
-  }
-  return {
-    gameId, timestamp: Number(v.ts), opponentId: String(v.oppId), isHome: Number(v.isHome) === 1,
-    stage: String(v.stage) as NflStage, stats,
-  };
-}
-
-/** "Semana 13" → "Sem 13" (como el calendario de equipo del prototipo). */
-export function shortRoundLabel(label: string): string {
-  return label.replace('Semana', 'Sem');
-}
-
-/** Récord "10-1" o "8-8-1" con empates. */
-export function recordText(won: number, lost: number, ties: number): string {
-  return ties ? `${won}-${lost}-${ties}` : `${won}-${lost}`;
 }

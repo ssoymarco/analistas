@@ -15,7 +15,7 @@ import { useTranslation } from 'react-i18next';
 import { Text } from '../../../ui/Text';
 import { lh, useV2, type V2Tokens } from '../../../theme/v2';
 import { scoreFont } from '../../../theme/fonts';
-import { Blk, Note } from '../../../ui/v2/Blk';
+import { Blk, Note } from '../../../ui/Blk';
 import { SeasonPill, seasonWord } from '../../league/SeasonPill';
 import { SeasonSheet } from '../../league/SeasonSheet';
 import { bbhSeasons } from '../../../services/baseball/history';

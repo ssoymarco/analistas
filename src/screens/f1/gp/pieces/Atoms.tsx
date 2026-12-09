@@ -12,10 +12,10 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { Image } from 'expo-image';
-import { Silueta } from '../../../../ui/v2/CaraJugador';
+import { Silueta } from '../../../../ui/CaraJugador';
 import { Text } from '../../../../ui/Text';
 import { lh, useV2 } from '../../../../theme/v2';
-import { alphaColor, mixColor } from '../../../match/resumen/calc';
+import { mixColor } from '../../../match/resumen/calc';
 import type { F1Driver } from '../../../../services/f1/types';
 import { cdText } from '../model';
 
@@ -108,9 +108,6 @@ export function Wait({ big, title, cdTo, body, children }: { big: string; title:
     </View>
   );
 }
-
-/** Lo que se repite en los renglones de tablas: fondo verde si es tuyo. */
-export const meBg = (on: boolean, emeraldDim: string) => (on ? { backgroundColor: emeraldDim } : null);
 
 const s = StyleSheet.create({
   dv: { overflow: 'hidden', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },

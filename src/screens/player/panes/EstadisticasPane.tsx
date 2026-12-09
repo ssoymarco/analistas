@@ -5,7 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../../ui/Text';
 import { lh, useV2 } from '../../../theme/v2';
-import { Blk } from '../../../ui/v2/Blk';
+import { Blk } from '../../../ui/Blk';
 import { Chips, RingStat, Seg2, StatBar, Tiles } from '../parts';
 import { f1, pc, totals } from '../model';
 import type { PlayerPaneProps } from '../types';

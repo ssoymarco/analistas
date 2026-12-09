@@ -16,9 +16,6 @@ export const fonts = {
   score: 'Barlow Condensed',
 } as const;
 
-/** Cifras del mismo ancho, para que los marcadores y las tablas no brinquen. */
-export const tabularNums: TextStyle = { fontVariant: ['tabular-nums'] };
-
 /**
  * Estilo de un marcador o una cifra grande. `size` es el tamaño que tendría en
  * Geist: Barlow Condensed se dibuja un 12 % más grande para ocupar el mismo

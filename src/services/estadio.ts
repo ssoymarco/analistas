@@ -23,8 +23,13 @@ import { fcmReady } from './fcmInit';
 import { rivalEventsFromPrefs, teamEventsFromPrefs } from './fcmTopics';
 import { FAVORITES_KEYS } from './football/legacyMigration';
 import {
-  bumpedDelay, ESTADIO_DEFAULT_DELAY, ESTADIO_DELAYS, MATCH_SESSION_DELAY,
-  type EstadioClass, type EstadioRequest, type EstadioResponse, type EstadioRivalEvent,
+  ESTADIO_DEFAULT_DELAY,
+  ESTADIO_DELAYS,
+  MATCH_SESSION_DELAY,
+  type EstadioClass,
+  type EstadioRequest,
+  type EstadioResponse,
+  type EstadioRivalEvent,
 } from '../../functions/src/shared/football/estadio';
 
 export { ESTADIO_DELAYS, ESTADIO_DEFAULT_DELAY };
@@ -322,11 +327,6 @@ export async function refreshEstadioWantsNow(): Promise<void> {
     // The server no longer has it (the match ended): stop showing it here too.
     if (res && !res.active) await setSession(matchId, null);
   }
-}
-
-/** The delay "me spoileó" would lead to (for labels). */
-export function nextEstadioDelay(delayMin: number): number {
-  return bumpedDelay(delayMin);
 }
 
 /** The user silenced a match: if the mode was on there, end it and stay muted. */

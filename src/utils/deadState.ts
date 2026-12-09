@@ -29,13 +29,6 @@ const CANCELLED_LIKE = new Set([12, 15, 20]); // cancelado/abandonado/eliminado
  *  aplazamiento (10) manda el partido a otro día y ahí "Aplazado" es correcto. */
 const PRE_KICKOFF_LIKE = new Set([DELAYED]);
 
-/** ¿El stateId corresponde a un partido cancelado/pospuesto/retrasado (no un
- *  final real)? */
-export function isDeadStateId(stateId: number | null | undefined): boolean {
-  const id = Number(stateId);
-  return id === POSTPONED || CANCELLED_LIKE.has(id) || PRE_KICKOFF_LIKE.has(id);
-}
-
 /** ¿El partido está "muerto" pero AÚN VA A JUGARSE (retrasado/por confirmar)?
  *  Los callers deben renderizar previa — hora/pastilla de retraso — y NUNCA el
  *  marcador, que sería 0-0 y engañoso. */

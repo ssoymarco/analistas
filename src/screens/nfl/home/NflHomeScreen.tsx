@@ -19,9 +19,9 @@ import type { TFunction } from 'i18next';
 import { Text } from '../../../ui/Text';
 import { lh, useV2 } from '../../../theme/v2';
 import { SkeletonPartidos } from '../../../components/Skeleton';
-import { SportHeader } from '../../../components/v2/SportHeader';
-import { SportMenu } from '../../../components/v2/SportMenu';
-import { GoTodayButton } from '../../../components/v2/GoTodayButton';
+import { SportHeader } from '../../../components/SportHeader';
+import { SportMenu } from '../../../components/SportMenu';
+import { GoTodayButton } from '../../../components/GoTodayButton';
 import { SEARCH_IN_TAB_BAR, useTabBarScrollProps } from '../../../navigation/tabBar';
 import { setSportStatus } from '../../../navigation/sportSheet';
 import type { PartidosStackParamList } from '../../../navigation/AppNavigator';
@@ -32,7 +32,7 @@ import { NflBall } from './NflBall';
 import { NflWeekStrip } from './NflWeekStrip';
 import { nflDayTitle, nflJoin, nflRangeText, nflStageLabel, nflWeekLabel } from './nflLabels';
 import { useNflIndex, useNflWeek } from './useNflHome';
-import { SwipeView } from '../../../ui/v2/SwipeView';
+import { SwipeView } from '../../../ui/SwipeView';
 import { haptics } from '../../../utils/haptics';
 
 /** Lo que dice el menú de deportes junto a NFL (`NF.menu()`): «● En vivo» o el nombre de la semana en curso. */

@@ -8,7 +8,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../../ui/Text';
 import { lh, useV2 } from '../../../theme/v2';
-import { Blk } from '../../../ui/v2/Blk';
+import { Blk } from '../../../ui/Blk';
 import { Cap, Pc } from '../../bk/profiles/parts';
 import type { F1HistoryRace, F1HistorySeasonDoc, F1SeasonDoc } from '../../../services/f1/types';
 import { Chh, Chr, Dv, Small, TLogo, Tk } from './parts';

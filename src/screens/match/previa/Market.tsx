@@ -3,7 +3,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../../ui/Text';
-import { Blk, Kv } from '../../../ui/v2/Blk';
+import { Blk, Kv } from '../../../ui/Blk';
 import { lh, useV2 } from '../../../theme/v2';
 import type { LeagueStanding } from '../../../data/types';
 import type { MatchColors } from '../../../utils/matchColors';

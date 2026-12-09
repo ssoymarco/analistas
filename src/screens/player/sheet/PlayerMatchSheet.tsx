@@ -10,21 +10,16 @@ import { useTranslation } from 'react-i18next';
 import { Text } from '../../../ui/Text';
 import { lh, useV2 } from '../../../theme/v2';
 import { scoreFont } from '../../../theme/fonts';
-import { Glass } from '../../../ui/v2/Glass';
-import { Kv, Note } from '../../../ui/v2/Blk';
-import { CaraJugador } from '../../../ui/v2/CaraJugador';
-import { TeamLogo } from '../../../ui/v2/TeamLogo';
+import { Glass } from '../../../ui/Glass';
+import { Kv, Note } from '../../../ui/Blk';
+import { CaraJugador } from '../../../ui/CaraJugador';
+import { TeamLogo } from '../../../ui/TeamLogo';
 import { TEAM_KIT_COLORS } from '../../../config/teamKitColors';
 import { DEFAULT_AWAY, DEFAULT_HOME, teamColor } from '../../../utils/teamColors';
-import { alphaColor, mixColor } from '../../match/resumen/calc';
 import { RatingChip } from '../../match/resumen/Bits';
 import type { SheetPlayer } from './logic';
 
 const IOS = Platform.OS === 'ios';
-
-/** Iniciales: la primera letra de las dos primeras palabras. */
-const initials = (n: string) =>
-  n.replace(/[^\p{L} ]/gu, '').split(' ').filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
 
 export function PlayerMatchSheet({
   player,

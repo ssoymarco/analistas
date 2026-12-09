@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { Text } from '../../../ui/Text';
 import { lh, useV2 } from '../../../theme/v2';
 import { scoreFont } from '../../../theme/fonts';
-import { TeamLogo } from '../../../ui/v2/TeamLogo';
+import { TeamLogo } from '../../../ui/TeamLogo';
 import type { BkTeamRef } from '../../../services/basketball/types';
 import { Av, Pc, TRow, st, type Col } from './parts';
 import type { Item } from './model';

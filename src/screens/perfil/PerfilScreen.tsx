@@ -12,7 +12,7 @@
 //   - «Deportes que ves» (después de la 2.0, decisión del dueño del 6-dic-2026);
 //   - «Usar mi correo» (no hay registro con correo).
 // Lo de Titular solo aparece cuando la tienda está lista (o ya eres Titular).
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Alert, Linking, Platform, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
@@ -23,8 +23,8 @@ import Constants from 'expo-constants';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../ui/Text';
 import { lh, useV2 } from '../../theme/v2';
-import { RoundButton } from '../../ui/v2/RoundButton';
-import { BellIcon } from '../../ui/v2/icons';
+import { RoundButton } from '../../ui/RoundButton';
+import { BellIcon } from '../../ui/icons';
 import { useTabBarScrollProps } from '../../navigation/tabBar';
 import type { PerfilStackParamList } from '../../navigation/AppNavigator';
 import { useDarkMode, type ThemeMode } from '../../contexts/DarkModeContext';
@@ -513,7 +513,6 @@ const s = StyleSheet.create({
   aplvTx: { flex: 1, minWidth: 0 },
   aplvB: { fontSize: 14.5, fontWeight: '800', lineHeight: lh(14.5) },
   aplvS: { fontSize: 11.5, lineHeight: lh(11.5) },
-
 
   apst: { borderRadius: 14, padding: 14, gap: 10 },
   apstH: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },

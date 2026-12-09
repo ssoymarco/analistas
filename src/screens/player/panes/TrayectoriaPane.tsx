@@ -7,7 +7,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../../ui/Text';
 import { lh, useV2 } from '../../../theme/v2';
-import { Blk, Kv, Note } from '../../../ui/v2/Blk';
+import { Blk, Kv, Note } from '../../../ui/Blk';
 import { RatingChip } from '../../match/alin/RatingChip';
 import { StCol, Track } from '../parts';
 import type { PlayerPaneProps } from '../types';

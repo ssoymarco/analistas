@@ -8,7 +8,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../../ui/Text';
 import { lh, useV2 } from '../../../theme/v2';
-import { Note } from '../../../ui/v2/Blk';
+import { Note } from '../../../ui/Blk';
 import { getLeagueDisplayName } from '../../../config/leagues';
 import type { PartidosStackParamList } from '../../../navigation/AppNavigator';
 import type { RecentMatch } from '../../../hooks/useTeamDetail';

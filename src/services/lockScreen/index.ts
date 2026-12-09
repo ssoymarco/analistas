@@ -41,7 +41,6 @@ import {
 import {
   LIVE_ACTIVITY_CONTRACT_V3,
   LIVE_ACTIVITY_MAX,
-  type LiveActivitySport,
   type MatchActivityState,
 } from '../../data/liveActivityContract';
 import { getDeviceId, getUidEventually, registrationRef, writeRegistration } from '../../hooks/useLiveActivity';
@@ -521,5 +520,3 @@ export function lockFollowsOf(followedTeamIds: string[], followedSportKeys: stri
   }
   return { follows: follows.slice(0, LIST_MAX), crests };
 }
-
-export const lockSportOf = (key: string): LiveActivitySport => sportOfKey(key);

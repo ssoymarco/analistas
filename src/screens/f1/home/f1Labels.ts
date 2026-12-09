@@ -75,13 +75,6 @@ export function tzCity(t: TFunction): string {
   return t(`f1h.tz.${tz.replace(/\//g, '_')}`, { defaultValue: fallback });
 }
 
-/** «Pérez», «Pérez y Ferrari», «Pérez y 2 más» (`joinEs` de `f1Why`). */
-export function whoText(names: string[], t: TFunction): string {
-  if (names.length > 2) return t('f1h.why.more', { a: names[0], n: names.length - 1 });
-  if (names.length === 2) return t('f1h.why.two', { a: names[0], b: names[1] });
-  return t('f1h.why.one', { a: names[0] });
-}
-
 /** «Ganó», «Pole», «El más rápido» bajo la abreviatura del ganador en Favoritos. */
 export function winWord(k: F1SessionKind, t: TFunction): string {
   return t(k === 'race' || k === 'spr' ? 'f1h.fav.won' : k === 'q' || k === 'sq' ? 'f1h.fav.pole' : 'f1h.fav.fastest');

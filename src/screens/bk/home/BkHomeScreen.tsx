@@ -19,10 +19,10 @@ import { useTranslation } from 'react-i18next';
 import { Text } from '../../../ui/Text';
 import { lh, useV2 } from '../../../theme/v2';
 import { SkeletonPartidos } from '../../../components/Skeleton';
-import { SportHeader } from '../../../components/v2/SportHeader';
-import { SportMenu } from '../../../components/v2/SportMenu';
-import { GoTodayButton, GO_TODAY_MIN_DAYS } from '../../../components/v2/GoTodayButton';
-import { shortDay } from '../../../components/v2/home/EmptyDay';
+import { SportHeader } from '../../../components/SportHeader';
+import { SportMenu } from '../../../components/SportMenu';
+import { GoTodayButton, GO_TODAY_MIN_DAYS } from '../../../components/GoTodayButton';
+import { shortDay } from '../../../components/home/EmptyDay';
 import { DateNavigator, formatFullDate } from '../../../components/DateNavigator';
 import { CalendarPicker } from '../../../components/CalendarPicker';
 import { SEARCH_IN_TAB_BAR, useTabBarScrollProps } from '../../../navigation/tabBar';
@@ -34,7 +34,7 @@ import { BkCard, BkLiveBadge } from './BkCard';
 import { BkEmptyDay } from './BkEmptyDay';
 import { bkCompLabel } from './bkLabels';
 import { useBkCounts, useBkDay, useBkIndexes } from './useBkDay';
-import { SwipeView, shiftIsoDay } from '../../../ui/v2/SwipeView';
+import { SwipeView, shiftIsoDay } from '../../../ui/SwipeView';
 import { haptics } from '../../../utils/haptics';
 
 function isoDay(d: Date): string {

@@ -2,7 +2,7 @@
 // está abierta (la abre la primera pestaña de la barra) y lo que se dice junto
 // a cada deporte en la hoja y en el menú («41 partidos hoy», «● En vivo»…).
 import { useSyncExternalStore } from 'react';
-import type { SportId } from '../ui/v2/icons';
+import type { SportId } from '../ui/icons';
 
 export type SportStatus = { text: string; live?: boolean };
 

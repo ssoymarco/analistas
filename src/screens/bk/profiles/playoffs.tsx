@@ -7,7 +7,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../../ui/Text';
 import { lh, useV2, type V2Tokens } from '../../../theme/v2';
-import { TeamLogo } from '../../../ui/v2/TeamLogo';
+import { TeamLogo } from '../../../ui/TeamLogo';
 import type { BkTeamRef } from '../../../services/basketball/types';
 import type { BkSeasonIndex } from '../../../services/basketball/read';
 import { BkPoCuadro } from '../match/cuadro';

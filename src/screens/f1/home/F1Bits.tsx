@@ -5,7 +5,7 @@
 import React from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Image } from 'expo-image';
-import { Silueta } from '../../../ui/v2/CaraJugador';
+import { Silueta } from '../../../ui/CaraJugador';
 import { Text } from '../../../ui/Text';
 import { lh, useV2 } from '../../../theme/v2';
 import type { F1SeasonDoc } from '../../../services/f1/types';

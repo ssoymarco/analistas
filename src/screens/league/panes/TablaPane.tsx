@@ -6,7 +6,7 @@ import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../../ui/Text';
-import { Blk, Note } from '../../../ui/v2/Blk';
+import { Blk, Note } from '../../../ui/Blk';
 import { useV2 } from '../../../theme/v2';
 import { parseRound } from '../../../services/football/rounds';
 import { translateNationalTeam } from '../../../utils/nationalTeams';

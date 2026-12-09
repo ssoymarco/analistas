@@ -7,14 +7,13 @@
 // guarda las cifras de temporada de cada jugador, así que esa parte no se dibuja.
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Image } from 'expo-image';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../../ui/Text';
 import { lh, useV2 } from '../../../theme/v2';
-import { Note } from '../../../ui/v2/Blk';
-import { CaraJugador } from '../../../ui/v2/CaraJugador';
+import { Note } from '../../../ui/Blk';
+import { CaraJugador } from '../../../ui/CaraJugador';
 import { isImageUri } from '../../../utils/imageUri';
 import type { PartidosStackParamList } from '../../../navigation/AppNavigator';
 import type { SquadPlayer } from '../../../hooks/useTeamDetail';
@@ -22,9 +21,6 @@ import { Sec, SubH } from '../parts';
 import type { TeamPaneProps } from '../types';
 
 const GROUPS = ['POR', 'DEF', 'MED', 'DEL', 'JUG'] as const;
-
-/** Iniciales para cuando el jugador no tiene foto. */
-const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
 
 export function PlantillaPane({ data }: TeamPaneProps) {
   const v = useV2();

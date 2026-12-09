@@ -12,12 +12,12 @@ import { useTranslation } from 'react-i18next';
 import { Text } from '../../../ui/Text';
 import { useV2 } from '../../../theme/v2';
 import { scoreFont } from '../../../theme/fonts';
-import { RoundButton } from '../../../ui/v2/RoundButton';
-import { BackIcon } from '../../../ui/v2/icons';
-import { TeamLogo } from '../../../ui/v2/TeamLogo';
+import { RoundButton } from '../../../ui/RoundButton';
+import { BackIcon } from '../../../ui/icons';
+import { TeamLogo } from '../../../ui/TeamLogo';
 import { reportTabBarScroll, useTabBarSpace } from '../../../navigation/tabBar';
 import { haptics } from '../../../utils/haptics';
-import { SwipeView } from '../../../ui/v2/SwipeView';
+import { SwipeView } from '../../../ui/SwipeView';
 import { PTabs } from './parts';
 
 /** Desde cuánto desplazamiento aparece el nombre chico arriba (`top.compact`). */

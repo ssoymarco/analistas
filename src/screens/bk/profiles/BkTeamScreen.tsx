@@ -5,8 +5,7 @@ import React, { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SkeletonPane } from '../../../components/Skeleton';
 import { useTranslation } from 'react-i18next';
-import { useV2 } from '../../../theme/v2';
-import { Note } from '../../../ui/v2/Blk';
+import { Note } from '../../../ui/Blk';
 import { ordinal } from '../../../utils/ordinal';
 import type { BkPlayerSeasonDoc, BkStandingRow, BkTeamRef } from '../../../services/basketball/types';
 import {

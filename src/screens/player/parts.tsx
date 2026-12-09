@@ -3,12 +3,11 @@
 // recuadros de cifras, filtros, selector, insignia de resultado y la foto.
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import { Image } from 'expo-image';
 import Svg, { Circle } from 'react-native-svg';
 import { Text } from '../../ui/Text';
 import { lh, useV2 } from '../../theme/v2';
 import { scoreFont } from '../../theme/fonts';
-import { CaraJugador } from '../../ui/v2/CaraJugador';
+import { CaraJugador } from '../../ui/CaraJugador';
 import { isImageUri } from '../../utils/imageUri';
 
 /** Distancia entre dos colores `#rrggbb` (0 a 441). */

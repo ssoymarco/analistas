@@ -15,7 +15,7 @@ import * as Haptics from 'expo-haptics';
 import { Text } from '../ui/Text';
 import { useV2 } from '../theme/v2';
 import { openSportSheet } from './sportSheet';
-import { Glass } from '../ui/v2/Glass';
+import { Glass } from '../ui/Glass';
 import {
   TAB_BAR_ANIM_MS,
   TAB_BAR_GAP,

@@ -3,7 +3,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../../../../ui/Text';
-import { TeamLogo } from '../../../../ui/v2/TeamLogo';
+import { TeamLogo } from '../../../../ui/TeamLogo';
 import { lh, useV2 } from '../../../../theme/v2';
 import type { BkTeamRef } from '../../../../services/basketball/types';
 

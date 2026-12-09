@@ -66,22 +66,6 @@ export const PREMIUM_ENABLED =
 export const BETTING_CONTENT_ENABLED = false;
 
 /**
- * Master switch for the "Redeem a code" / "Canjea un código" promo-code feature
- * in Perfil (the gift row + the code-entry modal).
- *
- * ⚠️  Kept FALSE for the v1.0 launch. Apple rejected v1.0 (Build 28) under
- * Guideline 3.1.1 because the app "uses promo codes to unlock digital content",
- * which must go through In-App Purchase. Since premium is off (PREMIUM_ENABLED),
- * there is nothing legitimate to unlock anyway.
- *
- * Flip to TRUE only if/when the unlocked content is delivered via a compliant
- * mechanism (e.g. an Offer Code tied to an IAP subscription), NOT a free-form
- * promo code that grants digital content. When false: the gift row and the
- * redeem modal are hidden entirely.
- */
-export const REDEEM_CODE_ENABLED = false;
-
-/**
  * Master switch for Google AdMob banner ads.
  *
  * Independent of BETTING_CONTENT_ENABLED — AdMob serves general ads, not
@@ -113,17 +97,3 @@ export const FIXED_BOTTOM_AD_ENABLED = false;
  * Flip to TRUE (via OTA) once detectors are deployed + settings/discovery land.
  */
 export const MODO_RIVAL_ENABLED = true;
-
-/**
- * Master switch for AdMob App Open ads.
- *
- * Shows a full-screen ad when the user brings the app to the foreground
- * (background → active). Capped at 1 show per 4 hours. Uses non-personalized
- * ads only (no ATT prompt needed).
- *
- * ⚠️  Before flipping to TRUE: create two "App Open" ad units in AdMob
- *      (one iOS, one Android) and paste their IDs into AppOpenAdManager.tsx.
- *
- * Flip to TRUE via OTA (eas update --channel production) — no new build needed.
- */
-export const APPOPEN_ENABLED = false;

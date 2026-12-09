@@ -8,7 +8,7 @@ import { Image } from 'expo-image';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { Text } from '../../ui/Text';
 import { lh, useV2 } from '../../theme/v2';
-import { SportIcon, type SportId } from '../../ui/v2/icons';
+import { SportIcon, type SportId } from '../../ui/icons';
 import { haptics } from '../../utils/haptics';
 import { isImageUri } from '../../utils/imageUri';
 

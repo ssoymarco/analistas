@@ -3,7 +3,7 @@
 // no da se esconde (tiros de campo, si faltan, con su nota); nunca ceros.
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Blk, Note, Sides } from '../../../../ui/v2/Blk';
+import { Blk, Note, Sides } from '../../../../ui/Blk';
 import type { BkTeamBox } from '../../../../services/basketball/types';
 import type { BkPaneProps } from '../ctx';
 import { boxOf, startersOf } from '../model';

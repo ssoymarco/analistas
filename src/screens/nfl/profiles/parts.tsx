@@ -8,17 +8,16 @@
 // dato que se parte en dos renglones (`.tile.l`), el enlace al equipo (`.tlink`),
 // las pastillas que se deslizan (`.pills`) y los puntos de goles de campo (`.nfp`).
 // Lo común con básquetbol se toma de `screens/bk/profiles/parts`.
-import React, { useState } from 'react';
-import { Image } from 'expo-image';
+import React from 'react';
 import { Pressable, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { Text } from '../../../ui/Text';
-import { CaraJugador } from '../../../ui/v2/CaraJugador';
+import { CaraJugador } from '../../../ui/CaraJugador';
 import { lh, useV2 } from '../../../theme/v2';
 import { scoreFont } from '../../../theme/fonts';
-import { TeamLogo } from '../../../ui/v2/TeamLogo';
+import { TeamLogo } from '../../../ui/TeamLogo';
 import { Chv, Pc, TRow, hbox, st, type Col } from '../../bk/profiles/parts';
-import { initials, type Res } from './model';
+import { type Res } from './model';
 
 export const WIN = '#10b981';
 export const LOSS = '#ef4444';

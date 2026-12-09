@@ -27,9 +27,9 @@ import { useTranslation } from 'react-i18next';
 import { Text } from '../../ui/Text';
 import { lh, useV2, type V2Tokens } from '../../theme/v2';
 import { scoreFont } from '../../theme/fonts';
-import { Glass } from '../../ui/v2/Glass';
-import { RoundButton } from '../../ui/v2/RoundButton';
-import { BackIcon } from '../../ui/v2/icons';
+import { Glass } from '../../ui/Glass';
+import { RoundButton } from '../../ui/RoundButton';
+import { BackIcon } from '../../ui/icons';
 
 const IOS = Platform.OS === 'ios';
 
@@ -328,7 +328,7 @@ export function Switch({ value, onChange, accessibilityLabel }: { value: boolean
 }
 
 // ── Hoja (`.sheet`) ───────────────────────────────────────────────────────────
-// La misma de «Cambiar de deporte» (components/v2/SportSheet.tsx): en iPhone,
+// La misma de «Cambiar de deporte» (components/SportSheet.tsx): en iPhone,
 // vidrio a 8 de los bordes con esquinas de 32; en Android, Material 3 pegada
 // abajo. `scroll` la deja crecer hasta el 85 % del alto y desplazarse (legales).
 

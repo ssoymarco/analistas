@@ -10,7 +10,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../ui/Text';
 import { lh, useV2 } from '../../theme/v2';
-import { TeamLogo } from '../../ui/v2/TeamLogo';
+import { TeamLogo } from '../../ui/TeamLogo';
 import { useFavorites } from '../../contexts/FavoritesContext';
 import { subscribeFixturesByDate } from '../../services/football/matches';
 import { getLeagueDisplayName } from '../../config/leagues';

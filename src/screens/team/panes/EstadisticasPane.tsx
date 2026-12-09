@@ -11,7 +11,7 @@ import { SkeletonPane } from '../../../components/Skeleton';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../../ui/Text';
 import { lh, useV2 } from '../../../theme/v2';
-import { Blk, Note } from '../../../ui/v2/Blk';
+import { Blk, Note } from '../../../ui/Blk';
 import { useTeamStats } from '../hooks';
 import { BUCKETS, sixBuckets } from '../logic';
 import { Cap, Legend, Tiles } from '../parts';

@@ -13,10 +13,6 @@ interface CalendarPickerProps {
 
 const DAY_HEADERS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 
-function toKey(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
-
 export const CalendarPicker: React.FC<CalendarPickerProps> = ({
   visible,
   selectedDate,

@@ -24,9 +24,9 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../../ui/Text';
 import { lh, useV2 } from '../../../theme/v2';
-import { SportHeader } from '../../../components/v2/SportHeader';
-import { SportMenu } from '../../../components/v2/SportMenu';
-import { GoTodayButton } from '../../../components/v2/GoTodayButton';
+import { SportHeader } from '../../../components/SportHeader';
+import { SportMenu } from '../../../components/SportMenu';
+import { GoTodayButton } from '../../../components/GoTodayButton';
 import { SEARCH_IN_TAB_BAR, useTabBarScrollProps } from '../../../navigation/tabBar';
 import { setSportStatus } from '../../../navigation/sportSheet';
 import type { PartidosStackParamList } from '../../../navigation/AppNavigator';
@@ -44,7 +44,7 @@ import { F1PickSheet, F1TrackSheet } from './F1Sheets';
 import { F1BellSheet } from './F1BellSheet';
 import type { F1GpRow } from '../../../services/f1/types';
 import { F1Calendar } from './F1Calendar';
-import { SwipeView } from '../../../ui/v2/SwipeView';
+import { SwipeView } from '../../../ui/SwipeView';
 import { haptics } from '../../../utils/haptics';
 
 export function F1HomeScreen() {

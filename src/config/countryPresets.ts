@@ -200,28 +200,6 @@ export const GLOBAL_CLUBS_TOP_8: number[] = [
 ];
 
 /**
- * @deprecated Use PLAYER_POPULARITY in services/football/popular.ts instead.
- *
- * Globally famous players (Ballon d'Or candidates / megastars). Previously
- * used by buildOnboardingPlayerNames to intercalate stars after the country
- * locals. Replaced by the popularity-based ranking system which handles both
- * globals and locals via per-country boosts.
- *
- * Kept exported for backward compatibility in case some future feature wants
- * a "curated global stars" list (e.g. a "Trending players" widget).
- */
-export const GLOBAL_STAR_PLAYERS: string[] = [
-  'Lionel Messi',
-  'Cristiano Ronaldo',
-  'Kylian Mbappé',
-  'Erling Haaland',
-  'Vinícius Júnior',
-  'Jude Bellingham',
-  'Lamine Yamal',
-  'Pedri',
-];
-
-/**
  * Get the preset for a country, with intelligent fallback.
  *
  * Special case: hispanic users in the US (regionCode=US AND language=es)

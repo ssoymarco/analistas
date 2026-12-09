@@ -223,10 +223,6 @@ function listPairs(lists: FavoriteLists): Array<[string, string]> {
   ];
 }
 
-export async function writeLocalFavorites(lists: FavoriteLists): Promise<void> {
-  await AsyncStorage.multiSet(listPairs(lists));
-}
-
 export interface MigrationRecord {
   at: number;
   /** How many of each kind were carried over / had no equivalent. */

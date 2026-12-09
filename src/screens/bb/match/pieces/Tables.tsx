@@ -7,7 +7,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { Text } from '../../../../ui/Text';
-import { Note } from '../../../../ui/v2/Blk';
+import { Note } from '../../../../ui/Blk';
 import { lh, useV2 } from '../../../../theme/v2';
 import { TSeg } from '../../../bk/match/pieces/TSeg';
 import { mixColor } from '../../../match/resumen/calc';

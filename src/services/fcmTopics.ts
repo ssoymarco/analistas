@@ -504,31 +504,6 @@ export async function unsubscribeRivalTopics(teamId: string): Promise<void> {
   await writeSubscribedTopics(subscribed);
 }
 
-/** Subscribe/unsubscribe a SINGLE rival event class across many rival teams.
- *  Used when the user flips a per-event toggle in notification settings. */
-export async function setRivalEventForTeams(
-  event: RivalEvent,
-  teamIds: string[],
-  enabled: boolean,
-): Promise<void> {
-  if (teamIds.length === 0) return;
-  const subscribed = await readSubscribedTopics();
-  const topics = teamIds.map(id => RIVAL_TOPIC_BY_EVENT[event](id));
-
-  if (enabled) {
-    const toAdd = topics.filter(t => !subscribed.has(t));
-    if (toAdd.length === 0) return;
-    const results = await Promise.all(toAdd.map(t => safeSubscribe(t)));
-    toAdd.forEach((t, i) => { if (results[i]) subscribed.add(t); });
-  } else {
-    const toRemove = topics.filter(t => subscribed.has(t));
-    if (toRemove.length === 0) return;
-    await Promise.all(toRemove.map(t => safeUnsubscribe(t)));
-    toRemove.forEach(t => subscribed.delete(t));
-  }
-  await writeSubscribedTopics(subscribed);
-}
-
 // ── Legacy topics (previous data provider's id space) ────────────────────────
 
 /** Set once this device has left every legacy topic. */
@@ -751,16 +726,6 @@ async function doReconcileSubscriptions(args: ReconcileArgs): Promise<void> {
   });
 
   await writeSubscribedTopics(nextCache);
-}
-
-/**
- * Clear all subscriptions (e.g. on logout). Doesn't actually try to unsubscribe
- * each topic — that'd be expensive and the user may not even have permission
- * anymore. Just wipes the local record so next reconcile starts fresh.
- */
-export async function clearLocalSubscriptionRecord(): Promise<void> {
-  await AsyncStorage.removeItem(SUBSCRIBED_TOPICS_KEY).catch(() => {});
-  await AsyncStorage.removeItem(SPORT_TOPICS_KEY).catch(() => {});
 }
 
 // ── Invalidación por cambio de token ─────────────────────────────────────────

@@ -17,10 +17,10 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../ui/Text';
 import { lh, useV2 } from '../../theme/v2';
-import { CalendarStarIcon, SportIcon } from '../../ui/v2/icons';
-import { SportHeader } from '../../components/v2/SportHeader';
-import { SportMenu } from '../../components/v2/SportMenu';
-import { GoTodayButton, GO_TODAY_MIN_DAYS } from '../../components/v2/GoTodayButton';
+import { CalendarStarIcon, SportIcon } from '../../ui/icons';
+import { SportHeader } from '../../components/SportHeader';
+import { SportMenu } from '../../components/SportMenu';
+import { GoTodayButton, GO_TODAY_MIN_DAYS } from '../../components/GoTodayButton';
 import { DateNavigator, formatFullDate } from '../../components/DateNavigator';
 import { CalendarPicker } from '../../components/CalendarPicker';
 import { SEARCH_IN_TAB_BAR, useTabBarScrollProps } from '../../navigation/tabBar';
@@ -45,7 +45,7 @@ import { bbCompLabel } from '../bb/labels';
 import { useBbFavDays } from '../bb/home/useBbFav';
 import type { BbGameDoc } from '../../services/baseball/types';
 import { F1FavCard, F1LiveTag, F1NotFollowingNote, useF1FavDays, useF1FavRow, type F1FavItem } from '../f1/home/F1Fav';
-import { SwipeView, shiftIsoDay } from '../../ui/v2/SwipeView';
+import { SwipeView, shiftIsoDay } from '../../ui/SwipeView';
 import { haptics } from '../../utils/haptics';
 
 /** Un renglón de Favoritos: un partido de fútbol, de básquetbol, de la NFL o de béisbol, o una sesión de Motor. */

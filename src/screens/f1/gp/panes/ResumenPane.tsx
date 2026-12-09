@@ -9,8 +9,8 @@ import React, { useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../../../../ui/Text';
 import { lh, useV2 } from '../../../../theme/v2';
-import { Blk, Kv } from '../../../../ui/v2/Blk';
-import { TeamLogo } from '../../../../ui/v2/TeamLogo';
+import { Blk, Kv } from '../../../../ui/Blk';
+import { TeamLogo } from '../../../../ui/TeamLogo';
 import type { F1SessionDoc } from '../../../../services/f1/types';
 import type { GpCtx } from '../ctx';
 import {

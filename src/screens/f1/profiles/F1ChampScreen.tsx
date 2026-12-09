@@ -9,7 +9,7 @@ import { SkeletonPane } from '../../../components/Skeleton';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../../ui/Text';
 import { lh, useV2 } from '../../../theme/v2';
-import { Note } from '../../../ui/v2/Blk';
+import { Note } from '../../../ui/Blk';
 import { useLoad } from '../../nfl/profiles/util';
 import { SeasonPill, seasonWord } from '../../league/SeasonPill';
 import { SeasonSheet } from '../../league/SeasonSheet';

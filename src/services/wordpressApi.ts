@@ -296,30 +296,16 @@ export async function getWPNews(count = 20): Promise<NewsArticle[]> {
 }
 
 /**
- * Fetch a single article by WordPress post ID.
- */
-export async function getWPNewsById(id: string): Promise<NewsArticle | null> {
-  try {
-    const res = await fetch(`${WP_BASE}/posts/${id}?_embed=1`);
-    if (!res.ok) return null;
-    const raw: WPRawPost = await res.json();
-    return normalize(raw);
-  } catch {
-    return null;
-  }
-}
-
-/**
- * News for the Noticias tab: the WordPress feed, or the bundled sample
- * articles when it can't be reached.
+ * News for the Noticias tab: the WordPress feed, or an empty list
+ * when it can't be reached.
  */
 export async function getNews(): Promise<NewsArticle[]> {
   try {
     const articles = await getWPNews(20);
     if (articles.length > 0) return articles;
   } catch (err) {
-    console.warn('[getNews] WordPress unavailable, using sample data:', err);
+    console.warn('[getNews] WordPress unavailable:', err);
   }
-  const { news } = await import('../data/mockData');
-  return news;
+  // Sin conexión con el sitio no hay noticias que mostrar (antes salían unas de muestra).
+  return [];
 }

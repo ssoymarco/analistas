@@ -17,8 +17,17 @@
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
-  collection, doc, getCountFromServer, getDoc, getDocs, limit, onSnapshot, orderBy, query, where,
-  type QueryConstraint, type Unsubscribe,
+  collection,
+  doc,
+  getCountFromServer,
+  getDocs,
+  limit,
+  onSnapshot,
+  orderBy,
+  query,
+  where,
+  type QueryConstraint,
+  type Unsubscribe,
 } from 'firebase/firestore';
 import { db } from '../firebase';
 import { isOutsideSyncWindow, matchDetailNeedsFetch } from '../../../functions/src/shared/football/freshness';
@@ -549,18 +558,4 @@ export function subscribeMatchDetail(
     unsubRow();
     unsubDetail();
   };
-}
-
-/** One-shot match row (deep links, notification taps). Fetches it on demand when it isn't stored. */
-export async function getMatch(matchId: string): Promise<Match | null> {
-  try {
-    const snap = await getDoc(doc(db, MATCHES, String(matchId)));
-    if (snap.exists()) return matchFromFb(snap.data() as FbMatchDoc);
-  } catch { /* fall through to the function */ }
-  try {
-    const res = await callOnDemand<{ match: FbMatchDoc | null }>({ kind: 'match', id: matchId });
-    return res.match ? matchFromFb(res.match) : null;
-  } catch {
-    return null;
-  }
 }

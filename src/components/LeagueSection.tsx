@@ -10,8 +10,8 @@ import type { Match } from '../data/types';
 import type { LeagueWithMatches } from '../services/football/matches';
 import { translateLeagueCountry } from '../utils/nationalTeams';
 import { MatchCard } from './MatchCard';
-import { PulseDot } from '../ui/v2/PulseDot';
-import { getLeagueDisplayName, getLeagueDisplayFlag, isCopyrightSensitiveLeague } from '../config/leagues';
+import { PulseDot } from '../ui/PulseDot';
+import { getLeagueDisplayName, getLeagueDisplayFlag } from '../config/leagues';
 import { isImageUri } from '../utils/imageUri';
 
 /** Renders a league flag — Image if URL, Text if emoji */

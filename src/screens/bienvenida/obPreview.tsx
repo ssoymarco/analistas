@@ -5,7 +5,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import type { SportId } from '../../ui/v2/icons';
+import type { SportId } from '../../ui/icons';
 import { getBkCurrentIndexes, getBkGame } from '../../services/basketball/read';
 import type { BkGameDoc } from '../../services/basketball/types';
 import { getNflCurrentIndex, getNflGame } from '../../services/nfl/read';

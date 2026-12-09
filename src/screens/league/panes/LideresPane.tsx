@@ -2,12 +2,11 @@
 // categoría y los quince primeros, cada uno con su barra del color de su equipo.
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Image } from 'expo-image';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../../ui/Text';
-import { TeamLogo } from '../../../ui/v2/TeamLogo';
+import { TeamLogo } from '../../../ui/TeamLogo';
 import { lh, useV2 } from '../../../theme/v2';
-import { CaraJugador } from '../../../ui/v2/CaraJugador';
+import { CaraJugador } from '../../../ui/CaraJugador';
 import { isImageUri } from '../../../utils/imageUri';
 import { translateNationalTeam } from '../../../utils/nationalTeams';
 import type { LeagueDetailData, TopScorerRow } from '../../../hooks/useLeagueDetail';

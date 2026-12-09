@@ -16,10 +16,10 @@ import type { NativeStackNavigationProp, NativeStackScreenProps } from '@react-n
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../ui/Text';
 import { lh, useV2 } from '../../theme/v2';
-import { RoundButton } from '../../ui/v2/RoundButton';
-import { BackIcon, ShareIcon } from '../../ui/v2/icons';
-import { TeamLogo } from '../../ui/v2/TeamLogo';
-import { Note } from '../../ui/v2/Blk';
+import { RoundButton } from '../../ui/RoundButton';
+import { BackIcon, ShareIcon } from '../../ui/icons';
+import { TeamLogo } from '../../ui/TeamLogo';
+import { Note } from '../../ui/Blk';
 import { useFavorites } from '../../contexts/FavoritesContext';
 import { useLeagueDetail } from '../../hooks/useLeagueDetail';
 import { useStandings } from '../../hooks/useStandings';
@@ -33,7 +33,7 @@ import { getLeagueConfig, getLeagueDisplayName, isCopyrightSensitiveLeague } fro
 import { leagueShareUrl } from '../../config/site';
 import { isCupLeague, peekCurrentSeasonId, peekLeagueLogo } from '../../services/football/catalog';
 import { overlayMatches } from '../../services/football/mappers';
-import { SwipeView } from '../../ui/v2/SwipeView';
+import { SwipeView } from '../../ui/SwipeView';
 import { haptics } from '../../utils/haptics';
 import { isImageUri } from '../../utils/imageUri';
 import { translateLeagueCountry } from '../../utils/nationalTeams';

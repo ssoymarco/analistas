@@ -11,7 +11,7 @@
 // Los renglones son los de Siguiendo (sin la campana, igual que allá) y cubren
 // todos los deportes (`catalog()` sin los eventos sueltos); los filtros por
 // deporte salen cuando hay más de un deporte. Las notas son de fútbol.
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Keyboard, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
@@ -20,8 +20,8 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { TextInput } from '../../ui/Text';
 import { useV2 } from '../../theme/v2';
-import { BackIcon, SearchIcon, type SportId } from '../../ui/v2/icons';
-import { RoundButton } from '../../ui/v2/RoundButton';
+import { BackIcon, SearchIcon, type SportId } from '../../ui/icons';
+import { RoundButton } from '../../ui/RoundButton';
 import { useFavorites } from '../../contexts/FavoritesContext';
 import { useTabBarScrollProps } from '../../navigation/tabBar';
 import type { PartidosStackParamList } from '../../navigation/AppNavigator';

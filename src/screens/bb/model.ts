@@ -6,8 +6,6 @@
 import { bbIndexFinal, type BbSeasonIndex } from '../../services/baseball/read';
 import { decodeInnings, type BbIndexGameTuple } from '../../services/baseball/types';
 
-const sum = (a: Array<number | null>) => a.reduce<number>((s, x) => s + (x ?? 0), 0);
-
 /** Juegos terminados de temporada regular. */
 export function regularGames(ix: BbSeasonIndex | null | undefined): BbIndexGameTuple[] {
   return ix ? ix.games.filter(g => g.kind === 'r' && bbIndexFinal(g)) : [];
@@ -116,9 +114,5 @@ export const bbF1 = (x: number) => (Math.round(x * 10) / 10).toFixed(1);
 export const bbF2 = (x: number) => (Math.round(x * 100) / 100).toFixed(2);
 /** «.612» */
 export const bbPct3 = (w: number, l: number) => (w + l ? (w / (w + l)).toFixed(3).replace(/^0/, '') : '—');
-/** Juegos de diferencia: «—», «3», «½», «2½». */
-export const bbGbText = (x: number) => (x === 0 ? '—' : Number.isInteger(x) ? String(Math.abs(x)) : `${Math.floor(Math.abs(x)) || ''}½`);
 /** Puntos de la LMP: «10», «5.5», «—». */
 export const bbPts = (x: number | null | undefined) => (x == null ? '—' : Number.isInteger(x) ? String(x) : x.toFixed(1));
-/** Suma de una pizarra en código. */
-export const runsOf = (code: string) => sum(decodeInnings(code));

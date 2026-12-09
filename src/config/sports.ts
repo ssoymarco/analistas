@@ -5,7 +5,7 @@
 // en la Beta atenuados (como `.mi.soon` en el prototipo) y no se pueden abrir;
 // en la app de la tienda no aparecen. Cada deporte tendrá además su
 // interruptor remoto (plan de construcción, fase 4).
-import type { SportId } from '../ui/v2/icons';
+import type { SportId } from '../ui/icons';
 import { IS_BETA } from './variant';
 
 export interface SportEntry {

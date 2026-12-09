@@ -8,8 +8,8 @@ import { useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../ui/Text';
 import { lh, useV2 } from '../../theme/v2';
-import { RoundButton } from '../../ui/v2/RoundButton';
-import { BackIcon } from '../../ui/v2/icons';
+import { RoundButton } from '../../ui/RoundButton';
+import { BackIcon } from '../../ui/icons';
 import { haptics } from '../../utils/haptics';
 
 /** Barra de arriba: regresar, título centrado y un hueco del tamaño del botón (`.top`). */

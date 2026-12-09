@@ -8,7 +8,7 @@ import { ScrollView, StyleSheet, Text as RNText, TouchableOpacity, View, type La
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../../ui/Text';
 import { lh, useV2 } from '../../../theme/v2';
-import { CalendarIcon } from '../../../ui/v2/icons';
+import { CalendarIcon } from '../../../ui/icons';
 import { haptics } from '../../../utils/haptics';
 import type { F1SeasonDoc } from '../../../services/f1/types';
 import { currentGP, gpState, rounds, seasonOver } from './f1Model';
