@@ -813,8 +813,8 @@ const en: TranslationKeys = {
   },
   // ── v2 · Favoritos ──
   mio: {
-    emptyToday: 'None of your favorites play today',
-    emptyDay: 'None of your favorites play this day',
+    emptyToday: 'Your favorites don’t play today',
+    emptyDay: 'Your favorites don’t play this day',
     emptyHint: 'Pick another day in the calendar or explore another sport.',
     more: 'More from each sport',
     allMatches: 'All matches',
@@ -3457,7 +3457,8 @@ const en: TranslationKeys = {
     football: 'Soccer',
     basketball: 'Basketball',
     basketballSub: 'NBA and LNBP',
-    nfl: 'NFL',
+    nfl: 'American football',
+    nflSub: 'NFL',
     motor: 'Motorsport',
     motorSub: 'Formula 1',
     baseball: 'Baseball',

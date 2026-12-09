@@ -17,7 +17,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../ui/Text';
 import { lh, useV2 } from '../../theme/v2';
-import { SportIcon } from '../../ui/v2/icons';
+import { CalendarStarIcon, SportIcon } from '../../ui/v2/icons';
 import { SportHeader } from '../../components/v2/SportHeader';
 import { SportMenu } from '../../components/v2/SportMenu';
 import { GoTodayButton, GO_TODAY_MIN_DAYS } from '../../components/v2/GoTodayButton';
@@ -178,8 +178,10 @@ export function MioScreen() {
             </View>
           ) : (
             <View style={s.empty}>
-              <Text style={s.emptyBig}>⭐</Text>
-              <Text style={[s.emptyTitle, { color: v.t1 }]}>{t(offset ? 'mio.emptyDay' : 'mio.emptyToday')}</Text>
+              <View style={[s.emptyIc, { backgroundColor: v.surface, borderColor: v.border }]}>
+                <CalendarStarIcon size={32} color={v.t2} />
+              </View>
+              <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[s.emptyTitle, { color: v.t1 }]}>{t(offset ? 'mio.emptyDay' : 'mio.emptyToday')}</Text>
               <Text style={[s.emptyHint, { color: v.t2 }]}>{t('mio.emptyHint')}</Text>
             </View>
           )}
@@ -270,8 +272,8 @@ const s = StyleSheet.create({
   dfullText: { fontSize: 13, fontWeight: '600', lineHeight: lh(13) },
   list: { paddingTop: 12, paddingBottom: 26 },
   sec: { marginHorizontal: 16, marginBottom: 8, borderRadius: 12, overflow: 'hidden' },
-  empty: { alignItems: 'center', paddingTop: 44, paddingBottom: 30, paddingHorizontal: 28 },
-  emptyBig: { fontSize: 44, lineHeight: lh(44) },
+  empty: { alignItems: 'center', paddingTop: 44, paddingBottom: 30, paddingHorizontal: 20 },
+  emptyIc: { width: 68, height: 68, borderRadius: 22, borderWidth: 1, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
   emptyTitle: { fontSize: 17, fontWeight: '700', lineHeight: lh(17), marginTop: 8, marginBottom: 4, textAlign: 'center' },
   emptyHint: { fontSize: 14, lineHeight: lh(14), textAlign: 'center' },
   slabel: {

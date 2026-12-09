@@ -306,6 +306,14 @@ oculta. Las rutas conservan su nombre; las pantallas anteriores quedan en el rep
     «Todo listo»: escudo con rebote, confeti que cae, cifras que cuentan y «Lo que sigues» con los escudos y caras.
     Las pantallas entran con un desvanecido y la barra de avance se llena; con «Reducir movimiento» todo queda quieto.
     Pendiente: la vista previa («Así se ve tu Analistas») solo enseña partidos de fútbol.
+  - **Decisiones del dueño del 9-dic-2026 (en la app; por llevar al prototipo):** el nivel Casual avisa de
+    «Recordatorio del partido» y «Resultado final» (ya no es igual al Espectador) y cada nivel suma al anterior; el
+    recordatorio es un interruptor más en «¿De qué te avisamos?». El deporte se llama **«Fútbol americano»** y «NFL» es
+    su liga (menú de deportes, encabezados, Siguiendo, Notificaciones y bienvenida), igual que Motor → Fórmula 1.
+    Favoritos sin partidos: «Tus favoritos no compiten este día» en un renglón y un ícono de calendario con estrella en
+    vez del emoji. El renglón del estadio de las tarjetas (fútbol y NFL) lleva un ícono propio (`StadiumIcon`) en vez
+    del emoji; el emoji 🏟️ de Modo Estadio no se tocó. Fórmula 1 sigue sin logotipo (decisión anotada en
+    `MULTIDEPORTE_PENDIENTES.md`). Fotos de la NBA: el proveedor no las da; el dueño decide de dónde tomarlas.
 - **Perfil, Racha, Hazte Titular e ícono** (`src/screens/perfil/`): invitado, con cuenta y Titular, con sus hojas
   (idioma, sobre Analistas, cerrar sesión, eliminar cuenta, privacidad y términos). Se conservan restaurar compras,
   eliminar cuenta con confirmación y los textos legales. Oculto: «Deportes que ves» (después de la 2.0). El tema «Sistema» y las redes (Facebook, Instagram, TikTok, YouTube) se agregaron el 6-dic-2026.

@@ -812,8 +812,8 @@ const it: TranslationKeys = {
   },
   // ── v2 · Favoritos ──
   mio: {
-    emptyToday: 'Nessuno dei tuoi preferiti gioca oggi',
-    emptyDay: 'Nessuno dei tuoi preferiti gioca in questo giorno',
+    emptyToday: 'I tuoi preferiti non giocano oggi',
+    emptyDay: 'I tuoi preferiti non giocano quel giorno',
     emptyHint: 'Cambia giorno nel calendario o esplora un altro sport.',
     more: 'Altro da ogni sport',
     allMatches: 'Tutte le partite',
@@ -3456,7 +3456,8 @@ const it: TranslationKeys = {
     football: 'Calcio',
     basketball: 'Basket',
     basketballSub: 'NBA e LNBP',
-    nfl: 'NFL',
+    nfl: 'Football americano',
+    nflSub: 'NFL',
     motor: 'Motori',
     motorSub: 'Formula 1',
     baseball: 'Baseball',

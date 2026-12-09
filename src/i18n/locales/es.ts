@@ -821,8 +821,8 @@ const es = {
   },
   // ── v2 · Favoritos ──
   mio: {
-    emptyToday: 'Ninguno de tus favoritos compite hoy',
-    emptyDay: 'Ninguno de tus favoritos compite este día',
+    emptyToday: 'Tus favoritos no compiten hoy',
+    emptyDay: 'Tus favoritos no compiten este día',
     emptyHint: 'Cambia de día en el calendario o explora otro deporte.',
     more: 'Más de cada deporte',
     allMatches: 'Todos los partidos',
@@ -3482,7 +3482,8 @@ const es = {
     football: 'Fútbol',
     basketball: 'Básquetbol',
     basketballSub: 'NBA y LNBP',
-    nfl: 'NFL',
+    nfl: 'Fútbol americano',
+    nflSub: 'NFL',
     motor: 'Motor',
     motorSub: 'Fórmula 1',
     baseball: 'Béisbol',

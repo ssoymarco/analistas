@@ -11,6 +11,7 @@ import { Image } from 'expo-image';
 import { useTranslation } from 'react-i18next';
 import { lh, useV2 } from '../theme/v2';
 import { scoreFont } from '../theme/fonts';
+import { StadiumIcon } from '../ui/v2/icons';
 import { AnimatedPressable } from './AnimatedPressable';
 import { useLiveTick, computeLiveMinuteSeconds, formatLiveMinute } from '../hooks/useLiveTick';
 import { useFeedStalled } from '../hooks/useFeedStalled';
@@ -226,7 +227,7 @@ export const MatchCard: React.FC<MatchCardProps> = ({ match, onPress, last }) =>
       {/* Venue line — appears for cup competitions only */}
       {venueName ? (
         <View style={s.venueRow}>
-          <Text style={s.venueIcon}>🏟️</Text>
+          <StadiumIcon size={13} color={v.t3} />
           <Text style={[s.venueText, { color: v.t3 }]} numberOfLines={1}>
             {venueName}{showCity ? ` · ${venueCity}` : ''}
           </Text>
@@ -265,7 +266,6 @@ const s = StyleSheet.create({
     paddingBottom: 12,
     marginTop: -6, // 6 entre el renglón y el estadio, como `.vn`
   },
-  venueIcon: { fontSize: 11 },
   venueText: {
     fontSize: 11,
     lineHeight: lh(11),

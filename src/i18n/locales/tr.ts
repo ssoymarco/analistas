@@ -809,8 +809,8 @@ const tr: TranslationKeys = {
   },
   // ── v2 · Favoritos ──
   mio: {
-    emptyToday: 'Favorilerinden hiçbiri bugün oynamıyor',
-    emptyDay: 'Favorilerinden hiçbiri bu gün oynamıyor',
+    emptyToday: 'Favorilerin bugün oynamıyor',
+    emptyDay: 'Favorilerin o gün oynamıyor',
     emptyHint: 'Takvimden başka bir gün seç ya da başka bir spora göz at.',
     more: 'Her spordan daha fazlası',
     allMatches: 'Tüm maçlar',
@@ -3453,7 +3453,8 @@ const tr: TranslationKeys = {
     football: 'Futbol',
     basketball: 'Basketbol',
     basketballSub: 'NBA ve LNBP',
-    nfl: 'NFL',
+    nfl: 'Amerikan futbolu',
+    nflSub: 'NFL',
     motor: 'Motor sporları',
     motorSub: 'Formula 1',
     baseball: 'Beyzbol',

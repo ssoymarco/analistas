@@ -1,7 +1,7 @@
 // Dibujos de la versión 2: los mismos trazos del prototipo
 // (docs/prototipos/f1/app.js, `SPI` y los botones del encabezado).
 import React from 'react';
-import Svg, { Circle, Path, Rect } from 'react-native-svg';
+import Svg, { Circle, Ellipse, Path, Rect } from 'react-native-svg';
 
 export type SportId = 'mio' | 'fb' | 'bk' | 'nfl' | 'f1' | 'bb';
 
@@ -93,6 +93,29 @@ export function SportIcon({ sport, size = 20, color }: IconProps & { sport: Spor
         </Stroke>
       );
   }
+}
+
+/** Estadio (el renglón del estadio en las tarjetas): la tribuna ovalada con su entrada y dos banderas. */
+export function StadiumIcon({ size = 12, color }: IconProps) {
+  return (
+    <Stroke size={size} color={color} width={1.7}>
+      <Ellipse cx={12} cy={11.8} rx={9.2} ry={2.7} />
+      <Path d="M2.8 11.8v6.6c0 1.2 2.7 2.2 6.4 2.5v-3.4h5.6v3.4c3.7-.3 6.4-1.3 6.4-2.5v-6.6" />
+      <Path d="M6.6 9.5V2.8l4 1.6-4 1.6" />
+      <Path d="M14.4 9.2V2.8l4 1.6-4 1.6" />
+    </Stroke>
+  );
+}
+
+/** Calendario con una estrella: «tus favoritos no compiten este día». */
+export function CalendarStarIcon({ size = 30, color }: IconProps) {
+  return (
+    <Stroke size={size} color={color} width={1.7}>
+      <Rect x={3} y={5} width={18} height={16} rx={3} />
+      <Path d="M8 3v4M16 3v4" />
+      <Path d="M12 10.2l1.25 2.5 2.75.4-2 1.95.47 2.75L12 16.5l-2.47 1.3.47-2.75-2-1.95 2.75-.4z" />
+    </Stroke>
+  );
 }
 
 export function ChevronDownIcon({ size = 16, color }: IconProps) {

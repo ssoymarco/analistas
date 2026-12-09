@@ -92,15 +92,16 @@ type Step = (typeof STEPS)[number];
 
 /** Los deportes de la bienvenida, en el orden del prototipo (`OSP`). */
 const OB_SPORTS: SportId[] = ['fb', 'bk', 'nfl', 'bb', 'f1'];
-const SPORT_DESC: Partial<Record<SportId, string>> = { fb: 'bx.obSportFb', nfl: 'bx.obSportNfl' };
+const SPORT_DESC: Partial<Record<SportId, string>> = { fb: 'bx.obSportFb' };
 
 type FanLevel = 'espectador' | 'casual' | 'fan' | 'analista';
 const LEVELS: FanLevel[] = ['espectador', 'casual', 'fan', 'analista'];
 const LEVEL_EMOJI = ['👀', '🙂', '🙌', '🔥'];
 
 /** Los avisos del prototipo (`AVI`) y los que trae cada nivel (`LVL[i][3]`). */
-type AlertId = 'ini' | 'ano' | 'fin' | 'ali' | 'cie' | 'not';
+type AlertId = 'rec' | 'ini' | 'ano' | 'fin' | 'ali' | 'cie' | 'not';
 const ALERTS: { id: AlertId; emoji: string }[] = [
+  { id: 'rec', emoji: '⏰' },
   { id: 'ini', emoji: '▶️' },
   { id: 'ano', emoji: '🎯' },
   { id: 'fin', emoji: '🏁' },
@@ -108,8 +109,10 @@ const ALERTS: { id: AlertId; emoji: string }[] = [
   { id: 'cie', emoji: '🔥' },
   { id: 'not', emoji: '📰' },
 ];
-const LEVEL_ALERTS: AlertId[][] = [['fin'], ['fin'], ['ini', 'ano', 'fin', 'ali'], ['ini', 'ano', 'fin', 'ali', 'cie', 'not']];
-const ALERT_KEY: Record<AlertId, string> = { ini: 'Ini', ano: 'Ano', fin: 'Fin', ali: 'Ali', cie: 'Cie', not: 'Not' };
+// Decisión del dueño (9-dic-2026): cada nivel suma algo al anterior; el Casual ya trae el recordatorio
+// del partido (unos minutos antes), para no ser igual al Espectador.
+const LEVEL_ALERTS: AlertId[][] = [['fin'], ['rec', 'fin'], ['rec', 'ini', 'ano', 'fin', 'ali'], ['rec', 'ini', 'ano', 'fin', 'ali', 'cie', 'not']];
+const ALERT_KEY: Record<AlertId, string> = { rec: 'Rec', ini: 'Ini', ano: 'Ano', fin: 'Fin', ali: 'Ali', cie: 'Cie', not: 'Not' };
 
 /** Equipos que se ven antes de «Mostrar más», jugadores que se ofrecen y ligas sugeridas que ya van elegidas. */
 const TEAMS_FIRST = 12;
@@ -377,6 +380,7 @@ export function BienvenidaScreen() {
       if (!isFollowingSport(key)) toggleFollowSport(key);
     }
     updatePrefs({
+      matchReminder: alerts.has('rec'),
       matchStart: alerts.has('ini'),
       goals: alerts.has('ano'),
       matchEnd: alerts.has('fin'),
@@ -398,6 +402,8 @@ export function BienvenidaScreen() {
   };
   const nTeams = teams.length + spTeams.length;
   const nFigs = figs.length + spFigs.length;
+  // El recordatorio usa los textos de Notificaciones («Recordatorio del partido»).
+  const alertTitle = (a: AlertId) => (a === 'rec' ? t('notifications.matchReminder') : t(`bx.obAlert${ALERT_KEY[a]}`));
   const contN = (n: number) => (n ? t('bx.obContinueN', { count: n }) : t('bx.obContinue'));
   const shell = (
     title: string,
@@ -498,7 +504,7 @@ export function BienvenidaScreen() {
     }
 
     case 'nivel': {
-      const rows = (j: number) => LEVEL_ALERTS[j].filter(a => a !== 'ali' || sports.includes('fb')).map(a => t(`bx.obAlert${ALERT_KEY[a]}`));
+      const rows = (j: number) => LEVEL_ALERTS[j].filter(a => a !== 'ali' || sports.includes('fb')).map(alertTitle);
       content = shell(
         t('bx.obLevelTitle'),
         t('bx.obLevelSub'),
@@ -727,7 +733,7 @@ export function BienvenidaScreen() {
       const rows = ALERTS.filter(a => a.id !== 'ali' || sports.includes('fb'));
       // «Goles, canastas clave, touchdowns.»: lo que anota cada deporte elegido (`ANO`).
       const ano = sports.map(sp => t(ANO_KEY[sp])).join(', ');
-      const subOf = (id: AlertId) => (id === 'ano' ? `${ano.charAt(0).toUpperCase()}${ano.slice(1)}.` : t(`bx.obAlert${ALERT_KEY[id]}Sub`));
+      const subOf = (id: AlertId) => (id === 'ano' ? `${ano.charAt(0).toUpperCase()}${ano.slice(1)}.` : id === 'rec' ? t('notifications.matchReminderDescription') : t(`bx.obAlert${ALERT_KEY[id]}Sub`));
       content = shell(
         t('bx.obAlertsTitle'),
         t('bx.obAlertsSub'),
@@ -737,7 +743,7 @@ export function BienvenidaScreen() {
               <SwitchRow
                 key={a.id}
                 emoji={a.emoji}
-                title={t(`bx.obAlert${ALERT_KEY[a.id]}`)}
+                title={alertTitle(a.id)}
                 sub={subOf(a.id)}
                 on={alerts.has(a.id)}
                 first={j === 0}

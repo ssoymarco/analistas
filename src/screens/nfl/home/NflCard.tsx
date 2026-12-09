@@ -14,7 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { Text } from '../../../ui/Text';
 import { lh, useV2 } from '../../../theme/v2';
 import { scoreFont } from '../../../theme/fonts';
-import { SportIcon } from '../../../ui/v2/icons';
+import { SportIcon, StadiumIcon } from '../../../ui/v2/icons';
 import { AnimatedPressable } from '../../../components/AnimatedPressable';
 import { useTimeFormat } from '../../../contexts/TimeFormatContext';
 import { formatMatchTime } from '../../../utils/formatMatchTime';
@@ -141,7 +141,7 @@ export function NflCard({ game, last, meta, why, onPress }: {
       </View>
       {!!venue && (
         <View style={s.vn}>
-          <Text style={[s.vnIcon, { color: v.t3 }]}>🏟️</Text>
+          <StadiumIcon size={13} color={v.t3} />
           <Text numberOfLines={1} style={[s.vnText, { color: v.t3 }]}>{venue}</Text>
         </View>
       )}
@@ -173,6 +173,5 @@ const s = StyleSheet.create({
   tp: { borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4 },
   tpText: { fontSize: 13, fontWeight: '600', lineHeight: lh(13) },
   vn: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6 },
-  vnIcon: { fontSize: 11, lineHeight: lh(11) },
   vnText: { fontSize: 11, fontWeight: '500', lineHeight: lh(11), letterSpacing: 0.15, flexShrink: 1 },
 });

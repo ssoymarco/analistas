@@ -13,7 +13,7 @@ export interface SportEntry {
   /** Clave de su nombre en los textos (`sports.<nameKey>`). */
   nameKey: 'favorites' | 'football' | 'basketball' | 'nfl' | 'motor' | 'baseball';
   /** Clave del renglón chico bajo el nombre, si lleva. */
-  subKey?: 'favoritesSub' | 'basketballSub' | 'motorSub' | 'baseballSub';
+  subKey?: 'favoritesSub' | 'basketballSub' | 'nflSub' | 'motorSub' | 'baseballSub';
   built: boolean;
 }
 
@@ -23,7 +23,7 @@ const ALL: SportEntry[] = [
   // Básquetbol: por ahora solo en la Beta (fase 4).
   { id: 'bk', nameKey: 'basketball', subKey: 'basketballSub', built: IS_BETA },
   // NFL: por ahora solo en la Beta (fase 4).
-  { id: 'nfl', nameKey: 'nfl', built: IS_BETA },
+  { id: 'nfl', nameKey: 'nfl', subKey: 'nflSub', built: IS_BETA },
   // Motor (Fórmula 1): por ahora solo en la Beta (fase 4).
   { id: 'f1', nameKey: 'motor', subKey: 'motorSub', built: IS_BETA },
   // Béisbol (MLB, LMB y LMP): por ahora solo en la Beta (fase 4).
