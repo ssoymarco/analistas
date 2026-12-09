@@ -29,7 +29,8 @@ import { teamRef } from './games';
 import { useResLabels } from './NflTeamScreen';
 import { Shell } from './Shell';
 import { useNflFollow } from './follow';
-import { useDates, useLoad, useNflNav } from './util';
+import { useDates, useNflNav } from './util';
+import { useLoad } from '../../../hooks/useLoad';
 
 type Tab = 'resumen' | 'stats' | 'partidos' | 'tray';
 type SS = Record<string, number>;

@@ -4,12 +4,13 @@
 // (plantel con posiciones y temporadas pasadas) se pide a la función `bkOnDemand`
 // y después se vuelve a leer el documento.
 //
-// Las lecturas se guardan unos minutos en memoria: volver al mismo perfil, o pasar
-// de una pestaña a otra, no vuelve a leer. Las pantallas solo importan de aquí.
-import { collection, doc, getDoc, getDocs, query, where } from 'firebase/firestore';
+// Las lecturas pasan por `services/docCache`: lo ya visto se pinta al instante y se
+// refresca detrás. Las pantallas solo importan de aquí.
+import { collection, getDocs, query, where } from 'firebase/firestore';
 import { getFunctions, httpsCallable } from 'firebase/functions';
+import { cachedLoad, fetchDoc, loadDoc } from '../../../services/docCache';
 import app, { db } from '../../../services/firebase';
-import { bkCurrentSeasons, getBkSeasonIndex, type BkSeasonIndex } from '../../../services/basketball/read';
+import { bkCurrentSeasons, calmBkGame, getBkSeasonIndex, type BkSeasonIndex } from '../../../services/basketball/read';
 import {
   BK_COL, BK_LEAGUES, bkSeasonKey, readIndexGame,
   type BkGameDoc, type BkLeadersDoc, type BkPlayerSeasonDoc, type BkSeasonIndexDoc,
@@ -20,35 +21,13 @@ export type { BkSeasonIndex };
 
 const REGION = 'us-central1';
 const CALL_TIMEOUT_MS = 25_000;
-/** Cuánto vale una lectura guardada en memoria. */
-const MEM_MS = 5 * 60_000;
 /** El plantel guardado vale 7 días (lo mismo que en el servidor). */
 const TEAM_TTL_MS = 7 * 86_400_000;
 
-const mem = new Map<string, { at: number; data: unknown }>();
-const inflight = new Map<string, Promise<unknown>>();
-
-/** Una lectura (o consulta) guardada en memoria por `key`. */
-function cached<T>(key: string, load: () => Promise<T>, maxAgeMs = MEM_MS): Promise<T> {
-  const hit = mem.get(key);
-  if (hit && Date.now() - hit.at < maxAgeMs) return Promise.resolve(hit.data as T);
-  const pending = inflight.get(key);
-  if (pending) return pending as Promise<T>;
-  const p = load()
-    .then(data => { mem.set(key, { at: Date.now(), data }); return data; })
-    .catch(err => { if (hit) return hit.data as T; throw err; })
-    .finally(() => { inflight.delete(key); });
-  inflight.set(key, p);
-  return p;
-}
-
-async function readDoc<T>(path: string): Promise<T | null> {
-  const snap = await getDoc(doc(db, path));
-  return snap.exists() ? (snap.data() as T) : null;
-}
-
-const readCached = <T>(path: string, maxAgeMs = MEM_MS) =>
-  cached<T | null>(path, () => readDoc<T>(path).catch(() => null), maxAgeMs);
+/** Una lectura (o consulta) guardada por `key`: lo ya visto al instante y refresco detrás. */
+const cached = <T>(key: string, load: () => Promise<T>, freshMs?: number) => cachedLoad<T>(`bk:${key}`, load, { freshMs });
+const readDoc = fetchDoc;
+const readCached = loadDoc;
 
 type OnDemand =
   | { kind: 'team'; teamId: string }
@@ -133,19 +112,19 @@ export function getAllTeamSeasons(leagueId: string, season: string): Promise<BkT
 
 /** Los partidos de un equipo en la temporada (cuartos y arena). */
 export function getTeamGames(teamId: string, leagueId: string, season: string): Promise<BkGameDoc[]> {
-  return cached(`q:games:${teamId}_${bkSeasonKey(leagueId, season)}`, async () => {
+  return cachedLoad(`bk:q:games:${teamId}_${bkSeasonKey(leagueId, season)}`, async () => {
     const col = collection(db, BK_COL.games);
     const side = (f: string) =>
       getDocs(query(col, where('leagueId', '==', leagueId), where('season', '==', season), where(f, '==', teamId)));
     const [h, a] = await Promise.all([side('homeTeam.id'), side('awayTeam.id')]);
     return [...h.docs, ...a.docs].map(d => d.data() as BkGameDoc).sort((x, y) => x.timestamp - y.timestamp);
-  });
+  }, { calm: list => list.map(calmBkGame) });
 }
 
 /** Plantel con posición y país (lo guarda el servidor a pedido, vale 7 días). */
 export function getTeamRoster(teamId: string): Promise<BkTeamDoc | null> {
   const path = `${BK_COL.teams}/${teamId}`;
-  return cached(path, async () => {
+  return cachedLoad(path, async () => {
     const have = await readDoc<BkTeamDoc>(path).catch(() => null);
     if (have && Date.now() - (have.fetchedAt ?? 0) < TEAM_TTL_MS) return have;
     if (!(await callOnDemand({ kind: 'team', teamId }))) return have;

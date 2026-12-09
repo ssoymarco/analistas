@@ -24,7 +24,8 @@ import { TablaPane, stRow, useColumns, useGamesText } from './TablaPane';
 import { Shell } from './Shell';
 import { BkRivalSheet } from './BkRivalSheet';
 import { useBkFollow, useBkRival } from './follow';
-import { useBkNav, useDates, useLoad } from './util';
+import { useBkNav, useDates } from './util';
+import { useLoad } from '../../../hooks/useLoad';
 
 type Tab = 'resumen' | 'partidos' | 'plantilla' | 'tabla';
 

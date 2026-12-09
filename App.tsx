@@ -32,6 +32,7 @@ import { initDeepLinks } from './src/utils/deepLinks';
 import { initFirestoreResume } from './src/services/firestoreResume';
 import { LockScreenSync } from './src/components/LockScreenSync';
 import { initializeAdMob } from './src/services/adMobService';
+import { useCacheReady } from './src/services/docCache';
 // ── Sentry user sync ──────────────────────────────────────────────────────────
 // Sits inside AuthProvider so it can read the current user and tag Sentry
 // events with the user ID. Renders nothing.
@@ -55,6 +56,10 @@ function SentryUserSync() {
 function AppInner() {
   const { status, storeUrl, latestVersion } = useVersionCheck();
   const [updateDismissed, setUpdateDismissed] = React.useState(false);
+  // Lo guardado en el teléfono (lo último visto) entra a memoria antes de dibujar: así la primera
+  // pantalla pinta de inmediato en vez de esperar a la red. Es un instante, con tope de medio segundo.
+  const cacheReady = useCacheReady();
+  if (!cacheReady) return null;
 
   return (
     <>

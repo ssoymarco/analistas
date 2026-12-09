@@ -14,6 +14,7 @@
  */
 
 import { doc, getDoc } from 'firebase/firestore';
+import { peekCache, putCache } from '../docCache';
 import { getFunctions, httpsCallable } from 'firebase/functions';
 import app, { db } from '../firebase';
 import { isExpired } from '../../../functions/src/shared/football/freshness';
@@ -84,16 +85,23 @@ export async function loadCached<T extends FbCached>(
   req: OnDemandRequest,
   opts: LoadOptions<T> = {},
 ): Promise<T> {
+  // What the phone saved the last time paints first (services/docCache).
+  const saved = peekCache<T | null>(path)?.data ?? null;
+  if (saved) opts.onStale?.(saved);
   let cached: T | null = null;
   try {
     cached = await readDoc<T>(path);
+    if (cached) putCache(path, cached);
   } catch {
     // Firestore unreachable — the function may still answer.
+    cached = saved;
   }
   if (cached && !isExpired(cached, Date.now())) return cached;
-  if (cached) opts.onStale?.(cached);
+  if (cached && cached !== saved) opts.onStale?.(cached);
   try {
-    return await callOnDemand<T>(req);
+    const fresh = await callOnDemand<T>(req);
+    if (fresh) putCache(path, fresh);
+    return fresh;
   } catch (err) {
     if (cached) return cached;
     throw err;

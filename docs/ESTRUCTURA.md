@@ -78,6 +78,10 @@ Los códigos `fb`, `bk`, `nfl`, `bb`, `f1` y `mio` son los mismos del prototipo 
 - Algo que usan **dos o más zonas** va en `src/components/` (si es una pieza con datos de la app) o en `src/ui/` (si es
   diseño puro, sin datos).
 - La lectura de datos de un deporte va en `src/services/<deporte>/`, nunca dentro de una pantalla.
+- Lo que se guarda en el teléfono para pintar al instante pasa por `src/services/docCache.ts` (documentos con
+  `readDoc` / `watchDoc` / `peekDoc`, listas con `putCache` / `peekCache`, lecturas compuestas con `cachedLoad` y
+  `src/hooks/useLoad.ts`). No se crea otra memoria ni otro guardado aparte. Un marcador en vivo guardado hace más
+  de dos minutos no se muestra (`isLiveFresh`).
 - Un texto nuevo va en los 7 idiomas, en el grupo de su pantalla.
 - Una pantalla nueva se registra en `src/navigation/AppNavigator.tsx`; si no tiene ruta, no existe.
 

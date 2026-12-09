@@ -23,7 +23,8 @@ import { TeamCalRow, TeamMatchCard, useWeekText } from './games';
 import { Shell } from './Shell';
 import { NflRivalSheet } from './NflRivalSheet';
 import { useNflFollow, useNflRival } from './follow';
-import { useLoad, useNflNav } from './util';
+import { useNflNav } from './util';
+import { useLoad } from '../../../hooks/useLoad';
 
 type Tab = 'resumen' | 'partidos' | 'plantilla' | 'tabla';
 

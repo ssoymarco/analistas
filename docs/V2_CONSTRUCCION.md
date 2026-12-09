@@ -1043,6 +1043,26 @@ terminar») solo listaba los partidos de NFL y béisbol y los Grandes Premios. F
 - **Para llevar al prototipo:** en `catalog()` solo NFL y béisbol agregan sus partidos; faltan fútbol y básquetbol.
 - Pide una actualización de la app (OTA); nada del servidor.
 
+### Velocidad: lo último visto se guarda en el teléfono (dueño, 9-dic-2026: «empieza con el 1 y el 2»; sin publicar ni ver en teléfono)
+
+El dueño pidió una app mucho más rápida y aprobó los dos primeros pasos y la regla del vivo.
+
+- **Una sola memoria** (`src/services/docCache.ts`): lo último leído de cada documento y de cada lista de partidos se
+  guarda en el teléfono y entra a memoria al abrir la app (`useCacheReady` en `App.tsx`, con tope de medio segundo).
+  Antes solo la lista de fútbol se guardaba; ahora también básquetbol, NFL, béisbol y Motor (listas, calendarios,
+  partido, equipo, liga, jugador y tablas). Se pinta lo guardado y se refresca detrás. La lista de fútbol dejó su
+  guardado aparte y usa el mismo (el viejo se borra del teléfono).
+- **Perfiles**: `cachedLoad` entrega lo guardado (hasta un día) al instante y refresca detrás; `src/hooks/useLoad.ts`
+  (antes había una copia en básquetbol y otra en NFL) vuelve a pedir sola cuando llega lo nuevo.
+- **Abrir un partido al instante**: cada partido de una lista queda en memoria, así que su pantalla abre con equipos,
+  marcador y hora sin esqueleto (`cachedBkGame`, `cachedNflGame`, `cachedBbGame`); lo demás llena después. En fútbol
+  la pantalla ya recibía el partido de la tarjeta; ahora además pinta el detalle guardado.
+- **Regla del vivo**: un marcador en vivo guardado hace más de dos minutos no se muestra. El partido se ve como antes
+  de empezar (equipos y hora) hasta que llega lo nuevo; en Motor, la sesión sin vueltas ni posiciones.
+- Límites: lo que lleva dos semanas sin verse se borra; tope de unos 3 MB; lo que «no existe» no se guarda.
+- Faltan los pasos 3 a 6 (precargar, arranque más ligero, listas largas, menos escuchas): no aprobados todavía.
+- Probado: tipos, prueba de la memoria con disco simulado y paquete de iOS. No se ha visto en un teléfono.
+
 ### Decisiones que faltan del dueño
 
 - Reloj de la tarjeta de fútbol: con segundos o solo «67'».

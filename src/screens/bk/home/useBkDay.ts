@@ -4,7 +4,7 @@
 // services/basketball/read.ts.
 import { useEffect, useMemo, useState } from 'react';
 import {
-  bkDayCounts, cachedBkDay, getBkCurrentIndexes, subscribeBkGamesByDay, type BkSeasonIndex,
+  bkDayCounts, cachedBkCurrentIndexes, cachedBkDay, getBkCurrentIndexes, subscribeBkGamesByDay, type BkSeasonIndex,
 } from '../../../services/basketball/read';
 import type { BkGameDoc } from '../../../services/basketball/types';
 
@@ -29,10 +29,10 @@ export function useBkDay(localDate: string): { games: BkGameDoc[]; loading: bool
 
 /** Los calendarios de las temporadas en curso (una lectura por liga, 10 minutos). */
 export function useBkIndexes(): BkSeasonIndex[] | null {
-  const [indexes, setIndexes] = useState<BkSeasonIndex[] | null>(null);
+  const [indexes, setIndexes] = useState<BkSeasonIndex[] | null>(cachedBkCurrentIndexes);
   useEffect(() => {
     let alive = true;
-    getBkCurrentIndexes().then(list => { if (alive) setIndexes(list); }).catch(() => { if (alive) setIndexes([]); });
+    getBkCurrentIndexes().then(list => { if (alive) setIndexes(list); }).catch(() => { if (alive) setIndexes(prev => prev ?? []); });
     return () => { alive = false; };
   }, []);
   return indexes;

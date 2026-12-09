@@ -11,14 +11,18 @@ import {
   type NflPlayerSeasonDoc,
   type NflTeamDoc,
 } from '../../../services/nfl/types';
+import { cachedNflGame } from '../../../services/nfl/read';
 import { loadOnDemand, peekNfl, readNfl, requestBox, watchNfl } from './read';
 
 /** El partido y su detalle (anotaciones, estadísticas, jugadores), escuchados mientras la pantalla está abierta. */
 export function useNflGame(gameId: string) {
   const gPath = `${NFL_COL.games}/${gameId}`;
   const dPath = `${NFL_COL.details}/${gameId}`;
-  const [game, setGame] = useState<NflGameDoc | null | undefined>(() => peekNfl<NflGameDoc>(gPath));
-  const [detail, setDetail] = useState<NflGameDetailDoc | null | undefined>(() => peekNfl<NflGameDetailDoc>(dPath));
+  // Abre al instante con lo que ya traía la ficha de la lista; un vivo guardado hace rato no enseña su marcador
+  // ni su detalle hasta que llega lo nuevo.
+  const [seen] = useState(() => cachedNflGame(gameId));
+  const [game, setGame] = useState<NflGameDoc | null | undefined>(seen?.game);
+  const [detail, setDetail] = useState<NflGameDetailDoc | null | undefined>(() => (seen?.stale ? undefined : peekNfl<NflGameDetailDoc>(dPath)));
   useEffect(() => {
     const a = watchNfl<NflGameDoc>(gPath, setGame);
     const b = watchNfl<NflGameDetailDoc>(dPath, setDetail);

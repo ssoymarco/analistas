@@ -6,13 +6,14 @@
  * proveedor. Ver docs/BEISBOL_SERVIDOR.md.
  *
  * · Juegos de un día: consulta de bb_games por `timestamp` (un rango, sin índice
- *   compuesto), en vivo y guardada en memoria para pintar al instante.
+ *   compuesto), en vivo y guardada (services/docCache) para pintar al instante.
  * · Calendario de la temporada: un documento de bb_season_index por liga y
  *   temporada (juegos en filas cortas, series y equipos). De ahí salen la cuenta
  *   de la tira de días, el último y el próximo día con juegos, si una liga está en
- *   temporada, su campeón y cuándo vuelve. Se guarda 10 minutos.
+ *   temporada, su campeón y cuándo vuelve. Lo guardado se pinta al instante y se
+ *   refresca detrás pasados 10 minutos.
  * · Tablas: bb_standings (calculadas en el servidor; la LMP trae puntos, vueltas y
- *   playoffs). Se guardan 10 minutos.
+ *   playoffs). Igual que el calendario.
  *
  * bb_meta (temporadas del proveedor y compuerta del vivo) es solo del servidor: la
  * app deduce la temporada por la fecha (la LMP cruza el año: «2026-27» es la 2026).
@@ -21,16 +22,9 @@
  * sus temas y su escudo se usa el club (`bbClubOf`).
  */
 
-import {
-  collection,
-  doc,
-  getDoc,
-  onSnapshot,
-  query,
-  where,
-  type Unsubscribe,
-} from 'firebase/firestore';
+import { collection, onSnapshot, query, where, type Unsubscribe } from 'firebase/firestore';
 import { getFunctions, httpsCallable } from 'firebase/functions';
+import { cachedLoad, fetchDoc, isLiveFresh, peekCache, putCache, seedCache } from '../docCache';
 import app, { db } from '../firebase';
 import { localDayRange } from '../football/base';
 import {
@@ -85,11 +79,34 @@ export function bbCurrentSeason(k: BbLeagueKey, now = new Date()): string {
 // ── Juegos de un día ─────────────────────────────────────────────────────────
 
 const KNOWN = new Set([BB_LEAGUE_ID.mlb, BB_LEAGUE_ID.lmb, BB_LEAGUE_ID.lmp, SPRING_ID]);
-const dayCache = new Map<string, BbGameDoc[]>();
+const dayKey = (localDate: string) => `bb:day:${localDate}`;
+const gamePath = (id: string | number) => `${BB_COL.games}/${id}`;
+
+/** Regla del vivo: un juego en vivo guardado hace rato se muestra como antes de empezar (equipos y hora). */
+function calm(g: BbGameDoc): BbGameDoc {
+  if (g.status !== 'live') return g;
+  return {
+    ...g, status: 'scheduled', statusShort: 'NS', inning: null, half: null, homeScore: null, awayScore: null,
+    homeInnings: [], awayInnings: [], homeExtra: null, awayExtra: null,
+    homeHits: null, awayHits: null, homeErrors: null, awayErrors: null,
+  };
+}
 
 /** Lo último que se vio de ese día (para pintar mientras llega lo vivo). */
 export function cachedBbDay(localDate: string): BbGameDoc[] | undefined {
-  return dayCache.get(localDate);
+  const hit = peekCache<BbGameDoc[]>(dayKey(localDate));
+  if (!hit) return undefined;
+  // Cada juego queda a mano para que su pantalla abra al instante.
+  for (const g of hit.data) seedCache(gamePath(g.id), g, hit.at);
+  return isLiveFresh(hit.at) ? hit.data : hit.data.map(calm);
+}
+
+/** Lo último que se vio de un juego (de su pantalla o de la lista del día), sin leer nada. */
+export function cachedBbGame(gameId: string | number): { game: BbGameDoc | null; stale: boolean } | undefined {
+  const hit = peekCache<BbGameDoc | null>(gamePath(gameId));
+  if (!hit) return undefined;
+  const stale = !!hit.data && !isLiveFresh(hit.at) && calm(hit.data) !== hit.data;
+  return { game: hit.data && stale ? calm(hit.data) : hit.data, stale };
 }
 
 function dayQuery(localDate: string) {
@@ -107,12 +124,17 @@ export function subscribeBbGamesByDay(
     dayQuery(localDate),
     snap => {
       // Sin red, Firestore entrega un día vacío desde su caché: no se toma por «no hay juegos» si ya se había visto algo.
-      if (snap.empty && snap.metadata.fromCache && dayCache.has(localDate)) { onChange(dayCache.get(localDate)!); return; }
+      if (snap.empty && snap.metadata.fromCache) {
+        const seen = cachedBbDay(localDate);
+        if (seen) { onChange(seen); return; }
+      }
       const games = snap.docs
         .map(d => d.data() as BbGameDoc)
         .filter(g => KNOWN.has(String(g.leagueId)))
         .sort((a, b) => a.timestamp - b.timestamp || Number(a.id) - Number(b.id));
-      dayCache.set(localDate, games);
+      putCache(dayKey(localDate), games);
+      const now = Date.now();
+      for (const g of games) seedCache(gamePath(g.id), g, now);
       onChange(games);
     },
     err => onError?.(err),
@@ -183,8 +205,8 @@ function readIndex(raw: BbSeasonIndexDoc, leagueId: string, season: string): BbS
 }
 
 const TTL_MS = 10 * 60 * 1000;
-const indexCache = new Map<string, { at: number; value: BbSeasonIndex | null }>();
-const indexInFlight = new Map<string, Promise<BbSeasonIndex | null>>();
+/** El calendario ya armado de cada temporada, con el documento del que salió. */
+const built = new Map<string, { raw: BbSeasonIndexDoc; value: BbSeasonIndex }>();
 
 const seasonAsked = new Map<string, Promise<boolean>>();
 
@@ -206,24 +228,25 @@ export function askBbSeason(leagueId: string, season: string): Promise<boolean> 
   return p;
 }
 
+/** Un documento de la temporada; si el servidor no la tiene (liga fuera de temporada) se le pide una vez. */
+function loadSeasonDoc<T>(col: string, leagueId: string, season: string): Promise<T | null> {
+  const path = `${col}/${bbSeasonKey(leagueId, season)}`;
+  return cachedLoad<T | null>(path, async () => {
+    const first = await fetchDoc<T>(path);
+    return !first && (await askBbSeason(leagueId, season)) ? fetchDoc<T>(path) : first;
+  }, { freshMs: TTL_MS }).catch(() => null);
+}
+
 /** El calendario de una temporada (null si el servidor no lo tiene). */
-export function getBbSeasonIndex(leagueId: string, season: string): Promise<BbSeasonIndex | null> {
+export async function getBbSeasonIndex(leagueId: string, season: string): Promise<BbSeasonIndex | null> {
+  const raw = await loadSeasonDoc<BbSeasonIndexDoc>(BB_COL.seasonIndex, leagueId, season);
+  if (!raw) return null;
   const key = bbSeasonKey(leagueId, season);
-  const hit = indexCache.get(key);
-  if (hit && Date.now() - hit.at < TTL_MS) return Promise.resolve(hit.value);
-  const pending = indexInFlight.get(key);
-  if (pending) return pending;
-  const p = getDoc(doc(db, BB_COL.seasonIndex, key))
-    .then(async first => {
-      const snap = !first.exists() && (await askBbSeason(leagueId, season)) ? await getDoc(doc(db, BB_COL.seasonIndex, key)) : first;
-      const value = snap.exists() ? readIndex(snap.data() as BbSeasonIndexDoc, leagueId, season) : null;
-      indexCache.set(key, { at: Date.now(), value });
-      return value;
-    })
-    .catch(() => hit?.value ?? null)
-    .finally(() => indexInFlight.delete(key));
-  indexInFlight.set(key, p);
-  return p;
+  const have = built.get(key);
+  if (have?.raw === raw) return have.value;
+  const value = readIndex(raw, leagueId, season);
+  built.set(key, { raw, value });
+  return value;
 }
 
 /** Lo que sabe la app de una liga hoy: su temporada en curso (o la última) y, si ya terminó, la siguiente. */
@@ -361,27 +384,9 @@ export function bbNextGame(l: BbLeagueNow, nowSec = Date.now() / 1000): BbIndexG
 
 // ── Tablas ───────────────────────────────────────────────────────────────────
 
-const standCache = new Map<string, { at: number; value: BbStandingsDoc | null }>();
-const standInFlight = new Map<string, Promise<BbStandingsDoc | null>>();
-
 /** La tabla de una temporada (null si el servidor no la tiene). */
 export function getBbStandings(leagueId: string, season: string): Promise<BbStandingsDoc | null> {
-  const key = bbSeasonKey(leagueId, season);
-  const hit = standCache.get(key);
-  if (hit && Date.now() - hit.at < TTL_MS) return Promise.resolve(hit.value);
-  const pending = standInFlight.get(key);
-  if (pending) return pending;
-  const p = getDoc(doc(db, BB_COL.standings, key))
-    .then(async first => {
-      const snap = !first.exists() && (await askBbSeason(leagueId, season)) ? await getDoc(doc(db, BB_COL.standings, key)) : first;
-      const value = snap.exists() ? (snap.data() as BbStandingsDoc) : null;
-      standCache.set(key, { at: Date.now(), value });
-      return value;
-    })
-    .catch(() => hit?.value ?? null)
-    .finally(() => standInFlight.delete(key));
-  standInFlight.set(key, p);
-  return p;
+  return loadSeasonDoc<BbStandingsDoc>(BB_COL.standings, leagueId, season);
 }
 
 /** Desde cuándo se juega la segunda vuelta de la LMP en curso (null si no hay fecha). */

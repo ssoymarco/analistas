@@ -9,6 +9,7 @@ import {
   type BbLeagueNow,
 } from '../../../services/baseball/read';
 import type { BbGameDoc } from '../../../services/baseball/types';
+import { onCacheRefresh } from '../../../services/docCache';
 
 /** Los juegos de un día local, en vivo. `loading` mientras llega la primera lectura. */
 export function useBbDay(localDate: string, enabled = true): { games: BbGameDoc[]; loading: boolean } {
@@ -36,8 +37,11 @@ export function useBbLeagues(enabled = true): BbLeagueNow[] | null {
   useEffect(() => {
     if (!enabled) return;
     let alive = true;
-    getBbLeaguesNow().then(l => { if (alive) setList(l); }).catch(() => { if (alive) setList([]); });
-    return () => { alive = false; };
+    const run = () => getBbLeaguesNow().then(l => { if (alive) setList(l); }).catch(() => { if (alive) setList(prev => prev ?? []); });
+    run();
+    // El calendario guardado se pinta al instante; cuando llega el nuevo se vuelve a pedir.
+    const off = onCacheRefresh(run);
+    return () => { alive = false; off(); };
   }, [enabled]);
   return list;
 }

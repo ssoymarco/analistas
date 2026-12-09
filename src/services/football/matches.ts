@@ -15,7 +15,6 @@
  *   - every other league — subscribed only when the user gets that far.
  */
 
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   collection,
   doc,
@@ -29,6 +28,7 @@ import {
   type QueryConstraint,
   type Unsubscribe,
 } from 'firebase/firestore';
+import { isLiveFresh, peekCache, putCache } from '../docCache';
 import { db } from '../firebase';
 import { isOutsideSyncWindow, matchDetailNeedsFetch } from '../../../functions/src/shared/football/freshness';
 import { getFootballLeague } from '../../../functions/src/shared/football/leagues';
@@ -36,7 +36,7 @@ import type {
   FbMatchDetailDoc, FbMatchDoc, FbMatchPreviewDoc,
 } from '../../../functions/src/shared/football/model';
 import type { League, Match, MatchDetail } from '../../data/types';
-import { localDayRange } from './base';
+import { localDayRange, localTimeOf } from './base';
 import { detailFromFb, matchFromFb } from './mappers';
 import { callOnDemand, loadCached } from './onDemand';
 
@@ -81,13 +81,11 @@ export function groupMatchesByLeague(matches: Match[]): LeagueWithMatches[] {
 
 // ── Local cache (instant first paint) ────────────────────────────────────────
 //
-// The Firebase web SDK has no persistent cache on React Native, so a cold
-// start would wait for the network before showing anything. We mirror the
-// last list per query in AsyncStorage and paint it immediately.
+// The last list per query is kept on the phone (services/docCache) and painted
+// immediately; the listener then replaces it.
 
-const CACHE_PREFIX = 'cache:fb:matches:';
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
-const CACHE_WRITE_INTERVAL_MS = 20_000;
+const listKey = (key: string) => `fb:list:${key}`;
 
 /** Only days around today are mirrored: browsing the calendar must not grow storage without bound. */
 function isCacheableDay(localDate: string): boolean {
@@ -95,60 +93,23 @@ function isCacheableDay(localDate: string): boolean {
   return Math.abs(start - Date.now() / 1000) <= 2 * 86_400;
 }
 
-let pruned = false;
-/** Once per session: drop day mirrors that are no longer around today. */
-function pruneDayCaches(): void {
-  if (pruned) return;
-  pruned = true;
-  AsyncStorage.getAllKeys()
-    .then(keys => {
-      const stale = keys.filter(k => {
-        if (!k.startsWith(`${CACHE_PREFIX}day:`)) return false;
-        const date = k.slice(`${CACHE_PREFIX}day:`.length).split(':')[0];
-        return !isCacheableDay(date);
-      });
-      return stale.length ? AsyncStorage.multiRemove(stale) : undefined;
-    })
-    .catch(() => {});
-}
-
-async function readMatchCache(key: string): Promise<Match[] | null> {
-  try {
-    const raw = await AsyncStorage.getItem(CACHE_PREFIX + key);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as { data: Match[]; at: number };
-    if (typeof parsed?.at !== 'number' || Date.now() - parsed.at > CACHE_TTL_MS) return null;
-    return Array.isArray(parsed.data) ? parsed.data : null;
-  } catch {
-    return null;
-  }
-}
-
-/** Throttled writer: live lists change every few seconds; persisting each change would thrash storage. */
-function makeCacheWriter(key: string): { write: (data: Match[]) => void; flush: () => void } {
-  let lastWrite = 0;
-  let pending: Match[] | null = null;
-  let timer: ReturnType<typeof setTimeout> | null = null;
-  const persist = () => {
-    timer = null;
-    if (!pending) return;
-    const data = pending;
-    pending = null;
-    lastWrite = Date.now();
-    AsyncStorage.setItem(CACHE_PREFIX + key, JSON.stringify({ data, at: lastWrite })).catch(() => {});
-  };
+/** Live rule: a live match saved a while ago is shown as before kick-off (teams and time), without its score. */
+function calm(m: Match): Match {
+  if (m.status !== 'live' && m.status !== 'interrupted') return m;
   return {
-    write: data => {
-      pending = data;
-      if (timer) return;
-      const wait = Math.max(0, CACHE_WRITE_INTERVAL_MS - (Date.now() - lastWrite));
-      timer = setTimeout(persist, wait);
-    },
-    flush: () => {
-      if (timer) { clearTimeout(timer); timer = null; }
-      persist();
-    },
+    ...m, status: 'scheduled', statusShort: 'NS', time: m.timestamp ? localTimeOf(m.timestamp) : '',
+    homeScore: 0, awayScore: 0, minute: undefined, stateLabel: undefined, liveClock: undefined,
+    lastEvent: undefined, homeEvents: undefined, awayEvents: undefined, liveStats: undefined,
+    homeScoreHT: undefined, awayScoreHT: undefined, homeRedCards: undefined, awayRedCards: undefined,
+    homeYellowCards: undefined, awayYellowCards: undefined,
   };
+}
+
+/** The saved list of a query, with the live rule applied (null: nothing usable). */
+function readMatchCache(key: string): Match[] | null {
+  const hit = peekCache<Match[]>(listKey(key));
+  if (!hit || !Array.isArray(hit.data) || Date.now() - hit.at > CACHE_TTL_MS) return null;
+  return isLiveFresh(hit.at) ? hit.data : hit.data.map(calm);
 }
 
 // ── Day lists ────────────────────────────────────────────────────────────────
@@ -195,16 +156,14 @@ function subscribeDayTier(
   // of the days around today needs (the rest is loaded on request anyway).
   const useCache = tier === 'curated' && isCacheableDay(localDate);
   const cacheKey = `day:${localDate}:${tier}`;
-  const cache = useCache ? makeCacheWriter(cacheKey) : null;
   let live = false;
   let painted = false;
   let closed = false;
   let unsub: Unsubscribe = () => {};
-  pruneDayCaches();
-  if (useCache) {
-    readMatchCache(cacheKey).then(cached => {
-      if (cached && !live && !closed) { painted = true; onChange(cached); }
-    });
+  const cached = useCache ? readMatchCache(cacheKey) : null;
+  if (cached) {
+    // After the caller has its unsubscribe, before the first frame.
+    Promise.resolve().then(() => { if (!live && !closed) { painted = true; onChange(cached); } });
   }
 
   const listen = (indexed: boolean) => {
@@ -220,7 +179,7 @@ function subscribeDayTier(
         let matches = snap.docs.map(d => matchFromFb(d.data() as FbMatchDoc));
         if (!indexed) matches = matches.filter(m => inTier(m, tier));
         onChange(matches);
-        cache?.write(matches);
+        if (useCache) putCache(listKey(cacheKey), matches);
       },
       err => {
         const code = (err as { code?: string }).code;
@@ -236,7 +195,7 @@ function subscribeDayTier(
   };
   listen(!tierIndexUnavailable);
 
-  return () => { closed = true; unsub(); cache?.flush(); };
+  return () => { closed = true; unsub(); };
 }
 
 /** Real-time fixtures of a local day in the curated leagues. */
@@ -431,10 +390,14 @@ export function subscribeLivescores(
   onChange: (matches: Match[]) => void,
   onError?: (err: Error) => void,
 ): Unsubscribe {
-  const cache = makeCacheWriter('live');
   let live = false;
   let painted = false;
-  readMatchCache('live').then(cached => { if (cached && !live) { painted = true; onChange(cached); } });
+  let closed = false;
+  // A saved list of live matches is only worth painting while it is still fresh.
+  const hit = peekCache<Match[]>(listKey('live'));
+  if (hit && isLiveFresh(hit.at)) {
+    Promise.resolve().then(() => { if (!live && !closed) { painted = true; onChange(hit.data); } });
+  }
   const unsub = onSnapshot(
     query(collection(db, MATCHES), where('status', 'in', LIVE_STATUSES)),
     snap => {
@@ -445,11 +408,11 @@ export function subscribeLivescores(
       live = true;
       const matches = snap.docs.map(d => matchFromFb(d.data() as FbMatchDoc));
       onChange(matches);
-      cache.write(matches);
+      putCache(listKey('live'), matches);
     },
     err => onError?.(err),
   );
-  return () => { unsub(); cache.flush(); };
+  return () => { closed = true; unsub(); };
 }
 
 // ── Match detail ─────────────────────────────────────────────────────────────
@@ -494,8 +457,22 @@ export function subscribeMatchDetail(
   let lastFetchAt = 0;
   let previewRequested = false;
 
+  // What the phone already has of this match paints at once. A live match saved
+  // a while ago is not shown: the screen keeps what the card gave it until the
+  // fresh row arrives.
+  const savedRow = peekCache<FbMatchDoc | null>(`${MATCHES}/${matchId}`);
+  const savedLive = !!savedRow?.data && (LIVE_STATUSES as string[]).includes(savedRow.data.status);
+  let seeded = false;
+  if (savedRow?.data && !(savedLive && !isLiveFresh(savedRow.at))) {
+    row = savedRow.data;
+    detail = peekCache<FbMatchDetailDoc | null>(`${DETAILS}/${matchId}`)?.data ?? null;
+    preview = peekCache<FbMatchPreviewDoc | null>(`${PREVIEWS}/${matchId}`)?.data ?? null;
+    seeded = true;
+    Promise.resolve().then(() => { if (!rowKnown) emit(); });
+  }
+
   const emit = () => {
-    if (closed || !rowKnown) return;
+    if (closed || !(rowKnown || seeded)) return;
     const match = row ? matchFromFb(row) : null;
     onChange({
       match,
@@ -532,7 +509,10 @@ export function subscribeMatchDetail(
   const unsubRow = onSnapshot(
     doc(db, MATCHES, matchId),
     snap => {
+      // Offline with nothing in the SDK's cache reads as "does not exist": keep what was saved.
+      if (!snap.exists() && snap.metadata.fromCache && seeded) return;
       row = snap.exists() ? (snap.data() as FbMatchDoc) : null;
+      if (row) putCache(`${MATCHES}/${matchId}`, row);
       rowKnown = true;
       emit();
       maybeFetchDetail();
@@ -543,7 +523,9 @@ export function subscribeMatchDetail(
   const unsubDetail = onSnapshot(
     doc(db, DETAILS, matchId),
     snap => {
+      if (!snap.exists() && snap.metadata.fromCache && seeded) return;
       detail = snap.exists() ? (snap.data() as FbMatchDetailDoc) : null;
+      if (detail) putCache(`${DETAILS}/${matchId}`, detail);
       detailKnown = true;
       emit();
       maybeFetchDetail();

@@ -10,7 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { Text } from '../../../ui/Text';
 import { lh, useV2 } from '../../../theme/v2';
 import { Note } from '../../../ui/Blk';
-import { useLoad } from '../../nfl/profiles/util';
+import { useLoad } from '../../../hooks/useLoad';
 import { SeasonPill, seasonWord } from '../../fb/league/SeasonPill';
 import { SeasonSheet } from '../../fb/league/SeasonSheet';
 import { getF1HistoryIndex, getF1HistorySeason } from '../../../services/f1/read';

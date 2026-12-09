@@ -24,7 +24,7 @@ import { ordinal } from '../../../utils/ordinal';
 import { Cap, FollowBtn, H2, H4, LBox, LRow, Pc, Pch, Strip, Tile, Tiles } from '../../bk/profiles/parts';
 import { Loading } from '../../bk/profiles/BkTeamScreen';
 import { Shell } from '../../bk/profiles/Shell';
-import { useLoad } from '../../nfl/profiles/util';
+import { useLoad } from '../../../hooks/useLoad';
 import {
   BB_LEAGUE_ID, bbChampion, bbCurrentSeason, bbIndexFinal, bbIndexWinner, bbInSeason, bbLeagueLogo,
   bbSeriesState, getBbSeasonIndex, getBbStandings, type BbLeagueKey, type BbSeasonIndex, type BbSeriesState,

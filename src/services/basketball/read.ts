@@ -5,8 +5,8 @@
  * bk_*, que escribe el servidor): la app nunca le pide nada al proveedor.
  *
  * · Partidos de un día: consulta de bk_games por `timestamp` (un rango, sin
- *   índice compuesto). Se escucha en vivo y se guarda en memoria para pintar
- *   al instante al volver a ese día.
+ *   índice compuesto). Se escucha en vivo y se guarda (services/docCache) para
+ *   pintar al instante al volver a ese día o al abrir la app.
  * · Calendario de la temporada: un solo documento de bk_season_index por liga
  *   (la NBA completa pesa unos 68 KB). De ahí salen la cuenta de la tira de
  *   días, el último y el próximo día con partidos. Se guarda 10 minutos.
@@ -15,8 +15,9 @@
  */
 
 import {
-  collection, doc, getCountFromServer, getDoc, onSnapshot, query, where, type Unsubscribe,
+  collection, getCountFromServer, onSnapshot, query, where, type Unsubscribe,
 } from 'firebase/firestore';
+import { fetchDoc, isLiveFresh, peekCache, putCache, readDoc, seedCache } from '../docCache';
 import { db } from '../firebase';
 import { localDayRange } from '../football/base';
 import {
@@ -60,11 +61,33 @@ export function bkCurrentSeasons(now = new Date()): Array<{ leagueId: string; se
 
 // ── Partidos de un día ───────────────────────────────────────────────────────
 
-const dayCache = new Map<string, BkGameDoc[]>();
+const dayKey = (localDate: string) => `bk:day:${localDate}`;
+const gamePath = (id: string | number) => `${BK_COL.games}/${id}`;
+
+/** Regla del vivo: un partido en vivo guardado hace rato se muestra como antes de empezar (equipos y hora). */
+export function calmBkGame(g: BkGameDoc): BkGameDoc {
+  if (g.status !== 'live' && g.status !== 'interrupted') return g;
+  return {
+    ...g, status: 'scheduled', statusShort: 'NS', homeScore: null, awayScore: null,
+    homeQuarters: [], awayQuarters: [], period: null, clockMinute: null,
+  };
+}
 
 /** Lo último que se vio de ese día (para pintar mientras llega lo vivo). */
 export function cachedBkDay(localDate: string): BkGameDoc[] | undefined {
-  return dayCache.get(localDate);
+  const hit = peekCache<BkGameDoc[]>(dayKey(localDate));
+  if (!hit) return undefined;
+  // Cada partido queda a mano para que su pantalla abra al instante.
+  for (const g of hit.data) seedCache(gamePath(g.id), g, hit.at);
+  return isLiveFresh(hit.at) ? hit.data : hit.data.map(calmBkGame);
+}
+
+/** Lo último que se vio de un partido (de su pantalla o de la lista del día), sin leer nada. */
+export function cachedBkGame(gameId: string | number): { game: BkGameDoc | null; stale: boolean } | undefined {
+  const hit = peekCache<BkGameDoc | null>(gamePath(gameId));
+  if (!hit) return undefined;
+  const stale = !!hit.data && !isLiveFresh(hit.at) && calmBkGame(hit.data) !== hit.data;
+  return { game: hit.data && stale ? calmBkGame(hit.data) : hit.data, stale };
 }
 
 function dayQuery(localDate: string) {
@@ -88,9 +111,14 @@ export function subscribeBkGamesByDay(
       // Sin red y sin nada guardado, Firestore entrega un día vacío desde su
       // caché: no se toma por «no hay partidos» si ya se había visto algo.
       // Se entrega lo ya visto: si no, quien espera la primera lectura se quedaría cargando.
-      if (snap.empty && snap.metadata.fromCache && dayCache.has(localDate)) { onChange(dayCache.get(localDate)!); return; }
+      if (snap.empty && snap.metadata.fromCache) {
+        const seen = cachedBkDay(localDate);
+        if (seen) { onChange(seen); return; }
+      }
       const games = onlyKnown(snap.docs.map(d => d.data() as BkGameDoc));
-      dayCache.set(localDate, games);
+      putCache(dayKey(localDate), games);
+      const now = Date.now();
+      for (const g of games) seedCache(gamePath(g.id), g, now);
       onChange(games);
     },
     err => onError?.(err),
@@ -104,9 +132,8 @@ export async function countBkGamesByDay(localDate: string): Promise<number> {
 }
 
 /** Un partido. */
-export async function getBkGame(gameId: string | number): Promise<BkGameDoc | null> {
-  const snap = await getDoc(doc(db, BK_COL.games, String(gameId)));
-  return snap.exists() ? (snap.data() as BkGameDoc) : null;
+export function getBkGame(gameId: string | number): Promise<BkGameDoc | null> {
+  return fetchDoc<BkGameDoc>(gamePath(gameId));
 }
 
 // ── Calendario de la temporada ───────────────────────────────────────────────
@@ -119,29 +146,34 @@ export interface BkSeasonIndex {
 }
 
 const INDEX_TTL_MS = 10 * 60 * 1000;
-const indexCache = new Map<string, { at: number; value: BkSeasonIndex | null }>();
-const indexInFlight = new Map<string, Promise<BkSeasonIndex | null>>();
+/** El calendario ya armado de cada temporada, con la hora del documento del que salió. */
+const built = new Map<string, { at: number; value: BkSeasonIndex | null }>();
+
+/** Lo que ya está guardado de una temporada, sin leer nada (`undefined`: nunca se leyó). */
+function cachedBkSeasonIndex(leagueId: string, season: string): BkSeasonIndex | null | undefined {
+  const key = bkSeasonKey(leagueId, season);
+  const hit = peekCache<BkSeasonIndexDoc | null>(`${BK_COL.seasonIndex}/${key}`);
+  if (!hit) return undefined;
+  const have = built.get(key);
+  if (have && have.at === hit.at) return have.value;
+  const raw = hit.data;
+  const value: BkSeasonIndex | null = raw
+    ? { leagueId, season, games: (raw.games ?? []).map(readIndexGame), teams: raw.teams ?? {} }
+    : null;
+  built.set(key, { at: hit.at, value });
+  return value;
+}
 
 /** El calendario de una temporada (null si el servidor no lo tiene). */
 export function getBkSeasonIndex(leagueId: string, season: string): Promise<BkSeasonIndex | null> {
-  const key = bkSeasonKey(leagueId, season);
-  const hit = indexCache.get(key);
-  if (hit && Date.now() - hit.at < INDEX_TTL_MS) return Promise.resolve(hit.value);
-  const pending = indexInFlight.get(key);
-  if (pending) return pending;
-  const p = getDoc(doc(db, BK_COL.seasonIndex, key))
-    .then(snap => {
-      const raw = snap.exists() ? (snap.data() as BkSeasonIndexDoc) : null;
-      const value: BkSeasonIndex | null = raw
-        ? { leagueId, season, games: (raw.games ?? []).map(readIndexGame), teams: raw.teams ?? {} }
-        : null;
-      indexCache.set(key, { at: Date.now(), value });
-      return value;
-    })
-    .catch(() => hit?.value ?? null)
-    .finally(() => indexInFlight.delete(key));
-  indexInFlight.set(key, p);
-  return p;
+  return readDoc<BkSeasonIndexDoc>(`${BK_COL.seasonIndex}/${bkSeasonKey(leagueId, season)}`, INDEX_TTL_MS)
+    .then(() => cachedBkSeasonIndex(leagueId, season) ?? null);
+}
+
+/** Los calendarios en curso que ya están guardados, sin leer nada (`null`: falta alguno por leer). */
+export function cachedBkCurrentIndexes(now = new Date()): BkSeasonIndex[] | null {
+  const list = bkCurrentSeasons(now).map(s => cachedBkSeasonIndex(s.leagueId, s.season));
+  return list.some(x => x === undefined) ? null : list.filter((x): x is BkSeasonIndex => !!x);
 }
 
 /** Los calendarios de las temporadas en curso de todas las ligas. */

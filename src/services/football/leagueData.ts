@@ -26,6 +26,7 @@ import {
   cupGroupsFromFb, matchFromLite, standingsFromFb, topPlayerFromFb, type TopPlayerRow,
 } from './mappers';
 import { getLeagueFixturesBetween } from './matches';
+import { peekCache, putCache } from '../docCache';
 import { callOnDemand, loadCached, readDoc } from './onDemand';
 import { buildBracket, type CupRound } from './rounds';
 
@@ -85,10 +86,20 @@ export function subscribeStandings(
   const key = parseSeasonId(seasonId);
   if (!key) { onChange([], true); return () => {}; }
   let requested = false;
-  return onSnapshot(
-    doc(db, standingsPath(key.leagueId, key.season)),
+  const path = standingsPath(key.leagueId, key.season);
+  // The table the phone saved the last time paints at once (services/docCache).
+  const saved = peekCache<StandingsDoc | null>(path)?.data ?? null;
+  let closed = false;
+  let known = false;
+  if (saved) Promise.resolve().then(() => { if (!closed && !known) onChange(standingsFromFb(saved), true); });
+  const unsub = onSnapshot(
+    doc(db, path),
     snap => {
+      // Offline with nothing in the SDK's cache reads as "does not exist": keep what was saved.
+      if (!snap.exists() && snap.metadata.fromCache && saved) return;
       const data = snap.exists() ? (snap.data() as StandingsDoc) : null;
+      known = true;
+      if (data) putCache(path, data);
       if (needsRefresh(data) && !requested) {
         requested = true;
         callOnDemand({ kind: 'standings', id: key.leagueId, season: key.season })
@@ -99,6 +110,7 @@ export function subscribeStandings(
     },
     err => onError?.(err),
   );
+  return () => { closed = true; unsub(); };
 }
 
 // ── Top players ──────────────────────────────────────────────────────────────

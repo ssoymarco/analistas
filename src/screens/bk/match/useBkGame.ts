@@ -15,14 +15,18 @@ import {
   type BkStandingsDoc,
   type BkTeamDoc,
 } from '../../../services/basketball/types';
+import { cachedBkGame } from '../../../services/basketball/read';
 import { loadOnDemand, peekBk, readBk, requestBox, watchBk } from './read';
 
 /** El partido y su detalle (estadísticas, jugadores), escuchados mientras la pantalla está abierta. */
 export function useBkGame(gameId: string) {
   const gPath = `${BK_COL.games}/${gameId}`;
   const dPath = `${BK_COL.details}/${gameId}`;
-  const [game, setGame] = useState<BkGameDoc | null | undefined>(() => peekBk<BkGameDoc>(gPath));
-  const [detail, setDetail] = useState<BkGameDetailDoc | null | undefined>(() => peekBk<BkGameDetailDoc>(dPath));
+  // Abre al instante con lo que ya traía la ficha de la lista; un vivo guardado hace rato no enseña su marcador
+  // ni sus estadísticas hasta que llega lo nuevo.
+  const [seen] = useState(() => cachedBkGame(gameId));
+  const [game, setGame] = useState<BkGameDoc | null | undefined>(seen?.game);
+  const [detail, setDetail] = useState<BkGameDetailDoc | null | undefined>(() => (seen?.stale ? undefined : peekBk<BkGameDetailDoc>(dPath)));
   useEffect(() => {
     const a = watchBk<BkGameDoc>(gPath, setGame);
     const b = watchBk<BkGameDetailDoc>(dPath, setDetail);

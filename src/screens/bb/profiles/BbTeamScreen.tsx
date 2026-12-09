@@ -30,7 +30,7 @@ import type { BbStackParams } from '../../../navigation/AppNavigator';
 import { useBbTeamSeason } from '../../../services/baseball/game';
 import { getBbStandings, type BbLeagueKey } from '../../../services/baseball/read';
 import type { BbStandingsDoc } from '../../../services/baseball/types';
-import { useLoad } from '../../nfl/profiles/util';
+import { useLoad } from '../../../hooks/useLoad';
 import {
   Cap, FollowBtn, FormDots, H2, Kv, Legend, Pc, Pch, Pcb, SLabel, Strip, Tile, Tiles, hbox,
 } from '../../bk/profiles/parts';

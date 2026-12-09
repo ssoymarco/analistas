@@ -17,7 +17,7 @@ import {
 } from '../model';
 import { Crest } from './Bits';
 import { BbTablaPane } from '../../profiles/table';
-import { useLoad } from '../../../nfl/profiles/util';
+import { useLoad } from '../../../../hooks/useLoad';
 import { getBbSeasonIndex, getBbStandings, type BbLeagueKey } from '../../../../services/baseball/read';
 
 /** Ancho de una cifra a 12.5 px (números tabulares de Geist). */

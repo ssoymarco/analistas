@@ -30,7 +30,8 @@ import { FinalRow, MonthPills, PlayoffsPane } from './playoffs';
 import { Shell } from './Shell';
 import { Loading } from './BkTeamScreen';
 import { useBkFollow } from './follow';
-import { useBkNav, useDates, useLoad } from './util';
+import { useBkNav, useDates } from './util';
+import { useLoad } from '../../../hooks/useLoad';
 import { TeamLogo } from '../../../ui/TeamLogo';
 
 type Tab = 'tabla' | 'playoffs' | 'partidos' | 'lideres' | 'equipos';

@@ -17,7 +17,8 @@ import { QTable, useLeagueChip } from './cards';
 import { Shell } from './Shell';
 import { Loading } from './BkTeamScreen';
 import { useBkFollow } from './follow';
-import { useBkNav, useDates, useLoad } from './util';
+import { useBkNav, useDates } from './util';
+import { useLoad } from '../../../hooks/useLoad';
 
 type Tab = 'resumen' | 'stats' | 'partidos' | 'historial';
 const BAR: Record<StatKey, string> = { pts: '#3b82f6', reb: '#f97316', ast: '#10b981', tpm: '#a855f7' };

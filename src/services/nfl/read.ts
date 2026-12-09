@@ -9,13 +9,14 @@
  *   con su cuenta, la semana en curso, «Descansan» y la cuenta de Favoritos.
  *   Se guarda 10 minutos.
  * · Partidos de una semana o de un día: consulta de nfl_games por `timestamp`
- *   (un rango, sin índice compuesto). Se escuchan en vivo y se guardan en
- *   memoria para pintar al instante al volver.
+ *   (un rango, sin índice compuesto). Se escuchan en vivo y se guardan
+ *   (services/docCache) para pintar al instante al volver o al abrir la app.
  *
  * Ver docs/NFL_SERVIDOR.md.
  */
 
-import { collection, doc, getDoc, onSnapshot, query, where, type Unsubscribe } from 'firebase/firestore';
+import { collection, onSnapshot, query, where, type Unsubscribe } from 'firebase/firestore';
+import { fetchDoc, isLiveFresh, peekCache, putCache, readDoc, seedCache } from '../docCache';
 import { db } from '../firebase';
 import { localDayRange } from '../football/base';
 import {
@@ -73,8 +74,8 @@ export interface NflSeasonIndex {
 }
 
 const INDEX_TTL_MS = 10 * 60 * 1000;
-const indexCache = new Map<string, { at: number; value: NflSeasonIndex | null }>();
-const indexInFlight = new Map<string, Promise<NflSeasonIndex | null>>();
+/** El calendario ya armado de cada temporada, con la hora del documento del que salió. */
+const built = new Map<string, { at: number; value: NflSeasonIndex | null }>();
 
 function buildIndex(season: string, raw: NflSeasonIndexDoc): NflSeasonIndex {
   const games = (raw.games ?? []).map(readIndexGame).sort((a, b) => a.timestamp - b.timestamp || Number(a.id) - Number(b.id));
@@ -83,27 +84,21 @@ function buildIndex(season: string, raw: NflSeasonIndexDoc): NflSeasonIndex {
   return { season, weeks: weeks.filter(w => w.games.length), games, teams: raw.teams ?? {} };
 }
 
-/** El calendario de una temporada (null si el servidor no lo tiene). */
-export function getNflSeasonIndex(season: string): Promise<NflSeasonIndex | null> {
-  const hit = indexCache.get(season);
-  if (hit && Date.now() - hit.at < INDEX_TTL_MS) return Promise.resolve(hit.value);
-  const pending = indexInFlight.get(season);
-  if (pending) return pending;
-  const p = getDoc(doc(db, NFL_COL.seasonIndex, season))
-    .then(snap => {
-      const value = snap.exists() ? buildIndex(season, snap.data() as NflSeasonIndexDoc) : null;
-      indexCache.set(season, { at: Date.now(), value });
-      return value;
-    })
-    .catch(() => hit?.value ?? null)
-    .finally(() => indexInFlight.delete(season));
-  indexInFlight.set(season, p);
-  return p;
-}
-
 /** Lo que ya está guardado, sin leer nada. */
 export function cachedNflSeasonIndex(season: string): NflSeasonIndex | null | undefined {
-  return indexCache.get(season)?.value;
+  const hit = peekCache<NflSeasonIndexDoc | null>(`${NFL_COL.seasonIndex}/${season}`);
+  if (!hit) return undefined;
+  const have = built.get(season);
+  if (have && have.at === hit.at) return have.value;
+  const value = hit.data ? buildIndex(season, hit.data) : null;
+  built.set(season, { at: hit.at, value });
+  return value;
+}
+
+/** El calendario de una temporada (null si el servidor no lo tiene). */
+export function getNflSeasonIndex(season: string): Promise<NflSeasonIndex | null> {
+  return readDoc<NflSeasonIndexDoc>(`${NFL_COL.seasonIndex}/${season}`, INDEX_TTL_MS)
+    .then(() => cachedNflSeasonIndex(season) ?? null);
 }
 
 /**
@@ -134,7 +129,32 @@ export function nflCurrentWeek(ix: NflSeasonIndex, nowSec = Date.now() / 1000): 
 
 // ── Partidos en vivo: una semana o un día ────────────────────────────────────
 
-const rangeCache = new Map<string, NflGameDoc[]>();
+const gamePath = (id: string | number) => `${NFL_COL.games}/${id}`;
+
+/** Regla del vivo: un partido en vivo guardado hace rato se muestra como antes de empezar (equipos y hora). */
+function calm(g: NflGameDoc): NflGameDoc {
+  if (g.status !== 'live' && g.status !== 'interrupted') return g;
+  return {
+    ...g, status: 'scheduled', statusShort: 'NS', homeScore: null, awayScore: null,
+    homeQuarters: [], awayQuarters: [], quarter: null, clock: null,
+  };
+}
+
+/** Lo último que se vio de un rango, con cada partido a mano para que su pantalla abra al instante. */
+function cachedRange(key: string): NflGameDoc[] | undefined {
+  const hit = peekCache<NflGameDoc[]>(key);
+  if (!hit) return undefined;
+  for (const g of hit.data) seedCache(gamePath(g.id), g, hit.at);
+  return isLiveFresh(hit.at) ? hit.data : hit.data.map(calm);
+}
+
+/** Lo último que se vio de un partido (de su pantalla o de una lista), sin leer nada. */
+export function cachedNflGame(gameId: string | number): { game: NflGameDoc | null; stale: boolean } | undefined {
+  const hit = peekCache<NflGameDoc | null>(gamePath(gameId));
+  if (!hit) return undefined;
+  const stale = !!hit.data && !isLiveFresh(hit.at) && calm(hit.data) !== hit.data;
+  return { game: hit.data && stale ? calm(hit.data) : hit.data, stale };
+}
 
 function subscribeRange(
   key: string,
@@ -151,21 +171,26 @@ function subscribeRange(
       // Sin red y sin nada guardado, Firestore entrega un rango vacío desde su
       // caché: no se toma por «no hay partidos» si ya se había visto algo.
       // Se entrega lo ya visto: si no, quien espera la primera lectura se quedaría cargando.
-      if (snap.empty && snap.metadata.fromCache && rangeCache.has(key)) { onChange(rangeCache.get(key)!); return; }
+      if (snap.empty && snap.metadata.fromCache) {
+        const seen = cachedRange(key);
+        if (seen) { onChange(seen); return; }
+      }
       const games = snap.docs.map(d => d.data() as NflGameDoc).filter(keep)
         .sort((a, b) => a.timestamp - b.timestamp || Number(a.id) - Number(b.id));
-      rangeCache.set(key, games);
+      putCache(key, games);
+      const now = Date.now();
+      for (const g of games) seedCache(gamePath(g.id), g, now);
       onChange(games);
     },
     err => onError?.(err),
   );
 }
 
-const weekKey = (season: string, round: string) => `w:${season}:${round}`;
+const weekKey = (season: string, round: string) => `nfl:w:${season}:${round}`;
 
 /** Lo último que se vio de una semana (para pintar mientras llega lo vivo). */
 export function cachedNflWeek(season: string, round: string): NflGameDoc[] | undefined {
-  return rangeCache.get(weekKey(season, round));
+  return cachedRange(weekKey(season, round));
 }
 
 /**
@@ -188,7 +213,7 @@ export function subscribeNflWeek(
   );
 }
 
-const dayKey = (localDate: string) => `d:${localDate}`;
+const dayKey = (localDate: string) => `nfl:d:${localDate}`;
 
 /** Los partidos de un día local, en vivo (para Favoritos). */
 export function subscribeNflGamesByDay(
@@ -201,7 +226,6 @@ export function subscribeNflGamesByDay(
 }
 
 /** Un partido. */
-export async function getNflGame(gameId: string | number): Promise<NflGameDoc | null> {
-  const snap = await getDoc(doc(db, NFL_COL.games, String(gameId)));
-  return snap.exists() ? (snap.data() as NflGameDoc) : null;
+export function getNflGame(gameId: string | number): Promise<NflGameDoc | null> {
+  return fetchDoc<NflGameDoc>(gamePath(gameId));
 }

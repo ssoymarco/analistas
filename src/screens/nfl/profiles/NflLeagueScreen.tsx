@@ -25,7 +25,8 @@ import { NflTablaPane } from './table';
 import { teamRef } from './games';
 import { Shell } from './Shell';
 import { useNflFollow } from './follow';
-import { useDates, useLoad, useNflNav } from './util';
+import { useDates, useNflNav } from './util';
+import { useLoad } from '../../../hooks/useLoad';
 import { NflPoCuadro, PO_KEYS as CUADRO_KEYS } from '../match/cuadro';
 
 type Tab = 'tabla' | 'playoffs' | 'partidos' | 'lideres' | 'equipos';

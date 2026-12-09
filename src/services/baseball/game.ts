@@ -5,16 +5,16 @@
  * béisbol (colecciones `bb_*`, ver docs/BEISBOL_SERVIDOR.md). La app solo lee
  * documentos: el juego y sus lecturas del vivo se escuchan mientras la pantalla
  * está abierta; la temporada (índice y fecha de la segunda vuelta de la LMP), los
- * momios y la tabla de probabilidad de ganar se leen una vez y se guardan unos
- * minutos en memoria. El cara a cara lo guarda el servidor a pedido: si no está o
+ * momios y la tabla de probabilidad de ganar se leen una vez y se guardan
+ * (services/docCache). El cara a cara lo guarda el servidor a pedido: si no está o
  * tiene más de 12 h se pide a `bbOnDemand` y se vuelve a leer.
  *
  * Nunca se llama al proveedor desde la app.
  */
 import { useEffect, useMemo, useState } from 'react';
-import { doc, getDoc, onSnapshot, type Unsubscribe } from 'firebase/firestore';
 import { getFunctions, httpsCallable } from 'firebase/functions';
-import app, { db } from '../firebase';
+import { peekDoc as peekBb, readDoc as readBb, watchDoc as watchBb } from '../docCache';
+import app from '../firebase';
 import {
   BB_COL,
   LMB_TEAMS,
@@ -32,50 +32,13 @@ import {
 } from './types';
 import { buildSeason, pastSeason, type Season } from '../../screens/bb/match/model';
 import { bbhEntry, bbhSeason } from './history';
-import { askBbSeason, bbCurrentSeason, bbLeagueKeyOfId } from './read';
+import { askBbSeason, bbCurrentSeason, bbLeagueKeyOfId, cachedBbGame } from './read';
 
 const REGION = 'us-central1';
 const CALL_TIMEOUT_MS = 25_000;
-const MEM_MS = 5 * 60_000;
 const H2H_TTL_MS = 12 * 3600_000;
 
-const mem = new Map<string, { at: number; data: unknown }>();
 const inflight = new Map<string, Promise<unknown>>();
-
-/** Un documento como datos simples (`null` si no existe o no se pudo leer). */
-export async function readBb<T>(path: string, maxAgeMs = MEM_MS): Promise<T | null> {
-  const hit = mem.get(path);
-  if (hit && Date.now() - hit.at < maxAgeMs) return hit.data as T | null;
-  const pending = inflight.get(path);
-  if (pending) return pending as Promise<T | null>;
-  const p = getDoc(doc(db, path))
-    .then(snap => {
-      const data = snap.exists() ? (snap.data() as T) : null;
-      mem.set(path, { at: Date.now(), data });
-      return data;
-    })
-    .catch(() => (hit ? (hit.data as T | null) : null))
-    .finally(() => { inflight.delete(path); });
-  inflight.set(path, p);
-  return p;
-}
-
-export function peekBb<T>(path: string): T | null | undefined {
-  return mem.get(path)?.data as T | null | undefined;
-}
-
-/** Escucha un documento mientras la pantalla está abierta. */
-export function watchBb<T>(path: string, onData: (data: T | null) => void): Unsubscribe {
-  return onSnapshot(
-    doc(db, path),
-    snap => {
-      const data = snap.exists() ? (snap.data() as T) : null;
-      mem.set(path, { at: Date.now(), data });
-      onData(data);
-    },
-    () => { /* sin conexión: se queda lo último que llegó */ },
-  );
-}
 
 /** Lo que entiende `bbOnDemand` (functions/src/baseball/on-demand.ts). */
 type BbOnDemandRequest = { kind: 'h2h'; teamA: string; teamB: string } | { kind: 'game'; gameId: string };
@@ -105,8 +68,11 @@ const askedGames = new Set<string>();
 export function useBbGame(gameId: string) {
   const gPath = `${BB_COL.games}/${gameId}`;
   const dPath = `${BB_COL.details}/${gameId}`;
-  const [game, setGame] = useState<BbGameDoc | null | undefined>(() => peekBb<BbGameDoc>(gPath));
-  const [detail, setDetail] = useState<BbGameDetailDoc | null | undefined>(() => peekBb<BbGameDetailDoc>(dPath));
+  // Abre al instante con lo que ya traía la ficha de la lista; un vivo guardado hace rato no enseña su marcador
+  // ni sus lecturas hasta que llega lo nuevo.
+  const [seen] = useState(() => cachedBbGame(gameId));
+  const [game, setGame] = useState<BbGameDoc | null | undefined>(seen?.game);
+  const [detail, setDetail] = useState<BbGameDetailDoc | null | undefined>(() => (seen?.stale ? undefined : peekBb<BbGameDetailDoc>(dPath)));
   useEffect(() => {
     const a = watchBb<BbGameDoc>(gPath, setGame);
     const b = watchBb<BbGameDetailDoc>(dPath, setDetail);
@@ -252,7 +218,6 @@ export function useBbH2H(a: string, b: string, enabled: boolean): BbH2HDoc | nul
       if (cached && Date.now() - (cached.fetchedAt ?? 0) < H2H_TTL_MS) return cached;
       const ok = await callOnDemand({ kind: 'h2h', teamA: lo, teamB: hi });
       if (!ok) return cached;
-      mem.delete(path);
       return (await readBb<BbH2HDoc>(path, 0)) ?? cached;
     })().then(data => { if (alive) setState({ path, data }); });
     return () => { alive = false; };

@@ -4,37 +4,18 @@
 // posiciones, historial entre los dos y estadísticas faltantes de un final) se
 // pide a la función `bkOnDemand` y después se vuelve a leer el documento.
 //
-// Las lecturas sueltas se guardan unos minutos en memoria: abrir otra vez el
-// mismo partido, o pasar de una pestaña a otra, no vuelve a leer.
-import { doc, getDoc, onSnapshot, type Unsubscribe } from 'firebase/firestore';
+// Las lecturas pasan por `services/docCache`: lo ya visto se pinta al instante
+// (también al abrir la app) y se refresca detrás.
 import { getFunctions, httpsCallable } from 'firebase/functions';
-import app, { db } from '../../../services/firebase';
+import { readDoc } from '../../../services/docCache';
+import app from '../../../services/firebase';
+
+export { peekDoc as peekBk, readDoc as readBk, watchDoc as watchBk } from '../../../services/docCache';
 
 const REGION = 'us-central1';
 const CALL_TIMEOUT_MS = 25_000;
-/** Cuánto vale una lectura guardada en memoria. */
-const MEM_MS = 5 * 60_000;
 
-const mem = new Map<string, { at: number; data: unknown }>();
 const inflight = new Map<string, Promise<unknown>>();
-
-/** Un documento como datos simples (`null` si no existe o no se pudo leer). */
-export async function readBk<T>(path: string, maxAgeMs = MEM_MS): Promise<T | null> {
-  const hit = mem.get(path);
-  if (hit && Date.now() - hit.at < maxAgeMs) return hit.data as T | null;
-  const pending = inflight.get(path);
-  if (pending) return pending as Promise<T | null>;
-  const p = getDoc(doc(db, path))
-    .then(snap => {
-      const data = snap.exists() ? (snap.data() as T) : null;
-      mem.set(path, { at: Date.now(), data });
-      return data;
-    })
-    .catch(() => (hit ? (hit.data as T | null) : null))
-    .finally(() => { inflight.delete(path); });
-  inflight.set(path, p);
-  return p;
-}
 
 /** Lo que entiende `bkOnDemand` (functions/src/basketball/on-demand.ts). */
 export type BkOnDemandRequest =
@@ -66,35 +47,14 @@ export async function loadOnDemand<T>(
   req: BkOnDemandRequest,
   fresh: (doc: T) => boolean,
 ): Promise<T | null> {
-  const cached = await readBk<T>(path);
+  const cached = await readDoc<T>(path);
   if (cached && fresh(cached)) return cached;
   const fetched = await callOnDemand(req);
   if (!fetched) return cached;
-  mem.delete(path);
-  return (await readBk<T>(path, 0)) ?? cached;
+  return (await readDoc<T>(path, 0)) ?? cached;
 }
 
 /** Pide al servidor las estadísticas de un final que llegó sin ellas. */
 export function requestBox(gameId: string): Promise<boolean> {
   return callOnDemand({ kind: 'game', gameId });
-}
-
-/** Escucha un documento mientras el partido se juega. */
-export function watchBk<T>(path: string, onData: (data: T | null) => void): Unsubscribe {
-  return onSnapshot(
-    doc(db, path),
-    snap => {
-      const data = snap.exists() ? (snap.data() as T) : null;
-      mem.set(path, { at: Date.now(), data });
-      onData(data);
-    },
-    () => {
-      // Sin conexión: se queda lo último que llegó.
-    },
-  );
-}
-
-/** Lo último leído de un documento, sin ir a Firestore (para pintar al instante). */
-export function peekBk<T>(path: string): T | null | undefined {
-  return mem.get(path)?.data as T | null | undefined;
 }

@@ -11,7 +11,7 @@ import type { BkGameDoc } from '../../services/basketball/types';
 import { getNflCurrentIndex, getNflGame } from '../../services/nfl/read';
 import type { NflGameDoc } from '../../services/nfl/types';
 import { bbCurrentSeason, bbIndexFinal, bbIndexesOf, getBbLeaguesNow, getLmpHalf2From, type BbSeasonIndex } from '../../services/baseball/read';
-import { readBb } from '../../services/baseball/game';
+import { readDoc } from '../../services/docCache';
 import { BB_COL, type BbGameDoc } from '../../services/baseball/types';
 import { getF1CurrentSeason } from '../../services/f1/read';
 import type { F1SeasonDoc } from '../../services/f1/types';
@@ -86,7 +86,7 @@ async function loadBb(mine: Set<string>, now: number): Promise<BbPick | null> {
   }
   const r = pick(rows, mine, now);
   if (!r) return null;
-  const [g, half2From] = await Promise.all([readBb<BbGameDoc>(`${BB_COL.games}/${r.id}`), getLmpHalf2From().catch(() => null)]);
+  const [g, half2From] = await Promise.all([readDoc<BbGameDoc>(`${BB_COL.games}/${r.id}`), getLmpHalf2From().catch(() => null)]);
   return g ? { g, ix: ixOf.get(r.id) ?? null, half2From } : null;
 }
 
