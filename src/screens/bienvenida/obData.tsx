@@ -6,6 +6,7 @@
 //   - Béisbol: aún no hay jugadores para seguir (se sigue por equipo y por liga).
 // Todo se sigue con las claves por deporte («nfl:player:1197»), como en el resto de la app.
 import React, { useEffect, useMemo, useState } from 'react';
+import { Image } from 'expo-image';
 import type { SportId } from '../../ui/v2/icons';
 import { CaraJugador } from '../../ui/v2/CaraJugador';
 import { sportFollowKey } from '../../contexts/FavoritesContext';
@@ -24,6 +25,9 @@ const NFL_STARS = ['1197', '1414', '291', '683', '830', '1215', '219', '2319', '
 const NBA_STARS = ['747', '661', '612', '621', '807', '878', '985', '526', '939', '820', '910', '856'];
 /** Motor: apellidos de los pilotos más seguidos (los demás van en el orden del campeonato). */
 const F1_STARS = ['verstappen', 'hamilton', 'leclerc', 'norris', 'perez', 'alonso', 'piastri', 'russell', 'sainz', 'colapinto'];
+
+/** El logotipo de la Fórmula 1 (rojo: se ve en claro y en oscuro). Solo en la bienvenida, por decisión del dueño (9-dic-2026). */
+const F1_LOGO = require('../../../assets/f1-logo.png');
 
 const ini2 = (n: string) => n.split(/\s+/).map(w => w[0] ?? '').slice(0, 2).join('').toUpperCase();
 
@@ -79,7 +83,11 @@ export function useObSportData(sports: SportId[]): ObSportData {
       if (!it.sp || it.type === 'event') continue;
       byKey.set(it.key, it);
       if (it.type === 'team') (teams[it.sp] ??= []).push(it);
-      else if (it.type === 'league') (leagues[it.sp] ??= []).push(it);
+      else if (it.type === 'league') {
+        (leagues[it.sp] ??= []).push(it.sp === 'f1'
+          ? { ...it, icon: sz => <Image source={F1_LOGO} style={{ width: sz * 1.2, height: sz * 0.3 }} contentFit="contain" /> }
+          : it);
+      }
     }
     const teamName = (sp: SportId, id: string | null | undefined) => (id ? byKey.get(sportFollowKey(sp as 'nfl', 'team', id))?.name : undefined);
 

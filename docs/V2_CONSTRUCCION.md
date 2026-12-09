@@ -312,8 +312,11 @@ oculta. Las rutas conservan su nombre; las pantallas anteriores quedan en el rep
     su liga (menú de deportes, encabezados, Siguiendo, Notificaciones y bienvenida), igual que Motor → Fórmula 1.
     Favoritos sin partidos: «Tus favoritos no compiten este día» en un renglón y un ícono de calendario con estrella en
     vez del emoji. El renglón del estadio de las tarjetas (fútbol y NFL) lleva un ícono propio (`StadiumIcon`) en vez
-    del emoji; el emoji 🏟️ de Modo Estadio no se tocó. Fórmula 1 sigue sin logotipo (decisión anotada en
-    `MULTIDEPORTE_PENDIENTES.md`). Fotos de la NBA: el proveedor no las da; el dueño decide de dónde tomarlas.
+    del emoji; el emoji 🏟️ de Modo Estadio no se tocó.
+    El logotipo de la Fórmula 1 va **solo en la bienvenida** (renglón «Fórmula 1» de «Competencias»,
+    `assets/f1-logo.png`); en el resto de la app sigue sin logotipo, como está anotado en
+    `MULTIDEPORTE_PENDIENTES.md`. Fotos de la NBA: el proveedor no las da; el dueño entrega las de 20 jugadores
+    (no se toman de NBA.com) y los demás siguen con iniciales.
 - **Perfil, Racha, Hazte Titular e ícono** (`src/screens/perfil/`): invitado, con cuenta y Titular, con sus hojas
   (idioma, sobre Analistas, cerrar sesión, eliminar cuenta, privacidad y términos). Se conservan restaurar compras,
   eliminar cuenta con confirmación y los textos legales. Oculto: «Deportes que ves» (después de la 2.0). El tema «Sistema» y las redes (Facebook, Instagram, TikTok, YouTube) se agregaron el 6-dic-2026.
