@@ -1133,10 +1133,36 @@ Plan aprobado por el dueño (9-dic-2026), en este orden:
    del teléfono con la cuenta del dueño).
 5. Subir el plan del proveedor y leer más seguido en todos los partidos (sirve sobre todo a las ligas pequeñas).
 
-Hecho, sin desplegar: **el «Final» que se quedaba 5 minutos**. `goneRecheckDue` (`functions/src/football/pace.ts`):
-un partido que sale de la lista «en vivo» se vuelve a pedir cada 15 s durante 4 minutos (y mantiene el ritmo de
-lectura aunque sea el último en juego), luego una vez por minuto hasta los 15 minutos y después cada 5, como antes.
-Prueba: `scripts/fb-tests/gone-recheck.check.js`. Falta desplegar `fbPollLive` con permiso del dueño.
+Hecho y desplegado por el dueño (9-dic-2026): **el «Final» que se quedaba 5 minutos**. `goneRecheckDue`
+(`functions/src/football/pace.ts`): un partido que sale de la lista «en vivo» se vuelve a pedir cada 15 s durante
+4 minutos (y mantiene el ritmo de lectura aunque sea el último en juego), luego una vez por minuto hasta los 15
+minutos y después cada 5, como antes. Prueba: `scripts/fb-tests/gone-recheck.check.js`. Sin ver aún en un partido real.
+
+#### Paso 2: avisos directos al teléfono (construido el 10-dic-2026; sin desplegar ni ver en teléfono)
+
+Sirve para todos los deportes, porque todos mandan por la misma puerta (`sendFcm`, `functions/src/football/notify.ts`)
+y describen a quién le toca cada aviso con temas y condiciones de FCM. Eso no cambia: lo que cambia es quién reparte.
+
+- **App** (`src/services/pushDirect.ts`, `fcmTopics.ts`): cada vez que cambia su lista de temas, y una vez al abrir,
+  el teléfono se la declara al servidor (`pushSync`). El servidor responde si ese teléfono va en el «carril directo».
+  En el carril, «suscribirse» a un tema es solo apuntarlo en el registro local y declararlo; al entrar se dejan los
+  temas reales de FCM (para no recibir dos veces) y al salir se recuperan. Los temas del proveedor anterior
+  (`team_…`) se siguen dejando de verdad.
+- **Servidor** (`functions/src/push-direct.ts`): guarda la lista de cada teléfono (`push_devices`) y, por cada
+  equipo, jugador o partido, los teléfonos que lo tienen, en paquetes (`push_groups/{grupo}/p/{00…ff}`). Cada aviso
+  lee los paquetes de los grupos que nombra su condición (un gol: los dos equipos y el silencio del partido), evalúa
+  la condición teléfono por teléfono y manda por token, con el mismo texto e identificador que la copia por tema.
+  La copia por tema sigue saliendo para quien no esté en el carril (versiones sin actualizar).
+- **Modo Estadio**: el servidor saca a un teléfono de un partido suscribiendo su token al tema de silencio;
+  `subscribeTokens` / `unsubscribeTokens` lo hacen en FCM y en la lista declarada a la vez.
+- **Teléfonos que ya no existen**: cuando FCM dice que un token ya no está registrado, se borra con todos sus temas.
+- **Quién entra**: `push_meta/config.directAll` (todos) o `direct: true` en el teléfono. Lo maneja el dueño con
+  `scripts/avisos-directos.sh` (`subir`, `yo CORREO`, `estado`, `todos`, `apagar`). Recién subido, el carril está
+  cerrado y nada cambia para nadie.
+- Pruebas: `scripts/fb-tests/push-direct.check.js` (servidor) y `push-direct-app.check.js` (app). Las pruebas de
+  reglas de avisos (1,439 avisos de 19 partidos grabados) y de Modo Estadio siguen pasando.
+- Pendiente antes de tener miles de teléfonos por equipo: exentar de índices el campo `d` de los paquetes
+  (`firestore.indexes.json`), y que el servidor limpie los temas del proveedor anterior de cada teléfono (paso 4).
 
 ### Decisiones que faltan del dueño
 

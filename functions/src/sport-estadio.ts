@@ -24,8 +24,9 @@
 import { createHash } from 'crypto';
 import { HttpsError } from 'firebase-functions/v2/https';
 import * as logger from 'firebase-functions/logger';
-import { admin, db } from './admin-init';
+import { db } from './admin-init';
 import type { DelayedPushPayload } from './deliver-delayed-push';
+import { subscribeTokens, unsubscribeTokens } from './push-direct';
 import {
   SP_ESTADIO_DELAYS, SP_ESTADIO_MAX_TOPICS, SP_ESTADIO_SPORTS, SP_GAME_SPAN_SEC, spMuteTopic,
   type SpEstadioRequest, type SpEstadioResponse, type SpEstadioSport,
@@ -162,7 +163,7 @@ export async function sweepSportEstadio(nowSec = Math.floor(Date.now() / 1000)):
     });
     for (const [topic, tokens] of byTopic) {
       for (let i = 0; i < tokens.length; i += 1000) {
-        await admin.messaging().unsubscribeFromTopic(tokens.slice(i, i + 1000), topic)
+        await unsubscribeTokens(tokens.slice(i, i + 1000), topic)
           .catch(err => logger.warn('Modo Estadio (sports): unmute failed', { topic, err: String(err) }));
       }
     }
@@ -196,7 +197,7 @@ export async function handleSportEstadio(raw: unknown, uid: string | null): Prom
     // A device the user muted with the game's bell keeps its mute.
     const muted = prev.exists && (prev.data() as SpEstadioSession).topics?.includes(mute);
     if (!muted) {
-      const res = await admin.messaging().unsubscribeFromTopic([token], mute);
+      const res = await unsubscribeTokens([token], mute);
       if (res.failureCount > 0) throw new HttpsError('unavailable', 'unmute-failed');
     }
     return { ok: true, active: false, delayMin: 0 };
@@ -223,12 +224,12 @@ export async function handleSportEstadio(raw: unknown, uid: string | null): Prom
     updatedAt: nowSec,
   };
   // Mute first, session second: between the two the device can only miss a push, never get a spoiler.
-  const res = await admin.messaging().subscribeToTopic([token], mute);
+  const res = await subscribeTokens([token], mute);
   if (res.failureCount > 0) throw new HttpsError('failed-precondition', 'token-rejected');
   try {
     await ref.set(session);
   } catch (err) {
-    await admin.messaging().unsubscribeFromTopic([token], mute).catch(() => {});
+    await unsubscribeTokens([token], mute).catch(() => {});
     throw err;
   }
   return { ok: true, active: true, delayMin, endsAt: session.endsAt };

@@ -37,7 +37,7 @@
 import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { safeSubscribe, safeUnsubscribe, SPORT_TOPICS_KEY } from './fcmTopics';
+import { safeSubscribe, safeUnsubscribe, SPORT_TOPICS_KEY, topicsReconciled } from './fcmTopics';
 import { addBreadcrumb } from './sentry';
 import { getSportNotif, sportNotifLoaded, useSportNotif } from './sportNotif';
 import { sportTopics, sportTopicsDiff, type SportTopicsInput } from './sportTopicsCore';
@@ -93,6 +93,7 @@ export function reconcileSportTopics(x: SportTopicsInput): Promise<void> {
         const next = pending;
         pending = null;
         try { await doReconcile(next); } catch { /* se reintenta en la próxima */ }
+        await topicsReconciled('sp');
       }
     } finally {
       inFlight = null;

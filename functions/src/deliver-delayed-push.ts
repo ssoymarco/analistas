@@ -190,6 +190,9 @@ export async function handleDelayedPush(p: DelayedPushPayload): Promise<void> {
   }
 }
 
+/** Tandas de 500 teléfonos que se mandan a la vez. */
+const SEND_CHUNKS_AT_ONCE = 8;
+
 /**
  * Un mismo aviso a una lista de dispositivos (Modo Estadio por partido). Un
  * token que falla no detiene a los demás ni provoca reintento: reintentar la
@@ -202,13 +205,17 @@ export async function sendPushToTokens(
   dedupId: string,
   analyticsLabel: string,
   category = 'MATCH_EVENT',
-): Promise<{ ok: number; failed: number }> {
+): Promise<{ ok: number; failed: number; gone: string[] }> {
   let ok = 0;
   let failed = 0;
+  /** Tokens FCM no longer knows: the app was removed from that device. */
+  const gone: string[] = [];
   const codes = new Set<string>();
-  for (let i = 0; i < tokens.length; i += 500) {
+  const chunks: string[][] = [];
+  for (let i = 0; i < tokens.length; i += 500) chunks.push(tokens.slice(i, i + 500));
+  const sendChunk = async (chunk: string[]) => {
     const res = await admin.messaging().sendEachForMulticast({
-      tokens: tokens.slice(i, i + 500),
+      tokens: chunk,
       notification: { title: copy.title, body: copy.body },
       data,
       fcmOptions: { analyticsLabel },
@@ -225,10 +232,18 @@ export async function sendPushToTokens(
     ok += res.successCount;
     failed += res.failureCount;
     // Por qué falló cada uno (sin esto un teléfono al que no le llega nada no deja rastro).
-    for (const r of res.responses) if (!r.success && r.error?.code) codes.add(r.error.code);
+    res.responses.forEach((r, i) => {
+      const code = r.success ? '' : (r.error?.code ?? '');
+      if (code) codes.add(code);
+      if (code === 'messaging/registration-token-not-registered') gone.push(chunk[i]);
+    });
+  };
+  // Varias tandas de 500 a la vez: con muchos teléfonos, una tras otra tardaría minutos.
+  for (let i = 0; i < chunks.length; i += SEND_CHUNKS_AT_ONCE) {
+    await Promise.all(chunks.slice(i, i + SEND_CHUNKS_AT_ONCE).map(sendChunk));
   }
   logger.info(`⏰ Push delivered to ${ok} device(s)${failed ? `, ${failed} failed` : ''}`, {
     matchId: data.matchId, type: data.type, ...(codes.size ? { codes: [...codes].slice(0, 5) } : {}),
   });
-  return { ok, failed };
+  return { ok, failed, gone };
 }

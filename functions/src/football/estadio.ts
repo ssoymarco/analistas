@@ -40,8 +40,9 @@
 import { createHash } from 'crypto';
 import { HttpsError } from 'firebase-functions/v2/https';
 import * as logger from 'firebase-functions/logger';
-import { admin, db } from '../admin-init';
+import { db } from '../admin-init';
 import { sendPushToTokens, type DelayedPushPayload } from '../deliver-delayed-push';
+import { subscribeTokens, unsubscribeTokens } from '../push-direct';
 import {
   bumpedDelay, ESTADIO_CLASSES, ESTADIO_DELAYS, ESTADIO_PUSH_CATEGORY, ESTADIO_RIVAL_EVENTS, MATCH_SESSION_DELAY,
   type EstadioClass, type EstadioRequest, type EstadioResponse, type EstadioRivalEvent,
@@ -328,14 +329,14 @@ async function holdDevices(tokens: string[], matchId: string): Promise<void> {
   const done: string[] = [];
   try {
     for (const topic of [FbTopics.mute(matchId), FbTopics.hold(matchId)]) {
-      const res = await admin.messaging().subscribeToTopic(tokens, topic);
+      const res = await subscribeTokens(tokens, topic);
       if (res.failureCount > 0) throw new HttpsError('failed-precondition', 'token-rejected');
       done.push(topic);
     }
   } catch (err) {
     // Half-held is the worst state (muted, or player pushes lost, with no
     // session behind): undo what went through.
-    for (const topic of done) await admin.messaging().unsubscribeFromTopic(tokens, topic).catch(() => {});
+    for (const topic of done) await unsubscribeTokens(tokens, topic).catch(() => {});
     throw err;
   }
 }
@@ -344,7 +345,7 @@ async function holdDevices(tokens: string[], matchId: string): Promise<void> {
 async function releaseDevices(tokens: string[], matchId: string, keepMuted = false): Promise<boolean> {
   let ok = true;
   for (const topic of keepMuted ? [FbTopics.hold(matchId)] : [FbTopics.hold(matchId), FbTopics.mute(matchId)]) {
-    const res = await admin.messaging().unsubscribeFromTopic(tokens, topic);
+    const res = await unsubscribeTokens(tokens, topic);
     if (res.failureCount > 0) ok = false;
   }
   return ok;

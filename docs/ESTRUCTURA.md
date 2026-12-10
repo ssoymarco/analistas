@@ -82,6 +82,10 @@ Los códigos `fb`, `bk`, `nfl`, `bb`, `f1` y `mio` son los mismos del prototipo 
   `readDoc` / `watchDoc` / `peekDoc`, listas con `putCache` / `peekCache`, lecturas compuestas con `cachedLoad` y
   `src/hooks/useLoad.ts`). No se crea otra memoria ni otro guardado aparte. Un marcador en vivo guardado hace más
   de dos minutos no se muestra (`isLiveFresh`).
+- Un aviso nuevo, de cualquier deporte, se manda por `sendFcm` (`functions/src/football/notify.ts`) con su tema o
+  condición de FCM, y la app se «suscribe» con `safeSubscribe` / `safeUnsubscribe` (`src/services/fcmTopics.ts`).
+  Así llega también por el carril directo (`functions/src/push-direct.ts`, `src/services/pushDirect.ts`). No se
+  llama a FCM por otro lado.
 - Un texto nuevo va en los 7 idiomas, en el grupo de su pantalla.
 - Una pantalla nueva se registra en `src/navigation/AppNavigator.tsx`; si no tiene ruta, no existe.
 

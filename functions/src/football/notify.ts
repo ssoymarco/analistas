@@ -45,6 +45,7 @@ import { getFunctions } from 'firebase-admin/functions';
 import * as logger from 'firebase-functions/logger';
 import { admin } from '../admin-init';
 import type { DelayedPushPayload } from '../deliver-delayed-push';
+import { deliverDirect } from '../push-direct';
 import { FbTopics, type FbDelayBucket } from '../shared/football/model';
 import { legacyTeamIdFor } from '../shared/football/legacy';
 import type { FbChange } from './live-detect';
@@ -354,6 +355,10 @@ export async function sendFcm(
   data: Record<string, string>,
   dedupId: string,
 ): Promise<void> {
+  // The devices on the direct lane get it by token, at once (push-direct.ts); the topic copy
+  // below is for everyone else. A failure there never costs the topic send.
+  const direct = deliverDirect('condition' in target ? target.condition : `'${target.topic}' in topics`, copy, data, dedupId, analyticsLabel(data))
+    .catch(err => { logger.error('Avisos directos: delivery failed', { target, err: String(err) }); });
   try {
     await withSendRetry(() => admin.messaging().send({
       ...target,
@@ -379,6 +384,7 @@ export async function sendFcm(
       logger.warn('FCM send failed', { target, code, err: String(err) });
     }
   }
+  await direct;
 }
 
 export function payloadFor(c: FbChange): Record<string, string> {

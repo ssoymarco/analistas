@@ -47,5 +47,8 @@ export { onWallpaperEntryCreated } from './wallpaper-entries';
 export { deliverDelayedPush } from './deliver-delayed-push';
 export { spEstadio } from './sport-estadio-function';
 
+// ── Avisos directos al teléfono (por token, todos los deportes) ─────────────
+export { pushSync } from './push-direct-function';
+
 // ── Push diagnostics ────────────────────────────────────────────────────────
 export { reportFcmToken, sendTestPush } from './diagnostics';

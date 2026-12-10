@@ -52,6 +52,19 @@ import { fcmReady } from './fcmInit';
 import { addBreadcrumb, Sentry } from './sentry';
 import { FbTopics } from '../../functions/src/shared/football/model';
 import { getFollowMute, loadFollowMute, setFollowMute } from './followMute';
+import { declareTopics, directLane, loadDirectLane } from './pushDirect';
+import { isDirectTopic } from '../../functions/src/shared/push-direct';
+
+/**
+ * Carril directo (services/pushDirect.ts): el teléfono no se suscribe a los temas en FCM, se
+ * los declara al servidor, que le manda cada aviso por token. Suscribir o dejar un tema es
+ * entonces solo apuntarlo en el registro local; `declareNow` le pasa la lista al servidor.
+ * Los temas del proveedor anterior (`team_…`) no entran: esos se dejan de verdad.
+ */
+async function onDirectLane(topic: string): Promise<boolean> {
+  await loadDirectLane();
+  return directLane() && isDirectTopic(topic);
+}
 
 /**
  * Wrapper around messaging().subscribeToTopic that:
@@ -62,6 +75,7 @@ import { getFollowMute, loadFollowMute, setFollowMute } from './followMute';
  *       regressions don't repeat the silent-failure pattern.
  */
 export async function safeSubscribe(topic: string): Promise<boolean> {
+  if (await onDirectLane(topic)) return true;
   const token = await fcmReady();
   if (!token) {
     addBreadcrumb('fcm', 'subscribe skipped — no token', { topic });
@@ -79,6 +93,7 @@ export async function safeSubscribe(topic: string): Promise<boolean> {
 }
 
 export async function safeUnsubscribe(topic: string): Promise<boolean> {
+  if (await onDirectLane(topic)) return true;
   const token = await fcmReady();
   if (!token) return false;
   try {
@@ -313,6 +328,29 @@ async function writeSubscribedTopics(topics: Set<string>): Promise<void> {
   } catch {
     // Best-effort. Worst case: on next launch we re-reconcile from scratch.
   }
+  await declareNow();
+}
+
+// ── Lo que se le declara al servidor (services/pushDirect.ts) ────────────────
+// La lista completa de temas del teléfono: el registro de fútbol más el de los demás deportes.
+// No se manda hasta que los dos se hayan puesto al día una vez desde que abrió la app: tras un
+// borrado de registros (token nuevo) una lista a medias le quitaría avisos en el servidor.
+const reconciled = { fb: false, sp: false };
+
+async function declareNow(): Promise<void> {
+  if (!reconciled.fb || !reconciled.sp) return;
+  try {
+    const sports = JSON.parse((await AsyncStorage.getItem(SPORT_TOPICS_KEY)) ?? '[]');
+    declareTopics([...(await readSubscribedTopics()), ...(Array.isArray(sports) ? sports.map(String) : [])]);
+  } catch {
+    // Se declara en el siguiente cambio.
+  }
+}
+
+/** El registro de fútbol (`fb`) o el de los demás deportes (`sp`) acaba de ponerse al día. */
+export async function topicsReconciled(from: 'fb' | 'sp'): Promise<void> {
+  reconciled[from] = true;
+  await declareNow();
 }
 
 // ── Public API ──────────────────────────────────────────────────────────────
@@ -631,6 +669,7 @@ export async function reconcileSubscriptions(args: ReconcileArgs): Promise<void>
         reconcilePending = null;
         // Guard each pass so one failure never aborts draining a queued request.
         try { await doReconcileSubscriptions(next); } catch { /* swallowed */ }
+        await topicsReconciled('fb');
       }
     } finally {
       reconcileInFlight = null;

@@ -35,6 +35,8 @@ const docRef = p => ({
 });
 adminInit.db.doc = docRef;
 adminInit.db.getAll = async (...refs) => refs.map(r => ({ exists: docs.has(r.path), data: () => docs.get(r.path) }));
+// Avisos directos (push-direct.ts): aquí ningún teléfono está en ese carril, sus paquetes están vacíos.
+adminInit.db.collection = () => ({ get: async () => ({ forEach: () => {} }) });
 
 const notify = lib('football/notify.js');
 const detect = lib('football/live-detect.js');
