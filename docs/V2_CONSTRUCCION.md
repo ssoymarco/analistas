@@ -1087,7 +1087,7 @@ su enlace. El dueño limpiará las notas viejas en WordPress y pidió dejar list
 - `BodyImage` (`screens/noticias/NewsScreen.tsx`) abre ese destino al tocarla.
 - Pendiente de llevar al prototipo.
 
-### El minuto de fútbol iba adelantado (captura del dueño, 9-dic-2026: Palmeiras 2-1 Toluca, 89' en la app y 85' reales; sin desplegar)
+### El minuto de fútbol iba adelantado (captura del dueño, 9-dic-2026: Palmeiras 2-1 Toluca, 89' en la app y 85' reales; desplegado por el dueño el 9-dic-2026)
 
 El reloj del partido se ancla al inicio de cada tiempo. El servidor tomaba ese inicio de las horas que da el
 proveedor (`periods`), pero son nominales: `first` es la hora programada y `second` es esa hora más 60 minutos
@@ -1096,7 +1096,7 @@ proveedor (`periods`), pero son nominales: `first` es la hora programada y `seco
 - `liveClockFor` (`functions/src/football/mapping.ts`) ancla ahora con el minuto que da el proveedor (`elapsed`) y
   solo usa esas horas cuando coinciden con él. Afecta al minuto de la tarjeta, de la pantalla del partido y de la
   pantalla de bloqueo.
-- Es cambio de servidor: falta desplegar `fbPollLive` y `fbSyncFixtures` con permiso del dueño.
+- Cambio de servidor, ya desplegado (`fbPollLive`, `fbSyncFixtures`, `fbOnDemand`).
 
 ### Nombre oficial de las rondas de la Copa Intercontinental (dueño, 9-dic-2026; sin publicar ni ver en teléfono)
 
@@ -1104,6 +1104,39 @@ El proveedor llama «Round of 16», «Quarter-finals» y «Semi-finals» a lo qu
 ronda y Copa Challenger. `roundDisplayName` (`utils/roundLabel.ts`) recibe ahora la liga y, para las de
 `LEAGUE_STAGE_KEY`, usa el nombre del organizador (`league.stages.firstRound`, `secondRound`, `challengerCup`, en los
 7 idiomas). «Semi-finals» es el nombre que se espera del proveedor para la Copa Challenger: confirmar cuando se juegue.
+
+### Avisos de fútbol lentos frente a SofaScore (medición del dueño, 9-dic-2026: Arsenal 2-4 Real Madrid)
+
+El dueño cronometró el partido contra SofaScore y se cruzó con la bitácora del servidor
+(`scripts/diagnostico-avisos.sh 1635610`). Lo que salió:
+
+- **El proveedor** va entre 10 y 30 s detrás de SofaScore. El servidor ya leía cada 6 a 10 s (6 a 11 lecturas
+  por minuto), así que leer más seguido casi no acerca nada en los partidos grandes.
+- **La tarjeta de la pantalla de bloqueo** llega 2 a 6 s después de que el servidor detecta la jugada (va directa
+  al teléfono, por su token).
+- **El aviso** sale del servidor en el mismo segundo, pero llega entre 30 y 100 s después. Va por las listas de
+  difusión de Firebase (temas con condición), que reparten por tandas. La bitácora no tiene ni un envío rechazado.
+- **El «Final»** salió 4 minutos después de que la fila ya lo tenía (21:57 → 22:01 UTC): el partido salió de la
+  lista «en vivo» del proveedor mientras por id seguía «en juego», y esa situación solo se revisaba cada 5 minutos.
+- El gol sin goleador y con un minuto de más (20' en vez de 19') es porque el marcador llega antes que su jugada
+  (18 y 80 s antes en este partido) y el aviso no espera.
+- El reloj iba unos 30 s adelantado: el proveedor dice «minuto 1» en cuanto arranca el partido y el ancla resta el
+  minuto entero.
+
+Plan aprobado por el dueño (9-dic-2026), en este orden:
+
+1. Medir (hecho, lo de arriba).
+2. Avisos directos al teléfono (por token), con la lista de quién sigue a cada equipo guardada en el servidor en
+   paquetes; los temas siguen para las versiones que no se hayan actualizado. Primero solo el teléfono del dueño.
+3. Completar el aviso de gol (goleador y minuto) cuando llegue la jugada, sin sonar otra vez.
+4. Corregir el reloj y limpiar los avisos dobles de la Beta (sin confirmar su causa: Google no dejó leer los temas
+   del teléfono con la cuenta del dueño).
+5. Subir el plan del proveedor y leer más seguido en todos los partidos (sirve sobre todo a las ligas pequeñas).
+
+Hecho, sin desplegar: **el «Final» que se quedaba 5 minutos**. `goneRecheckDue` (`functions/src/football/pace.ts`):
+un partido que sale de la lista «en vivo» se vuelve a pedir cada 15 s durante 4 minutos (y mantiene el ritmo de
+lectura aunque sea el último en juego), luego una vez por minuto hasta los 15 minutos y después cada 5, como antes.
+Prueba: `scripts/fb-tests/gone-recheck.check.js`. Falta desplegar `fbPollLive` con permiso del dueño.
 
 ### Decisiones que faltan del dueño
 

@@ -24,8 +24,10 @@
  * Per poll:
  *   1. live feed (1 call) + re-fetch of matches that just left the feed
  *      (finished/abandoned — 1 call per 20). A match that left the feed while
- *      still "in play" (storm suspension) is re-checked every 5 min for up to
- *      3 h so its final whistle still gets a push.
+ *      still "in play" by id is re-checked every 15 s for 4 minutes (it is
+ *      nearly always over and its final is about to show), then once a
+ *      minute, and from 15 minutes on (storm suspension) every 5 min for up
+ *      to 3 h, so its final whistle still gets a push.
  *   2. diff vs snapshot → changes → push notifications, sent at once
  *   3. write changed rows to fb_matches; Live Activities updates
  * Once per invocation (first poll):
@@ -55,7 +57,7 @@ import {
   compactLiveStats, isFinishedShort, isLiveShort, mapFixtureToDetail, mapFixtureToMatch,
 } from './mapping';
 import { dispatchFootballChanges, dispatchPlayerLineups } from './notify';
-import { FB_PACE, pacedPolls, WATCH_QUIET_SEC, watchedDue } from './pace';
+import { FB_PACE, GONE_FAST_SEC, goneRecheckDue, pacedPolls, WATCH_QUIET_SEC, watchedDue } from './pace';
 import {
   acquireLease, COL, commitSets, detailWrite, loadGateEntries, loadLiveSnapshot, loadQuota,
   markStandingsDirty, matchWrite, releaseLease, rowHash, saveLiveSnapshot, saveQuota,
@@ -71,10 +73,9 @@ const LINEUP_WINDOW_SEC = 75 * 60;
 const MAX_DETAIL_BATCHES = 3;
 /** Post-final settle passes, seconds after the final whistle. */
 const SETTLE_AFTER_SEC = [120, 300, 600, 1200];
-/** Matches that left the feed mid-game: re-check cadence and give-up horizon. */
 /** First-leg lookups per minute (two small Firestore queries each). */
 const FIRST_LEG_PER_MINUTE = 10;
-const GONE_RECHECK_SEC = 300;
+/** Matches that left the feed mid-game are forgotten after this long (their re-checks: goneRecheckDue). */
 const GONE_MAX_SEC = 3 * 3600;
 
 const HALTED = new Set(['SUSP', 'INT']);
@@ -115,10 +116,11 @@ export function decideCadence(opts: {
   }
   let pendingSettle = false;
   for (const e of Object.values(snapshot)) {
-    // Matches that left the feed mid-game are re-checked on their own clock;
-    // they don't keep the fast cadence alive.
-    if (isInPlayEntry(e.st) && !e.g) maxPop = Math.max(maxPop, e.pp ?? 0);
-    if (settleDue(e, nowSec) || (e.g && nowSec - (e.gc ?? 0) >= GONE_RECHECK_SEC)) pendingSettle = true;
+    // A match that has just left the feed is most likely over: it keeps its cadence while its
+    // «Final» is looked for. After that it is re-checked on its own clock and no longer keeps
+    // the fast cadence alive.
+    if (isInPlayEntry(e.st) && (!e.g || nowSec - e.g < GONE_FAST_SEC)) maxPop = Math.max(maxPop, e.pp ?? 0);
+    if (settleDue(e, nowSec) || (e.g && goneRecheckDue(e, nowSec, true))) pendingSettle = true;
     // A knockout «Final» on hold (H18) is decided by a re-check once a minute.
     if (e.fh) pendingSettle = true;
   }
@@ -296,14 +298,13 @@ async function runPoll(
     .filter(f => !isGhostLive(f.fixture.timestamp, nowSec));
   const inFeed = new Set(feed.map(f => String(f.fixture.id)));
   const missing = Object.entries(store.matches).filter(([id, e]) => !inFeed.has(id) && (isInPlayEntry(e.st) || !!e.fh));
-  // Just left the feed → re-fetch now. Already known to be gone (suspension) →
-  // only on the first poll of the minute, every GONE_RECHECK_SEC. A knockout
-  // match level at full time (its «Final» on hold, H18): once a minute, to see
-  // whether it goes to extra time — one call for up to 20 of them.
+  // Just left the feed → re-fetch now, and again every few seconds while the
+  // provider still has it in play by id (goneRecheckDue: most of them are over
+  // and their «Final» is about to show). A knockout match level at full time
+  // (its «Final» on hold, H18): once a minute, to see whether it goes to extra
+  // time — one call for up to 20 of them.
   const refetchIds = missing
-    .filter(([, e]) => (e.fh && !isInPlayEntry(e.st))
-      ? opts.firstOfMinute
-      : (!e.g || (opts.firstOfMinute && nowSec - (e.gc ?? 0) >= GONE_RECHECK_SEC)))
+    .filter(([, e]) => (e.fh && !isInPlayEntry(e.st)) ? opts.firstOfMinute : goneRecheckDue(e, nowSec, opts.firstOfMinute))
     .map(([id]) => id);
   const refetched = refetchIds.length ? await fetchByIds(refetchIds) : [];
   const fixtures = [...feed, ...refetched];

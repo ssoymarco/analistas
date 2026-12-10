@@ -98,3 +98,29 @@ export function watchedDue(opts: {
   }
   return out.slice(0, 20);
 }
+
+// ── Matches that left the live feed while the provider still has them in play ──
+
+/** A match that just left the feed is most likely over: its «Final» is looked for this often… */
+export const GONE_FAST_EVERY_SEC = 15;
+/** …for this long. Arsenal–Real Madrid (9-dic-2026): the row had the final at 21:57 and the «Final» went out at
+ *  22:01, when the only re-check of the old rule (one every 5 minutes) came round. */
+export const GONE_FAST_SEC = 4 * 60;
+/** Then once a minute up to here (a late final, a short stoppage)… */
+export const GONE_MID_SEC = 15 * 60;
+/** …and every 5 minutes after that (a suspended match). */
+export const GONE_SLOW_EVERY_SEC = 300;
+
+/**
+ * Is a match missing from the live feed due for a re-fetch by id? `g`: since when it is missing
+ * (unset: it has just left); `gc`: its last re-check. Past the first minutes only the first poll of
+ * a minute asks.
+ */
+export function goneRecheckDue(e: { g?: number; gc?: number }, nowSec: number, firstOfMinute: boolean): boolean {
+  if (!e.g) return true;
+  const last = nowSec - (e.gc ?? 0);
+  const gone = nowSec - e.g;
+  if (gone < GONE_FAST_SEC) return last >= GONE_FAST_EVERY_SEC;
+  // 45 s, not 60: the first poll of a minute does not start on the same second every time.
+  return firstOfMinute && last >= (gone < GONE_MID_SEC ? 45 : GONE_SLOW_EVERY_SEC);
+}
