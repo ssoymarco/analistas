@@ -1138,7 +1138,11 @@ Hecho y desplegado por el dueño (9-dic-2026): **el «Final» que se quedaba 5 m
 4 minutos (y mantiene el ritmo de lectura aunque sea el último en juego), luego una vez por minuto hasta los 15
 minutos y después cada 5, como antes. Prueba: `scripts/fb-tests/gone-recheck.check.js`. Sin ver aún en un partido real.
 
-#### Paso 2: avisos directos al teléfono (construido el 10-dic-2026; sin desplegar ni ver en teléfono)
+#### Paso 2: avisos directos al teléfono (servidor publicado el 10-dic-2026 con el carril cerrado; falta la app y verlo en teléfono)
+
+Estado de la puesta en marcha: (1) servidor publicado por el dueño con `scripts/avisos-directos.sh subir`, y `pushSync`
+responde; (2) falta mandar la actualización a la Beta; (3) falta meter la cuenta del dueño al carril
+(`scripts/avisos-directos.sh yo CORREO`); (4) falta compararlo contra SofaScore en un partido en vivo.
 
 Sirve para todos los deportes, porque todos mandan por la misma puerta (`sendFcm`, `functions/src/football/notify.ts`)
 y describen a quién le toca cada aviso con temas y condiciones de FCM. Eso no cambia: lo que cambia es quién reparte.
