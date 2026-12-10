@@ -1141,7 +1141,7 @@ minutos y después cada 5, como antes. Prueba: `scripts/fb-tests/gone-recheck.ch
 #### Paso 2: avisos directos al teléfono (servidor publicado el 10-dic-2026 con el carril cerrado; falta la app y verlo en teléfono)
 
 Estado de la puesta en marcha: (1) servidor publicado por el dueño con `scripts/avisos-directos.sh subir`, y `pushSync`
-responde; (2) actualización mandada a la Beta de iPhone el 10-dic-2026; (3) falta meter la cuenta del dueño al carril
+responde; (2) actualización mandada a la Beta de iPhone el 10-dic-2026; (3) el iPhone del dueño está en el carril desde el 10-dic-2026 («EN EL CARRIL», 128 avisos declarados)
 (`scripts/avisos-directos.sh yo CORREO`); (4) falta compararlo contra SofaScore en un partido en vivo.
 
 Sirve para todos los deportes, porque todos mandan por la misma puerta (`sendFcm`, `functions/src/football/notify.ts`)
