@@ -5,6 +5,7 @@
 #
 #   scripts/avisos-directos.sh subir            # sube el servidor. El carril queda CERRADO: nadie cambia.
 #   scripts/avisos-directos.sh yo CORREO        # mete al carril los teléfonos de esa cuenta (la tuya)
+#   scripts/avisos-directos.sh yo CLAVE         # o un solo teléfono, por la clave que muestra «estado»
 #   scripts/avisos-directos.sh estado           # cuántos teléfonos hay y cuáles van en el carril
 #   scripts/avisos-directos.sh todos            # abre el carril a todos los que tengan la versión nueva
 #   scripts/avisos-directos.sh apagar           # lo cierra para todos (vuelven a las listas al abrir la app)
@@ -33,7 +34,7 @@ fi
 
 case "$ACTION" in
   yo|estado|todos|apagar) ;;
-  *) echo "Usa: scripts/avisos-directos.sh subir | yo CORREO | estado | todos | apagar" >&2; exit 1 ;;
+  *) echo "Usa: scripts/avisos-directos.sh subir | yo CORREO | yo CLAVE | estado | todos | apagar" >&2; exit 1 ;;
 esac
 if [ "$ACTION" = "yo" ] && [ -z "${2:-}" ]; then
   echo "Falta el correo de tu cuenta en la app:  scripts/avisos-directos.sh yo tucorreo@ejemplo.com" >&2
@@ -111,14 +112,28 @@ def all_devices():
         print(f"No se pudo leer la lista de teléfonos (respuesta {st}): {json.dumps(res)[:200]}"); sys.exit(1)
     return [doc(d) for d in res.get("documents", [])]
 
-if action == "yo":
-    users = query("users", "email", {"stringValue": email.strip()}, 5)
-    if not users:
-        print(f"No hay ninguna cuenta con el correo {email}. Revisa que sea el de tu sesión en la app."); sys.exit(1)
-    devs = [d for u in users for d in query("push_devices", "uid", {"stringValue": u["_id"]})]
+def registered():
+    devs = sorted(all_devices(), key=lambda d: -(d.get("updatedAt") or 0))[:15]
     if not devs:
-        print("Tu cuenta existe, pero ningún teléfono suyo se ha registrado todavía.")
-        print("Abre la app Beta con la actualización nueva, espera unos segundos y vuelve a correr este comando."); sys.exit(1)
+        print("Ningún teléfono se ha registrado todavía.")
+        print("Abre la app Beta con la actualización nueva, espera unos segundos y vuelve a correr este comando.")
+        return
+    print("Teléfonos registrados (del más reciente al más antiguo):")
+    for d in devs: print(f"{line(d)}\n    clave: {d['_id']}")
+    print("\nSi el tuyo es uno de esos, mételo con su clave:  scripts/avisos-directos.sh yo CLAVE")
+
+if action == "yo":
+    who = email.strip()
+    if "@" in who:
+        users = [u for e in dict.fromkeys([who, who.lower()]) for u in query("users", "email", {"stringValue": e}, 5)]
+        devs = [d for u in users for d in query("push_devices", "uid", {"stringValue": u["_id"]})]
+        if not devs:
+            print(f"No hay ninguna cuenta con el correo {who}." if not users else "Tu cuenta existe, pero ningún teléfono suyo se ha registrado todavía.")
+            registered(); sys.exit(1)
+    else:
+        devs = [d for d in all_devices() if d["_id"] == who]
+        if not devs:
+            print(f"No hay ningún teléfono con la clave {who}."); registered(); sys.exit(1)
     done = [d for d in devs if mark(d["_id"], True)]
     print(f"Marcados {len(done)} teléfono(s) de tu cuenta para el carril directo:")
     for d in done: print(line({**d, "direct": True}))
@@ -137,5 +152,5 @@ else:
     print("Carril abierto para TODOS." if st == 200 and doc(res).get("directAll") else "Carril cerrado (solo entran los teléfonos marcados).")
     devs = all_devices()
     print(f"Teléfonos registrados: {len(devs)} · en el carril: {sum(1 for d in devs if d.get('active'))}")
-    for d in sorted(devs, key=lambda d: -(d.get("updatedAt") or 0))[:30]: print(line(d))
+    for d in sorted(devs, key=lambda d: -(d.get("updatedAt") or 0))[:30]: print(f"{line(d)}\n    clave: {d['_id']}")
 PY

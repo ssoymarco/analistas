@@ -1141,7 +1141,7 @@ minutos y después cada 5, como antes. Prueba: `scripts/fb-tests/gone-recheck.ch
 #### Paso 2: avisos directos al teléfono (servidor publicado el 10-dic-2026 con el carril cerrado; falta la app y verlo en teléfono)
 
 Estado de la puesta en marcha: (1) servidor publicado por el dueño con `scripts/avisos-directos.sh subir`, y `pushSync`
-responde; (2) falta mandar la actualización a la Beta; (3) falta meter la cuenta del dueño al carril
+responde; (2) actualización mandada a la Beta de iPhone el 10-dic-2026; (3) falta meter la cuenta del dueño al carril
 (`scripts/avisos-directos.sh yo CORREO`); (4) falta compararlo contra SofaScore en un partido en vivo.
 
 Sirve para todos los deportes, porque todos mandan por la misma puerta (`sendFcm`, `functions/src/football/notify.ts`)
@@ -1161,7 +1161,7 @@ y describen a quién le toca cada aviso con temas y condiciones de FCM. Eso no c
   `subscribeTokens` / `unsubscribeTokens` lo hacen en FCM y en la lista declarada a la vez.
 - **Teléfonos que ya no existen**: cuando FCM dice que un token ya no está registrado, se borra con todos sus temas.
 - **Quién entra**: `push_meta/config.directAll` (todos) o `direct: true` en el teléfono. Lo maneja el dueño con
-  `scripts/avisos-directos.sh` (`subir`, `yo CORREO`, `estado`, `todos`, `apagar`). Recién subido, el carril está
+  `scripts/avisos-directos.sh` (`subir`, `yo CORREO` o `yo CLAVE`, `estado`, `todos`, `apagar`). Recién subido, el carril está
   cerrado y nada cambia para nadie.
 - Pruebas: `scripts/fb-tests/push-direct.check.js` (servidor) y `push-direct-app.check.js` (app). Las pruebas de
   reglas de avisos (1,439 avisos de 19 partidos grabados) y de Modo Estadio siguen pasando.
